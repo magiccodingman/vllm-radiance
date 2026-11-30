@@ -541,6 +541,14 @@ tests:
   automatic: false
   ci: false
   description: Candidate-image speculative XGrammar termination/reasoning-boundary regression check.
+- id: xgrammar-request-whitespace-image
+  class: contract
+  hardware: candidate-image
+  areas: [structured-output, parser]
+  command: python benchmarks/bin/check_xgrammar_request_whitespace.py
+  automatic: false
+  ci: false
+  description: Interleave compact and default requests through one installed CPU XGrammar compiler.
 - id: qwen-open-object-image
   class: contract
   hardware: candidate-image
