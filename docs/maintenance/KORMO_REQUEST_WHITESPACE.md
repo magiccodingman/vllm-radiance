@@ -55,3 +55,15 @@ formatting whitespace. Check the decoded content against the caller's own
 correctness criteria. The pinned XGrammar version has a known
 [separator issue](https://github.com/mlc-ai/xgrammar/issues/945), so this
 option does not guarantee byte-for-byte minified output.
+
+### Radiance integration evidence
+
+On GPU 0 (R9700, TP1), both request-local compact trials returned the exact
+synthetic action and stopped at 32 tokens. Both interleaved default controls
+hit the 192-token cap. The image installed the overlay at build time on the
+previously qualified v0.34 runtime (image ID
+`sha256:7cec095432bdc652bb430c239182f88112a621aa32c14b0a72739d390ddd8b58`).
+The installed request matcher and speculative termination checks also passed.
+The unmodified runtime failed the new request-local matcher check at the
+newline mask assertion. This run qualifies the overlay on GPU 0. The full
+Dockerfile rebuild and TP2 release qualification are separate evidence.
