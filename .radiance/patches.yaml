@@ -83,6 +83,7 @@ patches:
     runner: independent
     reason: Honor the explicit request-local XGrammar compact JSON option without changing shared defaults.
     tests_add: [xgrammar-request-whitespace-image]
+    remove_when: The pinned upstream vLLM honors the request option and passes the installed-image and serving checks.
     v033_disposition: BACKPORT_GUARDED
   patch_qwen_tool_grammar:
     areas:
