@@ -25,7 +25,7 @@ change_map:
   areas: [control-plane]
 - pattern: '^(Dockerfile|Dockerfile\.dev|Dockerfile\.patch|\.gitlab-ci\.yml|Makefile)$'
   areas: [build, upgrade]
-- pattern: '^(patch_parser_shared_engine|patch_qwen3_toolparse|patch_qwen_open_object_schema|patch_qwen_tool_grammar|benchmarks/bin/check_qwen_tool_grammar|benchmarks/bin/check_xgrammar_request_whitespace|patch_from_json_filter|patch_xgrammar_)'
+- pattern: '^(patch_parser_shared_engine|patch_qwen3_toolparse|patch_qwen_open_object_schema|patch_qwen_tool_grammar|benchmarks/bin/check_qwen_tool_grammar|benchmarks/bin/check_xgrammar_request_whitespace|benchmarks/bin/check_xgrammar_spec_termination|patch_from_json_filter|patch_xgrammar_)'
   areas: [parser, structured-output]
 - pattern: ^benchmarks/d7-repair/
   areas:
