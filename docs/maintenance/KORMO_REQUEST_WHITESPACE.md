@@ -26,3 +26,32 @@ bind-mounted into a network-disabled container using the same image digest
 `292fe06d838fe8b5970ba6f834a680baff582cbe4252eddda64326929cc984de`.
 No live service or published image was changed. GPU serving qualification
 and deployment remain separate from this CPU source-level validation.
+
+## Qualification on a candidate image
+
+Run the installed manager and matcher check inside the candidate image:
+
+```sh
+python benchmarks/bin/check_xgrammar_request_whitespace.py
+```
+
+Then serve the pinned KORMo FP8-MLP checkpoint from that image on an isolated
+loopback port, using TP1, eager execution, and a 4096-token context. Run:
+
+```sh
+python benchmarks/bin/check_xgrammar_request_whitespace_live.py --port "$KORMO_TEST_PORT"
+```
+
+The live check alternates default and compact requests with the same synthetic
+payload. Both compact requests must return the expected Unicode action and
+stop normally. The flexible responses are recorded as controls, since a
+model can produce compact output even when formatting whitespace is allowed.
+The CPU matcher directly verifies which tokens are legal in each mode,
+including normal JSON escapes and stop tokens. Both checks are included in
+the upgrade and release plans.
+
+This remains an opt-in. Use it for callers that benefit from restricting
+formatting whitespace. Check the decoded content against the caller's own
+correctness criteria. The pinned XGrammar version has a known
+[separator issue](https://github.com/mlc-ai/xgrammar/issues/945), so this
+option does not guarantee byte-for-byte minified output.
