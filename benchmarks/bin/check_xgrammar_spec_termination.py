@@ -57,7 +57,12 @@ def main() -> None:
         use_structured_output=True,
         structured_output_request=SimpleNamespace(grammar=checked),
     )
-    assert manager.validate_tokens(request, [1, 99, 2, -1]) == [1, 99]
+    # v0.34 retains one rejected proposal position for target resampling.
+    # The backend must still stop advancing at the terminal token.
+    trimmed = manager.trim_spec_tokens(request, [1, 99, 2, -1])
+    assert trimmed == [1, 99, 2]
+    assert checked.matcher.tokens == []
+    assert not checked.is_terminated()
     rows = []
     manager._fill_bitmasks = lambda batch: rows.extend(
         (index, apply, tuple(g.matcher.tokens)) for g, index, apply, masked in batch
@@ -70,7 +75,11 @@ def main() -> None:
     assert not checked.is_terminated()
 
     manager._get_constraint_bounds = lambda request, tokens: ConstraintBounds(1, 1)
-    assert manager.validate_tokens(request, [7, 1, 99, 2]) == [7, 1, 99]
+    assert manager.trim_spec_tokens(request, [7, 1, 99, 2, 3]) == [7, 1, 99, 2]
+    assert checked.matcher.tokens == []
+    assert checked.accept_tokens("test", [1, 99])
+    assert manager.trim_spec_tokens(request, [7, 2, 3]) == [7]
+    assert checked.matcher.tokens == [1, 99]
 
     accepted = grammar()
     assert accepted.accept_tokens("test", [1, 99, 2])

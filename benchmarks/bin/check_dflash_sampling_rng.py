@@ -2,8 +2,8 @@
 """Exercise the installed DFlash selector/rejection kernels with fixed probabilities.
 
 The control subtracts the proposal salt to reproduce the old shared-noise bug.
-No checkpoint or conversation is needed. Current vLLM 0.30 supplies the
-proposal salt upstream; no local sampling overlay is required.
+No checkpoint or conversation is needed. Upstream vLLM supplies the
+proposal salt.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ def run(output: Path, samples: int):
     import torch
     from vllm.v1.worker.gpu.sample.gumbel import gumbel_sample
     from vllm.v1.worker.gpu.spec_decode.dflash2.speculator import _selector_walk_kernel
+    from vllm.v1.worker.gpu.spec_decode.draft_logits import DraftLogitsCache
     from vllm.v1.worker.gpu.spec_decode.rejection_sampler_utils import rejection_sample
 
     device = "cuda"
@@ -36,7 +37,9 @@ def run(output: Path, samples: int):
     local_pos = torch.tensor([0, 1], device=device, dtype=torch.int32).repeat(n)
     cu_logits = torch.arange(0, 2 * n + 1, 2, device=device, dtype=torch.int32)
     tokens = torch.empty((n, 1), device=device, dtype=torch.int64)
-    realized = torch.empty((n, 1, 3), device=device, dtype=torch.float32)
+    draft_logits = DraftLogitsCache(
+        n, 1, 3, dtype=torch.float32, fill=0.0, device=device,
+    )
     rows = []
     native_rows = []
     started = time.monotonic()
@@ -52,14 +55,14 @@ def run(output: Path, samples: int):
             proposal_positions = sample_pos if independent else sample_pos - (1 << 30)
             _selector_walk_kernel[(n,)](
                 scores, candidate, proposal_positions, state, temperature,
-                seeds, tokens, realized,
+                seeds, tokens, draft_logits.values,
                 num_steps=1, top_k=3, BLOCK_K=4,
                 SAMPLE_PROBABILISTIC=True, USE_FP64=False, num_warps=1,
             )
             draft_inputs = torch.zeros((n, 2), device=device, dtype=torch.int64)
             draft_inputs[:, 1] = tokens[:, 0]
             sampled, counts = rejection_sample(
-                logits, realized, draft_inputs.flatten(), cu_logits,
+                logits, draft_logits, draft_inputs.flatten(), cu_logits,
                 positions, state, expanded_state, local_pos, temperature,
                 seeds, 1, use_fp64=False,
             )
@@ -78,12 +81,12 @@ def run(output: Path, samples: int):
     for independent in (False, True):
         _selector_walk_kernel[(n,)](
             scores, candidate, sample_pos if independent else sample_pos - (1 << 30), state, temperature,
-            seeds, tokens, realized,
+            seeds, tokens, draft_logits.values,
             num_steps=1, top_k=3, BLOCK_K=4,
             SAMPLE_PROBABILISTIC=True, USE_FP64=False, num_warps=1,
         )
         draft_inputs[:, 1] = tokens[:, 0]
-        sampled, _ = rejection_sample(logits, realized, draft_inputs.flatten(), cu_logits,
+        sampled, _ = rejection_sample(logits, draft_logits, draft_inputs.flatten(), cu_logits,
             positions, state, expanded_state, local_pos, temperature, seeds, 1, use_fp64=False)
         greedy.append(bool((sampled[:, 0] == 1).all()))
     package = Path(sysconfig.get_paths()["purelib"])

@@ -125,7 +125,7 @@ def check_installed_annotation() -> None:
             speculative.disable_eagle_block_drop = disabled
         config = NS(num_prefill_lookahead_tokens=0,
                     speculative_config=speculative)
-        with patch("vllm.v1.core.kv_cache_config_builder.get_kv_cache_config_builder",
+        with patch("vllm.v1.core.kv_cache_planning.get_kv_cache_config_builder",
                    return_value=FixtureBuilder()):
             # Real merge, registry, partition and annotation code; only the
             # allocation-independent grouping fixture is supplied by the seam.
