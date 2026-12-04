@@ -102,3 +102,13 @@ moby/profiles/seccomp v0.2.3 default and added only the three io_uring syscall
 rules. No production policy was changed. The reader tests cover file bytes,
 duplicates, alignment and short or invalid reads. They do not qualify
 model-level TP2, staging overlap, or host KV restore.
+
+A CPU feasibility probe sampled real 128-byte E4M3 spans across the pinned
+Qwen4 checkpoint revision. All reads matched the buffered reference byte for
+byte. Over five independent seeded batches at each size, median milliseconds
+for direct pread versus direct io_uring were 0.52 versus 0.13 (16 rows),
+14.98 versus 2.31 (512), and 236.64 versus 33.87 (8,192). Both direct modes
+used two workers and queue depth eight. This is a preliminary same-span
+comparison under background build load. The run did not reset file cache,
+control job ordering effects, or measure model latency. Use the receipts
+in the ai-deploy campaign scratch directory as feasibility evidence.
