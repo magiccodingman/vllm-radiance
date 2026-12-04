@@ -386,3 +386,31 @@ one MTP token. Each resumed request reused exactly 4,224 GPU prefix tokens,
 crossed two blocks in one scheduled step, and matched the cold token IDs,
 text and finish reason. This gate did not use host KV. The receipt is
 `qwen4-gdn-prefix-jdRPIJkm/gdn-prefix-resume.json`.
+
+### PCIe collectives and long-context retrieval
+
+The source-built image recovered distinct embedded configuration codes
+at 65,024 and 130,048 input tokens, at offsets 26,021 and 91,045 tokens.
+These two probes exercise long-context retrieval under native QSA with
+FP8 KV and direct Engram. Receipt: `qwen4-qsa-long-retrieval-gkWrSMB6`.
+
+The image inherited `HSA_ENABLE_IPC_MODE_LEGACY=1`, while ai-deploy
+uses the in-tree amdgpu driver. Direct RCCL peer transport failed at
+`hipIpcGetMemHandle` even with fine-grain PCIe enabled. With the
+legacy flag set to zero and fine-grain PCIe enabled, both R9700s used
+`P2P/IPC` and passed the exact eager and graph replay all-reduce checks.
+At the 4 KiB test payload, median graph replay was about 15 µs over
+peer IPC versus 23 µs over shared memory. This was a small functional
+probe with the inference engine resident and no active requests.
+See [vLLM issue 61055](https://github.com/vllm-project/vllm/issues/61055)
+and the `rccl-transport-probe-hLvRC7ME` and `rccl-dmabuf-probe-N2Jbqry5`
+receipts.
+
+The same peer transport settings then passed the full Qwen4 startup smoke,
+all three GDN multi-block resume cases, and the compact JSON probe. To
+try the peer qualification path on this host, set `QWEN4_NCCL_P2P_DISABLE=0`,
+`QWEN4_HSA_FINE_GRAIN_PCIE=1` and `QWEN4_HSA_LEGACY_IPC=0` in the standalone
+profile. Its conservative transport stays shared memory. Confirm that the
+worker logs select direct peer IPC. Peer performance and longer replay
+qualification remain separate from this smoke. Receipt:
+`qwen4-pcie-ipc-live-a73hGLme`.

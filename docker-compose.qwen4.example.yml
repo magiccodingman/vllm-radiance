@@ -26,7 +26,10 @@ services:
       TRITON_CACHE_DIR: /cache/triton
       AITER_JIT_DIR: /cache/aiter
       MAX_JOBS: "2"
-      NCCL_P2P_DISABLE: "1"
+      NCCL_GRAPH_MIXING_SUPPORT: "1"
+      NCCL_P2P_DISABLE: "${QWEN4_NCCL_P2P_DISABLE:-1}"
+      HSA_FORCE_FINE_GRAIN_PCIE: "${QWEN4_HSA_FINE_GRAIN_PCIE:-0}"
+      HSA_ENABLE_IPC_MODE_LEGACY: "${QWEN4_HSA_LEGACY_IPC:-1}"
       PYTORCH_ALLOC_CONF: pinned_max_round_threshold_mb:1024,pinned_max_cached_size_mb:1024
     command:
       - /model
