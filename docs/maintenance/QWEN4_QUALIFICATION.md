@@ -833,3 +833,13 @@ container, including both explicit mismatch cases, and all nine
 installed chat-history cases passed without a source mount.
 Live qualification of this exact image remains in the queue.
 Receipt: `qwen4-packaged-reader-contract-tNh51RLM`.
+
+
+The installed-stack manifest records Python 3.14.10, HIP 7.16.26385,
+vLLM `0.34.1rc1.dev0+g937ab3837.rocm101`, PyTorch `2.14.0+rocm10.1.0`,
+Transformers 5.25.1, Triton `3.8.0+git669b31ac.rocm10.1.0`,
+AITER 0.1.29.post1, and XGrammar 0.2.9. The installed Engram and
+Transformers files match their prepared fixture hashes. The manifest
+also captures the XGrammar manager hash, exact source and image parent,
+added runtime layer, and the verified checkpoint revision. Receipt:
+`qwen4-candidate-build-manifest-PsnjQiLa`.
