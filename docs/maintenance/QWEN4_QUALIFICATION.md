@@ -469,3 +469,26 @@ The standalone profile exposes `QWEN4_MAX_NUM_SEQS`,
 `QWEN4_GRAPH_CAPTURE_SIZES` for controlled comparisons. The wide
 profiles used MTP 3 and capture sizes `[1,2,4,8,16,32]` for eight
 sequences or `[1,2,4,8,16,32,64]` for sixteen.
+
+### Buffered and direct Engram under a measured cold start
+
+With the same source-built image, peer IPC, MTP 3, FP8 KV and graph
+profile, four 16,384-token prompts completed with identical output
+tokens in all three arms. Distinct prefix-cache salts kept vLLM prefix
+reuse from masking file reads. The cold buffered arm followed
+`POSIX_FADV_DONTNEED` on whole pages contained within the Engram tensor
+ranges only, with no global cache drop. Sampled Engram residency fell from
+120/640 to 1/640 pages before that arm.
+
+| Arm | Physical model-device reads | First / last TTFT |
+| --- | ---: | ---: |
+| Direct io_uring | 510.73 MiB | 3.49 / 12.81 s |
+| Buffered, after file-range eviction | 41.03 MiB | 3.45 / 12.68 s |
+| Buffered, repeated workload | 0.34 MiB | 3.42 / 12.65 s |
+
+Buffered I/O had much lower physical read traffic in this measured wave
+and similar latency. Direct I/O previously showed lower container memory;
+the two placements remain useful under different host-memory and storage
+constraints. The repeat warmed the tested access pattern, not the whole
+Engram table. This was a single wave per arm with the separate RDNA4 build
+active. Raw receipts are under `engram-buffered-filecache-Dp25Yv4O`.
