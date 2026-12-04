@@ -1110,3 +1110,39 @@ logs. The run does not establish kernel-by-kernel dispatch or a
 causal attribution from the count difference. It shows that disabling
 this packed decode path is insufficient to qualify exact-token
 consistency. Receipt: `qwen4-unpacked-gdn-drift-cWp4xHrk`.
+
+### RAM versus disk with the observed host-KV budgets
+
+With the same 44 GiB container limit, RAM-backed Engram served the
+four capacity waves using an 8 GiB host-KV budget. Both disk modes
+served the corresponding waves at 12 GiB. All 16 RAM outputs matched
+the direct-disk tokens and finish reasons. All modes recorded 10,880
+external prefix hits in their exact serial restore tests. The four
+waves reached 8, 3, 2, and 2 active requests at 8K, 32K, 64K, and 128K.
+
+| Engram / host KV | Peak cgroup memory | Host available after 128K wave | Median 128K TTFT |
+| --- | ---: | ---: | ---: |
+| RAM / 8 GiB | 44.00 GiB | 12.78 GiB | 37.64 s |
+| Buffered disk / 12 GiB | 27.99 GiB | 27.34 GiB | 39.07 s |
+| Direct io_uring / 12 GiB | 27.78 GiB | 27.72 GiB | 38.71 s |
+
+None of these waves produced a preemption, cgroup swap, or OOM.
+RAM reached the cgroup limit repeatedly, including at startup, with
+15,955 cumulative maximum-limit events by the end. Neither disk run
+hit the cgroup maximum in this comparison. At the tested limit,
+direct disk therefore provided an observed 4 GiB larger host-KV
+budget and about 15 GiB more host-available memory after the longest
+wave, with roughly one second higher median TTFT. The disk budget is
+a tested point, and the 12 GiB RAM attempt had previously failed to
+start under the same cap.
+
+For the 64 GB host, use direct io_uring for further production
+qualification when preserving memory headroom is the priority.
+Buffered disk remains useful when the page cache is warm. Keep
+concurrent host KV outside the production profile until it passes
+the exact restore gate. The matched capacity waves establish serving
+capacity while configured for host KV. The serialized test establishes
+that the connector actually restored an evicted prefix.
+Receipts: `qwen4-ram-hostkv8-capacity-GgkPek5p`,
+`qwen4-buffered-hostkv12-WXyBBgY5`, and
+`qwen4-direct-hostkv12-capacity-VSC02v1D`.
