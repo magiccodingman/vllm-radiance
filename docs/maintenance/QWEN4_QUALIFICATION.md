@@ -324,16 +324,21 @@ Receipts: `qwen4-transformers-history-m4UuN9wD` and
 `qwen4-packaged-history-fCHrkssi`.
 
 The downstream runtime stage packages the guarded filter without rebuilding
-native kernels. Stage `_patchlib.py`, `patch_from_json_filter.py`, `patch_qwen_tool_grammar.py`, the prepared
-`vllm/models/qwen4_exp/nvidia/ngram_embedding.py` module, and
-`upstream/vllm-qwen4-engram/Dockerfile.runtime` in a new build context.
-Copy the recipe as `Dockerfile` and place the prepared module at the
-context root as `ngram_embedding.py`. Verify
-the local base tag against the recorded source-built image ID before using
+native kernels. Prepare the runtime build context from the exact output of
+`prepare-source.sh` and retain the relative-path digests it prints.
+
+```bash
+bash upstream/vllm-qwen4-engram/prepare-runtime.sh "$QWEN4_CONTEXT" "$RUNTIME_CONTEXT" \
+  > "$RUN_ROOT/runtime-context.sha256"
+```
+
+The helper rejects an older prepared reader module before creating the
+runtime context. Verify the local base tag against the recorded
+source-built image ID before using
 it as `QWEN4_SOURCE_IMAGE`. Use the local Docker builder, `--network none`
 and `--pull=false`, then record the resulting image ID.
 
-The resulting image `sha256:21744b38ed8d5a18346f971c9c80da6be02dd4be2e988d3a317b5ebe1f6eb405`
+The earlier history-only image `sha256:21744b38ed8d5a18346f971c9c80da6be02dd4be2e988d3a317b5ebe1f6eb405`
 adds one layer and preserves the source image's entrypoint and command.
 The installed compiler passed all nine tool-history cases without a
 module mount, and installed XGrammar passed the paired whitespace and
