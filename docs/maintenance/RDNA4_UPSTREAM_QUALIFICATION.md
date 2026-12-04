@@ -90,3 +90,96 @@ fails the gate even if the generated text matches.
   verification token and dispatches multi-query split-KV up to eight query
   tokens under geometry and masking checks. Retain the installed
   implementation from [vLLM PR 56148](https://github.com/vllm-project/vllm/pull/56148).
+
+## Follow-up on 8K prefill
+
+The original TP2 receipts show that the slowdown depends on workload. At
+2,048 prompt tokens, native reduced median TTFT from 274 to 160 ms at
+concurrency one and from 520 to 298 ms at concurrency four. In the 8,128-input
+four-request wave, first-token times in completion order were 1.26, 2.19,
+3.11, and 3.90 s for stock and 2.39, 6.64, 10.62, and 12.41 s for native.
+The client submitted each wave within 2 ms. Server scheduling and GPU
+execution are both included in these times. The early first-token gap and
+the separation between subsequent completions warrant measuring both.
+
+The historical native tile A/B lowered median TTFT from 12.89 to 10.22 s
+at the same context budget. This establishes tile sensitivity within W4A16.
+It leaves the remaining gap to stock unresolved. The later 8.63 s result
+was a separate run. Do not attribute that additional difference to the tile
+change.
+
+The stock and native expert paths bind their kernel and convert weights at
+load time. The native Triton path carries swizzled packed weights and a
+precision configuration. A request-time switch to the stock W4A4 path would
+also change activation precision. A mixed scheduler iteration can contain
+prompt and generation tokens, so a switch based only on total row count
+would also misclassify mixed work. Keep the deployment-level fallback
+`RADIANCE_QUARK_MXFP4_MOE=0` and retain a single precision contract within each
+engine. Use the native profile for the qualified decode-oriented workload.
+Keep stock available where the 8K wave's TTFT or stock output behavior matters.
+
+### Local expert timing
+
+A single R9700 compared the untuned native image with the tuned local overlay
+candidate using matched seeded synthetic inputs, 256-wide experts (the TP2
+rank shape), one physical GPU, and 12 warm HIP-event samples per shape.
+
+| Rows | Untuned native | Tuned native |
+| --- | ---: | ---: |
+| 1 | 0.278 ms | 0.297 ms |
+| 256 | 0.631 ms | 0.640 ms |
+| 2,048 | 4.981 ms | 1.606 ms |
+| 4,096 | 14.303 ms | 3.127 ms |
+
+All four rows passed the numerical check in both arms. This measures expert
+forward time with synthetic routing. It excludes the TP collective, attention,
+scheduler and server queue. It demonstrates a large-batch kernel bottleneck in
+the untuned native path. The remaining tuned-versus-stock 8K TTFT gap still
+requires the matched server experiment. See the
+[local GPU 0 receipt](../../benchmarks/results/20261203-rdna4-upstream-qualification/local-gpu0-followup.json)
+for image IDs, raw samples, and the final local oracle.
+
+### Candidate and remaining validation
+
+Use the pinned stack in [the stack manifest](../../.radiance/stack.yaml).
+The local overlay candidate applies the patch twice to verify clean
+application and idempotence, without recompiling the base stack. A normal
+Dockerfile-built image from the review revision is the deployment candidate.
+Build that image from a clean checkout of the review revision:
+
+```bash
+revision=$(git rev-parse HEAD)
+docker build --build-arg BUILD_JOBS=1 \
+  --label "org.opencontainers.image.revision=$revision" \
+  -t "radiance-local:rdna4-${revision:0:12}" .
+```
+
+Run the changed-test selector and qualification planners from the checkout.
+Run the two expert commands inside the candidate image with the matching
+checkout's benchmark scripts and a writable evidence directory mounted.
+The dispatch check needs no GPU. The oracle needs one R9700.
+
+```bash
+python tools/radiance.py test changed
+python tools/radiance.py qualify upgrade
+python tools/radiance.py qualify release
+python benchmarks/bin/check_quark_mxfp4_moe_native.py --dispatch-only
+RADIANCE_QUARK_MXFP4_MOE=1 VLLM_ROCM_USE_AITER=1 \
+  python benchmarks/bin/check_quark_mxfp4_moe_native.py --output "$RUN_ROOT/quark-oracle.json"
+```
+
+The dispatch contract covers the flag, SiLU activation, geometry, TP size,
+explicit backend choice and LoRA exclusion. The CPU GDN contract rejects a
+false pass when the primer uses the wrong geometry, cache hits differ, the
+resumed iteration misses the required block range, or generated IDs drift.
+
+On dual R9700s, reproduce the two serving lanes with the same packaged image,
+checkpoint, prompts, token budget, and cache settings. Keep per-request TTFT
+and output receipts. Capture server queue and prefill histograms immediately
+before and after each wave and compare 2K and 8K prompt lengths at concurrency
+one and four. If the 8K gap persists, compare prefill budgets within each
+backend and capture the selected expert kernels at representative batch
+shapes. Re-run the sampled tool and open-object checks and the real
+multi-block GDN resume gate. Apply the other release gates from the
+qualification plan. Keep those receipts separate from historical results and
+from the single-card kernel probes.
