@@ -941,3 +941,27 @@ these prompts despite reclaim. Direct retained less non-shmem file
 memory at the final sample, 1.49 GiB compared with 1.94 GiB buffered.
 Avoid treating the buffered arm's read traffic as a cold-cache result.
 Receipt: `qwen4-engram-pressure-vtBLvAbM/summary.json`.
+
+### Engram row-read and synchronization trace
+
+A paired 8K C4 prefill probe on the reader-guard image instrumented
+only Engram staging and row reads. Each profile recorded both TP
+ranks. All four sampled completions matched by token IDs across
+buffered and io_uring. The file cache was warm for the measured waves.
+
+| Recorded per-rank scope | Buffered | io_uring |
+| --- | ---: | ---: |
+| Row reads, total | 54.14–54.38 ms | 150.05–150.11 ms |
+| Row reads, median per call | 0.47 ms | 1.26–1.28 ms |
+| Stream synchronization nested in staging | 5.91–5.92 s | 5.78–5.80 s |
+| Full staging scope | 6.07–6.08 s | 6.14–6.16 s |
+
+Device reads totaled 0.91 MiB buffered and 272.36 MiB direct. Slowest
+TTFT was 6.23 s buffered and 6.33 s direct. Stream synchronization
+waits for preceding GPU work, including dependencies needed to copy
+token IDs to the host. The nested timings must not be added, and the
+wait duration does not establish GPU idle time or recoverable latency.
+Most recorded staging time was stream wait, so NVMe reads alone do
+not explain the prefill duration of this warmed workload. Earlier
+prefill overlap tests remain the evidence for declining that prototype.
+Receipt: `qwen4-engram-lookup-profile-aML0kdLh/summary.json`.
