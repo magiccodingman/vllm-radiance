@@ -294,3 +294,24 @@ STACK_IMAGE="$base" RUNTIME="$base" CI_ARCH=gfx1201 \
 This source preparation was verified against the experimental reader and
 XGrammar layers. The resulting build is a qualification image. Production
 Radiance retains its separate stack ledger and release gates.
+
+### Integrated 128K and tool behavior
+
+The layered Engram plus XGrammar image served two sequential 130,048-token
+C# prompts, returning 32 output tokens each. TTFT was 34.21 and 30.14 seconds.
+The tests observed no preemptions, container swap, or OOM events. Peak
+container memory was 10.5 GiB and each request read about 1.63 GiB from
+the model NVMe. This establishes one sequential operating point only.
+The live request-local XGrammar probe passed both compact queries, and the
+full open-object wire gate passed 40 of 40 cases. Evidence is under
+`capacity-io_uring-128k-integrated-g9R14ReS` and
+`qwen4-integrated-tool-gates-t12dgUT3`.
+
+The sampled tool-schema gate initially failed all 30 requests at admission:
+its unchanged fixture sends reasoning effort medium, while the native
+Qwen4 tokenizer accepts low, high, xhigh and off. One explicit low request
+and one explicit high request each returned a valid click for the expected
+ref. The next matched run preserves the fixture and uses the existing
+server-level Qwen4 map for minimal to low, medium to low, and max to xhigh.
+Higher native levels and off are left to the renderer. The mapped profile
+still needs the unchanged sampled gate to pass.
