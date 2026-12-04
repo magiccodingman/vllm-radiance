@@ -1066,3 +1066,20 @@ viable lower-thread option for these shapes. Serving latency was
 effectively unchanged at this sample size. Keep 16 workers in the
 reference configuration used for the wider capacity and pressure
 measurements. Receipt: `qwen4-engram-worker-serving-wDeKexY9`.
+
+### Installed KV restore gate at the Qwen4 stack boundary
+
+All 16 automatic release CPU gates passed on the source tree at
+`a7a8e05` using the host Python without vLLM installed.
+Receipt: `qwen4-release-cpu-ds4wooiD`.
+
+The existing restore annotation check failed when explicitly run inside
+the packaged Qwen4 image `sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a`.
+The legacy fixture imports `FullAttentionSpec` and `KVCacheGroupSpec`
+from `vllm.v1.kv_cache_interface`. The pinned planner now takes
+`KVCacheLayerConfig` values and returns `KVCacheGroup` values. Draft
+identity and manager policy must be verified on that new contract.
+The source-only gate pass and earlier planner checks leave installed
+restore equivalence open. Retain the legacy check for the existing
+release stack.
+Receipt: `qwen4-installed-kv-restore-iEMMy4It`.
