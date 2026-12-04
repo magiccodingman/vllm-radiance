@@ -528,3 +528,27 @@ segmented host-prefix pool with direct Engram on this machine, whereas
 RAM Engram plus that pool failed within the tested memory envelope.
 It does not increase active GPU context capacity by 12 GiB. Receipts:
 `qwen4-hostkv-12g-hGoU931J` and `qwen4-hostkv-ram-12g-tPlmM6gv`.
+
+### GPU kernel profiling
+
+The immutable host scratch run `qwen4-profile-rocm-2AzzryaT` contains
+the profiler requests, compressed per-rank traces and `summary.json`.
+The source-built image ran TP2 with graph replay, MTP3, PCIe IPC
+collectives and direct asynchronous Engram. The bounded trace window
+covered warmed single-stream C# decode and a separate 8,192-token input.
+These are per-rank kernel durations, not application latency or a sum
+across both GPUs.
+
+| Kernel family | Decode rank 0 / 1 (ms) | Prefill rank 0 / 1 (ms) |
+| --- | ---: | ---: |
+| Total recorded GPU events | 384 / 428 | 3,429 / 3,451 |
+| QSA | 8 / 9 | 1,585 / 1,589 |
+| RCCL and other collectives | 63 / 130 | 423 / 458 |
+| GDN | 9 / 8 | 36 / 35 |
+| MoE | 72 / 71 | 314 / 313 |
+
+Several BF16 `wvSplitK_hf_sml_` projection variants were among the
+largest decode events on both ranks. The difference in RCCL kernel
+durations between ranks may include synchronization wait. These traces
+do not independently quantify Engram lookup latency. The prefill trace
+points to QSA as the largest GPU kernel cost for this workload.
