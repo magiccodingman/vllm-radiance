@@ -191,3 +191,13 @@ both requests issued approximately 14,400 physical reads and used distinct
 token sequences. Use matched restarts and longer workloads to discriminate
 I/O latency, GPU warmup and kernel compilation. Machine-readable receipts
 are under `control-decode-ab-Ywv6djb2` in the campaign scratch directory.
+
+The matched explicit direct pread run measured 60.8 short-decode TPS.
+It produced identical token IDs to io_uring for both 4,095-token C#
+requests and matched the RAM-backed short natural stop. Both I/O backends
+read the same physical NVMe byte counts. The warmed second request took
+0.85 seconds to first token with either backend. The first io_uring
+request coincided with in-inference Triton JIT warnings for the paged
+QSA and index expansion kernels. The pread run reused the existing
+kernel cache. The 6.43-second first io_uring measurement therefore is
+confounded by compilation and cannot be attributed to the reader.
