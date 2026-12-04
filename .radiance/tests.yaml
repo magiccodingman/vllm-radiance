@@ -256,6 +256,14 @@ tests:
   automatic: true
   ci: true
   description: Real Jinja replay preserves literal reasoning delimiters, tool values and existing Qwen/Vision prompt controls.
+- id: qwen-history-replay-image
+  class: contract
+  hardware: candidate-image
+  areas: [parser, structured-output, qwen4]
+  command: RADIANCE_QWEN_TEMPLATE_COMPILER=transformers python -m unittest discover -s tests -p test_qwen_history_replay.py -v
+  automatic: false
+  ci: false
+  description: Verify string and mapping tool history through the installed Transformers template compiler and filter.
 - id: kv-restore-output-cpu
   class: contract
   hardware: cpu

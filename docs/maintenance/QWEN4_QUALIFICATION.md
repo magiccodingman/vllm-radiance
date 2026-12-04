@@ -313,6 +313,16 @@ guards while assessing native replacements and overlap with existing
 Radiance behavior. This does not qualify the legacy release stack on
 the candidate base. Receipt: `qwen4-stack-overlay-audit-CJeGcyoL`.
 
+The Transformers filter drift was a guarded placement change. Later
+Transformers releases register two more template globals after the previous
+anchor. The compatibility patch now matches the common registration block
+and leaves both additional globals intact. The second application was
+a no-op. All nine history tests passed with the patched module mounted into
+the Qwen4 image and with the original production image's installed compiler.
+The test now relies on the installed filter instead of injecting it.
+The patched Qwen4 module still needs packaged-image validation.
+Receipt: `qwen4-transformers-history-m4UuN9wD`.
+
 ### Integrated 128K and tool behavior
 
 The layered Engram plus XGrammar image served two sequential 130,048-token
