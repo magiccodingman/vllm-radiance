@@ -857,7 +857,11 @@ verified actual pread under default seccomp and another verified actual
 io_uring under the scoped profile. All 26 reader tests passed in each
 container, including both explicit mismatch cases, and all nine
 installed chat-history cases passed without a source mount.
-Live qualification of this exact image remains in the queue.
+On dual R9700s, this exact image started with TP2, FP8 KV, MTP3 and
+active O_DIRECT io_uring. It passed both compactness settings for live
+XGrammar, 30 of 30 sampled tool-schema cases, and 40 of 40 streaming
+and non-streaming wire cases. The runner restarted the known-good parent.
+Live receipt: `qwen4-packaged-reader-live-7MdmSTb8`.
 Receipt: `qwen4-packaged-reader-contract-tNh51RLM`.
 
 
