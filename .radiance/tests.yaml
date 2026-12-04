@@ -642,6 +642,17 @@ tests:
   automatic: false
   ci: false
   description: In the installed Qwen4 image, require the selected Triton GDN prefill numerical and output layout checks to pass with no skips.
+- id: qwen4-native-kv-restore-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, kv-offload, speculative]
+  command: >-
+    PYTHONPATH="$(dirname "$QWEN4_VLLM_TESTS")" python -m pytest --noconftest
+    -q -rs -p no:cacheprovider "$QWEN4_VLLM_TESTS/v1/core/test_single_type_kv_cache_manager.py"
+    -k "external_computed_blocks_do_not_corrupt_free_pool or dflash_window_load_holds_only_the_window or dflash_window_chunk_after_load_backs_only_its_tail or dflash_window_tail_covers_reads_after_rejected_drafts"
+  automatic: false
+  ci: false
+  description: In the pinned Qwen4 image, require all 10 external-load, allocation, and draft-window checks to pass with no skips.
 - id: qwen4-long-context-tool-live
   class: correctness
   hardware: r9700-tp2

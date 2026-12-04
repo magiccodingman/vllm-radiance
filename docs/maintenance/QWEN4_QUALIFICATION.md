@@ -1083,3 +1083,14 @@ The source-only gate pass and earlier planner checks leave installed
 restore equivalence open. Retain the legacy check for the existing
 release stack.
 Receipt: `qwen4-installed-kv-restore-iEMMy4It`.
+
+The pinned stack's native cache manager passed all ten selected
+GPU-free tests in the same exact image. These cover external block pool
+accounting, loaded DFlash windows at aligned and unaligned token
+counts, accounting for the first chunk after a connector load, and
+tail coverage after rejected drafts. The registered
+`qwen4-native-kv-restore-image` gate uses these upstream fixtures
+against the installed runtime. These checks cover the allocation
+policy. Concurrent Qwen4 MTP restore still requires exact live
+trajectory evidence.
+Receipt: `qwen4-native-kv-restore-pi3wFntj`.
