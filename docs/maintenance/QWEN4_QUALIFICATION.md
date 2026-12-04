@@ -443,3 +443,29 @@ The repository source-only PR suite passed all 25 automatic gates. The
 first attempt discovered unrelated vLLM 0.22.1 from the benchmark venv,
 so the logged rerun used system Python with no installed vLLM. Installed
 Qwen4 behavior has its own source-built image and live receipts.
+
+### Wider admission probes
+
+Direct io_uring, native peer IPC, graph mode 2 and three-token MTP were
+held fixed. The 8- and 16-sequence profiles used 2.5 GiB FP8 KV per rank
+and a 6,144-token prefill budget. The caps were admission limits, and
+each request generated 32 tokens. The concurrent requests used distinct
+fixture prefixes. All waves finished with zero measured preemptions.
+
+| Input per request | Requests submitted | Peak sampled running | TTFT range |
+| --- | ---: | ---: | --- |
+| 32,512 tokens | 4 | 3 | 8.50–30.58 s |
+| 8,192 tokens | 8 | 8 | 1.55–13.03 s |
+| 8,192 tokens | 16 | 8 | 1.52–25.63 s |
+| 130,048 tokens | 2 | 2 | 26.08–51.70 s |
+
+The 16-request sample demonstrates burst handling with queueing.
+These are bounded runs while the separate RDNA4 source build was active.
+Receipts: `qwen4-capacity-c8-TYxSU8xp` and
+`qwen4-capacity-c16-mFUO9RMF`.
+
+The standalone profile exposes `QWEN4_MAX_NUM_SEQS`,
+`QWEN4_PREFILL_BUDGET`, `QWEN4_MTP_TOKENS`, and the list
+`QWEN4_GRAPH_CAPTURE_SIZES` for controlled comparisons. The wide
+profiles used MTP 3 and capture sizes `[1,2,4,8,16,32]` for eight
+sequences or `[1,2,4,8,16,32,64]` for sixteen.
