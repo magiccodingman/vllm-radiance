@@ -616,3 +616,25 @@ promotion, verify the current container and digest against that receipt.
 If rollback is required, stop the Qwen4 service to free both GPUs,
 restart the preserved production container and verify health and a real
 chat completion under the original service model name.
+
+### Repeated mixed-context capacity
+
+The direct io_uring candidate completed eight waves across two identical
+passes after restarting the service. Each request used a fresh cache salt
+and returned 32 output tokens. Concurrency below is the submitted wave
+size. Peak active sequences are observed scheduler samples.
+
+| Input tokens | Submitted concurrency | Peak active | Completed across both passes | TTFT range |
+| ---: | ---: | ---: | ---: | ---: |
+| 8,192 | 8 | 8 | 16 | 1.53–12.98 s |
+| 32,512 | 4 | 3 | 8 | 6.52–25.73 s |
+| 65,024 | 2 | 2 | 4 | 12.41–25.51 s |
+| 130,048 | 2 | 2 | 4 | 25.74–51.46 s |
+
+Scheduler preemptions stayed at zero. Container peak memory was 13.48 GiB,
+with no recorded cgroup OOM, no limit hits and zero swap at the final sample.
+Host available memory at the final sample was 40.1 GiB. GPU hotspot peaks
+were 81 and 82 °C over the sampled portion. The separate RDNA4 build was
+active. These waves establish repeatability at the tested points. They
+do not establish an extended soak or qualify concurrent host KV.
+Receipt: `qwen4-direct-mixed-capacity-XhY62ONh`.
