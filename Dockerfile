@@ -274,7 +274,7 @@ RUN set -eu; cd /opt/patches; \
              patch_dflash_fused_kv_fp8 patch_dflash_quant_exclusions patch_dflash_w4 \
              patch_dflash_selector_topk patch_gdn_metadata \
              patch_topk_composite \
-             patch_quark_mxfp4 patch_nvfp4_mxfp4 patch_quark_bf16_mtp patch_ar_maxbytes patch_ar_geometry \
+             patch_quark_mxfp4 patch_quark_mxfp4_moe patch_nvfp4_mxfp4 patch_quark_bf16_mtp patch_ar_maxbytes patch_ar_geometry \
              patch_kv_group_size patch_gdn_merge_inproj patch_dynwidth patch_verify_head \
              patch_kv_offload_registration patch_kv_offload_lifecycle patch_kv_offload_restore \
              patch_fp8_kv_sidecar \

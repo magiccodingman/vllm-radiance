@@ -415,6 +415,16 @@ patches:
       source: ggz14/radiance-vllm-mxfp4 lineage
       evidence: docs/MXFP4_W4A8_R9700.md
     v033_disposition: RETAIN_GUARDED
+  patch_quark_mxfp4_moe:
+    areas: [mxfp4, quark, quantization]
+    runner: both
+    reason: Route supported Qwen3.5 Quark MXFP4 experts through the installed AITER Triton backend on gfx1201.
+    tests_add: [quark-mxfp4-moe-native]
+    provenance:
+      kind: selective-adaptation
+      source: https://github.com/GGZ14/vllm-mxfp4/pull/21
+      upstream_commit: 0c97cb8d79e6ab0e5e20c8d3e6e1fbb1807be023
+    remove_when: Upstream offers an equivalent qualified gfx1201 Quark MXFP4 expert backend.
   patch_qwen3_toolparse:
     v030_disposition: RETAIN_UNCHANGED
     areas:
