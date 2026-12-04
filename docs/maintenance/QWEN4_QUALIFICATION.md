@@ -201,3 +201,29 @@ request coincided with in-inference Triton JIT warnings for the paged
 QSA and index expansion kernels. The pread run reused the existing
 kernel cache. The 6.43-second first io_uring measurement therefore is
 confounded by compilation and cannot be attributed to the reader.
+
+### 32K capacity and host KV restore
+
+With direct io_uring Engram, graph mode and one native MTP token, TP2
+completed two simultaneous 32,512-token C# requests with 32 output tokens
+each. TTFT was 7.94 and 11.11 seconds. Across the two-request 8K and 32K
+trials, the preemption counter did not increase. Peak container memory
+was 10.4 GiB, with zero swap or OOM events. Receipts are under
+`capacity-io_uring-32k-hUFwLDQX`.
+
+A separate loopback-only runtime allocated a 4 GiB native host KV pool.
+After the local GPU prefix cache was explicitly reset with the host cache
+retained, a 12,288-token repeat produced identical token IDs and recorded
+10,560 external prefix-hit tokens and 240,869,376 bytes loaded from host.
+That validates one serialized restore with QSA/GDN, FP8 KV and MTP active.
+
+Concurrent restore is unresolved. Two requests with the same 12,288-token
+prefix and distinct suffixes were compared against a cold run with the same
+two requests submitted concurrently. Only one host load was observed
+(10,560 external hit tokens), and neither generation matched its cold
+counterpart token-for-token. The cold run had zero external hits. A first
+run with serialized cold references also had a mismatch. These negative
+receipts are under `hostkv-restore-KwKDIaCw`. Repeat no-host-KV concurrent
+controls, then isolate restored cache groups and scheduling before enabling
+host KV in a qualified profile. The prefill-overlap candidate excludes
+host KV so the experiments can be interpreted separately.
