@@ -324,7 +324,7 @@ Receipts: `qwen4-transformers-history-m4UuN9wD` and
 `qwen4-packaged-history-fCHrkssi`.
 
 The downstream runtime stage packages the guarded filter without rebuilding
-native kernels. Stage `_patchlib.py`, `patch_from_json_filter.py`, the prepared
+native kernels. Stage `_patchlib.py`, `patch_from_json_filter.py`, `patch_qwen_tool_grammar.py`, the prepared
 `vllm/models/qwen4_exp/nvidia/ngram_embedding.py` module, and
 `upstream/vllm-qwen4-engram/Dockerfile.runtime` in a new build context.
 Copy the recipe as `Dockerfile` and place the prepared module at the
@@ -995,3 +995,24 @@ with a two-CPU quota and synthetic checkpoint-row selection. Keep the
 qualified serving measurements on the existing 16/16 configuration
 until a matched serving check establishes the effect of 4/16.
 Receipt: `qwen4-engram-queue-depth-Kd2LpSSx`.
+
+
+### Strict tool schemas at long context
+
+The packaged reader-guard image returned all exact nested values in
+the four automatic package probes at roughly 64K and 123K prompt
+tokens, in both streaming and non-streaming mode. The strict versions
+returned four admission errors. XGrammar rejected the client's
+floating-point export of the Int64 maximum. The exact integer
+`9223372036854775807` compiled with the remaining schema unchanged.
+Receipt: `qwen4-long-context-tool-replay-96u52QkU`.
+
+The native Qwen3/Qwen4 tag path now reuses Radiance's existing bounded
+Int64 compatibility helper. `RADIANCE_QWEN_INT64_BOUND_COMPAT=1`
+normalizes only eligible copied strict tool schemas and leaves
+the incoming request object intact. The default remains off.
+The packaged image
+`sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a`
+passed the installed XGrammar strict contract with alternating opt-in
+and default-off requests. Live replay with the opt-in remains pending.
+Receipt: `qwen4-packaged-native-int64-2jhbVFcp`.

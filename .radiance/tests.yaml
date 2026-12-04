@@ -642,6 +642,14 @@ tests:
   automatic: false
   ci: false
   description: In the installed Qwen4 image, require the selected Triton GDN prefill numerical and output layout checks to pass with no skips.
+- id: qwen4-native-int64-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_qwen_tool_grammar_image.py --native-int64
+  automatic: false
+  ci: false
+  description: Compile the strict native Qwen tag with the existing rounded Int64 opt-in and verify request isolation.
 - id: qwen4-xgrammar-live
   class: correctness
   hardware: r9700-tp2
