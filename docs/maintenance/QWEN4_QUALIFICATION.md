@@ -334,8 +334,12 @@ The resulting image `sha256:21744b38ed8d5a18346f971c9c80da6be02dd4be2e988d3a317b
 adds one layer and preserves the source image's entrypoint and command.
 The installed compiler passed all nine tool-history cases without a
 module mount, and installed XGrammar passed the paired whitespace and
-termination contract. Live gates already recorded for the parent still
-need a smoke on this exact assembled image.
+termination contract. The exact assembled image also started on both
+R9700s, passed the live default and request-local compact JSON checks,
+passed 30 of 30 sampled tool-schema requests, and passed all 40
+streaming and non-streaming open-object cases. The qualification runner
+restarted the known-good parent after the checks.
+Receipt: `qwen4-packaged-history-live-tfDxKnXZ`.
 
 ### Integrated 128K and tool behavior
 
