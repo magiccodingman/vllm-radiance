@@ -1,0 +1,288 @@
+{
+  "runtime_source_commit": "2f0bdfea7c03cb7c930c13994d43bec68d4db616",
+  "radiance_base_commit": "6bc98ed78541db19d394fe9cd73fd4d910c1a7a3",
+  "local_overlay_base_image": "sha256:232896e6c8359990cbc0d5551b514e547e8e8b702a2dd0a85cf79387f6faeaa3",
+  "stack_manifest_sha256": "e475aa86574ffabf1d3dbcf7c8ea5c4e32fee7c557b0b1767cb14fbc652f4f1a",
+  "device": "One Radeon AI PRO R9700, physical GPU 0 (gfx1201)",
+  "cuda_device_count_asserted": 1,
+  "torch_allocator_fraction": 0.35,
+  "container_ram_gib_no_swap": 10,
+  "timing": {
+    "rank_width": 256,
+    "rows": [
+      1,
+      256,
+      2048,
+      4096
+    ],
+    "samples_per_shape": 12,
+    "seed": 6887,
+    "scope": "synthetic expert forward, no server or cross-GPU collectives"
+  },
+  "changed_cpu_checks_passed": 26,
+  "local_overlay_dispatch_contract_passed": true,
+  "runs": {
+    "scoped": {
+      "image_id": "sha256:8b7ff48a8e21828085113ea34568d03b000f9e7483d1f2aedfec604f43d4491f",
+      "minimum_gpu0_free_mb": 25602,
+      "minimum_host_available_kib": 71249028,
+      "numeric_and_timing": {
+        "passed": true,
+        "cases": [
+          {
+            "rows": 1,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028066285885870457,
+            "passed": true,
+            "expert_forward_ms": [
+              0.29032498598098755,
+              0.2798050045967102,
+              0.2752450108528137,
+              0.27492499351501465,
+              0.33440500497817993,
+              0.284404993057251,
+              0.26540499925613403,
+              0.276203989982605,
+              0.2700439989566803,
+              0.2718450129032135,
+              0.30964499711990356,
+              0.4813680052757263
+            ]
+          },
+          {
+            "rows": 256,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.002863594563677907,
+            "passed": true,
+            "expert_forward_ms": [
+              0.6338099837303162,
+              0.6329299807548523,
+              0.6308910250663757,
+              0.6316499710083008,
+              0.6422100067138672,
+              0.6311709880828857,
+              0.6269710063934326,
+              0.6273699998855591,
+              0.6176909804344177,
+              0.6195700168609619,
+              0.6301310062408447,
+              0.6194900274276733
+            ]
+          },
+          {
+            "rows": 2048,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028734703082591295,
+            "passed": true,
+            "expert_forward_ms": [
+              5.024764060974121,
+              4.872682094573975,
+              4.8283209800720215,
+              4.775400161743164,
+              4.764678955078125,
+              4.990044116973877,
+              5.02596378326416,
+              5.179606914520264,
+              5.054444789886475,
+              5.078084945678711,
+              4.971203804016113,
+              4.8186798095703125
+            ]
+          },
+          {
+            "rows": 4096,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028734388761222363,
+            "passed": true,
+            "expert_forward_ms": [
+              15.00101089477539,
+              14.04035472869873,
+              14.261198997497559,
+              14.66932487487793,
+              13.80331039428711,
+              14.226118087768555,
+              14.612764358520508,
+              14.268359184265137,
+              14.921730041503906,
+              14.336560249328613,
+              13.883631706237793,
+              14.645284652709961
+            ]
+          }
+        ]
+      }
+    },
+    "scoped-tuned": {
+      "image_id": "sha256:aee918d8eb47379d3bf9200f592b5f27f653f80a81a3057ea089f8a0c9122c77",
+      "minimum_gpu0_free_mb": 25685,
+      "minimum_host_available_kib": 71602384,
+      "numeric_and_timing": {
+        "passed": true,
+        "cases": [
+          {
+            "rows": 1,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028066218364983797,
+            "passed": true,
+            "expert_forward_ms": [
+              0.38972699642181396,
+              0.31680500507354736,
+              0.537568986415863,
+              0.36064600944519043,
+              0.3042449951171875,
+              0.26800400018692017,
+              0.28944501280784607,
+              0.2694849967956543,
+              0.31976500153541565,
+              0.2233230024576187,
+              0.27916499972343445,
+              0.2638849914073944
+            ]
+          },
+          {
+            "rows": 256,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028635943308472633,
+            "passed": true,
+            "expert_forward_ms": [
+              0.6799309849739075,
+              0.7372530102729797,
+              0.6711710095405579,
+              0.6284909844398499,
+              0.6119700074195862,
+              0.6038100123405457,
+              0.5999699831008911,
+              0.6862919926643372,
+              0.6507710218429565,
+              0.6752510070800781,
+              0.6160510182380676,
+              0.5991299748420715
+            ]
+          },
+          {
+            "rows": 2048,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.002873470075428486,
+            "passed": true,
+            "expert_forward_ms": [
+              1.5483460426330566,
+              1.5327459573745728,
+              1.522665023803711,
+              1.646828055381775,
+              1.6202670335769653,
+              1.6787879467010498,
+              1.6913080215454102,
+              1.6363470554351807,
+              1.5923060178756714,
+              1.6237879991531372,
+              1.4974249601364136,
+              1.5266250371932983
+            ]
+          },
+          {
+            "rows": 4096,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.00287343910895288,
+            "passed": true,
+            "expert_forward_ms": [
+              3.0718510150909424,
+              3.1122119426727295,
+              3.306256055831909,
+              3.1409730911254883,
+              3.1604130268096924,
+              3.1830530166625977,
+              3.1544129848480225,
+              3.107532024383545,
+              3.091531991958618,
+              3.0372509956359863,
+              3.198374032974243,
+              3.0374510288238525
+            ]
+          }
+        ]
+      }
+    },
+    "final-oracle": {
+      "image_id": "sha256:aee918d8eb47379d3bf9200f592b5f27f653f80a81a3057ea089f8a0c9122c77",
+      "minimum_gpu0_free_mb": 24754,
+      "minimum_host_available_kib": 71070412,
+      "numeric_and_timing": {
+        "passed": true,
+        "cases": [
+          {
+            "rows": 1,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028066218364983797,
+            "passed": true
+          },
+          {
+            "rows": 8,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028878790326416492,
+            "passed": true
+          },
+          {
+            "rows": 64,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028773134108632803,
+            "passed": true
+          },
+          {
+            "rows": 256,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.002865292364731431,
+            "passed": true
+          },
+          {
+            "rows": 2048,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.002874583937227726,
+            "passed": true
+          },
+          {
+            "rows": 4096,
+            "intermediate_per_rank": 256,
+            "relative_error": 0.0028727310709655285,
+            "passed": true
+          },
+          {
+            "rows": 1,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0029220515862107277,
+            "passed": true
+          },
+          {
+            "rows": 8,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0028816096018999815,
+            "passed": true
+          },
+          {
+            "rows": 64,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0028631712775677443,
+            "passed": true
+          },
+          {
+            "rows": 256,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0028834084514528513,
+            "passed": true
+          },
+          {
+            "rows": 2048,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0028739820700138807,
+            "passed": true
+          },
+          {
+            "rows": 4096,
+            "intermediate_per_rank": 512,
+            "relative_error": 0.0028751003555953503,
+            "passed": true
+          }
+        ]
+      }
+    }
+  }
+}

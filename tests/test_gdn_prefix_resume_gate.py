@@ -1,0 +1,60 @@
+"""Exercise the live GDN gate's acceptance criteria without a serving process."""
+
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/bin"))
+import check_gdn_prefix_resume_live as gate
+
+
+class GDNGateTests(unittest.TestCase):
+    def run_case(self, *, cached=32, primer_size=33, steps=1, oversized=0,
+                 resumed_ids=(3, 4)):
+        block = 16
+        budget = 64
+        prompt = list(range(75))
+        requests = []
+
+        def request(method, url, payload, timeout):
+            self.assertEqual(method, "POST")
+            if url.endswith("/tokenize"):
+                return {"tokens": prompt}
+            requests.append(payload)
+            index = len(requests) - 1
+            ids = ([3, 4], [3], list(resumed_ids))[index]
+            return {
+                "choices": [{"token_ids": ids, "text": "same", "finish_reason": "length"}],
+                "usage": {
+                    "prompt_tokens": (75, primer_size, 75)[index],
+                    "prompt_tokens_details": {"cached_tokens": (0, 0, cached)[index]},
+                },
+            }
+
+        before = {31: 4, budget: 5, float("inf"): 5}
+        after = {31: 6, budget: 7 + steps, float("inf"): 7 + steps + oversized}
+        with patch.object(gate, "request_json", side_effect=request), patch.object(
+            gate, "iteration_buckets", side_effect=[before, after]
+        ):
+            result = gate.run_case("http://unused", "test", "fixture", block, budget)
+        self.assertEqual(requests[1]["prompt"], prompt[:33])
+        self.assertEqual(requests[2]["prompt"], prompt)
+        self.assertEqual(requests[1]["cache_salt"], requests[2]["cache_salt"])
+        self.assertNotEqual(requests[0]["cache_salt"], requests[2]["cache_salt"])
+        return result
+
+    def test_accepts_exact_multi_block_resume(self):
+        self.assertTrue(self.run_case()["passed"])
+
+    def test_rejects_false_positive_evidence(self):
+        for case in (
+            {"cached": 16},
+            {"primer_size": 32},
+            {"steps": 0},
+            {"steps": 2},
+            {"oversized": 1},
+            {"resumed_ids": (3, 5)},
+        ):
+            with self.subTest(case=case):
+                self.assertFalse(self.run_case(**case)["passed"])

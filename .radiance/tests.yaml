@@ -37,7 +37,7 @@ change_map:
 - pattern: ^benchmarks/conformance/
   areas:
   - conformance
-- pattern: '^(radiance_mxfp4|patch_quark_|mxfp4-configs/|docs/MXFP4)'
+- pattern: '^(radiance_mxfp4|patch_quark_|benchmarks/bin/check_quark_mxfp4_moe_native|docker-compose\.quark-moe\.yml|mxfp4-configs/|docs/MXFP4)'
   areas: [mxfp4]
 - pattern: '^(radiance_nvfp4|patch_nvfp4|benchmarks/bin/.*nvfp4)'
   areas: [nvfp4, mxfp4]
@@ -45,7 +45,7 @@ change_map:
   areas:
   - verify-head
   - sampling
-- pattern: '^(radiance_gdn|patch_gdn_)'
+- pattern: '^(radiance_gdn|patch_gdn_|benchmarks/bin/check_gdn_prefix_resume_live|tests/test_gdn_prefix_resume_gate\.py$)'
   areas: [gdn]
 - pattern: '^(radiance_draft|patch_dflash_|patch_dynwidth|patch_verify_head)'
   areas: [dflash, speculative]
@@ -98,9 +98,9 @@ change_map:
 - pattern: '^(radiance_arnq\.py$|tests/test_fp8_stream_install\.py$)'
   areas: [mxfp4, allreduce]
 profiles:
-  pr: [lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
-  upgrade: [lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu]
-  release: [lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu]
+  pr: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
+  upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
+  release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
 tests:
 - id: lfm3-payload-checkout-cpu
   class: contract
@@ -517,6 +517,38 @@ tests:
   automatic: true
   ci: true
   description: Exercise rank-major TP2 layout and rollback invariants without a GPU.
+- id: quark-mxfp4-moe-dispatch-image
+  class: contract
+  hardware: candidate-image
+  areas: [mxfp4, quark]
+  command: python benchmarks/bin/check_quark_mxfp4_moe_native.py --dispatch-only
+  automatic: false
+  ci: false
+  description: Check the installed Quark dispatch predicate and stock fallback exclusions without allocating GPU memory.
+- id: quark-mxfp4-moe-native
+  class: correctness
+  hardware: r9700
+  areas: [mxfp4, quark]
+  command: 'RADIANCE_QUARK_MXFP4_MOE=1 VLLM_ROCM_USE_AITER=1 python benchmarks/bin/check_quark_mxfp4_moe_native.py --output "$RUN_ROOT/quark-mxfp4-moe-native.json"'
+  automatic: false
+  ci: false
+  description: Compare installed AITER W4A16 expert outputs to an independent FP32 reference for native TP1 and TP2 rank shapes.
+- id: gdn-prefix-resume-gate-cpu
+  class: contract
+  hardware: cpu
+  areas: [gdn, kv-offload]
+  command: python -m unittest discover -s tests -p test_gdn_prefix_resume_gate.py
+  automatic: true
+  ci: true
+  description: Reject false passes from malformed primers, cache hits, iteration geometry, and output drift.
+- id: gdn-prefix-resume-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [gdn, kv-offload]
+  command: 'python benchmarks/bin/check_gdn_prefix_resume_live.py --base-url "$BASE_URL" --model "$MODEL_NAME" --cache-block-tokens "$GDN_CACHE_BLOCK_TOKENS" --prefill-budget "$GDN_PREFILL_BUDGET" --output "$RUN_ROOT/gdn-prefix-resume.json"'
+  automatic: false
+  ci: false
+  description: Compare cold and resumed greedy token trajectories after a real hybrid prefix hit with a multi-block suffix.
 - id: kv-offload-restore-cpu
   class: contract
   hardware: cpu
