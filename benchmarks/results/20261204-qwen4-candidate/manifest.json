@@ -1,0 +1,54 @@
+{
+  "radiance_revision_at_receipt": "55bd15841f2332b168e81d569c7975f4942ec607",
+  "vllm_revision": "937ab3837e9b19af5e79681c800e3c2edd3920e5",
+  "upstream_imports": [
+    {
+      "pull_request": 69479,
+      "commit": "7bbf3d4b5aee9e80137d476d15889114828e7420",
+      "scope": "ROCm disk-backed Engram"
+    },
+    {
+      "pull_request": 66464,
+      "commit": "4b93f3bd425e6e021250644e66deeaca50709812",
+      "scope": "Direct filesystem reads and batched io_uring"
+    }
+  ],
+  "rocm_runtime": "vllm/vllm-openai-rocm@sha256:e5babe13cc8ac4e094e86137090864bef6a7f6d32330d54e7d82a8011dde8654",
+  "source_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "candidate_image": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "candidate_layer": "sha256:6a584d76ca39819845550535ed810753bbd171bdce2bba7a1caa22e80e29f8c8",
+  "runtime_context_sha256": {
+    "Dockerfile": "7a87d28b41bf7e0da2fccf435f62b5b2f77ce5ad7427820d68b5239d02e1b6ab",
+    "_patchlib.py": "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085",
+    "ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "patch_from_json_filter.py": "24b6604924b7e60b0d9e29b64b3accc7688022e678cffc77e903084fc0ed6b42",
+    "patch_qwen_tool_grammar.py": "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60"
+  },
+  "installed": {
+    "python": "3.14.10",
+    "hip": "7.16.26385",
+    "packages": {
+      "vllm": "0.34.1rc1.dev0+g937ab3837.rocm101",
+      "torch": "2.14.0+rocm10.1.0",
+      "torchvision": "0.29.2+rocm10.1.0",
+      "transformers": "5.25.1",
+      "triton": "3.8.0+git669b31ac.rocm10.1.0",
+      "amd-aiter": "0.1.29.post1",
+      "xgrammar": "0.2.9"
+    },
+    "installed_sha256": {
+      "transformers/utils/chat_template_utils.py": "ede63b3642322d84810bb09f214fb6a10329e9e5d24ad15f4a24d64bbad75ac5",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+      "vllm/tool_parsers/structural_tag_registry.py": "cbcd3d7036c6e7d30df77255985f2c9f95c50e1f4b46aba880260ee3435d5503",
+      "vllm/v1/structured_output/__init__.py": "4d552d90bd877453b60d5d1febdf9473810aca19960b7d523219c8fe14dc2baa"
+    }
+  },
+  "model": {
+    "repository": "Qwen/Qwen4-35B-A3B-FP8",
+    "revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "verified_files": 55
+  },
+  "model_verification_manifest_sha256": "7c9fb0018e220f502dc768ff55874fe0145fd86d87c66059df911a05a006c4f1",
+  "deployment_render_receipt": "qwen4-int64-deployment-render-0rYS9tP1",
+  "qualification_state": "candidate"
+}
