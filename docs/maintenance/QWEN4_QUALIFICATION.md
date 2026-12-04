@@ -249,3 +249,27 @@ prototype and warm comparison under `capacity-io_uring-overlap-32k-hjohIZXp`
 and `capacity-io_uring-no-overlap-warm-Rk1IBrTJ`. Reconsider only with an
 implementation that can account for predicted rows that are read but not
 reused and a matched workload showing a material gain.
+
+### 64K capacity and structured-output packaging
+
+The direct io_uring Engram control with 2.5 GiB of FP8 KV per rank,
+two admitted sequences and native one-token MTP completed two concurrent
+65,024-token prompts, each with 32 generated tokens. TTFT was 27.34 and
+37.20 seconds with no preemptions, container swap or OOM events. Peak
+container memory was 10.1 GiB. The first test attempt was rejected by
+the tokenization endpoint because the untokenized harness input was
+too long; the retry tokenized in bounded chunks and submitted exact
+token counts. Results are under `capacity-io_uring-64k-retry-fEt0QkXW`.
+
+On the same 64K profile the warmed short-decode median was 105.2 TPS
+across three runs. This is an operating observation, with a different
+context and graph capture profile from the earlier 8K comparison.
+Do not attribute the gain to a single setting without a matched test.
+
+The isolated Engram plus XGrammar image
+`sha256:26a0a2295bfa3ff9f5c95410db3c7b84e4e12b1acb27f6de7cddc554e60a5cdf`
+installs the existing request-local whitespace patch using the pinned
+runtime's Python 3.14 package path. The installed-image gate passed
+interleaved schema and open-object requests, Unicode escapes, and EOS
+termination. This is the focused Qwen4 image layer. Other applicable
+Radiance runtime overlays and full upgrade gates still require qualification.
