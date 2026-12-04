@@ -132,3 +132,22 @@ TP ranks. The inspected scheduler exposes reusable-prefix lookup and restore,
 so additional host bytes cannot be counted as an equal increase in active
 GPU KV. Measure restored groups and work avoided separately from peak active
 context and concurrency, with controls for QSA, GDN resume and MTP.
+
+### Control build iteration
+
+The all-source control reached a 1,837-object FlashAttention rebuild while
+the host was still serving Qwen3.8. For the control, reuse the upstream
+ROCm 10.1 base image
+`vllm/vllm-openai-rocm@sha256:e5babe13cc8ac4e094e86137090864bef6a7f6d32330d54e7d82a8011dde8654`
+as both stack and runtime. Compile public vLLM `937ab3837` for gfx1201 from
+an archive of the pinned source. Build-only changes bound CMake work to two
+jobs and stamp an explicit local version tied to that source SHA.
+
+The base reports PyTorch 2.14.0+rocm10.1.0 with gfx1201 objects, Triton
+3.8.0+git669b31ac.rocm10.1.0, AITER 0.1.29.post1, XGrammar 0.2.9 and
+Transformers 5.25.1. The baked AITER arch label covers gfx942/gfx950, so
+verify the actual gfx1201 dispatch on hardware before relying on an AITER
+path. Use the control to compare native behavior and measure dispatch.
+The verified checkpoint's Qwen4Tokenizer generated 30 identical native
+chat tokens on two invocations with Transformers 5.25.1 in a non-root
+CPU-only container with no network access.
