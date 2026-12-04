@@ -440,8 +440,11 @@ text and finish reason. This gate did not use host KV. The receipt is
 
 The source-built image recovered distinct embedded configuration codes
 at 65,024 and 130,048 input tokens, at offsets 26,021 and 91,045 tokens.
-These two probes exercise long-context retrieval under native QSA with
-FP8 KV and direct Engram. Receipt: `qwen4-qsa-long-retrieval-gkWrSMB6`.
+Both emitted the exact code on the first line and then continued with
+question text. These probes demonstrate long-context retrieval under
+native QSA with FP8 KV and direct Engram. Exact whole-response format
+remains a separate requirement.
+Receipt: `qwen4-qsa-long-retrieval-gkWrSMB6`.
 
 The image inherited `HSA_ENABLE_IPC_MODE_LEGACY=1`, while ai-deploy
 uses the in-tree amdgpu driver. Direct RCCL peer transport failed at
