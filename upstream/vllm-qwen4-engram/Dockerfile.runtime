@@ -1,0 +1,5 @@
+ARG QWEN4_SOURCE_IMAGE
+FROM ${QWEN4_SOURCE_IMAGE}
+
+RUN --mount=type=bind,source=.,target=/opt/radiance-patches,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_from_json_filter.py

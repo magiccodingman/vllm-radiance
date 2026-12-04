@@ -320,8 +320,22 @@ and leaves both additional globals intact. The second application was
 a no-op. All nine history tests passed with the patched module mounted into
 the Qwen4 image and with the original production image's installed compiler.
 The test now relies on the installed filter instead of injecting it.
-The patched Qwen4 module still needs packaged-image validation.
-Receipt: `qwen4-transformers-history-m4UuN9wD`.
+Receipts: `qwen4-transformers-history-m4UuN9wD` and
+`qwen4-packaged-history-fCHrkssi`.
+
+The downstream runtime stage packages the guarded filter without rebuilding
+native kernels. Stage only `_patchlib.py`, `patch_from_json_filter.py` and
+`upstream/vllm-qwen4-engram/Dockerfile.runtime` in a new build context. Verify
+the local base tag against the recorded source-built image ID before using
+it as `QWEN4_SOURCE_IMAGE`. Use the local Docker builder, `--network none`
+and `--pull=false`, then record the resulting image ID.
+
+The resulting image `sha256:21744b38ed8d5a18346f971c9c80da6be02dd4be2e988d3a317b5ebe1f6eb405`
+adds one layer and preserves the source image's entrypoint and command.
+The installed compiler passed all nine tool-history cases without a
+module mount, and installed XGrammar passed the paired whitespace and
+termination contract. Live gates already recorded for the parent still
+need a smoke on this exact assembled image.
 
 ### Integrated 128K and tool behavior
 
