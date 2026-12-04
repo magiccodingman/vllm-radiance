@@ -915,3 +915,29 @@ Receipt: `qwen4-packaged-mixed-soak-ncUYAEHO/summary.json`.
   gfx1201 kernel bottlenecks.
 
 Receipt: `qwen4-tracked-upstreams-mQMErYMT`.
+
+### Buffered and direct Engram under cgroup reclaim
+
+The packaged reader-guard image ran both modes with a 12 GiB native
+host KV pool, 32 GiB hard container limit, no container swap, and a
+27 GiB reclaim threshold set after startup. Two passes each submitted
+8K C8, 32K C4 and 128K C2. All 28 requests matched across modes by
+token IDs and finish reason. Both modes restored the serialized
+10,880-token host prefix exactly. The sampler observed zero preemptions
+and no OOM or swap in either arm.
+
+Buffered recorded 402 reclaim-threshold events and no hard-limit events.
+Direct reached the 32 GiB cap during startup, recorded 3,271 hard-limit
+events there, and added none during the measured waves. Its workload
+added no reclaim-threshold events. Measured cgroup memory stall time
+increased by about 1.4 ms for buffered and did not increase for direct
+after the first sample. This is a bounded reclaim test with limited
+steady-state stall, rather than sustained severe pressure.
+
+The second 128K wave had median TTFT of 38.19 s buffered and 38.51 s
+direct. Across all six waves measured NVMe reads were 23.30 MiB buffered
+and 6.74 GiB direct. Buffered retained an effective warm cache for
+these prompts despite reclaim. Direct retained less non-shmem file
+memory at the final sample, 1.49 GiB compared with 1.94 GiB buffered.
+Avoid treating the buffered arm's read traffic as a cold-cache result.
+Receipt: `qwen4-engram-pressure-vtBLvAbM/summary.json`.
