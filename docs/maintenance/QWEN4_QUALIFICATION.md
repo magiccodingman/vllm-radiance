@@ -502,3 +502,11 @@ host-KV mismatch cannot be attributed solely to the connector. It does
 not prove equivalence of host restores. Keep the exact replay checks,
 record scheduling and cache effects separately, and keep concurrent host
 KV outside qualified profiles. Receipt: `qwen4-no-hostkv-determinism-H032CYV1`.
+
+Run `python tools/radiance.py test qwen4` to select the common CPU checks
+and the Qwen4-specific installed-image and live gates. For the reader test,
+mount the prepared upstream test directory as `QWEN4_VLLM_TESTS` inside
+the built image, provide a writable test temp directory, and run with
+`QWEN4_READER_BACKEND=pread` under default Docker seccomp and
+`QWEN4_READER_BACKEND=io_uring` under the scoped profile. The test requires
+the expected backend before running the upstream byte-level cases.

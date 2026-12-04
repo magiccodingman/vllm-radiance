@@ -13,6 +13,8 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
+  areas: [qwen4]
 - pattern: '^(radiance_draft_gpu\.py$|radiance_draft\.py$|benchmarks/bin/check_draft_confidence\.py$)'
   areas: [draft-confidence, dflash, speculative]
 - pattern: '^(patch_lfm3_|upstream/vllm-lfm3/|benchmarks/bin/check_lfm3_|docker-compose\.lfm3)'
@@ -544,7 +546,7 @@ tests:
 - id: gdn-prefix-resume-live
   class: correctness
   hardware: r9700-tp2
-  areas: [gdn, kv-offload]
+  areas: [gdn, kv-offload, qwen4]
   command: 'python benchmarks/bin/check_gdn_prefix_resume_live.py --base-url "$BASE_URL" --model "$MODEL_NAME" --cache-block-tokens "$GDN_CACHE_BLOCK_TOKENS" --prefill-budget "$GDN_PREFILL_BUDGET" --output "$RUN_ROOT/gdn-prefix-resume.json"'
   automatic: false
   ci: false
@@ -576,7 +578,7 @@ tests:
 - id: xgrammar-request-whitespace-image
   class: contract
   hardware: candidate-image
-  areas: [structured-output, parser]
+  areas: [structured-output, parser, qwen4]
   command: python benchmarks/bin/check_xgrammar_request_whitespace.py
   automatic: false
   ci: false
@@ -589,6 +591,24 @@ tests:
   automatic: false
   ci: false
   description: Replay the KORMo synthetic action on an isolated candidate-image endpoint.
+- id: qwen4-engram-reader-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4]
+  command: >-
+    python -c 'import os; from vllm import fs_io_C; expected = os.environ["QWEN4_READER_BACKEND"]; actual = fs_io_C.read_spans_init(4, 8); assert actual == expected, (actual, expected)'
+    && python -m pytest -q "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_ple_disk_reader.py"
+  automatic: false
+  ci: false
+  description: Check the installed reader under both Docker profiles with an explicit expected backend.
+- id: qwen4-xgrammar-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4]
+  command: 'python benchmarks/bin/check_xgrammar_request_whitespace_live.py --port "$QWEN4_TEST_PORT" --model "$MODEL_NAME"'
+  automatic: false
+  ci: false
+  description: Verify native Qwen4 request-local compact JSON on the packaged TP2 endpoint.
 - id: qwen-open-object-image
   class: contract
   hardware: candidate-image
@@ -624,7 +644,7 @@ tests:
 - id: tool-schema-live
   class: correctness
   hardware: r9700-tp2
-  areas: [parser, structured-output, speculative]
+  areas: [parser, structured-output, speculative, qwen4]
   command: 'BASE_URL=http://127.0.0.1:8000/v1 MODEL_NAME="$MODEL_NAME" ATTEMPTS=30 benchmarks/bin/run_tool_schema_gate.sh'
   automatic: false
   ci: false
@@ -632,7 +652,7 @@ tests:
 - id: open-object-tool-live
   class: correctness
   hardware: r9700-tp2
-  areas: [parser, structured-output]
+  areas: [parser, structured-output, qwen4]
   command: 'python benchmarks/bin/run_open_object_tool_gate.py --base-url http://127.0.0.1:8000/v1 --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/open-object"'
   automatic: false
   ci: false
