@@ -1016,5 +1016,11 @@ true integer maximum directly without the opt-in.
 The packaged image
 `sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a`
 passed the installed XGrammar strict contract with alternating opt-in
-and default-off requests. Live replay with the opt-in remains pending.
+and default-off requests. The same image with the explicit opt-in
+passed all eight live replays. The four strict cases now completed at
+64,516 and 122,877 measured prompt tokens and matched every nested
+value and JSON type. Automatic cases continued to pass at 64,511
+and 122,872 tokens. The existing client validator drives the
+registered `qwen4-long-context-tool-live` gate.
+Live receipt: `qwen4-long-context-int64-compat-dWluGyHW`.
 Receipt: `qwen4-packaged-native-int64-2jhbVFcp`.

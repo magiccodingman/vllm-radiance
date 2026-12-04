@@ -642,6 +642,14 @@ tests:
   automatic: false
   ci: false
   description: In the installed Qwen4 image, require the selected Triton GDN prefill numerical and output layout checks to pass with no skips.
+- id: qwen4-long-context-tool-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_long_context_tool_replay.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT/v1" --model "$MODEL_NAME" --capture-root "$RUN_ROOT"'
+  automatic: false
+  ci: false
+  description: With the explicit Int64 compat profile, require exact auto and strict tool values at 64K and 123K across body and streaming responses.
 - id: qwen4-native-int64-image
   class: contract
   hardware: candidate-image
