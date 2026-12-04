@@ -492,3 +492,13 @@ the two placements remain useful under different host-memory and storage
 constraints. The repeat warmed the tested access pattern, not the whole
 Engram table. This was a single wave per arm with the separate RDNA4 build
 active. Raw receipts are under `engram-buffered-filecache-Dp25Yv4O`.
+
+The follow-up negative control ran the same distinct-suffix prompts with
+host KV disabled, unique GPU cache salts, and the direct Engram, MTP 3,
+peer-IPC profile. The two concurrent repetitions differed for both
+prompts; one also changed the requested identifier. This is evidence of
+batch-dependent output variation without a host restore, so the earlier
+host-KV mismatch cannot be attributed solely to the connector. It does
+not prove equivalence of host restores. Keep the exact replay checks,
+record scheduling and cache effects separately, and keep concurrent host
+KV outside qualified profiles. Receipt: `qwen4-no-hostkv-determinism-H032CYV1`.
