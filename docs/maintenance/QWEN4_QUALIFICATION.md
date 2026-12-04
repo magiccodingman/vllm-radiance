@@ -895,3 +895,23 @@ stayed at or above 37.91 GiB and sampled GPU hotspots peaked at 82 and
 explicit-reader image has its own live gate. The runner restarted the
 known-good parent after the soak.
 Receipt: `qwen4-packaged-mixed-soak-ncUYAEHO/summary.json`.
+
+### Tracked upstream snapshot
+
+- [StillDeadcode Radiance 2.5.0](https://codeberg.org/StillDeadcode/radiance/src/commit/e96d7d3f0f510e583c915d0cf1e2752199064b24/docs/QWEN4-35B.md)
+  adds a standalone Qwen4 path with GQA8, four-token QSA pages, BF16
+  and INT8 KV kernels, and IQR/IQ8R recipes. The released data gives a
+  kernel and quantization reference. Its documented cache and weight
+  formats differ from this FP8-weight, FP8-KV TP2 qualification.
+- [GGZ14's Codeberg overlay](https://codeberg.org/ggz14/radiance-vllm-mxfp4/commit/df0af7cf6bacaf9c305102d758d70a408b2cc4dd)
+  still leads with its vLLM 0.32 R9700 port. The host embedding work and
+  earlier lazy-GDN finding inform tests, while the current Qwen4 baseline
+  uses the native Engram path.
+- [AITER at 86f6e516](https://github.com/ROCm/aiter/tree/86f6e51617a400024be6a826c1aa2554138d85c0)
+  has a gfx1201 unified-attention crossover gate (#9015) and a missing
+  default GEMM config fix (#9014). Neither changes the native QSA path in
+  the current profile. The Qwen4 MoE tuning rows (#9198) target gfx950 BF16.
+  Retain the coherent pinned dependency stack while we isolate specific
+  gfx1201 kernel bottlenecks.
+
+Receipt: `qwen4-tracked-upstreams-mQMErYMT`.
