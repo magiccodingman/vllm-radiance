@@ -1158,3 +1158,34 @@ pread and io_uring backends, and each passed all 26 reader cases from
 the current tracked payload, including explicit backend mismatch
 behavior. Only fixture files were mounted, and the io_uring arm used
 the scoped seccomp profile. Receipt: `qwen4-exact-image-cpu-AW1FwqQI`.
+
+### Prefill chunk boundary replay
+
+The same two 5,129-token prompts ran with a 6,144-token budget and
+a 4,096-token budget on the same synchronous, non-speculative TP2
+image. In the first serial pass, iteration logs show each request
+prefilled in one 5,129-token step at the larger budget and in
+2,112-token and 3,017-token steps at the smaller budget.
+
+| Prefill budget | Paired differences vs serial | Fresh prefill vs decode differences |
+| --- | ---: | ---: |
+| 6,144 | 4 / 8 | 1 / 8 |
+| 4,096 | 8 / 8 | 4 / 8 |
+
+The two initial serial trajectories both changed across budgets, and
+serial repeat differences occurred at both budgets. Splitting prefill
+correlates with more drift on these prompts, but a split is unnecessary
+to reproduce it. Both paired arms reached two active generation
+requests. This narrows the next numerical investigation to the
+prefill/decode handoff and the batched decode step. It does not identify
+the responsible operator or qualify concurrent host-KV restore.
+Receipt: `qwen4-prefill-chunk-replay-vgk4OFBa`.
+
+The assembled Int64 image's standalone Compose render matches the
+tested inference arguments, model mount, PCI device mappings, IPC
+environment, scoped seccomp contents and no-swap 44 GiB limit.
+The Compose cache volume is separate from the benchmark bind mount,
+and benchmark-only telemetry is excluded. The original exited
+production container and image identity matched the private rollback
+record. Verification was render-only.
+Receipt: `qwen4-int64-deployment-render-0rYS9tP1`.
