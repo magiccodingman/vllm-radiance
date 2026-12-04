@@ -1189,3 +1189,18 @@ and benchmark-only telemetry is excluded. The original exited
 production container and image identity matched the private rollback
 record. Verification was render-only.
 Receipt: `qwen4-int64-deployment-render-0rYS9tP1`.
+
+### Exact-image strict streaming repeat
+
+The canonical long-context replay on the assembled Int64 candidate
+passed seven of eight cases. The 64,516-token strict streaming case
+finished with `tool_calls` but returned no tool-call delta. Its request
+hash matches the earlier passing request, which emitted three
+tool-call deltas. The failing response emitted reasoning and an empty
+content delta. The paired non-streaming strict request and both
+strict requests at 122,877 tokens passed. The same live run passed the
+XGrammar compact/default checks. Its sustained-load stage did not run
+because the exact tool gate exited nonzero. Preserve this failure in
+qualification. The archived responses lack generated token IDs, so
+they cannot distinguish missing generation from parser loss.
+Receipt: `qwen4-exact-image-live-zXw2WHZg`.
