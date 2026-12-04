@@ -22,21 +22,28 @@ the same seeded requests, with two decode repetitions at each concurrency.
 
 | Decode concurrency | Stock W4A4 emulation | Native W4A16 |
 | --- | ---: | ---: |
-| 1 | 9.76 tok/s | 64.25 tok/s |
-| 2 | 18.53 tok/s | 76.57 tok/s |
-| 4 | 37.75 tok/s | 199.60 tok/s |
+| 1 | 9.76 tok/s | 66.72 tok/s |
+| 2 | 18.53 tok/s | 82.41 tok/s |
+| 4 | 37.75 tok/s | 218.67 tok/s |
 
 These are aggregate output rates for the measured workload. All eight fixed
 greedy continuations completed with matching lengths. Their text differed,
 which is a quality and reproducibility boundary for the precision change.
-The documented Qwen grammar settings passed 30/30 sampled tool-schema
-attempts and 40/40 open-object wire cases in the native prototype.
+The scoped, tuned backend passed 12 comparisons to an independent FP32 expert
+reference across TP1 and TP2 rank widths and 1 to 4,096 tokens per rank. The
+largest relative error was 0.293%. With `RADIANCE_QWEN_AUTO_TOOL_GRAMMAR=1`
+and `RADIANCE_QWEN_INT64_BOUND_COMPAT=1` explicitly enabled, the native model
+passed 30/30 sampled tool-schema attempts and 40/40 open-object wire cases.
 
-Both lanes completed four simultaneous 8K requests. The native prototype's
-median time to first token was 11.0 s versus 2.65 s for stock. A capacity-only
-repeat measured 12.89 s with stock AITER tiles and 10.22 s with narrower tiles
-on the same native path. This profile favors decode throughput. Stock dispatch
-had lower latency on the long-prefill wave.
+Both lanes completed four simultaneous 8K requests. The final native lane's
+median time to first token was 8.63 s versus 2.65 s for stock, with zero native
+KV preemptions. A capacity-only comparison measured 12.89 s with stock AITER
+tiles and 10.22 s with narrower tiles on the same native path. This profile
+favors decode throughput. Stock dispatch had lower latency on the long-prefill
+wave. GPU 0 had at least 3.71 GB free in the final timed run.
+
+See [the machine-readable qualification receipt](../../benchmarks/results/20261203-rdna4-upstream-qualification/summary.json)
+for run identities, per-repetition measurements, and input and evidence hashes.
 
 ## Multi-block GDN prefix resume
 
