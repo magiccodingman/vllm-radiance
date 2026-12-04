@@ -1094,3 +1094,19 @@ against the installed runtime. These checks cover the allocation
 policy. Concurrent Qwen4 MTP restore still requires exact live
 trajectory evidence.
 Receipt: `qwen4-native-kv-restore-pi3wFntj`.
+
+### Packed recurrent GDN control
+
+With synchronous scheduling and speculation disabled, setting
+`VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=0` left exact-token drift
+reproducible. Five of eight paired request outputs differed from
+their serial references with the flag off, compared with four of
+eight at its default. Fresh-prefill replay differed in one of eight
+probes with the flag off and two of eight at default. Both settings
+also had a serial repeat difference, and the two initial serial
+responses differed across settings. Every paired wave reached two
+active context and two active generation requests in the scheduler
+logs. The run does not establish kernel-by-kernel dispatch or a
+causal attribution from the count difference. It shows that disabling
+this packed decode path is insufficient to qualify exact-token
+consistency. Receipt: `qwen4-unpacked-gdn-drift-cWp4xHrk`.
