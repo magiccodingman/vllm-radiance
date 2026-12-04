@@ -1044,3 +1044,25 @@ asynchronous scheduling as a necessary condition for the drift. The
 probe does not identify the responsible layer or establish concurrent
 host KV correctness. Keep the exact-token qualification gate intact.
 Receipt: `qwen4-sync-scheduler-drift-lxpmCVJs`.
+
+### Engram worker count in matched TP2 serving
+
+The installed reader-contract image ran two waves per prompt size with
+16 workers, then four workers, both at queue depth 16 and with active
+O_DIRECT io_uring confirmed in the worker logs. Each wave submitted
+four requests and generated 128 output tokens. All 16 matched request
+pairs returned identical token IDs and finish reasons. The scheduler
+admitted four active requests at 8,192 tokens and three at 32,512.
+
+| Prompt tokens | Median TTFT, 16 workers | Median TTFT, 4 workers |
+| --- | ---: | ---: |
+| 8,192 | 4.126–4.155 s | 4.104–4.126 s |
+| 32,512 | 16.183–16.225 s | 16.238–16.283 s |
+
+The four-worker container reported 24 fewer tasks in each matched
+Docker snapshot. CPU and memory snapshots were similar, and total
+device bytes per wave differed by less than 0.2%. Four workers are a
+viable lower-thread option for these shapes. Serving latency was
+effectively unchanged at this sample size. Keep 16 workers in the
+reference configuration used for the wider capacity and pressure
+measurements. Receipt: `qwen4-engram-worker-serving-wDeKexY9`.
