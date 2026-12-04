@@ -151,3 +151,43 @@ path. Use the control to compare native behavior and measure dispatch.
 The verified checkpoint's Qwen4Tokenizer generated 30 identical native
 chat tokens on two invocations with Transformers 5.25.1 in a non-root
 CPU-only container with no network access.
+
+### Dual R9700 smoke and matched short decode
+
+The pinned control image is
+`sha256:a39ebc542dfd39f2ec84c0e198b262a32b4b12546c07c3e459be1fb509fe82dc`.
+Native Qwen4 started at TP2 with 8,192 context, concurrency one, FP8 KV,
+zero general CPU weight offload, and 18.3 GiB of model weights per GPU.
+The first run failed in RCCL communicator initialization at
+`hipIpcGetMemHandle`. Explicit `NCCL_P2P_DISABLE=1` selected shared-memory
+transport and passed. Preserve the failed run for collective investigations.
+
+The runtime reported QSA Triton with FP8 KV, Triton/FLA GDN prefill and
+FP8 Triton experts. Chat, reasoning-field parsing and native tool calling
+passed. Both ranks captured graphs. In three warm 64-token C# repetitions,
+median single-stream output TPS was 23.5 eager, 52.6 graph, and 63.9 graph
+with one native MTP draft token. MTP accepted 166 of 213 measured drafts.
+Natural-stop outputs matched token-for-token through EOS at token 60. A
+forced 64-token minimum suppressed that EOS and exposed different eager
+and graph continuations. These measurements are smoke evidence only.
+
+The disk reader experimental layer is
+`sha256:6107c51c212684c124ad76997157da8e53fcea096a78b3f22647af2c46b5c28d`.
+It adds the reconciled reader patch and recompiles only the pure C++
+filesystem extension. The installed reader passed 24 byte-level tests
+under each Docker profile, with explicit runtime backend validation.
+With FP8 KV, graphs and one MTP token, buffered Engram measured 63.5 TPS
+and direct io_uring measured 62.8 TPS. Both matched RAM output through
+natural EOS. The direct worker log confirmed O_DIRECT with io_uring.
+Container memory at the smoke checkpoint was 44.0 GiB RAM-backed, 28.3 GiB
+buffered and 9.3 GiB direct. Shared memory fell approximately 19.1 GiB
+in both disk modes. All three reported zero container swap. These are
+cgroup measurements at a matched smoke checkpoint, not usable KV capacity.
+
+Two 4,095-token C# io_uring probes read about 58 MiB each from the physical
+model NVMe. First-token latency was 6.43 and 0.85 seconds respectively.
+Do not attribute the first-request difference to filesystem caching alone:
+both requests issued approximately 14,400 physical reads and used distinct
+token sequences. Use matched restarts and longer workloads to discriminate
+I/O latency, GPU warmup and kernel compilation. Machine-readable receipts
+are under `control-decode-ab-Ywv6djb2` in the campaign scratch directory.
