@@ -4,6 +4,8 @@
 import argparse
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import torch
 import torch.nn.functional as F
@@ -20,6 +22,38 @@ from vllm.model_executor.layers.fused_moe.oracle.mxfp4 import (
     make_mxfp4_moe_quant_config,
 )
 
+from vllm.model_executor.layers.fused_moe.experts import aiter_mxfp4_w4a16_moe as experts
+from vllm.model_executor.layers.quantization.quark import quark_moe
+
+
+def check_dispatch_scope():
+    moe = SimpleNamespace(
+        moe_backend="auto", activation=MoEActivation.SILU,
+        hidden_dim=2048, intermediate_size=512, num_experts=256,
+        experts_per_token=8, moe_parallel_config=SimpleNamespace(tp_size=2),
+        is_lora_enabled=False,
+    )
+    config = SimpleNamespace(model_config=SimpleNamespace(
+        hf_config=SimpleNamespace(model_type="qwen3_5_moe"),
+    ))
+    dispatch = quark_moe._radiance_quark_mxfp4_moe
+    with patch.dict("os.environ", {"RADIANCE_QUARK_MXFP4_MOE": "1"}), patch.object(
+        quark_moe.current_platform, "is_rocm", return_value=True,
+    ), patch.object(quark_moe, "get_current_vllm_config", return_value=config), patch.object(
+        experts, "_radiance_rdna4_w4a16_enabled", return_value=True,
+    ):
+        assert dispatch(moe)
+        for changes in (
+            {"activation": MoEActivation.SWIGLUOAI},
+            {"moe_backend": "triton"},
+            {"intermediate_size": 256},
+            {"moe_parallel_config": SimpleNamespace(tp_size=4)},
+            {"is_lora_enabled": True},
+        ):
+            assert not dispatch(SimpleNamespace(**(vars(moe) | changes))), changes
+        with patch.dict("os.environ", {"RADIANCE_QUARK_MXFP4_MOE": "0"}):
+            assert not dispatch(moe)
+
 
 def decode(packed, scales, values):
     raw = packed.to(torch.long)
@@ -27,7 +61,10 @@ def decode(packed, scales, values):
     return values[nibbles] * torch.exp2(scales.float() - 127).repeat_interleave(32, dim=-1)
 
 
-def check_width(intermediate):
+DEFAULT_ROWS = (1, 8, 64, 256, 2048, 4096)
+
+
+def check_width(intermediate, row_counts, timing_repeats):
     device = "cuda"
     experts, hidden, top_k = 256, 2048, 8
     packed = [
@@ -56,7 +93,7 @@ def check_width(intermediate):
     lut = torch.tensor([0, .5, 1, 1.5, 2, 3, 4, 6], device=device)
     lut = torch.cat((lut, -lut))
     evidence = []
-    for rows in (1, 8, 64, 256, 2048, 4096):
+    for rows in row_counts:
         activation = torch.randn(rows, hidden, device=device, dtype=torch.bfloat16)
         router = torch.randn(rows, experts, device=device, dtype=torch.float32)
         top_logits, indices = router.topk(top_k, dim=-1)
@@ -69,21 +106,50 @@ def check_width(intermediate):
             gate, up = F.linear(activation[row].float(), first).chunk(2, dim=-1)
             output = F.linear(F.silu(gate) * up, second)
             reference.index_add_(0, row, output * probabilities[row, slot, None])
-        actual = aiter_triton_kernel_w4a16_moe_forward(
-            activation, w1, w2, router, top_k, True,
-            activation=MoEActivation.SILU, quant_config=config,
-            global_num_experts=experts,
-        ).float()
+        def forward():
+            return aiter_triton_kernel_w4a16_moe_forward(
+                activation, w1, w2, router, top_k, True,
+                activation=MoEActivation.SILU, quant_config=config,
+                global_num_experts=experts,
+            )
+
+        actual = forward().float()
         relative_error = float((actual - reference).norm() / reference.norm())
-        evidence.append({"rows": rows, "intermediate_per_rank": intermediate,
-                         "relative_error": relative_error, "passed": relative_error < 0.015})
+        case = {"rows": rows, "intermediate_per_rank": intermediate,
+                "relative_error": relative_error, "passed": relative_error < 0.015}
+        if timing_repeats:
+            for _ in range(3):
+                forward()
+            events = [
+                (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+                for _ in range(timing_repeats)
+            ]
+            for start, end in events:
+                start.record()
+                forward()
+                end.record()
+            torch.cuda.synchronize()
+            case["expert_forward_ms"] = [start.elapsed_time(end) for start, end in events]
+        evidence.append(case)
     return evidence
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--dispatch-only", action="store_true")
+    parser.add_argument("--rows", type=int, choices=DEFAULT_ROWS, nargs="+", default=DEFAULT_ROWS)
+    parser.add_argument("--rank-widths", type=int, choices=(256, 512), nargs="+", default=(256, 512))
+    parser.add_argument("--timing-repeats", type=int, default=0)
     args = parser.parse_args()
+    if args.timing_repeats < 0:
+        parser.error("--timing-repeats must be nonnegative")
+    if args.dispatch_only:
+        check_dispatch_scope()
+        print("Quark MXFP4 dispatch scope: PASS")
+        return
+    if args.output is None:
+        parser.error("--output is required for the GPU oracle")
     if args.output.exists():
         parser.error(f"result already exists: {args.output}")
     assert not AiterW4A16ExpertsMonolithic._supports_current_device()
@@ -92,7 +158,10 @@ def main():
     assert not RadianceQuarkW4A16Experts._supports_activation(MoEActivation.SWIGLUOAI)
     torch.manual_seed(6887)
     torch.backends.cuda.matmul.allow_tf32 = False
-    cases = check_width(256) + check_width(512)
+    cases = [
+        case for width in args.rank_widths
+        for case in check_width(width, args.rows, args.timing_repeats)
+    ]
     passed = all(case["passed"] for case in cases)
     with args.output.open("x") as output:
         json.dump({"passed": passed, "cases": cases}, output, indent=2)

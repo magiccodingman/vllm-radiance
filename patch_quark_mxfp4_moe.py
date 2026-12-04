@@ -127,12 +127,14 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
     if os.environ.get("RADIANCE_QUARK_MXFP4_MOE") != "1" or not current_platform.is_rocm():
         return False
     from vllm.model_executor.layers.fused_moe.experts.aiter_mxfp4_w4a16_moe import (
+        RadianceQuarkW4A16Experts,
         _radiance_rdna4_w4a16_enabled,
     )
 
     model = get_current_vllm_config().model_config.hf_config
     return (
         _radiance_rdna4_w4a16_enabled()
+        and RadianceQuarkW4A16Experts._supports_activation(moe.activation)
         and moe.moe_backend == "auto"
         and getattr(model, "model_type", None) == "qwen3_5_moe"
         and (moe.hidden_dim, moe.intermediate_size, moe.num_experts, moe.experts_per_token)

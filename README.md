@@ -162,10 +162,12 @@ four concurrent sequences, FP8 KV and non-speculative decoding. It selects
 Triton attention for this model's GQA=8 geometry and AITER Triton W4A16 for
 the eligible routed experts. The packed weights remain MXFP4 and expert
 activations use BF16. Set `RADIANCE_QUARK_MXFP4_MOE=0` to use the stock
-checkpoint dispatch. In matched TP2 tests, the native path increased
+checkpoint dispatch. In the historical matched TP2 tests, the native path increased
 single-stream decode from 9.76 to 66.72 tok/s. On the four-request 8K wave,
 stock had lower median time to first token, 2.65 s versus 8.63 s. The
-activation-precision change can change generated text. Details are in the
+activation-precision change can change generated text. Use stock dispatch
+when long-prompt TTFT or stock output behavior takes priority. Final candidate
+TP2 gates and the separate single-card evidence are in the
 [RDNA4 qualification report](docs/maintenance/RDNA4_UPSTREAM_QUALIFICATION.md).
 
 ## Serving modes
