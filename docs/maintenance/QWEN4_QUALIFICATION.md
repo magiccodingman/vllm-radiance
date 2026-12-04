@@ -583,6 +583,13 @@ for all later cases in that process. The first mixed-process graph
 run passed buffered and pread for BF16 and FP8, plus two pinned-RAM
 cases. Its two io_uring cases failed during reader initialization,
 before graph capture. A fresh io_uring run is required.
+
+Explicit pread and io_uring now both fail if the process-wide direct
+reader reports the other backend. The prior code checked this only for
+io_uring. Auto still accepts the reader's choice and retains the
+buffered fallback. Both negative cases passed with the updated module
+mounted in the assembled image. The source change still needs
+packaged-image validation. Receipt: `qwen4-reader-contract-cpu-ZXMWxCTJ`.
 Receipts: `qwen4-engram-graph-reader-oracle-Hv9qsv2r` and
 `qwen4-reader-graph-permanent-ZMLPxpsV`.
 

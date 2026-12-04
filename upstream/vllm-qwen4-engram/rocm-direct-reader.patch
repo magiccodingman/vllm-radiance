@@ -1202,10 +1202,10 @@ index 956fd311..2e037190 100644
 +    assert count_gpu_syncs(lambda: model_state.prepare_inputs(batch, req_states)) == 1
 diff --git a/tests/models/qwen4_exp/test_ple_disk_reader.py b/tests/models/qwen4_exp/test_ple_disk_reader.py
 new file mode 100644
-index 00000000..1063dea1
+index 00000000..8dab2652
 --- /dev/null
 +++ b/tests/models/qwen4_exp/test_ple_disk_reader.py
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,135 @@
 +# SPDX-License-Identifier: Apache-2.0
 +# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 +"""Batched O_DIRECT span reads (fs_io_C.batch_read_spans) used by PLE disk
@@ -1329,6 +1329,18 @@ index 00000000..1063dea1
 +        [sys.executable, "-c", code], capture_output=True, text=True, timeout=120
 +    )
 +    assert result.stdout.strip() == "raised", result.stderr
++
++
++@pytest.mark.parametrize("requested,active", [("pread", "io_uring"), ("io_uring", "pread")])
++def test_explicit_reader_rejects_other_backend(monkeypatch, requested, active):
++    from types import SimpleNamespace
++
++    from vllm.models.qwen4_exp.nvidia.ngram_embedding import Qwen4ExpPLEDiskOffloadEmbedding
++
++    monkeypatch.setattr(fs_io_C, "read_spans_init", lambda *_args: active)
++    reader = SimpleNamespace(_reader=requested, _reader_threads=2, _reader_queue_depth=8)
++    with pytest.raises(ValueError, match=f"process-wide direct reader selected {active!r}"):
++        Qwen4ExpPLEDiskOffloadEmbedding._open_direct(reader)
 diff --git a/tests/test_config.py b/tests/test_config.py
 index 16e7f170..4248def2 100644
 --- a/tests/test_config.py
@@ -1585,7 +1597,7 @@ index 205b60d0..0b935b54 100644
  
          if regular_weights:
 diff --git a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
-index 3f8ede83..732d9358 100644
+index 3f8ede83..baec2f20 100644
 --- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
 +++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
 @@ -83,12 +83,25 @@ class Qwen4ExpPLEDiskOffloadEmbedding(Qwen4ExpPLEHostStagedEmbedding):
@@ -1637,8 +1649,8 @@ index 3f8ede83..732d9358 100644
 +                self._reader_queue_depth,
 +                self._reader != "pread",
 +            )
-+            if self._reader == "io_uring" and backend != "io_uring":
-+                raise OSError("io_uring is unavailable (kernel or seccomp)")
++            if self._reader != "auto" and backend != self._reader:
++                raise OSError(f"process-wide direct reader selected {backend!r}")
 +            for path, fd in self._fds.items():
 +                direct[fd] = os.open(path, os.O_RDONLY | os.O_DIRECT)
 +        except (ImportError, OSError) as e:
