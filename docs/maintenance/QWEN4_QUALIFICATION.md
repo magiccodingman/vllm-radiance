@@ -84,3 +84,21 @@ RDNA4 !56 was merged to main at `6c8a03b30ed62dac3b6d98238198954a4c90ed72`.
 Keep its remaining installed-image and TP2 Quark/GDN gates on a separate
 test slot. Report regressions to AI Experimentation Local and integrate
 approved corrections through main.
+
+### Initial ai-deploy reader evidence
+
+The #69479 diff applies to the exact baseline. Stacking #66464 leaves
+documentation and test conflicts which need reconciliation. Its runtime
+diff applies after #69479. The reader PR received an approval on its audited
+head after earlier requested changes. #66941 remains draft with no submitted
+reviews at the audit. Its stacked test conflicts also remain open locally.
+
+Compiled the upstream fs_io span reader from #66464 as an isolated CPU
+extension. All 24 upstream byte-level tests passed with host io_uring and
+with Docker's default direct pread fallback. All 24 also passed with active
+io_uring in a disposable non-root container with all Linux capabilities
+dropped. That test derived its seccomp profile from Docker 29.7.2's pinned
+moby/profiles/seccomp v0.2.3 default and added only the three io_uring syscall
+rules. No production policy was changed. The reader tests cover file bytes,
+duplicates, alignment and short or invalid reads. They do not qualify
+model-level TP2, staging overlap, or host KV restore.
