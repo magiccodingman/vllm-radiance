@@ -227,3 +227,25 @@ receipts are under `hostkv-restore-KwKDIaCw`. Repeat no-host-KV concurrent
 controls, then isolate restored cache groups and scheduling before enabling
 host KV in a qualified profile. The prefill-overlap candidate excludes
 host KV so the experiments can be interpreted separately.
+
+### Prefill overlap decision
+
+The ROCm adaptation of #66941 predicted the next scheduler prefill chunk
+and reused the shared staged-read path. The optional test image
+`sha256:909e947196d224483d3aa5397a4a7b0954bf80ce2ddf2f21a1dd6cd50e16c492`
+passed smoke and matched all four output token sequences in the two-request
+8K and 32K probes with FP8 KV, graphs, one MTP token and io_uring. The
+comparison held host KV off and reused the warm kernel cache.
+
+| Context | TTFT without overlap (s) | TTFT with overlap (s) | Physical reads without / with (MiB) |
+| --- | --- | --- | --- |
+| 8K | 2.18 / 3.45 | 2.15 / 3.41 | 216 / 291 |
+| 32K | 7.96 / 11.10 | 7.88 / 11.01 | 656 / 981 |
+
+The sub-50 ms 8K improvement and sub-100 ms 32K improvement are single-pair
+observations. Physical reads increased by 35% and 50%. The current evidence
+does not justify integrating overlap into the candidate. Preserve the
+prototype and warm comparison under `capacity-io_uring-overlap-32k-hjohIZXp`
+and `capacity-io_uring-no-overlap-warm-Rk1IBrTJ`. Reconsider only with an
+implementation that can account for predicted rows that are read but not
+reused and a matched workload showing a material gain.
