@@ -112,3 +112,23 @@ used two workers and queue depth eight. This is a preliminary same-span
 comparison under background build load. The run did not reset file cache,
 control job ordering effects, or measure model latency. Use the receipts
 in the ai-deploy campaign scratch directory as feasibility evidence.
+
+The combined ROCm and reader source now passes a clean application check
+against the pinned control. The staged test reconciliation keeps ROCm
+enabled for shared graph replay and exercises AMD embedding equivalence
+in buffered and explicit direct pread modes. Full candidate patch SHA-256
+`a33bda8e3b03d8ebbfb9a473028db17a10697cdaf4206805e8016dfc489c8660`.
+These are source checks. Wait for the RAM control before model-level testing.
+
+The overlap-only comparison from #66464 head to #66941 head touches the
+NVIDIA model state, the shared disk embedding code, config and tests. AMD's
+model state needs its own call into that shared staging seam. An unchanged
+import would leave AMD retrieval synchronous. Verify that prediction uses
+eligible prefill requests and that the next step validates row IDs before reuse.
+
+Native KV offload is wired through OffloadingConnector in the baseline unless
+the simple connector is explicitly enabled. Its size setting is total across
+TP ranks. The inspected scheduler exposes reusable-prefix lookup and restore,
+so additional host bytes cannot be counted as an equal increase in active
+GPU KV. Measure restored groups and work avoided separately from peak active
+context and concurrency, with controls for QSA, GDN resume and MTP.
