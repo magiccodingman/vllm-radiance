@@ -315,3 +315,20 @@ ref. The next matched run preserves the fixture and uses the existing
 server-level Qwen4 map for minimal to low, medium to low, and max to xhigh.
 Higher native levels and off are left to the renderer. The mapped profile
 still needs the unchanged sampled gate to pass.
+
+The unchanged medium-effort fixture passed all 30 sampled attempts after
+adding the following serving option to the Qwen4 profile:
+
+```bash
+--reasoning-effort-map '{"minimal":"low","medium":"low","max":"xhigh"}'
+```
+
+This is a Qwen4 profile choice and preserves the explicit native low,
+high, and xhigh levels. The renderer handles none as off. Results are in
+`qwen4-medium-map-gate-8yZdCo8R/tool-schema`.
+
+The benchmark environment's editable BetterBench install referred to
+an inaccessible legacy source path. Use the authorized scratch checkout
+of BetterBench commit `575cc3925bac922d6ad4a39e62502673799979d9` as
+both `PYTHONPATH` and `BETTERBENCH_ROOT` with the existing host venv. The
+verified CLI reports 0.2.2. This leaves the shared venv intact.
