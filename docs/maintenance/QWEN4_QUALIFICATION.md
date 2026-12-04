@@ -414,3 +414,32 @@ profile. Its conservative transport stays shared memory. Confirm that the
 worker logs select direct peer IPC. Peer performance and longer replay
 qualification remain separate from this smoke. Receipt:
 `qwen4-pcie-ipc-live-a73hGLme`.
+
+### Native three-token MTP comparison
+
+With the same source-built image, TP2 peer IPC, direct Engram and graph
+profile, median short streamed decode increased from 61.6 TPS with one
+native draft token to 84.4 TPS with three. The normal-EOS output IDs
+matched. Acceptance changed from 166/213 to 237/441; the increase in
+accepted tokens per verification outweighed the lower acceptance fraction
+in this workload. A separate !56 build was active during both arms. This
+comparison does not establish the overall performance envelope.
+
+Three-token MTP increased the recurrent cache block size from 2,112 to
+2,176. The first GDN replay compared equal text but correctly failed its
+geometry assertions with stale 2,112-token inputs. The rerun with the
+observed block size and the same 6,144-token prefill budget passed all
+three exact cases, each with 4,352 cached tokens and one multi-block step.
+Receipts are `qwen4-native-mtp3-Ba7EtHEB` and
+`qwen4-mtp3-gdn-2176-ZGmv3WSx`.
+
+The pinned BetterBench code/JSON probe on one-token MTP and direct PCIe
+measured 79.4 TPS weighted single-stream decode and 132.0 TPS aggregate
+at concurrency two. This was a small targeted run while the separate
+!56 build was active, with no increase in preemptions. Receipt:
+`qwen4-pcie-betterbench-probe-QUsg704W`.
+
+The repository source-only PR suite passed all 25 automatic gates. The
+first attempt discovered unrelated vLLM 0.22.1 from the benchmark venv,
+so the logged rerun used system Python with no installed vLLM. Installed
+Qwen4 behavior has its own source-built image and live receipts.
