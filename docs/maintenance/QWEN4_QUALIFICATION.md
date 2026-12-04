@@ -965,3 +965,30 @@ Most recorded staging time was stream wait, so NVMe reads alone do
 not explain the prefill duration of this warmed workload. Earlier
 prefill overlap tests remain the evidence for declining that prototype.
 Receipt: `qwen4-engram-lookup-profile-aML0kdLh/summary.json`.
+
+### io_uring worker count and queue depth
+
+A CPU-only probe read seeded 128-byte FP8 spans from the verified
+checkpoint. It ran each reader setting in a fresh process on the
+packaged image and compared every result byte for byte against the
+buffered reference. Each configuration was measured twice in reversed
+order, with five timed batches per batch size on each pass. The
+separate RDNA4 build was active. Numbers below are ranges of the two
+pass medians.
+
+| Reader, workers / depth | 16 rows | 512 rows | 8,192 rows |
+| --- | ---: | ---: | ---: |
+| pread, 2 / 8 | 0.55–0.69 ms | 15.40–17.91 ms | 225.42–241.53 ms |
+| io_uring, 2 / 2 | 0.29 ms | 7.38–7.70 ms | 109.68–115.67 ms |
+| io_uring, 2 / 8 | 0.14 ms | 2.03–2.13 ms | 31.93–33.18 ms |
+| io_uring, 4 / 8 | 0.14 ms | 1.28–1.30 ms | 18.49–18.55 ms |
+| io_uring, 4 / 16 | 0.14–0.15 ms | 1.13–1.15 ms | 13.75–13.82 ms |
+| io_uring, 16 / 16 | 0.14–0.15 ms | 1.24–1.25 ms | 14.50–14.60 ms |
+| io_uring, 16 / 32 | 0.14–0.15 ms | 1.33–1.37 ms | 15.92–16.08 ms |
+
+Four workers and depth 16 led the larger batches in this sample.
+Depth 32 added no benefit at 16 workers. This is an I/O microbenchmark
+with a two-CPU quota and synthetic checkpoint-row selection. Keep the
+qualified serving measurements on the existing 16/16 configuration
+until a matched serving check establishes the effect of 4/16.
+Receipt: `qwen4-engram-queue-depth-Kd2LpSSx`.
