@@ -557,6 +557,16 @@ identical scheduler batch composition. This establishes concurrent
 variation without host restore. The connector's own concurrent
 equivalence is still open. Receipt: `qwen4-batch-logprob-aQY0LfN6`.
 
+The same fresh-salt diagnostic on the packaged non-speculative image
+reproduced one of eight concurrent divergences. Both serial repeats
+matched each other. Both serial outputs also matched the MTP3 arm's
+token IDs. In the divergent pair, the `Timestamp` versus `Answer`
+margin shifted by 3.94 log-probability points at the second token.
+This rules out both MTP and host KV as prerequisites for the observed
+drift. The next runtime discriminator is eager versus graph execution
+with the same non-speculative workload and explicit schedule evidence.
+Receipt: `qwen4-nonspec-concurrent-control-1QPtfjQq`.
+
 Run `python tools/radiance.py test qwen4` to select the common CPU checks
 and the Qwen4-specific installed-image and live gates. For the reader test,
 mount the prepared upstream test directory as `QWEN4_VLLM_TESTS` inside
