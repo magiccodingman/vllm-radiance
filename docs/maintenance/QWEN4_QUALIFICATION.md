@@ -43,3 +43,44 @@ The per-request XGrammar overlay remains necessary on the control source.
 The manager now passes the request-selected backend into a static compiler.
 Keep both source layouts covered by the installed-image request-isolation
 and live KORMo regressions while migrating.
+
+## Priority 1 disk Engram amendment
+
+The goal is to reclaim the roughly 19 GiB of pinned FP8 table memory for
+useful inference capacity on ai-deploy's 64 GB system. Keep RAM as the
+correctness reference. After the RAM smoke, qualify buffered ROCm disk access,
+then compare direct pread and direct batched io_uring. Investigate prefill
+overlap as a separate change and qualify it only if evidence supports it.
+
+- [RFC 66467](https://github.com/vllm-project/vllm/issues/66467) reports
+  1,116 / 616 / 806 / 950 output tok/s at 32K and concurrency 16 for pinned,
+  buffered, optimized reader, and the full multi-change prototype. It used
+  a single GB300, a Qwen3.8 Flash Next NVFP4 checkpoint with FP8 PLE, 64 KiB
+  OS pages and two Gen5 SSDs in RAID0. Those results do not predict TP2 gfx1201.
+- [Reader PR 66464](https://github.com/vllm-project/vllm/pull/66464), open at
+  `4b93f3bd425e6e021250644e66deeaca50709812`, adds aligned batched span reads
+  in the existing fs_io extension. It coalesces and deduplicates reads and
+  exposes explicit buffered, pread and io_uring reader modes. Verify exact
+  rows, short and bad reads, block boundaries and fallback instrumentation.
+- [Overlap PR 66941](https://github.com/vllm-project/vllm/pull/66941), draft at
+  `781b1a7880c5ff62db0ff0cc49a4b27a161acb55`, builds on #66464. Its next-chunk
+  prediction overlaps only chunked prefill. Test correct, partial and wrong
+  predictions, asynchronous failure, staging lifetime, and request isolation.
+- The host kernel allows io_uring_setup. A disposable container with Docker's
+  built-in seccomp profile returned EPERM. Retain direct pread as the control
+  and fallback. Test any narrowly scoped profile in an isolated container
+  and require actual reader backend reporting. The production security profile
+  needs a separate review before changing it.
+
+Measure both matched workloads and the independent capacity ceiling of each
+mode. Capture physical and pinned RAM, reclaimable cache, NVMe IO and latency,
+queue depth, CPU/GPU overlap, TTFT, TPS, ITL, errors and preemptions. Measure
+cold and warm cache behavior without dropping the shared host page cache.
+Before allocating recovered RAM to host KV, verify actual QSA and recurrent
+GDN state restore with FP8 KV and native MTP through the existing cache
+infrastructure. Include restart, graph replay and sustained-load evidence.
+
+RDNA4 !56 was merged to main at `6c8a03b30ed62dac3b6d98238198954a4c90ed72`.
+Keep its remaining installed-image and TP2 Quark/GDN gates on a separate
+test slot. Report regressions to AI Experimentation Local and integrate
+approved corrections through main.
