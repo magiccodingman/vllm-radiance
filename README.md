@@ -38,6 +38,10 @@ Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 
 ## Runtime defaults and optional research
 
+Qwen4 FP8 has a separate [dual-R9700 qualification profile](docs/maintenance/QWEN4_QUALIFICATION.md)
+with a pinned development image, native MTP, and RAM or disk-backed Engram.
+Use the qualification profile in its own Compose project.
+
 Portable defaults remain non-speculative (`RADIANCE_FAST_DRAFT=0`, no speculative config).
 The native GDN extreme-decay correction is included; rebuild state computed under the old scan.
 Verify-head acceleration requires `RADIANCE_FAST_DRAFT=1`; TP2 keeps the full target head,

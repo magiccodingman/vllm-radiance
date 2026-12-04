@@ -332,3 +332,35 @@ an inaccessible legacy source path. Use the authorized scratch checkout
 of BetterBench commit `575cc3925bac922d6ad4a39e62502673799979d9` as
 both `PYTHONPATH` and `BETTERBENCH_ROOT` with the existing host venv. The
 verified CLI reports 0.2.2. This leaves the shared venv intact.
+
+### Standalone qualification profile
+
+Use `docker-compose.qwen4.example.yml` in a separate Compose project.
+Set `QWEN4_IMAGE` to the verified local image, `QWEN4_MODEL_DIR` to
+the verified checkpoint, and `QWEN4_RENDER0` and `QWEN4_RENDER1` to
+the R9700 render nodes verified by PCI address. The example publishes
+on loopback, bounds container memory at 44 GiB with no container swap,
+and defaults to 32K context with two admitted sequences.
+
+Set `QWEN4_ENGRAM_CONFIG` explicitly:
+
+- RAM: `{"cpu_offload":true}`
+- Buffered disk: `{"disk_offload":true,"disk_offload_reader":"buffered"}`
+- Direct pread: `{"disk_offload":true,"disk_offload_reader":"pread"}`
+- Direct io_uring: `{"disk_offload":true,"disk_offload_reader":"io_uring"}`
+
+Set `QWEN4_SECCOMP_PROFILE` to the matching Docker default profile for
+RAM, buffered disk, or pread. For io_uring, generate a scoped extension
+from the default-deny profile shipped with the installed Docker release:
+
+```bash
+python3 upstream/vllm-qwen4-engram/make-io-uring-seccomp.py \
+  "$DOCKER_DEFAULT_SECCOMP" "$QWEN4_SECCOMP_PROFILE"
+docker compose -p qwen4-qualification -f docker-compose.qwen4.example.yml config
+```
+
+The generator adds only io_uring setup, enter and register. Check the
+worker startup log for the actual selected reader. The profile was rendered
+on ai-deploy and the seccomp extension matched the policy used in live runs.
+The qualification runs used direct Docker launches. Keep host KV disabled
+while the concurrent restore investigation remains open.
