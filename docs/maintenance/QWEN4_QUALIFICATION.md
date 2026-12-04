@@ -599,7 +599,10 @@ process-wide singleton: selecting pread in one case leaves it active
 for all later cases in that process. The first mixed-process graph
 run passed buffered and pread for BF16 and FP8, plus two pinned-RAM
 cases. Its two io_uring cases failed during reader initialization,
-before graph capture. A fresh io_uring run is required.
+before graph capture. In a fresh process with the scoped seccomp
+profile, both io_uring cases passed on an R9700. Each replay read the
+updated staged rows and matched the resident result byte for byte.
+Receipt: `qwen4-engram-io_uring-graph-isolated-y6lqfLww`.
 
 Explicit pread and io_uring now both fail if the process-wide direct
 reader reports the other backend. The prior code checked this only for
