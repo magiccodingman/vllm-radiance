@@ -698,3 +698,26 @@ were 81 and 82 °C over the sampled portion. The separate RDNA4 build was
 active. These waves establish repeatability at the tested points. They
 do not establish an extended soak or qualify concurrent host KV.
 Receipt: `qwen4-direct-mixed-capacity-XhY62ONh`.
+
+### Matched BetterBench MTP reference
+
+On the source-built parent image, TP2 graph execution with direct
+io_uring Engram and FP8 KV, the paired BetterBench run changed native MTP3
+to non-speculative decoding. The pinned BetterBench checkout used
+greedy sampling, two passes per category, cold nonces, and code,
+file editing, JSON, and reasoning prompts. The separate RDNA4 image
+build was active across the comparison.
+
+| Metric | MTP3 | Non-speculative |
+| --- | ---: | ---: |
+| Weighted single-stream decode | 90.6 tok/s | 51.9 tok/s |
+| Aggregate output at C4 | 184.3 tok/s | 107.5 tok/s |
+| C4 completed | 8/8 | 8/8 |
+| Weighted single-stream TTFT median | 490 ms | 90 ms |
+| C4 TTFT median | 1,080 ms | 1,238 ms |
+
+MTP3 improved weighted single-stream decode by about 75% and C4
+aggregate throughput by about 71% in this trial. The small sample shows
+mixed TTFT behavior, including a slow MTP3 single-stream code sample.
+The paired suite measures performance. Strict output equivalence remains
+a separate qualification gate. Receipt: `qwen4-mtp-betterbench-ZxjjtLGv`.
