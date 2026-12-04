@@ -2,4 +2,5 @@ ARG QWEN4_SOURCE_IMAGE
 FROM ${QWEN4_SOURCE_IMAGE}
 
 RUN --mount=type=bind,source=.,target=/opt/radiance-patches,readonly \
-    PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_from_json_filter.py
+    PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_from_json_filter.py \
+    && python3 -c 'import shutil, sysconfig; from pathlib import Path; shutil.copyfile("/opt/radiance-patches/ngram_embedding.py", Path(sysconfig.get_paths()["purelib"]) / "vllm/models/qwen4_exp/nvidia/ngram_embedding.py")'

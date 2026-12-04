@@ -324,8 +324,11 @@ Receipts: `qwen4-transformers-history-m4UuN9wD` and
 `qwen4-packaged-history-fCHrkssi`.
 
 The downstream runtime stage packages the guarded filter without rebuilding
-native kernels. Stage only `_patchlib.py`, `patch_from_json_filter.py` and
-`upstream/vllm-qwen4-engram/Dockerfile.runtime` in a new build context. Verify
+native kernels. Stage `_patchlib.py`, `patch_from_json_filter.py`, the prepared
+`vllm/models/qwen4_exp/nvidia/ngram_embedding.py` module, and
+`upstream/vllm-qwen4-engram/Dockerfile.runtime` in a new build context.
+Copy the recipe as `Dockerfile` and place the prepared module at the
+context root as `ngram_embedding.py`. Verify
 the local base tag against the recorded source-built image ID before using
 it as `QWEN4_SOURCE_IMAGE`. Use the local Docker builder, `--network none`
 and `--pull=false`, then record the resulting image ID.
@@ -588,8 +591,7 @@ Explicit pread and io_uring now both fail if the process-wide direct
 reader reports the other backend. The prior code checked this only for
 io_uring. Auto still accepts the reader's choice and retains the
 buffered fallback. Both negative cases passed with the updated module
-mounted in the assembled image. The source change still needs
-packaged-image validation. Receipt: `qwen4-reader-contract-cpu-ZXMWxCTJ`.
+mounted in the assembled image. The initial check exercised the source change before packaging. Receipt: `qwen4-reader-contract-cpu-ZXMWxCTJ`.
 Receipts: `qwen4-engram-graph-reader-oracle-Hv9qsv2r` and
 `qwen4-reader-graph-permanent-ZMLPxpsV`.
 
@@ -818,3 +820,16 @@ allocation and demonstrate equivalent outputs for this workload, while
 leaving concurrent host prefix restoration and sustained cache pressure
 open. The reader selection remains explicit.
 Receipt: `qwen4-direct-hostkv12-capacity-VSC02v1D/comparison.json`.
+
+
+### Packaged explicit-reader contract
+
+Image `sha256:5ae3faa3d6e8393e28ce965890c68f2f9309154c2e983bae341471830b3616dd`
+combines the chat-history filter and explicit-reader guard. It retains
+the source image's layers, entrypoint and command. A fresh container
+verified actual pread under default seccomp and another verified actual
+io_uring under the scoped profile. All 26 reader tests passed in each
+container, including both explicit mismatch cases, and all nine
+installed chat-history cases passed without a source mount.
+Live qualification of this exact image remains in the queue.
+Receipt: `qwen4-packaged-reader-contract-tNh51RLM`.
