@@ -295,6 +295,24 @@ This source preparation was verified against the experimental reader and
 XGrammar layers. The resulting build is a qualification image. Production
 Radiance retains its separate stack ledger and release gates.
 
+### Legacy overlay source compatibility
+
+The release overlay audit ran inside the exact Qwen4 candidate image,
+against the pinned prepared source and the image's installed AITER,
+Triton, Transformers and Torch sources. Of 37 scripts in the release
+Dockerfile loop, 23 exited successfully on first application and 14
+failed. Modified vLLM Python sources had zero syntax errors. A successful
+source audit is only evidence of patch application.
+
+The remaining drift includes skinny GEMM, GDN prefill, MTP, sampling,
+Quark, and the KV group, lifecycle and restore contracts. The legacy
+XGrammar invocation also failed because it defaults to a Python 3.12
+install path. The Qwen4 build invokes its explicit source-root path,
+which passed the installed contract and live probe. Preserve the other
+guards while assessing native replacements and overlap with existing
+Radiance behavior. This does not qualify the legacy release stack on
+the candidate base. Receipt: `qwen4-stack-overlay-audit-CJeGcyoL`.
+
 ### Integrated 128K and tool behavior
 
 The layered Engram plus XGrammar image served two sequential 130,048-token
