@@ -581,6 +581,21 @@ durations between ranks may include synchronization wait. These traces
 do not independently quantify Engram lookup latency. The prefill trace
 points to QSA as the largest GPU kernel cost for this workload.
 
+### Matched skinny-GEMM diagnostic
+
+Starting from the direct io_uring TP2 MTP3 candidate, a second container
+changed only `VLLM_ROCM_USE_SKINNY_GEMM=0`. Both arms used the same source
+image and one warmup followed by three repetitions of the same short
+C# completions request. Median streamed output TPS was 73.67 with the
+default dispatch and 57.56 with skinny GEMM disabled, a 21.9% decrease.
+All four forced-length completions agreed exactly within each arm.
+The two arms diverged at output token 2. In the natural-stop check, the
+default returned EOS after 60 output tokens and the alternate reached
+the 64-token length cap. These observations establish a numerical and
+behavioral difference for this prompt. They do not establish a broader
+quality ranking. Retain the original dispatch and reject this broad
+toggle as a performance improvement. Receipt: `qwen4-skinny-ab-FMLMTmpY`.
+
 ### Operational candidate and rollback record
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
