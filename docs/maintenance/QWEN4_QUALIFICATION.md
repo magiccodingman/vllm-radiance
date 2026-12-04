@@ -1024,3 +1024,18 @@ and 122,872 tokens. The existing client validator drives the
 registered `qwen4-long-context-tool-live` gate.
 Live receipt: `qwen4-long-context-int64-compat-dWluGyHW`.
 Receipt: `qwen4-packaged-native-int64-2jhbVFcp`.
+
+### Synchronous scheduler control for exact-token drift
+
+The packaged history image repeated the non-speculative graph control
+with asynchronous scheduling disabled. Four of eight paired request
+outputs differed from their serial references, versus two of eight in
+the asynchronous graph run. A fresh prefill of the same forced token
+prefix disagreed with the decode transition in two of eight probes,
+versus one of eight with asynchronous scheduling. The synchronous
+serial repeat also differed for one prompt. Scheduler logs confirmed
+two active requests during the paired comparison. This rules out
+asynchronous scheduling as a necessary condition for the drift. The
+probe does not identify the responsible layer or establish concurrent
+host KV correctness. Keep the exact-token qualification gate intact.
+Receipt: `qwen4-sync-scheduler-drift-lxpmCVJs`.
