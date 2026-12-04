@@ -580,3 +580,24 @@ largest decode events on both ranks. The difference in RCCL kernel
 durations between ranks may include synchronization wait. These traces
 do not independently quantify Engram lookup latency. The prefill trace
 points to QSA as the largest GPU kernel cost for this workload.
+
+### Operational candidate and rollback record
+
+The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
+a rendered Compose configuration and input environment for the exact
+source-built direct-io_uring image. The render was checked against the
+running container's inference arguments, excluding the two benchmark
+telemetry options for prompt-token details and histogram buckets. The
+profile uses TP2 PCIe IPC, FP8 KV, MTP3, 131,072 maximum context, 16
+maximum sequences, a 6,144-token prefill budget and a 44 GiB no-swap
+container limit. The service binds to loopback. This verifies the
+Compose render. The candidate previously ran through the equivalent
+direct Docker launch.
+
+Keep the original production container and image as the rollback
+reference. The private `production-rollback` directory holds the original
+Compose files, environment and inspect records. Before an authorized
+promotion, verify the current container and digest against that receipt.
+If rollback is required, stop the Qwen4 service to free both GPUs,
+restart the preserved production container and verify health and a real
+chat completion under the original service model name.
