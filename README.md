@@ -147,6 +147,24 @@ The subsequent safe-kernel selection, FP8-KV calibration work, and complete
 RX5 negative results are recorded in the
 [RX5 continuation report](docs/MXFP4_RX5_FP8KV_CONTINUATION.md).
 
+### Qwen3.5-35B-A3B Quark MXFP4
+
+Use the dedicated dual-R9700 profile for AMD's
+[Qwen3.5-35B-A3B-MXFP4 checkpoint](https://huggingface.co/amd/Qwen3.5-35B-A3B-MXFP4):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.quark-moe.yml up -d
+```
+
+Set `MODELS` to the directory containing the checkpoint. The profile defaults to
+`MODEL_PATH=/models/Qwen3.5-35B-A3B-MXFP4-amd`, TP2, an 8,192-token context,
+four concurrent sequences, FP8 KV and non-speculative decoding. It selects
+Triton attention for this model's GQA=8 geometry and AITER Triton W4A16 for
+the eligible routed experts. The packed weights remain MXFP4 and expert
+activations use BF16. Set `RADIANCE_QUARK_MXFP4_MOE=0` to use the stock
+checkpoint dispatch for a comparison. Details and evidence are in the
+[RDNA4 qualification report](docs/maintenance/RDNA4_UPSTREAM_QUALIFICATION.md).
+
 ## Serving modes
 
 Choose exactly one mode. `RADIANCE_SPECULATIVE_CONFIG` contains either MTP or DFlash; the modes are not
