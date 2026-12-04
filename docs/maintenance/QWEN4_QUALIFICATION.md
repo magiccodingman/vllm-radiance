@@ -496,12 +496,20 @@ active. Raw receipts are under `engram-buffered-filecache-Dp25Yv4O`.
 The follow-up negative control ran the same distinct-suffix prompts with
 host KV disabled, unique GPU cache salts, and the direct Engram, MTP 3,
 peer-IPC profile. The two concurrent repetitions differed for both
-prompts; one also changed the requested identifier. This is evidence of
-batch-dependent output variation without a host restore, so the earlier
-host-KV mismatch cannot be attributed solely to the connector. It does
-not prove equivalence of host restores. Keep the exact replay checks,
-record scheduling and cache effects separately, and keep concurrent host
-KV outside qualified profiles. Receipt: `qwen4-no-hostkv-determinism-H032CYV1`.
+prompts; one also changed the requested identifier. Receipt:
+`qwen4-no-hostkv-determinism-H032CYV1`.
+
+A second no-host control recorded five token log probabilities per
+position. Two serial trials produced identical token IDs. Three of eight
+responses submitted in pairs diverged from the serial reference. One
+changed the leading token from `Timestamp` to `Answer`; the margin
+between those tokens swung by 1.875 log-probability points. Another
+output introduced an unrequested `Summary` identifier after initially
+emitting `Key`. Fresh salts and per-response cache details confirmed no
+prefix reuse. The test aligned request submission, but did not force
+identical scheduler batch composition. This establishes concurrent
+variation without host restore. The connector's own concurrent
+equivalence is still open. Receipt: `qwen4-batch-logprob-aQY0LfN6`.
 
 Run `python tools/radiance.py test qwen4` to select the common CPU checks
 and the Qwen4-specific installed-image and live gates. For the reader test,
