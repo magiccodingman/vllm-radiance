@@ -852,3 +852,25 @@ Transformers files match their prepared fixture hashes. The manifest
 also captures the XGrammar manager hash, exact source and image parent,
 added runtime layer, and the verified checkpoint revision. Receipt:
 `qwen4-candidate-build-manifest-PsnjQiLa`.
+
+### Packaged-image mixed-context soak
+
+The history-overlay image `sha256:21744b38ed8d5a18346f971c9c80da6be02dd4be2e988d3a317b5ebe1f6eb405`
+completed 330 requests across 45 waves in 1,205 seconds. It ran TP2,
+native MTP3, direct io_uring Engram and FP8 KV with host KV disabled.
+All requests returned 32 output tokens. The scheduler recorded zero
+preemptions. The receipt validator found no container swap or OOM
+events in any sampled wave.
+
+| Input tokens × submitted concurrency | Completed | Peak active | Median / max TTFT |
+| --- | ---: | ---: | ---: |
+| 8,192 × 16 | 240 | 8 | 13.82 / 26.51 s |
+| 32,512 × 4 | 60 | 3 | 16.27 / 26.17 s |
+| 65,024 × 2 | 30 | 2 | 19.19 / 26.06 s |
+
+Container peak memory was 16.38 GiB. Sampled host available memory
+stayed at or above 37.91 GiB and sampled GPU hotspots peaked at 82 and
+83 °C. This evidence belongs to the history-overlay image. The later
+explicit-reader image has its own live gate. The runner restarted the
+known-good parent after the soak.
+Receipt: `qwen4-packaged-mixed-soak-ncUYAEHO/summary.json`.
