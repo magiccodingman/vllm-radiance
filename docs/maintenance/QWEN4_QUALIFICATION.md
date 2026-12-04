@@ -529,6 +529,16 @@ RAM Engram plus that pool failed within the tested memory envelope.
 It does not increase active GPU context capacity by 12 GiB. Receipts:
 `qwen4-hostkv-12g-hGoU931J` and `qwen4-hostkv-ram-12g-tPlmM6gv`.
 
+The RAM-backed arm with an 8 GiB host pool started and passed the same
+serialized 12,288-token prompt check. It restored 10,880 tokens and
+236.67 MiB from host KV, reproduced all 32 output token IDs, and recorded
+zero request preemptions. The cgroup reached its 44 GiB cap and logged
+14,398 limit hits, with zero cgroup OOM events and zero cgroup swap at
+the final sample. Available system memory at that sample was 11.4 GiB.
+This establishes serialized feasibility for the 8 GiB RAM-backed arm.
+Sustained concurrent host KV correctness and headroom remain open.
+Receipt: `qwen4-hostkv-ram-8g-goH6emb3`.
+
 ### GPU kernel profiling
 
 The immutable host scratch run `qwen4-profile-rocm-2AzzryaT` contains
