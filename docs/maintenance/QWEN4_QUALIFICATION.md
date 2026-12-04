@@ -273,3 +273,24 @@ runtime's Python 3.14 package path. The installed-image gate passed
 interleaved schema and open-object requests, Unicode escapes, and EOS
 termination. This is the focused Qwen4 image layer. Other applicable
 Radiance runtime overlays and full upgrade gates still require qualification.
+
+### Reproduce the integrated source build
+
+Use the pinned upstream checkout and a new scratch context. The preparation
+script verifies the imported patch digest, archives the exact upstream
+revision, applies the disk reader and existing structured-output fix, and
+bounds native compilation to two jobs. It leaves the source checkout intact.
+
+```bash
+bash upstream/vllm-qwen4-engram/prepare-source.sh "$VLLM_SOURCE" "$QWEN4_CONTEXT"
+cd "$QWEN4_CONTEXT"
+base=vllm/vllm-openai-rocm@sha256:e5babe13cc8ac4e094e86137090864bef6a7f6d32330d54e7d82a8011dde8654
+STACK_IMAGE="$base" RUNTIME="$base" CI_ARCH=gfx1201 \
+  VLLM_VERSION=0.34.1rc1.dev0+g937ab3837 TAG=radiance-control:qwen4-integrated \
+  docker buildx bake --builder qwen4-qualification -f docker/docker-bake-rocm.hcl \
+  vllm-openai --set vllm-openai.args.ARCH=gfx1201 --progress=plain --load
+```
+
+This source preparation was verified against the experimental reader and
+XGrammar layers. The resulting build is a qualification image. Production
+Radiance retains its separate stack ledger and release gates.
