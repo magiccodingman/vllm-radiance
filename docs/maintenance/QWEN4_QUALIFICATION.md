@@ -721,3 +721,21 @@ aggregate throughput by about 71% in this trial. The small sample shows
 mixed TTFT behavior, including a slow MTP3 single-stream code sample.
 The paired suite measures performance. Strict output equivalence remains
 a separate qualification gate. Receipt: `qwen4-mtp-betterbench-ZxjjtLGv`.
+
+### Buffered Engram with a 12 GiB host KV pool
+
+The buffered reader with a 12 GiB native host KV pool matched all
+32 generated token IDs in the serialized 12,288-token prefix check.
+The connector reported 10,880 restored prefix tokens and 236.67 MiB
+loaded. It then completed 16 fresh-salt requests across 8K C8, 32K C4,
+64K C2 and 128K C2. Both 130,048-token requests ran concurrently.
+The longest TTFT in that wave was 51.81 seconds.
+
+There were zero scheduler preemptions, cgroup OOM events, limit hits,
+and final cgroup swap. Container memory peaked at 27.99 GiB, with
+27.34 GiB reported available by the host at the final sample. Device
+reads across the four waves totaled 22.27 MiB. The model file cache
+was warm, so these reads do not establish buffered performance under
+cache pressure. Fresh salts avoided prefix reuse in the capacity waves,
+which therefore do not qualify concurrent host restore.
+Receipt: `qwen4-buffered-hostkv12-WXyBBgY5`.
