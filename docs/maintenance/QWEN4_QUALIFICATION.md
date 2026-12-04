@@ -570,6 +570,20 @@ drift. The next runtime discriminator is eager versus graph execution
 with the same non-speculative workload and explicit schedule evidence.
 Receipt: `qwen4-nonspec-concurrent-control-1QPtfjQq`.
 
+A matched non-speculative eager/graph run used the same packaged image,
+TP2, direct io_uring, fresh salts, and no host KV. Both arms' initial
+serial outputs matched. Graph diverged in two of eight paired responses
+and one of eight fresh-prefill replays. Eager diverged in four of eight
+paired responses, one of the two serial-repeat responses, and two of
+eight fresh-prefill replays. Scheduler iteration receipts confirmed each
+paired trial reached two concurrent context requests and two concurrent
+generation requests. Thus graph execution and concurrent submission are
+not prerequisites for a mismatch. A difference can occur when the same
+generated prefix is rebuilt through fresh prefill. This narrows the
+investigation to target execution paths and request-state handling, but
+does not isolate a numerical kernel or a scheduler defect.
+Receipt: `qwen4-eager-graph-drift-T79bl1cK/summary.json`.
+
 Run `python tools/radiance.py test qwen4` to select the common CPU checks
 and the Qwen4-specific installed-image and live gates. For the reader test,
 mount the prepared upstream test directory as `QWEN4_VLLM_TESTS` inside
