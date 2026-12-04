@@ -22,6 +22,7 @@ services:
       HF_HOME: /cache/hf
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
+      RADIANCE_QWEN_INT64_BOUND_COMPAT: "${RADIANCE_QWEN_INT64_BOUND_COMPAT:-0}"
       VLLM_CACHE_ROOT: /cache/vllm
       TRITON_CACHE_DIR: /cache/triton
       AITER_JIT_DIR: /cache/aiter

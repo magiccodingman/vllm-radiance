@@ -1010,7 +1010,9 @@ Receipt: `qwen4-long-context-tool-replay-96u52QkU`.
 The native Qwen3/Qwen4 tag path now reuses Radiance's existing bounded
 Int64 compatibility helper. `RADIANCE_QWEN_INT64_BOUND_COMPAT=1`
 normalizes only eligible copied strict tool schemas and leaves
-the incoming request object intact. The default remains off.
+the incoming request object intact. The standalone Compose example
+forwards the setting and defaults to off. Clients can also send the
+true integer maximum directly without the opt-in.
 The packaged image
 `sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a`
 passed the installed XGrammar strict contract with alternating opt-in
