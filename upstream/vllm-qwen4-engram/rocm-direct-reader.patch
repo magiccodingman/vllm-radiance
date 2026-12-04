@@ -1,0 +1,1688 @@
+diff --git a/.buildkite/test_areas/models_basic.yaml b/.buildkite/test_areas/models_basic.yaml
+index f8234d22..12010b26 100644
+--- a/.buildkite/test_areas/models_basic.yaml
++++ b/.buildkite/test_areas/models_basic.yaml
+@@ -522,8 +522,12 @@ steps:
+   source_file_dependencies:
+   - vllm/models/qwen4_exp/
+   - vllm/config/compilation.py
++  - vllm/config/engram.py
+   - vllm/v1/attention/backends/short_conv_attn.py
+   - vllm/model_executor/layers/mamba/checkpoint.py
++  - csrc/fs_io.cpp
++  - csrc/fs_io_spans.cpp
++  - csrc/fs_io_spans.h
+   - vllm/v1/hisparse/
+   - vllm/distributed/kv_transfer/kv_connector/v1/hisparse/
+   - vllm/v1/attention/backends/mla/index_group.py
+@@ -537,6 +541,7 @@ steps:
+       tests/models/qwen4_exp/test_qsa_prepare.py
+       tests/models/qwen4_exp/test_qsa_reference.py
+     - pytest -v -s tests/models/qwen4_exp/test_ple.py
++    - pytest -v -s tests/models/qwen4_exp/test_ple_disk_reader.py
+   mirror:
+     amd:
+       automatic_shard: true
+@@ -621,7 +626,11 @@ steps:
+   source_file_dependencies:
+   - vllm/models/qwen4_exp/
+   - vllm/config/compilation.py
++  - vllm/config/engram.py
+   - vllm/v1/attention/backends/short_conv_attn.py
++  - csrc/fs_io.cpp
++  - csrc/fs_io_spans.cpp
++  - csrc/fs_io_spans.h
+   - tests/models/qwen4_exp/
+   working_dir: "/vllm-workspace/"
+   commands:
+@@ -629,6 +638,7 @@ steps:
+       pytest -v -s
+       tests/models/qwen4_exp/test_config.py
+       tests/models/qwen4_exp/test_ple.py
++      tests/models/qwen4_exp/test_ple_disk_reader.py
+ 
+ - label: ":nvidia: (B200) Qwen3.5"
+   key: qwen3-5-unit-tests-b200
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 210126f7..c21df2a9 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -156,13 +156,14 @@ define_extension_target(
+ #
+ # fs_io extension (pure CXX; must stay above the non-CUDA device branch
+ # so CPU builds define the target before the early return).
+-# GIL-releasing filesystem helpers for FileSystemTierManager.
++# GIL-releasing filesystem helpers for FileSystemTierManager, and batched
++# O_DIRECT span reads for Engram / PLE disk offload.
+ #
+ define_extension_target(
+   fs_io_C
+   DESTINATION vllm
+   LANGUAGE CXX
+-  SOURCES csrc/fs_io.cpp
++  SOURCES csrc/fs_io.cpp csrc/fs_io_spans.cpp
+   USE_SABI 3.11
+   WITH_SOABI)
+ 
+diff --git a/csrc/fs_io.cpp b/csrc/fs_io.cpp
+index 5537d6b0..2ad32f4a 100644
+--- a/csrc/fs_io.cpp
++++ b/csrc/fs_io.cpp
+@@ -3,6 +3,8 @@
+ 
+ #include <Python.h>
+ 
++#include "fs_io_spans.h"
++
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <unistd.h>
+@@ -386,6 +388,20 @@ static PyMethodDef fs_io_C_methods[] = {
+      "\n"
+      "Load a batch of blocks from disk into corresponding buffers. "
+      "Raises on first error."},
++    {"read_spans_init", read_spans_init, METH_VARARGS,
++     "read_spans_init(threads: int = 16, queue_depth: int = 16,\n"
++     "                use_io_uring: bool = True) -> str\n"
++     "\n"
++     "Set up the process-wide span reader once and return its backend, "
++     "'io_uring' or 'pread' (when io_uring cannot be set up, e.g. under a "
++     "seccomp profile that blocks it). Later calls return the backend."},
++    {"batch_read_spans", batch_read_spans, METH_VARARGS,
++     "batch_read_spans(fds: int64 buffer, offsets: int64 buffer,\n"
++     "                 length: int, out: writable buffer) -> None\n"
++     "\n"
++     "Read span i (`length` bytes at offsets[i] of fds[i]) into "
++     "out[i * length:]. The files must be opened with O_DIRECT. Releases "
++     "the GIL. Raises OSError if any read fails or is short."},
+     {nullptr, nullptr, 0, nullptr},
+ };
+ 
+diff --git a/csrc/fs_io_spans.cpp b/csrc/fs_io_spans.cpp
+new file mode 100644
+index 00000000..85be304d
+--- /dev/null
++++ b/csrc/fs_io_spans.cpp
+@@ -0,0 +1,486 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++// Batched O_DIRECT reads of many small spans (e.g. embedding rows) from files.
++//
++// A call reads n spans of `length` bytes at (fd, offset) into one output
++// buffer. The spans' aligned blocks are deduplicated and merged into extents
++// of up to 64 KiB, read into a persistent aligned staging buffer, and copied
++// out. Two backends:
++//   io_uring: one ring per worker thread, the staging buffer registered with
++//             every ring (READ_FIXED), many reads per io_uring_enter. Raw
++//             syscalls, no liburing.
++//   pread:    the same extents read with pread(2) by the worker threads.
++// A read small enough for one ring runs on the calling thread only, so short
++// decode steps do not wake the pool.
++
++#include "fs_io_spans.h"
++
++#include <errno.h>
++#include <fcntl.h>
++#include <linux/io_uring.h>
++#include <linux/stat.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <sys/syscall.h>
++#include <sys/uio.h>
++#include <unistd.h>
++
++#include <algorithm>
++#include <atomic>
++#include <condition_variable>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++#include <functional>
++#include <mutex>
++#include <thread>
++#include <unordered_map>
++#include <vector>
++
++namespace {
++
++constexpr int64_t kMaxExtentBytes = 64 << 10;
++constexpr int kMaxThreads = 64;
++constexpr int kFdShift = 40;     // block key = fd << 40 | block index
++constexpr int kPieceShift = 30;  // io_uring registers buffers of <= 1 GiB
++constexpr size_t kMaxPieces = 64;
++
++struct Extent {
++  int fd;
++  int64_t block;    // first block
++  int64_t nblocks;  // consecutive blocks
++  int64_t pos;      // byte position in the staging buffer
++  int64_t fsize;    // file size (the last block may be partial)
++};
++
++// O_DIRECT offset alignment of an open file, 4096 when the kernel cannot say.
++int64_t dio_align(int fd) {
++#if defined(STATX_DIOALIGN)
++  struct statx stx;
++  if (syscall(__NR_statx, fd, "", AT_EMPTY_PATH, STATX_DIOALIGN, &stx) == 0 &&
++      (stx.stx_mask & STATX_DIOALIGN) && stx.stx_dio_offset_align > 0) {
++    return stx.stx_dio_offset_align;
++  }
++#endif
++  return 4096;
++}
++
++struct Ring {
++  int fd = -1;
++  unsigned entries = 0;
++  unsigned *sq_tail = nullptr, *sq_mask = nullptr, *sq_array = nullptr;
++  unsigned *cq_head = nullptr, *cq_tail = nullptr, *cq_mask = nullptr;
++  io_uring_sqe* sqes = nullptr;
++  io_uring_cqe* cqes = nullptr;
++
++  // Returns 0 or -errno (io_uring disabled, e.g. by a seccomp profile).
++  int init(unsigned depth) {
++    io_uring_params p;
++    memset(&p, 0, sizeof p);
++    fd = static_cast<int>(syscall(__NR_io_uring_setup, depth, &p));
++    if (fd < 0) return -errno;
++    size_t sq_size = p.sq_off.array + p.sq_entries * sizeof(unsigned);
++    size_t cq_size = p.cq_off.cqes + p.cq_entries * sizeof(io_uring_cqe);
++    // With SINGLE_MMAP the CQ ring lives in the SQ mapping, so map both.
++    if (p.features & IORING_FEAT_SINGLE_MMAP) {
++      sq_size = cq_size = std::max(sq_size, cq_size);
++    }
++    auto* sq = static_cast<char*>(mmap(nullptr, sq_size, PROT_READ | PROT_WRITE,
++                                       MAP_SHARED | MAP_POPULATE, fd,
++                                       IORING_OFF_SQ_RING));
++    if (sq == MAP_FAILED) return -errno;
++    char* cq = sq;
++    if (!(p.features & IORING_FEAT_SINGLE_MMAP)) {
++      cq = static_cast<char*>(mmap(nullptr, cq_size, PROT_READ | PROT_WRITE,
++                                   MAP_SHARED | MAP_POPULATE, fd,
++                                   IORING_OFF_CQ_RING));
++      if (cq == MAP_FAILED) return -errno;
++    }
++    void* s = mmap(nullptr, p.sq_entries * sizeof(io_uring_sqe),
++                   PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, fd,
++                   IORING_OFF_SQES);
++    if (s == MAP_FAILED) return -errno;
++    sqes = static_cast<io_uring_sqe*>(s);
++    sq_tail = reinterpret_cast<unsigned*>(sq + p.sq_off.tail);
++    sq_mask = reinterpret_cast<unsigned*>(sq + p.sq_off.ring_mask);
++    sq_array = reinterpret_cast<unsigned*>(sq + p.sq_off.array);
++    cq_head = reinterpret_cast<unsigned*>(cq + p.cq_off.head);
++    cq_tail = reinterpret_cast<unsigned*>(cq + p.cq_off.tail);
++    cq_mask = reinterpret_cast<unsigned*>(cq + p.cq_off.ring_mask);
++    cqes = reinterpret_cast<io_uring_cqe*>(cq + p.cq_off.cqes);
++    entries = p.sq_entries;
++    return 0;
++  }
++
++  // Reads extents [e0, e1). Returns the number of failed or short reads.
++  int64_t read(const Extent* ext, int64_t e0, int64_t e1, uint8_t* stage,
++               bool fixed, int64_t blk) {
++    int64_t next = e0, done = 0, inflight = 0, unsubmitted = 0, errors = 0;
++    const int64_t total = e1 - e0;
++    while (done < total) {
++      unsigned tail = *sq_tail;
++      while (next < e1 && inflight < entries) {
++        const Extent& e = ext[next];
++        const unsigned idx = tail & *sq_mask;
++        io_uring_sqe* sqe = &sqes[idx];
++        memset(sqe, 0, sizeof *sqe);
++        sqe->opcode = fixed ? IORING_OP_READ_FIXED : IORING_OP_READ;
++        sqe->fd = e.fd;
++        sqe->addr = reinterpret_cast<uint64_t>(stage + e.pos);
++        sqe->len = static_cast<uint32_t>(e.nblocks * blk);
++        sqe->off = static_cast<uint64_t>(e.block * blk);
++        sqe->buf_index =
++            fixed ? static_cast<uint16_t>(e.pos >> kPieceShift) : 0;
++        sqe->user_data = static_cast<uint64_t>(next);
++        sq_array[idx] = idx;
++        tail++, next++, inflight++, unsubmitted++;
++      }
++      __atomic_store_n(sq_tail, tail, __ATOMIC_RELEASE);
++      const int got = static_cast<int>(
++          syscall(__NR_io_uring_enter, fd, static_cast<unsigned>(unsubmitted),
++                  1, IORING_ENTER_GETEVENTS, nullptr, 0));
++      if (got < 0) {
++        if (errno == EINTR) continue;
++        return errors + (total - done);
++      }
++      unsubmitted -= got;
++      unsigned head = *cq_head;
++      while (head != __atomic_load_n(cq_tail, __ATOMIC_ACQUIRE)) {
++        const io_uring_cqe& c = cqes[head & *cq_mask];
++        const Extent& e = ext[c.user_data];
++        const int64_t off = e.block * blk;
++        const int64_t want = std::min(e.nblocks * blk, e.fsize - off);
++        if (c.res < 0 || c.res != want) errors++;
++        head++, done++, inflight--;
++      }
++      __atomic_store_n(cq_head, head, __ATOMIC_RELEASE);
++    }
++    return errors;
++  }
++};
++
++int64_t pread_extents(const Extent* ext, int64_t e0, int64_t e1, uint8_t* stage,
++                      int64_t blk) {
++  int64_t errors = 0;
++  for (int64_t i = e0; i < e1; i++) {
++    const Extent& e = ext[i];
++    const int64_t off = e.block * blk;
++    const int64_t want = std::min(e.nblocks * blk, e.fsize - off);
++    ssize_t got;
++    do {
++      got =
++          pread(e.fd, stage + e.pos, static_cast<size_t>(e.nblocks * blk), off);
++    } while (got < 0 && errno == EINTR);
++    if (got != want) errors++;
++  }
++  return errors;
++}
++
++class SpanReader {
++ public:
++  // Returns 0, or -errno when neither backend can be set up.
++  int init(int threads, int queue_depth, bool use_io_uring) {
++    threads_ = threads;
++    queue_depth_ = queue_depth;
++    if (use_io_uring) {
++      unsigned depth = 1;
++      while (depth < static_cast<unsigned>(queue_depth)) depth <<= 1;
++      rings_.resize(threads);
++      int rc = 0;
++      for (int t = 0; t < threads && rc == 0; t++) rc = rings_[t].init(depth);
++      if (rc != 0) rings_.clear();  // fall back to pread
++    }
++    // Allocate before starting the pool: on failure the caller deletes the
++    // reader, which must not happen while detached workers wait on it.
++    const int rc = grow_stage(static_cast<size_t>(64) << 20);
++    if (rc != 0) return rc;
++    for (int t = 1; t < threads; t++) {
++      std::thread([this, t] { worker(t); }).detach();
++    }
++    return 0;
++  }
++
++  bool uses_io_uring() const { return !rings_.empty(); }
++
++  // Returns 0, -errno on setup errors, or the number of failed reads.
++  int64_t read(const int64_t* fds, const int64_t* offsets, int64_t n,
++               int64_t length, uint8_t* out) {
++    std::lock_guard<std::mutex> guard(read_mu_);
++    if (n == 0) return 0;
++    int64_t blk = 512;
++    std::unordered_map<int, int64_t> fsize;
++    for (int64_t i = 0; i < n; i++) {
++      const int fd = static_cast<int>(fds[i]);
++      if (fsize.count(fd)) continue;
++      struct stat st;
++      if (fstat(fd, &st) != 0) return -errno;
++      fsize[fd] = st.st_size;
++      blk = std::max(blk, align_of(fd));
++    }
++    // 1. distinct (file, block) keys of every span, sorted. A span past the
++    //    end of its file is a short read (its last block would read short
++    //    without an error, leaving the tail of the span undefined).
++    std::vector<int64_t> keys;
++    keys.reserve(static_cast<size_t>(n) * 2);
++    for (int64_t i = 0; i < n; i++) {
++      if (offsets[i] + length > fsize[static_cast<int>(fds[i])]) return 1;
++      const int64_t b0 = offsets[i] / blk;
++      const int64_t b1 = (offsets[i] + length - 1) / blk;
++      for (int64_t b = b0; b <= b1; b++)
++        keys.push_back((fds[i] << kFdShift) | b);
++    }
++    std::sort(keys.begin(), keys.end());
++    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
++    // 2. extents of consecutive blocks; the k-th key lands at k * blk, so an
++    //    extent never straddles a registered 1 GiB piece (blk divides 1 GiB)
++    std::vector<Extent> ext;
++    const int64_t max_blocks = std::max<int64_t>(1, kMaxExtentBytes / blk);
++    for (size_t k = 0; k < keys.size(); k++) {
++      const int64_t pos = static_cast<int64_t>(k) * blk;
++      if (!ext.empty() && keys[k] == keys[k - 1] + 1 &&
++          ext.back().nblocks < max_blocks &&
++          (ext.back().pos >> kPieceShift) == ((pos + blk - 1) >> kPieceShift)) {
++        ext.back().nblocks++;
++        continue;
++      }
++      const int fd = static_cast<int>(keys[k] >> kFdShift);
++      ext.push_back(
++          {fd, keys[k] & ((int64_t{1} << kFdShift) - 1), 1, pos, fsize[fd]});
++    }
++    const int rc = grow_stage(keys.size() * static_cast<size_t>(blk));
++    if (rc != 0) return rc;
++    // 3. read the extents: one thread if one ring's queue holds them all
++    const int64_t ne = static_cast<int64_t>(ext.size());
++    int nt = static_cast<int>(
++        std::min<int64_t>(threads_, (ne + queue_depth_ - 1) / queue_depth_));
++    nt = std::max(nt, 1);
++    std::atomic<int64_t> errors{0};
++    run(nt, [&](int t) {
++      const int64_t e0 = ne * t / nt, e1 = ne * (t + 1) / nt;
++      if (e1 <= e0) return;
++      errors +=
++          uses_io_uring()
++              ? rings_[t].read(ext.data(), e0, e1, stage_, registered_, blk)
++              : pread_extents(ext.data(), e0, e1, stage_, blk);
++    });
++    if (errors.load() != 0) return errors.load();
++    // 4. copy each span out of staging
++    const int ct = n >= 4096 ? nt : 1;
++    run(ct, [&](int t) {
++      const int64_t i0 = n * t / ct, i1 = n * (t + 1) / ct;
++      for (int64_t i = i0; i < i1; i++) {
++        const int64_t key = (fds[i] << kFdShift) | (offsets[i] / blk);
++        const int64_t k =
++            std::lower_bound(keys.begin(), keys.end(), key) - keys.begin();
++        memcpy(out + i * length, stage_ + k * blk + offsets[i] % blk,
++               static_cast<size_t>(length));
++      }
++    });
++    return 0;
++  }
++
++ private:
++  int64_t align_of(int fd) {
++    auto it = align_.find(fd);
++    if (it == align_.end()) it = align_.emplace(fd, dio_align(fd)).first;
++    return it->second;
++  }
++
++  // Grows the staging buffer and registers it with every ring.
++  int grow_stage(size_t need) {
++    if (need <= stage_size_) return 0;
++    size_t size = stage_size_ ? stage_size_ * 2 : static_cast<size_t>(64) << 20;
++    while (size < need) size *= 2;
++    if (registered_) {
++      for (auto& r : rings_) {
++        syscall(__NR_io_uring_register, r.fd, IORING_UNREGISTER_BUFFERS,
++                nullptr, 0);
++      }
++    }
++    registered_ = false;
++    free(stage_);
++    stage_ = nullptr;
++    stage_size_ = 0;
++    void* p = nullptr;
++    if (posix_memalign(&p, 4096, size) != 0) return -ENOMEM;
++    stage_ = static_cast<uint8_t*>(p);
++    memset(stage_, 0, size);  // fault the pages in once
++    stage_size_ = size;
++    const size_t pieces =
++        (size + (size_t{1} << kPieceShift) - 1) >> kPieceShift;
++    if (!rings_.empty() && pieces <= kMaxPieces) {
++      std::vector<iovec> iov(pieces);
++      for (size_t i = 0; i < pieces; i++) {
++        const size_t off = i << kPieceShift;
++        iov[i] = {stage_ + off, std::min(size - off, size_t{1} << kPieceShift)};
++      }
++      // Registration can fail (RLIMIT_MEMLOCK); plain reads still work.
++      registered_ = true;
++      for (auto& r : rings_) {
++        if (syscall(__NR_io_uring_register, r.fd, IORING_REGISTER_BUFFERS,
++                    iov.data(), static_cast<unsigned>(pieces)) < 0) {
++          registered_ = false;
++        }
++      }
++      if (!registered_) {
++        for (auto& r : rings_) {
++          syscall(__NR_io_uring_register, r.fd, IORING_UNREGISTER_BUFFERS,
++                  nullptr, 0);
++        }
++      }
++    }
++    return 0;
++  }
++
++  // Runs fn(0..nt-1): fn(0) on the calling thread, the rest on the pool.
++  void run(int nt, const std::function<void(int)>& fn) {
++    if (nt <= 1) {
++      fn(0);
++      return;
++    }
++    {
++      std::lock_guard<std::mutex> lock(pool_mu_);
++      job_ = &fn;
++      job_threads_ = nt;
++      pending_ = nt - 1;
++      generation_++;
++    }
++    pool_cv_.notify_all();
++    fn(0);
++    std::unique_lock<std::mutex> lock(pool_mu_);
++    done_cv_.wait(lock, [&] { return pending_ == 0; });
++  }
++
++  void worker(int t) {
++    uint64_t seen = 0;
++    std::unique_lock<std::mutex> lock(pool_mu_);
++    for (;;) {
++      pool_cv_.wait(lock, [&] { return generation_ != seen; });
++      seen = generation_;
++      if (t >= job_threads_) continue;
++      const std::function<void(int)>* fn = job_;
++      lock.unlock();
++      (*fn)(t);
++      lock.lock();
++      if (--pending_ == 0) done_cv_.notify_one();
++    }
++  }
++
++  int threads_ = 1, queue_depth_ = 16;
++  std::vector<Ring> rings_;
++  uint8_t* stage_ = nullptr;
++  size_t stage_size_ = 0;
++  bool registered_ = false;
++  std::unordered_map<int, int64_t> align_;
++  std::mutex read_mu_;
++  std::mutex pool_mu_;
++  std::condition_variable pool_cv_, done_cv_;
++  const std::function<void(int)>* job_ = nullptr;
++  int job_threads_ = 0, pending_ = 0;
++  uint64_t generation_ = 0;
++};
++
++// One reader per process, never destroyed: its pool threads live as long.
++SpanReader* g_reader = nullptr;
++std::mutex g_init_mu;
++
++const char* backend_name() {
++  return g_reader->uses_io_uring() ? "io_uring" : "pread";
++}
++
++}  // namespace
++
++extern "C" {
++
++PyObject* read_spans_init(PyObject* /*self*/, PyObject* args) {
++  int threads = 16, queue_depth = 16, use_io_uring = 1;
++  if (!PyArg_ParseTuple(args, "|iip", &threads, &queue_depth, &use_io_uring)) {
++    return nullptr;
++  }
++  if (threads < 1 || threads > kMaxThreads || queue_depth < 1 ||
++      queue_depth > 4096) {
++    PyErr_SetString(PyExc_ValueError,
++                    "threads must be in [1, 64] and queue_depth in [1, 4096]");
++    return nullptr;
++  }
++  std::lock_guard<std::mutex> guard(g_init_mu);
++  if (g_reader == nullptr) {
++    auto* reader = new SpanReader();
++    const int rc = reader->init(threads, queue_depth, use_io_uring != 0);
++    if (rc != 0) {
++      delete reader;  // no pool thread was started without a staging buffer
++      errno = -rc;
++      return PyErr_SetFromErrno(PyExc_OSError);
++    }
++    g_reader = reader;
++  }
++  return PyUnicode_FromString(backend_name());
++}
++
++PyObject* batch_read_spans(PyObject* /*self*/, PyObject* args) {
++  PyObject *fds_obj, *offsets_obj, *out_obj;
++  Py_ssize_t length;
++  if (!PyArg_ParseTuple(args, "OOnO", &fds_obj, &offsets_obj, &length,
++                        &out_obj)) {
++    return nullptr;
++  }
++  if (g_reader == nullptr) {
++    PyErr_SetString(PyExc_RuntimeError, "call read_spans_init() first");
++    return nullptr;
++  }
++  Py_buffer fds, offsets, out;
++  if (PyObject_GetBuffer(fds_obj, &fds, PyBUF_C_CONTIGUOUS) != 0) {
++    return nullptr;
++  }
++  if (PyObject_GetBuffer(offsets_obj, &offsets, PyBUF_C_CONTIGUOUS) != 0) {
++    PyBuffer_Release(&fds);
++    return nullptr;
++  }
++  if (PyObject_GetBuffer(out_obj, &out, PyBUF_WRITABLE | PyBUF_C_CONTIGUOUS) !=
++      0) {
++    PyBuffer_Release(&fds);
++    PyBuffer_Release(&offsets);
++    return nullptr;
++  }
++  const Py_ssize_t n = offsets.len / static_cast<Py_ssize_t>(sizeof(int64_t));
++  int64_t result = 0;
++  const char* error = nullptr;
++  if (fds.len != offsets.len || offsets.len % sizeof(int64_t) != 0) {
++    error = "fds and offsets must be int64 buffers of the same length";
++  } else if (length <= 0 || length > kMaxExtentBytes) {
++    error = "length must be in [1, 65536]";
++  } else if (out.len < n * length) {
++    error = "out is smaller than len(offsets) * length";
++  } else {
++    const auto* f = static_cast<const int64_t*>(fds.buf);
++    const auto* o = static_cast<const int64_t*>(offsets.buf);
++    for (Py_ssize_t i = 0; i < n && error == nullptr; i++) {
++      if (f[i] < 0 || o[i] < 0) error = "negative fd or offset";
++    }
++    if (error == nullptr) {
++      Py_BEGIN_ALLOW_THREADS result =
++          g_reader->read(f, o, n, length, static_cast<uint8_t*>(out.buf));
++      Py_END_ALLOW_THREADS
++    }
++  }
++  PyBuffer_Release(&fds);
++  PyBuffer_Release(&offsets);
++  PyBuffer_Release(&out);
++  if (error != nullptr) {
++    PyErr_SetString(PyExc_ValueError, error);
++    return nullptr;
++  }
++  if (result < 0) {
++    errno = static_cast<int>(-result);
++    return PyErr_SetFromErrno(PyExc_OSError);
++  }
++  if (result > 0) {
++    PyErr_Format(PyExc_OSError, "%lld reads failed or were short",
++                 static_cast<long long>(result));
++    return nullptr;
++  }
++  Py_RETURN_NONE;
++}
++
++}  // extern "C"
+diff --git a/csrc/fs_io_spans.h b/csrc/fs_io_spans.h
+new file mode 100644
+index 00000000..efef7a6e
+--- /dev/null
++++ b/csrc/fs_io_spans.h
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++#pragma once
++
++#include <Python.h>
++
++extern "C" {
++
++// read_spans_init(threads: int = 16, queue_depth: int = 16,
++//                 use_io_uring: bool = True) -> str
++PyObject* read_spans_init(PyObject* self, PyObject* args);
++
++// batch_read_spans(fds, offsets, length: int, out) -> None
++PyObject* batch_read_spans(PyObject* self, PyObject* args);
++
++}  // extern "C"
+diff --git a/docs/features/engram.md b/docs/features/engram.md
+index 1f6c56e7..ffbfe569 100644
+--- a/docs/features/engram.md
++++ b/docs/features/engram.md
+@@ -126,21 +126,39 @@ the same pool as the weights and the KV cache:
+ vllm serve <qwen4exp-checkpoint> --engram-config '{"disk_offload": true}'
+ ```
+ 
+-It applies only to Qwen4Exp on CUDA and takes precedence over `cpu_offload`.
+-
+-Rows are read with `preadv` and copied to fixed device buffers before the
+-forward, so CUDA graphs replay unchanged. They stay in the checkpoint format
+-(BF16, FP8 or NVFP4) and are decoded on the GPU, so an unquantized table must
+-match `--dtype`. Rows that were read recently are served from the OS page
+-cache, which is shared by co-located ranks, not counted in the worker's RSS,
+-and reclaimed by the kernel under memory pressure.
++It applies only to Qwen4Exp on CUDA/ROCm and takes precedence over `cpu_offload`.
++
++Each step's rows are copied to fixed device buffers before the forward, so
++CUDA graphs replay unchanged. They stay in the checkpoint format (BF16, FP8 or
++NVFP4) and are decoded on the GPU, so an unquantized table must match
++`--dtype`.
++
++`disk_offload_reader` selects how the rows are read:
++
++- `auto` (default): `io_uring`, else `pread`, else `buffered` when the shard
++  files cannot be opened with `O_DIRECT` (for example on tmpfs or overlayfs).
++- `io_uring`: batched `O_DIRECT` reads on `disk_offload_threads` threads, each
++  keeping `disk_offload_queue_depth` reads in flight. Containers need a seccomp
++  profile that allows `io_uring_setup`, `io_uring_enter` and
++  `io_uring_register`; Docker's default profile does not, and `auto` then uses
++  `pread`.
++- `pread`: the same batched `O_DIRECT` reads with `pread` on the reader threads.
++- `buffered`: one `preadv` per row through the OS page cache. Recently read
++  rows are served from the page cache, which is shared by co-located ranks, not
++  counted in the worker's RSS, and reclaimed by the kernel under memory
++  pressure.
++
++An explicit `io_uring` or `pread` fails at load time when it is unavailable.
++The `O_DIRECT` readers bypass the page cache, so they do not fill host memory
++with the table, and every step reads its rows from the disk.
+ 
+ Costs and limits:
+ 
+ - The read needs the step's token ids, so it waits for the previous step on
+   the GPU, and every TP rank reads all of its rows.
+-- A row that is not in the page cache is read from disk. For a fast first
+-  request, read the PLE shard files once after the server has started.
++- With `buffered`, a row that is not in the page cache is read from disk. For
++  a fast first request, read the PLE shard files once after the server has
++  started.
+ - The checkpoint files must not change while the server runs. Truncation stops
+   the engine with an error naming the file; deleting or renaming is safe.
+ - Weight reload and elastic EP are unsupported. Loading fails when tensors are
+diff --git a/tests/models/qwen4_exp/test_ple.py b/tests/models/qwen4_exp/test_ple.py
+index 956fd311..672f5265 100644
+--- a/tests/models/qwen4_exp/test_ple.py
++++ b/tests/models/qwen4_exp/test_ple.py
+@@ -3,6 +3,8 @@
+ 
+ import logging
+ import os
++import warnings
++from collections.abc import Callable
+ from dataclasses import dataclass
+ from itertools import accumulate
+ from pathlib import Path
+@@ -20,6 +22,7 @@ from transformers import Qwen4ExpConfig, Qwen4ExpTextConfig
+ 
+ import vllm.model_executor.layers.vocab_parallel_embedding as embedding_module
+ import vllm.model_executor.parameter as parameter_module
++import vllm.models.common.ops.sequence_parallel as sp_module
+ import vllm.models.qwen4_exp.common.ngram_embedding as ngram_embedding_module
+ import vllm.models.qwen4_exp.nvidia.ngram_embedding as nvidia_ngram_embedding_module
+ import vllm.utils.gpu_sync_debug as gpu_sync_debug
+@@ -56,6 +59,8 @@ from vllm.model_executor.layers.quantization.modelopt import (
+ from vllm.model_executor.layers.quantization.online.base import OnlineQuantizationConfig
+ from vllm.model_executor.layers.quantization.quark.quark import QuarkConfig
+ from vllm.model_executor.model_loader.reload.inplace import reload_weights
++from vllm.model_executor.model_loader.weight_utils import safetensors_weights_iterator
++from vllm.models.qwen4_exp.amd import model_state as amd_model_state
+ from vllm.models.qwen4_exp.amd import ple_layer as amd_ple_layer
+ from vllm.models.qwen4_exp.amd.ple_layer import (
+     Qwen4ExpPLELayer as Qwen4ExpPLELayerAMD,
+@@ -90,6 +95,8 @@ from vllm.v1.attention.backends.short_conv_attn import (
+ )
+ from vllm.v1.attention.backends.utils import NULL_BLOCK_ID
+ from vllm.v1.kv_cache_interface import MambaSpec
++from vllm.v1.worker.gpu.input_batch import InputBatch, InputBuffers
++from vllm.v1.worker.gpu.states import RequestState
+ 
+ 
+ @pytest.mark.parametrize("device", ["cpu", "cuda"])
+@@ -1250,6 +1257,7 @@ def _make_ple_from_checkpoint(
+     dp_shared_memory: bool = False,
+     device: str = "cpu",
+     load: bool = True,
++    reader: str = "auto",
+ ) -> Qwen4ExpNGramEmbedding:
+     """Build a two-head PLE embedding and load `path` through file-backed views.
+ 
+@@ -1267,6 +1275,9 @@ def _make_ple_from_checkpoint(
+             disk_offload=disk_offload,
+             cpu_offload=cpu_offload,
+             dp_shared_memory=dp_shared_memory,
++            disk_offload_reader=reader,
++            disk_offload_threads=4,
++            disk_offload_queue_depth=8,
+         ),
+     )
+     monkeypatch.setattr(
+@@ -1439,18 +1450,21 @@ def test_ple_pool_checkpoint_shards_and_cuda_graph(
+     )
+ 
+ 
+-@pytest.mark.skipif(not current_platform.is_cuda(), reason="host staging is CUDA-only")
++@pytest.mark.skipif(
++    not current_platform.is_cuda_alike(), reason="host staging needs a GPU"
++)
+ @pytest.mark.parametrize(
+-    "source,fmt",
++    "source,fmt,reader",
+     [
+-        (source, fmt)
+-        for source in ("disk", "host_memory")
++        ("disk", fmt, reader)
+         for fmt in ("bf16", "fp8", "nvfp4")
++        for reader in ("buffered", "auto")
+     ]
+-    + [("pageable", "bf16")],
++    + [("host_memory", fmt, "auto") for fmt in ("bf16", "fp8", "nvfp4")]
++    + [("pageable", "bf16", "auto")],
+ )
+ def test_host_staged_ple_matches_resident_table_under_graph_replay(
+-    monkeypatch, tmp_path, fmt, source
++    monkeypatch, tmp_path, fmt, source, reader
+ ) -> None:
+     """Staged rows equal the resident lookup of the same ids in a replayed graph."""
+     path = tmp_path / "model.safetensors"
+@@ -1464,6 +1478,7 @@ def test_host_staged_ple_matches_resident_table_under_graph_replay(
+         disk_offload=source == "disk",
+         cpu_offload=source != "disk",
+         device="cuda",
++        reader=reader,
+     )
+     resident = _make_ple_from_checkpoint(
+         monkeypatch, path, fmt, disk_offload=False, device="cuda"
+@@ -1544,12 +1559,15 @@ def test_disk_offload_rejects_shards_it_cannot_serve_from_files(
+             embedding.quant_method.process_weights_after_loading(embedding)
+ 
+ 
++@pytest.mark.parametrize("reader", ["buffered", "auto"])
+ def test_disk_offload_fails_closed_on_truncation_and_reload(
+-    monkeypatch, tmp_path
++    monkeypatch, tmp_path, reader
+ ) -> None:
+     path = tmp_path / "model.safetensors"
+     _save_ple_checkpoint(path, "bf16")
+-    module = _make_ple_from_checkpoint(monkeypatch, path, "bf16", disk_offload=True)
++    module = _make_ple_from_checkpoint(
++        monkeypatch, path, "bf16", disk_offload=True, reader=reader
++    )
+     embedding = module.ngram_embedding
+     assert isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding)
+     embedding.copy_ids_to_host(torch.tensor([[0, 23], [5, 6], [12, 17], [23, 23]]))
+@@ -2895,14 +2913,17 @@ def test_fused_gate_correctness(num_tokens: int, strided_kv: bool) -> None:
+     torch.testing.assert_close(normed, expected_normed, atol=1e-2, rtol=1e-2)
+ 
+ 
+-def _build_amd_ngram_embedding(
++def _make_amd_ngram_embedding(
+     monkeypatch: pytest.MonkeyPatch,
+     *,
+     device: str,
+-    cpu_offload: bool,
++    engram_config: EngramConfig,
+     fp8_checkpoint: bool,
+-) -> tuple[amd_ple_layer.Qwen4ExpNGramEmbedding, torch.Tensor]:
+-    """Construct and load a small AMD embedding through its checkpoint loader."""
++    max_total_tokens: int = 4,
++    use_sequence_parallel: bool = False,
++    **text_config: int,
++) -> amd_ple_layer.Qwen4ExpNGramEmbedding:
++    """Construct a small AMD embedding without loading any weights."""
+     _mock_etp_group(monkeypatch)
+     monkeypatch.setattr(embedding_module, "get_tensor_model_parallel_rank", lambda: 0)
+     monkeypatch.setattr(
+@@ -2913,11 +2934,8 @@ def _build_amd_ngram_embedding(
+         parameter_module, "get_tensor_model_parallel_world_size", lambda: 1
+     )
+ 
+-    monkeypatch.setattr(
+-        amd_ple_layer,
+-        "get_current_vllm_config",
+-        lambda: SimpleNamespace(engram_config=SimpleNamespace(cpu_offload=cpu_offload)),
+-    )
++    vllm_config = VllmConfig()
++    vllm_config.engram_config = engram_config
+     config = Qwen4ExpTextConfig(
+         ngram_size=3,
+         heads_per_ngram=1,
+@@ -2928,19 +2946,37 @@ def _build_amd_ngram_embedding(
+         eos_token_id=0,
+         vocab_size=64,
+     )
+-    with torch.device(device):
+-        module = amd_ple_layer.Qwen4ExpNGramEmbedding(
++    config.update(text_config)
++    with set_current_vllm_config(vllm_config), torch.device(device):
++        return amd_ple_layer.Qwen4ExpNGramEmbedding(
+             config,
+             embedding_dim=config.ple_embed_dim,
+             ple_dense_layer_id=0,
+-            max_total_tokens=4,
++            max_total_tokens=max_total_tokens,
+             prefix="test.ple_embedding",
+             layer_name="test.ple",
+             quant_config=(
+                 Fp8Config(is_checkpoint_fp8_serialized=True) if fp8_checkpoint else None
+             ),
+             params_dtype=torch.bfloat16,
++            use_sequence_parallel=use_sequence_parallel,
+         )
++
++
++def _build_amd_ngram_embedding(
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    device: str,
++    cpu_offload: bool,
++    fp8_checkpoint: bool,
++) -> tuple[amd_ple_layer.Qwen4ExpNGramEmbedding, torch.Tensor]:
++    """Construct and load a small AMD embedding through its checkpoint loader."""
++    module = _make_amd_ngram_embedding(
++        monkeypatch,
++        device=device,
++        engram_config=EngramConfig(cpu_offload=cpu_offload),
++        fp8_checkpoint=fp8_checkpoint,
++    )
+     # Only the outer owner is a stub; the embedding constructor and loader run.
+     layer = Qwen4ExpPLELayerAMD.__new__(Qwen4ExpPLELayerAMD)
+     nn.Module.__init__(layer)
+@@ -3163,3 +3199,343 @@ def test_amd_ngram_embedding_matches_reference_under_compile(
+     )
+     expected = loaded_weight[ngram_ids.cpu()].flatten(-2).to(device)
+     torch.testing.assert_close(output.float(), expected.float(), rtol=0, atol=0)
++
++
++# Two heads of 129 values (rows not page-aligned): 208 rows in five shards, last uneven.
++_DISK_TABLE = {
++    "heads_per_ngram": 1,
++    "ngram_vocab_size_base": 100,
++    "split_ngram_parts": 5,
++    "ple_embed_dim": 2 * 129,
++    "eos_token_id": 0,
++}
++_DISK_ROWS = 208
++_DISK_SHARD_ROWS = 42
++
++
++def _make_disk_offload_embedding(
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    fp8_checkpoint: bool = False,
++    device: str = "cpu",
++    reader: str = "buffered",
++    **kwargs,
++) -> amd_ple_layer.Qwen4ExpNGramEmbedding:
++    """Construct a small disk-offload embedding that holds no table rows."""
++    module = _make_amd_ngram_embedding(
++        monkeypatch,
++        device=device,
++        engram_config=EngramConfig(
++            disk_offload=True,
++            disk_offload_reader=reader,
++            disk_offload_threads=2,
++            disk_offload_queue_depth=8,
++        ),
++        fp8_checkpoint=fp8_checkpoint,
++        max_total_tokens=128,
++        **(_DISK_TABLE | kwargs),
++    )
++    assert module.ngram_embedding.weight.numel() == 0
++    return module
++
++
++def _save_amd_checkpoint(
++    directory: Path,
++    module: amd_ple_layer.Qwen4ExpNGramEmbedding,
++    *,
++    sharded: bool,
++    files: int = 1,
++    seed: int = 0,
++) -> torch.Tensor:
++    """Save a random table as shards or one tensor in `files` files; return it."""
++    embedding = module.ngram_embedding
++    generator = torch.Generator().manual_seed(seed)
++    shape = (embedding.org_vocab_size, embedding.embedding_dim)
++    table = torch.randn(shape, generator=generator).to(embedding.weight.dtype)
++    tensors = (
++        {
++            f"ngram_embedding.shard_{i}.weight": shard.clone()
++            for i, shard in enumerate(table.split(_DISK_SHARD_ROWS))
++        }
++        if sharded
++        else {"ngram_embedding.weight": table}
++    )
++    if embedding.weight.dtype == torch.float8_e4m3fn:
++        tensors["ngram_embedding.weight_scale"] = torch.tensor([0.25])
++    directory.mkdir(exist_ok=True)
++    items = list(tensors.items())
++    for i in range(files):
++        save_file(dict(items[i::files]), directory / f"model-{i}.safetensors")
++    return table
++
++
++def _load_amd_checkpoint(
++    module: amd_ple_layer.Qwen4ExpNGramEmbedding, directory: Path
++) -> set[str]:
++    """Load the files of `directory` the way the default loader does: as mmap views."""
++    files = [str(path) for path in directory.glob("*.safetensors")]
++    weights = safetensors_weights_iterator(files, use_tqdm_on_load=False)
++    loaded = module.load_weights(weights)
++    embedding = module.ngram_embedding
++    embedding.quant_method.process_weights_after_loading(embedding)
++    return loaded
++
++
++@pytest.mark.parametrize(
++    ("sharded", "files", "fp8_checkpoint"),
++    [(False, 1, False), (True, 1, False), (True, 2, True)],
++    ids=["bf16-unsharded", "bf16-sharded", "fp8-sharded-two-files"],
++)
++@pytest.mark.parametrize("reader", ["buffered", "pread"])
++def test_amd_disk_offload_stages_the_rows_of_a_resident_table(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    sharded: bool,
++    files: int,
++    fp8_checkpoint: bool,
++    reader: str,
++) -> None:
++    """Rows read from the checkpoint files equal the rows of a resident table."""
++    disk = _make_disk_offload_embedding(
++        monkeypatch, fp8_checkpoint=fp8_checkpoint, reader=reader
++    )
++    resident = _make_amd_ngram_embedding(
++        monkeypatch,
++        device="cpu",
++        engram_config=EngramConfig(cpu_offload=False),
++        fp8_checkpoint=fp8_checkpoint,
++        **_DISK_TABLE,
++    )
++    _save_amd_checkpoint(tmp_path, disk, sharded=sharded, files=files)
++    assert "ngram_embedding.weight" in _load_amd_checkpoint(disk, tmp_path)
++    # Binding keeps file descriptors, not the loader's mmap views of the files.
++    assert str(tmp_path) not in Path("/proc/self/maps").read_text()
++    _load_amd_checkpoint(resident, tmp_path)
++
++    rows = torch.randperm(_DISK_ROWS, generator=torch.Generator().manual_seed(0))
++    steps = [
++        # Every row once, shuffled, and three tokens twice.
++        torch.cat([rows, rows[:6]]).reshape(-1, 2),
++        # A smaller step after a larger one, a row twice in a token, an empty step.
++        torch.tensor([[200, 5], [5, 200], [100, 100]]),
++        torch.empty(0, 2, dtype=torch.long),
++    ]
++    embedding = disk.ngram_embedding
++    for ids in steps:
++        num_tokens = len(ids)
++        embedding.copy_ids_to_host(ids)
++        embedding.stage_rows(num_tokens)
++        staged = disk(
++            torch.zeros(num_tokens, dtype=torch.int32),
++            torch.tensor([0, num_tokens], dtype=torch.int32),
++            torch.zeros(1, 2, dtype=torch.int32),
++        )
++        expected = resident.ngram_embedding(ids).flatten(-2)
++        assert torch.equal(staged.view(torch.uint8), expected.view(torch.uint8))
++
++
++def test_amd_disk_offload_rejects_a_misshaped_table(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """A table of another size would put rows at the wrong offsets."""
++    module = _make_disk_offload_embedding(monkeypatch)
++    dim = module.ngram_embedding.embedding_dim
++    shard = torch.zeros(_DISK_SHARD_ROWS - 1, dim, dtype=torch.bfloat16)
++    with pytest.raises(ValueError, match="PLE embedding shard 0"):
++        module.load_weights([("ngram_embedding.shard_0.weight", shard)])
++    table = torch.zeros(_DISK_ROWS - 1, dim, dtype=torch.bfloat16)
++    with pytest.raises(ValueError, match="unsharded PLE embedding"):
++        module.load_weights([("ngram_embedding.weight", table)])
++
++
++def test_amd_disk_offload_shards_tokens_under_sequence_parallel(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    """Disk-offload ranks hold full rows, so sequence parallelism only shards tokens."""
++    # Rank 1 of 2: the layer and `sp_shard` only read the rank and the world size.
++    group = SimpleNamespace(world_size=2)
++    monkeypatch.setattr(amd_ple_layer, "get_etp_group", lambda: group)
++    monkeypatch.setattr(amd_ple_layer, "get_tp_group", lambda: group)
++    monkeypatch.setattr(sp_module, "get_tensor_model_parallel_rank", lambda: 1)
++    monkeypatch.setattr(sp_module, "get_tensor_model_parallel_world_size", lambda: 2)
++    module = _make_disk_offload_embedding(monkeypatch, use_sequence_parallel=True)
++    table = _save_amd_checkpoint(tmp_path, module, sharded=True)
++    _load_amd_checkpoint(module, tmp_path)
++
++    ids = torch.arange(10).reshape(5, 2)
++    module.ngram_embedding.copy_ids_to_host(ids)
++    module.ngram_embedding.stage_rows(5)
++    shard = module(
++        torch.zeros(5, dtype=torch.int32),
++        torch.tensor([0, 5], dtype=torch.int32),
++        torch.zeros(1, 2, dtype=torch.int32),
++    )
++    # Five tokens are padded to six, and rank 1 keeps the last three.
++    expected = F.pad(table[ids].flatten(-2), (0, 0, 0, 1))[3:]
++    assert torch.equal(shard.view(torch.uint8), expected.view(torch.uint8))
++
++
++requires_rocm_gpu = pytest.mark.skipif(
++    not (current_platform.is_rocm() and torch.cuda.is_available()),
++    reason="the AMD tree only runs on ROCm GPUs",
++)
++
++
++@requires_rocm_gpu
++@pytest.mark.parametrize("fp8_checkpoint", [False, True], ids=["bf16", "fp8"])
++def test_amd_disk_offload_matches_resident_table_under_graph_replay(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fp8_checkpoint: bool
++) -> None:
++    """A graph that reads the staged rows replays the rows of the current step."""
++    device = "cuda:0"
++    disk = _make_disk_offload_embedding(
++        monkeypatch, fp8_checkpoint=fp8_checkpoint, device=device
++    )
++    resident = _make_amd_ngram_embedding(
++        monkeypatch,
++        device=device,
++        engram_config=EngramConfig(cpu_offload=False),
++        fp8_checkpoint=fp8_checkpoint,
++        **_DISK_TABLE,
++    )
++    _save_amd_checkpoint(tmp_path, disk, sharded=True)
++    _load_amd_checkpoint(disk, tmp_path)
++    _load_amd_checkpoint(resident, tmp_path)
++
++    input_ids = torch.randint(1, 64, (8,), dtype=torch.int32, device=device)
++    query_start_loc = torch.tensor([0, 5, 8], dtype=torch.int32, device=device)
++    ngram_context = torch.tensor([[3, 4], [0, 0]], dtype=torch.int32, device=device)
++    monkeypatch.setattr(gpu_sync_debug, "_SYNC_CHECK_MODE", "error")
++    monkeypatch.setattr(gpu_sync_debug, "_sync_check_enabled", False)
++    gpu_sync_debug.enable_gpu_sync_check()
++    stage = with_gpu_sync_check(stage_host_rows)
++
++    def read_staged_rows() -> torch.Tensor:
++        rows = disk(input_ids, query_start_loc, ngram_context)
++        return disk.ngram_embedding.dequantize(rows, torch.bfloat16).clone()
++
++    modules = [(disk, disk.ngram_embedding)]
++    stage(modules, input_ids, query_start_loc, ngram_context)
++    read_staged_rows()
++    graph = torch.cuda.CUDAGraph()
++    with torch.cuda.graph(graph):
++        output = read_staged_rows()
++    for seed in range(2):
++        generator = torch.Generator().manual_seed(seed)
++        input_ids.copy_(
++            torch.randint(1, 64, (8,), dtype=torch.int32, generator=generator)
++        )
++        stage(modules, input_ids, query_start_loc, ngram_context)
++        graph.replay()
++        ngram_ids = disk.compute_ngram_ids(input_ids, query_start_loc, ngram_context)
++        rows = resident.ngram_embedding(ngram_ids).flatten(-2)
++        expected = resident.ngram_embedding.dequantize(rows, torch.bfloat16)
++        assert torch.equal(output.view(torch.uint8), expected.view(torch.uint8))
++
++
++def _make_amd_model_state(
++    tmp_path: Path,
++    layers: list[amd_ple_layer.Qwen4ExpNGramEmbedding],
++    device: torch.device,
++) -> amd_model_state.Qwen4ExpModelState:
++    Qwen4ExpTextConfig(
++        architectures=["Qwen4ExpForCausalLM"], ple_layer_ids=[1], **_DISK_TABLE
++    ).save_pretrained(tmp_path / "hf")
++    vllm_config = VllmConfig(model_config=ModelConfig(model=str(tmp_path / "hf")))
++    # The layers sit below their decoder layer, as in a model.
++    model = nn.ModuleList([nn.ModuleList(layers)])
++    return amd_model_state.Qwen4ExpModelState(vllm_config, model, None, device)
++
++
++def test_amd_model_state_stages_only_disk_offload_layers(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    """A resident layer looks its rows up in the forward, so only disk ones stage."""
++    resident, _ = _build_amd_ngram_embedding(
++        monkeypatch, device="cpu", cpu_offload=False, fp8_checkpoint=False
++    )
++    disk = _make_disk_offload_embedding(monkeypatch)
++    model_state = _make_amd_model_state(tmp_path, [resident, disk], torch.device("cpu"))
++    assert model_state.disk_offload_modules == [(disk, disk.ngram_embedding)]
++
++
++@requires_rocm_gpu
++def test_amd_model_state_stages_disk_offload_rows_once_per_step(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    """`prepare_inputs` stages the rows of every disk-offload layer behind one sync."""
++    device = torch.device("cuda:0")
++    layers = [
++        _make_disk_offload_embedding(monkeypatch, device=str(device)) for _ in range(2)
++    ]
++    tables = []
++    for seed, layer in enumerate(layers):
++        directory = tmp_path / f"layer_{seed}"
++        tables.append(_save_amd_checkpoint(directory, layer, sharded=True, seed=seed))
++        _load_amd_checkpoint(layer, directory)
++    model_state = _make_amd_model_state(tmp_path, layers, device)
++    assert model_state.disk_offload_modules == [
++        (layer, layer.ngram_embedding) for layer in layers
++    ]
++
++    req_states = RequestState(
++        max_num_reqs=4,
++        max_model_len=64,
++        max_num_batched_tokens=16,
++        num_speculative_steps=0,
++        vocab_size=64,
++        device=device,
++        use_dense_all_token_ids=True,
++    )
++    # Token 0 is eos_token_id, so the eos argument of the hash matters.
++    req_states.add_request("a", 5, [11, 12, 0, 14, 15], 3, 8)
++    req_states.add_request("b", 4, [21, 22, 23, 24], 0, 8)
++    req_states.apply_staged_writes()
++    input_buffers = InputBuffers(4, 16, device)
++
++    def make_batch(tokens: list[int], req_ids: list[str]) -> InputBatch:
++        batch = InputBatch.make_dummy(len(req_ids), len(tokens), input_buffers)
++        batch.input_ids.copy_(torch.tensor(tokens, dtype=torch.int32))
++        batch.idx_mapping = torch.tensor(
++            [req_states.req_id_to_index[req_id] for req_id in req_ids], device=device
++        )
++        return batch
++
++    def count_gpu_syncs(fn: Callable[[], object]) -> int:
++        with warnings.catch_warnings(record=True) as caught:
++            warnings.simplefilter("always")
++            torch.cuda.set_sync_debug_mode("warn")
++            try:
++                fn()
++            finally:
++                torch.cuda.set_sync_debug_mode("default")
++        return sum("synchronizing CUDA operation" in str(w.message) for w in caught)
++
++    monkeypatch.setattr(gpu_sync_debug, "_SYNC_CHECK_MODE", "error")
++    monkeypatch.setattr(gpu_sync_debug, "_sync_check_enabled", False)
++    gpu_sync_debug.enable_gpu_sync_check()
++    prepare_inputs = with_gpu_sync_check(model_state.prepare_inputs)
++    # A step that two requests share, then one request alone.
++    for tokens, req_ids in [
++        ([14, 15, 21, 22, 23], ["a", "b"]),
++        ([21, 22, 23, 24], ["b"]),
++    ]:
++        batch = make_batch(tokens, req_ids)
++        inputs = prepare_inputs(batch, req_states)
++        for layer, table in zip(layers, tables):
++            ngram_ids = _reference_ngram_ids(
++                batch.input_ids,
++                inputs["query_start_loc"],
++                inputs["ngram_context"],
++                layer.layer_multipliers,
++                layer.ngram_heads_vocab_sizes,
++                layer.ngram_heads_offsets,
++                layer.eos_token_id,
++                layer.heads_per_ngram,
++            )
++            staged = layer.ngram_embedding.staged_rows(batch.num_tokens).cpu()
++            expected = table[ngram_ids.cpu()].flatten(-2)
++            assert torch.equal(staged.view(torch.uint8), expected.view(torch.uint8))
++
++    assert count_gpu_syncs(torch.accelerator.current_stream().synchronize) == 1
++    assert count_gpu_syncs(lambda: model_state.prepare_inputs(batch, req_states)) == 1
+diff --git a/tests/models/qwen4_exp/test_ple_disk_reader.py b/tests/models/qwen4_exp/test_ple_disk_reader.py
+new file mode 100644
+index 00000000..1063dea1
+--- /dev/null
++++ b/tests/models/qwen4_exp/test_ple_disk_reader.py
+@@ -0,0 +1,123 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""Batched O_DIRECT span reads (fs_io_C.batch_read_spans) used by PLE disk
++offload: every span must match the file's bytes, whatever its alignment."""
++
++import os
++import subprocess
++import sys
++
++import numpy as np
++import pytest
++
++fs_io_C = pytest.importorskip("vllm.fs_io_C")
++
++
++def _open_direct(path):
++    try:
++        return os.open(path, os.O_RDONLY | os.O_DIRECT)
++    except OSError:
++        pytest.skip("filesystem does not support O_DIRECT")
++
++
++@pytest.fixture(scope="module")
++def backend():
++    return fs_io_C.read_spans_init(4, 8)
++
++
++@pytest.fixture
++def files(tmp_path):
++    rng = np.random.default_rng(0)
++    out = []
++    # Sizes that end mid-block, so the last span reads a partial block.
++    for i, size in enumerate((3 * 2**20 + 123, 2**20 + 7)):
++        data = rng.integers(0, 256, size, dtype=np.uint8)
++        path = tmp_path / f"shard{i}.bin"
++        data.tofile(path)
++        out.append((_open_direct(path), data))
++    yield out
++    for fd, _ in out:
++        os.close(fd)
++
++
++def _read(fds, offsets, length):
++    fds = np.asarray(fds, dtype=np.int64)
++    offsets = np.asarray(offsets, dtype=np.int64)
++    out = np.empty((len(offsets), length), dtype=np.uint8)
++    fs_io_C.batch_read_spans(fds, offsets, length, out)
++    return out
++
++
++@pytest.mark.parametrize("length", [1, 160, 264, 4096, 5000])
++@pytest.mark.parametrize("n", [1, 37, 20000])
++def test_spans_match_file_bytes(backend, files, length, n):
++    rng = np.random.default_rng(n * length)
++    which = rng.integers(0, len(files), n)
++    sizes = np.array([len(data) for _, data in files])
++    offsets = rng.integers(0, sizes[which] - length + 1)
++    # Duplicates, a span at offset 0 and one that ends exactly at EOF.
++    which[: min(n, 3)], offsets[: min(n, 3)] = which[0], offsets[0]
++    if n > 3:
++        which[3], offsets[3] = 0, 0
++        which[4], offsets[4] = 1, sizes[1] - length
++    fds = [files[w][0] for w in which]
++    out = _read(fds, offsets, length)
++    for i in range(n):
++        data = files[which[i]][1]
++        np.testing.assert_array_equal(out[i], data[offsets[i] : offsets[i] + length])
++
++
++def test_empty_batch(backend, files):
++    assert _read([], [], 160).shape == (0, 160)
++
++
++def test_read_past_eof_raises(backend, files):
++    fd, data = files[0]
++    with pytest.raises(OSError):
++        _read([fd], [len(data) - 10], 160)
++
++
++@pytest.mark.parametrize(
++    "fds, offsets, length, out_rows",
++    [
++        ([0], [0], 0, 1),  # zero length
++        ([0], [0], 2**17, 1),  # longer than 64 KiB
++        ([0, 0], [0], 160, 2),  # length mismatch
++        ([0], [0], 160, 0),  # out too small
++        ([0], [-1], 160, 1),  # negative offset
++    ],
++)
++def test_bad_arguments_raise(backend, files, fds, offsets, length, out_rows):
++    fds = [files[0][0] if f == 0 else f for f in fds]
++    out = np.empty((out_rows, max(length, 1)), dtype=np.uint8)
++    with pytest.raises(ValueError):
++        fs_io_C.batch_read_spans(
++            np.asarray(fds, dtype=np.int64),
++            np.asarray(offsets, dtype=np.int64),
++            length,
++            out,
++        )
++
++
++def test_backend_is_reported(backend):
++    assert backend in ("io_uring", "pread")
++    assert fs_io_C.read_spans_init() == backend
++
++
++def test_init_failure_raises_instead_of_hanging():
++    # The reader is a process-wide singleton, so initialize it in a new process
++    # whose address space cannot hold the 64 MiB staging buffer.
++    code = """
++import os, resource
++from vllm import fs_io_C
++vm = int(open("/proc/self/statm").read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
++resource.setrlimit(resource.RLIMIT_AS, (vm + (32 << 20), resource.RLIM_INFINITY))
++try:
++    fs_io_C.read_spans_init(4, 8)
++except OSError:
++    print("raised")
++"""
++    result = subprocess.run(
++        [sys.executable, "-c", code], capture_output=True, text=True, timeout=120
++    )
++    assert result.stdout.strip() == "raised", result.stderr
+diff --git a/tests/test_config.py b/tests/test_config.py
+index 16e7f170..4248def2 100644
+--- a/tests/test_config.py
++++ b/tests/test_config.py
+@@ -2754,13 +2754,13 @@ def test_engram_draft_config_validates_target(monkeypatch, target_has_ple, expli
+ 
+ 
+ @pytest.mark.parametrize(
+-    ("architecture", "layer_field", "rocm", "expect_error"),
++    ("architecture", "layer_field", "cpu", "expect_error"),
+     [
+         pytest.param(
+             "DeepseekV41ForCausalLM", "engram_layer_ids", False, True, id="deepseek"
+         ),
+         pytest.param(
+-            "Qwen4ExpForCausalLM", "ple_layer_ids", True, True, id="qwen4exp_rocm"
++            "Qwen4ExpForCausalLM", "ple_layer_ids", True, True, id="qwen4exp_cpu"
+         ),
+         pytest.param(
+             "Qwen4ExpForCausalLM", "ple_layer_ids", False, False, id="qwen4exp_cuda"
+@@ -2768,9 +2768,9 @@ def test_engram_draft_config_validates_target(monkeypatch, target_has_ple, expli
+     ],
+ )
+ def test_engram_disk_offload_requires_cuda_qwen4exp(
+-    monkeypatch, architecture, layer_field, rocm, expect_error
++    monkeypatch, architecture, layer_field, cpu, expect_error
+ ):
+-    monkeypatch.setattr(current_platform, "is_cuda", lambda: not rocm)
++    monkeypatch.setattr(current_platform, "is_cuda_alike", lambda: not cpu)
+     model = cast(
+         ModelConfig,
+         SimpleNamespace(
+@@ -2780,7 +2780,7 @@ def test_engram_disk_offload_requires_cuda_qwen4exp(
+     )
+     config = EngramConfig(disk_offload=True)
+     if expect_error:
+-        with pytest.raises(ValueError, match="disk_offload"):
++        with pytest.raises(ValueError, match="requires a Qwen4Exp model on CUDA/ROCm"):
+             config.verify_model_config(model)
+     else:
+         config.verify_model_config(model)
+diff --git a/vllm/config/engram.py b/vllm/config/engram.py
+index ee37cdb0..55569696 100644
+--- a/vllm/config/engram.py
++++ b/vllm/config/engram.py
+@@ -53,6 +53,20 @@ class EngramConfig:
+     rows on the host instead of allocating the table. Takes precedence over
+     cpu_offload."""
+ 
++    disk_offload_reader: Literal["auto", "io_uring", "pread", "buffered"] = "auto"
++    """How disk_offload reads each step's rows. "io_uring" and "pread" read the
++    rows' aligned blocks with O_DIRECT, bypassing the page cache, on
++    disk_offload_threads threads; io_uring needs a kernel and a seccomp profile
++    that allow it (Docker's default profile does not). "buffered" reads through
++    the page cache. "auto" picks io_uring, then pread, then buffered when the
++    checkpoint files cannot be opened with O_DIRECT."""
++
++    disk_offload_threads: int = 16
++    """Reader threads for the O_DIRECT disk_offload readers."""
++
++    disk_offload_queue_depth: int = 16
++    """Reads each io_uring reader thread keeps in flight."""
++
+     embedding_across_dp: bool = False
+     """Shard embeddings across TP and all DP ranks when enabled.
+     Otherwise, each DP rank has a separate TP-sharded embedding replica."""
+@@ -114,6 +128,10 @@ class EngramConfig:
+ 
+     @model_validator(mode="after")
+     def _validate_shared_memory(self) -> Self:
++        if not 1 <= self.disk_offload_threads <= 64:
++            raise ValueError("disk_offload_threads must be in [1, 64]")
++        if not 1 <= self.disk_offload_queue_depth <= 4096:
++            raise ValueError("disk_offload_queue_depth must be in [1, 4096]")
+         if self.dp_shared_memory and not self.cpu_offload:
+             raise ValueError("dp_shared_memory requires cpu_offload=True")
+         if self.use_thp and (not self.cpu_offload or self.dp_shared_memory):
+@@ -166,8 +184,8 @@ class EngramConfig:
+         if self.disk_offload:
+             from vllm.platforms import current_platform
+ 
+-            if field != "ple_layer_ids" or not current_platform.is_cuda():
+-                raise ValueError("disk_offload requires a Qwen4Exp model on CUDA")
++            if field != "ple_layer_ids" or not current_platform.is_cuda_alike():
++                raise ValueError("disk_offload requires a Qwen4Exp model on CUDA/ROCm")
+         if self.peer_group_size and field not in _PEER_GROUP_FIELDS:
+             raise ValueError(
+                 "peer_group_size requires a model with Engram pool support"
+@@ -250,8 +268,14 @@ class EngramConfig:
+ 
+     def compile_factors(self) -> CompileFactors:
+         """Hash settings that affect embedding execution and graph structure."""
+-        # The store only matters at startup; a per-launch path must not
+-        # invalidate the compile cache.
+-        return get_compile_factors(
+-            self, {"peer_group_store", "peer_group_rdma_inflight"}
+-        )
++        # The reader settings only change how the host reads rows, and the
++        # store only matters at startup; a per-launch path must not invalidate
++        # the compile cache.
++        ignored = {
++            "disk_offload_reader",
++            "disk_offload_threads",
++            "disk_offload_queue_depth",
++            "peer_group_store",
++            "peer_group_rdma_inflight",
++        }
++        return get_compile_factors(self, ignored)
+diff --git a/vllm/models/qwen4_exp/amd/model_state.py b/vllm/models/qwen4_exp/amd/model_state.py
+index 0aca7c28..afd0b3d7 100644
+--- a/vllm/models/qwen4_exp/amd/model_state.py
++++ b/vllm/models/qwen4_exp/amd/model_state.py
+@@ -13,6 +13,12 @@ from vllm.v1.worker.gpu.mm.encoder_cache import EncoderCache
+ from vllm.v1.worker.gpu.model_states.mamba_hybrid import MambaHybridModelState
+ from vllm.v1.worker.gpu.states import RequestState
+ 
++from ..nvidia.ngram_embedding import (
++    Qwen4ExpPLEDiskOffloadEmbedding,
++    stage_host_rows,
++)
++from .ple_layer import Qwen4ExpNGramEmbedding
++
+ 
+ class Qwen4ExpModelState(MambaHybridModelState):
+     """Add rollback-safe PLE n-gram context to the model inputs."""
+@@ -55,6 +61,12 @@ class Qwen4ExpModelState(MambaHybridModelState):
+             dtype=torch.int32,
+             device=self.device,
+         )
++        self.disk_offload_modules = [
++            (module, module.ngram_embedding)
++            for module in model.modules()
++            if isinstance(module, Qwen4ExpNGramEmbedding)
++            and isinstance(module.ngram_embedding, Qwen4ExpPLEDiskOffloadEmbedding)
++        ]
+ 
+     def _prepare_ngram_context(
+         self,
+@@ -104,6 +116,13 @@ class Qwen4ExpModelState(MambaHybridModelState):
+             query_start_loc=query_start_loc,
+             ngram_context=self._prepare_ngram_context(input_batch, req_states),
+         )
++        if self.disk_offload_modules:
++            stage_host_rows(
++                self.disk_offload_modules,
++                input_batch.input_ids,
++                query_start_loc,
++                model_inputs["ngram_context"],
++            )
+         return model_inputs
+ 
+     def prepare_dummy_inputs(
+diff --git a/vllm/models/qwen4_exp/amd/ple_layer.py b/vllm/models/qwen4_exp/amd/ple_layer.py
+index 205b60d0..0b935b54 100644
+--- a/vllm/models/qwen4_exp/amd/ple_layer.py
++++ b/vllm/models/qwen4_exp/amd/ple_layer.py
+@@ -47,6 +47,7 @@ from ..common.ngram_embedding import (
+     Qwen4ExpPLEPinnedHostEmbedding,
+ )
+ from ..common.ops.ple import ple_conv, ple_gate, ple_ngram_ids
++from ..nvidia.ngram_embedding import Qwen4ExpPLEDiskOffloadEmbedding
+ 
+ logger = init_logger(__name__)
+ 
+@@ -262,14 +263,18 @@ class Qwen4ExpNGramEmbedding(nn.Module):
+             )
+         engram_config = get_current_vllm_config().engram_config
+         embedding_cls = (
+-            Qwen4ExpPLEPinnedHostEmbedding
++            Qwen4ExpPLEDiskOffloadEmbedding
++            if engram_config is not None and engram_config.disk_offload
++            else Qwen4ExpPLEPinnedHostEmbedding
+             if engram_config is not None and engram_config.cpu_offload
+             else Qwen4ExpPLEDeviceEmbedding
+         )
+         # A TP reduce-scatter covers all vocabulary owners only when ETP=TP.
++        # Disk-offload ranks hold full rows, so they only shard tokens.
+         self.use_reduce_scatter = (
+             self.use_sequence_parallel
+             and get_etp_group().world_size == get_tp_group().world_size
++            and embedding_cls is not Qwen4ExpPLEDiskOffloadEmbedding
+         )
+         self.ngram_embedding = embedding_cls(
+             padded_vocab_size,
+@@ -307,6 +312,24 @@ class Qwen4ExpNGramEmbedding(nn.Module):
+             embeddings = sp_shard(embeddings)
+         return embeddings.view(output_dtype)
+ 
++    def compute_ngram_ids(
++        self,
++        input_ids: torch.Tensor,
++        query_start_loc: torch.Tensor,
++        ngram_context: torch.Tensor,
++    ) -> torch.Tensor:
++        """Hash the request layout into n-gram ids outside the forward."""
++        return ple_ngram_ids(
++            input_ids=input_ids,
++            query_start_loc=query_start_loc,
++            ngram_context=ngram_context,
++            layer_multipliers=self.layer_multipliers,
++            ngram_heads_vocab_sizes=self.ngram_heads_vocab_sizes,
++            ngram_heads_offsets=self.ngram_heads_offsets,
++            eos_token_id=self.eos_token_id,
++            heads_per_ngram=self.heads_per_ngram,
++        )
++
+     def forward(
+         self,
+         input_ids: torch.Tensor,
+@@ -315,6 +338,11 @@ class Qwen4ExpNGramEmbedding(nn.Module):
+     ) -> torch.Tensor:
+         """Return full embeddings or a token shard after combining vocabulary owners."""
+         input_ids = input_ids.reshape(-1)
++        if isinstance(self.ngram_embedding, Qwen4ExpPLEDiskOffloadEmbedding):
++            output = self.ngram_embedding.staged_rows(input_ids.shape[0])
++            if not self.use_sequence_parallel:
++                return output
++            return self._sp_shard_embeddings(output)
+         ngram_ids = input_ids.new_empty(
+             (input_ids.shape[0], self.ngram_heads), dtype=torch.int64
+         )
+@@ -402,6 +430,12 @@ class Qwen4ExpNGramEmbedding(nn.Module):
+                         f"expected {expected_shape}, got "
+                         f"{tuple(loaded_weight.shape)}"
+                     )
++                if isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding):
++                    embedding.accept_checkpoint_shard(
++                        shard_index, loaded_weight, shard_size, "weight"
++                    )
++                    loaded.add("ngram_embedding.weight")
++                    continue
+                 embedding.weight.weight_loader(
+                     embedding.weight,
+                     loaded_weight,
+@@ -409,6 +443,20 @@ class Qwen4ExpNGramEmbedding(nn.Module):
+                 )
+                 loaded.add("ngram_embedding.weight")
+                 continue
++            # AMD Quark exports store the table as one tensor; keep it as one shard.
++            if name == "ngram_embedding.weight" and isinstance(
++                self.ngram_embedding, Qwen4ExpPLEDiskOffloadEmbedding
++            ):
++                embedding = self.ngram_embedding
++                rows, dim = embedding.org_vocab_size, embedding.embedding_dim
++                if tuple(loaded_weight.shape) != (rows, dim):
++                    raise ValueError(
++                        "Shape mismatch for the unsharded PLE embedding: expected "
++                        f"{(rows, dim)}, got {tuple(loaded_weight.shape)}"
++                    )
++                embedding.accept_checkpoint_shard(0, loaded_weight, rows, "weight")
++                loaded.add(name)
++                continue
+             regular_weights.append((name, loaded_weight))
+ 
+         if regular_weights:
+diff --git a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+index 3f8ede83..732d9358 100644
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -83,12 +83,25 @@ class Qwen4ExpPLEDiskOffloadEmbedding(Qwen4ExpPLEHostStagedEmbedding):
+             name: torch.empty_like(host).view(torch.uint8).flatten(0, 1)
+             for name, (_, host) in self._planes.items()
+         }
+-        self._dummy = get_current_vllm_config().load_config.load_format == "dummy"
++        vllm_config = get_current_vllm_config()
++        self._dummy = vllm_config.load_config.load_format == "dummy"
++        engram_config = vllm_config.engram_config
++        self._reader = (
++            engram_config.disk_offload_reader if engram_config else "buffered"
++        )
++        self._reader_threads = (
++            engram_config.disk_offload_threads if engram_config else 1
++        )
++        self._reader_queue_depth = (
++            engram_config.disk_offload_queue_depth if engram_config else 1
++        )
+         self._shards: dict[str, dict[int, torch.Tensor]] = {n: {} for n in self._planes}
+         self._shard_size = 0
+         self._bound = False
+         self._fds: dict[str, int] = {}
+         self._sources: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
++        # Per plane: each shard's O_DIRECT fd, when the span reader is in use.
++        self._direct_fds: dict[str, torch.Tensor] = {}
+ 
+     def allocate_embedding_weight(
+         self,
+@@ -146,6 +159,44 @@ class Qwen4ExpPLEDiskOffloadEmbedding(Qwen4ExpPLEHostStagedEmbedding):
+             self._sources[name] = (fds, bases)
+         self._shards.clear()
+         self._bound = True
++        if self._reader != "buffered":
++            self._open_direct()
++
++    def _open_direct(self) -> None:
++        """Reopen the shard files with O_DIRECT for the batched span reader.
++
++        In "auto" mode, falls back to the buffered reads when the extension
++        or O_DIRECT is unavailable; an explicit reader raises instead.
++        """
++        direct: dict[int, int] = {}
++        try:
++            from vllm import fs_io_C
++
++            backend = fs_io_C.read_spans_init(
++                self._reader_threads,
++                self._reader_queue_depth,
++                self._reader != "pread",
++            )
++            if self._reader == "io_uring" and backend != "io_uring":
++                raise OSError("io_uring is unavailable (kernel or seccomp)")
++            for path, fd in self._fds.items():
++                direct[fd] = os.open(path, os.O_RDONLY | os.O_DIRECT)
++        except (ImportError, OSError) as e:
++            for fd in direct.values():
++                os.close(fd)
++            if self._reader != "auto":
++                raise ValueError(
++                    f"PLE disk_offload_reader={self._reader!r} is unavailable: {e}"
++                ) from e
++            logger.warning_once("PLE disk offload reads through the page cache: %s", e)
++            return
++        for name, (fds, _) in self._sources.items():
++            self._direct_fds[name] = torch.tensor([direct[fd] for fd in fds.tolist()])
++        logger.info_once(
++            "PLE disk offload reads rows with O_DIRECT (%s, %d threads)",
++            backend,
++            self._reader_threads,
++        )
+ 
+     def _gather_host_rows(self, ids: torch.Tensor) -> None:
+         num_tokens = ids.shape[0]
+@@ -175,6 +226,26 @@ class Qwen4ExpPLEDiskOffloadEmbedding(Qwen4ExpPLEHostStagedEmbedding):
+         fds, bases = self._sources[name]
+         page, row_bytes = mmap.PAGESIZE, rows.shape[1]
+         start = bases[shard] + local * row_bytes
++        if name in self._direct_fds:
++            from vllm import fs_io_C
++
++            # One batched O_DIRECT read of every row, GIL released.
++            direct = self._direct_fds[name][shard]
++            try:
++                fs_io_C.batch_read_spans(
++                    direct.numpy(), start.numpy(), row_bytes, rows.numpy()
++                )
++            except OSError:
++                # Name a row past the end of its file, as the buffered path does.
++                size = {fd: os.fstat(fd).st_size for fd in set(direct.tolist())}
++                for fd, offset in zip(direct.tolist(), start.tolist()):
++                    if offset + row_bytes > size[fd]:
++                        raise ValueError(
++                            f"PLE shard file {os.readlink(f'/proc/self/fd/{fd}')} "
++                            f"is truncated at offset {offset}"
++                        ) from None
++                raise
++            return
+         first, last = start // page, (start + row_bytes - 1) // page
+         run = torch.ones_like(first, dtype=torch.bool)
+         run[1:] = (first[1:] > last[:-1] + 1) | (shard[1:] != shard[:-1])
