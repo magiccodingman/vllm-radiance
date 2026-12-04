@@ -510,3 +510,21 @@ the built image, provide a writable test temp directory, and run with
 `QWEN4_READER_BACKEND=pread` under default Docker seccomp and
 `QWEN4_READER_BACKEND=io_uring` under the scoped profile. The test requires
 the expected backend before running the upstream byte-level cases.
+
+### Measured host KV allocation boundary
+
+With the 12 GiB native host KV pool, peer IPC, FP8 KV, MTP 3 and direct
+io_uring Engram, the container peaked at 27.1 GiB with zero swap and
+zero OOM events. The serialized check reloaded 10,880 host prefix tokens
+and matched the original token IDs. One of two concurrent restored
+responses differed from the cold reference, independently of the
+no-host variation observed earlier.
+
+The matched RAM Engram arm hit the same 44 GiB no-swap container limit
+during startup and did not serve requests. Docker recorded exit 137 and
+`OOMKilled=true`. The kernel log identified a container memory-cgroup
+OOM; the rollback endpoint restarted. Thus 12 GiB is a demonstrated
+segmented host-prefix pool with direct Engram on this machine, whereas
+RAM Engram plus that pool failed within the tested memory envelope.
+It does not increase active GPU context capacity by 12 GiB. Receipts:
+`qwen4-hostkv-12g-hGoU931J` and `qwen4-hostkv-ram-12g-tPlmM6gv`.
