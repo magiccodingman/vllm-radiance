@@ -527,7 +527,17 @@ cache. Its `config.json` SHA-256 is
 Mount the cache read-only and set `HF_HUB_CACHE` to its container path,
 with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. The case constructs
 model configuration and checks an independent token-wise recurrence.
-No checkpoint weights are needed.
+No checkpoint weights are needed. With the pinned config available
+offline, all three selected Triton tests passed on gfx1201 with zero
+skips. They covered ragged BF16 state, ragged FP32 state, and correlated
+keys, including final-state tolerances, output buffer boundaries and
+preservation of the initial state. The original attempt without the
+fixture timed out and provides no numerical result.
+Receipt: `qwen4-gdn-offline-ZImLznE2/gdn.log`.
+
+All 16 automatic CPU checks selected by the release plan also passed at
+Radiance commit `22f9ae5`. Hardware and installed-image checks use their
+own recorded evidence. Receipt: `qwen4-release-cpu-B1rwCNr2`.
 
 ### Measured host KV allocation boundary
 
