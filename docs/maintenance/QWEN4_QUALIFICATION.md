@@ -364,3 +364,25 @@ worker startup log for the actual selected reader. The profile was rendered
 on ai-deploy and the seccomp extension matched the policy used in live runs.
 The qualification runs used direct Docker launches. Keep host KV disabled
 while the concurrent restore investigation remains open.
+
+### Source-built image and GDN resume
+
+The normal pinned ROCm bake recipe built the integrated source image
+`sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f`.
+The packaged image passed both 24-case reader profiles, the request-local
+XGrammar CPU gate, the live compact JSON probe, the unchanged sampled
+tool-schema gate (30 of 30), and the open-object wire gate (40 of 40).
+See `qwen4-integrated-source-live-B2wCNEIB`.
+
+RCCL reported mode 2 on both ranks with `NCCL_GRAPH_MIXING_SUPPORT=1`.
+The profile passed 18 requests at concurrency two across distinct 8K and
+32K prompts, with zero preemptions, container swap or OOM events.
+This was a replay stability check while the separate RDNA4 image built,
+so its latency is not a performance comparison.
+
+The real GDN live gate then passed all three cases with 2,112-token blocks,
+a 6,144-token prefill budget, direct Engram, FP8 KV, graph execution and
+one MTP token. Each resumed request reused exactly 4,224 GPU prefix tokens,
+crossed two blocks in one scheduled step, and matched the cold token IDs,
+text and finish reason. This gate did not use host KV. The receipt is
+`qwen4-gdn-prefix-jdRPIJkm/gdn-prefix-resume.json`.
