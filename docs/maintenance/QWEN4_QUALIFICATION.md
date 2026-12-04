@@ -743,3 +743,25 @@ was warm, so these reads do not establish buffered performance under
 cache pressure. Fresh salts avoided prefix reuse in the capacity waves,
 which therefore do not qualify concurrent host restore.
 Receipt: `qwen4-buffered-hostkv12-WXyBBgY5`.
+
+### Native KV planner and connector contract checks
+
+Seven upstream planner cases passed on the assembled image with one
+gfx1201 device exposed. They cover hybrid layout, draft-only buckets,
+and target versus sliding-window draft allocation. The config-only
+fixture used Qwen3-0.6B revision
+`c1899de289a04d12100db370d81485cdf75e47ca`, SHA-256
+`660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd`.
+The earlier offline run lacked the fixture, and the explicit CPU
+target required Triton CPU, which this ROCm image does not ship.
+Receipt: `qwen4-native-kv-planner-offline-h0o0S56R`.
+
+Three scheduler tests and five shared-region tests also passed in the
+same image without GPU access. These cover duplicate in-flight load
+delaying, exact per-group load boundaries, shared-prefix junctions,
+and shared-memory registration fallback and unlink behavior.
+The native scheduler test explicitly expects duplicate-tail load
+delay. Porting the older Radiance recompute policy would therefore
+require a new before/after test for correctness and queue latency.
+These tests do not resolve the observed concurrent output drift.
+Receipt: `qwen4-native-kv-cpu-V8oorJlP`.
