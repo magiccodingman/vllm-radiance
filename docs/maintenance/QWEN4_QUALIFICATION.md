@@ -765,3 +765,28 @@ delay. Porting the older Radiance recompute policy would therefore
 require a new before/after test for correctness and queue latency.
 These tests do not resolve the observed concurrent output drift.
 Receipt: `qwen4-native-kv-cpu-V8oorJlP`.
+
+### Matched buffered versus io_uring with 12 GiB host KV
+
+Both readers completed the same 16-request capacity sweep on the same
+image and host pool. All 16 responses matched by token IDs and finish
+reason. Neither arm recorded preemptions, cgroup swap, OOM events, or
+limit hits. Both separately passed the serialized host prefix restore.
+
+| Input tokens × submitted concurrency | Buffered / direct median TTFT | Buffered / direct device reads |
+| --- | ---: | ---: |
+| 8,192 × 8 | 7.26 / 7.33 s | 8.65 / 518.00 MiB |
+| 32,512 × 4 | 16.09 / 24.80 s | 13.23 / 1,002.39 MiB |
+| 65,024 × 2 | 18.81 / 19.04 s | 0.30 / 982.77 MiB |
+| 130,048 × 2 | 39.07 / 38.71 s | 0.09 / 1,926.11 MiB |
+
+Buffered I/O benefited from a warm model file cache. Container memory
+peaked at 27.99 GiB buffered and 27.78 GiB direct, with 2.94 versus
+2.24 GiB non-shmem file memory at the final sample. The 32K difference
+comes from one submitted wave per arm and needs repetition before
+assigning a latency advantage. Device reads are host NVMe counters over
+each request wave. These results pair the reader modes with a real host KV
+allocation and demonstrate equivalent outputs for this workload, while
+leaving concurrent host prefix restoration and sustained cache pressure
+open. The reader selection remains explicit.
+Receipt: `qwen4-direct-hostkv12-capacity-VSC02v1D/comparison.json`.
