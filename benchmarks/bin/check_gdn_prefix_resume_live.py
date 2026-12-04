@@ -81,6 +81,8 @@ def run_case(base_url, model, sentence, block_tokens, prefill_budget):
         and cold["cached"] == primer["cached"] == 0
         and resumed["cached"] == prefix
         and cold["prompt_tokens"] == resumed["prompt_tokens"] == len(prompt)
+        and primer["prompt_tokens"] == prefix + 1
+        and len(primer["token_ids"] or ()) == 1
         and bool(cold["token_ids"])
         and all(cold[key] == resumed[key] for key in ("token_ids", "text", "finish_reason"))
     )
