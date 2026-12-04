@@ -1146,3 +1146,15 @@ that the connector actually restored an evicted prefix.
 Receipts: `qwen4-ram-hostkv8-capacity-GgkPek5p`,
 `qwen4-buffered-hostkv12-WXyBBgY5`, and
 `qwen4-direct-hostkv12-capacity-VSC02v1D`.
+
+### Combined runtime image CPU contracts
+
+The exact assembled Int64 compatibility image
+`sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a`
+passed all nine installed Transformers history cases, installed
+XGrammar request isolation, JSON escapes and termination, and native
+strict Int64 isolation. Separate containers initialized the requested
+pread and io_uring backends, and each passed all 26 reader cases from
+the current tracked payload, including explicit backend mismatch
+behavior. Only fixture files were mounted, and the io_uring arm used
+the scoped seccomp profile. Receipt: `qwen4-exact-image-cpu-AW1FwqQI`.
