@@ -14,8 +14,8 @@
       "scope": "Direct filesystem reads and batched io_uring"
     }
   ],
-  "adaptation": "Stacked runtime with reconciled ROCm graph and disk-read tests and documentation, applied to the exact base. This payload is for the Qwen4 qualification image.",
+  "adaptation": "Stacked runtime with reconciled ROCm graph and disk-read tests, per-reader graph equivalence coverage and documentation, applied to the exact base. This payload is for the Qwen4 qualification image.",
   "sha256": {
-    "rocm-direct-reader.patch": "a33bda8e3b03d8ebbfb9a473028db17a10697cdaf4206805e8016dfc489c8660"
+    "rocm-direct-reader.patch": "79dd495d5fd7704fdec273c7a43f64a34f01144f0d1b41ae6f56a7a960fad497"
   }
 }

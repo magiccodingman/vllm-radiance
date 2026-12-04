@@ -668,7 +668,7 @@ index 1f6c56e7..ffbfe569 100644
    the engine with an error naming the file; deleting or renaming is safe.
  - Weight reload and elastic EP are unsupported. Loading fails when tensors are
 diff --git a/tests/models/qwen4_exp/test_ple.py b/tests/models/qwen4_exp/test_ple.py
-index 956fd311..672f5265 100644
+index 956fd311..2e037190 100644
 --- a/tests/models/qwen4_exp/test_ple.py
 +++ b/tests/models/qwen4_exp/test_ple.py
 @@ -3,6 +3,8 @@
@@ -855,7 +855,7 @@ index 956fd311..672f5265 100644
      # Only the outer owner is a stub; the embedding constructor and loader run.
      layer = Qwen4ExpPLELayerAMD.__new__(Qwen4ExpPLELayerAMD)
      nn.Module.__init__(layer)
-@@ -3163,3 +3199,343 @@ def test_amd_ngram_embedding_matches_reference_under_compile(
+@@ -3163,3 +3199,344 @@ def test_amd_ngram_embedding_matches_reference_under_compile(
      )
      expected = loaded_weight[ngram_ids.cpu()].flatten(-2).to(device)
      torch.testing.assert_close(output.float(), expected.float(), rtol=0, atol=0)
@@ -1042,14 +1042,15 @@ index 956fd311..672f5265 100644
 +
 +
 +@requires_rocm_gpu
++@pytest.mark.parametrize("reader", ["buffered", "pread", "io_uring"])
 +@pytest.mark.parametrize("fp8_checkpoint", [False, True], ids=["bf16", "fp8"])
 +def test_amd_disk_offload_matches_resident_table_under_graph_replay(
-+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fp8_checkpoint: bool
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fp8_checkpoint: bool, reader: str
 +) -> None:
 +    """A graph that reads the staged rows replays the rows of the current step."""
 +    device = "cuda:0"
 +    disk = _make_disk_offload_embedding(
-+        monkeypatch, fp8_checkpoint=fp8_checkpoint, device=device
++        monkeypatch, fp8_checkpoint=fp8_checkpoint, device=device, reader=reader
 +    )
 +    resident = _make_amd_ngram_embedding(
 +        monkeypatch,

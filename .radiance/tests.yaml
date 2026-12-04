@@ -609,6 +609,17 @@ tests:
   automatic: false
   ci: false
   description: Check the installed reader under both Docker profiles with an explicit expected backend.
+- id: qwen4-engram-reader-graph
+  class: correctness
+  hardware: r9700
+  areas: [qwen4]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_ple.py"
+    -k "test_amd_disk_offload_matches_resident_table_under_graph_replay and ${QWEN4_READER_BACKEND:?Select buffered, pread or io_uring}"
+  automatic: false
+  ci: false
+  description: Run each reader in its own process and require both BF16 and FP8 graph-replay cases to pass with zero skips.
 - id: qwen4-qsa-fp8-oracle
   class: correctness
   hardware: r9700

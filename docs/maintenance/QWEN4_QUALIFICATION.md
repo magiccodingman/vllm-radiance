@@ -575,6 +575,17 @@ the built image, provide a writable test temp directory, and run with
 `QWEN4_READER_BACKEND=io_uring` under the scoped profile. The test requires
 the expected backend before running the upstream byte-level cases.
 
+The separate Engram graph-replay gate compares staged rows with a
+resident table after changing input IDs between replays. Run buffered,
+pread and io_uring each in a fresh process. The span reader is a
+process-wide singleton: selecting pread in one case leaves it active
+for all later cases in that process. The first mixed-process graph
+run passed buffered and pread for BF16 and FP8, plus two pinned-RAM
+cases. Its two io_uring cases failed during reader initialization,
+before graph capture. A fresh io_uring run is required.
+Receipts: `qwen4-engram-graph-reader-oracle-Hv9qsv2r` and
+`qwen4-reader-graph-permanent-ZMLPxpsV`.
+
 ### Installed GPU numerical oracles
 
 The candidate image passed 10 of 10 selected QSA FP8 reference and
