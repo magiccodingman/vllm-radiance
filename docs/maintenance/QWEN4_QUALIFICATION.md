@@ -511,6 +511,24 @@ the built image, provide a writable test temp directory, and run with
 `QWEN4_READER_BACKEND=io_uring` under the scoped profile. The test requires
 the expected backend before running the upstream byte-level cases.
 
+### Installed GPU numerical oracles
+
+The candidate image passed 10 of 10 selected QSA FP8 reference and
+construction cases on one gfx1201 device, with zero skips. The numerical
+cases include paged single-query and multi-query decode and compare
+against a reference implementation. Live TP2 retrieval is a separate gate.
+Receipt: `qwen4-qsa-oracle-kzm3wF4S/qsa.log`.
+
+For the separate Triton GDN numerical gate, stage the upstream test's
+pinned `Qwen/Qwen3.5-0.8B` config at revision
+`2fc06364715b967f1860aea9cf38778875588b17` in a Hugging Face snapshot
+cache. Its `config.json` SHA-256 is
+`b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204`.
+Mount the cache read-only and set `HF_HUB_CACHE` to its container path,
+with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. The case constructs
+model configuration and checks an independent token-wise recurrence.
+No checkpoint weights are needed.
+
 ### Measured host KV allocation boundary
 
 With the 12 GiB native host KV pool, peer IPC, FP8 KV, MTP 3 and direct
