@@ -601,6 +601,28 @@ tests:
   automatic: false
   ci: false
   description: Check the installed reader under both Docker profiles with an explicit expected backend.
+- id: qwen4-qsa-fp8-oracle
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, attention]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_qsa_amd.py"
+    -k '(test_qsa_mqa_paged_matches_reference and fp8) or test_qsa_impl_constructs_with_fp8_kv'
+  automatic: false
+  ci: false
+  description: In the installed Qwen4 image, require all 10 selected FP8 QSA reference and construction checks to pass with no skips.
+- id: qwen4-gdn-triton-oracle
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/kernels/mamba/test_gdn_rocm_layout_dispatch.py"
+    -k 'test_rocm_prefill_numerics_and_output_layout and triton'
+  automatic: false
+  ci: false
+  description: In the installed Qwen4 image, require the selected Triton GDN prefill numerical and output layout checks to pass with no skips.
 - id: qwen4-xgrammar-live
   class: correctness
   hardware: r9700-tp2
