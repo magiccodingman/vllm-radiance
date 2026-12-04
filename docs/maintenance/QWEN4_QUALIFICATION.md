@@ -711,6 +711,15 @@ If rollback is required, stop the Qwen4 service to free both GPUs,
 restart the preserved production container and verify health and a real
 chat completion under the original service model name.
 
+The later explicit-reader image also passed Compose rendering against its
+exact image ID. The validation checked the two R9700 PCI render links,
+private loopback bind, TP2, FP8 KV, zero general weight offload, peer IPC
+controls, and the 44 GiB no-swap container limit. The preserved production
+container still matches its recorded rollback image ID. This receipt
+covers configuration rendering only. It did not start the Compose
+service or promote the candidate.
+Receipt: `qwen4-current-deployment-render-wxsMFV2t`.
+
 ### Repeated mixed-context capacity
 
 The direct io_uring candidate completed eight waves across two identical
