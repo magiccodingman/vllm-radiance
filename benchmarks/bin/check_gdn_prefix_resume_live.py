@@ -35,16 +35,27 @@ def iteration_buckets(base_url, thresholds):
     return samples
 
 
+def tokenize_fixture(post, sentence, required):
+    repetitions = min(32, required)
+    tokens = post("/tokenize", {"prompt": sentence * repetitions, "add_special_tokens": False})["tokens"]
+    if not tokens:
+        raise ValueError("fixture tokenization returned no tokens")
+    if len(tokens) < required:
+        # Estimate a bounded second request from the measured token density.
+        repetitions = (required * repetitions + len(tokens) - 1) // len(tokens) + 2
+        tokens = post("/tokenize", {"prompt": sentence * repetitions, "add_special_tokens": False})["tokens"]
+    if len(tokens) < required:
+        raise ValueError("fixture tokenization did not cover the requested geometry")
+    return tokens[:required]
+
+
 def run_case(base_url, model, sentence, block_tokens, prefill_budget):
     def post(path, payload):
         return request_json("POST", f"{base_url}{path}", {"model": model, **payload}, timeout=180)
 
     prefix = 2 * block_tokens
     suffix = 2 * block_tokens + 11
-    tokens = post("/tokenize", {"prompt": sentence * (prefix + suffix), "add_special_tokens": False})["tokens"]
-    prompt = tokens[: prefix + suffix]
-    if len(prompt) != prefix + suffix:
-        raise ValueError("fixture tokenization did not cover the requested geometry")
+    prompt = tokenize_fixture(post, sentence, prefix + suffix)
 
     def completion(token_ids, salt, max_tokens):
         response = post("/v1/completions", {
