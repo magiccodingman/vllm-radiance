@@ -1095,6 +1095,16 @@ structured-output qualification. A single draft token did not resolve
 the observed difference.
 [Matched MTP1 receipt](../../benchmarks/results/20261204-qwen4-candidate/eager-backend-graph-mtp1-benchmark.json).
 
+A matched Inductor control disabled IR torch wrapping explicitly and
+kept all custom ops and FULL_AND_PIECEWISE graphs. Three of 12
+non-speculative versus MTP3 probes matched exactly. The C# probes
+diverged at positions 11 and 7, and unconstrained JSON at position 40
+(zero-based), each in all three repetitions. Only arithmetic matched.
+Both arms reached the length cap on the three prompt families that
+differed. Disabling wrapping alone does not reproduce the eager
+backend's parity improvement.
+[IR-wrapping control](../../benchmarks/results/20261204-qwen4-candidate/inductor-ir-wrap-off-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
