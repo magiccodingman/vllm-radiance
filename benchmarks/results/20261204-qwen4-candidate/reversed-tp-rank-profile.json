@@ -1,0 +1,38 @@
+{
+  "reversed_hip_mapping": [
+    "ROCR_VISIBLE_DEVICES 1,0",
+    "0 0000:06:00.0",
+    "1 0000:03:00.0"
+  ],
+  "normal": {
+    "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-paired-decode-profile-Zjwe6xDi/candidate-Zjwe6xDicandidate",
+    "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "rocr_devices": "0,1",
+    "wall_seconds": [
+      1.373575,
+      1.376832,
+      1.369607
+    ],
+    "median_wall_seconds": 1.373575,
+    "collective_ms_by_rank": [
+      299.214,
+      50.539
+    ]
+  },
+  "reversed": {
+    "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-decode-profile-reversed-ranks-5FfrCSnv",
+    "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "rocr_devices": "1,0",
+    "wall_seconds": [
+      1.374721,
+      1.378377,
+      1.373808
+    ],
+    "median_wall_seconds": 1.374721,
+    "collective_ms_by_rank": [
+      356.796,
+      58.294
+    ]
+  },
+  "common_output_token_ids_sha256": "42f13e667720ffc9e318d01db316ef54bfb4e6c20ea9490f93d90592462dea25"
+}
