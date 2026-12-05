@@ -1,0 +1,10 @@
+# Optional Qwen4 DFlash2 image. Base is a verified Radiance Qwen4 runtime.
+ARG QWEN4_RUNTIME_IMAGE
+FROM ${QWEN4_RUNTIME_IMAGE}
+
+RUN --mount=type=bind,source=.,target=/opt/radiance-dflash2,readonly \
+    cd "$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+    && sha256sum -c /opt/radiance-dflash2/rocm-dflash2-before.sha256 \
+    && patch --batch --forward --fuzz=0 -p1 -i /opt/radiance-dflash2/rocm-dflash2-taps.patch \
+    && sha256sum -c /opt/radiance-dflash2/rocm-dflash2-after.sha256 \
+    && python3 -m py_compile vllm/models/qwen4_exp/amd/model.py vllm/model_executor/models/config.py

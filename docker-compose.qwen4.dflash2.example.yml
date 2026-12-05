@@ -1,0 +1,10 @@
+# Optional draft checkpoint mount for the standalone Qwen4 experiment.
+services:
+  qwen4:
+    volumes:
+      - type: bind
+        source: ${QWEN4_DFLASH2_DRAFT_DIR:?Set the verified DFlash2 draft directory}
+        target: /models/qwen4-dflash2
+        read_only: true
+        bind:
+          create_host_path: false
