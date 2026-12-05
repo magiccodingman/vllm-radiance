@@ -749,6 +749,50 @@ behavioral difference for this prompt. They do not establish a broader
 quality ranking. Retain the original dispatch and reject this broad
 toggle as a performance improvement. Receipt: `qwen4-skinny-ab-FMLMTmpY`.
 
+### Integrated decode performance investigation
+
+The matched BetterBench coding replay used the pinned harness revision
+`575cc3925bac922d6ad4a39e62502673799979d9`, the same corpus and greedy
+settings, two warmup requests, and eight measured requests across four
+coding prompts per arm. Server counters agreed at 5,800 generated tokens
+and 2,285 speculative drafts, including warmup. Decode times below are
+server histogram sums across that same interval.
+
+| Image or configuration | Median measured decode TPS | Server decode time |
+| --- | ---: | ---: |
+| Parent | 105.6 | 56.41 s |
+| Empty-tool recovery | 119.2 | 53.07 s |
+| Structured-output package before Quark compatibility | 85.1 | 68.54 s |
+| Integrated | 76.7 | 75.86 s |
+| Integrated with the existing StillDeadcode FP8 MoE table | 79.7 | 73.08 s |
+
+Each image was started separately. The empty-tool result illustrates
+run-to-run variation. Image-layer comparisons identify where a difference
+was observed and do not establish which source change caused it. The tuned
+MoE replay loaded the tracked R9700 configuration from `ed4790b` through
+a read-only mount. The existing Dockerfile already packages that table.
+The experimental derivative images used for this comparison lacked it.
+
+The paired GPU profile used a fixed 96-token C# completion and an identical
+output token sequence across the control and integrated images. Median
+unprofiled request time rose from 1.185 s to 1.374 s. The two traces showed
+more HIP stream synchronization and different collective waits by rank.
+An integrated-image replay with pinned RAM Engram reached 1.397 s, with
+identical tokens, while swapping the two physical GPUs reached 1.375 s.
+The rank with the largest collective duration remained TP rank 0 after
+the swap. This narrows the short-decode investigation without proving
+why the ranks arrive at collectives at different times.
+
+The immutable run directories, image IDs, configuration metadata, and
+trace fingerprints are recorded in the
+[2026-12-04 candidate receipts](../../benchmarks/results/20261204-qwen4-candidate/).
+For the GPU probe, use the recorded standalone profile with
+`--profiler-config` selecting the Torch profiler and a writable trace
+directory. Send the C# request from the recorded run script once to warm up,
+then three times without profiling. Capture one request with a two-iteration
+delay and a 20-iteration limit. Compare the two rank traces separately.
+Collective kernel durations can include time waiting for the peer rank.
+
 ### Mixed-context soak verifier
 
 Run the same verifier used on ai-deploy against a completed candidate run.
