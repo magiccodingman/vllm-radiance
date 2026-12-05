@@ -23,9 +23,14 @@ to trace its inputs and the distinct rebuild identity.
 | Deployment | [Recorded serving arguments](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
 
 Keep the concurrency limits and Engram placement specific to the
-tested profile. Concurrent host KV restore remains outside it pending
-exact live token equivalence. The original production deployment and
-rollback materials remain the rollback reference.
+tested profile. Concurrent host KV restore remains outside it. Four matched
+TP2 C2 waves on the unpacked Triton GDN profile verified both host transfers
+per wave and 10,880 cached tokens per request, with one of eight output
+pairs exact. Both arms varied across repetitions, including device-warm
+requests with zero external loads. The comparison does not isolate an
+offload-copy defect. See the [host KV replay receipt](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-hostkv-resume.json).
+The original production deployment and rollback materials remain the
+rollback reference.
 
 ## Revisions
 
