@@ -1353,3 +1353,25 @@ The larger budget admitted one additional active 32K request in the
 sample, with mixed effects on latency. Keep the tested 6,144
 reference pending a repeatable benefit on the workload mix.
 Receipt: `qwen4-prefill-budget-ab-Ewy2z4H6`.
+
+### Eager TP2 layer transition trace
+
+The exact candidate source was instrumented with a temporary
+read-only model source mount. Each worker recorded a 5,132-token
+transition at the same token position through autoregressive decode,
+fresh prefill and a repeat fresh prefill. The control used isolated
+single requests, zero prefix hits, eager execution and no speculation.
+The paths selected tokens 15666, 20178 and 15666 respectively.
+
+Both ranks had bit-identical layer 0 inputs. The earliest observed
+decode/prefill difference was the layer 0 linear attention output
+(relative L2 0.00434 on both ranks, 1,199 differing elements). The
+two fresh prefill runs matched through layer 2. The earliest
+observed repeat difference was layer 3 full attention output
+(relative L2 0.000758, 47 differing elements on both ranks).
+These points isolate two different comparisons. The layer 0 trace
+still includes its input mixing, convolution, recurrent attention
+and output projections. The layer 3 finding likewise does not
+identify an individual QSA kernel. The diagnostic image mount was
+temporary, and these results do not change the qualification profile.
+Receipt: `qwen4-layer-transition-trace-c8qKq9e0`.
