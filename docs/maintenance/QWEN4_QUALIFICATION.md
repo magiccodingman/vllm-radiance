@@ -1757,3 +1757,18 @@ one-token comparison still had one cross-backend difference and one
 grouped repeat difference. Keep the native route opt-in pending the
 checkpoint-backed layer replay. Exact image and receipt identity:
 `benchmarks/results/20261204-qwen4-candidate/legacy-rdna4-tp2.json`.
+
+### Concurrent host KV without speculation
+
+The matched host KV replay repeated the four concurrent device-versus-host
+comparisons with MTP disabled. Both requests reused 10,560 tokens in all
+arms. Each host wave measured 21,120 external hit tokens and 437,944,320
+transferred bytes, with two active requests. Three of eight outputs
+matched exactly. Across four repetitions, the device arm generated three
+distinct token sequences per request and the host arm generated two. The
+drift occurs without speculative decoding and exists within the device-only
+arm. This leaves scheduling and numerical reproducibility unresolved along
+with host restoration. The device-side cache block footprint differs from
+MTP3, so the match counts are diagnostic observations from separate boots.
+The container peaked at 28.14 GiB with zero swap and OOM events.
+The registered concurrent exactness requirement remains in force.

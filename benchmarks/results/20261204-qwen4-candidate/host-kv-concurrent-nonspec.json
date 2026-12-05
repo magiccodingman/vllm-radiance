@@ -1,0 +1,157 @@
+{
+  "image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "comparisons": [
+    {
+      "repeat": 0,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10560,
+          10560
+        ],
+        [
+          10560,
+          10560
+        ]
+      ],
+      "external_hits": 21120.0,
+      "host_load_bytes": 437944320.0,
+      "exact_outputs": [
+        false,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        0,
+        3
+      ]
+    },
+    {
+      "repeat": 1,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10560,
+          10560
+        ],
+        [
+          10560,
+          10560
+        ]
+      ],
+      "external_hits": 21120.0,
+      "host_load_bytes": 437944320.0,
+      "exact_outputs": [
+        true,
+        true
+      ],
+      "first_token_mismatch_zero_based": [
+        null,
+        null
+      ]
+    },
+    {
+      "repeat": 2,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10560,
+          10560
+        ],
+        [
+          10560,
+          10560
+        ]
+      ],
+      "external_hits": 21120.0,
+      "host_load_bytes": 437944320.0,
+      "exact_outputs": [
+        true,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        null,
+        3
+      ]
+    },
+    {
+      "repeat": 3,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10560,
+          10560
+        ],
+        [
+          10560,
+          10560
+        ]
+      ],
+      "external_hits": 21120.0,
+      "host_load_bytes": 437944320.0,
+      "exact_outputs": [
+        false,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        0,
+        3
+      ]
+    }
+  ],
+  "receipt": "qwen4-hostkv-nonspec-ajCj1afx",
+  "mtp_enabled": false,
+  "exact_observed": 3,
+  "exact_required": 8,
+  "distinct_token_sequences_per_request": {
+    "device": [
+      3,
+      3
+    ],
+    "host": [
+      2,
+      2
+    ]
+  },
+  "memory": {
+    "peak_container_gib": 28.142,
+    "sampled_host_min_available_gib": 28.946,
+    "container_swap": 0,
+    "oom_events": 0
+  }
+}
