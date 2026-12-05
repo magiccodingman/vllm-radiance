@@ -1740,3 +1740,16 @@ concurrent transfers and fails exact output equivalence. Keep concurrent
 host KV outside the qualified profile. The receipt does not isolate a
 cache-copy fault from integration effects on scheduler timing or
 numerical execution. Receipt: `qwen4-hostkv-device-resume-control-yHoEuUoJ`.
+
+### Merged RDNA4 !56 regression on ai-deploy
+
+The normal legacy image at merged revision
+`6c8a03b30ed62dac3b6d98238198954a4c90ed72` passed three exact GDN
+prefix-resume cases with 3,200 cached tokens, 30 sampled tool-schema cases,
+and 40 open-object wire cases. The Qwen3.8 checkpoint needed explicit
+Quark weight quantization. The run kept FP8 KV and both tool compatibility
+switches. This result applies to the legacy image. The native Quark
+one-token comparison still had one cross-backend difference and one
+grouped repeat difference. Keep the native route opt-in pending the
+checkpoint-backed layer replay. Exact image and receipt identity:
+`benchmarks/results/20261204-qwen4-candidate/legacy-rdna4-tp2.json`.
