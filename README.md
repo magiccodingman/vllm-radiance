@@ -52,6 +52,15 @@ The unpacked Triton GDN candidate uses three draft tokens and explicit
 graph and recurrence overrides. Its live tool and JSON gates and
 216-request soak are indexed in the qualification notes.
 
+The [opt-in Qwen4 DFlash2 profile](docs/maintenance/QWEN4_DECODE_PERFORMANCE.md)
+uses a separate image and a pinned three-token drafter. On dual R9700s
+with FP8 KV and disk-backed Engram, it raised matched BetterBench decode
+from 82 to 147 tok/s and single-stream C# decode at 65K from 88–89 to
+171–176 tok/s. The packaged image passed restart and two concurrent
+130,048-token requests without host KV offload. The profile links to
+setup steps, correctness checks, benchmark receipts, and tested limits.
+Native MTP remains the Qwen4 default.
+
 Portable defaults remain non-speculative (`RADIANCE_FAST_DRAFT=0`, no speculative config).
 The native GDN extreme-decay correction is included; rebuild state computed under the old scan.
 Verify-head acceleration requires `RADIANCE_FAST_DRAFT=1`; TP2 keeps the full target head,
