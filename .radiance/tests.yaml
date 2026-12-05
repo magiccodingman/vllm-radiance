@@ -631,6 +631,14 @@ tests:
   automatic: false
   ci: false
   description: In the installed Qwen4 image, require all 10 selected FP8 QSA reference and construction checks to pass with no skips.
+- id: qwen4-gdn-chunk-resume
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: python benchmarks/bin/check_qwen4_gdn_chunk_resume.py
+  automatic: false
+  ci: false
+  description: On one visible R9700, require exact native prefill outputs and FP32 recurrent state at the measured Qwen4 split boundary, using the per-rank TP2 shape.
 - id: qwen4-gdn-triton-oracle
   class: correctness
   hardware: r9700

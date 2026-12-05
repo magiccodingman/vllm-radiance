@@ -1204,3 +1204,16 @@ because the exact tool gate exited nonzero. Preserve this failure in
 qualification. The archived responses lack generated token IDs, so
 they cannot distinguish missing generation from parser loss.
 Receipt: `qwen4-exact-image-live-zXw2WHZg`.
+
+### Isolated GDN prefill at the live split
+
+On one R9700, the assembled image's native Triton GDN prefill was
+bit-exact for two synthetic inputs with the Qwen4 TP2 per-rank head
+geometry, BF16 activations and FP32 recurrent state. Both the full
+5,129-token run and the 2,112 + 3,017-token run produced the same
+outputs and final state, including all 6,178,816 suffix elements per
+seed. The standalone `qwen4-gdn-chunk-resume` check captures this
+contract. The fixture bypasses projections, convolution, QSA, model
+activations and collectives. It isolates the recurrence and leaves
+the end-to-end drift unresolved.
+Receipt: `qwen4-gdn-chunk-oracle-N4IEUcCl`.
