@@ -1315,3 +1315,14 @@ The minimum sampled free VRAM fell from 5,922 to 4,384 MB per
 GPU. Keep 2.5 GiB as the example default. More KV allocation alone
 did not increase active long-context concurrency in these waves.
 Receipt: `qwen4-device-kv4-capacity-ZOR7V0b6`.
+
+### Upstream batch-invariance control
+
+The matched TP2 control with `VLLM_BATCH_INVARIANT=1` failed before
+inference. Both workers rejected the selected `GDN_ATTN` backend
+through vLLM's batch-invariance capability check. No requests were
+scored in this arm. The existing experimental endpoint restarted
+during cleanup. Retain the capability check. A forced config
+override would bypass the upstream guard without establishing
+numerical invariance.
+Receipt: `qwen4-batch-invariant-control-h2NLSmFp`.
