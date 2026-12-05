@@ -1,0 +1,41 @@
+{
+  "run": "qwen38-mtp-short-draft-1VrSHw1o",
+  "image_id": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "checkpoint": "Qwen3.8-27B-FP8-Qwen",
+  "tensor_parallel": 2,
+  "policy_schedule": "1:1",
+  "sampled_width_one_observations_across_ranks": 32,
+  "matched_checks": {
+    "serial": true,
+    "code": true,
+    "prose": true,
+    "json": true,
+    "test": false,
+    "structured-tool": true
+  },
+  "arms": {
+    "0": {
+      "drafts": 114,
+      "draft_tokens": 342,
+      "accepted_tokens": 253,
+      "verified_tokens": 340
+    },
+    "1": {
+      "drafts": 180,
+      "draft_tokens": 222,
+      "accepted_tokens": 185,
+      "verified_tokens": 221
+    }
+  },
+  "mismatch": {
+    "case": "test",
+    "first_differing_token_offset": 30,
+    "control_token_count": 64,
+    "short_token_count": 64,
+    "control_token": 2302,
+    "short_token": 357,
+    "control_finish": "length",
+    "short_finish": "length"
+  },
+  "decision": "Retain default behavior. Rerun with repeated same-width controls before attributing the mismatch to policy or scheduling."
+}

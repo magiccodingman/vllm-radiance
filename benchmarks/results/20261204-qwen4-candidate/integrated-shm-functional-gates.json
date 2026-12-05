@@ -1,0 +1,124 @@
+{
+  "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-shm-qualification-B12fLgFs",
+  "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "nccl_p2p_disable": 1,
+  "harness_revision": "ef29e3fcf0e0e740ff893cf0292077292c5f54a1",
+  "gdn_passes": 3,
+  "structured_json": [
+    {
+      "length": 8192,
+      "stream": false,
+      "finish": "stop"
+    },
+    {
+      "length": 32512,
+      "stream": false,
+      "finish": "stop"
+    },
+    {
+      "length": 65024,
+      "stream": false,
+      "finish": "stop"
+    },
+    {
+      "length": 130048,
+      "stream": false,
+      "finish": "stop"
+    },
+    {
+      "length": 8192,
+      "stream": true,
+      "finish": "stop"
+    },
+    {
+      "length": 130048,
+      "stream": true,
+      "finish": "stop"
+    }
+  ],
+  "native_tool_cases": [
+    {
+      "target_tokens": 64512,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 64512,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 64512,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 64512,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 64512,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2
+    },
+    {
+      "target_tokens": 64512,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2
+    },
+    {
+      "target_tokens": 122880,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3
+    }
+  ],
+  "sha256": {
+    "cold-container.txt": "98a561607cbd0ba46f9e703826ef1d438a1420d4d07cebdb6cb258d84825439c",
+    "restart-container.txt": "98a561607cbd0ba46f9e703826ef1d438a1420d4d07cebdb6cb258d84825439c",
+    "cold-smoke.log": "5f95afc6aac178d0cb4797efb4e4aa11d93553aac5047297a1bfb4754af1e3ed",
+    "restart-smoke.log": "f0ca3f26bf05e66259a753471cec6f229906e2da92bf2c8a9ad40939a5562e14",
+    "qwen4-live-gdn.json": "0e7b5285410b5fad594bac478abb1094195c27d50ffd74dda6b16b07ddb2c53c",
+    "raw-json.jsonl": "f5036598ecf45c777ac9934fdf876fc8c6a122c970a5412ce0b4d4b8cf8b8792",
+    "raw-json-stream.jsonl": "4e568dc1676624c8452d4159607149b1336e746110b70e8f0d9dafab00c7684a",
+    "native-tools.log": "50f4d101df2ec938ef2560d47c714e75b339eabb9ba3f85a26c34504df52a93b",
+    "inputs.sha256": "a1fa81446c673024fca622547159ff222fcc38ee40ea0cf6cd85e0172ad4a5f6"
+  }
+}

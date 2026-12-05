@@ -1,0 +1,231 @@
+{
+  "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-shm-mtp-natural-stop-xTK51bSs",
+  "raw_sha256": {
+    "no-spec": "0be460758a9fcdd075240ca4eaac5810c6460d006bc874d2a0a206f5e5c23490",
+    "mtp3": "8d1e9d54eede50502d9033be6a0d5db297da813fe34edf2188ade458b659f67a"
+  },
+  "results": [
+    {
+      "case": "original_csharp",
+      "trial": 0,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        60,
+        60
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "original_csharp",
+      "trial": 1,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        60,
+        60
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "original_csharp",
+      "trial": 2,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        60,
+        60
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "short_csharp",
+      "trial": 0,
+      "first_differing_token": 27,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": false,
+      "divergent_token_ids": [
+        40443,
+        975
+      ],
+      "no_spec_top_logprobs": {
+        " inheritance": -0.656904399394989,
+        " further": -1.4069044589996338,
+        " other": -1.5319044589996338,
+        " the": -4.531904220581055,
+        " this": -5.281904220581055
+      },
+      "mtp3_top_logprobs": {
+        " other": -0.8958069086074829,
+        " further": -1.145806908607483,
+        " inheritance": -1.395806908607483,
+        " the": -4.020806789398193,
+        " this": -5.520806789398193
+      }
+    },
+    {
+      "case": "short_csharp",
+      "trial": 1,
+      "first_differing_token": 27,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": false,
+      "divergent_token_ids": [
+        40443,
+        975
+      ],
+      "no_spec_top_logprobs": {
+        " inheritance": -0.656904399394989,
+        " further": -1.4069044589996338,
+        " other": -1.5319044589996338,
+        " the": -4.531904220581055,
+        " this": -5.281904220581055
+      },
+      "mtp3_top_logprobs": {
+        " other": -0.8958069086074829,
+        " further": -1.145806908607483,
+        " inheritance": -1.395806908607483,
+        " the": -4.020806789398193,
+        " this": -5.520806789398193
+      }
+    },
+    {
+      "case": "short_csharp",
+      "trial": 2,
+      "first_differing_token": 27,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": false,
+      "divergent_token_ids": [
+        40443,
+        975
+      ],
+      "no_spec_top_logprobs": {
+        " inheritance": -0.656904399394989,
+        " further": -1.4069044589996338,
+        " other": -1.5319044589996338,
+        " the": -4.531904220581055,
+        " this": -5.281904220581055
+      },
+      "mtp3_top_logprobs": {
+        " other": -0.8958069086074829,
+        " further": -1.145806908607483,
+        " inheritance": -1.395806908607483,
+        " the": -4.020806789398193,
+        " this": -5.520806789398193
+      }
+    },
+    {
+      "case": "compact_json",
+      "trial": 0,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "compact_json",
+      "trial": 1,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "compact_json",
+      "trial": 2,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "output_tokens": [
+        96,
+        96
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "language_neutral",
+      "trial": 0,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        23,
+        23
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "language_neutral",
+      "trial": 1,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        23,
+        23
+      ],
+      "text_matched": true
+    },
+    {
+      "case": "language_neutral",
+      "trial": 2,
+      "first_differing_token": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "output_tokens": [
+        23,
+        23
+      ],
+      "text_matched": true
+    }
+  ]
+}

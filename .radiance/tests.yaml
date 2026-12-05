@@ -13,6 +13,10 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|tests/test_qwen4_raw_completion_stream\.py)$'
+  areas: [qwen4, parser, structured-output]
+- pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
+  areas: [qwen4]
 - pattern: '^(radiance_draft_gpu\.py$|radiance_draft\.py$|benchmarks/bin/check_draft_confidence\.py$)'
   areas: [draft-confidence, dflash, speculative]
 - pattern: '^(patch_lfm3_|upstream/vllm-lfm3/|benchmarks/bin/check_lfm3_|docker-compose\.lfm3)'
@@ -91,6 +95,10 @@ change_map:
   areas: [gemm, runtime]
 - pattern: '^tests/test_ngram_tail_width\.py$'
   areas: [dflash, speculative]
+- pattern: '^(patch_mtp_loopbreak\.py|tests/test_mtp_draft_policy\.py)$'
+  areas: [mtp, speculative]
+- pattern: '^benchmarks/bin/check_qwen4_mtp_parity\.py$'
+  areas: [qwen4, mtp, speculative, gdn]
 - pattern: '^radiance_draft_gpu\.py$'
   areas: [dflash, speculative]
 - pattern: '^tests/test_qwen_schema_literals\.py$'
@@ -98,9 +106,46 @@ change_map:
 - pattern: '^(radiance_arnq\.py$|tests/test_fp8_stream_install\.py$)'
   areas: [mxfp4, allreduce]
 profiles:
-  pr: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
-  upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
-  release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
+  pr: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
+  upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
+  release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
+  qwen4:
+    - control-plane-validate
+    - lfm3-native
+    - mtp-draft-policy-cpu
+    - python-compile
+    - gdn-prefix-resume-gate-cpu
+    - client-tool-gate-cpu
+    - client-tool-values-cpu
+    - qwen-history-replay-cpu
+    - qwen-schema-literals-cpu
+    - qwen-history-replay-image
+    - parser-shared-engine-image
+    - xgrammar-spec-image
+    - xgrammar-request-whitespace-image
+    - qwen4-native-int64-image
+    - qwen4-engram-reader-image
+    - qwen4-native-kv-restore-image
+    - qwen4-host-kv-retention-live
+    - qwen4-engram-reader-graph
+    - qwen4-qsa-fp8-oracle
+    - qwen4-gdn-triton-oracle
+    - qwen4-gdn-chunk-resume
+    - qwen4-gdn-recurrence-reference
+    - qwen4-xgrammar-live
+    - gdn-prefix-resume-live
+    - client-tool-live
+    - tool-schema-live
+    - open-object-tool-live
+    - qwen4-chat-stream-tool-finish-image
+    - raw-completion-structured-reasoning-image
+    - qwen4-raw-json-retrieval-live
+    - qwen4-raw-completion-stream-cpu
+    - qwen4-raw-json-retrieval-stream-live
+    - qwen4-empty-tool-envelope-image
+    - qwen4-long-context-tool-live
+    - qwen4-mtp-parity
+    - correctness-equivalence
 tests:
 - id: lfm3-payload-checkout-cpu
   class: contract
@@ -142,6 +187,14 @@ tests:
   automatic: true
   ci: true
   description: JSON Schema const/enum and annotation preservation, schema-only traversal, fresh and already-baked idempotence.
+- id: mtp-draft-policy-cpu
+  class: contract
+  hardware: cpu
+  areas: [mtp, speculative]
+  command: python -m unittest discover -s tests -p test_mtp_draft_policy.py
+  automatic: true
+  ci: true
+  description: Check mixed per-request widths, empty rows, fixed-width fallback and proposal scope cleanup in the Radiance MTP controller.
 - id: ngram-tail-width-cpu
   class: contract
   hardware: cpu
@@ -254,6 +307,14 @@ tests:
   automatic: true
   ci: true
   description: Real Jinja replay preserves literal reasoning delimiters, tool values and existing Qwen/Vision prompt controls.
+- id: qwen-history-replay-image
+  class: contract
+  hardware: candidate-image
+  areas: [parser, structured-output, qwen4]
+  command: RADIANCE_QWEN_TEMPLATE_COMPILER=transformers python -m unittest discover -s tests -p test_qwen_history_replay.py -v
+  automatic: false
+  ci: false
+  description: Verify string and mapping tool history through the installed Transformers template compiler and filter.
 - id: kv-restore-output-cpu
   class: contract
   hardware: cpu
@@ -378,7 +439,7 @@ tests:
   class: correctness
   hardware: r9700-tp2
   areas: [parser, structured-output]
-  command: 'python benchmarks/bin/run_client_tool_gate.py --base-url http://127.0.0.1:8000/v1 --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/client-tool"'
+  command: 'python benchmarks/bin/run_client_tool_gate.py --base-url "${BASE_URL:-http://127.0.0.1:8000/v1}" --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/client-tool"'
   automatic: false
   ci: false
   description: Synthetic QA keypress and nested Int64 package regressions, auto/non-strict and strict, streaming and non-streaming.
@@ -544,7 +605,7 @@ tests:
 - id: gdn-prefix-resume-live
   class: correctness
   hardware: r9700-tp2
-  areas: [gdn, kv-offload]
+  areas: [gdn, kv-offload, qwen4]
   command: 'python benchmarks/bin/check_gdn_prefix_resume_live.py --base-url "$BASE_URL" --model "$MODEL_NAME" --cache-block-tokens "$GDN_CACHE_BLOCK_TOKENS" --prefill-budget "$GDN_PREFILL_BUDGET" --output "$RUN_ROOT/gdn-prefix-resume.json"'
   automatic: false
   ci: false
@@ -576,7 +637,7 @@ tests:
 - id: xgrammar-request-whitespace-image
   class: contract
   hardware: candidate-image
-  areas: [structured-output, parser]
+  areas: [structured-output, parser, qwen4]
   command: python benchmarks/bin/check_xgrammar_request_whitespace.py
   automatic: false
   ci: false
@@ -589,6 +650,156 @@ tests:
   automatic: false
   ci: false
   description: Replay the KORMo synthetic action on an isolated candidate-image endpoint.
+- id: qwen4-engram-reader-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4]
+  command: >-
+    python -c 'import os; from vllm import fs_io_C; expected = os.environ["QWEN4_READER_BACKEND"]; actual = fs_io_C.read_spans_init(4, 8); assert actual == expected, (actual, expected)'
+    && python -m pytest -q "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_ple_disk_reader.py"
+  automatic: false
+  ci: false
+  description: Check the installed reader under both Docker profiles with an explicit expected backend.
+- id: qwen4-engram-reader-graph
+  class: correctness
+  hardware: r9700
+  areas: [qwen4]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_ple.py"
+    -k "test_amd_disk_offload_matches_resident_table_under_graph_replay and ${QWEN4_READER_BACKEND:?Select buffered, pread or io_uring}"
+  automatic: false
+  ci: false
+  description: Run each reader in its own process and require both BF16 and FP8 graph-replay cases to pass with zero skips.
+- id: qwen4-qsa-fp8-oracle
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, attention]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/models/qwen4_exp/test_qsa_amd.py"
+    -k '(test_qsa_mqa_paged_matches_reference and fp8) or test_qsa_impl_constructs_with_fp8_kv'
+  automatic: false
+  ci: false
+  description: In the installed Qwen4 image, require all 10 selected FP8 QSA reference and construction checks to pass with no skips.
+- id: qwen4-gdn-chunk-resume
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: python benchmarks/bin/check_qwen4_gdn_chunk_resume.py
+  automatic: false
+  ci: false
+  description: On one visible R9700, require exact native prefill outputs and FP32 recurrent state at the measured Qwen4 split boundary, using the per-rank TP2 shape.
+- id: qwen4-gdn-recurrence-reference
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: python benchmarks/bin/check_qwen4_gdn_recurrence_reference.py
+  automatic: false
+  ci: false
+  description: On one visible R9700, compare installed generic recurrent and chunked GDN against independent FP64 arithmetic across the native 64-token chunk boundary.
+- id: qwen4-gdn-triton-oracle
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: >-
+    python -m pytest --noconftest -q -rs -p no:cacheprovider
+    "$QWEN4_VLLM_TESTS/kernels/mamba/test_gdn_rocm_layout_dispatch.py"
+    -k 'test_rocm_prefill_numerics_and_output_layout and triton'
+  automatic: false
+  ci: false
+  description: In the installed Qwen4 image, require the selected Triton GDN prefill numerical and output layout checks to pass with no skips.
+- id: qwen4-native-kv-restore-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, kv-offload, speculative]
+  command: >-
+    PYTHONPATH="$(dirname "$QWEN4_VLLM_TESTS")" python -m pytest --noconftest
+    -q -rs -p no:cacheprovider "$QWEN4_VLLM_TESTS/v1/core/test_single_type_kv_cache_manager.py"
+    -k "external_computed_blocks_do_not_corrupt_free_pool or dflash_window_load_holds_only_the_window or dflash_window_chunk_after_load_backs_only_its_tail or dflash_window_tail_covers_reads_after_rejected_drafts"
+  automatic: false
+  ci: false
+  description: In the pinned Qwen4 image, require all 10 external-load, allocation, and draft-window checks to pass with no skips.
+- id: qwen4-chat-stream-tool-finish-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_chat_stream_tool_finish.py
+  automatic: false
+  ci: false
+  description: In the candidate image, verify that streaming finish reasons reflect visible calls after filtering and preserve named-tool and truncation semantics.
+- id: raw-completion-structured-reasoning-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_completion_structured_reasoning.py
+  automatic: false
+  ci: false
+  description: Verify that raw completions enable grammar immediately for structured requests and preserve the default for unconstrained requests.
+- id: qwen4-empty-tool-envelope-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: 'python benchmarks/bin/check_qwen4_empty_tool_envelope.py --model-dir "$QWEN4_MODEL_DIR"'
+  automatic: false
+  ci: false
+  description: With the pinned local tokenizer, validate two calls and empty-envelope recovery across three chunkings.
+- id: qwen4-host-kv-retention-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, kv-offload]
+  command: 'python benchmarks/bin/check_qwen4_host_kv_retention.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --cgroup "$QWEN4_CGROUP" --capture-root "$RUN_ROOT/host-kv-$QWEN4_HOST_KV_EXPECT" --expect "$QWEN4_HOST_KV_EXPECT"'
+  automatic: false
+  ci: false
+  description: On a dedicated 128K server, verify exact serialized output and host restore or eviction after matched distinct writes.
+- id: qwen4-long-context-tool-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_long_context_tool_replay.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT/v1" --model "$MODEL_NAME" --capture-root "$RUN_ROOT" --strict-stream-repeats 3 --capture-token-ids'
+  automatic: false
+  ci: false
+  description: With the explicit Int64 compat profile, require exact auto and strict tool values at 64K and 123K across body and streaming responses.
+- id: qwen4-raw-json-retrieval-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_qwen4_retrieval_gate.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --mode json > "$RUN_ROOT/qwen4-raw-json-retrieval.jsonl"'
+  automatic: false
+  ci: false
+  description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
+- id: qwen4-raw-completion-stream-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, parser, structured-output]
+  command: python -m unittest discover -s tests -p test_qwen4_raw_completion_stream.py
+  automatic: true
+  ci: false
+  description: Verify SSE reassembly and reject missing finish, missing DONE, and inconsistent output token counts.
+- id: qwen4-raw-json-retrieval-stream-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_qwen4_retrieval_gate.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --mode json --stream --length 8192 130048 > "$RUN_ROOT/qwen4-raw-json-retrieval-stream.jsonl"'
+  automatic: false
+  ci: false
+  description: Require exact assembled raw JSON and a normal terminal event with consistent token and usage accounting at 8K and 128K.
+- id: qwen4-native-int64-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_qwen_tool_grammar_image.py --native-int64
+  automatic: false
+  ci: false
+  description: Compile the strict native Qwen tag with the existing rounded Int64 opt-in and verify request isolation.
+- id: qwen4-xgrammar-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4]
+  command: 'python benchmarks/bin/check_xgrammar_request_whitespace_live.py --port "$QWEN4_TEST_PORT" --model "$MODEL_NAME"'
+  automatic: false
+  ci: false
+  description: Verify native Qwen4 request-local compact JSON on the packaged TP2 endpoint.
 - id: qwen-open-object-image
   class: contract
   hardware: candidate-image
@@ -624,16 +835,16 @@ tests:
 - id: tool-schema-live
   class: correctness
   hardware: r9700-tp2
-  areas: [parser, structured-output, speculative]
-  command: 'BASE_URL=http://127.0.0.1:8000/v1 MODEL_NAME="$MODEL_NAME" ATTEMPTS=30 benchmarks/bin/run_tool_schema_gate.sh'
+  areas: [parser, structured-output, speculative, qwen4]
+  command: 'BASE_URL="${BASE_URL:-http://127.0.0.1:8000/v1}" MODEL_NAME="$MODEL_NAME" ATTEMPTS=30 benchmarks/bin/run_tool_schema_gate.sh'
   automatic: false
   ci: false
   description: Sampled required-tool regression gate; do not replace with a deterministic one-tool smoke.
 - id: open-object-tool-live
   class: correctness
   hardware: r9700-tp2
-  areas: [parser, structured-output]
-  command: 'python benchmarks/bin/run_open_object_tool_gate.py --base-url http://127.0.0.1:8000/v1 --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/open-object"'
+  areas: [parser, structured-output, qwen4]
+  command: 'python benchmarks/bin/run_open_object_tool_gate.py --base-url "${BASE_URL:-http://127.0.0.1:8000/v1}" --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/open-object"'
   automatic: false
   ci: false
   description: Streaming/non-streaming provider-wire validation for nested tool arguments.
@@ -645,6 +856,14 @@ tests:
   automatic: false
   ci: false
   description: Matched 10-pass/category publication lane with immutable manifests and telemetry.
+- id: qwen4-mtp-parity
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, mtp, speculative, gdn]
+  command: 'python benchmarks/bin/check_qwen4_mtp_parity.py compare "$QWEN4_MTP_REFERENCE_JSONL" "$QWEN4_MTP_CANDIDATE_JSONL" --output "$OUTPUT_JSON"'
+  automatic: false
+  ci: false
+  description: Compare exact Qwen4 greedy tokens, text, and finish reasons under matched no-speculation and MTP profiles.
 - id: correctness-equivalence
   class: correctness
   hardware: r9700-tp2

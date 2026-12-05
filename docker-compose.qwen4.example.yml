@@ -1,0 +1,58 @@
+# Standalone Qwen4 qualification profile. Use a separate Compose project.
+services:
+  qwen4:
+    image: ${QWEN4_IMAGE:?Set QWEN4_IMAGE to the verified Qwen4 image}
+    pull_policy: never
+    mem_limit: ${QWEN4_MEMORY_LIMIT:-44g}
+    memswap_limit: ${QWEN4_MEMORY_LIMIT:-44g}
+    shm_size: 4g
+    devices:
+      - /dev/kfd:/dev/kfd
+      - ${QWEN4_RENDER0:?Set the first R9700 render device}
+      - ${QWEN4_RENDER1:?Set the second R9700 render device}
+    ports:
+      - "127.0.0.1:${QWEN4_PORT:-18746}:8000"
+    volumes:
+      - ${QWEN4_MODEL_DIR:?Set the verified model directory}:/model:ro
+      - qwen4-cache:/cache
+    security_opt:
+      - "seccomp=${QWEN4_SECCOMP_PROFILE:?Set the scoped Engram seccomp profile path}"
+    environment:
+      ROCR_VISIBLE_DEVICES: "0,1"
+      HF_HOME: /cache/hf
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      RADIANCE_QWEN_INT64_BOUND_COMPAT: "${RADIANCE_QWEN_INT64_BOUND_COMPAT:-0}"
+      VLLM_GDN_DECODE_KERNEL: "${QWEN4_GDN_DECODE_KERNEL:-cuda}"
+      VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE: "${QWEN4_GDN_PACKED_RECURRENT_DECODE:-1}"
+      VLLM_CACHE_ROOT: /cache/vllm
+      TRITON_CACHE_DIR: /cache/triton
+      AITER_JIT_DIR: /cache/aiter
+      MAX_JOBS: "2"
+      NCCL_GRAPH_MIXING_SUPPORT: "1"
+      NCCL_P2P_DISABLE: "${QWEN4_NCCL_P2P_DISABLE:-1}"
+      HSA_FORCE_FINE_GRAIN_PCIE: "${QWEN4_HSA_FINE_GRAIN_PCIE:-0}"
+      HSA_ENABLE_IPC_MODE_LEGACY: "${QWEN4_HSA_LEGACY_IPC:-1}"
+      PYTORCH_ALLOC_CONF: pinned_max_round_threshold_mb:1024,pinned_max_cached_size_mb:1024
+    command:
+      - /model
+      - --served-model-name=${QWEN4_MODEL_NAME:-qwen4-fp8-control}
+      - --trust-remote-code
+      - --tokenizer-mode=qwen4
+      - --language-model-only
+      - --tensor-parallel-size=2
+      - --cpu-offload-gb=0
+      - '--engram-config=${QWEN4_ENGRAM_CONFIG:?Set an Engram configuration JSON object}'
+      - --kv-cache-dtype=fp8
+      - --kv-cache-memory-bytes=${QWEN4_KV_CACHE_BYTES:-2684354560}
+      - --max-model-len=${QWEN4_CONTEXT:-32768}
+      - --max-num-seqs=${QWEN4_MAX_NUM_SEQS:-2}
+      - --max-num-batched-tokens=${QWEN4_PREFILL_BUDGET:-2048}
+      - '--compilation-config=${QWEN4_COMPILATION_CONFIG:-{"cudagraph_capture_sizes":${QWEN4_GRAPH_CAPTURE_SIZES:-[1,2,4]}}}'
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":${QWEN4_MTP_TOKENS:-1}}'
+      - '--reasoning-effort-map={"minimal":"low","medium":"low","max":"xhigh"}'
+      - --reasoning-parser=qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen4
+volumes:
+  qwen4-cache:

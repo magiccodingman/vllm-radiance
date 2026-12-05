@@ -1,0 +1,167 @@
+{
+  "run": "qwen4-unpacked-hostkv-resume-wNXJ3zwW",
+  "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "profile": "TP2, FP8 KV, io_uring Engram, unpacked Triton GDN, graph, MTP3",
+  "host_pool_gib": 12,
+  "prompt_prefix_tokens": 12288,
+  "unique_outputs_by_arm_and_prompt": {
+    "device": [
+      4,
+      3
+    ],
+    "host": [
+      3,
+      2
+    ]
+  },
+  "exact_output_pairs": 1,
+  "total_output_pairs": 8,
+  "cgroup_peak_bytes": 28017344512,
+  "cgroup_swap_bytes": 0,
+  "cgroup_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "raw_results_sha256": "75f99c7d8127dcf80eb2203aaac3f82473e47089ea6006a6d80e46d7aa4f4cce",
+  "control_restore_exit": 0,
+  "comparisons": [
+    {
+      "repeat": 0,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10880,
+          10880
+        ],
+        [
+          10880,
+          10880
+        ]
+      ],
+      "external_hits": 21760.0,
+      "host_load_bytes": 496336896.0,
+      "exact_outputs": [
+        false,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        0,
+        3
+      ]
+    },
+    {
+      "repeat": 1,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10880,
+          10880
+        ],
+        [
+          10880,
+          10880
+        ]
+      ],
+      "external_hits": 21760.0,
+      "host_load_bytes": 496336896.0,
+      "exact_outputs": [
+        false,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        3,
+        2
+      ]
+    },
+    {
+      "repeat": 2,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10880,
+          10880
+        ],
+        [
+          10880,
+          10880
+        ]
+      ],
+      "external_hits": 21760.0,
+      "host_load_bytes": 496336896.0,
+      "exact_outputs": [
+        false,
+        true
+      ],
+      "first_token_mismatch_zero_based": [
+        0,
+        null
+      ]
+    },
+    {
+      "repeat": 3,
+      "checks": {
+        "reached_two_running_in_both_arms": true,
+        "prefix_lengths_equal": true,
+        "device_only_hit": true,
+        "host_hit_and_transfer": true,
+        "host_hits_account_for_both_distinct_prefixes": true,
+        "primer_ids_equal": true,
+        "no_preemption_or_sampling_error": true
+      },
+      "matched_controls": true,
+      "cached_prefix_lengths": [
+        [
+          10880,
+          10880
+        ],
+        [
+          10880,
+          10880
+        ]
+      ],
+      "external_hits": 21760.0,
+      "host_load_bytes": 496336896.0,
+      "exact_outputs": [
+        false,
+        false
+      ],
+      "first_token_mismatch_zero_based": [
+        4,
+        3
+      ]
+    }
+  ],
+  "decision": "Concurrent host KV restore remains outside the qualified Qwen4 profile. Both arms varied across repeats."
+}

@@ -1,0 +1,172 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-graph-structured-mtp-FG2bgc2U",
+  "exact_pairs": [
+    {
+      "compact": false,
+      "trial": 0,
+      "text": "{\n\"ok\": true,\n\"count\": 3\n}",
+      "token_ids": [
+        90,
+        198,
+        1,
+        547,
+        763,
+        804,
+        11,
+        198,
+        1,
+        1767,
+        763,
+        220,
+        18,
+        198,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    },
+    {
+      "compact": false,
+      "trial": 1,
+      "text": "{\n\"ok\": true,\n\"count\": 3\n}",
+      "token_ids": [
+        90,
+        198,
+        1,
+        547,
+        763,
+        804,
+        11,
+        198,
+        1,
+        1767,
+        763,
+        220,
+        18,
+        198,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    },
+    {
+      "compact": false,
+      "trial": 2,
+      "text": "{\n\"ok\": true,\n\"count\": 3\n}",
+      "token_ids": [
+        90,
+        198,
+        1,
+        547,
+        763,
+        804,
+        11,
+        198,
+        1,
+        1767,
+        763,
+        220,
+        18,
+        198,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    },
+    {
+      "compact": true,
+      "trial": 0,
+      "text": "{\"ok\":true,\"count\":3}",
+      "token_ids": [
+        90,
+        1,
+        547,
+        763,
+        1802,
+        1288,
+        1767,
+        763,
+        18,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    },
+    {
+      "compact": true,
+      "trial": 1,
+      "text": "{\"ok\":true,\"count\":3}",
+      "token_ids": [
+        90,
+        1,
+        547,
+        763,
+        1802,
+        1288,
+        1767,
+        763,
+        18,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    },
+    {
+      "compact": true,
+      "trial": 2,
+      "text": "{\"ok\":true,\"count\":3}",
+      "token_ids": [
+        90,
+        1,
+        547,
+        763,
+        1802,
+        1288,
+        1767,
+        763,
+        18,
+        92,
+        248044
+      ],
+      "finish_reason": "stop"
+    }
+  ],
+  "xgrammar_isolation": {
+    "no-spec": [
+      {
+        "compact_requested": false,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": true,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": false,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": true,
+        "finish_reason": "stop"
+      }
+    ],
+    "mtp3": [
+      {
+        "compact_requested": false,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": true,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": false,
+        "finish_reason": "stop"
+      },
+      {
+        "compact_requested": true,
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

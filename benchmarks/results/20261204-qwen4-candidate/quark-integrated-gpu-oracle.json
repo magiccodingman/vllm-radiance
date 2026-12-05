@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "rows": 1,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.00280663650482893,
+      "passed": true
+    },
+    {
+      "rows": 8,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.002887880662456155,
+      "passed": true
+    },
+    {
+      "rows": 64,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.002877311548218131,
+      "passed": true
+    },
+    {
+      "rows": 256,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.0028652914334088564,
+      "passed": true
+    },
+    {
+      "rows": 2048,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.002874583937227726,
+      "passed": true
+    },
+    {
+      "rows": 4096,
+      "intermediate_per_rank": 256,
+      "relative_error": 0.0028727310709655285,
+      "passed": true
+    },
+    {
+      "rows": 1,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.002922060899436474,
+      "passed": true
+    },
+    {
+      "rows": 8,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.0028816077392548323,
+      "passed": true
+    },
+    {
+      "rows": 64,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.00286316592246294,
+      "passed": true
+    },
+    {
+      "rows": 256,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.0028834077529609203,
+      "passed": true
+    },
+    {
+      "rows": 2048,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.002873982535675168,
+      "passed": true
+    },
+    {
+      "rows": 4096,
+      "intermediate_per_rank": 512,
+      "relative_error": 0.0028751003555953503,
+      "passed": true
+    }
+  ],
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "build_revision": "240428f9cfc7e0e520c1982e8e65ff7ff038a3da",
+  "max_relative_error": 0.002922060899436474,
+  "relative_error_limit": 0.015,
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-packaged-quark-gpu-CKG3qDJX",
+  "probe_sha256": "5b0b6224a2fecb84eecb5f59b35f7c77ed4c48351c8184bf03f3d3192f1055f3",
+  "scope": "Single physical gfx1201, independent FP32 W4A16 reference."
+}

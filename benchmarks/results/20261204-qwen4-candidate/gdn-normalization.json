@@ -1,0 +1,98 @@
+[
+  {
+    "rank_shard": 0,
+    "state_seed": 0,
+    "native_to_prefill_output": {
+      "elements": 1578,
+      "max_abs": 0.0029296875,
+      "rel_l2": 0.012181591242551804
+    },
+    "native_to_prefill_state": {
+      "elements": 262138,
+      "max_abs": 0.025168418884277344,
+      "rel_l2": 0.0023266635835170746
+    },
+    "matched_normalization_to_prefill_output": {
+      "elements": 692,
+      "max_abs": 0.00048828125,
+      "rel_l2": 0.003400130197405815
+    },
+    "matched_normalization_to_prefill_state": {
+      "elements": 262144,
+      "max_abs": 0.01904773712158203,
+      "rel_l2": 0.0017371773719787598
+    }
+  },
+  {
+    "rank_shard": 0,
+    "state_seed": 23,
+    "native_to_prefill_output": {
+      "elements": 1491,
+      "max_abs": 0.0029296875,
+      "rel_l2": 0.012570974417030811
+    },
+    "native_to_prefill_state": {
+      "elements": 262110,
+      "max_abs": 0.03139543533325195,
+      "rel_l2": 0.00266539235599339
+    },
+    "matched_normalization_to_prefill_output": {
+      "elements": 893,
+      "max_abs": 0.00048828125,
+      "rel_l2": 0.003465775866061449
+    },
+    "matched_normalization_to_prefill_state": {
+      "elements": 262108,
+      "max_abs": 0.02525806427001953,
+      "rel_l2": 0.0021796177607029676
+    }
+  },
+  {
+    "rank_shard": 1,
+    "state_seed": 0,
+    "native_to_prefill_output": {
+      "elements": 910,
+      "max_abs": 0.001953125,
+      "rel_l2": 0.004953532479703426
+    },
+    "native_to_prefill_state": {
+      "elements": 262144,
+      "max_abs": 0.015793800354003906,
+      "rel_l2": 0.0023726949002593756
+    },
+    "matched_normalization_to_prefill_output": {
+      "elements": 654,
+      "max_abs": 0.001953125,
+      "rel_l2": 0.0035434598103165627
+    },
+    "matched_normalization_to_prefill_state": {
+      "elements": 262144,
+      "max_abs": 0.009453773498535156,
+      "rel_l2": 0.0016007842496037483
+    }
+  },
+  {
+    "rank_shard": 1,
+    "state_seed": 23,
+    "native_to_prefill_output": {
+      "elements": 1048,
+      "max_abs": 0.0009765625,
+      "rel_l2": 0.004015450831502676
+    },
+    "native_to_prefill_state": {
+      "elements": 262091,
+      "max_abs": 0.016390323638916016,
+      "rel_l2": 0.0026540830731391907
+    },
+    "matched_normalization_to_prefill_output": {
+      "elements": 861,
+      "max_abs": 0.0009765625,
+      "rel_l2": 0.0027099307626485825
+    },
+    "matched_normalization_to_prefill_state": {
+      "elements": 262100,
+      "max_abs": 0.011605024337768555,
+      "rel_l2": 0.002000482752919197
+    }
+  }
+]

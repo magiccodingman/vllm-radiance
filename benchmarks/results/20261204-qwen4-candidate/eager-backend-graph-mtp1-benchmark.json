@@ -1,0 +1,186 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-backend-graph-mtp1-benchmark-9Fj7PQ6V",
+  "backend": "eager",
+  "graph_mode": "FULL_AND_PIECEWISE",
+  "draft_tokens": 1,
+  "weighted_decode_tps": 70.1,
+  "aggregate_output_tps": {
+    "1": 66.3,
+    "4": 157.6
+  },
+  "requests_passed": {
+    "1": 8,
+    "4": 8
+  },
+  "held_out": [
+    {
+      "case": "original_csharp",
+      "trial": 0,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        60,
+        60
+      ]
+    },
+    {
+      "case": "original_csharp",
+      "trial": 1,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        60,
+        60
+      ]
+    },
+    {
+      "case": "original_csharp",
+      "trial": 2,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        60,
+        60
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 0,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        13,
+        13
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 1,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        13,
+        13
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 2,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        13,
+        13
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 0,
+      "first_difference": 81,
+      "text_equal": false,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "lengths": [
+        96,
+        96
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 1,
+      "first_difference": 81,
+      "text_equal": false,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "lengths": [
+        96,
+        96
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 2,
+      "first_difference": 81,
+      "text_equal": false,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "lengths": [
+        96,
+        96
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 0,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        23,
+        23
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 1,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        23,
+        23
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 2,
+      "first_difference": null,
+      "text_equal": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "lengths": [
+        23,
+        23
+      ]
+    }
+  ],
+  "reference": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-backend-graph-mtp3-benchmark-P7YbLjuC/no-spec-P7YbLjuCref/natural-stop.jsonl"
+}

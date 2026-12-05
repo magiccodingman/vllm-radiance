@@ -4,6 +4,7 @@
 Both compatibility switches default off. No caller schema is mutated and no
 constraint is silently removed. See docs/QWEN_TOOL_GRAMMAR_COMPATIBILITY.md.
 """
+import argparse
 import sysconfig
 from pathlib import Path
 
@@ -20,8 +21,9 @@ HELPERS = '''def _radiance_qwen_auto_grammar(model: str) -> bool:
         and os.environ.get("RADIANCE_QWEN_AUTO_TOOL_GRAMMAR", "0") == "1"
     )
 
+'''
 
-def _radiance_qwen_integer_bounds(schema: object) -> None:
+INTEGER_BOUNDS_HELPER = '''def _radiance_qwen_integer_bounds(schema: object) -> None:
     """Normalize schema nodes, never examples/defaults or instance data.
 
     The opt-in Int64 compatibility mode narrows ONLY a float maximum equal to
@@ -79,7 +81,38 @@ def _radiance_qwen_integer_bounds(schema: object) -> None:
 '''
 
 
+HELPERS += INTEGER_BOUNDS_HELPER
+
+
+def patch_native_registry(path: Path) -> None:
+    """Restore the opt-in rounded Int64 contract on the native Qwen parser."""
+    # The native Qwen3 and Qwen4 parsers share the qwen_3_coder structural tag.
+    # Work on dumped copies after strictness is resolved, leaving request tools intact.
+    anchor = '    dumped_tools = [_dump_tool_for_xgrammar(tool) for tool in tools]\n'
+    apply(path, anchor,
+          anchor +
+          '    # radiance: native Qwen tool integer bounds\n'
+          '    if model == "qwen_3_coder":\n'
+          '        import os\n'
+          '        if os.environ.get("RADIANCE_QWEN_INT64_BOUND_COMPAT", "0") == "1":\n'
+          '            from copy import deepcopy\n'
+          '            dumped_tools = deepcopy(dumped_tools)\n'
+          '            for tool in dumped_tools:\n'
+          '                function = tool.get("function", {})\n'
+          '                if function.get("strict") is True:\n'
+          '                    _radiance_qwen_integer_bounds(function.get("parameters"))\n',
+          "# radiance: native Qwen tool integer bounds", "native-qwen-integer-bounds")
+    apply(path, "def _any_tool_strict(\n", INTEGER_BOUNDS_HELPER + "def _any_tool_strict(\n",
+          "def _radiance_qwen_integer_bounds(", "native-qwen-integer-bounds-helper")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-registry", type=Path)
+    args = parser.parse_args()
+    if args.native_registry is not None:
+        patch_native_registry(args.native_registry)
+        return
     apply(REGISTRY, "def _any_tool_strict(\n", HELPERS + "def _any_tool_strict(\n",
           "def _radiance_qwen_auto_grammar(", "qwen-grammar-helpers")
     apply(REGISTRY,

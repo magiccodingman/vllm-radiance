@@ -1,0 +1,307 @@
+{
+  "betterbench_revision": "575cc3925bac922d6ad4a39e62502673799979d9",
+  "matched_corpus_hash": "90c110736ba1d8d9",
+  "candidate": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-shm-release-GPU-Q90QYsAr",
+    "raw_report_sha256": "3deb69b0e627cdbc13c89d3b76f0e2f1a538b8ce8274b2d9fd657771bd1d93fe",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 83.05900760961067,
+        "ttft_ms_median": 1122.1718349843286,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 87.76628507598593,
+        "ttft_ms_median": 116.22577754314989,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 84.4177134042761,
+        "ttft_ms_median": 112.62774554779753,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 70.29691299164188,
+        "ttft_ms_median": 115.68353703478351,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **80.2**, ITL 1%-low ≈ **69.9 t/s**, TTFT p50 ≈ **491 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 34.5351327379467,
+        "aggregate_tps": 107.39787879618036,
+        "ttft_ms": [
+          112.26917605381459,
+          111.23400402721018,
+          103.59702596906573,
+          102.83678001724184,
+          102.5314349681139,
+          100.51067895255983,
+          108.15960797481239,
+          102.71369200199842
+        ],
+        "decode_tps": [
+          80.39703682901275,
+          100.76066788405569,
+          118.89497481970207,
+          109.48801089756104,
+          129.5989945588206,
+          133.99408385228392,
+          137.45852224163113,
+          139.67333498416033
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 21.92138223105576,
+        "aggregate_tps": 172.43438210957882,
+        "ttft_ms": [
+          1965.5284279724583,
+          1965.8456220058724,
+          1965.5615569790825,
+          698.9293380174786,
+          448.9496269961819,
+          173.78252104390413,
+          1965.2615820523351,
+          180.35757704637945
+        ],
+        "decode_tps": [
+          57.46893200887151,
+          58.274491423801386,
+          53.23685919513269,
+          63.66336468673969,
+          53.929770478076925,
+          68.55290141615825,
+          47.49709316950102,
+          70.28067218145627
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "parent": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-betterbench-candidate-repeat-JfYYXFur",
+    "raw_report_sha256": "e6892690b76174c9e03d37cd0fc01d832945782ca0290bb060e1f6fc5af5cc9f",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 78.84443832176714,
+        "ttft_ms_median": 1124.7723964625038,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 95.91363897579535,
+        "ttft_ms_median": 115.15766096999869,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 92.08640165962427,
+        "ttft_ms_median": 115.95805146498606,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 79.28771497845882,
+        "ttft_ms_median": 111.28314904635772,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **83.9**, ITL 1%-low ≈ **70.5 t/s**, TTFT p50 ≈ **491 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 41.89185770100448,
+        "aggregate_tps": 88.53749161644521,
+        "ttft_ms": [
+          106.99567501433194,
+          111.25759000424296,
+          115.26472796685994,
+          113.7178170029074,
+          114.56673103384674,
+          111.3562979735434,
+          118.01226995885372,
+          109.68255798798054
+        ],
+        "decode_tps": [
+          90.44900321331218,
+          93.67242626140822,
+          86.29738833480066,
+          79.4550199001795,
+          94.17099272140727,
+          97.09995301795236,
+          99.65208890449837,
+          100.91176746618441
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 20.97564971994143,
+        "aggregate_tps": 180.20895898191776,
+        "ttft_ms": [
+          1978.0167009448633,
+          1978.39401406236,
+          1978.2232870347798,
+          702.2568029351532,
+          447.71067099645734,
+          164.8510709637776,
+          1977.961061988026,
+          173.46433794591576
+        ],
+        "decode_tps": [
+          57.27960900356292,
+          61.16643210087607,
+          55.963539767954785,
+          71.34661736823952,
+          60.68417863951149,
+          75.72143642165416,
+          50.236884442870036,
+          73.77099232154833
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "release_evidence": {
+    "source_revision": "755a63cedd461853078f06c6eeb221d942e0e1af",
+    "xgrammar_cases": 4,
+    "xgrammar_sha256": "755e699dba8037b0942685b7fc632de4fc2fc1999f13b857005b1b1ff301e948",
+    "open_object": {
+      "requests": 40,
+      "passed": 40,
+      "failed": 0,
+      "run_dir": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-shm-release-GPU-Q90QYsAr/open-object/20261205T073617Z_open-object-tool-gate"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "source_revision": "1230962c4906fe6677fe99737771c817bdba53dc",
+  "image_id": "sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155",
+  "command": "python tools/radiance.py qualify release --run-auto",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-final-cpu-image-5gQFcr3O",
+  "log_sha256": "1f5e900bc22aa5bcfbe631b04989a17c93755557c9ab1bef3fcc4ea48b2f0c14",
+  "exit_status": 0,
+  "passed": [
+    "gdn-prefix-resume-gate-cpu",
+    "lfm3-backport-cpu",
+    "v033-upgrade-cpu",
+    "control-plane-validate",
+    "python-compile",
+    "kv-offload-registration-cpu",
+    "kv-offload-rank-sharded-cpu",
+    "kv-offload-restore-cpu",
+    "client-tool-gate-cpu",
+    "qwen-history-replay-cpu",
+    "client-tool-values-cpu",
+    "conformance-tool-assembly-cpu",
+    "dflash-w4-stream-cpu",
+    "skinny-gemm-contract-cpu",
+    "ngram-tail-width-cpu",
+    "mtp-draft-policy-cpu",
+    "qwen-schema-literals-cpu"
+  ]
+}

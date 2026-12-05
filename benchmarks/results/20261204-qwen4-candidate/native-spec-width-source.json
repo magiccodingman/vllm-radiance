@@ -1,0 +1,14 @@
+{
+  "run": "qwen4-native-width-audit-CysvxvJW",
+  "image_id": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "installed_source_sha256": {
+    "config/speculative.py": "b94605b68bb3e5ef0712eafef932e34d38d360569848b02955101d2516abd0a2",
+    "v1/core/sched/scheduler.py": "7b5133b17505030b2e06d97a2716beef4f3d75a9cc180f78657a78fbe9045078",
+    "v1/worker/gpu/model_runner.py": "6bf1ce97129055d0921ec5d232c29da25971e9d78c42242ae1b8cf7bcb43f331",
+    "v1/worker/gpu/spec_decode/utils.py": "7a90f6c02a04c271d75d2bbf2fe183063588d6fe349b3a8c7f63c82ba6e9927a",
+    "v1/worker/gpu/spec_decode/mtp/config.py": "142101c3884d3abd992d42f5714996aa064edc04eb4f87405e93b9c3b813ef35"
+  },
+  "verification_budget": "One width per scheduled batch, indexed by scheduled request count",
+  "draft_publication": "Runner slices the proposal tensor to the batch width; handler publishes the same width for each row",
+  "confidence_policy": "Installed config documents adaptive verification as DSpark-only"
+}

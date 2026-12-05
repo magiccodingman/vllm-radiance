@@ -1,0 +1,122 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "test_revision": "ef29e3fcf0e0e740ff893cf0292077292c5f54a1",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-quark-final-VpzbTrYY",
+  "scheduler_scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-scheduler-observation-rcdzQsLw",
+  "scheduler_trace_sha256": "5167ec76d964392d5b4cfef9b2f4a8fa4ecff9877f39415615efd5302dcbeeec",
+  "scheduler_sampled_maxima": {
+    "vllm:num_requests_running": 8.0,
+    "vllm:num_requests_waiting": 15.0,
+    "vllm:kv_cache_usage_perc": 0.9119170984455959,
+    "vllm:num_preemptions_total": 0.0
+  },
+  "strict_soak_gate": "pass",
+  "control_restore_smoke": "pass",
+  "evidence_sha256": {
+    "soak-summary.json": "38fb41993507b8cd764697912b76fce1d6943f62602be359bfa04511f8c340f0",
+    "inputs.sha256": "cb32e7cfe5f44b17cc6bc933b442fb7e8e302fb6f365a0391db0addf4ddaaffe",
+    "exit-status.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "cold-container.txt": "98a561607cbd0ba46f9e703826ef1d438a1420d4d07cebdb6cb258d84825439c",
+    "restart-container.txt": "98a561607cbd0ba46f9e703826ef1d438a1420d4d07cebdb6cb258d84825439c"
+  },
+  "summary": {
+    "partial": false,
+    "cgroup_peak_gib": 16.597,
+    "memory_limit_events": 0,
+    "sampled_host_min_available_gib": 39.906,
+    "sampled_gpu_hotspot_max_c": {
+      "0": 82,
+      "1": 83
+    },
+    "preemptions": 0.0,
+    "shapes": {
+      "8192": {
+        "median_host_nvme_read_mib_per_s": 38.176,
+        "median_host_nvme_read_iops": 9507.853,
+        "median_request_decode_tokens_per_s": 3.43,
+        "request_decode_rate_samples": 160,
+        "median_wall_output_tokens_per_s": 19.076,
+        "waves": 10,
+        "requests": 160,
+        "median_ttft_s": 14.633,
+        "p95_ttft_s": 26.263,
+        "max_active": 8.0,
+        "output_tokens": 5120
+      },
+      "32512": {
+        "median_host_nvme_read_mib_per_s": 37.874,
+        "median_host_nvme_read_iops": 9434.768,
+        "median_request_decode_tokens_per_s": 4.172,
+        "request_decode_rate_samples": 40,
+        "median_wall_output_tokens_per_s": 4.818,
+        "waves": 10,
+        "requests": 40,
+        "median_ttft_s": 16.586,
+        "p95_ttft_s": 26.138,
+        "max_active": 3.0,
+        "output_tokens": 1280
+      },
+      "65024": {
+        "median_host_nvme_read_mib_per_s": 37.457,
+        "median_host_nvme_read_iops": 9327.862,
+        "median_request_decode_tokens_per_s": 37.644,
+        "request_decode_rate_samples": 20,
+        "median_wall_output_tokens_per_s": 2.439,
+        "waves": 10,
+        "requests": 20,
+        "median_ttft_s": 19.198,
+        "p95_ttft_s": 25.996,
+        "max_active": 2.0,
+        "output_tokens": 640
+      },
+      "130048": {
+        "median_host_nvme_read_mib_per_s": 36.792,
+        "median_host_nvme_read_iops": 9161.68,
+        "median_request_decode_tokens_per_s": 37.66,
+        "request_decode_rate_samples": 20,
+        "median_wall_output_tokens_per_s": 1.222,
+        "waves": 10,
+        "requests": 20,
+        "median_ttft_s": 38.912,
+        "p95_ttft_s": 52.459,
+        "max_active": 2.0,
+        "output_tokens": 640
+      }
+    },
+    "speculation_by_prompt_tokens": {
+      "8192": {
+        "drafts": 1727.0,
+        "draft_tokens": 5181.0,
+        "accepted_tokens": 3554.0,
+        "verified_tokens": 5181.0,
+        "verified_acceptance_fraction": 0.686,
+        "accepted_tokens_per_draft": 2.0579
+      },
+      "32512": {
+        "drafts": 453.0,
+        "draft_tokens": 1359.0,
+        "accepted_tokens": 811.0,
+        "verified_tokens": 1359.0,
+        "verified_acceptance_fraction": 0.5968,
+        "accepted_tokens_per_draft": 1.7903
+      },
+      "65024": {
+        "drafts": 210.0,
+        "draft_tokens": 630.0,
+        "accepted_tokens": 427.0,
+        "verified_tokens": 630.0,
+        "verified_acceptance_fraction": 0.6778,
+        "accepted_tokens_per_draft": 2.0333
+      },
+      "130048": {
+        "drafts": 218.0,
+        "draft_tokens": 654.0,
+        "accepted_tokens": 412.0,
+        "verified_tokens": 654.0,
+        "verified_acceptance_fraction": 0.63,
+        "accepted_tokens_per_draft": 1.8899
+      }
+    },
+    "elapsed_s": 1330
+  }
+}

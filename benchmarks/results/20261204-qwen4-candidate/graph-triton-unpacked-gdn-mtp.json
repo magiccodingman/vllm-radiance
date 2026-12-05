@@ -1,0 +1,197 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-graph-triton-unpacked-betterbench-u7pIq9zQ",
+  "test_order": "parity probes before BetterBench in both arms",
+  "arms": {
+    "no-spec": {
+      "weighted_decode_tps": 45.1,
+      "aggregate_tps": {
+        "1": "49.9",
+        "4": "129.9"
+      },
+      "raw_sha256": "7ae589eea2ce55ceb4b6b54b2075830647bebd5f2d7c4fc1ced563e20c7987b6"
+    },
+    "mtp3": {
+      "weighted_decode_tps": 85.4,
+      "aggregate_tps": {
+        "1": "83.7",
+        "4": "170.0"
+      },
+      "raw_sha256": "34443495e2cdf6cc1fa5c54c2c67e72985051675f6ad6b43598b643eddb5aadc"
+    }
+  },
+  "parity": {
+    "reference": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-graph-triton-unpacked-betterbench-u7pIq9zQ/no-spec-u7pIq9zQnospec/natural-stop.jsonl",
+    "arms": {
+      "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-graph-triton-unpacked-betterbench-u7pIq9zQ/mtp3-u7pIq9zQmtp3/natural-stop.jsonl": [
+        {
+          "case": "original_csharp",
+          "trial": 0,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            60,
+            60
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 1,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            60,
+            60
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 2,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            60,
+            60
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            13,
+            13
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            13,
+            13
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            13,
+            13
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "length",
+            "length"
+          ],
+          "lengths": [
+            96,
+            96
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "length",
+            "length"
+          ],
+          "lengths": [
+            96,
+            96
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "length",
+            "length"
+          ],
+          "lengths": [
+            96,
+            96
+          ]
+        },
+        {
+          "case": "language_neutral",
+          "trial": 0,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            23,
+            23
+          ]
+        },
+        {
+          "case": "language_neutral",
+          "trial": 1,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            23,
+            23
+          ]
+        },
+        {
+          "case": "language_neutral",
+          "trial": 2,
+          "first_difference": null,
+          "text_equal": true,
+          "finish_reasons": [
+            "stop",
+            "stop"
+          ],
+          "lengths": [
+            23,
+            23
+          ]
+        }
+      ]
+    }
+  }
+}

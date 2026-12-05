@@ -1,0 +1,35 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-graph-triton-unpacked-live-gates-co1kl0yp",
+  "retry": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-triton-unpacked-gdn-restart-tools-k6lBXwg1",
+  "retrieval": {
+    "raw-json": {
+      "cases": 4,
+      "sha256": "9eadf4269fdf616efc6461d51e5ba926b6d541e5ffce233c57d8aaf14b7179d9"
+    },
+    "raw-json-stream": {
+      "cases": 2,
+      "sha256": "812e242b2aa84256c503cb38cc87f5a5e087c3bcd070a29c31825e679243f4f9"
+    }
+  },
+  "sampled_tool_attempts": 30,
+  "open_object_passes": 40,
+  "xgrammar": {
+    "cases": 4,
+    "sha256": "0313025a264e63817a08d558717bd2fdd46a78110e2e599aa6d71f33e8aa45eb"
+  },
+  "mixed_soak": 0,
+  "initial_setup_failures": {
+    "gdn": 1,
+    "native-tools": 1,
+    "client-tool": 1
+  },
+  "retry_status": {
+    "gdn": 0,
+    "native-tools": 0,
+    "client-tool": 0
+  },
+  "gdn_exact_cases": 3,
+  "gdn_cached_tokens": 4352,
+  "native_tool_passes": 12,
+  "client_tool_passes": 40
+}

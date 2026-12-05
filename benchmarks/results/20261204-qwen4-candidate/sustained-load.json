@@ -1,0 +1,80 @@
+{
+  "partial": false,
+  "cgroup_peak_gib": 14.179,
+  "memory_limit_events": 0,
+  "sampled_host_min_available_gib": 39.921,
+  "sampled_gpu_hotspot_max_c": {
+    "0": 82,
+    "1": 83
+  },
+  "preemptions": 0.0,
+  "shapes": {
+    "8192": {
+      "waves": 10,
+      "requests": 160,
+      "median_ttft_s": 13.764,
+      "p95_ttft_s": 26.155,
+      "max_active": 8.0,
+      "output_tokens": 5120
+    },
+    "32512": {
+      "waves": 10,
+      "requests": 40,
+      "median_ttft_s": 16.172,
+      "p95_ttft_s": 25.949,
+      "max_active": 3.0,
+      "output_tokens": 1280
+    },
+    "65024": {
+      "waves": 10,
+      "requests": 20,
+      "median_ttft_s": 18.913,
+      "p95_ttft_s": 25.611,
+      "max_active": 2.0,
+      "output_tokens": 640
+    },
+    "130048": {
+      "waves": 10,
+      "requests": 20,
+      "median_ttft_s": 38.517,
+      "p95_ttft_s": 51.486,
+      "max_active": 2.0,
+      "output_tokens": 640
+    }
+  },
+  "speculation_by_prompt_tokens": {
+    "8192": {
+      "drafts": 1738.0,
+      "draft_tokens": 5214.0,
+      "accepted_tokens": 3556.0,
+      "verified_tokens": 5214.0,
+      "verified_acceptance_fraction": 0.682,
+      "accepted_tokens_per_draft": 2.046
+    },
+    "32512": {
+      "drafts": 440.0,
+      "draft_tokens": 1320.0,
+      "accepted_tokens": 810.0,
+      "verified_tokens": 1320.0,
+      "verified_acceptance_fraction": 0.6136,
+      "accepted_tokens_per_draft": 1.8409
+    },
+    "65024": {
+      "drafts": 210.0,
+      "draft_tokens": 630.0,
+      "accepted_tokens": 424.0,
+      "verified_tokens": 630.0,
+      "verified_acceptance_fraction": 0.673,
+      "accepted_tokens_per_draft": 2.019
+    },
+    "130048": {
+      "drafts": 221.0,
+      "draft_tokens": 663.0,
+      "accepted_tokens": 413.0,
+      "verified_tokens": 663.0,
+      "verified_acceptance_fraction": 0.6229,
+      "accepted_tokens_per_draft": 1.8688
+    }
+  },
+  "elapsed_s": 1314
+}

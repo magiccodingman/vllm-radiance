@@ -1,0 +1,160 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-quark-tp2-preflight-7T86QuUV",
+  "comparisons": [
+    {
+      "prompt_tokens": 2048,
+      "concurrency": 1,
+      "stock": {
+        "ttft_median_s": 0.23890465399017558,
+        "decode_tps_median": 44.59670603830996,
+        "peak_scheduler_running": 1.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 2,
+            "sum_s": 2.6959925889968872e-05,
+            "mean_s": 1.3479962944984436e-05
+          },
+          "request_prefill_time_seconds": {
+            "count": 2,
+            "sum_s": 0.47334716899786144,
+            "mean_s": 0.23667358449893072
+          }
+        },
+        "cached_tokens": [
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ttft_median_s": 0.13929125998402014,
+        "decode_tps_median": 54.6802647568673,
+        "peak_scheduler_running": 1.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 2,
+            "sum_s": 2.4719047360122204e-05,
+            "mean_s": 1.2359523680061102e-05
+          },
+          "request_prefill_time_seconds": {
+            "count": 2,
+            "sum_s": 0.2719902190146968,
+            "mean_s": 0.1359951095073484
+          }
+        },
+        "cached_tokens": [
+          0,
+          0
+        ]
+      },
+      "exact_output_tokens": 1
+    },
+    {
+      "prompt_tokens": 2048,
+      "concurrency": 4,
+      "stock": {
+        "ttft_median_s": 0.6113889765110798,
+        "decode_tps_median": 23.645446136636302,
+        "peak_scheduler_running": 4.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 4,
+            "sum_s": 1.4472908519674093,
+            "mean_s": 0.3618227129918523
+          },
+          "request_prefill_time_seconds": {
+            "count": 4,
+            "sum_s": 0.9759749569930136,
+            "mean_s": 0.2439937392482534
+          }
+        },
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ttft_median_s": 0.364448408014141,
+        "decode_tps_median": 43.67441638481461,
+        "peak_scheduler_running": 4.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 4,
+            "sum_s": 0.849643886089325,
+            "mean_s": 0.21241097152233124
+          },
+          "request_prefill_time_seconds": {
+            "count": 4,
+            "sum_s": 0.5807946500135586,
+            "mean_s": 0.14519866250338964
+          }
+        },
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "exact_output_tokens": 1
+    },
+    {
+      "prompt_tokens": 8128,
+      "concurrency": 4,
+      "stock": {
+        "ttft_median_s": 2.248359761550091,
+        "decode_tps_median": 18.418654696930947,
+        "peak_scheduler_running": 4.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 4,
+            "sum_s": 5.368163504055701,
+            "mean_s": 1.3420408760139253
+          },
+          "request_prefill_time_seconds": {
+            "count": 4,
+            "sum_s": 3.599330852041021,
+            "mean_s": 0.8998327130102552
+          }
+        },
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ttft_median_s": 1.6369582500192337,
+        "decode_tps_median": 29.260328178176238,
+        "peak_scheduler_running": 4.0,
+        "histogram_deltas": {
+          "request_queue_time_seconds": {
+            "count": 4,
+            "sum_s": 3.898989279055968,
+            "mean_s": 0.974747319763992
+          },
+          "request_prefill_time_seconds": {
+            "count": 4,
+            "sum_s": 2.619905116967857,
+            "mean_s": 0.6549762792419642
+          }
+        },
+        "cached_tokens": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "exact_output_tokens": 0
+    }
+  ],
+  "checkpoint_revision": "2e19c6576db91e5d5a93455415619262218bf8a1",
+  "control_restore_smoke": "pass",
+  "scope": "Warmed AMD checkpoint matched TP2 timing and dispatch. Cross-precision exact output counts are descriptive.",
+  "compare_sha256": "b7d167ea9438f99e0465c58d7b2f1d221803eac305e2d8252e60b5954a3a17c8",
+  "probe_sha256": "88b802688afe517f10cdc58fb8a82ef26f01c594f07906d78bfd2fef356f6bc6"
+}

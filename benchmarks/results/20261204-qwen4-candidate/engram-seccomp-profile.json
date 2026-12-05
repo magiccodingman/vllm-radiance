@@ -1,0 +1,19 @@
+{
+  "sha256": {
+    "base": "b9aaf73b79aa9088c675399b494b358c579aa1221a722cf32da9aded5c4a40c1",
+    "live": "0bf6e3d0f2c457c2ab72072823a0abf4b049c4727a16397125de7f87956ddd12",
+    "regenerated": "c480278a2088da950af77f5f6b3d0c0720aa5510a684149ccf43a7b2daa36666"
+  },
+  "default_action": "SCMP_ACT_ERRNO",
+  "added_rule": {
+    "names": [
+      "io_uring_enter",
+      "io_uring_register",
+      "io_uring_setup"
+    ],
+    "action": "SCMP_ACT_ALLOW",
+    "args": []
+  },
+  "runtime_and_generated_profiles_semantically_equal": true,
+  "difference": "Ordering of syscall names in the single added allow rule."
+}

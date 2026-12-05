@@ -11,7 +11,7 @@ import check_gdn_prefix_resume_live as gate
 
 class GDNGateTests(unittest.TestCase):
     def run_case(self, *, cached=32, primer_size=33, steps=1, oversized=0,
-                 resumed_ids=(3, 4)):
+                 resumed_ids=(3, 4), base_url="http://unused"):
         block = 16
         budget = 64
         prompt = list(range(75))
@@ -19,8 +19,9 @@ class GDNGateTests(unittest.TestCase):
 
         def request(method, url, payload, timeout):
             self.assertEqual(method, "POST")
-            if url.endswith("/tokenize"):
+            if url == "http://unused/tokenize":
                 return {"tokens": prompt}
+            self.assertEqual(url, "http://unused/v1/completions")
             requests.append(payload)
             index = len(requests) - 1
             ids = ([3, 4], [3], list(resumed_ids))[index]
@@ -37,15 +38,31 @@ class GDNGateTests(unittest.TestCase):
         with patch.object(gate, "request_json", side_effect=request), patch.object(
             gate, "iteration_buckets", side_effect=[before, after]
         ):
-            result = gate.run_case("http://unused", "test", "fixture", block, budget)
+            result = gate.run_case(base_url, "test", "fixture", block, budget)
         self.assertEqual(requests[1]["prompt"], prompt[:33])
         self.assertEqual(requests[2]["prompt"], prompt)
         self.assertEqual(requests[1]["cache_salt"], requests[2]["cache_salt"])
         self.assertNotEqual(requests[0]["cache_salt"], requests[2]["cache_salt"])
         return result
 
+    def test_tokenization_is_bounded_by_measured_token_density(self):
+        sentence = "bounded text "
+        repetitions = []
+
+        def post(path, payload):
+            self.assertEqual(path, "/tokenize")
+            count = len(payload["prompt"]) // len(sentence)
+            repetitions.append(count)
+            return {"tokens": list(range(12 * count))}
+
+        self.assertEqual(gate.tokenize_fixture(post, sentence, 8459), list(range(8459)))
+        self.assertEqual(repetitions, [32, 707])
+
     def test_accepts_exact_multi_block_resume(self):
         self.assertTrue(self.run_case()["passed"])
+
+    def test_accepts_openai_base_url(self):
+        self.assertTrue(self.run_case(base_url="http://unused/v1/")["passed"])
 
     def test_rejects_false_positive_evidence(self):
         for case in (

@@ -1,0 +1,302 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-json-layer1-substages-bkHwhKY4",
+  "baseline": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-live-parity-sccrLNuA",
+  "rows": [
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "input",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "preple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "postple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "blockinput",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "qkvz",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "ba",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "outprojection",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 540,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.0019235890358686447
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "attention",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 540,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.0019235890358686447
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "expert",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 1818,
+      "max_abs": 0.001220703125,
+      "relative_l2": 0.017391692847013474
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "input",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "preple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "postple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "blockinput",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "qkvz",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "ba",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "outprojection",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 540,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.0019235890358686447
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "attention",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 540,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.0019235890358686447
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "expert",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        3
+      ],
+      "different": 1818,
+      "max_abs": 0.001220703125,
+      "relative_l2": 0.017391692847013474
+    }
+  ],
+  "stages_not_captured": {
+    "no-spec": [],
+    "mtp3": [
+      "gatednorm",
+      "recurrent",
+      "zgate"
+    ]
+  }
+}

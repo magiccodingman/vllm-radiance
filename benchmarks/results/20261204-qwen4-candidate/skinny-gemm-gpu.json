@@ -1,0 +1,573 @@
+{
+  "summary": {
+    "legacy": {
+      "maximum_relative_l2_to_fp64": 0.0,
+      "exact_to_local_torch": 25,
+      "median_torch_over_dispatch_speedup": 1.8818886763495863
+    },
+    "upstream": {
+      "maximum_relative_l2_to_fp64": 0.0,
+      "exact_to_local_torch": 25,
+      "median_torch_over_dispatch_speedup": 1.0046184466332249
+    }
+  },
+  "pairs": [
+    {
+      "dimensions_n_k_m": [
+        256,
+        2048,
+        6
+      ],
+      "fixture_sha256": "4ab734cc77ef2f0ed2fff8da189179c726ab23c57a66ea31a7cc313924d21872",
+      "legacy": {
+        "stock_graph_us": 9.410141035914421,
+        "dispatched_graph_us": 6.3575939275324345,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.4801418812174385
+      },
+      "upstream": {
+        "stock_graph_us": 9.405156597495079,
+        "dispatched_graph_us": 11.220796965062618,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.8381897138660679
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        2048,
+        8
+      ],
+      "fixture_sha256": "ff8906799d0360ea257188a83225870e8b23a974b100a4fd93ced45ef55f8705",
+      "legacy": {
+        "stock_graph_us": 9.453890845179558,
+        "dispatched_graph_us": 6.341359578073025,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.4908302752408105
+      },
+      "upstream": {
+        "stock_graph_us": 9.598265402019024,
+        "dispatched_graph_us": 9.655765257775784,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.9940450234422947
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        2048,
+        9
+      ],
+      "fixture_sha256": "c7559cc62c3a098a50b89c60bcab6b908f8612b51e53b7925931beb075ba7a63",
+      "legacy": {
+        "stock_graph_us": 9.477640502154827,
+        "dispatched_graph_us": 6.3388594426214695,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.4951649564003107
+      },
+      "upstream": {
+        "stock_graph_us": 9.532015770673752,
+        "dispatched_graph_us": 9.580765850841999,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.9949116718927055
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        2048,
+        16
+      ],
+      "fixture_sha256": "070374c63ae869ad557c5c3edcc0ad9ad459137572523563132794cf3e656f01",
+      "legacy": {
+        "stock_graph_us": 9.400156326591969,
+        "dispatched_graph_us": 6.337593775242567,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.4832374336318492
+      },
+      "upstream": {
+        "stock_graph_us": 9.50076524168253,
+        "dispatched_graph_us": 9.40203107893467,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.010501365281495
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        2048,
+        64
+      ],
+      "fixture_sha256": "5ac2a2227b1b2064d5e8b72de5c016d277df62a53980a87b6a94376649c08e65",
+      "legacy": {
+        "stock_graph_us": 9.542031213641167,
+        "dispatched_graph_us": 7.4451095424592495,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.281650882263482
+      },
+      "upstream": {
+        "stock_graph_us": 9.703281335532665,
+        "dispatched_graph_us": 9.620781056582928,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0085752163430939
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        48,
+        5120,
+        6
+      ],
+      "fixture_sha256": "eb8c263e56ed5235d3aa1d19decbb1d7813d83fd26fae54d9141ef896f78751c",
+      "legacy": {
+        "stock_graph_us": 13.743327930569649,
+        "dispatched_graph_us": 6.635109428316355,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.07130388414061
+      },
+      "upstream": {
+        "stock_graph_us": 13.858343474566936,
+        "dispatched_graph_us": 14.702093787491322,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.9426101938186345
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        48,
+        5120,
+        8
+      ],
+      "fixture_sha256": "57a935c0f5cbefdc36c751b756998dd08ee35766698e8809959d37fdf42fcd06",
+      "legacy": {
+        "stock_graph_us": 13.844593428075314,
+        "dispatched_graph_us": 6.596359424293041,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.098823386895582
+      },
+      "upstream": {
+        "stock_graph_us": 13.920202851295471,
+        "dispatched_graph_us": 11.370171792805195,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.2242737493292655
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        48,
+        5120,
+        9
+      ],
+      "fixture_sha256": "a22fbabdf2b796f3a0556cf437a7820f7e5644e10685bab6689f442e0a123cb3",
+      "legacy": {
+        "stock_graph_us": 13.458344154059887,
+        "dispatched_graph_us": 6.28135958686471,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.1425845739198497
+      },
+      "upstream": {
+        "stock_graph_us": 13.948952779173851,
+        "dispatched_graph_us": 13.867093250155449,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0059031498196267
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        48,
+        5120,
+        16
+      ],
+      "fixture_sha256": "22085d6d5597a680efd4f22d018fc305b200585c4506597b9b01f26fbfebe879",
+      "legacy": {
+        "stock_graph_us": 12.73832842707634,
+        "dispatched_graph_us": 6.325734313577414,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.013731180542167
+      },
+      "upstream": {
+        "stock_graph_us": 13.894578441977501,
+        "dispatched_graph_us": 13.784593902528286,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0079788015683975
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        48,
+        5120,
+        64
+      ],
+      "fixture_sha256": "53a142f0112bff919d528abcab8ccb762c45d18fd45990c7333c9cce9901defd",
+      "legacy": {
+        "stock_graph_us": 13.853969052433968,
+        "dispatched_graph_us": 6.923859473317862,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.0009026910240353
+      },
+      "upstream": {
+        "stock_graph_us": 13.918343931436539,
+        "dispatched_graph_us": 13.833328150212765,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.00614572142731
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        96,
+        5120,
+        6
+      ],
+      "fixture_sha256": "25d60175f1c1648744792bdcca387c0f2e23cdc8553a0f3a547aa032967e680c",
+      "legacy": {
+        "stock_graph_us": 13.53895291686058,
+        "dispatched_graph_us": 6.6832187585532665,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.0258132205433586
+      },
+      "upstream": {
+        "stock_graph_us": 13.636453077197075,
+        "dispatched_graph_us": 14.737718738615513,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.9252757037265936
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        96,
+        5120,
+        8
+      ],
+      "fixture_sha256": "a1ec90beb42a3f47ffb2667e83c948ed154d4cdd9ea59fac9d3d11cd991ac498",
+      "legacy": {
+        "stock_graph_us": 13.608968816697598,
+        "dispatched_graph_us": 6.708843633532524,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.0285118509360505
+      },
+      "upstream": {
+        "stock_graph_us": 13.775828294456005,
+        "dispatched_graph_us": 11.324547231197357,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.2164573128809735
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        96,
+        5120,
+        9
+      ],
+      "fixture_sha256": "d5065ebeaba5942dfbf2d34fb5b218c289899fe5661824b0912020ebf1683fc1",
+      "legacy": {
+        "stock_graph_us": 13.614578172564507,
+        "dispatched_graph_us": 6.688843946903944,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 2.0354157281343466
+      },
+      "upstream": {
+        "stock_graph_us": 13.755828142166138,
+        "dispatched_graph_us": 13.722718693315983,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.002412747035781
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        96,
+        5120,
+        16
+      ],
+      "fixture_sha256": "f0abbb9cc2be50c769939ffe6638541a33101befc5844820efbc62c5cd85d0d6",
+      "legacy": {
+        "stock_graph_us": 13.625843450427055,
+        "dispatched_graph_us": 6.992609240114689,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.9486064475416864
+      },
+      "upstream": {
+        "stock_graph_us": 13.734593987464905,
+        "dispatched_graph_us": 13.6714531108737,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0046184466332249
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        96,
+        5120,
+        64
+      ],
+      "fixture_sha256": "a7902026d228dbdccc86bd7f75f21f3a9a9c8b1bd942a77e14b9afd5472cf15b",
+      "legacy": {
+        "stock_graph_us": 13.80209345370531,
+        "dispatched_graph_us": 7.1413591504096985,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.9326984069851028
+      },
+      "upstream": {
+        "stock_graph_us": 13.876453042030334,
+        "dispatched_graph_us": 13.824593275785446,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.003751268859079
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        5120,
+        6
+      ],
+      "fixture_sha256": "9b94f4b7ae1695d1da739cf6eecf2c00c1c964c6344c044cf7bbb6320fd2c266",
+      "legacy": {
+        "stock_graph_us": 13.347078114748001,
+        "dispatched_graph_us": 7.018234580755234,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.901771444252825
+      },
+      "upstream": {
+        "stock_graph_us": 13.198328204452991,
+        "dispatched_graph_us": 15.57960920035839,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.8471539969147223
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        5120,
+        8
+      ],
+      "fixture_sha256": "831e766230d38692c01776cc6646932363dba9080d7447fee5deac05bcbf28ed",
+      "legacy": {
+        "stock_graph_us": 13.437703251838684,
+        "dispatched_graph_us": 7.1069844998419285,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.8907742449892162
+      },
+      "upstream": {
+        "stock_graph_us": 13.307077810168266,
+        "dispatched_graph_us": 12.446437031030655,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0691475622294089
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        5120,
+        9
+      ],
+      "fixture_sha256": "f51b1ab46c1c143219b29929f20bc9ecbd55148db8871f6a51cc9a1422e02388",
+      "legacy": {
+        "stock_graph_us": 13.274578377604485,
+        "dispatched_graph_us": 7.053859531879425,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.8818886763495863
+      },
+      "upstream": {
+        "stock_graph_us": 13.246453367173672,
+        "dispatched_graph_us": 13.214577920734882,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0024121426072015
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        5120,
+        16
+      ],
+      "fixture_sha256": "fddada9c9295449f42f08d3055a4449e92085c73d15976e91d0c83ba0f5d3653",
+      "legacy": {
+        "stock_graph_us": 13.214577920734882,
+        "dispatched_graph_us": 7.243234198540449,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.824402961234871
+      },
+      "upstream": {
+        "stock_graph_us": 13.343327678740025,
+        "dispatched_graph_us": 13.270203024148941,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0055104397768453
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        256,
+        5120,
+        64
+      ],
+      "fixture_sha256": "f05313fc5e05438ce5715e3ebcf9ee842b2a610591f76306cbe971892c2ea5f8",
+      "legacy": {
+        "stock_graph_us": 13.055828399956226,
+        "dispatched_graph_us": 9.37139056622982,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.3931580705859625
+      },
+      "upstream": {
+        "stock_graph_us": 13.015812262892723,
+        "dispatched_graph_us": 12.871453538537025,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0112154174292352
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        1280,
+        5120,
+        6
+      ],
+      "fixture_sha256": "42925e204063ea2e9d5f350ecaee6d97fd5922c28b9a5251c8921b62784e87ea",
+      "legacy": {
+        "stock_graph_us": 18.546530976891518,
+        "dispatched_graph_us": 11.595171876251698,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.599504619235273
+      },
+      "upstream": {
+        "stock_graph_us": 18.755905330181122,
+        "dispatched_graph_us": 30.334828421473503,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.618296074386369
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        1280,
+        5120,
+        8
+      ],
+      "fixture_sha256": "467a2e35bcbf8207aed7045aac58599b32caa2ee7819cf22c7b76c0be42cc316",
+      "legacy": {
+        "stock_graph_us": 18.704047426581383,
+        "dispatched_graph_us": 11.658296920359135,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.6043550403934301
+      },
+      "upstream": {
+        "stock_graph_us": 18.80090683698654,
+        "dispatched_graph_us": 26.62290632724762,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.7061928778881841
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        1280,
+        5120,
+        9
+      ],
+      "fixture_sha256": "e147b73efd4ae3f802643f534eae618bebb5f6e4d005d8768db0c2b0e4d0d455",
+      "legacy": {
+        "stock_graph_us": 18.718421459197998,
+        "dispatched_graph_us": 11.607672087848186,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.6125904761553262
+      },
+      "upstream": {
+        "stock_graph_us": 18.84153112769127,
+        "dispatched_graph_us": 18.760280683636665,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0043309823250925
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        1280,
+        5120,
+        16
+      ],
+      "fixture_sha256": "f7e8fe243d5eee03d20d4e61cdb8edb8b0918ae238fc2ad418e5a8b651250a94",
+      "legacy": {
+        "stock_graph_us": 18.794672563672066,
+        "dispatched_graph_us": 12.070812284946442,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.5570346154012333
+      },
+      "upstream": {
+        "stock_graph_us": 18.909046426415443,
+        "dispatched_graph_us": 18.55340600013733,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0191684710761724
+      }
+    },
+    {
+      "dimensions_n_k_m": [
+        1280,
+        5120,
+        64
+      ],
+      "fixture_sha256": "5ef5967d7b5c0e2b694bf5efd4d55f17616bb4dca8bd4b2b683fdabe578403ae",
+      "legacy": {
+        "stock_graph_us": 19.412796944379807,
+        "dispatched_graph_us": 32.11112320423126,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 0.6045505422190213
+      },
+      "upstream": {
+        "stock_graph_us": 19.688406959176064,
+        "dispatched_graph_us": 19.429655745625496,
+        "exact_to_stock": true,
+        "rel_l2_to_fp64": 0.0,
+        "torch_over_dispatch_speedup": 1.0133173339218233
+      }
+    }
+  ],
+  "receipt": "qwen4-skinny-gemm-gpu-iukODKun",
+  "image_ids": {
+    "legacy": "sha256:d7a0a698dac8966e07faf903e66384987b60a9694a85338e0233994cb5e903a3",
+    "upstream": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582"
+  },
+  "physical_target": "gfx1201 at 0000:03:00.0",
+  "scope": "single-GPU kernel comparison normalized independently to each image's Torch baseline"
+}

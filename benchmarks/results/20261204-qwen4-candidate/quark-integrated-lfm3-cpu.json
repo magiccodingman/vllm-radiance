@@ -1,0 +1,9 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "source_revision": "15e3cc173bfe5e498dbcd4eb4a99e2fd0d670fc3",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-lfm3-cpu-pdhaCcrz",
+  "test_path": "upstream/vllm-lfm3/test_lfm3.py",
+  "passed": 3,
+  "scope": "CPU Hub config and rotary embedding equivalence. Model loading and GPU execution are outside this gate.",
+  "log_sha256": "e0eb0125a7fbafc86ebe79b6bc3eaffb15abc75192eba943653d26724ea9c8b3"
+}

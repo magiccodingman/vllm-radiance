@@ -1,0 +1,88 @@
+{
+  "upstream_pr": 66941,
+  "prototype_image": "sha256:909e947196d224483d3aa5397a4a7b0954bf80ce2ddf2f21a1dd6cd50e16c492",
+  "profile": "TP2, FP8 device KV, graphs, one MTP draft token, io_uring Engram, host KV disabled, warm kernel cache",
+  "runs": {
+    "no_overlap": "capacity-io_uring-no-overlap-warm-Rk1IBrTJ",
+    "overlap": "capacity-io_uring-overlap-32k-hjohIZXp"
+  },
+  "results": [
+    {
+      "input_tokens_per_request": 8192,
+      "concurrency": 2,
+      "measurements": {
+        "no_overlap": {
+          "ttft_seconds": [
+            2.1761055369861424,
+            3.45276155997999
+          ],
+          "storage_read_bytes": 226738176,
+          "storage_read_ops": 53876,
+          "total_seconds": [
+            3.838360857916996,
+            3.906630986952223
+          ],
+          "source_sha256": "c6a7df7e2a86bdcb7f3ec9ca0e5b5f23567eb4514c485d8565e900b3f19bbd72"
+        },
+        "overlap": {
+          "ttft_seconds": [
+            2.1487709949724376,
+            3.4060059749754146
+          ],
+          "storage_read_bytes": 305602560,
+          "storage_read_ops": 72600,
+          "total_seconds": [
+            3.793247184017673,
+            3.8614035360515118
+          ],
+          "source_sha256": "ca523f79c519621838c1056bdfc1a00f7631fa46a7a4890cf0ac992c83e37f70"
+        }
+      },
+      "exact_token_sequences": 2,
+      "ttft_seconds_saved": [
+        0.027335,
+        0.046756
+      ],
+      "storage_read_increase_percent": 34.78
+    },
+    {
+      "input_tokens_per_request": 32512,
+      "concurrency": 2,
+      "measurements": {
+        "no_overlap": {
+          "ttft_seconds": [
+            7.958880443009548,
+            11.101347947958857
+          ],
+          "storage_read_bytes": 687357952,
+          "storage_read_ops": 163460,
+          "total_seconds": [
+            11.207479280070402,
+            11.43149187695235
+          ],
+          "source_sha256": "d3746577f2e64085f4879d29cacdf3beff54a840567fa6cd44858c8ed4596e64"
+        },
+        "overlap": {
+          "ttft_seconds": [
+            11.007666731020436,
+            7.883116706041619
+          ],
+          "storage_read_bytes": 1028743168,
+          "storage_read_ops": 244540,
+          "total_seconds": [
+            11.337602754007094,
+            11.112667825073004
+          ],
+          "source_sha256": "5cecea5fb9391fe1ac8c23d5dddec5497a1f11f9fd41fc748c53c0a5fe3c90d3"
+        }
+      },
+      "exact_token_sequences": 2,
+      "ttft_seconds_saved": [
+        -3.048786,
+        3.218231
+      ],
+      "storage_read_increase_percent": 49.67
+    }
+  ],
+  "decision": "Keep overlap out of the candidate. The observed TTFT deltas were under 100 ms and storage reads increased 35\u201350% in the single matched pair per prompt length."
+}

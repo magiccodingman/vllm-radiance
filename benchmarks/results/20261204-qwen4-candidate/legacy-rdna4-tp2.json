@@ -1,0 +1,27 @@
+{
+  "legacy_main_revision": "6c8a03b30ed62dac3b6d98238198954a4c90ed72",
+  "legacy_image": "sha256:d7a0a698dac8966e07faf903e66384987b60a9694a85338e0233994cb5e903a3",
+  "live_receipt": "rdna4-tp2-gdn-quark-retry-4Wl1Nek5",
+  "quark_oracle_receipt": "rdna4-tp2-quark-live-n9OEzBik",
+  "quark_replay_receipt": "rdna4-tp2-quark-replay-hcNhrPWQ",
+  "quark_oracle": {
+    "cases": 12,
+    "max_relative_l2": 0.0029220646247267723
+  },
+  "quark_next_token_replays": {
+    "matched_cross_lane": 11,
+    "cases": 12,
+    "native_serial_repeat_exact": 12,
+    "native_grouped_exact": 11
+  },
+  "legacy_qwen38": {
+    "gdn_cached_tokens": [
+      3200,
+      3200,
+      3200
+    ],
+    "tool_schema_passed": 30,
+    "open_object_stream_passed": 20,
+    "open_object_nonstream_passed": 20
+  }
+}

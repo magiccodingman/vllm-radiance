@@ -1,0 +1,21 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-engram-runtime-5DZ1C8j1",
+  "soak_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-quark-final-VpzbTrYY",
+  "raw_sample_sha256": "affa415ce09b1ee1457ea38939465ea217dc21cb2756e4167f7d844cbc443b4f",
+  "sample_interval_seconds": 12,
+  "workers": [
+    {
+      "pid": 1116703,
+      "rings": 16,
+      "active_rings": 16,
+      "direct_checkpoint_shard_fds": 11
+    },
+    {
+      "pid": 1116704,
+      "rings": 16,
+      "active_rings": 16,
+      "direct_checkpoint_shard_fds": 11
+    }
+  ]
+}

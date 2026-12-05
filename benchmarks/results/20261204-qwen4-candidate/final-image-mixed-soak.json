@@ -1,0 +1,104 @@
+{
+  "partial": false,
+  "cgroup_peak_gib": 13.829,
+  "memory_limit_events": 0,
+  "sampled_host_min_available_gib": 40.422,
+  "sampled_gpu_hotspot_max_c": {
+    "0": 82,
+    "1": 83
+  },
+  "preemptions": 0.0,
+  "shapes": {
+    "8192": {
+      "median_host_nvme_read_mib_per_s": 36.67,
+      "median_host_nvme_read_iops": 9134.655,
+      "median_request_decode_tokens_per_s": 3.359,
+      "request_decode_rate_samples": 144,
+      "median_wall_output_tokens_per_s": 18.314,
+      "waves": 9,
+      "requests": 144,
+      "median_ttft_s": 15.302,
+      "p95_ttft_s": 27.425,
+      "max_active": 8.0,
+      "output_tokens": 4608
+    },
+    "32512": {
+      "median_host_nvme_read_mib_per_s": 36.402,
+      "median_host_nvme_read_iops": 9068.411,
+      "median_request_decode_tokens_per_s": 3.992,
+      "request_decode_rate_samples": 36,
+      "median_wall_output_tokens_per_s": 4.632,
+      "waves": 9,
+      "requests": 36,
+      "median_ttft_s": 17.27,
+      "p95_ttft_s": 27.167,
+      "max_active": 3.0,
+      "output_tokens": 1152
+    },
+    "65024": {
+      "median_host_nvme_read_mib_per_s": 36.154,
+      "median_host_nvme_read_iops": 9003.477,
+      "median_request_decode_tokens_per_s": 36.109,
+      "request_decode_rate_samples": 18,
+      "median_wall_output_tokens_per_s": 2.355,
+      "waves": 9,
+      "requests": 18,
+      "median_ttft_s": 19.893,
+      "p95_ttft_s": 26.819,
+      "max_active": 2.0,
+      "output_tokens": 576
+    },
+    "130048": {
+      "median_host_nvme_read_mib_per_s": 35.5,
+      "median_host_nvme_read_iops": 8840.006,
+      "median_request_decode_tokens_per_s": 33.867,
+      "request_decode_rate_samples": 18,
+      "median_wall_output_tokens_per_s": 1.179,
+      "waves": 9,
+      "requests": 18,
+      "median_ttft_s": 40.35,
+      "p95_ttft_s": 53.807,
+      "max_active": 2.0,
+      "output_tokens": 576
+    }
+  },
+  "speculation_by_prompt_tokens": {
+    "8192": {
+      "drafts": 1550.0,
+      "draft_tokens": 4650.0,
+      "accepted_tokens": 3231.0,
+      "verified_tokens": 4650.0,
+      "verified_acceptance_fraction": 0.6948,
+      "accepted_tokens_per_draft": 2.0845
+    },
+    "32512": {
+      "drafts": 389.0,
+      "draft_tokens": 1167.0,
+      "accepted_tokens": 741.0,
+      "verified_tokens": 1167.0,
+      "verified_acceptance_fraction": 0.635,
+      "accepted_tokens_per_draft": 1.9049
+    },
+    "65024": {
+      "drafts": 183.0,
+      "draft_tokens": 549.0,
+      "accepted_tokens": 381.0,
+      "verified_tokens": 549.0,
+      "verified_acceptance_fraction": 0.694,
+      "accepted_tokens_per_draft": 2.082
+    },
+    "130048": {
+      "drafts": 196.0,
+      "draft_tokens": 588.0,
+      "accepted_tokens": 375.0,
+      "verified_tokens": 588.0,
+      "verified_acceptance_fraction": 0.6378,
+      "accepted_tokens_per_draft": 1.9133
+    }
+  },
+  "elapsed_s": 1245,
+  "run": "qwen4-final-image-release-live-r0ZN0GTf",
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "strict_verifier_sha256": "d39b8c2aea98e3291eede592acedd07162dd5a5e36bdc3ff0c033e0caf56486d",
+  "strict_summary_sha256": "7f7898a4706e4754f448f26e847ca4ddf3674316acfb5d511f06f18bddf930c0"
+}

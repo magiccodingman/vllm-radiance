@@ -1,0 +1,190 @@
+{
+  "image_id": "sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155",
+  "checkpoint_revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-checkpoint-router-gpu-6svgf6ft",
+  "probe_sha256": "6e53fd2130a4a0d9a6d5a02cd90f8cc1ee8c26f8edd398793e727d254ec410be",
+  "library_sha256": "aedd98962211f54d94b2c5d67e157664e9ba0047cdc288b83496f624dbcc3ccc",
+  "scope": "Single physical gfx1201, graph replay, released router weights and seeded synthetic BF16 activations. No serving or end-to-end quality assertion.",
+  "cases": [
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 6,
+      "upstream_graph_us": 14.648937620222569,
+      "r4d_graph_us": 6.411952897906303,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 8,
+      "upstream_graph_us": 10.006374679505825,
+      "r4d_graph_us": 6.4432029612362385,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 3.836614137497918e-09,
+      "r4d_rel_l2_to_fp64": 3.836614137497918e-09
+    },
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 9,
+      "upstream_graph_us": 9.426359087228775,
+      "r4d_graph_us": 9.472625330090523,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 16,
+      "upstream_graph_us": 9.583249688148499,
+      "r4d_graph_us": 6.461327895522118,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 1.231770625054196e-06
+    },
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 32,
+      "upstream_graph_us": 9.756375104188919,
+      "r4d_graph_us": 6.511328276246786,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 2.432163626053807e-07,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.0.mlp.gate.weight",
+      "rows": 64,
+      "upstream_graph_us": 9.614500217139721,
+      "r4d_graph_us": 7.9982345923781395,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 3.432691073612659e-07,
+      "r4d_rel_l2_to_fp64": 4.8820807023730595e-06
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 6,
+      "upstream_graph_us": 10.856390930712223,
+      "r4d_graph_us": 5.926953162997961,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 3.45844739513268e-08,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 8,
+      "upstream_graph_us": 9.083874523639679,
+      "r4d_graph_us": 5.921937525272369,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 4.292309441211728e-08
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 9,
+      "upstream_graph_us": 8.69323406368494,
+      "r4d_graph_us": 6.278828252106905,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 9.180078563986172e-08,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 16,
+      "upstream_graph_us": 9.443875402212143,
+      "r4d_graph_us": 6.3194530084729195,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 2.121037923075164e-08,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 32,
+      "upstream_graph_us": 9.44885890930891,
+      "r4d_graph_us": 6.428203079849482,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 5.055365363659803e-06,
+      "r4d_rel_l2_to_fp64": 1.2342105115692448e-09
+    },
+    {
+      "weight": "model.language_model.layers.20.mlp.gate.weight",
+      "rows": 64,
+      "upstream_graph_us": 9.707609191536903,
+      "r4d_graph_us": 7.646968588232994,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 5.6436125305481255e-05,
+      "r4d_rel_l2_to_fp64": 1.7627684201215743e-06
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 6,
+      "upstream_graph_us": 11.059515178203583,
+      "r4d_graph_us": 6.286968942731619,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 1.294192975009878e-09,
+      "r4d_rel_l2_to_fp64": 1.294192975009878e-09
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 8,
+      "upstream_graph_us": 9.596999734640121,
+      "r4d_graph_us": 6.295702885836363,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 9,
+      "upstream_graph_us": 9.474484249949455,
+      "r4d_graph_us": 6.283203139901161,
+      "exact_logits": true,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 0.0,
+      "r4d_rel_l2_to_fp64": 0.0
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 16,
+      "upstream_graph_us": 9.450124576687813,
+      "r4d_graph_us": 6.443218793720007,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 3.2691484648239566e-06,
+      "r4d_rel_l2_to_fp64": 3.1777283311384963e-06
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 32,
+      "upstream_graph_us": 9.590749628841877,
+      "r4d_graph_us": 6.465703248977661,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 4.4867515498481225e-06,
+      "r4d_rel_l2_to_fp64": 4.486785655899439e-06
+    },
+    {
+      "weight": "model.language_model.layers.39.mlp.gate.weight",
+      "rows": 64,
+      "upstream_graph_us": 9.700125083327293,
+      "r4d_graph_us": 7.546984124928713,
+      "exact_logits": false,
+      "exact_ordered_experts": true,
+      "upstream_rel_l2_to_fp64": 6.24043786956463e-06,
+      "r4d_rel_l2_to_fp64": 6.240434686333174e-06
+    }
+  ]
+}

@@ -165,8 +165,8 @@ def main() -> int:
     p_test.add_argument("--base", help="base ref for changed-file selection")
     p_test.add_argument("--dry-run", action="store_true")
 
-    p_qual = sub.add_parser("qualify", help="print an upgrade/release qualification plan")
-    p_qual.add_argument("profile", choices=["upgrade", "release"])
+    p_qual = sub.add_parser("qualify", help="print a qualification plan")
+    p_qual.add_argument("profile", choices=["upgrade", "release", "qwen4"])
     p_qual.add_argument("--run-auto", action="store_true", help="execute only registry entries marked automatic")
     p_qual.add_argument("--dry-run", action="store_true")
 
