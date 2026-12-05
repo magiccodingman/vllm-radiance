@@ -48,6 +48,9 @@ The example defaults to shared-memory RCCL. The qualification notes compare
 that transport with peer IPC for coding and mixed-context workloads.
 The qualification notes give the measured limits for longer contexts and
 mixed workloads, including the current restriction on concurrent host KV.
+The unpacked Triton GDN candidate uses three draft tokens and explicit
+graph and recurrence overrides. Its live tool and JSON gates and
+216-request soak are indexed in the qualification notes.
 
 Portable defaults remain non-speculative (`RADIANCE_FAST_DRAFT=0`, no speculative config).
 The native GDN extreme-decay correction is included; rebuild state computed under the old scan.

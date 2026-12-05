@@ -18,6 +18,7 @@ to trace its inputs and the distinct rebuild identity.
 | Engram | [Reader checks](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-engram-reader-image.json), [live io_uring activity](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-engram-activity.json) |
 | Native serving | [Shared-memory restart, GDN, JSON and tool gates](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-functional-gates.json), [XGrammar isolation and open-object wire](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-release-gpu.json) |
 | Sustained load | [Shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json), [peer IPC soak](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-mixed-soak.json) |
+| Unpacked Triton GDN candidate | [Matched MTP probes and throughput](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json), [restart and live correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-live-gates.json), [216-request soak](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-mixed-soak.json) |
 | Existing Quark support | [Installed numerical oracle](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-gpu-oracle.json), [TP2 serving](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-tp2-serving.json) |
 | Deployment | [Recorded serving arguments](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
 
@@ -1265,6 +1266,18 @@ position 25 chose a third continuation on the unconstrained JSON prompt.
 The two-line substitution is not adopted. The graph-enabled unpacked
 Triton profile remains the candidate for broader qualification.
 [Packed normalization control](../../benchmarks/results/20261204-qwen4-candidate/triton-packed-rsqrt-parity.json).
+
+The unpacked candidate passed cold and restart smoke, three exact GDN
+resumes with 4,352 cached tokens each, six structured JSON retrieval
+cases, 12 long-context tool cases, 30 sampled tool attempts, 40
+open-object and 40 client-shaped wire cases, and four XGrammar
+isolation cases. In 1,237 seconds of mixed-context soak, 216 requests
+completed without preemptions, container swap, or OOM events. Two
+130,048-token requests ran concurrently, with median TTFT 40.6 s and
+median decode 37.0 TPS per request after prefill. These measurements
+use direct io_uring Engram and device FP8 KV.
+[Live gates](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-live-gates.json) ·
+[Mixed-context soak](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-mixed-soak.json).
 
 ### Buffered Engram with a 12 GiB host KV pool
 
