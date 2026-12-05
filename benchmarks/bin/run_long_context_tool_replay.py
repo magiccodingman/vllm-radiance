@@ -41,6 +41,8 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--capture-root", required=True, type=Path)
     parser.add_argument("--context-tokens", type=int, nargs="+", default=[64512, 122880])
+    parser.add_argument("--capture-token-ids", action="store_true",
+                        help="Capture native generated token IDs in response receipts")
     parser.add_argument("--strict-stream-repeats", type=int, default=1,
                         help="Repeat each strict streaming request byte for byte")
     args = parser.parse_args()
@@ -69,6 +71,8 @@ def main():
             for repeat, stream in enumerate([False, *([True] * stream_attempts)]):
                 result = {"target_tokens":target,"prompt_tokens":count,"case":case,"stream":stream}
                 run_body = dict(body, model=args.model, stream=stream, temperature=0, seed=17, max_completion_tokens=6144)
+                if args.capture_token_ids:
+                    run_body["return_token_ids"] = True
                 stem = root / f"{target}-{case}-{'stream' if stream else 'body'}"
                 if stream and repeat > 1:
                     stem = stem.with_name(f"{stem.name}-{repeat}")

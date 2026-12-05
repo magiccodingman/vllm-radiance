@@ -1231,6 +1231,9 @@ XGrammar compact/default checks. Its sustained-load stage did not run
 because the exact tool gate exited nonzero. Preserve this failure in
 qualification. The archived responses lack generated token IDs, so
 they cannot distinguish missing generation from parser loss.
+The registered replay now requests generated token IDs and retains them
+in both response modes, so another failure can be examined against the
+native tool delimiters. The wire checks for a valid tool call still apply.
 Receipt: `qwen4-exact-image-live-zXw2WHZg`.
 
 ### Isolated GDN prefill at the live split
