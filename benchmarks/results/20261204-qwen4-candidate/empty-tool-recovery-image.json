@@ -38,6 +38,44 @@
       "passed": 10,
       "skipped": 0,
       "receipt_sha256": "50af4dda4b395363dfb64a67b55811ba04ef17efb886c5aee714919f6c3e9c98"
+    },
+    "native_single_r9700_gpu": {
+      "run": "qwen4-recovery-native-gpu-u3wakx9V",
+      "cases": {
+        "buffered": {
+          "passed": 2,
+          "skipped": 0,
+          "receipt_sha256": "200a9458a9dd1d1260c48a25131f1040d1dbb8d44cd3a8cb29249dfc593f178b"
+        },
+        "pread": {
+          "passed": 2,
+          "skipped": 0,
+          "receipt_sha256": "4811ca462af6c72ce856c67b6ce063fee4ec7acf52d39d89d63c030e4d3f5081"
+        },
+        "io_uring": {
+          "passed": 2,
+          "skipped": 0,
+          "receipt_sha256": "a6980e8497e033cf4c7dfcf7c340e425445018c18e4220b7bcc55cba7ac7fc40"
+        },
+        "qsa": {
+          "passed": 10,
+          "skipped": 0,
+          "receipt_sha256": "ef5a1ec6068092e4ab5ecffd13c34c43505c0fe2ac824de3951753ebeaa5ca28"
+        },
+        "gdn_chunk_resume": {
+          "passed": 2,
+          "exact": true
+        },
+        "gdn_recurrence_reference": {
+          "passed": 10,
+          "maximum_relative_l2": {
+            "chunk_output": 0.004112339112907648,
+            "chunk_final_state": 0.003045418066903949,
+            "recurrent_output": 2.164635225199163e-05,
+            "recurrent_final_state": 2.471303446327511e-07
+          }
+        }
+      }
     }
   },
   "finish_only_negative_control": "Failed as expected on the empty envelope",
