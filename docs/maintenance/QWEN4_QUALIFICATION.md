@@ -1196,6 +1196,15 @@ had the same accepted history. The large slot-two delta therefore
 cannot be attributed to the emitted mismatch.
 [Triton decoder trace summary](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-decoder-trace.json).
 
+A repeat with sampler logging identified slot one as the emitted
+row: the target ranked token 2614 first and the verifier emitted it.
+Slot two was outside the accepted portion of an earlier verification
+step with different proposed history. All 246 tensors at slot one
+matched the earlier trace exactly across the two runs, including the
+extra MTP draft-layer tensors. For the emitted token, layer 1 attention
+is again the first measured divergence.
+[Accepted-row correlation](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-accepted-row.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
