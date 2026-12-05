@@ -16,5 +16,11 @@
       "skipped": 0,
       "log_sha256": "51235b67f211d6cc427bad1399d84ab07136335835a3d2a47d053045f05649f5"
     }
+  },
+  "fixture_provenance": {
+    "tracked_patch": "upstream/vllm-qwen4-engram/rocm-direct-reader.patch",
+    "tracked_patch_sha256": "d9d21eef8db1233637ccd5443082db845021bec0e27ce9ddc59b6c8a0c729cda",
+    "extracted_path": "tests/models/qwen4_exp/test_ple_disk_reader.py",
+    "tested_fixture_identical": true
   }
 }
