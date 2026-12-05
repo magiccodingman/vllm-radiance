@@ -1186,6 +1186,16 @@ observed end-to-end divergence. This test does not establish whether
 the earlier Triton mismatch starts at the same decoder stage.
 [Matched Triton selector control](../../benchmarks/results/20261204-qwen4-candidate/eager-triton-gdn-mtp-parity.json).
 
+The corresponding Triton layer trace captured absolute position 47
+in two different speculative rows. Slot one matched through layer 0
+and diverged at layer 1 attention (0.001143 relative L2). Slot two
+already differed at layer 0 attention (0.404571 relative L2). The
+request reproduced the saved output in both modes, but the layer hook
+did not record which row emitted the token or whether the other row
+had the same accepted history. The large slot-two delta therefore
+cannot be attributed to the emitted mismatch.
+[Triton decoder trace summary](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-decoder-trace.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
