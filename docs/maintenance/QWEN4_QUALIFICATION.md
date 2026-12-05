@@ -1429,3 +1429,16 @@ runs selected token 198 in this sample, on the prefix produced by the
 instrumented candidate. This was a scoped causal check, not proof of
 restored batch invariance. The hook is not part of the packaged image.
 Receipt: `qwen4-layer0-invariant-projection-IcUo5vrx`.
+
+Using the captured bit-identical mixed input and the checkpoint's
+actual BF16 QKVZ weights split into the two TP shards, the isolated
+projection reproduced the full-model batch drift. Native ROCm
+changed four and two elements in the rank shards at 5,132 rows,
+with maxima 0.0078125 and 0.00390625, matching the live trace.
+The invariant projection was consistent across the tested batch
+sizes on both shards. At 5,132 rows it averaged about 1.83–2.03 ms
+versus 0.95–1.20 ms for native dispatch in the short microbenchmark.
+It also rounded some elements differently from the FP64 CPU result
+rounded to BF16. This isolates a second matrix dispatch difference
+and does not establish a tolerable whole-model performance trade-off.
+Receipt: `qwen4-gdn-qkvz-row-t3hiMnfC`.
