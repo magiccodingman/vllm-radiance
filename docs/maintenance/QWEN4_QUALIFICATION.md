@@ -1772,3 +1772,10 @@ with host restoration. The device-side cache block footprint differs from
 MTP3, so the match counts are diagnostic observations from separate boots.
 The container peaked at 28.14 GiB with zero swap and OOM events.
 The registered concurrent exactness requirement remains in force.
+
+The packaged Qwen4 candidate passed eight byte-exact `swap_blocks_batch` round
+trips across both physical GPUs. Each trial copied eight spans between pinned
+host memory and device memory, using separate streams with event ordering,
+and verified the destination and the 64-byte gaps. This qualifies the tested
+copy primitive. Serving cache block mapping, scheduling, and concurrent output
+equivalence still require their own evidence.
