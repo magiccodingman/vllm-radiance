@@ -1,0 +1,39 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "source_revision": "0aa758378caeb57fa7bf609b4131d14886c24ee1",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-cpu-MClSKWl4",
+  "log_sha256": "e10f61b365301de19dd6f305ac434f98291c5ba9e592a1b8277f9101980806a6",
+  "exit_status": 0,
+  "passed": {
+    "release": [
+      "gdn-prefix-resume-gate-cpu",
+      "lfm3-backport-cpu",
+      "v033-upgrade-cpu",
+      "control-plane-validate",
+      "python-compile",
+      "kv-offload-registration-cpu",
+      "kv-offload-rank-sharded-cpu",
+      "kv-offload-restore-cpu",
+      "client-tool-gate-cpu",
+      "qwen-history-replay-cpu",
+      "client-tool-values-cpu",
+      "conformance-tool-assembly-cpu",
+      "dflash-w4-stream-cpu",
+      "skinny-gemm-contract-cpu",
+      "ngram-tail-width-cpu",
+      "mtp-draft-policy-cpu",
+      "qwen-schema-literals-cpu"
+    ],
+    "qwen4": [
+      "control-plane-validate",
+      "mtp-draft-policy-cpu",
+      "python-compile",
+      "gdn-prefix-resume-gate-cpu",
+      "client-tool-gate-cpu",
+      "client-tool-values-cpu",
+      "qwen-history-replay-cpu",
+      "qwen-schema-literals-cpu",
+      "qwen4-raw-completion-stream-cpu"
+    ]
+  }
+}
