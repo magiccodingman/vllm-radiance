@@ -408,5 +408,40 @@
         ]
       }
     }
+  },
+  "dflash2_k3": {
+    "run": "qwen4-decode-dflash2-k3-n5DBtG8w",
+    "strict_witnesses": {
+      "reference": "qwen4-decode-nospec-tier0-j5McsbPl",
+      "reference_sha256": "6c16ff38aa49dc0e81df213072e9c170e9f108f106fe9ed3646099d3425ac96b",
+      "comparisons": {
+        "qwen4-decode-dflash2-k3-n5DBtG8w": {
+          "sha256": "20ac25228c4c4c37e4f82e019d845a0bc52727c3f7a88052f7a66092c9bd524f",
+          "exact": 12,
+          "total": 12,
+          "differences": []
+        }
+      }
+    },
+    "warmed_comparisons": {
+      "1": {
+        "requests": 4,
+        "median_ttft_s": 0.3933972540544346,
+        "median_per_request_output_tps_including_prefill": 119.28237442186,
+        "raw_sha256": [
+          "1d7717d427a61f1b9d906857dbb5c0c573b67f955910b78652bc252db8047412",
+          "9552159ef24913aa16e60800c6dabb96a63e96c1ae016129ded62471281c83b3"
+        ]
+      },
+      "2": {
+        "requests": 4,
+        "median_ttft_s": 0.5932072684518062,
+        "median_per_request_output_tps_including_prefill": 64.74658495259457,
+        "raw_sha256": [
+          "df437da8e39d7d881548c2ce13a5f68dbeeaad998094abd00b94923530486b6d",
+          "2620d75b38d00111dffbc0cc54aa01e5b2121444642f13c30a0913a16dfa4039"
+        ]
+      }
+    }
   }
 }
