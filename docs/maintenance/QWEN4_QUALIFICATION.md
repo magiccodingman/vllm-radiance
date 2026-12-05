@@ -298,6 +298,7 @@ prototype and warm comparison under `capacity-io_uring-overlap-32k-hjohIZXp`
 and `capacity-io_uring-no-overlap-warm-Rk1IBrTJ`. Reconsider only with an
 implementation that can account for predicted rows that are read but not
 reused and a matched workload showing a material gain.
+[Matched overlap measurements](../../benchmarks/results/20261204-qwen4-candidate/engram-prefill-overlap-comparison.json).
 
 ### 64K capacity and structured-output packaging
 
