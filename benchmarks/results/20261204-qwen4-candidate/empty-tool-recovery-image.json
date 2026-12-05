@@ -1,0 +1,26 @@
+{
+  "source_built_base_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "base_manifest": "manifest.json",
+  "candidate_image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "candidate_layer": "sha256:2d9148c28adf47b3a7ccd1296c73c858b24b55bd1e7b7db5c41c5cf6470a897b",
+  "runtime_context_sha256": {
+    "Dockerfile": "19196b593c9409f2ce81a92478d1db09a737e60b58ea73bd458bae87b6d44fb1",
+    "_patchlib.py": "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085",
+    "ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "patch_chat_stream_tool_finish.py": "00844844cd483ccb825210524527ab2e1814d0af87e7af8df8141ab0526a683b",
+    "patch_from_json_filter.py": "24b6604924b7e60b0d9e29b64b3accc7688022e678cffc77e903084fc0ed6b42",
+    "patch_qwen_tool_grammar.py": "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60"
+  },
+  "receipt": "qwen4-packaged-empty-tool-recovery-x2ZMSlN7",
+  "live_run": "qwen4-patched-stream-live-XWUvsDa9",
+  "status": "candidate-cpu-verified",
+  "passed": {
+    "stream_finish_and_selection": 7,
+    "synthetic_native_empty_envelope": 12,
+    "archived_native_tokens_with_exact_values": 6,
+    "xgrammar_request_isolation_and_termination": true,
+    "native_int64_grammar_and_isolation": true,
+    "qwen_history_replay": 9
+  },
+  "finish_only_negative_control": "Failed as expected on the empty envelope"
+}
