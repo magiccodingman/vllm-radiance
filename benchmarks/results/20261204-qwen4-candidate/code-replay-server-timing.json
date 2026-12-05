@@ -1,0 +1,57 @@
+{
+  "parent": {
+    "request_decode_time_seconds_sum": 56.41247561504133,
+    "request_decode_time_seconds_count": 10.0,
+    "request_prefill_time_seconds_sum": 2.842115465202369,
+    "request_inference_time_seconds_sum": 59.2545910802437,
+    "inter_token_latency_seconds_sum": 56.41247561504133,
+    "inter_token_latency_seconds_count": 2285.0,
+    "generation_tokens_total": 5800.0,
+    "spec_decode_num_drafts_total": 2285.0,
+    "server_decode_tps_estimate": 102.63687131036322
+  },
+  "candidate": {
+    "request_decode_time_seconds_sum": 75.85577476304024,
+    "request_decode_time_seconds_count": 10.0,
+    "request_prefill_time_seconds_sum": 2.8579137369524688,
+    "request_inference_time_seconds_sum": 78.71368849999271,
+    "inter_token_latency_seconds_sum": 75.85577476304024,
+    "inter_token_latency_seconds_count": 2285.0,
+    "generation_tokens_total": 5800.0,
+    "spec_decode_num_drafts_total": 2285.0,
+    "server_decode_tps_estimate": 76.32906022101699
+  },
+  "empty-tool": {
+    "request_decode_time_seconds_sum": 53.06602604826912,
+    "request_decode_time_seconds_count": 10.0,
+    "request_prefill_time_seconds_sum": 2.8568612977396697,
+    "request_inference_time_seconds_sum": 55.92288734600879,
+    "inter_token_latency_seconds_sum": 53.06602604826912,
+    "inter_token_latency_seconds_count": 2285.0,
+    "generation_tokens_total": 5800.0,
+    "spec_decode_num_drafts_total": 2285.0,
+    "server_decode_tps_estimate": 109.10935736422748
+  },
+  "raw-grammar": {
+    "request_decode_time_seconds_sum": 68.54415670793969,
+    "request_decode_time_seconds_count": 10.0,
+    "request_prefill_time_seconds_sum": 2.8642775340704247,
+    "request_inference_time_seconds_sum": 71.40843424201012,
+    "inter_token_latency_seconds_sum": 68.54415670793969,
+    "inter_token_latency_seconds_count": 2285.0,
+    "generation_tokens_total": 5800.0,
+    "spec_decode_num_drafts_total": 2285.0,
+    "server_decode_tps_estimate": 84.47109539432594
+  },
+  "tuned-moe": {
+    "request_decode_time_seconds_sum": 73.08183612010907,
+    "request_decode_time_seconds_count": 10.0,
+    "request_prefill_time_seconds_sum": 2.844742626999505,
+    "request_inference_time_seconds_sum": 75.92657874710858,
+    "inter_token_latency_seconds_sum": 73.08183612010907,
+    "inter_token_latency_seconds_count": 2285.0,
+    "generation_tokens_total": 5800.0,
+    "spec_decode_num_drafts_total": 2285.0,
+    "server_decode_tps_estimate": 79.22625247789627
+  }
+}
