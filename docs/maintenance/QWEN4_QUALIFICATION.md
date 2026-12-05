@@ -1385,6 +1385,13 @@ the permanent MTP witness gate (12/12 exact) and the registered
 release equivalence verifier on all eight fixed-prompt requests.
 [Matched release correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-release-equivalence.json).
 
+
+Fresh paired boots on the width-7-corrected image passed all 12 strict
+MTP output-token, text and finish-reason witnesses and all eight fixed
+release comparisons. The rendered service settings differ only by the
+three-token MTP argument. Both arms restored the control endpoint.
+[Final-image matched correctness](../../benchmarks/results/20261204-qwen4-candidate/final-image-release-equivalence.json).
+
 The standard 8K BetterBench run used every category with ten passes
 per category and 24 requests at each concurrency. Weighted median
 decode was 71.1 TPS without speculation and 73.9 with MTP3. Aggregate
