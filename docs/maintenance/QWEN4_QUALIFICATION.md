@@ -1779,3 +1779,12 @@ host memory and device memory, using separate streams with event ordering,
 and verified the destination and the 64-byte gaps. This qualifies the tested
 copy primitive. Serving cache block mapping, scheduling, and concurrent output
 equivalence still require their own evidence.
+
+The rebuilt r4d skinny GEMM preserved all ordered top-eight experts in 18
+graph-replay cases using the official checkpoint's router weights from layers
+0, 20, and 39 and seeded BF16 inputs. Native and r4d logits matched exactly
+in 6/18 cases. Maximum relative L2 against the rounded FP64 reference was
+0.00005644 for native and 0.00000625 for r4d. The isolated kernel was roughly
+1.20–2.28× faster in 17/18 cases. The remaining M=9 case was effectively
+tied. Dispatch remains unchanged pending measured serving impact and
+representative model-activation coverage.
