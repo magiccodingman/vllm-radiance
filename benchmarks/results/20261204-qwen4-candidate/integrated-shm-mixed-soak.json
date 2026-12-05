@@ -1,0 +1,186 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-shm-qualification-B12fLgFs",
+  "summary": {
+    "partial": false,
+    "cgroup_peak_gib": 13.727,
+    "memory_limit_events": 0,
+    "sampled_host_min_available_gib": 40.464,
+    "sampled_gpu_hotspot_max_c": {
+      "0": 82,
+      "1": 83
+    },
+    "preemptions": 0.0,
+    "shapes": {
+      "8192": {
+        "median_host_nvme_read_mib_per_s": 37.005,
+        "median_host_nvme_read_iops": 9218.653,
+        "median_request_decode_tokens_per_s": 3.269,
+        "request_decode_rate_samples": 144,
+        "median_wall_output_tokens_per_s": 18.465,
+        "waves": 9,
+        "requests": 144,
+        "median_ttft_s": 15.194,
+        "p95_ttft_s": 27.185,
+        "max_active": 8.0,
+        "output_tokens": 4608
+      },
+      "32512": {
+        "median_host_nvme_read_mib_per_s": 37.138,
+        "median_host_nvme_read_iops": 9251.9,
+        "median_request_decode_tokens_per_s": 4.08,
+        "request_decode_rate_samples": 36,
+        "median_wall_output_tokens_per_s": 4.725,
+        "waves": 9,
+        "requests": 36,
+        "median_ttft_s": 16.917,
+        "p95_ttft_s": 26.694,
+        "max_active": 3.0,
+        "output_tokens": 1152
+      },
+      "65024": {
+        "median_host_nvme_read_mib_per_s": 36.81,
+        "median_host_nvme_read_iops": 9166.34,
+        "median_request_decode_tokens_per_s": 37.362,
+        "request_decode_rate_samples": 18,
+        "median_wall_output_tokens_per_s": 2.397,
+        "waves": 9,
+        "requests": 18,
+        "median_ttft_s": 19.598,
+        "p95_ttft_s": 26.338,
+        "max_active": 2.0,
+        "output_tokens": 576
+      },
+      "130048": {
+        "median_host_nvme_read_mib_per_s": 36.033,
+        "median_host_nvme_read_iops": 8972.563,
+        "median_request_decode_tokens_per_s": 34.892,
+        "request_decode_rate_samples": 18,
+        "median_wall_output_tokens_per_s": 1.197,
+        "waves": 9,
+        "requests": 18,
+        "median_ttft_s": 39.836,
+        "p95_ttft_s": 53.042,
+        "max_active": 2.0,
+        "output_tokens": 576
+      }
+    },
+    "speculation_by_prompt_tokens": {
+      "8192": {
+        "drafts": 1554.0,
+        "draft_tokens": 4662.0,
+        "accepted_tokens": 3207.0,
+        "verified_tokens": 4662.0,
+        "verified_acceptance_fraction": 0.6879,
+        "accepted_tokens_per_draft": 2.0637
+      },
+      "32512": {
+        "drafts": 399.0,
+        "draft_tokens": 1197.0,
+        "accepted_tokens": 731.0,
+        "verified_tokens": 1197.0,
+        "verified_acceptance_fraction": 0.6107,
+        "accepted_tokens_per_draft": 1.8321
+      },
+      "65024": {
+        "drafts": 182.0,
+        "draft_tokens": 546.0,
+        "accepted_tokens": 376.0,
+        "verified_tokens": 546.0,
+        "verified_acceptance_fraction": 0.6886,
+        "accepted_tokens_per_draft": 2.0659
+      },
+      "130048": {
+        "drafts": 195.0,
+        "draft_tokens": 585.0,
+        "accepted_tokens": 373.0,
+        "verified_tokens": 585.0,
+        "verified_acceptance_fraction": 0.6376,
+        "accepted_tokens_per_draft": 1.9128
+      }
+    },
+    "elapsed_s": 1225
+  },
+  "transport_comparison": {
+    "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "peer_summary_sha256": "38fb41993507b8cd764697912b76fce1d6943f62602be359bfa04511f8c340f0",
+    "shared_summary_sha256": "5305d45767a20a63b0b886570816329062cd08eba437de924cc748651b6e55c8",
+    "context_comparisons": {
+      "8192": {
+        "peer_waves": 10,
+        "shared_waves": 9,
+        "median_ttft_s": {
+          "peer": 14.633,
+          "shared": 15.194,
+          "shared_delta_percent": 3.83
+        },
+        "median_request_decode_tokens_per_s": {
+          "peer": 3.43,
+          "shared": 3.269,
+          "shared_delta_percent": -4.69
+        },
+        "median_wall_output_tokens_per_s": {
+          "peer": 19.076,
+          "shared": 18.465,
+          "shared_delta_percent": -3.2
+        }
+      },
+      "32512": {
+        "peer_waves": 10,
+        "shared_waves": 9,
+        "median_ttft_s": {
+          "peer": 16.586,
+          "shared": 16.917,
+          "shared_delta_percent": 2.0
+        },
+        "median_request_decode_tokens_per_s": {
+          "peer": 4.172,
+          "shared": 4.08,
+          "shared_delta_percent": -2.21
+        },
+        "median_wall_output_tokens_per_s": {
+          "peer": 4.818,
+          "shared": 4.725,
+          "shared_delta_percent": -1.93
+        }
+      },
+      "65024": {
+        "peer_waves": 10,
+        "shared_waves": 9,
+        "median_ttft_s": {
+          "peer": 19.198,
+          "shared": 19.598,
+          "shared_delta_percent": 2.08
+        },
+        "median_request_decode_tokens_per_s": {
+          "peer": 37.644,
+          "shared": 37.362,
+          "shared_delta_percent": -0.75
+        },
+        "median_wall_output_tokens_per_s": {
+          "peer": 2.439,
+          "shared": 2.397,
+          "shared_delta_percent": -1.72
+        }
+      },
+      "130048": {
+        "peer_waves": 10,
+        "shared_waves": 9,
+        "median_ttft_s": {
+          "peer": 38.912,
+          "shared": 39.836,
+          "shared_delta_percent": 2.37
+        },
+        "median_request_decode_tokens_per_s": {
+          "peer": 37.66,
+          "shared": 34.892,
+          "shared_delta_percent": -7.35
+        },
+        "median_wall_output_tokens_per_s": {
+          "peer": 1.222,
+          "shared": 1.197,
+          "shared_delta_percent": -2.05
+        }
+      }
+    }
+  }
+}
