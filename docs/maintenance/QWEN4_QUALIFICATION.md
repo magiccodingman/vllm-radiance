@@ -1672,3 +1672,27 @@ The build inputs and inspected module hashes are recorded in
 `benchmarks/results/20261204-qwen4-candidate/raw-grammar-image.json`.
 The matched TP2 MTP3 replay at 8,192 and 130,048 input tokens is pending. Keep the original retrieval result until the
 live replay establishes a replacement.
+
+### Compose restart and sustained direct Engram serving
+
+Image `sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582`
+passed cold-start inference, restart inference, and three exact live GDN
+prefix-resume cases. After restart each rank held 11 direct-I/O checkpoint
+descriptors and consumed more than two million io_uring completions in a
+soak sample. The device-only FP8 KV profile completed 240 requests across
+40 workload waves in 1,330 seconds. Peak container memory was 15.34 GiB,
+minimum sampled host-available memory was 39.85 GiB, and peak GPU hotspots
+were 82 and 83 °C. There were no preemptions, container swap, or OOM events.
+
+| Prompt tokens | Submitted / peak active | Median TTFT | Median end-to-end output TPS |
+| --- | ---: | ---: | ---: |
+| 8,192 | 16 / 8 | 14.72 s | 19.03 |
+| 32,512 | 4 / 3 | 16.53 s | 4.84 |
+| 65,024 | 2 / 2 | 19.12 s | 2.44 |
+| 130,048 | 2 / 2 | 38.83 s | 1.22 |
+
+The workload generated 32 tokens per request. Median 128K per-request decode
+throughput after the first token was 36.8 TPS. The independent raw JSON
+gate failed before the soak and remains a separate release gate for the
+image containing the fix. Concurrent host KV was outside this run.
+Receipt: `qwen4-compose-restart-4Wrun8k1`.
