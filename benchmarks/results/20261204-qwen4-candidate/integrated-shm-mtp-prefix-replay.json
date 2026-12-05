@@ -1,0 +1,253 @@
+{
+  "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-shm-mtp-prefix-replay-vB5Uxzjj",
+  "raw_sha256": {
+    "no-spec": "57536664bec774e075e562f780b1f743ad176cea72c48f6814083d46d2e9c14d",
+    "mtp3": "de7d1732a58f60960d945f08a29c875919d9572b12077de8847f33dd02e75b39"
+  },
+  "results": [
+    {
+      "prefix": "exact",
+      "steps": 1,
+      "trial": 0,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "exact",
+      "steps": 1,
+      "trial": 1,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "exact",
+      "steps": 4,
+      "trial": 0,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "exact",
+      "steps": 4,
+      "trial": 1,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "exact",
+      "steps": 8,
+      "trial": 0,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "exact",
+      "steps": 8,
+      "trial": 1,
+      "first_differing_token": null,
+      "no_spec": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -11.250088691711426,
+          "<|endoftext|>": -8.844938565744087e-05,
+          " C": -12.000088691711426,
+          "-": -12.250088691711426,
+          "AC": -12.437588691711426
+        }
+      }
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 1,
+      "trial": 0,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 1,
+      "trial": 1,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 4,
+      "trial": 0,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 4,
+      "trial": 1,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 8,
+      "trial": 0,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "one_earlier",
+      "steps": 8,
+      "trial": 1,
+      "first_differing_token": null
+    },
+    {
+      "prefix": "original",
+      "steps": 64,
+      "trial": 0,
+      "first_differing_token": 59,
+      "no_spec": {
+        "token_id": 351,
+        "top_logprobs": {
+          " C": -11.937562942504883,
+          "<|endoftext|>": -6.341733387671411e-05,
+          "/C": -12.250062942504883,
+          " **": -12.437562942504883,
+          "-": -12.562562942504883
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -12.000066757202148,
+          "<|endoftext|>": -6.687417771900073e-05,
+          " C": -12.312566757202148,
+          "-": -12.312566757202148,
+          ".": -12.500066757202148
+        }
+      }
+    },
+    {
+      "prefix": "original",
+      "steps": 64,
+      "trial": 1,
+      "first_differing_token": 59,
+      "no_spec": {
+        "token_id": 351,
+        "top_logprobs": {
+          " C": -11.937562942504883,
+          "<|endoftext|>": -6.341733387671411e-05,
+          "/C": -12.250062942504883,
+          " **": -12.437562942504883,
+          "-": -12.562562942504883
+        }
+      },
+      "mtp3": {
+        "token_id": 2972,
+        "top_logprobs": {
+          " **": -12.000066757202148,
+          "<|endoftext|>": -6.687417771900073e-05,
+          " C": -12.312566757202148,
+          "-": -12.312566757202148,
+          ".": -12.500066757202148
+        }
+      }
+    }
+  ]
+}
