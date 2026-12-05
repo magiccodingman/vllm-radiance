@@ -42,7 +42,7 @@ services:
       - --cpu-offload-gb=0
       - '--engram-config=${QWEN4_ENGRAM_CONFIG:?Set an Engram configuration JSON object}'
       - --kv-cache-dtype=fp8
-      - --kv-cache-memory-bytes=2684354560
+      - --kv-cache-memory-bytes=${QWEN4_KV_CACHE_BYTES:-2684354560}
       - --max-model-len=${QWEN4_CONTEXT:-32768}
       - --max-num-seqs=${QWEN4_MAX_NUM_SEQS:-2}
       - --max-num-batched-tokens=${QWEN4_PREFILL_BUDGET:-2048}
