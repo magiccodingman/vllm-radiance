@@ -16,8 +16,8 @@ change is the width-7 convolution correction. The
 [exact-image live gate receipt](../../benchmarks/results/20261204-qwen4-candidate/final-image-live-gates.json)
 records streaming and non-streaming retrieval through 130,048 tokens,
 12 native long-context tool cases, 30 sampled tool requests, both
-40-request wire gates, and four XGrammar isolation cases. The full performance
-and soak evidence below applies to the earlier image
+40-request wire gates, and four XGrammar isolation cases. The matched BetterBench
+evidence below applies to the earlier image
 `sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba`.
 See the [rebuild and live recheck](../../benchmarks/results/20261204-qwen4-candidate/lfm3-native-precision-image.json).
 Use the [build and model manifest](../../benchmarks/results/20261204-qwen4-candidate/manifest.json)
@@ -31,6 +31,7 @@ to trace its inputs and the distinct rebuild identity.
 | Native serving | [Shared-memory restart, GDN, JSON and tool gates](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-functional-gates.json), [XGrammar isolation and open-object wire](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-release-gpu.json) |
 | Sustained load | [Shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json), [peer IPC soak](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-mixed-soak.json) |
 | Final image serving | [Exact-image cold start, restart, 128K retrieval, GDN, XGrammar and tool wire gates](../../benchmarks/results/20261204-qwen4-candidate/final-image-live-gates.json) |
+| Final image capacity | [216-request sustained-load run](../../benchmarks/results/20261204-qwen4-candidate/final-image-mixed-soak.json) |
 | Unpacked Triton GDN candidate | [Matched MTP probes and throughput](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json), [restart and live correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-live-gates.json), [216-request soak](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-mixed-soak.json) |
 | Existing Quark support | [Installed numerical oracle](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-gpu-oracle.json), [TP2 serving](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-tp2-serving.json) |
 | Deployment | [Final image Compose render and rollback identity](../../benchmarks/results/20261204-qwen4-candidate/final-image-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
@@ -951,6 +952,17 @@ concurrent prefill materially increases time to first token.
 [Capacity receipt](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-interactive-capacity.json).
 
 ### Mixed-context soak verifier
+
+The width-7-corrected image passed 216 requests across 36 waves over
+1,245 seconds. The strict verifier reported zero preemptions, memory limit
+events, container swap, and OOM. Peak container memory was 13.83 GiB,
+minimum sampled available host memory was 40.42 GiB, and the two GPUs
+peaked at 82 and 83 °C hotspot. At 130,048 input tokens, two requests
+ran concurrently with 40.35 s median TTFT and 33.87 median output tok/s
+per active request. The 8K C16 and 32K C4 waves reached eight and three
+active requests respectively.
+[Final image soak evidence](../../benchmarks/results/20261204-qwen4-candidate/final-image-mixed-soak.json).
+
 
 Run the same verifier used on ai-deploy against a completed candidate run.
 
