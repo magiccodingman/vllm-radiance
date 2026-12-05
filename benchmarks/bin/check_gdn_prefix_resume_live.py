@@ -50,6 +50,7 @@ def tokenize_fixture(post, sentence, required):
 
 
 def run_case(base_url, model, sentence, block_tokens, prefill_budget):
+    base_url = base_url.rstrip("/").removesuffix("/v1")
     def post(path, payload):
         return request_json("POST", f"{base_url}{path}", {"model": model, **payload}, timeout=180)
 
@@ -119,7 +120,7 @@ def main():
         parser.error(f"result already exists: {args.output}")
 
     cases = [
-        run_case(args.base_url.rstrip("/"), args.model, sentence, block, args.prefill_budget)
+        run_case(args.base_url, args.model, sentence, block, args.prefill_budget)
         for sentence in PROMPTS
     ]
     result = {
