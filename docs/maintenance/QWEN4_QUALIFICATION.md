@@ -1723,3 +1723,20 @@ the full sampler. Preserve native sampling. A future guarded route needs
 an exact fallback before mutating logits, with both a graph-safe dispatch
 path and measured benefit after accounting for the guard. Receipt:
 `qwen4-topk-dispatch-gpu-WxYe7YNC`.
+
+### Matched concurrent host KV restoration
+
+The packaged recovery image compared two concurrent requests with local
+device-prefix hits against two requests restored from a 12 GiB host KV
+pool. The arms used distinct salts per request and alternated order.
+All four pairs reached two active requests. Each request reused 10,880
+tokens in both arms. Each host arm recorded 21,760 external hit tokens
+and 496,336,896 transferred bytes. Device arms recorded no host transfers.
+
+Five of eight outputs matched exactly. The mismatches started at
+generated token positions 0, 0, and 3. The first differed only in its
+leading newline token, with the same remaining token IDs. This shows
+concurrent transfers and fails exact output equivalence. Keep concurrent
+host KV outside the qualified profile. The receipt does not isolate a
+cache-copy fault from integration effects on scheduler timing or
+numerical execution. Receipt: `qwen4-hostkv-device-resume-control-yHoEuUoJ`.
