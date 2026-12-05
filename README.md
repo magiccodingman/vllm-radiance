@@ -40,7 +40,12 @@ Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 
 Qwen4 FP8 has a separate [dual-R9700 qualification profile](docs/maintenance/QWEN4_QUALIFICATION.md)
 with a pinned development image, native MTP, and RAM or disk-backed Engram.
-Use the qualification profile in its own Compose project.
+Use [the Qwen4 Compose example](docker-compose.qwen4.example.yml) in its own
+project. It starts at TP2 with FP8 KV, zero general CPU weight offload, a
+32,768-token context, two sequences, and one MTP draft token. Choose the
+Engram mode explicitly. Direct io_uring uses the scoped Docker seccomp profile.
+The qualification notes give the measured limits for longer contexts and
+mixed workloads, including the current restriction on concurrent host KV.
 
 Portable defaults remain non-speculative (`RADIANCE_FAST_DRAFT=0`, no speculative config).
 The native GDN extreme-decay correction is included; rebuild state computed under the old scan.
