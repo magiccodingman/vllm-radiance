@@ -1335,3 +1335,21 @@ ranking changes even when one path separates its winner by several
 nats. The result is stronger than a tie-breaking explanation and
 still does not identify which operator changed the ranking.
 Receipt: `qwen4-prefill-chunk-replay-vgk4OFBa/fresh-prefill-logprob-comparison.json`.
+
+### Matched prefill budget comparison
+
+The exact candidate ran the same 8K/C4, 32K/C4, and 64K/C2 waves
+with 6,144 and 8,192 maximum batched tokens, holding the FP8 device
+KV budget fixed at 2.5 GiB per rank. All ten paired outputs matched
+exact token IDs and finish reasons. Both runs had zero preemptions.
+
+| Prompt / submitted concurrency | Median TTFT at 6,144 | Median TTFT at 8,192 | Peak active at 6,144 / 8,192 |
+| --- | ---: | ---: | ---: |
+| 8K / 4 | 4.14 s | 4.58 s | 4 / 4 |
+| 32K / 4 | 16.06 s | 15.71 s | 3 / 4 |
+| 64K / 2 | 19.05 s | 19.03 s | 2 / 2 |
+
+The larger budget admitted one additional active 32K request in the
+sample, with mixed effects on latency. Keep the tested 6,144
+reference pending a repeatable benefit on the workload mix.
+Receipt: `qwen4-prefill-budget-ab-Ewy2z4H6`.
