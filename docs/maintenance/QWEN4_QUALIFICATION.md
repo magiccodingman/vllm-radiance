@@ -1236,6 +1236,25 @@ in both response modes, so another failure can be examined against the
 native tool delimiters. The wire checks for a valid tool call still apply.
 Receipt: `qwen4-exact-image-live-zXw2WHZg`.
 
+### Host KV retention on the tool recovery image
+
+On both R9700s with direct io_uring Engram, FP8 KV and native MTP3, the
+12 GiB and 20 GiB pools each restored the 12,288-token control prefix
+before pressure. Both then handled nine identical distinct fill requests
+and stored 14.56 GiB of KV data. The 12 GiB pool evicted the control prefix.
+The 20 GiB pool retained 10,880 tokens and loaded 236.67 MiB on replay.
+Both produced exact output token IDs with zero preemptions or container swap.
+
+Minimum sampled host available memory was
+26.0 GiB and 17.6 GiB
+for 12 GiB and 20 GiB, respectively. The 20 GiB run reached the 44 GiB
+container limit with reclaimable file-backed pages present and zero OOM
+events. This supports larger reusable prefix residency with disk-backed
+Engram. Concurrent restore equivalence and sustained host KV behavior remain
+separate qualification requirements.
+
+Receipt: [host KV retention](../../benchmarks/results/20261204-qwen4-candidate/host-kv-retention.json).
+
 ### Visible tool calls and stream finish reasons
 
 A CPU reproduction against the pinned, unmodified serving code produced
