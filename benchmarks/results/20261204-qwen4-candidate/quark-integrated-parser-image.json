@@ -1,0 +1,12 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "revision": "821df3d91b4e98378b0f27eebd335a439ed39b6c",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-parser-image-fN2Ojynf",
+  "run_log_sha256": "0f283c1088944e32a3d2dff4c41cb25891cdb6643d8ae99ec31419da16c490f6",
+  "checks": [
+    "XGrammar request isolation, JSON escapes, and termination verified",
+    "Seven pinned-image stream finish cases passed.",
+    "Raw completion grammar frontend: PASS",
+    "Qwen4 empty tool envelope: 12 token-stream cases passed"
+  ]
+}
