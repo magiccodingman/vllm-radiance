@@ -1418,3 +1418,14 @@ linear versus 446 µs with native dispatch. This identifies a
 candidate for a scoped numerical control. It does not establish an
 end-to-end fix or justify changing the production route.
 Receipt: `qwen4-hc-up-invariance-tcc7CoGw`.
+
+In a full-model eager control, a temporary hook substituted invariant
+linear for layer 0's hyperconnection up projection only. The layer 0
+mixed input then matched bit for bit on both ranks for decode versus
+fresh prefill. The first remaining difference moved to the GDN QKVZ
+projection, with four and two differing elements on the two ranks.
+The recurrence outputs still differed. Decode and both fresh-prefill
+runs selected token 198 in this sample, on the prefix produced by the
+instrumented candidate. This was a scoped causal check, not proof of
+restored batch invariance. The hook is not part of the packaged image.
+Receipt: `qwen4-layer0-invariant-projection-IcUo5vrx`.
