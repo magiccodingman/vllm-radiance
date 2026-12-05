@@ -1083,6 +1083,18 @@ Receipts: [BetterBench and forced parity](../../benchmarks/results/20261204-qwen
 [one draft token](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mtp1-natural-stop.json),
 and [eager control](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-eager-mtp-parity.json).
 
+With the eager compiler backend and FULL_AND_PIECEWISE graphs, the
+matched BetterBench run measured 71.6, 70.1, and 90.2 weighted decode
+TPS for no speculation, MTP1, and MTP3 respectively. MTP1 also trailed
+the no-speculation control at C1 and C4 aggregate throughput. Both
+speculative widths matched nine of 12 exact-output probes and
+diverged at output position 81 on all three repetitions of the same
+unconstrained JSON prompt. All profiles hit the length cap on that
+prompt. This exactness failure is separate from schema-constrained
+structured-output qualification. A single draft token did not resolve
+the observed difference.
+[Matched MTP1 receipt](../../benchmarks/results/20261204-qwen4-candidate/eager-backend-graph-mtp1-benchmark.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
