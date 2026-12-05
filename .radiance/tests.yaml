@@ -103,6 +103,30 @@ profiles:
   pr: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
   upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
+  qwen4:
+    - control-plane-validate
+    - python-compile
+    - gdn-prefix-resume-gate-cpu
+    - client-tool-gate-cpu
+    - client-tool-values-cpu
+    - qwen-history-replay-cpu
+    - qwen-schema-literals-cpu
+    - qwen-history-replay-image
+    - xgrammar-request-whitespace-image
+    - qwen4-native-int64-image
+    - qwen4-engram-reader-image
+    - qwen4-native-kv-restore-image
+    - qwen4-engram-reader-graph
+    - qwen4-qsa-fp8-oracle
+    - qwen4-gdn-triton-oracle
+    - qwen4-gdn-chunk-resume
+    - qwen4-xgrammar-live
+    - gdn-prefix-resume-live
+    - client-tool-live
+    - tool-schema-live
+    - open-object-tool-live
+    - qwen4-long-context-tool-live
+    - correctness-equivalence
 tests:
 - id: lfm3-payload-checkout-cpu
   class: contract
@@ -388,7 +412,7 @@ tests:
   class: correctness
   hardware: r9700-tp2
   areas: [parser, structured-output]
-  command: 'python benchmarks/bin/run_client_tool_gate.py --base-url http://127.0.0.1:8000/v1 --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/client-tool"'
+  command: 'python benchmarks/bin/run_client_tool_gate.py --base-url "${BASE_URL:-http://127.0.0.1:8000/v1}" --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/client-tool"'
   automatic: false
   ci: false
   description: Synthetic QA keypress and nested Int64 package regressions, auto/non-strict and strict, streaming and non-streaming.
@@ -721,7 +745,7 @@ tests:
   class: correctness
   hardware: r9700-tp2
   areas: [parser, structured-output, speculative, qwen4]
-  command: 'BASE_URL=http://127.0.0.1:8000/v1 MODEL_NAME="$MODEL_NAME" ATTEMPTS=30 benchmarks/bin/run_tool_schema_gate.sh'
+  command: 'BASE_URL="${BASE_URL:-http://127.0.0.1:8000/v1}" MODEL_NAME="$MODEL_NAME" ATTEMPTS=30 benchmarks/bin/run_tool_schema_gate.sh'
   automatic: false
   ci: false
   description: Sampled required-tool regression gate; do not replace with a deterministic one-tool smoke.
@@ -729,7 +753,7 @@ tests:
   class: correctness
   hardware: r9700-tp2
   areas: [parser, structured-output, qwen4]
-  command: 'python benchmarks/bin/run_open_object_tool_gate.py --base-url http://127.0.0.1:8000/v1 --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/open-object"'
+  command: 'python benchmarks/bin/run_open_object_tool_gate.py --base-url "${BASE_URL:-http://127.0.0.1:8000/v1}" --model "$MODEL_NAME" --runs 5 --capture-root "$RUN_ROOT/open-object"'
   automatic: false
   ci: false
   description: Streaming/non-streaming provider-wire validation for nested tool arguments.

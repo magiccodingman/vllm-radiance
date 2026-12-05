@@ -27,6 +27,14 @@ part of the smoke tests.
 
 ## Qualification order
 
+Print the pinned candidate's registered gates with
+`python tools/radiance.py qualify qwen4`. Use the candidate endpoint
+for shared serving gates by setting `BASE_URL` to its loopback
+`/v1` URL and `QWEN4_TEST_PORT` to its port for the native gates.
+The operating-envelope and sustained-load runs described below add
+capacity and performance evidence. The unified stack upgrade also
+requires the existing upgrade and release plans.
+
 1. Verify all weights and checkpoint code by published hashes. Boot the
    isolated upstream control with FP8 KV, TP2, no general weight offload,
    and RAM Engram. Verify native chat, tools and reasoning plus basic QSA and
