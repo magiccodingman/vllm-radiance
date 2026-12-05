@@ -1,0 +1,281 @@
+{
+  "image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "receipt": "qwen4-topk-dispatch-gpu-WxYe7YNC",
+  "disposition": "retain native sampler; composite boundary-tie equivalence fails",
+  "native_over_composite_wall_ratios_with_copy": {
+    "151936": {
+      "median": 3.244720635427546,
+      "min": 1.0614562999528219,
+      "max": 4.504796967030666
+    },
+    "248320": {
+      "median": 4.630227762479395,
+      "min": 1.2014170569993683,
+      "max": 6.163683500675675
+    }
+  },
+  "cases": [
+    {
+      "vocab": 151936,
+      "rows": 1,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 165.9199744462967,
+      "composite_graph_us_with_copy": 156.31352365016937
+    },
+    {
+      "vocab": 151936,
+      "rows": 1,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 177.49133706092834,
+      "composite_graph_us_with_copy": 143.33206415176392
+    },
+    {
+      "vocab": 151936,
+      "rows": 1,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 161.98362410068512,
+      "composite_graph_us_with_copy": 143.29084753990173
+    },
+    {
+      "vocab": 151936,
+      "rows": 4,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 699.5188593864441,
+      "composite_graph_us_with_copy": 171.12624645233154
+    },
+    {
+      "vocab": 151936,
+      "rows": 4,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 702.8939723968506,
+      "composite_graph_us_with_copy": 156.66231513023376
+    },
+    {
+      "vocab": 151936,
+      "rows": 4,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 700.196385383606,
+      "composite_graph_us_with_copy": 155.4335057735443
+    },
+    {
+      "vocab": 151936,
+      "rows": 8,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 549.849271774292,
+      "composite_graph_us_with_copy": 162.18984127044678
+    },
+    {
+      "vocab": 151936,
+      "rows": 8,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 532.6740145683289,
+      "composite_graph_us_with_copy": 160.99481284618378
+    },
+    {
+      "vocab": 151936,
+      "rows": 8,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 538.365364074707,
+      "composite_graph_us_with_copy": 159.96980667114258
+    },
+    {
+      "vocab": 151936,
+      "rows": 16,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 858.8774800300598,
+      "composite_graph_us_with_copy": 270.0192928314209
+    },
+    {
+      "vocab": 151936,
+      "rows": 16,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 853.793740272522,
+      "composite_graph_us_with_copy": 270.64016461372375
+    },
+    {
+      "vocab": 151936,
+      "rows": 16,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 855.5137515068054,
+      "composite_graph_us_with_copy": 271.19767665863037
+    },
+    {
+      "vocab": 151936,
+      "rows": 8,
+      "k": 64,
+      "fixture": "96-way-boundary-tie",
+      "native_finite": 696,
+      "composite_finite": 720,
+      "reference_finite": 696,
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 120
+    },
+    {
+      "vocab": 248320,
+      "rows": 1,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 213.45312893390656,
+      "composite_graph_us_with_copy": 174.64256286621094
+    },
+    {
+      "vocab": 248320,
+      "rows": 1,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 212.8506302833557,
+      "composite_graph_us_with_copy": 177.16631293296814
+    },
+    {
+      "vocab": 248320,
+      "rows": 1,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 215.93190729618073,
+      "composite_graph_us_with_copy": 177.21009254455566
+    },
+    {
+      "vocab": 248320,
+      "rows": 4,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1030.745029449463,
+      "composite_graph_us_with_copy": 171.72375321388245
+    },
+    {
+      "vocab": 248320,
+      "rows": 4,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1047.2464561462402,
+      "composite_graph_us_with_copy": 172.11003601551056
+    },
+    {
+      "vocab": 248320,
+      "rows": 4,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1046.3390350341797,
+      "composite_graph_us_with_copy": 169.75872218608856
+    },
+    {
+      "vocab": 248320,
+      "rows": 8,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 838.5972380638123,
+      "composite_graph_us_with_copy": 192.647784948349
+    },
+    {
+      "vocab": 248320,
+      "rows": 8,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 838.8797640800476,
+      "composite_graph_us_with_copy": 192.3828125
+    },
+    {
+      "vocab": 248320,
+      "rows": 8,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 840.8834934234619,
+      "composite_graph_us_with_copy": 193.28780472278595
+    },
+    {
+      "vocab": 248320,
+      "rows": 16,
+      "k": 4,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1569.6429014205933,
+      "composite_graph_us_with_copy": 319.76088881492615
+    },
+    {
+      "vocab": 248320,
+      "rows": 16,
+      "k": 32,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1568.501591682434,
+      "composite_graph_us_with_copy": 320.10340690612793
+    },
+    {
+      "vocab": 248320,
+      "rows": 16,
+      "k": 64,
+      "fixture": "seeded",
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 0,
+      "native_graph_us_with_copy": 1570.0790882110596,
+      "composite_graph_us_with_copy": 319.38841938972473
+    },
+    {
+      "vocab": 248320,
+      "rows": 8,
+      "k": 64,
+      "fixture": "96-way-boundary-tie",
+      "native_finite": 696,
+      "composite_finite": 720,
+      "reference_finite": 696,
+      "native_mask_mismatches": 0,
+      "composite_mask_mismatches": 120
+    }
+  ]
+}

@@ -1710,3 +1710,16 @@ whereas the selected Qwen4 checkpoint has a 2,048 hidden dimension.
 The measurements support investigating a shape-scoped port with a Qwen4
 dispatch trace and matched serving results. They do not establish an
 end-to-end Qwen4 gain. Receipt: `qwen4-skinny-gemm-gpu-iukODKun`.
+
+### Composite top-k/top-p boundary ties
+
+On one gfx1201, the experimental composite sampler matched the native
+reference on all 24 seeded cases. Graph timings include each input copy.
+At Qwen4 vocabulary size 248,320, median native-to-composite latency ratio
+was 4.63×. Both 96-way boundary-tie fixtures disagreed with the reference on
+120 mask positions each. The fixed candidate window omits tie probability
+mass outside that window. It can also order equal values differently from
+the full sampler. Preserve native sampling. A future guarded route needs
+an exact fallback before mutating logits, with both a graph-safe dispatch
+path and measured benefit after accounting for the guard. Receipt:
+`qwen4-topk-dispatch-gpu-WxYe7YNC`.
