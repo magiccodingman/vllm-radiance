@@ -1035,6 +1035,38 @@ no container swap allowance. The preserved production container and
 both private inspect records agree on the rollback image.
 [Final deployment render](../../benchmarks/results/20261204-qwen4-candidate/final-image-deployment-render.json).
 
+These are the operational overrides for the rendered ai-deploy profile.
+Supply the verified model directory, both PCI-mapped render devices and
+the scoped seccomp file. The 16-sequence limit controls admission. The
+actual simultaneous requests depend on prompt length and device KV
+capacity.
+
+```dotenv
+QWEN4_IMAGE=sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c
+QWEN4_ENGRAM_CONFIG='{"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring"}'
+QWEN4_CONTEXT=131072
+QWEN4_MAX_NUM_SEQS=16
+QWEN4_PREFILL_BUDGET=6144
+QWEN4_MTP_TOKENS=3
+QWEN4_NCCL_P2P_DISABLE=1
+QWEN4_HSA_FINE_GRAIN_PCIE=1
+QWEN4_HSA_LEGACY_IPC=0
+RADIANCE_QWEN_INT64_BOUND_COMPAT=1
+QWEN4_GDN_DECODE_KERNEL=triton
+QWEN4_GDN_PACKED_RECURRENT_DECODE=0
+QWEN4_COMPILATION_CONFIG='{"cudagraph_mode":"FULL_AND_PIECEWISE","backend":"eager","custom_ops":["all"],"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'
+QWEN4_KV_CACHE_BYTES=2684354560
+```
+
+Render the isolated project's configuration before starting it. For a
+different host, rebuild the pinned image, verify the checkpoint and GPU
+mapping locally, and retain the resulting identity alongside the render.
+
+```bash
+docker compose --project-name qwen4-r9700 --env-file "$QWEN4_ENV" \
+  -f docker-compose.qwen4.example.yml config
+```
+
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
 a rendered Compose configuration and input environment for the exact
