@@ -785,6 +785,28 @@ receipts record that exact image. The
 records the distinct rebuild identity, matching configuration, and the
 nine matching installed file hashes.
 
+### Integrated candidate operating measurements
+
+Image `41a08452c3fe` passed the strict soak with 240 requests across
+40 waves in 1,330 seconds and zero preemptions, cgroup swap or OOM.
+It used TP2, direct io_uring Engram, device FP8 KV with 2.5 GiB per GPU,
+MTP3, and a 6,144-token prefill budget. Peak container memory was 16.60
+GiB, and sampled host available memory stayed above 39.90 GiB.
+[Integrated soak receipt](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-mixed-soak.json).
+
+| Input tokens per request | Submitted per wave | Peak active | Median TTFT | Median per-request decode TPS |
+| --- | ---: | ---: | ---: | ---: |
+| 8,192 | 16 | 8 | 14.63 s | 3.43 |
+| 32,512 | 4 | 3 | 16.59 s | 4.17 |
+| 65,024 | 2 | 2 | 19.20 s | 37.64 |
+| 130,048 | 2 | 2 | 38.91 s | 37.66 |
+
+These are observed limits for the 32-output-token soak workload. The
+predecessor image saw one preemption at 8K and 16 submitted requests.
+The strict gate recorded that run as a failure. Concurrent host KV
+requires separate exact restore evidence.
+[Predecessor soak failure](../../benchmarks/results/20261204-qwen4-candidate/packaged-soak-preemption.json).
+
 ### Operational candidate and rollback record
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
