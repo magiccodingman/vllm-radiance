@@ -23,5 +23,10 @@
     "vllm/entrypoints/openai/completion/serving.py"
   ],
   "installed_image_gate": "pass",
-  "live_replay": "queued"
+  "live_replay": {
+    "status": "pass",
+    "evidence": "raw-grammar-live.json",
+    "full_cases": 4,
+    "streaming_cases": 2
+  }
 }
