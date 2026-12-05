@@ -1253,3 +1253,11 @@ whose stream lacked raw token IDs. The canonical gate now runs
 three byte-identical strict streaming attempts per context.
 Receipts: `qwen4-strict-stream-token-trace-WPnWvMIF`,
 `qwen4-strict-stream-followup-zArHEMG5`.
+
+The shared parser-engine structural tag gate and speculative XGrammar
+termination and reasoning-boundary gate also passed in the exact
+assembled candidate. The parser gate used the pinned Qwen4 checkpoint
+tokenizer while exercising the shared Qwen parser delegation. Both
+checks are in the Qwen4 qualification plan. These are installed CPU
+contracts, and the missing-tool live failure remains open.
+Receipt: `qwen4-shared-parser-image-9VZpt6If`.
