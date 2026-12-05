@@ -665,7 +665,7 @@ tests:
   class: correctness
   hardware: r9700-tp2
   areas: [qwen4, parser, structured-output, long-context]
-  command: 'python benchmarks/bin/run_long_context_tool_replay.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT/v1" --model "$MODEL_NAME" --capture-root "$RUN_ROOT"'
+  command: 'python benchmarks/bin/run_long_context_tool_replay.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT/v1" --model "$MODEL_NAME" --capture-root "$RUN_ROOT" --strict-stream-repeats 3'
   automatic: false
   ci: false
   description: With the explicit Int64 compat profile, require exact auto and strict tool values at 64K and 123K across body and streaming responses.

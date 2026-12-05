@@ -3,6 +3,7 @@
 import argparse
 from copy import deepcopy
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import time
@@ -40,7 +41,11 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--capture-root", required=True, type=Path)
     parser.add_argument("--context-tokens", type=int, nargs="+", default=[64512, 122880])
+    parser.add_argument("--strict-stream-repeats", type=int, default=1,
+                        help="Repeat each strict streaming request byte for byte")
     args = parser.parse_args()
+    if args.strict_stream_repeats < 1:
+        parser.error("--strict-stream-repeats must be positive")
     if any(target <= 512 for target in args.context_tokens):
         parser.error("--context-tokens must exceed 512")
     base = args.base_url.rstrip("/")
@@ -60,11 +65,17 @@ def main():
                 rows = max(2, rows * target // count)
             else:
                 raise RuntimeError(f"Could not size {case} near {target}: got {count}")
-            for stream in (False, True):
+            stream_attempts = args.strict_stream_repeats if case == "package_strict" else 1
+            for repeat, stream in enumerate([False, *([True] * stream_attempts)]):
                 result = {"target_tokens":target,"prompt_tokens":count,"case":case,"stream":stream}
                 run_body = dict(body, model=args.model, stream=stream, temperature=0, seed=17, max_completion_tokens=6144)
                 stem = root / f"{target}-{case}-{'stream' if stream else 'body'}"
-                stem.with_suffix(".request.json").write_text(json.dumps(run_body))
+                if stream and repeat > 1:
+                    stem = stem.with_name(f"{stem.name}-{repeat}")
+                request_json = json.dumps(run_body)
+                stem.with_suffix(".request.json").write_text(request_json)
+                result["attempt"] = repeat if stream else 1
+                result["request_sha256"] = sha256(request_json.encode()).hexdigest()
                 start = time.monotonic()
                 try:
                     with post(base + "/chat/completions", run_body) as response, stem.with_suffix(".wire.jsonl").open("x") as capture:
