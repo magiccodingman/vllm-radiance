@@ -1,0 +1,112 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "run": "qwen4-final-ram-steady-state-kHzSBozD",
+  "disk_reference_image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "disk_reference_run": "disk-lr3kGStydisk",
+  "memory_limit_gib": 48.0,
+  "rows": [
+    {
+      "shape": "8192-c1",
+      "requests": 2,
+      "peak_active": 1.0,
+      "median_ttft_seconds": 2.784470393497031,
+      "ram_log_sha256": "f7f791f369e7f396cc1b6ffa2f4db9bcd4c876440869529cd54d005f05de61b5",
+      "disk_log_sha256": "3f70c7427c5b9cb135d79b58b3d812a28b18257d0a496942f439ff2a362d3f33"
+    },
+    {
+      "shape": "32512-c4",
+      "requests": 4,
+      "peak_active": 3.0,
+      "median_ttft_seconds": 19.082295783504378,
+      "ram_log_sha256": "2f322bfec5107c0dfb698c5f0b460f1ef38c17bacf3cc5862b5a8706009f5c50",
+      "disk_log_sha256": "baea2f57ac144ac7acb2d25d2ebd48fed4cfce05aa05b1f22412bbbc898fc830"
+    },
+    {
+      "shape": "130048-c2",
+      "requests": 2,
+      "peak_active": 2.0,
+      "median_ttft_seconds": 39.022252339462284,
+      "ram_log_sha256": "d24347358a8f9b5894d0b275593856f8d60373292c2ef23235da99e202212ff6",
+      "disk_log_sha256": "83c9f6d6145398db0ff68a5a717a7c83993442221eb7aa73c735a5af4640378f"
+    }
+  ],
+  "memory": {
+    "before": {
+      "host_available_gib": 19.613311767578125,
+      "max_events": 7416,
+      "container_anon_bytes": 7469510656,
+      "container_file_bytes": 43774992384,
+      "container_shmem_bytes": 27175436288,
+      "container_file_mapped_bytes": 27464642560,
+      "pages_scanned": 11866902,
+      "pages_reclaimed": 11805586,
+      "memory_pressure": [
+        "some avg10=0.00 avg60=0.01 avg300=0.01 total=300219",
+        "full avg10=0.00 avg60=0.01 avg300=0.00 total=295739"
+      ]
+    },
+    "pass-1-8192-c1": {
+      "host_available_gib": 19.763832092285156,
+      "max_events": 7429,
+      "container_anon_bytes": 7516000256,
+      "container_file_bytes": 43726389248,
+      "container_shmem_bytes": 27176849408,
+      "container_file_mapped_bytes": 27466280960,
+      "pages_scanned": 11880279,
+      "pages_reclaimed": 11818963,
+      "memory_pressure": [
+        "some avg10=0.00 avg60=0.01 avg300=0.01 total=300633",
+        "full avg10=0.00 avg60=0.01 avg300=0.00 total=296153"
+      ]
+    },
+    "pass-1-32512-c4": {
+      "host_available_gib": 20.580188751220703,
+      "max_events": 7442,
+      "container_anon_bytes": 7559794688,
+      "container_file_bytes": 43683151872,
+      "container_shmem_bytes": 27180908544,
+      "container_file_mapped_bytes": 27470888960,
+      "pages_scanned": 11893470,
+      "pages_reclaimed": 11832154,
+      "memory_pressure": [
+        "some avg10=0.00 avg60=0.00 avg300=0.00 total=300916",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=296436"
+      ]
+    },
+    "pass-1-130048-c2": {
+      "host_available_gib": 21.05217742919922,
+      "max_events": 7449,
+      "container_anon_bytes": 7573540864,
+      "container_file_bytes": 43665481728,
+      "container_shmem_bytes": 27191406592,
+      "container_file_mapped_bytes": 27481387008,
+      "pages_scanned": 11900591,
+      "pages_reclaimed": 11839275,
+      "memory_pressure": [
+        "some avg10=0.00 avg60=0.00 avg300=0.00 total=301011",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=296531"
+      ]
+    },
+    "after": {
+      "host_available_gib": 21.049636840820312,
+      "max_events": 7449,
+      "container_anon_bytes": 7573540864,
+      "container_file_bytes": 43665481728,
+      "container_shmem_bytes": 27191406592,
+      "container_file_mapped_bytes": 27481387008,
+      "pages_scanned": 11900591,
+      "pages_reclaimed": 11839275,
+      "memory_pressure": [
+        "some avg10=0.00 avg60=0.00 avg300=0.00 total=301011",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=296531"
+      ]
+    }
+  },
+  "strict_zero_memory_limit_events_passed": false,
+  "timed_memory_limit_events": 33,
+  "oom": 0,
+  "container_swap_bytes": 0,
+  "scheduler_preemptions": 0,
+  "control_restore_exit": 0,
+  "operating_scope": "Bounded alternative on ai-deploy with recorded reclaim. Use io_uring for routine operation."
+}

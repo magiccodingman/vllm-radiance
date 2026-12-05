@@ -1418,6 +1418,28 @@ measured memory cost. Keep concurrent host KV restore outside the
 candidate profile pending exact live equivalence.
 [Final-profile Engram placement comparison](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-engram-placement.json).
 
+
+The width-7-corrected image also completed a bounded RAM fallback replay
+with the settings below, host KV off, and the same FP8 KV, graph, and MTP3
+configuration. All eight generated token sequences and finish reasons
+matched the corresponding disk reference captures. This includes 8K C1,
+32K C4 (three active), and 128K C2. The host retained 19.6 GiB of sampled
+available memory at its lowest point. There were zero container swap,
+OOM events or preemptions. Cgroup page reclaim remained observable. The
+first cold run failed the strict no-limit-event check, and the diagnostic
+retry observed 33 additional limit events in serving. The cgroup reported
+about 25.3 GiB shared memory and 15.5 GiB of file memory excluding shared
+memory at startup. The recorded fallback covers those bounded workloads.
+Reserve direct io_uring for the sustained-load profile on ai-deploy.
+
+```dotenv
+QWEN4_ENGRAM_CONFIG='{"cpu_offload":true,"disk_offload":false}'
+QWEN4_MEMORY_LIMIT=48g
+```
+
+[Cold RAM pressure](../../benchmarks/results/20261204-qwen4-candidate/final-image-ram-startup-pressure.json) ·
+[Bounded RAM fallback](../../benchmarks/results/20261204-qwen4-candidate/final-image-ram-steady-state.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all

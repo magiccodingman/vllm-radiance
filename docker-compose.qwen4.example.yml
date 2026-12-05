@@ -3,8 +3,8 @@ services:
   qwen4:
     image: ${QWEN4_IMAGE:?Set QWEN4_IMAGE to the verified Qwen4 image}
     pull_policy: never
-    mem_limit: 44g
-    memswap_limit: 44g
+    mem_limit: ${QWEN4_MEMORY_LIMIT:-44g}
+    memswap_limit: ${QWEN4_MEMORY_LIMIT:-44g}
     shm_size: 4g
     devices:
       - /dev/kfd:/dev/kfd
