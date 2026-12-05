@@ -1105,6 +1105,17 @@ differed. Disabling wrapping alone does not reproduce the eager
 backend's parity improvement.
 [IR-wrapping control](../../benchmarks/results/20261204-qwen4-candidate/inductor-ir-wrap-off-parity.json).
 
+A fresh replay of the identical token prefix immediately before
+each of the three Inductor mismatches produced 12/12 exact matches
+between the two arms across one- and four-token continuations with
+two repetitions each. The short C# replay selected the original MTP
+token in both arms, while the other two prompts selected the original
+non-speculative token. Thus the observed differences depend on how
+the prefix was reached. Reconstructing it with prefill changes the
+execution path, so this does not isolate the kernel or qualify live
+decode equivalence.
+[Frozen-prefix receipt](../../benchmarks/results/20261204-qwen4-candidate/inductor-ir-off-frozen-prefix.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
