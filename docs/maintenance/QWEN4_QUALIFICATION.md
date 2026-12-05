@@ -4,6 +4,28 @@ This campaign targets two Radeon AI PRO R9700 cards (gfx1201) on ai-deploy.
 The current v0.34 production configuration remains the comparison and rollback
 reference. Use the qualification gates in TESTING_POLICY.md and RELEASE_POLICY.md.
 
+## Candidate review
+
+The staged candidate is image
+`sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba`.
+Use the [build and model manifest](../../benchmarks/results/20261204-qwen4-candidate/manifest.json)
+and [runtime recipe comparison](../../benchmarks/results/20261204-qwen4-candidate/quark-runtime-recipe-rebuild.json)
+to trace its inputs and the distinct rebuild identity.
+
+| Review area | Evidence |
+| --- | --- |
+| Installed release and Qwen4 checks | [CPU gates](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-cpu.json), [native KV allocation](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-native-kv.json) |
+| Engram | [Reader checks](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-engram-reader-image.json), [live io_uring activity](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-engram-activity.json) |
+| Native serving | [Shared-memory restart, GDN, JSON and tool gates](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-functional-gates.json), [XGrammar isolation and open-object wire](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-release-gpu.json) |
+| Sustained load | [Shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json), [peer IPC soak](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-mixed-soak.json) |
+| Existing Quark support | [Installed numerical oracle](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-gpu-oracle.json), [TP2 serving](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-tp2-serving.json) |
+| Deployment | [Recorded serving arguments](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
+
+Keep the concurrency limits and Engram placement specific to the
+tested profile. Concurrent host KV restore remains outside it pending
+exact live token equivalence. The original production deployment and
+rollback materials remain the rollback reference.
+
 ## Revisions
 
 | Input | Initial identity |
