@@ -1696,3 +1696,17 @@ throughput after the first token was 36.8 TPS. The independent raw JSON
 gate failed before the soak and remains a separate release gate for the
 image containing the fix. Concurrent host KV was outside this run.
 Receipt: `qwen4-compose-restart-4Wrun8k1`.
+
+### Scoped skinny GEMM kernel comparison
+
+On one gfx1201 worker, both the legacy kernel and the native upstream
+dispatch exactly matched the rounded BF16 FP64 reference and their own
+Torch reference on 25 deterministic fixtures. Relative to each image's
+Torch path, median speedup was 1.88× for legacy and 1.00× for upstream.
+The legacy route slowed the 1,280 × 5,120 weight with 64 activation rows
+to 0.60× Torch throughput. Its 256 × 2,048 weight cases gained 1.28× to
+1.50×. Four of the five measured weights have a 5,120 input dimension,
+whereas the selected Qwen4 checkpoint has a 2,048 hidden dimension.
+The measurements support investigating a shape-scoped port with a Qwen4
+dispatch trace and matched serving results. They do not establish an
+end-to-end Qwen4 gain. Receipt: `qwen4-skinny-gemm-gpu-iukODKun`.
