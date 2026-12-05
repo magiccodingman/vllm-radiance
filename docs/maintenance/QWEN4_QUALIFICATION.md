@@ -1454,3 +1454,17 @@ recurrent state, and the recurrence arithmetic to discriminate.
 The two projection substitutions alone are insufficient for exact
 end-to-end replay and are absent from the packaged image.
 Receipt: `qwen4-layer0-invariant-qkvz-i4Ia1bqy`.
+
+A same-state isolated GDN test compared native packed recurrent
+decode with native prefill preparation plus chunked recurrence for
+one token. It supplied the same traced projection row as a stand-in
+for post-convolution input, the actual checkpoint decay parameters,
+and identical zero or seeded FP32 starting states. Packed decode
+used a valid state slot above the reserved null slot. Across both
+rank shapes, output relative L2 differed by 0.0040–0.0126 and
+final-state relative L2 by 0.00233–0.00267. The arithmetic paths
+can therefore diverge on equal inputs without a convolution or
+prior-state difference. This fixture does not measure the full
+model's convolution and uses the captured row outside its original
+history.
+Receipt: `qwen4-gdn-step-valid-slot-2GRGKB3E`.
