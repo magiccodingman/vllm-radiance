@@ -1215,6 +1215,17 @@ convolution/recurrent computation or its entering state, before gated
 normalization. Those internal inputs were not yet held fixed.
 [Accepted Triton substage trace](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-layer1-substages.json).
 
+With the Triton selector and packed recurrence disabled in both
+full-eager arms, all 12 probes matched exactly. Relative to enabling
+packed recurrence with the same selector, disabling packing changed
+the non-speculative output at position 25 of the unconstrained JSON
+prompt. The MTP3 output matched its earlier result and the unpacked
+non-speculative output in all 12 cases. Both modes still reached the
+96-token limit on that prompt. This implicates the packed reference
+route for this witness and establishes a candidate configuration for
+graph-mode and broader qualification.
+[Unpacked Triton MTP comparison](../../benchmarks/results/20261204-qwen4-candidate/eager-triton-unpacked-gdn-mtp-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
