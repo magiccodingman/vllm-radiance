@@ -69,7 +69,10 @@ in the same workload. It remains disabled.
 ## Upstream candidates reviewed
 
 The kickoff comparison from vLLM `937ab3837e9b1` to `f3698f2ce752`
-contained 48 new commits.
+contained 48 new commits. The December 5 recheck found v0.34.0 still
+the latest stable release. Main `43dbbf4cd56b` added one
+[SleepMode CPU-backup allocation fix](https://github.com/vllm-project/vllm/pull/72037)
+since kickoff, outside the active decode path.
 
 - [vLLM #71999](https://github.com/vllm-project/vllm/pull/71999) wires
   the quantization config into the AMD target and MTP output heads.
@@ -121,3 +124,44 @@ tok/s respectively. Three-token DFlash2 also passed three exact GDN
 prefix resumes, two streaming retrieval cases through 65,024 input
 tokens, and eight open-object tool wire cases.
 [Packaged three-token receipt](../../benchmarks/results/20261205-qwen4-decode-performance/decode-context-matrix-k3.json).
+
+## External dual-R9700 reference
+
+The pinned machddev Radiance 2.5.0 fork reports 318.8 tok/s for short
+DFlash2 generation, 256.0 tok/s averaged over five domains, and 154.1
+tok/s at 128K. Its fast MTP profile reports 199.2 tok/s at 128K and
+999.5 aggregate generation tok/s at concurrency 16. These measurements
+use a separate engine, converted weights, BF16 KV, RAM-backed embeddings
+and 96 GB of host RAM. Compare on identical input IDs, generation caps,
+context, and concurrency before attributing the gap to any one kernel.
+
+The fork's draft-width and verification-depth selection is relevant to
+our observed width sensitivity. Any adaptation must pass the strict
+output witnesses at each width it can select. Its fused draft-side
+QKV/RoPE/KV path is a separate comparison. Measure draft-side launches
+and their share of iteration time before adapting that fusion to FP8 KV.
+
+## BetterBench mixed workloads
+
+BetterBench 0.2.2 used an 8,192-token server context and matched
+settings on both arms. Each of eight categories had four measured
+requests. The category-weighted median decode score rose from 82.2 to
+147.3 tok/s with DFlash2, a 79% gain. Code rose from 85.2 to 163.1,
+JSON from 93.5 to 180.4, and prose from 65.2 to 111.7 tok/s.
+All 32 single-stream requests passed on each arm, with matching
+category-level completion lengths and finish-reason counts. This
+benchmark measures speed and HTTP completion. Use the separate exact
+token and functional gates for output correctness.
+
+| Client concurrency | MTP3 aggregate output tok/s | DFlash2 aggregate output tok/s |
+| ---: | ---: | ---: |
+| 1 | 74.0 | 139.7 |
+| 2 | 112.1 | 151.3 |
+| 4 | 180.9 | 291.2 |
+| 8 | 240.2 | 299.9 |
+
+Each load level completed 12 of 12 requests. Throughput includes
+prefill and queuing. At concurrency eight, median TTFT was roughly
+2.1 seconds on both arms. The measured prefill prompts contained about
+1.5K, 3K, and 5.2K tokens, with similar median TTFT in both modes.
+[Matched BetterBench receipt](../../benchmarks/results/20261205-qwen4-decode-performance/betterbench-pair.json).
