@@ -1299,3 +1299,19 @@ observed partitions and fixed widths of 1, 2, 3, 4, 8, 16, and 64 tokens.
 This rules out those re-partitions of the available trajectories as a
 reproducer. The original failed trajectory still needs a raw-token capture.
 Receipt: `qwen4-strict-parser-partitions-JqH2W5uG/serving-parser.jsonl`.
+
+### Matched device FP8 KV budget comparison
+
+Raising the per-rank device KV budget from 2.5 GiB to 4 GiB raised
+the planner estimate from 295,674 to 473,992 tokens, with the same
+image, 6,144-token prefill budget, direct io_uring and MTP3.
+At 8K, submitted concurrency 16 reached nine active requests
+instead of eight. The 32K, 64K, and 128K shapes reached the same
+three, two, and two active requests respectively. Median TTFT stayed
+within half a second at every shape. All 31 outputs preserved the
+exact token IDs and finish reasons, with zero preemptions.
+
+The minimum sampled free VRAM fell from 5,922 to 4,384 MB per
+GPU. Keep 2.5 GiB as the example default. More KV allocation alone
+did not increase active long-context concurrency in these waves.
+Receipt: `qwen4-device-kv4-capacity-ZOR7V0b6`.
