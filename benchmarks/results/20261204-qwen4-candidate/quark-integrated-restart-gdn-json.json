@@ -1,0 +1,229 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "test_revision": "ef29e3fcf0e0e740ff893cf0292077292c5f54a1",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-quark-final-VpzbTrYY",
+  "evidence_sha256": {
+    "cold-smoke.log": "f24d2074c73d759c29fb39f2743fe9489b60bcbf553081982d70a4345b5d744c",
+    "restart-smoke.log": "ca8ba0dd962df6d5dd86ecaabec82912ffad69517d0bd2561df7830add673cc3",
+    "qwen4-live-gdn.json": "0e7b5285410b5fad594bac478abb1094195c27d50ffd74dda6b16b07ddb2c53c",
+    "raw-json.jsonl": "84766e662f99a2598e760271c953a9f4b7186ffd447353f57245942077736c1e",
+    "raw-json-stream.jsonl": "1ed45325f8afafd0a280809e0071b469d8423c25ee67d771a161b1a2549d027c",
+    "inputs.sha256": "cb32e7cfe5f44b17cc6bc933b442fb7e8e302fb6f365a0391db0addf4ddaaffe"
+  },
+  "cold_and_restart_smoke": "pass",
+  "gdn_cache_block_tokens": 2176,
+  "gdn_prefill_budget": 6144,
+  "gdn_cases": [
+    {
+      "cached_tokens": 4352,
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    },
+    {
+      "cached_tokens": 4352,
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    },
+    {
+      "cached_tokens": 4352,
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    }
+  ],
+  "raw_json_cases": [
+    {
+      "length": 8192,
+      "mode": "json",
+      "needle_region_start": 1732,
+      "expected": "ANCHOR-38172",
+      "answer": "{\"code\":\"ANCHOR-38172\"}",
+      "passed": true,
+      "stream": false,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        40549,
+        842,
+        12,
+        18,
+        23,
+        16,
+        22,
+        17,
+        8934,
+        248044
+      ],
+      "finish": "stop",
+      "elapsed_s": 2.010290054953657,
+      "input_ids_sha256": "99941bf4b277f3494ba0b646644d345f4f391ca4eac9aeb48657c811baebddec"
+    },
+    {
+      "length": 32512,
+      "mode": "json",
+      "needle_region_start": 17568,
+      "expected": "SAPPHIRE-73915",
+      "answer": "{\"code\":\"SAPPHIRE-73915\"}",
+      "passed": true,
+      "stream": false,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        50,
+        2456,
+        10525,
+        7231,
+        12,
+        22,
+        18,
+        24,
+        16,
+        20,
+        8934,
+        248044
+      ],
+      "finish": "stop",
+      "elapsed_s": 6.478150915005244,
+      "input_ids_sha256": "ac525b9b93b01194d6543222e13df51fc9808956aaaa96b5427555bc75684fe9"
+    },
+    {
+      "length": 65024,
+      "mode": "json",
+      "needle_region_start": 47479,
+      "expected": "LANTERN-16284",
+      "answer": "{\"code\":\"LANTERN-16284\"}",
+      "passed": true,
+      "stream": false,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        43,
+        2731,
+        13267,
+        12,
+        16,
+        21,
+        17,
+        23,
+        19,
+        8934,
+        248044
+      ],
+      "finish": "stop",
+      "elapsed_s": 13.341721963020973,
+      "input_ids_sha256": "6fbdd4205378aa2d8e23a65a8a385c9fc1a2bbfce40289fb3ee0ddef6677af0a"
+    },
+    {
+      "length": 130048,
+      "mode": "json",
+      "needle_region_start": 54632,
+      "expected": "ORCHARD-24687",
+      "answer": "{\"code\":\"ORCHARD-24687\"}",
+      "passed": true,
+      "stream": false,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        842,
+        2080,
+        7142,
+        12,
+        17,
+        19,
+        21,
+        23,
+        22,
+        8934,
+        248044
+      ],
+      "finish": "stop",
+      "elapsed_s": 25.438007749035023,
+      "input_ids_sha256": "3901d4153eb9283a6359572c48461692cd197cf62285a699413ced187cd7c943"
+    },
+    {
+      "length": 8192,
+      "mode": "json",
+      "needle_region_start": 1732,
+      "expected": "ANCHOR-38172",
+      "answer": "{\"code\":\"ANCHOR-38172\"}",
+      "passed": true,
+      "stream": true,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        40549,
+        842,
+        12,
+        18,
+        23,
+        16,
+        22,
+        17,
+        8934,
+        248044
+      ],
+      "finish": "stop",
+      "elapsed_s": 1.7608148389263079,
+      "input_ids_sha256": "99941bf4b277f3494ba0b646644d345f4f391ca4eac9aeb48657c811baebddec"
+    },
+    {
+      "length": 130048,
+      "mode": "json",
+      "needle_region_start": 54632,
+      "expected": "ORCHARD-24687",
+      "answer": "{\"code\":\"ORCHARD-24687\"}",
+      "passed": true,
+      "stream": true,
+      "exact_plain_response": null,
+      "ids": [
+        4754,
+        1787,
+        3147,
+        842,
+        2080,
+        7142,
+        12,
+        17,
+        19,
+        21,
+        23,
+        22,
+        8934,
+        248046
+      ],
+      "finish": "stop",
+      "elapsed_s": 25.491008499986492,
+      "input_ids_sha256": "3901d4153eb9283a6359572c48461692cd197cf62285a699413ced187cd7c943"
+    }
+  ],
+  "stream_nonstream_matching": {
+    "8192": {
+      "full_token_ids_equal": true,
+      "non_eos_token_ids_equal": true,
+      "stream_eos_id": 248044,
+      "nonstream_eos_id": 248044
+    },
+    "130048": {
+      "full_token_ids_equal": false,
+      "non_eos_token_ids_equal": true,
+      "stream_eos_id": 248046,
+      "nonstream_eos_id": 248044
+    }
+  },
+  "checkpoint_eos_ids": [
+    248046,
+    248044
+  ]
+}
