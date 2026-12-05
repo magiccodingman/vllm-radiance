@@ -1236,6 +1236,22 @@ in both response modes, so another failure can be examined against the
 native tool delimiters. The wire checks for a valid tool call still apply.
 Receipt: `qwen4-exact-image-live-zXw2WHZg`.
 
+### Visible tool calls and stream finish reasons
+
+A CPU reproduction against the pinned, unmodified serving code produced
+`tool_calls` with no visible tool delta. When parallel tool calls are
+disabled and the parser supplies only index 1, the shared stream processor
+used to mark a call as streamed before filtering that delta out. The
+qualification image now counts calls after filtering. In the packaged
+image, six cases passed, including suppression, normal tool streaming,
+truncation, and forced named-tool finishes.
+
+Image: `sha256:1478f86e2444ed472568b3d18b763bfa29fae85a9e38e237c0fb433b39fe6db0`.
+Receipt: `qwen4-packaged-stream-finish-DclGNPKj`. The archived long-context trace lacks generated IDs
+and pre-filter parser indices. The fix makes the finish reason reflect the
+visible stream, while the separate live exact-tool gate must still recover
+the correct tool and arguments.
+
 ### Isolated GDN prefill at the live split
 
 On one R9700, the assembled image's native Triton GDN prefill was

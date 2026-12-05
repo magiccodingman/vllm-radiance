@@ -85,6 +85,16 @@ patches:
     tests_add: [xgrammar-request-whitespace-image, xgrammar-request-whitespace-live]
     remove_when: The pinned upstream vLLM honors the request option and passes the installed-image and serving checks.
     v033_disposition: BACKPORT_GUARDED
+  patch_chat_stream_tool_finish:
+    activation: indirect
+    areas: [qwen4, parser, structured-output]
+    runner: independent
+    reason: Derive streaming tool finish reasons from deltas visible after parallel-call filtering.
+    tests_add: [qwen4-chat-stream-tool-finish-image, qwen4-long-context-tool-live]
+    provenance:
+      kind: radiance-local
+      evidence: docs/maintenance/QWEN4_QUALIFICATION.md
+    remove_when: Upstream counts visible deltas and passes the installed-image and live stream gates.
   patch_qwen_tool_grammar:
     areas:
     - parser

@@ -131,6 +131,7 @@ profiles:
     - client-tool-live
     - tool-schema-live
     - open-object-tool-live
+    - qwen4-chat-stream-tool-finish-image
     - qwen4-long-context-tool-live
     - correctness-equivalence
 tests:
@@ -707,6 +708,14 @@ tests:
   automatic: false
   ci: false
   description: In the pinned Qwen4 image, require all 10 external-load, allocation, and draft-window checks to pass with no skips.
+- id: qwen4-chat-stream-tool-finish-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_chat_stream_tool_finish.py
+  automatic: false
+  ci: false
+  description: In the candidate image, verify that streaming finish reasons reflect visible calls after filtering and preserve named-tool and truncation semantics.
 - id: qwen4-long-context-tool-live
   class: correctness
   hardware: r9700-tp2
