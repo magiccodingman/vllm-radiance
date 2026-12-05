@@ -1,0 +1,27 @@
+{
+  "revision": "364a53bfeb97d7daae65408a82b817817811428a",
+  "soak_parent_image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "packaged_image": "sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155",
+  "runtime_context_sha256": {
+    "Dockerfile": "338d299bbcf4314a99433197ccbf1cdafa350275fb6a6379fd940ddf8d5803b9",
+    "_patchlib.py": "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085",
+    "ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "patch_chat_stream_tool_finish.py": "00844844cd483ccb825210524527ab2e1814d0af87e7af8df8141ab0526a683b",
+    "patch_completion_structured_reasoning.py": "6f36d42200c8e721cd37cc696f7ac329827f118277a9c3a042a49e7863319cc3",
+    "patch_from_json_filter.py": "24b6604924b7e60b0d9e29b64b3accc7688022e678cffc77e903084fc0ed6b42",
+    "patch_qwen_tool_grammar.py": "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60"
+  },
+  "inspected_module_sha256": {
+    "vllm/entrypoints/openai/chat_completion/stream_processor.py": "1dcc99cb11beb85e6c5927a3238d544782b35748935479d584a0d833804b25be",
+    "vllm/v1/structured_output/__init__.py": "4d552d90bd877453b60d5d1febdf9473810aca19960b7d523219c8fe14dc2baa",
+    "vllm/v1/structured_output/backend_xgrammar.py": "391d139dfa9170dc41ab97806c1b32eff8ddff4f1b13d83aedf6f1a6e45cf31a",
+    "vllm/tool_parsers/structural_tag_registry.py": "cbcd3d7036c6e7d30df77255985f2c9f95c50e1f4b46aba880260ee3435d5503",
+    "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "vllm/entrypoints/openai/completion/serving.py": "0c60ddd9fb98051eb752aac405a0c1f4230b8dc0b0caaa51a4dabcef3c9c7253"
+  },
+  "changed_inspected_modules": [
+    "vllm/entrypoints/openai/completion/serving.py"
+  ],
+  "installed_image_gate": "pass",
+  "live_replay": "queued"
+}

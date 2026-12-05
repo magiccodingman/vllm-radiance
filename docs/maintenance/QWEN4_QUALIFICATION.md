@@ -1666,6 +1666,9 @@ structured requests now set the engine reasoning state to ended when
 generation begins, so JSON constraints apply from the first token. The
 change is scoped to structured raw completions. The image gate
 `raw-completion-structured-reasoning-image` passed on the isolated derivative
-and failed on its unmodified parent. The matched TP2 MTP3 replay at 8,192 and
-130,048 input tokens is pending. Keep the original retrieval result until the
+and failed on its unmodified parent. The same gate passed on normally
+packaged image `sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155`.
+The build inputs and inspected module hashes are recorded in
+`benchmarks/results/20261204-qwen4-candidate/raw-grammar-image.json`.
+The matched TP2 MTP3 replay at 8,192 and 130,048 input tokens is pending. Keep the original retrieval result until the
 live replay establishes a replacement.
