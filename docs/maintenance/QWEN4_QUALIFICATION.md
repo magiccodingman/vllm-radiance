@@ -1133,6 +1133,17 @@ check passed four cases per arm. This qualifies the checked schema and
 request isolation behavior while raw-output equivalence remains open.
 [Matched structured-output receipt](../../benchmarks/results/20261204-qwen4-candidate/eager-graph-structured-mtp.json).
 
+A scratch-only full-eager capture replicated both uninstrumented
+outputs and inspected the target logits before sampling at the exact
+JSON mismatch. After the same prefix and input token 328, no speculation
+ranked token 2034 above 3494 (21.375 versus 21.25). The corresponding
+MTP3 target row ranked 3494 above 2034 (21.375 versus 20.75). This row
+produced the bonus token after all three draft tokens were accepted.
+Both samplers selected their target argmax. For this witness, the
+ranking has already flipped before verification output selection.
+The trace does not identify which target execution stage caused it.
+[Target logit witness](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-target-logit-witness.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
