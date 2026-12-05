@@ -1037,6 +1037,13 @@ Receipt: `qwen4-packaged-mixed-soak-ncUYAEHO/summary.json`.
 
 Receipt: `qwen4-tracked-upstreams-mQMErYMT`.
 
+Follow up on the exact StillDeadcode 2.5.0 source after the current
+candidate comparison. Map its QSA, GDN and MoE changes to the measured
+gfx1201 bottlenecks. Check FP8 weight and FP8 KV compatibility, TP2 behavior,
+and the vLLM integration seam before selecting a port. Use matched numerical
+and timing tests for changes that fit. Preserve a concrete compatibility or
+performance finding for changes that do not fit this runtime.
+
 ### Buffered and direct Engram under cgroup reclaim
 
 The packaged reader-guard image ran both modes with a 12 GiB native
