@@ -1284,6 +1284,14 @@ the permanent MTP witness gate (12/12 exact) and the registered
 release equivalence verifier on all eight fixed-prompt requests.
 [Matched release correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-release-equivalence.json).
 
+The standard 8K BetterBench run used every category with ten passes
+per category and 24 requests at each concurrency. Weighted median
+decode was 71.1 TPS without speculation and 73.9 with MTP3. Aggregate
+output rose from 70.2 to 78.4 TPS at C1, 85.5 to 126.2 at C2,
+174.0 to 184.3 at C4, and 191.9 to 249.6 at C8. All concurrency
+requests succeeded. This is the broader comparison for the 8K profile.
+[Standard BetterBench](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-standard-betterbench.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
