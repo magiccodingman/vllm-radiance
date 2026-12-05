@@ -1,0 +1,79 @@
+{
+  "upstream_source_sha256": "73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2",
+  "scope": "Installed Python dispatch, gfx1201 predicates, BF16 inputs, AITER off, stubbed operations",
+  "shapes": [
+    {
+      "output_columns": 48,
+      "input_columns": 5120,
+      "radiance_table": "_CFG_TAXED",
+      "upstream_path_by_activation_rows": {
+        "2": "wvSplitK",
+        "5": "swmmac",
+        "6": "swmmac",
+        "8": "swmmac",
+        "9": "torch_linear",
+        "16": "torch_linear",
+        "64": "torch_linear"
+      }
+    },
+    {
+      "output_columns": 96,
+      "input_columns": 5120,
+      "radiance_table": "_CFG_TAXED",
+      "upstream_path_by_activation_rows": {
+        "2": "wvSplitK",
+        "5": "swmmac",
+        "6": "swmmac",
+        "8": "swmmac",
+        "9": "torch_linear",
+        "16": "torch_linear",
+        "64": "torch_linear"
+      }
+    },
+    {
+      "output_columns": 256,
+      "input_columns": 2048,
+      "radiance_table": "_CFG",
+      "upstream_path_by_activation_rows": {
+        "2": "wvSplitK",
+        "5": "swmmac",
+        "6": "swmmac",
+        "8": "swmmac",
+        "9": "torch_linear",
+        "16": "torch_linear",
+        "64": "torch_linear"
+      }
+    },
+    {
+      "output_columns": 256,
+      "input_columns": 5120,
+      "radiance_table": "_CFG_TAXED",
+      "upstream_path_by_activation_rows": {
+        "2": "wvSplitK",
+        "5": "swmmac",
+        "6": "swmmac",
+        "8": "swmmac",
+        "9": "torch_linear",
+        "16": "torch_linear",
+        "64": "torch_linear"
+      }
+    },
+    {
+      "output_columns": 1280,
+      "input_columns": 5120,
+      "radiance_table": "_CFG_TAXED",
+      "upstream_path_by_activation_rows": {
+        "2": "wvSplitK",
+        "5": "swmmac",
+        "6": "swmmac",
+        "8": "swmmac",
+        "9": "torch_linear",
+        "16": "torch_linear",
+        "64": "torch_linear"
+      }
+    }
+  ],
+  "image_id": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "run": "qwen4-skinny-dispatch-audit-aFA1JFJd",
+  "decision": "The pinned upstream route covers the overlap at rows 6\u20138. Retain legacy ownership pending a measured comparison at rows 9\u201364."
+}
