@@ -1165,6 +1165,17 @@ trace does not distinguish PLE, hyperconnection mixing, projection,
 or recurrent-state differences within that interval.
 [Layer trace summary](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-decoder-layer-trace.json).
 
+Layer 1's input, values before and after PLE, hyperconnection
+attention input, and both GDN input projections matched exactly across
+both ranks. The first remaining measured difference is at the GDN
+output projection. The speculative process logged its decode-kernel
+selector as cuda and bypassed the standalone gated-norm module taps,
+consistent with the fused speculative path in the installed source.
+The recurrent intermediate and fused normalization were not observed
+at equivalent boundaries. This narrows the witness after PLE and input
+projection without identifying the exact arithmetic or state transition.
+[Layer 1 substage comparisons](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-layer1-substages.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
