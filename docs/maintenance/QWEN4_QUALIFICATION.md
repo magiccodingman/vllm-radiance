@@ -1124,6 +1124,15 @@ reaching 96 tokens. This reproduces the eager-compiler graph
 profile's outcome without compilation or graph capture.
 [Full eager control](../../benchmarks/results/20261204-qwen4-candidate/enforce-eager-live-parity.json).
 
+The eager compiler backend with graphs passed a matched structured
+output control using the same JSON prompt that diverged unconstrained.
+With an explicit schema, all six pairs matched visible text, token IDs
+including EOS, and the stop reason. Compact and flexible modes each
+passed three repetitions. The existing request-local XGrammar whitespace
+check passed four cases per arm. This qualifies the checked schema and
+request isolation behavior while raw-output equivalence remains open.
+[Matched structured-output receipt](../../benchmarks/results/20261204-qwen4-candidate/eager-graph-structured-mtp.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
