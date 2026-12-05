@@ -90,7 +90,7 @@ patches:
     areas: [qwen4, parser, structured-output]
     runner: independent
     reason: Derive streaming tool finish reasons from deltas visible after parallel-call filtering.
-    tests_add: [qwen4-chat-stream-tool-finish-image, qwen4-long-context-tool-live]
+    tests_add: [qwen4-chat-stream-tool-finish-image, qwen4-empty-tool-envelope-image, qwen4-long-context-tool-live]
     provenance:
       kind: radiance-local
       evidence: docs/maintenance/QWEN4_QUALIFICATION.md

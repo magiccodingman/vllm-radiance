@@ -132,6 +132,7 @@ profiles:
     - tool-schema-live
     - open-object-tool-live
     - qwen4-chat-stream-tool-finish-image
+    - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
     - correctness-equivalence
 tests:
@@ -716,6 +717,14 @@ tests:
   automatic: false
   ci: false
   description: In the candidate image, verify that streaming finish reasons reflect visible calls after filtering and preserve named-tool and truncation semantics.
+- id: qwen4-empty-tool-envelope-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: 'python benchmarks/bin/check_qwen4_empty_tool_envelope.py --model-dir "$QWEN4_MODEL_DIR"'
+  automatic: false
+  ci: false
+  description: With the pinned local tokenizer, validate two calls and empty-envelope recovery across three chunkings.
 - id: qwen4-long-context-tool-live
   class: correctness
   hardware: r9700-tp2
