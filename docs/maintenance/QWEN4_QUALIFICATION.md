@@ -1144,6 +1144,16 @@ ranking has already flipped before verification output selection.
 The trace does not identify which target execution stage caused it.
 [Target logit witness](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-target-logit-witness.json).
 
+Reprojecting each captured witness row independently preserved its
+original top-three token IDs and logits exactly. The target hidden
+state already differed before the vocabulary projection: 2,025 of
+2,048 elements, 2.125 maximum absolute difference, and 0.11469
+relative L2. Both instrumented runs reproduced their original token
+streams and finish reasons. For this position the output projection's
+batch shape does not explain the ranking change. The size of the hidden
+difference warrants investigating the decoder states leading to it.
+[Independent head projection](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-head-row-replay.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all

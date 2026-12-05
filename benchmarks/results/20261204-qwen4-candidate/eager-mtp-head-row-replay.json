@@ -1,0 +1,151 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-json-head-row-m0Wdsgue",
+  "uninstrumented_control": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-live-parity-sccrLNuA",
+  "arms": {
+    "no-spec": {
+      "position": 103,
+      "token_id": 2034,
+      "log_sha256": "81036fdd4e5bd8a33daaa9e75d835b4612b70f80299e701a9eb545e4ca961f90",
+      "capture": {
+        "positions": [
+          103
+        ],
+        "argmax_ids": [
+          [
+            2034,
+            3494,
+            306
+          ]
+        ],
+        "scores": [
+          [
+            21.375,
+            21.25,
+            20.25
+          ]
+        ],
+        "input_ids": [
+          328
+        ],
+        "draft_count": 0,
+        "single_row_ids": [
+          2034,
+          3494,
+          306
+        ],
+        "single_row_scores": [
+          21.375,
+          21.25,
+          20.25
+        ],
+        "sampled_ids": [
+          [
+            2034
+          ]
+        ],
+        "num_sampled": [
+          1
+        ],
+        "witness_row": 0,
+        "single_row_matches_batched_top3_ids": true,
+        "single_row_matches_batched_top3_scores": true
+      },
+      "matching_log_rows": 2
+    },
+    "mtp3": {
+      "position": 103,
+      "token_id": 3494,
+      "log_sha256": "1fd3c2049f8cf36ab6a9b01b7d6f4994c8ef2b4376edfe271a984052bf7f6854",
+      "capture": {
+        "positions": [
+          100,
+          101,
+          102,
+          103
+        ],
+        "argmax_ids": [
+          [
+            198,
+            271,
+            248044
+          ],
+          [
+            760,
+            12929,
+            2592
+          ],
+          [
+            328,
+            2468,
+            1879
+          ],
+          [
+            3494,
+            2034,
+            993
+          ]
+        ],
+        "scores": [
+          [
+            21.375,
+            17.0,
+            14.1875
+          ],
+          [
+            21.75,
+            18.75,
+            17.875
+          ],
+          [
+            23.25,
+            19.75,
+            19.375
+          ],
+          [
+            21.375,
+            20.75,
+            20.375
+          ]
+        ],
+        "input_ids": [
+          3158,
+          198,
+          760,
+          328
+        ],
+        "draft_count": 3,
+        "single_row_ids": [
+          3494,
+          2034,
+          993
+        ],
+        "single_row_scores": [
+          21.375,
+          20.75,
+          20.375
+        ],
+        "sampled_ids": [
+          [
+            198,
+            760,
+            328,
+            3494
+          ]
+        ],
+        "num_sampled": [
+          4
+        ],
+        "witness_row": 3,
+        "single_row_matches_batched_top3_ids": true,
+        "single_row_matches_batched_top3_scores": true
+      },
+      "matching_log_rows": 2
+    }
+  },
+  "hidden_difference": {
+    "width": 2048,
+    "different_elements": 2025,
+    "max_abs": 2.125,
+    "relative_l2": 0.11469368689612684
+  }
+}
