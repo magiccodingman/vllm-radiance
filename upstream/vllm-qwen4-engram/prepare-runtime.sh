@@ -21,8 +21,9 @@ mkdir -- "$context"
 cp -- "$payload/Dockerfile.runtime" "$context/Dockerfile"
 cp -- "$repo/_patchlib.py" "$repo/patch_from_json_filter.py" "$repo/patch_qwen_tool_grammar.py" "$context/"
 cp -- "$repo/patch_chat_stream_tool_finish.py" "$repo/patch_completion_structured_reasoning.py" "$context/"
+cp -- "$repo/patch_quark_mxfp4_moe.py" "$context/"
 cp -- "$embedding" "$context/ngram_embedding.py"
 (
   cd -- "$context"
-  sha256sum Dockerfile _patchlib.py ngram_embedding.py patch_chat_stream_tool_finish.py patch_completion_structured_reasoning.py patch_from_json_filter.py patch_qwen_tool_grammar.py
+  sha256sum Dockerfile _patchlib.py ngram_embedding.py patch_chat_stream_tool_finish.py patch_completion_structured_reasoning.py patch_from_json_filter.py patch_quark_mxfp4_moe.py patch_qwen_tool_grammar.py
 )
