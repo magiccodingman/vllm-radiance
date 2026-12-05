@@ -1394,3 +1394,16 @@ divergences to the layer 0 input mix and an internal layer 3
 attention stage, and do not identify individual arithmetic
 operations or a correctness fix.
 Receipt: `qwen4-attention-substage-trace-IKr02wlE`.
+
+The standalone hyperconnection probe used the traced layer 0 input
+row and the exact checkpoint weights on one R9700. With the native
+ROCm unquantized GEMM dispatcher, normalization, down projection and
+SiLU were bit-exact between batch sizes 1 and 5,132. The up projection
+changed one element by 0.015625, and the mixed output changed one
+element by 0.00012207, the same magnitude measured at this boundary
+in the TP2 trace. The native route matched exactly at batch sizes
+2, 4, 8, and 64. Plain PyTorch linear moved the single-element
+difference to batch size 64. These results reproduce the
+batch-shape sensitivity at the shared up projection and leave
+end-to-end numerical qualification open.
+Receipt: `qwen4-hc-row-micro-Mh2YMA8h`.
