@@ -1,0 +1,29 @@
+{
+  "recipe_revision": "bc196071b37c2e14cb5b79c001aa4dd8e0726d15",
+  "pinned_source_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "recipe_image": "sha256:ce45ee0bc18784168dabfaa823447384945f34482a166478339172eb2a8cfa91",
+  "staged_candidate_image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "context_sha256": {
+    "Dockerfile": "a26649b6c9e66b8c61a5d04da1b6d4faa0401f872f011706610d425b465cefca",
+    "_patchlib.py": "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085",
+    "ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "patch_chat_stream_tool_finish.py": "00844844cd483ccb825210524527ab2e1814d0af87e7af8df8141ab0526a683b",
+    "patch_completion_structured_reasoning.py": "6f36d42200c8e721cd37cc696f7ac329827f118277a9c3a042a49e7863319cc3",
+    "patch_from_json_filter.py": "24b6604924b7e60b0d9e29b64b3accc7688022e678cffc77e903084fc0ed6b42",
+    "patch_quark_mxfp4_moe.py": "288393747e825e5aac57cd61719312fe42f86c7d82300c014f67a72eb5e46f2d",
+    "patch_qwen_tool_grammar.py": "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60"
+  },
+  "identical_inspected_module_sha256": {
+    "aiter/ops/triton/moe/moe_op_gemm_a16w4.py": "a914002e34e45a6d8ebe36b77f7b90734e0f8713c2816fe52649a1d69c54670e",
+    "vllm/model_executor/layers/fused_moe/experts/aiter_mxfp4_w4a16_moe.py": "54776ce9847ff5db434e4c51f3ca61f90f81de2d399961dcb8c9e85f1db739bc",
+    "vllm/model_executor/layers/quantization/quark/quark_moe.py": "470fa2686894aa56e31ed678c39884e313a90febdc0bc3c0007287ec03b9e815",
+    "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+    "vllm/entrypoints/openai/chat_completion/stream_processor.py": "1dcc99cb11beb85e6c5927a3238d544782b35748935479d584a0d833804b25be",
+    "vllm/entrypoints/openai/completion/serving.py": "0c60ddd9fb98051eb752aac405a0c1f4230b8dc0b0caaa51a4dabcef3c9c7253",
+    "vllm/v1/structured_output/__init__.py": "4d552d90bd877453b60d5d1febdf9473810aca19960b7d523219c8fe14dc2baa",
+    "vllm/v1/structured_output/backend_xgrammar.py": "391d139dfa9170dc41ab97806c1b32eff8ddff4f1b13d83aedf6f1a6e45cf31a",
+    "vllm/tool_parsers/structural_tag_registry.py": "cbcd3d7036c6e7d30df77255985f2c9f95c50e1f4b46aba880260ee3435d5503"
+  },
+  "identical_image_config_sha256": "20420ff1f34ba70446abeb29ff1c8427f5b8fd3bad4f82eebf899bc131d95fbe",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-runtime-recipe-quark-jhK6Y0Lg"
+}
