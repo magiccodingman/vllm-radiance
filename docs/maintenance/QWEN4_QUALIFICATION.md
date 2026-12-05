@@ -439,6 +439,20 @@ on ai-deploy and the seccomp extension matched the policy used in live runs.
 The qualification runs used direct Docker launches. Keep host KV disabled
 while the concurrent restore investigation remains open.
 
+For the 128K recovery-image reproduction, use context 131072, 16
+admitted sequences, prefill budget 6144, graph capture sizes
+`[1,2,4,8,16,32,64]`, and MTP depth 3. Enable the same peer IPC
+settings used in the dual-R9700 tests and the native Int64 compatibility
+switch. Use `cpu_offload:true` and `disk_offload:true` in the Engram
+configuration with the explicit `io_uring` reader. General model weight
+offload remains zero through the Compose command.
+
+The recovery image's rendered inference options, devices, memory limits
+and seccomp policy match the live tool test. The Compose example uses a
+named cache volume. The comparison also verified the stopped production
+container and rollback image IDs. No production startup was required.
+Receipt: `qwen4-recovery-deployment-render-DRaqNRQ1`.
+
 ### Source-built image and GDN resume
 
 The normal pinned ROCm bake recipe built the integrated source image

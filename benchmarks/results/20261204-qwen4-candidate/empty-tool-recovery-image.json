@@ -40,5 +40,13 @@
       "receipt_sha256": "50af4dda4b395363dfb64a67b55811ba04ef17efb886c5aee714919f6c3e9c98"
     }
   },
-  "finish_only_negative_control": "Failed as expected on the empty envelope"
+  "finish_only_negative_control": "Failed as expected on the empty envelope",
+  "deployment_render": {
+    "run": "qwen4-recovery-deployment-render-DRaqNRQ1",
+    "inference_parity": true,
+    "seccomp_parity": true,
+    "rollback_container_and_image_identity_verified": true,
+    "qualified_inference_context": 131072,
+    "tested_with_host_kv": false
+  }
 }
