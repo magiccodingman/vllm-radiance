@@ -10,8 +10,34 @@ def arguments():
     parser.add_argument("--base-url", required=True, help="Server root URL, without /v1")
     parser.add_argument("--model", required=True)
     parser.add_argument("--mode", choices=("plain", "json", "both"), default="both")
+    parser.add_argument("--stream", action="store_true", help="Reassemble server-sent events")
     parser.add_argument("--length", type=int, nargs="+", choices=(8192, 32512, 65024, 130048))
     return parser.parse_args()
+
+def collect_stream(response):
+    text_parts = []
+    ids = []
+    finish = None
+    usage = None
+    done = False
+    for line in response:
+        if not line.startswith(b"data: "):
+            continue
+        data = line[6:].strip()
+        if data == b"[DONE]":
+            done = True
+            break
+        event = json.loads(data)
+        usage = event.get("usage") or usage
+        for choice in event["choices"]:
+            text_parts.append(choice.get("text") or "")
+            ids.extend(choice.get("token_ids") or [])
+            finish = choice.get("finish_reason") or finish
+    if not done or usage is None or finish is None or len(ids) != usage["completion_tokens"]:
+        raise ValueError("Incomplete raw completion stream or token accounting")
+    return {"choices": [{"text": "".join(text_parts), "token_ids": ids, "finish_reason": finish}],
+            "usage": usage}
+
 
 def main():
     args = arguments()
@@ -20,7 +46,7 @@ def main():
         data = json.dumps({"model": args.model, **body}).encode()
         request = Request(args.base_url.rstrip("/") + path, data=data, headers={"Content-Type": "application/json"})
         with urlopen(request, timeout=180) as response:
-            return json.load(response)
+            return collect_stream(response) if body.get("stream") else json.load(response)
 
     def tokenize(text):
         return post("/tokenize", {"prompt": text, "add_special_tokens": False})["tokens"]
@@ -64,6 +90,8 @@ def main():
                        "return_token_ids": True, "cache_salt": f"qsa-retrieval-{length}-{mode}-{time.monotonic_ns()}"}
             if mode == "json":
                 payload["structured_outputs"] = {"json": schema}
+            if args.stream:
+                payload.update(stream=True, stream_options={"include_usage": True})
             began = time.monotonic()
             response = post("/v1/completions", payload)
             choice = response["choices"][0]
@@ -78,7 +106,7 @@ def main():
                     passed = False
             all_passed &= passed
             print(json.dumps({"length": length, "mode": mode, "needle_region_start": len(start) + offset,
-                              "expected": expected, "answer": answer, "passed": passed,
+                              "expected": expected, "answer": answer, "passed": passed, "stream": args.stream,
                               "exact_plain_response": answer == expected if mode == "plain" else None,
                               "ids": choice["token_ids"], "finish": choice["finish_reason"],
                               "elapsed_s": time.monotonic() - began,
