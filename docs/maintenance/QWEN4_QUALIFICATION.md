@@ -807,6 +807,27 @@ The strict gate recorded that run as a failure. Concurrent host KV
 requires separate exact restore evidence.
 [Predecessor soak failure](../../benchmarks/results/20261204-qwen4-candidate/packaged-soak-preemption.json).
 
+To reproduce the measured profile, use the integrated image and the
+checkpoint, PCI render nodes, and scoped seccomp profile described above.
+Apply these values in the Compose environment file. The 16-sequence
+setting is an admission limit. Measured active concurrency is in the
+table. The metrics replay additionally enabled prompt-token details and
+iteration histogram boundaries at 4,351 and 6,144.
+
+```dotenv
+QWEN4_CONTEXT=131072
+QWEN4_MAX_NUM_SEQS=16
+QWEN4_PREFILL_BUDGET=6144
+QWEN4_GRAPH_CAPTURE_SIZES=[1,2,4,8,16,32,64]
+QWEN4_MTP_TOKENS=3
+QWEN4_NCCL_P2P_DISABLE=0
+QWEN4_HSA_FINE_GRAIN_PCIE=1
+QWEN4_HSA_LEGACY_IPC=0
+QWEN4_ENGRAM_CONFIG='{"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring"}'
+RADIANCE_QWEN_INT64_BOUND_COMPAT=1
+QWEN4_KV_CACHE_BYTES=2684354560
+```
+
 ### Operational candidate and rollback record
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
