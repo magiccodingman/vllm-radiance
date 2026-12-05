@@ -1253,6 +1253,13 @@ events. This supports larger reusable prefix residency with disk-backed
 Engram. Concurrent restore equivalence and sustained host KV behavior remain
 separate qualification requirements.
 
+Replay the comparison as `qwen4-host-kv-retention-live` with a dedicated
+loopback development endpoint whose local prefix cache can be reset.
+Use `QWEN4_HOST_KV_EXPECT=evicted` for the 12 GiB arm and `retained` for
+the 20 GiB arm. Set `QWEN4_CGROUP` to that container's cgroup v2 path.
+Run each arm on a fresh server with the same image, FP8 KV, MTP3 and
+io_uring Engram. The gate requires exact output IDs in both arms.
+
 Receipt: [host KV retention](../../benchmarks/results/20261204-qwen4-candidate/host-kv-retention.json).
 
 ### Visible tool calls and stream finish reasons

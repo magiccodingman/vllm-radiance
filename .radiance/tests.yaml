@@ -121,6 +121,7 @@ profiles:
     - qwen4-native-int64-image
     - qwen4-engram-reader-image
     - qwen4-native-kv-restore-image
+    - qwen4-host-kv-retention-live
     - qwen4-engram-reader-graph
     - qwen4-qsa-fp8-oracle
     - qwen4-gdn-triton-oracle
@@ -725,6 +726,14 @@ tests:
   automatic: false
   ci: false
   description: With the pinned local tokenizer, validate two calls and empty-envelope recovery across three chunkings.
+- id: qwen4-host-kv-retention-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, kv-offload]
+  command: 'python benchmarks/bin/check_qwen4_host_kv_retention.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --cgroup "$QWEN4_CGROUP" --capture-root "$RUN_ROOT/host-kv-$QWEN4_HOST_KV_EXPECT" --expect "$QWEN4_HOST_KV_EXPECT"'
+  automatic: false
+  ci: false
+  description: On a dedicated 128K server, verify exact serialized output and host restore or eviction after matched distinct writes.
 - id: qwen4-long-context-tool-live
   class: correctness
   hardware: r9700-tp2
