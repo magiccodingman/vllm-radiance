@@ -95,6 +95,16 @@ patches:
       kind: radiance-local
       evidence: docs/maintenance/QWEN4_QUALIFICATION.md
     remove_when: Upstream counts visible deltas and passes the installed-image and live stream gates.
+  patch_completion_structured_reasoning:
+    activation: indirect
+    areas: [qwen4, parser, structured-output]
+    runner: independent
+    reason: Engage grammar at token one for raw completions with a structured output request.
+    tests_add: [raw-completion-structured-reasoning-image]
+    provenance:
+      kind: radiance-local
+      evidence: docs/maintenance/QWEN4_QUALIFICATION.md
+    remove_when: The pinned upstream enforces structured output from the first raw completion token.
   patch_qwen_tool_grammar:
     areas:
     - parser

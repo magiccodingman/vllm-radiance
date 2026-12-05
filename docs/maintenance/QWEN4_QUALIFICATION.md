@@ -1650,3 +1650,22 @@ The forced cap fails the exact-output gate. Preserve the negative result
 and keep the port outside the packaged Qwen4 runtime. The comparison needs
 repeated same-width scheduling controls before attributing the mismatch to
 the policy. Receipt: [short-draft TP2 test](../../benchmarks/results/20261204-qwen4-candidate/legacy-mtp-port-short-draft.json).
+
+### Structured output on raw completions
+
+The Compose restart candidate retrieved the correct code in all four
+long-context cases. At 65,024 input tokens, the raw plain response added
+punctuation and failed its first-line format check. At 130,048 input tokens,
+the raw JSON response returned the correct object, followed it with unrelated
+text, and exhausted the generation budget. The strict JSON gate failed.
+The native tokenizer and XGrammar replay rejected the first archived token.
+The Qwen4 reasoning adapter found no reasoning end in those output tokens.
+
+The raw completion frontend returns generated text in one channel. Its
+structured requests now set the engine reasoning state to ended when
+generation begins, so JSON constraints apply from the first token. The
+change is scoped to structured raw completions. The image gate
+`raw-completion-structured-reasoning-image` passed on the isolated derivative
+and failed on its unmodified parent. The matched TP2 MTP3 replay at 8,192 and
+130,048 input tokens is pending. Keep the original retrieval result until the
+live replay establishes a replacement.
