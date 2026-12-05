@@ -1615,3 +1615,17 @@ The isolated change leaves substantial residual error and does not
 qualify end-to-end invariance. Keep the shipped kernel and use this
 result to bound the contribution of WY input rounding.
 Receipt: [matched WY compensation](../../benchmarks/results/20261204-qwen4-candidate/gdn-wy-compensation.json).
+
+### Legacy MTP early termination
+
+The Qwen3.8 FP8 TP2 eager smoke matched all six cases with the default
+ported policy, but the bounded activation trace sampled only width 3.
+A subsequent forced-short arm verified 32 width-one observations
+across the two ranks. Five cases matched the preserved fixed-width
+control, including all named-tool arguments. One concurrent C# unit-test
+completion diverged at token offset 30 (zero-based).
+
+The forced cap fails the exact-output gate. Preserve the negative result
+and keep the port outside the packaged Qwen4 runtime. The comparison needs
+repeated same-width scheduling controls before attributing the mismatch to
+the policy. Receipt: [short-draft TP2 test](../../benchmarks/results/20261204-qwen4-candidate/legacy-mtp-port-short-draft.json).
