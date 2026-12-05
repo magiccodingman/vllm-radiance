@@ -20,7 +20,19 @@
     "archived_native_tokens_with_exact_values": 6,
     "xgrammar_request_isolation_and_termination": true,
     "native_int64_grammar_and_isolation": true,
-    "qwen_history_replay": 9
+    "qwen_history_replay": 9,
+    "engram_reader_cpu": {
+      "pread": {
+        "active_backend": "pread",
+        "passed": 26,
+        "receipt_sha256": "136e837d91a050399e7fe5abaeea2c793391dc101730a0c01447feac02ae4699"
+      },
+      "io_uring": {
+        "active_backend": "io_uring",
+        "passed": 26,
+        "receipt_sha256": "653d47ed1774dcc3e584c3abcdc8760931bd55651c626f26a2bcb9f52d1deb9f"
+      }
+    }
   },
   "finish_only_negative_control": "Failed as expected on the empty envelope"
 }
