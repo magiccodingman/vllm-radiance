@@ -20,8 +20,12 @@ on ROCm with pipeline parallel size one.
 
 Build the separate experimental image from the verified local Qwen4
 runtime. The recipe checks the two source files before and after patching.
-Mount the pinned draft checkpoint read-only at `/models/qwen4-dflash2`
-and set the candidate's speculative config to:
+Use the separate [draft mount override](../../docker-compose.qwen4.dflash2.example.yml)
+with the standalone Qwen4 Compose file. Set `QWEN4_IMAGE` to the
+experimental build, `QWEN4_DFLASH2_DRAFT_DIR` to the pinned local draft
+directory, and `QWEN4_SPECULATIVE_CONFIG` to this JSON value in the
+experiment’s environment file. The override mounts the draft read-only
+at `/models/qwen4-dflash2`.
 
 ```json
 {"method":"dflash","model":"/models/qwen4-dflash2","num_speculative_tokens":3,"draft_tensor_parallel_size":2}
@@ -30,8 +34,17 @@ and set the candidate's speculative config to:
 ```bash
 docker build --network none --pull=false \
   --build-arg QWEN4_RUNTIME_IMAGE="$VERIFIED_QWEN4_RUNTIME_TAG" \
+  --tag radiance-local:qwen4-dflash2-experiment \
   -f upstream/vllm-qwen4-engram/Dockerfile.dflash2 \
   upstream/vllm-qwen4-engram
+```
+
+Render the experimental settings before starting an isolated project:
+
+```bash
+docker compose --project-name qwen4-dflash2 --env-file "$QWEN4_EXPERIMENT_ENV" \
+  -f docker-compose.qwen4.example.yml \
+  -f docker-compose.qwen4.dflash2.example.yml config
 ```
 
 The draft weights are supplied separately. The image contains only the
