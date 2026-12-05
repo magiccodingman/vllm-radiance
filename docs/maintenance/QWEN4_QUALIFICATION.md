@@ -1526,3 +1526,16 @@ state reset. It argues against substituting sequential recurrence
 for long chunks. A short-tail dispatch still needs an end-to-end
 numerical and timing control before it can change a serving profile.
 Receipt: `qwen4-gdn-precision-cost-Sd4MssyA`.
+
+### Independent GDN recurrence regression
+
+The installed-image oracle compares both native Triton recurrence paths with
+an FP64 CPU implementation at the Qwen4 TP2 rank shape. Two seeded fixtures
+cover 1, 63, 64, 65, and 129 tokens with nonzero initial state. All ten cases
+passed on one R9700. Maximum relative L2 was 2.16e-05 for generic recurrent
+output and 2.47e-07 for its final state. The respective chunked-path
+maxima were 0.00411 and 0.00305. These are synthetic kernel
+results. Live cached-prefix equivalence and request-shape stability remain
+separate gates.
+
+Receipt: [GDN recurrence reference](../../benchmarks/results/20261204-qwen4-candidate/gdn-recurrence-reference.json).

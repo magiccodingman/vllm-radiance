@@ -122,6 +122,7 @@ profiles:
     - qwen4-qsa-fp8-oracle
     - qwen4-gdn-triton-oracle
     - qwen4-gdn-chunk-resume
+    - qwen4-gdn-recurrence-reference
     - qwen4-xgrammar-live
     - gdn-prefix-resume-live
     - client-tool-live
@@ -665,6 +666,14 @@ tests:
   automatic: false
   ci: false
   description: On one visible R9700, require exact native prefill outputs and FP32 recurrent state at the measured Qwen4 split boundary, using the per-rank TP2 shape.
+- id: qwen4-gdn-recurrence-reference
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: python benchmarks/bin/check_qwen4_gdn_recurrence_reference.py
+  automatic: false
+  ci: false
+  description: On one visible R9700, compare installed generic recurrent and chunked GDN against independent FP64 arithmetic across the native 64-token chunk boundary.
 - id: qwen4-gdn-triton-oracle
   class: correctness
   hardware: r9700
