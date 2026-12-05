@@ -1210,6 +1210,14 @@ production container and image identity matched the private rollback
 record. Verification was render-only.
 Receipt: `qwen4-int64-deployment-render-0rYS9tP1`.
 
+The rollback preflight also verified that the original image remains
+available locally by exact ID, the preserved production container is
+exited, and the production Compose files and environment match the
+root-private archive byte for byte. The check reported file equality
+and omitted secret values. A restart drill needs a separate authorized
+production transition.
+Receipt: `qwen4-rollback-preflight-HussGtSb`.
+
 ### Exact-image strict streaming repeat
 
 The canonical long-context replay on the assembled Int64 candidate
