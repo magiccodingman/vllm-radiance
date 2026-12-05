@@ -28,7 +28,7 @@ to trace its inputs and the distinct rebuild identity.
 | Sustained load | [Shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json), [peer IPC soak](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-mixed-soak.json) |
 | Unpacked Triton GDN candidate | [Matched MTP probes and throughput](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json), [restart and live correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-live-gates.json), [216-request soak](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-mixed-soak.json) |
 | Existing Quark support | [Installed numerical oracle](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-gpu-oracle.json), [TP2 serving](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-tp2-serving.json) |
-| Deployment | [Recorded serving arguments](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
+| Deployment | [Final image Compose render and rollback identity](../../benchmarks/results/20261204-qwen4-candidate/final-image-deployment-render.json), [operating envelope](#shared-memory-operating-envelope) |
 
 Keep the concurrency limits and Engram placement specific to the
 tested profile. Concurrent host KV restore remains outside it. Four matched
@@ -1024,6 +1024,17 @@ QWEN4_KV_CACHE_BYTES=2684354560
 ```
 
 ### Operational candidate and rollback record
+
+For the width-7-corrected image, use the rendered operational input in
+the ai-deploy scratch receipt `qwen4-final-image-deployment-render-PwaaCwmL`.
+It pins the exact local image ID, maps the two R9700 PCI render nodes,
+and uses the same service settings as the final release-gate run apart
+from the two benchmark telemetry options. The service binds loopback
+and limits total container memory and swap accounting to 44 GiB with
+no container swap allowance. The preserved production container and
+both private inspect records agree on the rollback image.
+[Final deployment render](../../benchmarks/results/20261204-qwen4-candidate/final-image-deployment-render.json).
+
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
 a rendered Compose configuration and input environment for the exact
