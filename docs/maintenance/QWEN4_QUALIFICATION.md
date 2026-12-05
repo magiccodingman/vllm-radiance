@@ -1478,3 +1478,15 @@ contributor. The remaining error calls for a comparison of gate
 arithmetic and reduction or intermediate precision rather than a
 serving-wide normalization change.
 Receipt: `qwen4-gdn-normalization-ab-PRc6KknZ`.
+
+With identical prepared Q, K, V and gate tensors, generic recurrent
+decode exactly matched the BF16-rounded FP64 recurrence output in
+all four one-token cases. Its state relative L2 error was below
+(5.1 \times 10^{-8}). Chunked prefill still differed from that same
+reference by 0.00271–0.00354 in output and 0.00160–0.00218 in state.
+These are the residual errors seen after matching normalization.
+The test isolates the remaining difference to chunk recurrence
+arithmetic or intermediate precision for this fixture, independent
+of different gate inputs. The reference covers one token and does
+not qualify a replacement for the long-context prefill kernel.
+Receipt: `qwen4-gdn-identical-gates-BA59qGgd`.
