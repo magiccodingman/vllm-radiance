@@ -1407,3 +1407,14 @@ difference to batch size 64. These results reproduce the
 batch-shape sensitivity at the shared up projection and leave
 end-to-end numerical qualification open.
 Receipt: `qwen4-hc-row-micro-Mh2YMA8h`.
+
+The upstream batch-invariant linear kernel, called only for the
+isolated captured up projection, was bit-exact across 1, 2, 4, 8,
+64 and 5,132 rows. It consistently rounded one element differently
+from the FP64 CPU reference rounded to BF16. Native ROCm matched
+that reference at one row and changed one element at 5,132.
+The large warm microbenchmark averaged 629 µs with invariant
+linear versus 446 µs with native dispatch. This identifies a
+candidate for a scoped numerical control. It does not establish an
+end-to-end fix or justify changing the production route.
+Receipt: `qwen4-hc-up-invariance-tcc7CoGw`.
