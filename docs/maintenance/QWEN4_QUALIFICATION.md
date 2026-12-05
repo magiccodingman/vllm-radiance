@@ -313,6 +313,18 @@ guards while assessing native replacements and overlap with existing
 Radiance behavior. This does not qualify the legacy release stack on
 the candidate base. Receipt: `qwen4-stack-overlay-audit-CJeGcyoL`.
 
+Use the following evidence before retiring or porting the remaining
+overlays in a unified stack upgrade.
+
+| Legacy overlays | Pinned upstream behavior | Evidence still required |
+| --- | --- | --- |
+| Skinny GEMM | The native ROCm dispatcher has an RDNA4 SWMMAC route for 5–8 activation rows. The Radiance shape table covers selected BF16 projections at 6–16 rows. | Compare ship-relevant legacy shapes, especially rows 9–16, against the native route for dispatch, exact outputs, and latency. |
+| GDN AITER prefill | Qwen4 selected native Triton/FLA. The legacy HIP overlay targets a separate backend and its scheduling anchor matched three sites. | Qualify the corresponding legacy profile before changing the route or porting the overlay. |
+| MTP loopbreak and dynamic width | The native MTP3 serving candidate passed its targeted gates. The legacy observer and proposal-width hooks drifted with the worker and scheduler. | Verify per-request proposal widths, empty-draft handling and fixed-width fallback on the legacy workload. |
+| Composite top-k | The upstream dispatcher uses its native Triton route when the vocabulary is supported. It no longer receives Radiance's CPU mirror bound. | Measure exact masks and small-k cost at the production vocabulary and rejection batch sizes before choosing either dispatch. |
+| Quark MXFP4 dense and expert dispatch, BF16 MTP | The Qwen4 FP8 checkpoint does not exercise these Quark paths. The exact !56 build validates the existing release stack. | Repeat installed Quark dispatch, oracle, and stock/native TP2 comparisons on the new stack before declaring preservation. |
+| KV group sizing, host registration, lifecycle and restore | The planner uses per-layer manager policies. The native allocator and serialized connector restore checks passed in the candidate image. | Verify lifecycle and rollback semantics, shared-region registration and exact concurrent restore on the new stack. |
+
 The Transformers filter drift was a guarded placement change. Later
 Transformers releases register two more template globals after the previous
 anchor. The compatibility patch now matches the common registration block
