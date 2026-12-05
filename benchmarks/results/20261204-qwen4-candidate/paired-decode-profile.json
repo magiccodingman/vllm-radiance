@@ -1,0 +1,593 @@
+{
+  "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-paired-decode-profile-Zjwe6xDi",
+  "verified_completions": {
+    "parent": {
+      "wall_seconds_unprofiled": [
+        1.191244,
+        1.183835,
+        1.184809
+      ],
+      "wall_seconds_unprofiled_median": 1.184809,
+      "output_token_sha256": "42f13e667720ffc9e318d01db316ef54bfb4e6c20ea9490f93d90592462dea25",
+      "traces": {
+        "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796452550394815607.pt.trace.json.gz": "e4b0f76e2f83cb5945409d79222134fe5e7ebd6c219ac471baffd4b2eb7b759e",
+        "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796452550393984932.pt.trace.json.gz": "29e1ead8b6119b7fa20addaa420898d175f9815d8eeae87a2fe701bdc26bfe67"
+      }
+    },
+    "candidate": {
+      "wall_seconds_unprofiled": [
+        1.373575,
+        1.376832,
+        1.369607
+      ],
+      "wall_seconds_unprofiled_median": 1.373575,
+      "output_token_sha256": "42f13e667720ffc9e318d01db316ef54bfb4e6c20ea9490f93d90592462dea25",
+      "traces": {
+        "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796452760600648738.pt.trace.json.gz": "23bfc876adf0b414b210dfa83be22fe57bde8497b2226e434f6069c597baca35",
+        "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796452760601096810.pt.trace.json.gz": "9f8c6b4893709808e24c6f4fcab9777be24f1d12d29ff94aa80e3f225edfc70f"
+      }
+    }
+  },
+  "parent": {
+    "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796452550394815607.pt.trace.json.gz": {
+      "event_counts": {
+        "user_annotation": 40,
+        "cpu_op": 19320,
+        "cuda_runtime": 7828,
+        "kernel": 34100,
+        "gpu_user_annotation": 60,
+        "Trace": 1
+      },
+      "gpu_events": 34100,
+      "gpu_event_time_msec": 428.271,
+      "gpu_busy_union_msec": 386.686,
+      "groups_by_name_msec": {
+        "other": 264.621,
+        "qsa": 10.502,
+        "collectives": 54.91,
+        "gdn": 10.543,
+        "moe": 87.694
+      },
+      "top_gpu": [
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 4160,
+          "total_msec": 81.767
+        },
+        {
+          "name": "fused_moe_kernel.kd",
+          "calls": 1720,
+          "total_msec": 78.096
+        },
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 2000,
+          "total_msec": 53.479
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 580,
+          "total_msec": 52.32
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 3600,
+          "total_msec": 38.073
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 1420,
+          "total_msec": 24.989
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_",
+          "calls": 20,
+          "total_msec": 16.93
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::bina",
+          "calls": 860,
+          "total_msec": 10.144
+        },
+        {
+          "name": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, i",
+          "calls": 860,
+          "total_msec": 8.31
+        },
+        {
+          "name": "_gdn_mtp_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 8.261
+        },
+        {
+          "name": "_causal_conv1d_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 5.744
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lam",
+          "calls": 860,
+          "total_msec": 4.972
+        },
+        {
+          "name": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 260,
+          "total_msec": 4.167
+        },
+        {
+          "name": "_hc_combine_norm_kernel.kd",
+          "calls": 1700,
+          "total_msec": 2.958
+        },
+        {
+          "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clo",
+          "calls": 860,
+          "total_msec": 2.909
+        },
+        {
+          "name": "__amd_rocclr_copyBuffer.kd",
+          "calls": 1560,
+          "total_msec": 2.675
+        }
+      ]
+    },
+    "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796452550393984932.pt.trace.json.gz": {
+      "event_counts": {
+        "user_annotation": 40,
+        "cpu_op": 19320,
+        "cuda_runtime": 7831,
+        "kernel": 34100,
+        "gpu_user_annotation": 60,
+        "Trace": 1
+      },
+      "gpu_events": 34100,
+      "gpu_event_time_msec": 528.431,
+      "gpu_busy_union_msec": 510.618,
+      "groups_by_name_msec": {
+        "other": 194.864,
+        "qsa": 8.548,
+        "collectives": 240.637,
+        "gdn": 5.518,
+        "moe": 78.865
+      },
+      "top_gpu": [
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 2000,
+          "total_msec": 239.603
+        },
+        {
+          "name": "fused_moe_kernel.kd",
+          "calls": 1720,
+          "total_msec": 71.811
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 4160,
+          "total_msec": 63.978
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 580,
+          "total_msec": 52.308
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 3600,
+          "total_msec": 29.137
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_",
+          "calls": 20,
+          "total_msec": 16.695
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::bina",
+          "calls": 860,
+          "total_msec": 8.464
+        },
+        {
+          "name": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, i",
+          "calls": 860,
+          "total_msec": 5.942
+        },
+        {
+          "name": "_gdn_mtp_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 4.678
+        },
+        {
+          "name": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 260,
+          "total_msec": 4.074
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 1420,
+          "total_msec": 2.745
+        },
+        {
+          "name": "_hc_combine_norm_kernel.kd",
+          "calls": 1700,
+          "total_msec": 2.698
+        },
+        {
+          "name": "_hc_gate_mix_kernel.kd",
+          "calls": 1800,
+          "total_msec": 2.235
+        },
+        {
+          "name": "__amd_rocclr_copyBuffer.kd",
+          "calls": 1560,
+          "total_msec": 2.108
+        },
+        {
+          "name": "_hc_silu_kernel.kd",
+          "calls": 1800,
+          "total_msec": 1.748
+        },
+        {
+          "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clo",
+          "calls": 860,
+          "total_msec": 1.638
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796452760600648738.pt.trace.json.gz": {
+      "event_counts": {
+        "user_annotation": 40,
+        "cpu_op": 19320,
+        "cuda_runtime": 7931,
+        "kernel": 34100,
+        "gpu_user_annotation": 60,
+        "Trace": 1
+      },
+      "gpu_events": 34100,
+      "gpu_event_time_msec": 589.339,
+      "gpu_busy_union_msec": 570.033,
+      "groups_by_name_msec": {
+        "other": 196.987,
+        "qsa": 8.633,
+        "collectives": 299.214,
+        "gdn": 5.58,
+        "moe": 78.925
+      },
+      "top_gpu": [
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 2000,
+          "total_msec": 298.155
+        },
+        {
+          "name": "fused_moe_kernel.kd",
+          "calls": 1720,
+          "total_msec": 71.947
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 4160,
+          "total_msec": 64.146
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 580,
+          "total_msec": 52.32
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 3600,
+          "total_msec": 29.239
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_",
+          "calls": 20,
+          "total_msec": 16.687
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::bina",
+          "calls": 860,
+          "total_msec": 10.042
+        },
+        {
+          "name": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, i",
+          "calls": 860,
+          "total_msec": 5.865
+        },
+        {
+          "name": "_gdn_mtp_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 4.725
+        },
+        {
+          "name": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 260,
+          "total_msec": 4.123
+        },
+        {
+          "name": "_hc_combine_norm_kernel.kd",
+          "calls": 1700,
+          "total_msec": 2.733
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 1420,
+          "total_msec": 2.689
+        },
+        {
+          "name": "_hc_gate_mix_kernel.kd",
+          "calls": 1800,
+          "total_msec": 2.267
+        },
+        {
+          "name": "__amd_rocclr_copyBuffer.kd",
+          "calls": 1560,
+          "total_msec": 2.121
+        },
+        {
+          "name": "_hc_silu_kernel.kd",
+          "calls": 1800,
+          "total_msec": 1.859
+        },
+        {
+          "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clo",
+          "calls": 860,
+          "total_msec": 1.658
+        }
+      ]
+    },
+    "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796452760601096810.pt.trace.json.gz": {
+      "event_counts": {
+        "user_annotation": 40,
+        "cpu_op": 19320,
+        "cuda_runtime": 7833,
+        "kernel": 34100,
+        "gpu_user_annotation": 60,
+        "Trace": 1
+      },
+      "gpu_events": 34100,
+      "gpu_event_time_msec": 395.247,
+      "gpu_busy_union_msec": 391.368,
+      "groups_by_name_msec": {
+        "other": 236.748,
+        "qsa": 9.65,
+        "collectives": 50.539,
+        "gdn": 8.557,
+        "moe": 89.754
+      },
+      "top_gpu": [
+        {
+          "name": "fused_moe_kernel.kd",
+          "calls": 1720,
+          "total_msec": 79.306
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 4160,
+          "total_msec": 73.715
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 580,
+          "total_msec": 52.298
+        },
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 2000,
+          "total_msec": 49.27
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 3600,
+          "total_msec": 35.86
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_",
+          "calls": 20,
+          "total_msec": 16.866
+        },
+        {
+          "name": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, i",
+          "calls": 860,
+          "total_msec": 9.184
+        },
+        {
+          "name": "_gdn_mtp_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 7.641
+        },
+        {
+          "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, i",
+          "calls": 1420,
+          "total_msec": 7.111
+        },
+        {
+          "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clo",
+          "calls": 860,
+          "total_msec": 5.723
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::bina",
+          "calls": 860,
+          "total_msec": 5.594
+        },
+        {
+          "name": "triton_poi_fused_mul_silu_slice_0.kd",
+          "calls": 860,
+          "total_msec": 5.067
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lam",
+          "calls": 860,
+          "total_msec": 4.926
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>) [clone .kd]",
+          "calls": 900,
+          "total_msec": 4.785
+        },
+        {
+          "name": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 260,
+          "total_msec": 4.211
+        },
+        {
+          "name": "_causal_conv1d_update_kernel.kd",
+          "calls": 600,
+          "total_msec": 3.891
+        }
+      ]
+    }
+  },
+  "largest_per_rank_deltas": {
+    "rank0": [
+      {
+        "category": "kernel",
+        "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+        "parent_calls": 2000,
+        "candidate_calls": 2000,
+        "parent_median_us": 25.799,
+        "candidate_median_us": 80.08,
+        "delta_total_ms": 244.676
+      },
+      {
+        "category": "cuda_runtime",
+        "name": "hipStreamSynchronize",
+        "parent_calls": 20,
+        "candidate_calls": 20,
+        "parent_median_us": 25321.911,
+        "candidate_median_us": 24665.957,
+        "delta_total_ms": 66.583
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 1420,
+        "candidate_calls": 1420,
+        "parent_median_us": 2.119,
+        "candidate_median_us": 1.919,
+        "delta_total_ms": -22.3
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 4160,
+        "candidate_calls": 4160,
+        "parent_median_us": 16.119,
+        "candidate_median_us": 8.279,
+        "delta_total_ms": -17.621
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 3600,
+        "candidate_calls": 3600,
+        "parent_median_us": 13.039,
+        "candidate_median_us": 6.439,
+        "delta_total_ms": -8.833
+      },
+      {
+        "category": "cuda_runtime",
+        "name": "hipDeviceSynchronize",
+        "parent_calls": 1,
+        "candidate_calls": 1,
+        "parent_median_us": 27564.957,
+        "candidate_median_us": 20112.948,
+        "delta_total_ms": -7.452
+      },
+      {
+        "category": "kernel",
+        "name": "fused_moe_kernel.kd",
+        "parent_calls": 1720,
+        "candidate_calls": 1720,
+        "parent_median_us": 35.659,
+        "candidate_median_us": 29.039,
+        "delta_total_ms": -6.149
+      },
+      {
+        "category": "kernel",
+        "name": "_causal_conv1d_update_kernel.kd",
+        "parent_calls": 600,
+        "candidate_calls": 600,
+        "parent_median_us": 11.2,
+        "candidate_median_us": 2.359,
+        "delta_total_ms": -4.303
+      }
+    ],
+    "rank1": [
+      {
+        "category": "kernel",
+        "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+        "parent_calls": 2000,
+        "candidate_calls": 2000,
+        "parent_median_us": 140.741,
+        "candidate_median_us": 22.579,
+        "delta_total_ms": -190.332
+      },
+      {
+        "category": "cuda_runtime",
+        "name": "hipStreamSynchronize",
+        "parent_calls": 20,
+        "candidate_calls": 20,
+        "parent_median_us": 25457.469,
+        "candidate_median_us": 24568.974,
+        "delta_total_ms": 62.456
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 4160,
+        "candidate_calls": 4160,
+        "parent_median_us": 8.279,
+        "candidate_median_us": 14.579,
+        "delta_total_ms": 9.737
+      },
+      {
+        "category": "cuda_runtime",
+        "name": "hipDeviceSynchronize",
+        "parent_calls": 1,
+        "candidate_calls": 1,
+        "parent_median_us": 27867.462,
+        "candidate_median_us": 20360.933,
+        "delta_total_ms": -7.507
+      },
+      {
+        "category": "kernel",
+        "name": "fused_moe_kernel.kd",
+        "parent_calls": 1720,
+        "candidate_calls": 1720,
+        "parent_median_us": 28.799,
+        "candidate_median_us": 37.66,
+        "delta_total_ms": 7.495
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 3600,
+        "candidate_calls": 3600,
+        "parent_median_us": 6.399,
+        "candidate_median_us": 10.679,
+        "delta_total_ms": 6.723
+      },
+      {
+        "category": "kernel",
+        "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 1, 16, 8, 4, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+        "parent_calls": 1420,
+        "candidate_calls": 1420,
+        "parent_median_us": 1.959,
+        "candidate_median_us": 2.079,
+        "delta_total_ms": 4.366
+      },
+      {
+        "category": "kernel",
+        "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clone .kd]",
+        "parent_calls": 860,
+        "candidate_calls": 860,
+        "parent_median_us": 1.879,
+        "candidate_median_us": 2.399,
+        "delta_total_ms": 4.085
+      }
+    ]
+  }
+}
