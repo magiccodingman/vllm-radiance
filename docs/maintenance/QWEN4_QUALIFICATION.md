@@ -841,12 +841,19 @@ the peer-IPC soak. Concurrent host KV was disabled in both profiles.
 | 130,048 | 2 / 2 | 39.84 s | 34.89 |
 
 For mixed contexts, median wave throughput was 1.7–3.2% lower with
-shared memory. For interactive coding, shared memory is the recommended
-starting point on ai-deploy based on the 38% median decode gain in the
-matched coding replay. Use peer IPC for prefill-heavy deployments when
-the host transport checks pass and representative workload measurements
-favor it. Keep the same model, KV budget, and admission limits when
-comparing the two profiles.
+shared memory. The focused coding replay gained 38% median decode
+throughput. In the broader BetterBench replay, shared memory improved
+coding from 78.8 to 83.1 decode TPS and concurrency-one aggregate output
+from 88.5 to 107.4 TPS. Peer IPC led the weighted four-category
+single-stream result at 83.9 versus 80.2 TPS and the concurrency-four
+aggregate at 180.2 versus 172.4 TPS. The broader replay also passed all
+40 open-object wire cases and all four XGrammar isolation cases.
+
+Start with shared memory for interactive coding on ai-deploy. Peer IPC
+remains an option when host transport checks pass and representative
+workloads favor it. Keep the same model, KV budget, and admission limits
+when comparing the two profiles.
+[Broader BetterBench and wire receipts](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-release-gpu.json).
 
 [Strict shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json).
 
