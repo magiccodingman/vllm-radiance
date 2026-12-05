@@ -1279,6 +1279,11 @@ use direct io_uring Engram and device FP8 KV.
 [Live gates](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-live-gates.json) ·
 [Mixed-context soak](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-mixed-soak.json).
 
+Fresh matched boots of the unpacked Triton graph profile also passed
+the permanent MTP witness gate (12/12 exact) and the registered
+release equivalence verifier on all eight fixed-prompt requests.
+[Matched release correctness](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-release-equivalence.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
