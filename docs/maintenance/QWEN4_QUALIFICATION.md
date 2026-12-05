@@ -1217,3 +1217,19 @@ contract. The fixture bypasses projections, convolution, QSA, model
 activations and collectives. It isolates the recurrence and leaves
 the end-to-end drift unresolved.
 Receipt: `qwen4-gdn-chunk-oracle-N4IEUcCl`.
+
+### Strict streaming token traces
+
+Seven follow-up streams and one non-streaming control emitted one
+complete native Qwen4 tool call on the exact assembled image. Both
+the active-reasoning and `reasoning_effort=none` requests worked in
+this sample. Raw token IDs decode to the native tool-open and
+tool-close markers in every complete capture, and the shared client
+validator accepted the nested values in the first seven captures.
+The earlier `off` API request was rejected at admission; the native
+renderer maps the valid API value `none` to its internal off mode.
+The successful repetitions do not explain the original missing call,
+whose stream lacked raw token IDs. The canonical gate now runs
+three byte-identical strict streaming attempts per context.
+Receipts: `qwen4-strict-stream-token-trace-WPnWvMIF`,
+`qwen4-strict-stream-followup-zArHEMG5`.
