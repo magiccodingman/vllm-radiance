@@ -1292,6 +1292,23 @@ output rose from 70.2 to 78.4 TPS at C1, 85.5 to 126.2 at C2,
 requests succeeded. This is the broader comparison for the 8K profile.
 [Standard BetterBench](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-standard-betterbench.json).
 
+On the unpacked Triton graph profile with MTP3 and device FP8 KV,
+pinned RAM and direct io_uring Engram returned identical output IDs and
+finish reasons for all 16 matched requests across 8K, 32K, and 128K.
+Both ran two 130,048-token requests concurrently on each repetition.
+At that length, median wave TTFT was 40.20–40.39 s with RAM and
+40.71–41.08 s with io_uring. Sampled host memory stayed above 19.93 GiB
+available for RAM and 40.14 GiB for io_uring. The RAM container reached
+its 44 GiB limit and counted 42 memory-limit events during timed waves.
+The disk container peaked at 14.01 GiB with zero limit events. Both
+had zero container swap, OOM, and scheduler preemptions.
+
+Direct io_uring is the production candidate's Engram configuration on
+this 64 GB host. Keep RAM available as a functional fallback with its
+measured memory cost. Keep concurrent host KV restore outside the
+candidate profile pending exact live equivalence.
+[Final-profile Engram placement comparison](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-engram-placement.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
