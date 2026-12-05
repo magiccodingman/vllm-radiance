@@ -1,0 +1,48 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "run": "qwen4-final-image-native-oracles-bFzAVUo8",
+  "control_restore_passed": true,
+  "inputs_sha256": "628ef11f91e599b092d6c702b6ef564a582680b3f1e20d487c4007f9476e0da1",
+  "gates": {
+    "qsa": {
+      "exit": 0,
+      "pytest_passed": 10,
+      "log_sha256": "7ae7f2e14fe7fd22cdc808079fb38b4234469c7f11e531fc2b3bd811e450fd9a"
+    },
+    "gdn-chunk": {
+      "exit": 0,
+      "pytest_passed": null,
+      "log_sha256": "79d829ea5070e74376037cd7ab7aa8dbfc238b4ef778141ee138b271f04343cc"
+    },
+    "gdn-recurrence": {
+      "exit": 0,
+      "pytest_passed": null,
+      "log_sha256": "9f3bfc65ed991895e9592e94b972aa0742053d306369a86b6e81649fb8e0522d"
+    },
+    "gdn-layout": {
+      "exit": 0,
+      "pytest_passed": 3,
+      "log_sha256": "bcc9916e64ab3d8f3d88d341b21cc612e13febdcfda5dc85f66e240bdaffc496"
+    },
+    "engram-buffered": {
+      "exit": 0,
+      "pytest_passed": 2,
+      "log_sha256": "8f2862dabb6cd17ad20ca3ca3b7e684a85539eb19a21ae6c9d244242ba62340d"
+    },
+    "engram-pread": {
+      "exit": 0,
+      "pytest_passed": 2,
+      "log_sha256": "bed62308fd5b1deb80c47e70a034b381289e450d361bb9e34e7b7776ec2d7887"
+    },
+    "engram-io_uring": {
+      "exit": 0,
+      "pytest_passed": 2,
+      "log_sha256": "e6962df300ee6286765203ef3f66e5adfc60e4608f427f83167995f518a4457e"
+    },
+    "engram-pinned-graph": {
+      "exit": 0,
+      "pytest_passed": 2,
+      "log_sha256": "cced1659960225eaad7b47dff200d06601439457fd6bfdc6597db2b8d4483554"
+    }
+  }
+}

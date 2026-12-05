@@ -1,0 +1,324 @@
+{
+  "control_image": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "recovery_image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "control_run": "qwen4-token-id-integrated-replay-8CuvNYdp",
+  "recovery_run": "qwen4-patched-stream-live-retry-xoK1x6sX",
+  "matched_request_count": 12,
+  "control_passed": 12,
+  "recovery_passed": 12,
+  "intermittent_failure_reproduced": false,
+  "strict_streams": [
+    {
+      "control": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 1,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.881711655063555,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 631,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 1,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.942114928970113,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 641,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    },
+    {
+      "control": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 2,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.635746793006547,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 579,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 2,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.422502642031759,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 567,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    },
+    {
+      "control": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 3,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 8.03622215508949,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 665,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 64512,
+        "prompt_tokens": 64516,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 3,
+        "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 7.513365425984375,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 687,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    },
+    {
+      "control": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 1,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 3.2465753389988095,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 276,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 1,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 8.956521749030799,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 857,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    },
+    {
+      "control": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 2,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 2.9732158980332315,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 276,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 2,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.588629420031793,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 606,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    },
+    {
+      "control": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 3,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 2.5934715449111536,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 246,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      },
+      "recovery": {
+        "target_tokens": 122880,
+        "prompt_tokens": 122877,
+        "case": "package_strict",
+        "stream": true,
+        "attempt": 3,
+        "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+        "issues": [],
+        "finish_reason": "tool_calls",
+        "elapsed_seconds": 6.557725318009034,
+        "passed": true,
+        "wire": {
+          "done": true,
+          "generated_tokens": 607,
+          "tool_open": 1,
+          "tool_close": 1,
+          "visible_fragments": 3,
+          "visible_indices": [
+            0
+          ],
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        }
+      }
+    }
+  ]
+}

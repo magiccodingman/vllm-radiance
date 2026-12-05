@@ -1,0 +1,49 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-mtp-parity-compiled-no-graph-HXFIsBaQ",
+  "modes": [
+    "compiled_no_graph_no_spec",
+    "compiled_no_graph_mtp1"
+  ],
+  "sha256": [
+    "223e524cfbe91d9ae7648d2a8a5afb34cd84b7a66bb0f6e43b3576f7d5b0107b",
+    "b60432254885e63ceedc41bd888b68dbda524683bbd7d4f0316d0753bf02e64e"
+  ],
+  "results": [
+    {
+      "trial": 0,
+      "first_differing_token": 27,
+      "token_ids": [
+        40443,
+        975
+      ],
+      "finish_reasons": [
+        "length",
+        "length"
+      ]
+    },
+    {
+      "trial": 1,
+      "first_differing_token": 27,
+      "token_ids": [
+        40443,
+        975
+      ],
+      "finish_reasons": [
+        "length",
+        "length"
+      ]
+    },
+    {
+      "trial": 2,
+      "first_differing_token": 27,
+      "token_ids": [
+        40443,
+        975
+      ],
+      "finish_reasons": [
+        "length",
+        "length"
+      ]
+    }
+  ]
+}

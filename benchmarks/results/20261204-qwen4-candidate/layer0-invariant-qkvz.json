@@ -1,0 +1,165 @@
+{
+  "initial_decisions": {
+    "decode": 15666,
+    "fresh": [
+      20178
+    ],
+    "repeat": [
+      20178
+    ]
+  },
+  "first_difference": {
+    "154": {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.002553280940479206,
+        "max_abs": 0.000244140625,
+        "different_elements": 988
+      }
+    },
+    "155": {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004573463755747141,
+        "max_abs": 0.00048828125,
+        "different_elements": 1043
+      }
+    }
+  },
+  "layer0": [
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "qkvz",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "ba",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.002553280940479206,
+        "max_abs": 0.000244140625,
+        "different_elements": 988
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004273477644408773,
+        "max_abs": 0.0078125,
+        "different_elements": 1170
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "qkvz",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "ba",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004573463755747141,
+        "max_abs": 0.00048828125,
+        "different_elements": 1043
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004273477644408773,
+        "max_abs": 0.0078125,
+        "different_elements": 1170
+      }
+    }
+  ]
+}

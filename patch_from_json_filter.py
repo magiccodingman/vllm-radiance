@@ -20,8 +20,8 @@ filter (json.loads on a string, NOOP otherwise). It is a superset-safe addition:
 no existing template references `from_json`, so nothing
 else changes.
 
-Injection point (transformers 5.12.x): right where the other filters/globals are
-attached, just before `return jinja_env.from_string(chat_template)`.
+Injection point: the shared chat-template filter and global registration.
+Leave subsequent Transformers globals intact.
 
 Idempotent; anchor-count-guarded; ast.parse guard before writing. NOOP once applied."""
 import ast
@@ -37,7 +37,6 @@ ANCHOR = (
     '    jinja_env.filters["tojson"] = tojson\n'
     '    jinja_env.globals["raise_exception"] = raise_exception\n'
     '    jinja_env.globals["strftime_now"] = strftime_now\n'
-    "    return jinja_env.from_string(chat_template)\n"
 )
 NEW = (
     "    def from_json(value):\n"
@@ -52,7 +51,6 @@ NEW = (
     '    jinja_env.filters["from_json"] = from_json\n'
     '    jinja_env.globals["raise_exception"] = raise_exception\n'
     '    jinja_env.globals["strftime_now"] = strftime_now\n'
-    "    return jinja_env.from_string(chat_template)\n"
 )
 SENTINEL = 'jinja_env.filters["from_json"] = from_json'
 

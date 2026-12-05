@@ -1,0 +1,17 @@
+{
+  "receipt": "qwen4-final-image-deployment-render-PwaaCwmL",
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "release_gate_run": "qwen4-final-image-release-live-r0ZN0GTf",
+  "render_difference_from_live": "Omitted two benchmark telemetry options",
+  "configuration_sha256": "87b3e150f4ef6e692be704ad7a9fe9d91352597074e183a515ff1d283a73900b",
+  "env_sha256": "64007a09b6346ceb604846b5c5010e089aaf8d0c8c74ab8c2e30fb60511abe1e",
+  "gpu_pci_render_nodes": {
+    "0000:03:00.0": "renderD128",
+    "0000:06:00.0": "renderD129"
+  },
+  "memory_and_memory_swap_limit_bytes": 47244640256,
+  "rollback_image": "sha256:b73bf3e41bc0a1cf7aaa5935bebe31123f549639e69b61a3ffa81acd5f7313e0",
+  "rollback_identity_verified": true,
+  "production_running_at_verification": false,
+  "deployed_as_production": false
+}

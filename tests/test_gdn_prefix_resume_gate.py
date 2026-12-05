@@ -1,0 +1,77 @@
+"""Exercise the live GDN gate's acceptance criteria without a serving process."""
+
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/bin"))
+import check_gdn_prefix_resume_live as gate
+
+
+class GDNGateTests(unittest.TestCase):
+    def run_case(self, *, cached=32, primer_size=33, steps=1, oversized=0,
+                 resumed_ids=(3, 4), base_url="http://unused"):
+        block = 16
+        budget = 64
+        prompt = list(range(75))
+        requests = []
+
+        def request(method, url, payload, timeout):
+            self.assertEqual(method, "POST")
+            if url == "http://unused/tokenize":
+                return {"tokens": prompt}
+            self.assertEqual(url, "http://unused/v1/completions")
+            requests.append(payload)
+            index = len(requests) - 1
+            ids = ([3, 4], [3], list(resumed_ids))[index]
+            return {
+                "choices": [{"token_ids": ids, "text": "same", "finish_reason": "length"}],
+                "usage": {
+                    "prompt_tokens": (75, primer_size, 75)[index],
+                    "prompt_tokens_details": {"cached_tokens": (0, 0, cached)[index]},
+                },
+            }
+
+        before = {31: 4, budget: 5, float("inf"): 5}
+        after = {31: 6, budget: 7 + steps, float("inf"): 7 + steps + oversized}
+        with patch.object(gate, "request_json", side_effect=request), patch.object(
+            gate, "iteration_buckets", side_effect=[before, after]
+        ):
+            result = gate.run_case(base_url, "test", "fixture", block, budget)
+        self.assertEqual(requests[1]["prompt"], prompt[:33])
+        self.assertEqual(requests[2]["prompt"], prompt)
+        self.assertEqual(requests[1]["cache_salt"], requests[2]["cache_salt"])
+        self.assertNotEqual(requests[0]["cache_salt"], requests[2]["cache_salt"])
+        return result
+
+    def test_tokenization_is_bounded_by_measured_token_density(self):
+        sentence = "bounded text "
+        repetitions = []
+
+        def post(path, payload):
+            self.assertEqual(path, "/tokenize")
+            count = len(payload["prompt"]) // len(sentence)
+            repetitions.append(count)
+            return {"tokens": list(range(12 * count))}
+
+        self.assertEqual(gate.tokenize_fixture(post, sentence, 8459), list(range(8459)))
+        self.assertEqual(repetitions, [32, 707])
+
+    def test_accepts_exact_multi_block_resume(self):
+        self.assertTrue(self.run_case()["passed"])
+
+    def test_accepts_openai_base_url(self):
+        self.assertTrue(self.run_case(base_url="http://unused/v1/")["passed"])
+
+    def test_rejects_false_positive_evidence(self):
+        for case in (
+            {"cached": 16},
+            {"primer_size": 32},
+            {"steps": 0},
+            {"steps": 2},
+            {"oversized": 1},
+            {"resumed_ids": (3, 5)},
+        ):
+            with self.subTest(case=case):
+                self.assertFalse(self.run_case(**case)["passed"])

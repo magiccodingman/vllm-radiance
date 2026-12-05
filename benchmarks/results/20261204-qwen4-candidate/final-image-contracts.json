@@ -1,0 +1,40 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "contracts": {
+    "run": "qwen4-final-image-contracts-6YFXnfYc",
+    "passed": [
+      "history",
+      "parser",
+      "xgrammar-spec",
+      "xgrammar-whitespace",
+      "native-int64",
+      "chat-stream",
+      "structured-reasoning",
+      "empty-tool-envelope",
+      "lfm3-model",
+      "quark-dispatch"
+    ],
+    "run_log_sha256": "a36d82aaaf310a5a32dd4a867ee5a476e738dbfa0b34205f736d6ca343ddfabb",
+    "commands_sha256": "f5e13d0685336e2fe17bd4ed6a28eb9bc97f90835df24a49f1e432e4521eaedc"
+  },
+  "reader_and_kv": {
+    "run": "qwen4-final-image-reader-kv-GZszxpkU",
+    "results": {
+      "pread": {
+        "passed": 26,
+        "log_sha256": "551de63340aa279081c71838c372cb4a0639a20f97f49e2178e117dbe073449d"
+      },
+      "io_uring": {
+        "passed": 26,
+        "log_sha256": "e0473210dc6033846ec2938bf5fc6e2beda6671ccd915471b9852763054723fb"
+      },
+      "native-kv": {
+        "passed": 10,
+        "log_sha256": "5eca0b5ee623b005c21ca673cf7ba9760fb9519cf5313cd5511609a18b644636"
+      }
+    },
+    "reader_test_sha256": "700ca71f3189f36dbca2b164d24438e374b2fd498015072758c1ec60b392f62c",
+    "io_uring_seccomp_sha256": "0bf6e3d0f2c457c2ab72072823a0abf4b049c4727a16397125de7f87956ddd12",
+    "native_kv_source_test_sha256": "306223ceb7ef3b02aa3e3441f1a295d04ad51a4468e014b5f60edfbebda35f0c"
+  }
+}

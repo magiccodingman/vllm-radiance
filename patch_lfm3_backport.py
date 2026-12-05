@@ -10,6 +10,7 @@ No fuzzy matching, external patch tool or checkpoint remote-code execution.
 After verification, width-7 products use explicit FP32 intermediates: BF16
 product rounding otherwise fails the unchanged upstream prefill oracle on RDNA4.
 """
+import argparse
 import ast
 import hashlib
 from pathlib import Path
@@ -172,5 +173,31 @@ def apply_backport(site: Path, payload: Path = PAYLOAD):
     print(f"OK LFM3 official backport {COMMIT}: {len(staged)} runtime files")
 
 
+def apply_native_precision(site: Path):
+    """Preserve the qualified width-7 arithmetic on the pinned native stack."""
+    target = site / "vllm/model_executor/layers/mamba/ops/causal_conv1d.py"
+    original = target.read_text()
+    source = canonical_kernel_source(original)
+    expected_hashes = {
+        **KERNEL_HASHES,
+        "_causal_conv1d_update_kernel": "fa69c1b7e0e94109048c7b9c6eb5c831df9b5db6b034be81b4c2612c826f505f",
+    }
+    for name, expected in expected_hashes.items():
+        start, end = _function_span(source, name)
+        if hashlib.sha256(source[start:end].encode()).hexdigest() != expected:
+            raise RuntimeError(f"Native LFM3 kernel fingerprint mismatch: {name}")
+    updated = adapt_kernel_precision(source)
+    if updated != original:
+        target.write_text(updated)
+    print("OK native LFM3 width-7 FP32 products")
+
+
 if __name__ == "__main__":
-    apply_backport(Path(sysconfig.get_paths()["purelib"]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--native-precision-only", action="store_true")
+    args = parser.parse_args()
+    site = Path(sysconfig.get_paths()["purelib"])
+    if args.native_precision_only:
+        apply_native_precision(site)
+    else:
+        apply_backport(site)

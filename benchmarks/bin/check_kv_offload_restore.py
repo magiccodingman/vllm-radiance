@@ -97,6 +97,11 @@ def check_installed_annotation() -> None:
     from vllm.config.speculative import SpeculativeConfig
     from vllm.v1.core.kv_cache_config_builder import KVCacheConfigBuilder
     from vllm.v1.core.kv_cache_planning import get_global_kv_cache_groups
+    from vllm.v1 import kv_cache_interface
+
+    if hasattr(kv_cache_interface, "KVCacheLayerConfig"):
+        check_native_window_retention()
+        return
     from vllm.v1.kv_cache_interface import FullAttentionSpec, KVCacheGroupSpec
     spec = FullAttentionSpec(block_size=16, num_kv_heads=1, head_size=64,
                              dtype=__import__("torch").float16)
@@ -142,6 +147,64 @@ def check_installed_annotation() -> None:
     # their no-trailing-block-drop policy, even for correctly marked drafts.
     for method in (None, "dflash", "dspark", "draft_model"):
         assert not any(flags(method))
+
+
+def check_native_window_retention() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    import torch
+    from vllm.v1.core.kv_cache_config_builder import KVCacheConfigBuilder
+    from vllm.v1.core.kv_cache_planning import get_global_kv_cache_groups
+    from vllm.v1.core.single_type_kv_cache_manager import (
+        FullAttentionManager,
+        SlidingWindowManager,
+    )
+    from vllm.v1.kv_cache_interface import (
+        AttentionSpec,
+        KVCacheGroup,
+        KVCacheLayerConfig,
+        ManagerConfig,
+    )
+
+    spec = AttentionSpec(
+        block_size=16, num_kv_heads=1, head_size=64, dtype=torch.float16
+    )
+    full = ManagerConfig(FullAttentionManager, FullAttentionManager.Params())
+    window = ManagerConfig(
+        SlidingWindowManager, SlidingWindowManager.Params(sliding_window=128)
+    )
+    original = {
+        "model.layers.0.attn": KVCacheLayerConfig(full, spec),
+        "model.layers.1.attn": KVCacheLayerConfig(window, spec),
+        "mtp.layers.0.attn": KVCacheLayerConfig(window, spec, is_draft=True),
+    }
+
+    class FixtureBuilder(KVCacheConfigBuilder):
+        def get_kv_cache_groups(self, config, layer_configs):
+            return [
+                KVCacheGroup.from_layers({name: layer})
+                for name, layer in layer_configs.items()
+            ]
+
+        def get_kv_cache_config_from_groups(self, *args, **kwargs):
+            raise AssertionError("planning must not allocate cache tensors")
+
+    with patch(
+        "vllm.v1.core.kv_cache_planning.get_kv_cache_config_builder",
+        return_value=FixtureBuilder(),
+    ):
+        for margin in (0, 2):
+            config = SimpleNamespace(num_reprefillable_tokens=margin)
+            groups = get_global_kv_cache_groups(config, [original, original])
+            assert [group.layer_names for group in groups] == [[name] for name in original]
+            assert groups[0].manager_config == full
+            for group in groups[1:]:
+                assert group.manager_config == window.replace_params(
+                    extra_retained_tokens=margin
+                )
+            assert all(group.block_size == 16 and group.enable_kv_transfer for group in groups)
+    assert window.params.extra_retained_tokens == 0
 
 
 def main() -> None:

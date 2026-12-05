@@ -1,0 +1,34 @@
+{
+  "run": "qwen4-mtp3-local-argmax-AaVQvhD7",
+  "control": "qwen4-decode-mtp3-tier0-RFgQ4FkV",
+  "correctness": {
+    "exact": 12,
+    "total": 12,
+    "differences": []
+  },
+  "local_argmax_confirmed_on_both_ranks": true,
+  "timings": {
+    "1": {
+      "baseline": {
+        "median_ttft_s": 0.4030863520456478,
+        "median_per_request_output_tps_including_prefill": 69.1316029814528
+      },
+      "local_argmax": {
+        "median_ttft_s": 0.4270507384208031,
+        "median_per_request_output_tps_including_prefill": 62.22321314546637
+      }
+    },
+    "2": {
+      "baseline": {
+        "median_ttft_s": 0.6009084859397262,
+        "median_per_request_output_tps_including_prefill": 53.04220931522017
+      },
+      "local_argmax": {
+        "median_ttft_s": 0.6618779595009983,
+        "median_per_request_output_tps_including_prefill": 52.034275715975326
+      }
+    }
+  },
+  "overlay_sha256": "dbf607d97898a9aa4a0fc0dd6051499c54db89d39cef8b445102f835c7ec0e46",
+  "decision": "Keep disabled. Exact witnesses passed but the short workload did not improve."
+}

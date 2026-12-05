@@ -1,0 +1,61 @@
+{
+  "matching_output_token_ids_sha256": "42f13e667720ffc9e318d01db316ef54bfb4e6c20ea9490f93d90592462dea25",
+  "arms": {
+    "parent_peer": {
+      "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-paired-decode-profile-Zjwe6xDi/parent-Zjwe6xDiparent",
+      "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+      "wall_ms": [
+        1191.244,
+        1183.835,
+        1184.809
+      ],
+      "median_wall_ms": 1184.809,
+      "collective_ms_by_rank": [
+        54.91,
+        240.637
+      ]
+    },
+    "integrated_peer": {
+      "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-paired-decode-profile-Zjwe6xDi/candidate-Zjwe6xDicandidate",
+      "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+      "wall_ms": [
+        1373.575,
+        1376.832,
+        1369.607
+      ],
+      "median_wall_ms": 1373.575,
+      "collective_ms_by_rank": [
+        299.214,
+        50.539
+      ]
+    },
+    "parent_shared": {
+      "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-decode-profile-parent-shm-whgP5XW3",
+      "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+      "wall_ms": [
+        1322.867,
+        1318.56,
+        1319.157
+      ],
+      "median_wall_ms": 1319.157,
+      "collective_ms_by_rank": [
+        43.419,
+        138.887
+      ]
+    },
+    "integrated_shared": {
+      "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-decode-profile-shm-WDXv6tlp",
+      "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+      "wall_ms": [
+        1314.8809999999999,
+        1311.5049999999999,
+        1314.9660000000001
+      ],
+      "median_wall_ms": 1314.8809999999999,
+      "collective_ms_by_rank": [
+        42.603,
+        328.882
+      ]
+    }
+  }
+}

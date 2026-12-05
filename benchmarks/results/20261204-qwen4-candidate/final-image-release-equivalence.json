@@ -1,0 +1,31 @@
+{
+  "run": "qwen4-final-image-equivalence-JY1zElhM",
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "only_effective_service_difference": "--speculative-config={\"method\":\"mtp\",\"num_speculative_tokens\":3}",
+  "strict_mtp_token_text_finish_parity": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "registered_release_equivalence": {
+    "common_cases": 1,
+    "compared_requests": 8,
+    "mismatches": [],
+    "missing_candidate_cases": [],
+    "status": "passed"
+  },
+  "independent_replay_verified": true,
+  "control_restore_passed_both_arms": true,
+  "artifacts": {
+    "no-spec-JY1zElhMnospec": {
+      "render.json": "8ba86c5aacb99e2c5eebed3e1ce87521e94f3d48a3874b0d019a90210ebdc816",
+      "mtp-parity.jsonl": "5381c7b99be23b9f53303d0270e57e0102ac6317df007970c07c876ebd4833ec",
+      "raw/correctness_fixed.json": "b1432ae1defcbccf7577164a6c04812bfda5fa13da77b7a660f56ca91c38acb9"
+    },
+    "mtp3-JY1zElhMmtp3": {
+      "render.json": "6d3455a24ea516f93e95072f4fa42f9eda88d8f8f84d29fc417ed0cf1b8f3e79",
+      "mtp-parity.jsonl": "2e1e612d6afae1eb9afe9bbef996f38b4f0875a6d73862effec5947811a9c5dd",
+      "raw/correctness_fixed.json": "b1432ae1defcbccf7577164a6c04812bfda5fa13da77b7a660f56ca91c38acb9"
+    }
+  }
+}

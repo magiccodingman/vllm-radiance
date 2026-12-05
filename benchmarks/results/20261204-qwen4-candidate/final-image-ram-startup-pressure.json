@@ -1,0 +1,30 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "run": "qwen4-final-ram-fallback-dESdhVBl",
+  "scope": "RAM-backed Engram strict startup gate",
+  "general_cpu_weight_offload_gib": 0,
+  "memory_limit_gib": 48,
+  "memory_swap_limit_gib": 48,
+  "cold_start_context": 131072,
+  "warm_workload_started": false,
+  "container_peak_bytes": 51539701760,
+  "container_swap_bytes": 0,
+  "host_available_gib": 20.0382080078125,
+  "startup_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 8319,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "strict_status": "failed",
+  "source_sha256": {
+    "before.memory.events": "83fc8ca47e0402af35175bfd644d1044aa9dbdb28b64c68776adb07a63b116d8",
+    "before.host-memory": "53c785a77dd0eae91644ec269c54b469ec76105d734f5ecf8f04f203f56a1a67",
+    "cold-smoke.log": "a872bc58a89d20fff1494141225d66f656135ce24876f9aaa91018c6c8ec811c",
+    "run.sh": "d18949d713007131e888b474ce5d09bba6010ec4e488624bce7a399f47e8f28f",
+    "compose.log": "0b1aa00f8c32a89d3dac1ba67612224baac21061ad0c75cc42888730bc3f7568"
+  }
+}

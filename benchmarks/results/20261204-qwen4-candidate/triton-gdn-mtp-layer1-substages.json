@@ -1,0 +1,390 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-triton-json-layer1-substages-GKJUeFzV",
+  "baseline": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-triton-gdn-parity-SNlyFtCi",
+  "rows": [
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "input",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "preple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "postple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "blockinput",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "qkvz",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "ba",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "recurrent",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 100,
+      "max_abs": 3.0517578125e-05,
+      "relative_l2": 0.0004344226617831737
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "zgate",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "gatednorm",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 91,
+      "max_abs": 0.0009765625,
+      "relative_l2": 0.0003930956299882382
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "outprojection",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 232,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.00114323734305799
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "attention",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 232,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.00114323734305799
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "stage": "expert",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 1703,
+      "max_abs": 0.001220703125,
+      "relative_l2": 0.01198558695614338
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "input",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "preple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "postple",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "blockinput",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "qkvz",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "ba",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "recurrent",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 86,
+      "max_abs": 3.814697265625e-06,
+      "relative_l2": 0.00022577159688808024
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "zgate",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 0,
+      "max_abs": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "gatednorm",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 81,
+      "max_abs": 0.0009765625,
+      "relative_l2": 0.00036937437835149467
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "outprojection",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 232,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.00114323734305799
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "attention",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 232,
+      "max_abs": 0.00390625,
+      "relative_l2": 0.00114323734305799
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "stage": "expert",
+      "batch_sizes": [
+        1,
+        4
+      ],
+      "row_positions": [
+        0,
+        1
+      ],
+      "different": 1703,
+      "max_abs": 0.001220703125,
+      "relative_l2": 0.01198558695614338
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "candidate_image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "legacy_image": "sha256:d7a0a698dac8966e07faf903e66384987b60a9694a85338e0233994cb5e903a3",
+  "cpu_run": "qwen4-shared-image-gate-audit-eYwn15Nb",
+  "cpu_log_sha256": "ceff0ecc55f3c8e0e98b9f8f33ceeb7747e0fb41df398d1e20715dec63aec591",
+  "cpu_pass": [
+    "draft head packing",
+    "FP8 KV calibration",
+    "TunableOp manifest",
+    "19 draft head and DFlash projection tests"
+  ],
+  "native_run": "qwen4-shared-native-gate-audit-Uc3zycIx",
+  "native_log_sha256": {
+    "dflash-rng.log": "695eef864e5e0fc8b7d689cfbc698574601c4a2567e974fa2e12265fea39b9a2",
+    "gdn-decay-h24.log": "ef16d515c84fe34bf1fa00991bf32542377312ec5358c706950df82046608b59",
+    "gdn-decay.log": "ef16d515c84fe34bf1fa00991bf32542377312ec5358c706950df82046608b59",
+    "lfm3-native.log": "305a2d28fb1423b2427820c15e01ed6cff0d43a192f4b9d071da5adbfbdcf076",
+    "r4d.log": "de738f96f3a3e10ebb3fc6a3eaf4aaa4c7cd9bdaabf30b9e6dd3141697fd6814"
+  },
+  "native_pass": [
+    "DFlash independent proposal noise",
+    "324 LFM3 convolution tests"
+  ],
+  "legacy_only_gates_absent_in_candidate": [
+    "R4D attention oracle",
+    "legacy HIP GDN extreme decay",
+    "legacy HIP GDN h24 extreme decay"
+  ],
+  "lfm3_failures": {
+    "batch": [
+      4,
+      10
+    ],
+    "seqlen": 4096,
+    "channels": 4096,
+    "width": 7,
+    "dtype": "bfloat16",
+    "bias": true,
+    "silu": true,
+    "padding": false
+  },
+  "reference_replay": "qwen4-lfm3-conv-reference-Qt9MlYxj",
+  "reference_log_sha256": {
+    "candidate-fp32.log": "bc306356385959553d101a28845d5a3b284996f069f83806e866f66acff7db03",
+    "candidate-original.log": "932fa6346e1f896d5193e66198f7a42ac3bbd5c84921a58f9ac521226217e105",
+    "legacy-original.log": "f187bfecce694e26dd86247771456847cf534763ede549c83de200b95d2c03d8"
+  },
+  "reference_replay_passed": {
+    "legacy_original": 2,
+    "candidate_original": 0,
+    "candidate_fp32_fused": 2
+  },
+  "reference_replay_total_per_arm": 2,
+  "reference_method": "FP32 grouped convolution and SiLU on original BF16 inputs, then cast once to BF16. Original test rounds convolution to BF16 before SiLU. State checks and tolerances unchanged.",
+  "decision": "The FP32 probe explains a plausible rounding boundary. The registered gate still fails for this image. Qwen4 weights use convolution width 4. Keep the separate legacy image and registered gate."
+}

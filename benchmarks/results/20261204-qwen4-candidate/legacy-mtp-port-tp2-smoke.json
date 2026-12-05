@@ -1,0 +1,40 @@
+{
+  "image_id": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "run": "qwen38-mtp-matched-retry-eUBAjzQH",
+  "checkpoint": "Qwen3.8-27B-FP8-Qwen",
+  "tensor_parallel": 2,
+  "execution": "eager",
+  "native_mtp_width": 3,
+  "switch": "RADIANCE_DYNAMIC_DRAFT",
+  "checks": {
+    "serial": true,
+    "code": true,
+    "prose": true,
+    "json": true,
+    "test": true,
+    "structured-tool": true
+  },
+  "arms": {
+    "0": {
+      "counters": {
+        "drafts": 114,
+        "draft_tokens": 342,
+        "accepted_tokens": 253,
+        "verified_tokens": 340
+      },
+      "sampled_widths": {}
+    },
+    "1": {
+      "counters": {
+        "drafts": 116,
+        "draft_tokens": 344,
+        "accepted_tokens": 253,
+        "verified_tokens": 341
+      },
+      "sampled_widths": {
+        "forwards=3 widths=[3]": 32
+      }
+    }
+  },
+  "qualification_scope": "Temporary source mounts; matched live smoke. The bounded activation log only sampled width 3."
+}

@@ -1,0 +1,125 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-unpacked-ram-disk-control-lr3kGSty",
+  "memory": {
+    "ram": {
+      "cgroup_peak_gib": 44.00010299682617,
+      "host_min_available_gib": 19.92937469482422,
+      "scheduler_preemptions": 0.0,
+      "memory_limit_events": 10092,
+      "timed_memory_limit_events": 42,
+      "passed_no_memory_limit_events": false
+    },
+    "disk": {
+      "cgroup_peak_gib": 14.01251220703125,
+      "host_min_available_gib": 40.14158248901367,
+      "scheduler_preemptions": 0.0,
+      "memory_limit_events": 0,
+      "timed_memory_limit_events": 0,
+      "passed_no_memory_limit_events": true
+    }
+  },
+  "waves": [
+    {
+      "wave": "pass-1-130048-c2",
+      "requests": 2,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 40.20490597002208,
+        "disk": 40.71377053449396
+      },
+      "peak_active": {
+        "ram": 2.0,
+        "disk": 2.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 2019917824
+      }
+    },
+    {
+      "wave": "pass-1-32512-c4",
+      "requests": 4,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 19.306664115050808,
+        "disk": 21.318262481072452
+      },
+      "peak_active": {
+        "ram": 3.0,
+        "disk": 3.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 1057046528
+      }
+    },
+    {
+      "wave": "pass-1-8192-c1",
+      "requests": 2,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 2.810318384435959,
+        "disk": 2.890044420491904
+      },
+      "peak_active": {
+        "ram": 1.0,
+        "disk": 1.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 153862144
+      }
+    },
+    {
+      "wave": "pass-2-130048-c2",
+      "requests": 2,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 40.38963325653458,
+        "disk": 41.07538433250738
+      },
+      "peak_active": {
+        "ram": 2.0,
+        "disk": 2.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 2019926016
+      }
+    },
+    {
+      "wave": "pass-2-32512-c4",
+      "requests": 4,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 16.85263005946763,
+        "disk": 16.988527857523877
+      },
+      "peak_active": {
+        "ram": 3.0,
+        "disk": 3.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 1055809536
+      }
+    },
+    {
+      "wave": "pass-2-8192-c1",
+      "requests": 2,
+      "different_samples": [],
+      "median_ttft_s": {
+        "ram": 1.5789978659595363,
+        "disk": 1.5703022760571912
+      },
+      "peak_active": {
+        "ram": 1.0,
+        "disk": 1.0
+      },
+      "observed_storage_bytes": {
+        "ram": 0,
+        "disk": 154238976
+      }
+    }
+  ]
+}

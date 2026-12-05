@@ -1,0 +1,12 @@
+ARG QWEN4_SOURCE_IMAGE
+FROM ${QWEN4_SOURCE_IMAGE}
+
+RUN --mount=type=bind,source=.,target=/opt/radiance-patches,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_from_json_filter.py \
+    && PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_chat_stream_tool_finish.py \
+    && PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_lfm3_backport.py --native-precision-only \
+    && PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_quark_mxfp4_moe.py \
+    && PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_completion_structured_reasoning.py \
+    && PYTHONDONTWRITEBYTECODE=1 python3 /opt/radiance-patches/patch_qwen_tool_grammar.py --native-registry \
+        "$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/vllm/tool_parsers/structural_tag_registry.py" \
+    && python3 -c 'import shutil, sysconfig; from pathlib import Path; shutil.copyfile("/opt/radiance-patches/ngram_embedding.py", Path(sysconfig.get_paths()["purelib"]) / "vllm/models/qwen4_exp/nvidia/ngram_embedding.py")'

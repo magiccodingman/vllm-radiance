@@ -1,0 +1,152 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "test_revision": "ef29e3fcf0e0e740ff893cf0292077292c5f54a1",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-quark-final-VpzbTrYY",
+  "log_sha256": "c66688629eef274694c0b238f535256d348ef78a0d6932bbf68fc43a8e03232c",
+  "cases": [
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64511,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "13fa14d1a8b86e989fb054654ce81cf326d54c3d71bc7568683f00b654a01709",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 15.336730655981228,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64511,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "159f9792824626e39665050fa4a8773ce76fe9e0b31084eadbc5abd2dfd576d1",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 3.2947489169891924,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "122bcafe775e1c8f24a5284dfd308179ae8d77ddde976a352a95955e16343660",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 18.27082960505504,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.036281212000176,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.433982720016502,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 7.663808497949503,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122872,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "aea3b92c990e8b524bd76c74ea392b3cdf678f979740bcc9c8af162efc9ee525",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 26.919312288984656,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122872,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "725a0fc5d4b9b677a608c08ace81a6eb52e508f80f12e724d7d52298a3bcf72d",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 2.9429640939924866,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "54f7558366b6334e701b227f5d23a131fb049fb38f8d0d7150f13525afad2652",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 27.062957701040432,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 3.057247560005635,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 5.7458337439456955,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.166012906935066,
+      "passed": true
+    }
+  ]
+}

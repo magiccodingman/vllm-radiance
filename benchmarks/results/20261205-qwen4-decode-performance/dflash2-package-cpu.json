@@ -1,0 +1,18 @@
+{
+  "image": "sha256:996dd1b1973191853952b532ea5edcb5088cf382739d711ef57045d295cb8c9f",
+  "run": "qwen4-dflash2-package-cpu-xZyOpk1B",
+  "fingerprint_checks": {
+    "installed_post_patch": true,
+    "rejects_prepatched_input": true
+  },
+  "passed": [
+    "control plane",
+    "source compile",
+    "shared parser",
+    "XGrammar speculative termination",
+    "XGrammar request isolation",
+    "Int64 tool schemas",
+    "Qwen4 empty envelope"
+  ],
+  "log_sha256": "af29b38c2697711c3c0fe05b3b47e38186cbe53968ca7a1d8c64f88ff4b90c50"
+}

@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/vllm-project/vllm",
+  "base_commit": "937ab3837e9b19af5e79681c800e3c2edd3920e5",
+  "license": "Apache-2.0",
+  "imports": [
+    {
+      "pull_request": 69479,
+      "commit": "7bbf3d4b5aee9e80137d476d15889114828e7420",
+      "scope": "ROCm disk-backed Engram"
+    },
+    {
+      "pull_request": 66464,
+      "commit": "4b93f3bd425e6e021250644e66deeaca50709812",
+      "scope": "Direct filesystem reads and batched io_uring"
+    }
+  ],
+  "adaptation": "Stacked runtime with reconciled ROCm graph and disk-read tests, per-reader graph equivalence coverage and documentation, applied to the exact base. This payload is for the Qwen4 qualification image.",
+  "runtime_embedding_sha256": "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74",
+  "sha256": {
+    "rocm-direct-reader.patch": "d9d21eef8db1233637ccd5443082db845021bec0e27ce9ddc59b6c8a0c729cda"
+  }
+}

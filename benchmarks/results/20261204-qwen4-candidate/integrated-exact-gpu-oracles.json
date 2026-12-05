@@ -1,0 +1,52 @@
+{
+  "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "passing": {
+    "qsa": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-exact-gpu-oracles-jr3pzQxH",
+      "log_sha256": "d481dbef6916711a835c5f461091aae83e759a9a11b98d203d5e99cc6219e25b",
+      "pytest_passes": 10
+    },
+    "gdn-chunk": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-exact-gpu-oracles-jr3pzQxH",
+      "log_sha256": "7d21835c2b7705d205640beb4cac01d91bfa1690520e501d7295838006b79636",
+      "pytest_passes": null
+    },
+    "gdn-recurrence": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-exact-gpu-oracles-jr3pzQxH",
+      "log_sha256": "c7e5e8b2367619d772dc4c7602ae346d6732cfb2b085958a6aa89ecf8b2960e3",
+      "pytest_passes": null
+    },
+    "gdn-layout": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-gdn-layout-retry-dbe1JPEP",
+      "log_sha256": "46b468e1c495bd0b2654135124f4ec5c1e4837a36037785e67790e84c5d3fe93",
+      "pytest_passes": 3
+    },
+    "engram-buffered": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-engram-graph-isolated-9xnhbLnP",
+      "log_sha256": "5dad8747ffe1ba74dbae3c43193c8336f5c15153d5b2131e5b5a4e2ab5e8ffd2",
+      "pytest_passes": 2
+    },
+    "engram-pread": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-engram-graph-isolated-9xnhbLnP",
+      "log_sha256": "4d5a7fdca577b699d9650b7386e8d59aa29a14dfdecc924a238b1d7a06016eca",
+      "pytest_passes": 2
+    },
+    "engram-io_uring": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-engram-graph-isolated-9xnhbLnP",
+      "log_sha256": "4539ed7a56f940caae16baa6c1cbdcf7f8b1d512d5d9009ffed1e5502afe8523",
+      "pytest_passes": 2
+    },
+    "engram-pinned-graph": {
+      "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-engram-graph-isolated-9xnhbLnP",
+      "log_sha256": "7899917e03d1f7c859802a0ab47f14c7c3c92a19219f42f54f1b1444b8b6203b",
+      "pytest_passes": 2
+    }
+  },
+  "initial_attempt": {
+    "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-exact-gpu-oracles-jr3pzQxH",
+    "gdn_layout_exit": 124,
+    "engram_combined_exit": 1,
+    "gdn_retry_setup": "Pinned Qwen3.5 config staged locally with Hugging Face offline mode",
+    "engram_retry_setup": "Fresh process per reader, per registered gate"
+  }
+}

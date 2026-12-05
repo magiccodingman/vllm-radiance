@@ -1,0 +1,200 @@
+{
+  "capture_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/rdna4-quark-layer-capture-OwRezXdm",
+  "reference_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/rdna4-quark-reference-int16-0ORKXQSj",
+  "diagnostic_image": "sha256:f9b7bd08de1248b77dcb347c1b9076e44249c1a057cd248b7e138184953d75cf",
+  "oracle_revision": "5e7401aaba108ea215c584189882fe17528cdb56",
+  "expert_id_conversion": "Range-checked signed int16 to signed int32, lossless round trip verified.",
+  "serial": {
+    "sample": 0,
+    "step": 1,
+    "prefix_arm": "shared",
+    "input_ids_sha256": "caf37b434ef5dc568b3dbbc4806015252f4ad7a6bc4d82b82d15b9c33dc65759",
+    "token_id": 7189,
+    "logprobs": {
+      "text_offset": [
+        0
+      ],
+      "token_logprobs": [
+        -0.43356770277023315
+      ],
+      "tokens": [
+        " records"
+      ],
+      "top_logprobs": [
+        {
+          " records": -0.43356770277023315,
+          " C": -2.746067762374878,
+          ".records": -2.808567762374878,
+          " Records": -2.996067762374878,
+          "\n": -3.246067762374878
+        }
+      ]
+    }
+  },
+  "grouped_target": {
+    "sample": 0,
+    "step": 1,
+    "prefix_arm": "shared",
+    "input_ids_sha256": "caf37b434ef5dc568b3dbbc4806015252f4ad7a6bc4d82b82d15b9c33dc65759",
+    "token_id": 1597,
+    "logprobs": {
+      "text_offset": [
+        0
+      ],
+      "token_logprobs": [
+        -0.4476153254508972
+      ],
+      "tokens": [
+        "At"
+      ],
+      "top_logprobs": [
+        {
+          "At": -0.4476153254508972,
+          "C": -1.760115385055542,
+          "at": -2.697615385055542,
+          " at": -4.072615146636963,
+          ".": -4.322615146636963
+        }
+      ]
+    }
+  },
+  "capture_metadata": [
+    {
+      "layer": "language_model.model.layers.0.mlp.experts",
+      "world_rank": 0,
+      "backend_argument": null,
+      "routing_block_m": 128,
+      "tensor_rows": 4096,
+      "row": 4095,
+      "position": 8128,
+      "request_id": "cmpl-quark-layer-target-grouped-0-99848fa7",
+      "request_ids": [
+        "cmpl-a6fa00d0b73c4035-0-ac64d51c",
+        "cmpl-quark-layer-target-grouped-0-99848fa7"
+      ],
+      "live_rows": 4096,
+      "padded_rows": 4096
+    },
+    {
+      "layer": "language_model.model.layers.0.mlp.experts",
+      "world_rank": 1,
+      "backend_argument": null,
+      "routing_block_m": 128,
+      "tensor_rows": 4096,
+      "row": 4095,
+      "position": 8128,
+      "request_id": "cmpl-quark-layer-target-grouped-0-99848fa7",
+      "request_ids": [
+        "cmpl-a6fa00d0b73c4035-0-ac64d51c",
+        "cmpl-quark-layer-target-grouped-0-99848fa7"
+      ],
+      "live_rows": 4096,
+      "padded_rows": 4096
+    },
+    {
+      "layer": "language_model.model.layers.0.mlp.experts",
+      "world_rank": 0,
+      "backend_argument": null,
+      "routing_block_m": 128,
+      "tensor_rows": 4033,
+      "row": 4032,
+      "position": 8128,
+      "request_id": "cmpl-quark-layer-target-serial-0-b852ffaa",
+      "request_ids": [
+        "cmpl-quark-layer-target-serial-0-b852ffaa"
+      ],
+      "live_rows": 4033,
+      "padded_rows": 4033
+    },
+    {
+      "layer": "language_model.model.layers.0.mlp.experts",
+      "world_rank": 1,
+      "backend_argument": null,
+      "routing_block_m": 128,
+      "tensor_rows": 4033,
+      "row": 4032,
+      "position": 8128,
+      "request_id": "cmpl-quark-layer-target-serial-0-b852ffaa",
+      "request_ids": [
+        "cmpl-quark-layer-target-serial-0-b852ffaa"
+      ],
+      "live_rows": 4033,
+      "padded_rows": 4033
+    }
+  ],
+  "reference": {
+    "relative_l2_limit": 0.015,
+    "modes": {
+      "serial": {
+        "ranks_vs_reference": [
+          {
+            "relative_l2": 0.002916655292512904,
+            "absolute_l2": 0.00025075837038457394,
+            "reference_l2": 0.08597463369369507,
+            "passed": true
+          },
+          {
+            "relative_l2": 0.002805567642243058,
+            "absolute_l2": 0.0002985792816616595,
+            "reference_l2": 0.10642383992671967,
+            "passed": true
+          }
+        ],
+        "reduction_vs_reference": {
+          "relative_l2": 0.0032957936934555313,
+          "absolute_l2": 0.00045175498235039413,
+          "reference_l2": 0.1370701640844345,
+          "passed": true
+        },
+        "reduction_vs_captured_rank_sum": {
+          "relative_l2": 0.001791859263360224,
+          "absolute_l2": 0.0002455556532368064,
+          "reference_l2": 0.13703958690166473,
+          "passed": true
+        }
+      },
+      "grouped": {
+        "ranks_vs_reference": [
+          {
+            "relative_l2": 0.002948974713080573,
+            "absolute_l2": 0.0002544861927162856,
+            "reference_l2": 0.08629649877548218,
+            "passed": true
+          },
+          {
+            "relative_l2": 0.0028197015087865073,
+            "absolute_l2": 0.00030158579465933144,
+            "reference_l2": 0.10695663839578629,
+            "passed": true
+          }
+        ],
+        "reduction_vs_reference": {
+          "relative_l2": 0.0032915754825194234,
+          "absolute_l2": 0.0004533100000116974,
+          "reference_l2": 0.13771824538707733,
+          "passed": true
+        },
+        "reduction_vs_captured_rank_sum": {
+          "relative_l2": 0.001756890677748976,
+          "absolute_l2": 0.00024196540471166372,
+          "reference_l2": 0.1377236545085907,
+          "passed": true
+        }
+      }
+    },
+    "identical_operands": {
+      "hidden": false,
+      "router_logits": false,
+      "expert_ids": true,
+      "routing_weights": false
+    },
+    "grouped_vs_serial_output": {
+      "relative_l2": 0.02131407700911316,
+      "absolute_l2": 0.0029208443593233824,
+      "reference_l2": 0.13703827559947968,
+      "passed": false
+    },
+    "capture_sha256": "9efa498147a941b33538ba33e0ca2522dae7ddfa4c310314ec532f0ed8580076",
+    "reference_checks_passed": true
+  }
+}

@@ -1,0 +1,94 @@
+[
+  {
+    "prompt_tokens": 8192,
+    "submitted_concurrency": 16,
+    "kv_2_5g": {
+      "active": 8.0,
+      "waiting": 15.0,
+      "median_ttft_s": 13.782,
+      "last_request_s": 26.341,
+      "minimum_sampled_free_vram_mb": 6304,
+      "storage_read_bytes": 1084612608,
+      "cumulative_preemptions": 0.0
+    },
+    "kv_4g": {
+      "active": 9.0,
+      "waiting": 15.0,
+      "median_ttft_s": 13.765,
+      "last_request_s": 26.121,
+      "minimum_sampled_free_vram_mb": 4766,
+      "storage_read_bytes": 1050337280,
+      "cumulative_preemptions": 0.0
+    },
+    "output_differences": []
+  },
+  {
+    "prompt_tokens": 32512,
+    "submitted_concurrency": 8,
+    "kv_2_5g": {
+      "active": 3.0,
+      "waiting": 7.0,
+      "median_ttft_s": 29.202,
+      "last_request_s": 52.245,
+      "minimum_sampled_free_vram_mb": 6176,
+      "storage_read_bytes": 2101723136,
+      "cumulative_preemptions": 0.0
+    },
+    "kv_4g": {
+      "active": 3.0,
+      "waiting": 7.0,
+      "median_ttft_s": 29.322,
+      "last_request_s": 52.508,
+      "minimum_sampled_free_vram_mb": 4638,
+      "storage_read_bytes": 2101551104,
+      "cumulative_preemptions": 0.0
+    },
+    "output_differences": []
+  },
+  {
+    "prompt_tokens": 65024,
+    "submitted_concurrency": 4,
+    "kv_2_5g": {
+      "active": 2.0,
+      "waiting": 3.0,
+      "median_ttft_s": 32.367,
+      "last_request_s": 52.682,
+      "minimum_sampled_free_vram_mb": 5922,
+      "storage_read_bytes": 2057715712,
+      "cumulative_preemptions": 0.0
+    },
+    "kv_4g": {
+      "active": 2.0,
+      "waiting": 3.0,
+      "median_ttft_s": 32.14,
+      "last_request_s": 52.294,
+      "minimum_sampled_free_vram_mb": 4384,
+      "storage_read_bytes": 2056585216,
+      "cumulative_preemptions": 0.0
+    },
+    "output_differences": []
+  },
+  {
+    "prompt_tokens": 130048,
+    "submitted_concurrency": 3,
+    "kv_2_5g": {
+      "active": 2.0,
+      "waiting": 2.0,
+      "median_ttft_s": 51.91,
+      "last_request_s": 78.773,
+      "minimum_sampled_free_vram_mb": 5922,
+      "storage_read_bytes": 3036782592,
+      "cumulative_preemptions": 0.0
+    },
+    "kv_4g": {
+      "active": 2.0,
+      "waiting": 2.0,
+      "median_ttft_s": 51.489,
+      "last_request_s": 77.879,
+      "minimum_sampled_free_vram_mb": 4384,
+      "storage_read_bytes": 3035324416,
+      "cumulative_preemptions": 0.0
+    },
+    "output_differences": []
+  }
+]

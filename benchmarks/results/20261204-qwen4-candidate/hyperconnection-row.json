@@ -1,0 +1,262 @@
+[
+  {
+    "route": "native",
+    "batch": 2,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "native",
+    "batch": 4,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "native",
+    "batch": 8,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "native",
+    "batch": 64,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "native",
+    "batch": 5132,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 1,
+        "max_abs": 0.015625
+      },
+      "mix": {
+        "different_elements": 1,
+        "max_abs": 0.0001220703125
+      }
+    }
+  },
+  {
+    "route": "torch_linear",
+    "batch": 2,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "torch_linear",
+    "batch": 4,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "torch_linear",
+    "batch": 8,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "route": "torch_linear",
+    "batch": 64,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 1,
+        "max_abs": 0.015625
+      },
+      "mix": {
+        "different_elements": 1,
+        "max_abs": 0.0001220703125
+      }
+    }
+  },
+  {
+    "route": "torch_linear",
+    "batch": 5132,
+    "stages": {
+      "norm": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "down": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "silu": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "up": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      },
+      "mix": {
+        "different_elements": 0,
+        "max_abs": 0.0
+      }
+    }
+  }
+]

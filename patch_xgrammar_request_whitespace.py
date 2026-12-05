@@ -49,6 +49,11 @@ def patched_files(root):
         if marker not in code:
             for old, new in replacements:
                 expected = 2 if old.startswith("any_whitespace=") else 1
+                if name == MANAGER and old not in code:
+                    # Newer managers select a backend per request and pass it
+                    # into the static grammar compiler.
+                    old = old.replace("self.backend", "backend")
+                    new = new.replace("self.backend", "backend")
                 if code.count(old) != expected:
                     raise ValueError(f"Unexpected {name} source for: {old.splitlines()[0]}")
                 code = code.replace(old, new)

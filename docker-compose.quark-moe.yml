@@ -1,0 +1,32 @@
+# Qwen3.5-35B-A3B Quark MXFP4 expert profile. Layer over docker-compose.yml.
+services:
+  vllm:
+    command:
+      - ${MODEL_PATH:-/models/Qwen3.5-35B-A3B-MXFP4-amd}
+      - --served-model-name=${SERVED_MODEL_NAME:-qwen35-mxfp4-moe}
+      - --tensor-parallel-size=2
+      - --dtype=bfloat16
+      - --attention-backend=TRITON_ATTN
+      - --kv-cache-dtype=fp8
+      - --max-model-len=${MAX_MODEL_LEN:-8192}
+      - --max-num-seqs=${MAX_NUM_SEQS:-4}
+      - --max-num-batched-tokens=${MAX_NUM_BATCHED_TOKENS:-4096}
+      - --gpu-memory-utilization=${GPU_UTIL:-0.63}
+      - --no-async-scheduling
+      - --language-model-only
+      - --enable-prefix-caching
+      - --enable-prompt-tokens-details
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --reasoning-parser=qwen3
+      - --host=0.0.0.0
+      - --port=8000
+    environment:
+      RADIANCE_QUARK_MXFP4_MOE: "${RADIANCE_QUARK_MXFP4_MOE:-1}"
+      RADIANCE_WEIGHT_QUANTIZATION: auto
+      RADIANCE_MXFP4: "1"
+      RADIANCE_MXFP4_W4A8: "1"
+      VLLM_ROCM_USE_AITER: "1"
+      VLLM_ROCM_USE_AITER_MOE: "0"
+      RADIANCE_FAST_DRAFT: "0"
+      RADIANCE_SPECULATIVE_CONFIG: ""

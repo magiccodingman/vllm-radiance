@@ -1,0 +1,29 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-mtp-parity-eager-backend-rKTELAPE",
+  "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "backend": "eager",
+  "ir_torch_wrap": false,
+  "graphs": false,
+  "draft_tokens": 1,
+  "raw_sha256": [
+    "1794611eb9a4649f06d15d1ace73b9c0ad7be6a1a631d9b68d0756194bc5a932",
+    "aae5f71fc56a669f03515baee3269fe1c8e98fb5f865ff2a31cc3d93867c0dce"
+  ],
+  "results": [
+    {
+      "trial": 0,
+      "tokens": 13,
+      "exact_output_match": true
+    },
+    {
+      "trial": 1,
+      "tokens": 13,
+      "exact_output_match": true
+    },
+    {
+      "trial": 2,
+      "tokens": 13,
+      "exact_output_match": true
+    }
+  ]
+}

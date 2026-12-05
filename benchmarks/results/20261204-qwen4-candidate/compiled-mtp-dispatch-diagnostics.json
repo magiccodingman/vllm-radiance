@@ -1,0 +1,152 @@
+{
+  "quantization_fusions_off": {
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-mtp-parity-no-quant-fusion-CGj9kMXZ",
+    "sha256": [
+      "c683acf6a726fa2d05cfd26cf9aaf4cb5c7f62205af1a4debbfec6c527fedf56",
+      "7f7de3203096db151a6322a58bf10b6e8a71bee17b1e7a334f30ead319a8e754"
+    ],
+    "trials": [
+      {
+        "trial": 0,
+        "first_differing_token": 27,
+        "token_ids": [
+          40443,
+          975
+        ],
+        "no_spec_top_logprobs": {
+          " inheritance": -0.656904399394989,
+          " further": -1.4069044589996338,
+          " other": -1.5319044589996338,
+          " the": -4.531904220581055,
+          " this": -5.281904220581055
+        },
+        "mtp1_top_logprobs": {
+          " other": -0.8958069086074829,
+          " further": -1.145806908607483,
+          " inheritance": -1.395806908607483,
+          " the": -4.020806789398193,
+          " this": -5.520806789398193
+        }
+      },
+      {
+        "trial": 1,
+        "first_differing_token": 27,
+        "token_ids": [
+          40443,
+          975
+        ],
+        "no_spec_top_logprobs": {
+          " inheritance": -0.656904399394989,
+          " further": -1.4069044589996338,
+          " other": -1.5319044589996338,
+          " the": -4.531904220581055,
+          " this": -5.281904220581055
+        },
+        "mtp1_top_logprobs": {
+          " other": -0.8958069086074829,
+          " further": -1.145806908607483,
+          " inheritance": -1.395806908607483,
+          " the": -4.020806789398193,
+          " this": -5.520806789398193
+        }
+      },
+      {
+        "trial": 2,
+        "first_differing_token": 27,
+        "token_ids": [
+          40443,
+          975
+        ],
+        "no_spec_top_logprobs": {
+          " inheritance": -0.656904399394989,
+          " further": -1.4069044589996338,
+          " other": -1.5319044589996338,
+          " the": -4.531904220581055,
+          " this": -5.281904220581055
+        },
+        "mtp1_top_logprobs": {
+          " other": -0.8958069086074829,
+          " further": -1.145806908607483,
+          " inheritance": -1.395806908607483,
+          " the": -4.020806789398193,
+          " this": -5.520806789398193
+        }
+      }
+    ]
+  },
+  "all_custom_ops": {
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-mtp-parity-custom-ops-nMasFT5v",
+    "sha256": [
+      "8a843b4a9e3b2d5e17ff39394d69302575b99f806cb8f56688b875d21a6805cf",
+      "f514da63aae6fda9ae7bada545b8c88dc61421a55c9141429f8f2bf65b94b9f3"
+    ],
+    "trials": [
+      {
+        "trial": 0,
+        "first_differing_token": 7,
+        "token_ids": [
+          40,
+          73343
+        ],
+        "no_spec_top_logprobs": {
+          "I": -2.469027519226074,
+          "You": -3.281527519226074,
+          "}": -3.344027519226074,
+          "This": -3.344027519226074,
+          "sealed": -3.344027519226074
+        },
+        "mtp1_top_logprobs": {
+          "sealed": -2.2467362880706787,
+          "I": -2.8092362880706787,
+          "This": -2.9342362880706787,
+          "Return": -3.3717362880706787,
+          "The": -3.3717362880706787
+        }
+      },
+      {
+        "trial": 1,
+        "first_differing_token": 7,
+        "token_ids": [
+          40,
+          73343
+        ],
+        "no_spec_top_logprobs": {
+          "I": -2.469027519226074,
+          "You": -3.281527519226074,
+          "}": -3.344027519226074,
+          "This": -3.344027519226074,
+          "sealed": -3.344027519226074
+        },
+        "mtp1_top_logprobs": {
+          "sealed": -2.2467362880706787,
+          "I": -2.8092362880706787,
+          "This": -2.9342362880706787,
+          "Return": -3.3717362880706787,
+          "The": -3.3717362880706787
+        }
+      },
+      {
+        "trial": 2,
+        "first_differing_token": 7,
+        "token_ids": [
+          40,
+          73343
+        ],
+        "no_spec_top_logprobs": {
+          "I": -2.469027519226074,
+          "You": -3.281527519226074,
+          "}": -3.344027519226074,
+          "This": -3.344027519226074,
+          "sealed": -3.344027519226074
+        },
+        "mtp1_top_logprobs": {
+          "sealed": -2.2467362880706787,
+          "I": -2.8092362880706787,
+          "This": -2.9342362880706787,
+          "Return": -3.3717362880706787,
+          "The": -3.3717362880706787
+        }
+      }
+    ]
+  }
+}

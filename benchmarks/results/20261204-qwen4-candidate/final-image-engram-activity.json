@@ -1,0 +1,53 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "sampling_run": "qwen4-final-image-engram-activity-vV4FgWt8",
+  "live_run": "qwen4-final-image-release-live-r0ZN0GTf",
+  "sample_interval_seconds": 12,
+  "samples": [
+    {
+      "sha256": "4e5ced21462b1be57e068ed9f644ae034647171bf8c5d3f102e1fe18227e312b",
+      "workers": [
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        },
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        }
+      ]
+    },
+    {
+      "sha256": "5601cbb82d4a4169535f74f5be7297d6d54091dc64d9cfa64fc61c37b43ef9fa",
+      "workers": [
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        },
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        }
+      ]
+    },
+    {
+      "sha256": "49d0661d208d455ef4e47907a3c00905c9ec4625cbbd574d00c97b56de44ff0d",
+      "workers": [
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        },
+        {
+          "rings": 16,
+          "active_rings": 16,
+          "direct_checkpoint_shard_fds": 11
+        }
+      ]
+    }
+  ]
+}

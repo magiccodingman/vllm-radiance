@@ -1,0 +1,25 @@
+{
+  "images": {
+    "parent": "sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155",
+    "candidate": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba"
+  },
+  "render_sha256": {
+    "parent": "644aa4dba3ca23f7f8eb00b3332512b650141414e0bec729441e61f9b3f5b0da",
+    "candidate": "17ade9f409557f62660f40a6d72ae05c5f3aa1fed94ca1608e5009f4d59b6d12"
+  },
+  "settings_equal_apart_from_image": true,
+  "profile": {
+    "tensor-parallel-size": "2",
+    "kv-cache-dtype": "fp8",
+    "max-model-len": "131072",
+    "max-num-seqs": "16",
+    "max-num-batched-tokens": "6144",
+    "kv-cache-memory-bytes": "2684354560",
+    "speculative-config": "{\"method\":\"mtp\",\"num_speculative_tokens\":3}",
+    "cpu-offload-gb": "0"
+  },
+  "loopback_bind": true,
+  "cgroup_memory_limit_bytes": 47244640256,
+  "cgroup_memory_plus_swap_limit_bytes": 47244640256,
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-deployment-render-RZ84SNZZ"
+}

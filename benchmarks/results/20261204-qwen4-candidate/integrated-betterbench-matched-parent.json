@@ -1,0 +1,317 @@
+{
+  "betterbench_revision": "575cc3925bac922d6ad4a39e62502673799979d9",
+  "matched_corpus_hash": "90c110736ba1d8d9",
+  "candidate": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-betterbench-KipyblpL",
+    "raw_report_sha256": "9eb353993b2a5a49dd978fbdb8451e649284e320923fdc711f78c15bce77c687",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 82.06246144110331,
+        "ttft_ms_median": 1117.0832494390197,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 86.73673882245976,
+        "ttft_ms_median": 116.65193492081016,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 83.49038394278024,
+        "ttft_ms_median": 123.82706499192864,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 71.633965760899,
+        "ttft_ms_median": 115.64234842080623,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** \u2014 decode t/s median \u2248 **79.9**, ITL 1%-low \u2248 **70.1 t/s**, TTFT p50 \u2248 **491 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 46.29375086794607,
+        "aggregate_tps": 80.11880503223864,
+        "ttft_ms": [
+          110.48989300616086,
+          119.54770307056606,
+          113.46470098942518,
+          114.17471803724766,
+          121.51629792060703,
+          119.34678698889911,
+          117.7694849902764,
+          121.58112693578005
+        ],
+        "decode_tps": [
+          81.84842250257833,
+          84.64352457483498,
+          77.96515017593903,
+          71.60555457462682,
+          85.11767991973544,
+          87.67886421290282,
+          90.29500483155405,
+          91.75114130707469
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 21.358453099965118,
+        "aggregate_tps": 176.97910903510953,
+        "ttft_ms": [
+          1947.7774569531903,
+          1948.2291389722377,
+          1948.0023230426013,
+          701.8358709756285,
+          447.7811799151823,
+          179.0298499399796,
+          1947.711177985184,
+          183.0580880632624
+        ],
+        "decode_tps": [
+          62.03135416817206,
+          59.68412444387768,
+          54.328119791392375,
+          61.826337240260095,
+          52.24468471591888,
+          66.49252490972808,
+          47.81591836764447,
+          73.04031433189132
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "parent": {
+    "image_id": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-betterbench-matched-parent-pqykRtng",
+    "raw_report_sha256": "33756d10d09ce1c4bc3c4a4509d12c8f1261eb55229d1f0dfb3b4cb3008920dc",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 92.68121790007233,
+        "ttft_ms_median": 1124.9592524836771,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 99.1892475760684,
+        "ttft_ms_median": 110.86424649693072,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 95.61917446438181,
+        "ttft_ms_median": 114.92103553609923,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 83.73119148916297,
+        "ttft_ms_median": 110.15245405724272,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** \u2014 decode t/s median \u2248 **91.5**, ITL 1%-low \u2248 **78.7 t/s**, TTFT p50 \u2248 **490 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 39.70760540210176,
+        "aggregate_tps": 93.40779839127944,
+        "ttft_ms": [
+          105.75839690864086,
+          106.44025495275855,
+          108.86980197392404,
+          108.14745503012091,
+          111.80417996365577,
+          110.53741304203868,
+          113.8380840420723,
+          109.16369699407369
+        ],
+        "decode_tps": [
+          95.44429590498648,
+          98.82077521952289,
+          90.91678303834009,
+          83.9041479182036,
+          99.26504287522532,
+          102.80397275125254,
+          105.29089501972844,
+          106.90950653873341
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 20.396440295968205,
+        "aggregate_tps": 185.32645624183738,
+        "ttft_ms": [
+          1958.037875010632,
+          1958.356989081949,
+          1958.3554100245237,
+          698.0213479837403,
+          446.02514198049903,
+          181.34439794812351,
+          1957.9870059387758,
+          178.67014603689313
+        ],
+        "decode_tps": [
+          61.94863314518908,
+          60.68649980539456,
+          55.30797932753127,
+          64.37281328554191,
+          54.74995120148923,
+          68.80916684997123,
+          48.707375870051195,
+          80.63716900942839
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "finding": "Matched input/configuration and identical aggregate MTP counters. Decode regression reproduced across the two image identities.",
+  "identical_core_files_sha256": {
+    "_C.abi3.so": "dabad395199def5ad288a6cdeb5a5d79a3adab042dfd0dc6f3bcf839dd8f1d30",
+    "_C_stable_libtorch.abi3.so": "acab90a88a662e23e4958905c648026b77251314670fd96cb84af1126a1b0f45",
+    "_moe_C_stable_libtorch.abi3.so": "3725376840243462460112bd1ae8d926a77d4d67115bd142290e536b5645fc6b",
+    "_rocm_C.abi3.so": "f8e55fd73d94f43932c9e217ac48482c87c3ef06cd75a03320d353e718abf517",
+    "cumem_allocator.abi3.so": "de3fb771bb7f09f9effe1b03db9880ac761e08aad10990dd4845741880427710",
+    "fs_io_C.abi3.so": "bb3dd566a3096d5fe9f106f7d76003d7917472951a29c699cb51a615fe1fe639",
+    "models/qwen4_exp/nvidia/ops/qsa.py": "afe71a1a44760af50b7aea0fa4d7858805e24decea42919b889a6acc583a2ae4",
+    "models/qwen4_exp/nvidia/ops/qsa_flashinfer.py": "2eaf1b04870b9b6283b40617e9b23b7904968cb48839bf4bfdb1ab778baf15e1",
+    "models/qwen4_exp/nvidia/ops/qsa_fp8.py": "db31e1754d1a8247123b766aafd5258d9bd146c619edc5453a4fe2c2c2cf01c9",
+    "models/qwen4_exp/nvidia/ops/qsa_indexer.py": "797514a28795df414cf9d7266c6156d6e36485a149445abf1462ac0f115a69d6",
+    "models/qwen4_exp/nvidia/ops/qsa_nvfp4.py": "a257f4f4b4fae582ed8a8e7ae205c2ad124cd91ba96bd6673818761f714f1593",
+    "models/qwen4_exp/nvidia/ops/qsa_prepare.py": "afcb0f24173a1ecf376a5a7fd492064d958e63671aec37ca1e378694438e6dd7",
+    "spinloop.abi3.so": "f0fef4767d2d9f19add96a7ea2da2da6a2b5397d53f4a3831b3e4b915f3296d9",
+    "third_party/flash_linear_attention/ops/fused_gdn_decode_post_conv_mtp.py": "f641542d2c036f80605682bcdc629f2d5bef813820771e931d8f9ca0e0989876",
+    "third_party/flash_linear_attention/ops/fused_gdn_prefill_post_conv.py": "0dec3bfe89978bcc3974bbb184fc14beec460deb1289efb073265e2904479cef",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/__init__.py": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/config.py": "3c6f634b1e16ede11545b919d44a0281a995605f73d3728c82e0c34d3fee5861",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/speculator.py": "6cb44ce433a6d268a1d01794ea42f6ca2a98172386b07a838365905e5492f96c"
+  }
+}

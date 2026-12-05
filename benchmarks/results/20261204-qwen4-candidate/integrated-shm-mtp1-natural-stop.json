@@ -1,0 +1,90 @@
+{
+  "scratch": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-shm-mtp1-natural-stop-UYe78kjU",
+  "response_sha256": "b068b4645bc38fa24b69002faeb810c8781a29fd0874cd7b8e35c75bce8f7683",
+  "cases": [
+    {
+      "case": "original_csharp",
+      "trial": 0,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    },
+    {
+      "case": "original_csharp",
+      "trial": 1,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    },
+    {
+      "case": "original_csharp",
+      "trial": 2,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    },
+    {
+      "case": "short_csharp",
+      "trial": 0,
+      "first_diff_vs_no_spec": 27,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "short_csharp",
+      "trial": 1,
+      "first_diff_vs_no_spec": 27,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "short_csharp",
+      "trial": 2,
+      "first_diff_vs_no_spec": 27,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "compact_json",
+      "trial": 0,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "compact_json",
+      "trial": 1,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "compact_json",
+      "trial": 2,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "length"
+    },
+    {
+      "case": "language_neutral",
+      "trial": 0,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    },
+    {
+      "case": "language_neutral",
+      "trial": 1,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    },
+    {
+      "case": "language_neutral",
+      "trial": 2,
+      "first_diff_vs_no_spec": null,
+      "first_diff_vs_mtp3": null,
+      "finish_reason": "stop"
+    }
+  ]
+}

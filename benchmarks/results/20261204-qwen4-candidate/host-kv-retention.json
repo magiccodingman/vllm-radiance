@@ -1,0 +1,223 @@
+{
+  "image_id": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "arms": {
+    "12": {
+      "state": "evicted",
+      "pre_fill": {
+        "before": {
+          "stores": 248168448.0,
+          "loads": 0,
+          "external_hits": 0.0,
+          "preemptions": 0.0
+        },
+        "after": {
+          "stores": 248168448.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "token_ids_match": true,
+        "external_hits": 10880.0,
+        "loaded_bytes": 248168448.0
+      },
+      "post_fill": {
+        "before_fill": {
+          "stores": 248168448.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "after_fill": {
+          "stores": 15882780672.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "after_replay": {
+          "stores": 16130949120.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "token_ids_match": true,
+        "external_hits": 0.0,
+        "loaded_bytes": 0.0,
+        "control_token_ids_match": true,
+        "stored_during_fill_bytes": 15634612224.0
+      },
+      "fill_waves": [
+        {
+          "wave": 0,
+          "prompt_sha256": "05f888228c339aa28456f9fbb10315da350a2437b5d6538c2553eb414f7c5e9f",
+          "completion_tokens": 16,
+          "stores_delta": 1737179136.0
+        },
+        {
+          "wave": 1,
+          "prompt_sha256": "8ca72447856282bc0ff3e42a07aeb31d61a67afa64eda59aa2d248f593cf6435",
+          "completion_tokens": 16,
+          "stores_delta": 3474358272.0
+        },
+        {
+          "wave": 2,
+          "prompt_sha256": "eeb435a49aeda37a8db112a0ab29938e11e30c97de48fdc6010c29e795db176b",
+          "completion_tokens": 16,
+          "stores_delta": 5211537408.0
+        },
+        {
+          "wave": 3,
+          "prompt_sha256": "e723fc4ed73ebb120e5b79bad46c1e8826d4cac19330287c98c8722354593b43",
+          "completion_tokens": 16,
+          "stores_delta": 6948716544.0
+        },
+        {
+          "wave": 4,
+          "prompt_sha256": "0d3c363ecaab8381cbff122a24e492b026c41bd87e9825cf06f52509d9fecefe",
+          "completion_tokens": 16,
+          "stores_delta": 8685895680.0
+        },
+        {
+          "wave": 5,
+          "prompt_sha256": "95c87bdd04084f7f49bd7708e280aa476256ada7d8e4feab60a0a17a9e3a53f3",
+          "completion_tokens": 16,
+          "stores_delta": 10423074816.0
+        },
+        {
+          "wave": 6,
+          "prompt_sha256": "32be60c0634cf82fe62bf9ab820378f7578f0b34b34f2239aa9d305ab3615995",
+          "completion_tokens": 16,
+          "stores_delta": 12160253952.0
+        },
+        {
+          "wave": 7,
+          "prompt_sha256": "bacce3b6ad1e6e461b8b2587f35b549e12d191a8d41e6231a99a162d5c5c8d61",
+          "completion_tokens": 16,
+          "stores_delta": 13897433088.0
+        },
+        {
+          "wave": 8,
+          "prompt_sha256": "bdd718da930e0611c5f8a960ff0475d26c882de7184aeb02dd0d2edef4dbb2ae",
+          "completion_tokens": 16,
+          "stores_delta": 15634612224.0
+        }
+      ],
+      "min_host_available_kib": 27215732,
+      "peak_cgroup_bytes": 29974638592,
+      "max_shmem_bytes": 19679092736,
+      "max_anon_bytes": 7089459200,
+      "swap_bytes": 0,
+      "oom_events": 0
+    },
+    "20": {
+      "state": "retained",
+      "pre_fill": {
+        "before": {
+          "stores": 248168448.0,
+          "loads": 0,
+          "external_hits": 0.0,
+          "preemptions": 0.0
+        },
+        "after": {
+          "stores": 248168448.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "token_ids_match": true,
+        "external_hits": 10880.0,
+        "loaded_bytes": 248168448.0
+      },
+      "post_fill": {
+        "before_fill": {
+          "stores": 248168448.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "after_fill": {
+          "stores": 15882780672.0,
+          "loads": 248168448.0,
+          "external_hits": 10880.0,
+          "preemptions": 0.0
+        },
+        "after_replay": {
+          "stores": 15882780672.0,
+          "loads": 496336896.0,
+          "external_hits": 21760.0,
+          "preemptions": 0.0
+        },
+        "token_ids_match": true,
+        "external_hits": 10880.0,
+        "loaded_bytes": 248168448.0,
+        "control_token_ids_match": true,
+        "stored_during_fill_bytes": 15634612224.0
+      },
+      "fill_waves": [
+        {
+          "wave": 0,
+          "prompt_sha256": "05f888228c339aa28456f9fbb10315da350a2437b5d6538c2553eb414f7c5e9f",
+          "completion_tokens": 16,
+          "stores_delta": 1737179136.0
+        },
+        {
+          "wave": 1,
+          "prompt_sha256": "8ca72447856282bc0ff3e42a07aeb31d61a67afa64eda59aa2d248f593cf6435",
+          "completion_tokens": 16,
+          "stores_delta": 3474358272.0
+        },
+        {
+          "wave": 2,
+          "prompt_sha256": "eeb435a49aeda37a8db112a0ab29938e11e30c97de48fdc6010c29e795db176b",
+          "completion_tokens": 16,
+          "stores_delta": 5211537408.0
+        },
+        {
+          "wave": 3,
+          "prompt_sha256": "e723fc4ed73ebb120e5b79bad46c1e8826d4cac19330287c98c8722354593b43",
+          "completion_tokens": 16,
+          "stores_delta": 6948716544.0
+        },
+        {
+          "wave": 4,
+          "prompt_sha256": "0d3c363ecaab8381cbff122a24e492b026c41bd87e9825cf06f52509d9fecefe",
+          "completion_tokens": 16,
+          "stores_delta": 8685895680.0
+        },
+        {
+          "wave": 5,
+          "prompt_sha256": "95c87bdd04084f7f49bd7708e280aa476256ada7d8e4feab60a0a17a9e3a53f3",
+          "completion_tokens": 16,
+          "stores_delta": 10423074816.0
+        },
+        {
+          "wave": 6,
+          "prompt_sha256": "32be60c0634cf82fe62bf9ab820378f7578f0b34b34f2239aa9d305ab3615995",
+          "completion_tokens": 16,
+          "stores_delta": 12160253952.0
+        },
+        {
+          "wave": 7,
+          "prompt_sha256": "bacce3b6ad1e6e461b8b2587f35b549e12d191a8d41e6231a99a162d5c5c8d61",
+          "completion_tokens": 16,
+          "stores_delta": 13897433088.0
+        },
+        {
+          "wave": 8,
+          "prompt_sha256": "bdd718da930e0611c5f8a960ff0475d26c882de7184aeb02dd0d2edef4dbb2ae",
+          "completion_tokens": 16,
+          "stores_delta": 15634612224.0
+        }
+      ],
+      "min_host_available_kib": 18501356,
+      "peak_cgroup_bytes": 47244640256,
+      "max_shmem_bytes": 28255047680,
+      "max_anon_bytes": 7202209792,
+      "swap_bytes": 0,
+      "oom_events": 0
+    }
+  },
+  "run": "qwen4-hostkv-retention-KKnQwEuS",
+  "engram_backend": "io_uring",
+  "host_memory_cap_gib": 44,
+  "qualification_scope": "Serialized retained-prefix restore under matched distinct writes"
+}

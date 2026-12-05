@@ -14,10 +14,7 @@ ROOT = Path(os.environ.get("RADIANCE_QWEN_TEMPLATE_ROOT", Path(__file__).resolve
 def compile_template(source):
     if os.environ.get("RADIANCE_QWEN_TEMPLATE_COMPILER") == "transformers":
         from transformers.utils.chat_template_utils import _compile_jinja_template
-        compiled = _compile_jinja_template(source)
-        # The image's guarded from_json overlay supplies this compatibility filter.
-        compiled.environment.filters["from_json"] = json.loads
-        return compiled
+        return _compile_jinja_template(source)
     environment = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
     environment.filters.update(from_json=json.loads, tojson=json.dumps)
 

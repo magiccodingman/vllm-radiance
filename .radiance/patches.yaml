@@ -63,13 +63,11 @@ policy:
   gate_rule: Required gates may be strengthened but not silently weakened or removed to make a candidate pass.
 patches:
   patch_lfm3_backport:
-    active: false
-    activation: historical
-    status: upstream-owned-v034
+    activation: indirect
     component: vllm
     runner: both
-    areas: [lfm3, runtime, attention, upgrade]
-    reason: Official LFM3 text model/config registration and width-7 recurrent convolution support after stable v0.33.
+    areas: [lfm3, runtime, attention, upgrade, qwen4]
+    reason: Historical official LFM3 backport with a separately callable width-7 FP32 product correction for the native Qwen4 runtime recipe.
     v033_disposition: BACKPORT_GUARDED
     tests_add: [lfm3-backport-cpu, lfm3-image, lfm3-native]
     provenance:
@@ -77,7 +75,7 @@ patches:
       upstream_pr: 'vLLM #65826'
       upstream_commit: c96e5f60bbdd7b523d56f6e7cb9b39e0a7013287
       evidence: upstream/vllm-lfm3/SOURCE_PROVENANCE.json
-    remove_when: The pinned stable vLLM release includes official LFM3 and width-7 convolution support.
+    remove_when: The pinned native width-7 kernels match the qualified precision contract and pass the unchanged native suite.
   patch_xgrammar_request_whitespace:
     areas: [parser, structured-output]
     runner: independent
@@ -85,6 +83,26 @@ patches:
     tests_add: [xgrammar-request-whitespace-image, xgrammar-request-whitespace-live]
     remove_when: The pinned upstream vLLM honors the request option and passes the installed-image and serving checks.
     v033_disposition: BACKPORT_GUARDED
+  patch_chat_stream_tool_finish:
+    activation: indirect
+    areas: [qwen4, parser, structured-output]
+    runner: independent
+    reason: Derive streaming tool finish reasons from deltas visible after parallel-call filtering.
+    tests_add: [qwen4-chat-stream-tool-finish-image, qwen4-empty-tool-envelope-image, qwen4-long-context-tool-live]
+    provenance:
+      kind: radiance-local
+      evidence: docs/maintenance/QWEN4_QUALIFICATION.md
+    remove_when: Upstream counts visible deltas and passes the installed-image and live stream gates.
+  patch_completion_structured_reasoning:
+    activation: indirect
+    areas: [qwen4, parser, structured-output]
+    runner: independent
+    reason: Engage grammar at token one for raw completions with a structured output request.
+    tests_add: [raw-completion-structured-reasoning-image, qwen4-raw-json-retrieval-live, qwen4-raw-json-retrieval-stream-live]
+    provenance:
+      kind: radiance-local
+      evidence: docs/maintenance/QWEN4_QUALIFICATION.md
+    remove_when: The pinned upstream enforces structured output from the first raw completion token.
   patch_qwen_tool_grammar:
     areas:
     - parser
@@ -415,6 +433,16 @@ patches:
       source: ggz14/radiance-vllm-mxfp4 lineage
       evidence: docs/MXFP4_W4A8_R9700.md
     v033_disposition: RETAIN_GUARDED
+  patch_quark_mxfp4_moe:
+    areas: [mxfp4, quark, quantization]
+    runner: both
+    reason: Route supported Qwen3.5 Quark MXFP4 experts through the installed AITER Triton backend on gfx1201.
+    tests_add: [quark-mxfp4-moe-native]
+    provenance:
+      kind: selective-adaptation
+      source: https://github.com/GGZ14/vllm-mxfp4/pull/21
+      upstream_commit: 0c97cb8d79e6ab0e5e20c8d3e6e1fbb1807be023
+    remove_when: Upstream offers an equivalent qualified gfx1201 Quark MXFP4 expert backend.
   patch_qwen3_toolparse:
     v030_disposition: RETAIN_UNCHANGED
     areas:

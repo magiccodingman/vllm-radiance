@@ -1,0 +1,121 @@
+{
+  "run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-json-target-logits-JHV0bWNN",
+  "uninstrumented_control": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-live-parity-sccrLNuA",
+  "arms": {
+    "no-spec": {
+      "position": 103,
+      "token_id": 2034,
+      "log_sha256": "7ad15f18fb6d01bbf767df34f7c637902b5d69ca3a2559e8fc1cb9e2ca0cc502",
+      "capture": {
+        "positions": [
+          103
+        ],
+        "argmax_ids": [
+          [
+            2034,
+            3494,
+            306
+          ]
+        ],
+        "scores": [
+          [
+            21.375,
+            21.25,
+            20.25
+          ]
+        ],
+        "input_ids": [
+          328
+        ],
+        "draft_count": 0,
+        "sampled_ids": [
+          [
+            2034
+          ]
+        ],
+        "num_sampled": [
+          1
+        ],
+        "witness_row": 0
+      },
+      "matching_log_rows": 2
+    },
+    "mtp3": {
+      "position": 103,
+      "token_id": 3494,
+      "log_sha256": "ffbc434aa79ef194dffb45434699ca2080008d4e75b46b54837f0c79a2e19157",
+      "capture": {
+        "positions": [
+          100,
+          101,
+          102,
+          103
+        ],
+        "argmax_ids": [
+          [
+            198,
+            271,
+            248044
+          ],
+          [
+            760,
+            12929,
+            2592
+          ],
+          [
+            328,
+            2468,
+            1879
+          ],
+          [
+            3494,
+            2034,
+            993
+          ]
+        ],
+        "scores": [
+          [
+            21.375,
+            17.0,
+            14.1875
+          ],
+          [
+            21.75,
+            18.75,
+            17.875
+          ],
+          [
+            23.25,
+            19.75,
+            19.375
+          ],
+          [
+            21.375,
+            20.75,
+            20.375
+          ]
+        ],
+        "input_ids": [
+          3158,
+          198,
+          760,
+          328
+        ],
+        "draft_count": 3,
+        "sampled_ids": [
+          [
+            198,
+            760,
+            328,
+            3494
+          ]
+        ],
+        "num_sampled": [
+          4
+        ],
+        "witness_row": 3
+      },
+      "matching_log_rows": 2
+    }
+  }
+}

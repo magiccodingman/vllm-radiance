@@ -1,0 +1,169 @@
+{
+  "run": "qwen4-hc-injection-microbench-bKb9XWdD",
+  "hardware": "gfx1201 renderD128",
+  "dtype": "bfloat16",
+  "hidden_size": 2048,
+  "streams": 4,
+  "cases": [
+    {
+      "rows": 1,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 3.026297390460968,
+        "scalar": 3.069748729467392,
+        "full": 3.0456475913524628
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 1,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 3.0048975348472595,
+        "scalar": 2.9647450149059296,
+        "full": 3.0514000356197357
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 4,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 3.056148737668991,
+        "scalar": 3.0990487337112427,
+        "full": 3.0731500685214996
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 4,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 3.0524474382400513,
+        "scalar": 2.9951974749565125,
+        "full": 3.088649958372116
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 8,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 2.8539450466632843,
+        "scalar": 2.8892461955547333,
+        "full": 2.876347601413727
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 8,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 2.8240950405597687,
+        "scalar": 2.779393643140793,
+        "full": 2.8706449270248413
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    },
+    {
+      "rows": 16,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 2.9794974625110626,
+        "scalar": 2.938694953918457,
+        "full": 2.984197586774826
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 16,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 2.976546287536621,
+        "scalar": 2.8887462615966797,
+        "full": 2.98289492726326
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 32,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 3.3555537462234497,
+        "scalar": 3.2280512154102325,
+        "full": 3.3348023891448975
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    },
+    {
+      "rows": 32,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 3.283252567052841,
+        "scalar": 3.1959988176822662,
+        "full": 3.283049911260605
+      },
+      "scalar_exact": true,
+      "full_exact": true
+    },
+    {
+      "rows": 64,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 4.082064926624298,
+        "scalar": 3.860659897327423,
+        "full": 3.984912484884262
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    },
+    {
+      "rows": 64,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 3.97961363196373,
+        "scalar": 3.8395099341869354,
+        "full": 3.9732125401496887
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    },
+    {
+      "rows": 128,
+      "shared_norm_weight": true,
+      "median_us": {
+        "original": 13.717167377471924,
+        "scalar": 13.756116032600403,
+        "full": 13.611512184143066
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    },
+    {
+      "rows": 128,
+      "shared_norm_weight": false,
+      "median_us": {
+        "original": 13.67316484451294,
+        "scalar": 13.713915944099426,
+        "full": 13.61386239528656
+      },
+      "scalar_exact": true,
+      "full_exact": false
+    }
+  ],
+  "log_sha256": {
+    "original": "09e80a1fd4cf3924fd27a57cc0e65272b09ffa4af6ffe791b7ec0570f91dab33",
+    "scalar": "ed4870873778abd89763a0bca321be1abb1187e0ec41066abe2033940e9c2d13",
+    "full": "47b4884d85e55306ea0220707bb315960f5393d62d19551191cc2b2b8d697ddb"
+  },
+  "decision": "Decline full-width reduction because exact results changed. Keep scalar injection as a research lead; no consistent gain at 1\u20138 rows."
+}

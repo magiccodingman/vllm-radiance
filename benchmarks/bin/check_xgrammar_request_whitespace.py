@@ -1,4 +1,5 @@
 """Exercise request-local JSON whitespace through the installed vLLM manager."""
+from inspect import getattr_static
 from types import SimpleNamespace
 
 import xgrammar
@@ -34,7 +35,10 @@ def compile_request(manager, compact, object_mode):
         sampling_params=SimpleNamespace(all_stop_token_ids={STOP}),
         request_id="synthetic-cpu-regression",
     )
-    return StructuredOutputManager._create_grammar(manager, request).matcher
+    compile_grammar = StructuredOutputManager._create_grammar
+    if isinstance(getattr_static(StructuredOutputManager, "_create_grammar"), staticmethod):
+        return compile_grammar(request, manager.backend).matcher
+    return compile_grammar(manager, request).matcher
 
 
 def check_matcher(matcher, compact):

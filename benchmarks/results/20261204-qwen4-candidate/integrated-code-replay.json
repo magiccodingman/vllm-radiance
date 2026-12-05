@@ -1,0 +1,144 @@
+{
+  "betterbench_revision": "575cc3925bac922d6ad4a39e62502673799979d9",
+  "matched_corpus_hash": "6da31fd1a658b4ae",
+  "candidate": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-code-replay-zK3KLKsj/candidate-zK3KLKsjcandidate",
+    "raw_report_sha256": "d826b9eae3e7307f0b54a799807be69204b7d67371436979d4b62dc32d90ffc4",
+    "categories": {
+      "code": {
+        "runs": 8,
+        "decode_tps_median": 76.71200825186976,
+        "ttft_ms_median": 116.51520000305027,
+        "work_items": [
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            81,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            82,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            92,
+            800,
+            "length"
+          ],
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            81,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            91,
+            800,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25)** \u2014 decode t/s median \u2248 **76.7**, ITL 1%-low \u2248 **66.2 t/s**, TTFT p50 \u2248 **117 ms**",
+    "concurrency": [],
+    "speculative_counters": {
+      "num_drafts_total": 2285,
+      "num_draft_tokens_total": 6855,
+      "num_accepted_tokens_total": 3511,
+      "num_verified_tokens_total": 6855
+    }
+  },
+  "parent": {
+    "image_id": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-code-replay-zK3KLKsj/parent-zK3KLKsjparent",
+    "raw_report_sha256": "29e6a30d59731c4ae56c41881f94ddf5a4c9c5709bbae19065f1fac8ebf40ca4",
+    "categories": {
+      "code": {
+        "runs": 8,
+        "decode_tps_median": 105.58109384037425,
+        "ttft_ms_median": 111.15043994504958,
+        "work_items": [
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            81,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            82,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            92,
+            800,
+            "length"
+          ],
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            81,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            91,
+            800,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25)** \u2014 decode t/s median \u2248 **105.6**, ITL 1%-low \u2248 **76.4 t/s**, TTFT p50 \u2248 **111 ms**",
+    "concurrency": [],
+    "speculative_counters": {
+      "num_drafts_total": 2285,
+      "num_draft_tokens_total": 6855,
+      "num_accepted_tokens_total": 3511,
+      "num_verified_tokens_total": 6855
+    }
+  }
+}

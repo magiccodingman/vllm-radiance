@@ -1,0 +1,383 @@
+{
+  "run": "qwen4-decode-context-dflash2-k3-XxyVs2jr",
+  "waves": {
+    "csharp-2048-c1-r1": {
+      "peak_active": 1.0,
+      "median_ttft_s": 0.39459851203719154,
+      "median_decode_tps": 183.3734759915516,
+      "aggregate_tps_including_prefill": 117.67228654807606,
+      "mean_tokens_per_step": 3.9692307692307693,
+      "sha256": "412ea1a003a4a5009400d0333cc6b95d76e52725ee06f21b2e94b3a301942db3"
+    },
+    "csharp-2048-c1-r2": {
+      "peak_active": 1.0,
+      "median_ttft_s": 0.38540634798118845,
+      "median_decode_tps": 182.37955580926265,
+      "aggregate_tps_including_prefill": 118.27210122034808,
+      "mean_tokens_per_step": 3.9692307692307693,
+      "sha256": "1d5206006cd9b5432a9fd2d1f6fb87d7abcbd0d042db0657515e474251ef41f3"
+    },
+    "prose-2048-c1-r1": {
+      "peak_active": 1.0,
+      "median_ttft_s": 0.39499234955292195,
+      "median_decode_tps": 188.21335395520651,
+      "aggregate_tps_including_prefill": 119.60799647440084,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "3ae00695cdaabacc5a9cc32a7930de6a450951acf08546c4854707dea18c2e5d"
+    },
+    "prose-2048-c1-r2": {
+      "peak_active": 1.0,
+      "median_ttft_s": 0.39446028898237273,
+      "median_decode_tps": 188.56899483678345,
+      "aggregate_tps_including_prefill": 119.81220359968188,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "6171ff8b42428c57fdc445cfb1477ce1ab694ab80f5cef93c9d1abec30568751"
+    },
+    "csharp-2048-c2-r1": {
+      "peak_active": 2.0,
+      "median_ttft_s": 0.5956554714939557,
+      "median_decode_tps": 92.70353673679978,
+      "aggregate_tps_including_prefill": 127.34408531522818,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "6ea04b0dfe6ea9f872e74d64bfea0e30b9b47046464353997fc5f5d09279fadf"
+    },
+    "csharp-2048-c2-r2": {
+      "peak_active": 2.0,
+      "median_ttft_s": 0.5962284470442683,
+      "median_decode_tps": 90.78231655875419,
+      "aggregate_tps_including_prefill": 125.87694039006757,
+      "mean_tokens_per_step": 3.9393939393939394,
+      "sha256": "49a88264a1d4da163f9446fd61a97e615811450ca2ad109ac3c65bff3703ece8"
+    },
+    "prose-2048-c2-r1": {
+      "peak_active": 2.0,
+      "median_ttft_s": 0.6176697254995815,
+      "median_decode_tps": 93.01095601743592,
+      "aggregate_tps_including_prefill": 125.85226712848967,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "c8dec1142f27077eeb8b011fd80ebe99a285f0d67f16c051de396f2773b4ba8a"
+    },
+    "prose-2048-c2-r2": {
+      "peak_active": 2.0,
+      "median_ttft_s": 0.5955330485012382,
+      "median_decode_tps": 94.39079790876627,
+      "aggregate_tps_including_prefill": 128.91164102053995,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "30554a340eb9f39a6fc77801ba272ab080f380efe14cc47558100ac217d854e4"
+    },
+    "csharp-32512-c1-r1": {
+      "peak_active": 1.0,
+      "median_ttft_s": 6.055608115973882,
+      "median_decode_tps": 176.94843123527917,
+      "aggregate_tps_including_prefill": 18.894206174031186,
+      "mean_tokens_per_step": 3.909090909090909,
+      "sha256": "d9fdbf6d8344d2155971fd663ea537d29979e54eae549ffa487ea90511536821"
+    },
+    "csharp-32512-c1-r2": {
+      "peak_active": 1.0,
+      "median_ttft_s": 6.062276913493406,
+      "median_decode_tps": 182.704273644205,
+      "aggregate_tps_including_prefill": 18.939272716154726,
+      "mean_tokens_per_step": 3.984375,
+      "sha256": "fcedb762bedfff81cca9119d77a4a7aba8df083dee9cefb3c6a0a0693559d801"
+    },
+    "csharp-32512-c2-r1": {
+      "peak_active": 2.0,
+      "median_ttft_s": 9.408031114493497,
+      "median_decode_tps": 61.96340645844975,
+      "aggregate_tps_including_prefill": 18.896982627983967,
+      "mean_tokens_per_step": 3.9692307692307693,
+      "sha256": "941a76a7b904020ebe40131e5c9b06f74a04bc25c9b792513b0ff1343132e747"
+    },
+    "csharp-32512-c2-r2": {
+      "peak_active": 2.0,
+      "median_ttft_s": 9.396830660989508,
+      "median_decode_tps": 63.42713759904218,
+      "aggregate_tps_including_prefill": 18.963201047998027,
+      "mean_tokens_per_step": 3.9692307692307693,
+      "sha256": "e7f2b47c07532d568be1dae7e65fe67e7141feae93fdc93b1bf5dcceafe6d70d"
+    },
+    "prose-32512-c1-r1": {
+      "peak_active": 1.0,
+      "median_ttft_s": 6.057069394970313,
+      "median_decode_tps": 120.77860729018317,
+      "aggregate_tps_including_prefill": 18.002797949860035,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "152aae8bea8195a8288f19229452c74247d2ed0933b7ad44199bc8158796adc7"
+    },
+    "prose-32512-c1-r2": {
+      "peak_active": 1.0,
+      "median_ttft_s": 6.062874573515728,
+      "median_decode_tps": 120.82326108689819,
+      "aggregate_tps_including_prefill": 17.98960896253122,
+      "mean_tokens_per_step": 4.0,
+      "sha256": "d156d355a74f2b0c448899a5a3882b7940c9067e0cefad92934d66c7734bb96c"
+    },
+    "csharp-65024-c1-r1": {
+      "peak_active": 1.0,
+      "median_ttft_s": 12.216783405456226,
+      "median_decode_tps": 171.10663435038572,
+      "aggregate_tps_including_prefill": 9.875471758558637,
+      "mean_tokens_per_step": 3.7794117647058822,
+      "sha256": "b2d820eb4d44de3ed64f419c7bdda6369ad234e97eb744f8961fb3ce0ccfdfef"
+    },
+    "csharp-65024-c1-r2": {
+      "peak_active": 1.0,
+      "median_ttft_s": 12.216622573963832,
+      "median_decode_tps": 176.2682616332405,
+      "aggregate_tps_including_prefill": 9.89253247920941,
+      "mean_tokens_per_step": 3.878787878787879,
+      "sha256": "f3218e7ea74ff7258543c319a731ebc21049105d1a0b25b04940b21d14fc66af"
+    }
+  },
+  "profiles": [
+    {
+      "trace": "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796485024807044703.pt.trace.json.gz",
+      "sha256": "3508a534b0bd1999903c1422d823c665909bd81a61c766976d04c5fe1a2ccbdb",
+      "kernel_calls": 23400,
+      "kernel_sum_ms": 190.71659500000013,
+      "top_kernel_time": [
+        {
+          "kernel": "fused_moe_kernel.kd",
+          "calls": 960,
+          "ms": 45.344113
+        },
+        {
+          "kernel": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+          "calls": 2604,
+          "ms": 42.5923130000001
+        },
+        {
+          "kernel": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 1140,
+          "ms": 25.40500100000004
+        },
+        {
+          "kernel": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+          "calls": 24,
+          "ms": 20.032944
+        },
+        {
+          "kernel": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+          "calls": 2172,
+          "ms": 17.649885999999977
+        },
+        {
+          "kernel": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, int, bool, float const*, double, bool const*, int, long) [clone .kd]",
+          "calls": 480,
+          "ms": 4.632308000000003
+        },
+        {
+          "kernel": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}) [clone .kd]",
+          "calls": 2268,
+          "ms": 3.809112000000025
+        },
+        {
+          "kernel": "fused_sigmoid_gating_delta_rule_update_kernel.kd",
+          "calls": 360,
+          "ms": 2.885490999999997
+        },
+        {
+          "kernel": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 120,
+          "ms": 2.128392
+        },
+        {
+          "kernel": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clone .kd]",
+          "calls": 480,
+          "ms": 1.902036999999998
+        }
+      ]
+    },
+    {
+      "trace": "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796485024806256597.pt.trace.json.gz",
+      "sha256": "a0857f7857206cec3fd8355540570befec79e33bc1111134f248e6945883137d",
+      "kernel_calls": 23400,
+      "kernel_sum_ms": 192.010657,
+      "top_kernel_time": [
+        {
+          "kernel": "fused_moe_kernel.kd",
+          "calls": 960,
+          "ms": 45.579823999999974
+        },
+        {
+          "kernel": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 1, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+          "calls": 2604,
+          "ms": 42.5429320000001
+        },
+        {
+          "kernel": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<5120ul>) [clone .kd]",
+          "calls": 1140,
+          "ms": 27.300873999999972
+        },
+        {
+          "kernel": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+          "calls": 24,
+          "ms": 20.041788
+        },
+        {
+          "kernel": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 4>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+          "calls": 2172,
+          "ms": 17.134028999999945
+        },
+        {
+          "kernel": "void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false, false>(__hip_bfloat16 const*, bool const*, float*, int, int*, int*, int, int, int, bool, float const*, double, bool const*, int, long) [clone .kd]",
+          "calls": 480,
+          "ms": 4.643968
+        },
+        {
+          "kernel": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}) [clone .kd]",
+          "calls": 2268,
+          "ms": 3.8029130000000246
+        },
+        {
+          "kernel": "fused_sigmoid_gating_delta_rule_update_kernel.kd",
+          "calls": 360,
+          "ms": 2.8785250000000002
+        },
+        {
+          "kernel": "_qsa_sparse_paged_gqa_splitk_kernel.kd",
+          "calls": 120,
+          "ms": 2.1231130000000005
+        },
+        {
+          "kernel": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, false, false, 128>(c10::BFloat16 const*, void*, float*, long, float, float, float, int, int) [clone .kd]",
+          "calls": 480,
+          "ms": 1.787569000000002
+        }
+      ]
+    }
+  ],
+  "image": "sha256:996dd1b1973191853952b532ea5edcb5088cf382739d711ef57045d295cb8c9f",
+  "profile_kernel_groups": [
+    {
+      "arm": "qwen4-decode-context-dflash2-k3-XxyVs2jr",
+      "trace": "decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1796485024807044703.pt.trace.json.gz",
+      "kernel_group_calls": {
+        "other": 11268,
+        "qsa": 624,
+        "engram": 60,
+        "collective": 1140,
+        "hyperconnection": 2928,
+        "gemm": 5700,
+        "gdn": 720,
+        "moe": 960
+      },
+      "kernel_group_sum_ms": {
+        "other": 44.009,
+        "qsa": 4.356,
+        "engram": 0.158,
+        "collective": 25.405,
+        "hyperconnection": 4.186,
+        "gemm": 63.456,
+        "gdn": 3.802,
+        "moe": 45.344
+      }
+    },
+    {
+      "arm": "qwen4-decode-context-dflash2-k3-XxyVs2jr",
+      "trace": "decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1796485024806256597.pt.trace.json.gz",
+      "kernel_group_calls": {
+        "other": 11268,
+        "qsa": 624,
+        "engram": 60,
+        "collective": 1140,
+        "hyperconnection": 2928,
+        "gemm": 5700,
+        "gdn": 720,
+        "moe": 960
+      },
+      "kernel_group_sum_ms": {
+        "other": 43.965,
+        "qsa": 4.341,
+        "engram": 0.157,
+        "collective": 27.301,
+        "hyperconnection": 3.993,
+        "gemm": 62.883,
+        "gdn": 3.792,
+        "moe": 45.58
+      }
+    }
+  ],
+  "exact_outputs_vs_mtp3": {
+    "csharp-32512-c2-r2": [
+      true,
+      true
+    ],
+    "prose-2048-c2-r2": [
+      true,
+      true
+    ],
+    "csharp-32512-c2-r1": [
+      true,
+      true
+    ],
+    "prose-32512-c1-r2": [
+      true,
+      true
+    ],
+    "csharp-32512-c1-r1": [
+      true,
+      true
+    ],
+    "csharp-2048-c1-r1": [
+      true,
+      true
+    ],
+    "prose-32512-c1-r1": [
+      true,
+      true
+    ],
+    "csharp-65024-c1-r1": [
+      true,
+      true
+    ],
+    "csharp-2048-c1-r2": [
+      true,
+      true
+    ],
+    "csharp-2048-c2-r1": [
+      true,
+      true
+    ],
+    "csharp-2048-c2-r2": [
+      true,
+      true
+    ],
+    "csharp-65024-c1-r2": [
+      true,
+      true
+    ],
+    "prose-2048-c1-r1": [
+      true,
+      true
+    ],
+    "prose-2048-c1-r2": [
+      true,
+      true
+    ],
+    "csharp-32512-c1-r2": [
+      true,
+      true
+    ],
+    "prose-2048-c2-r1": [
+      true,
+      true
+    ]
+  },
+  "live_gates": {
+    "gdn_prefix_resume": 3,
+    "streaming_retrieval": [
+      32512,
+      65024
+    ],
+    "open_object_wire": 8
+  },
+  "artifact_sha256": {
+    "render.json": "470ec3a7eb8defa9df6d898883c28a946ca9f35c5954ae589fdd9cb48dba77f8",
+    "inputs.sha256": "0fb16ab4914d3ada2eaae312d0c4c4271f6c1808bb064d4201e4032dd015dc6a",
+    "gdn.log": "dac70d79656067c9513b77a33f76c41d43297f08c3634e668168183c3f8d5c69",
+    "retrieval.log": "96e67a59017d0b51fd36df0067a50183d2a489121ba30cdec7ca3c95f050a181",
+    "open-object.log": "ea768793e3b92e6ecd7ec6101254f718d1f6be65ebc08bd3b04933c1e5f5c131"
+  }
+}

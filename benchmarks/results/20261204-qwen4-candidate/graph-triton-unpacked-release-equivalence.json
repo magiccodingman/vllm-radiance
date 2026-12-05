@@ -1,0 +1,25 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-graph-unpacked-release-equivalence-qqgSMT7t",
+  "mtp-parity": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "release-equivalence": {
+    "common_cases": 1,
+    "compared_requests": 8,
+    "mismatches": [],
+    "missing_candidate_cases": [],
+    "status": "passed"
+  },
+  "capture_sha256": {
+    "no-spec": {
+      "mtp-parity.jsonl": "42d9c82309a7bdfa216d5950b2659bd7246e1d52dcb7990baba7f04a5d18da34",
+      "raw/correctness_fixed.json": "b1432ae1defcbccf7577164a6c04812bfda5fa13da77b7a660f56ca91c38acb9"
+    },
+    "mtp3": {
+      "mtp-parity.jsonl": "b80cd8c51bce320b92d2ee4137ff68b22f16b1d93701c780533952a68f477111",
+      "raw/correctness_fixed.json": "b1432ae1defcbccf7577164a6c04812bfda5fa13da77b7a660f56ca91c38acb9"
+    }
+  }
+}

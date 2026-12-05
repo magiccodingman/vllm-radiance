@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Installed-image CPU contracts, not live GPU or performance qualification."""
+import argparse
 import copy
 import json
 import os
@@ -97,5 +98,35 @@ def main():
     print("Installed Qwen grammar compiler contracts: PASS (12 Chat/Responses combinations)")
 
 
+def check_native_int64():
+    from run_client_tool_gate import fixtures
+    from vllm.v1.structured_output.backend_xgrammar import validate_xgrammar_grammar
+
+    fixture = dict(fixtures())["package_strict"]
+    tool = ChatCompletionToolsParam.model_validate(fixture["tools"][0])
+    original = tool.model_dump()
+    for setting in ("0", "1", "0", "1"):
+        with patch.dict(os.environ, {"RADIANCE_QWEN_INT64_BOUND_COMPAT": setting}):
+            tag = get_model_structural_tag("qwen_3_coder", [tool], "auto", False)
+            assert tag is not None
+            raw = tag.model_dump_json()
+            params = SamplingParams(structured_outputs=StructuredOutputsParams(structural_tag=raw))
+            try:
+                validate_xgrammar_grammar(params)
+            except VLLMValidationError as exc:
+                if setting != "0" or "precision loss at 64-bit boundary" not in str(exc.__cause__):
+                    raise
+            else:
+                assert setting == "1" and str(2**63 - 1) in raw
+            assert tool.model_dump() == original
+    print("Native Qwen strict Int64 grammar and request isolation: PASS")
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-int64", action="store_true")
+    args = parser.parse_args()
+    if args.native_int64:
+        check_native_int64()
+    else:
+        main()
