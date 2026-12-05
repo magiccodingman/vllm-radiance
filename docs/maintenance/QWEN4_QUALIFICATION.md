@@ -1286,6 +1286,14 @@ also passed with the same recovery logic and exact argument validation.
 The original live failure is still unattributed. The 64K and 120K live
 gate remains required. Receipt: `qwen4-packaged-empty-tool-recovery-x2ZMSlN7`.
 
+The live control and recovery images each passed 12 byte-matched requests
+across roughly 64K and 120K contexts. All 16 streaming responses across the
+two arms included generated IDs, both native tool delimiters, and a visible
+index-0 call. The original intermittent failure did not recur in either arm.
+The injected empty-envelope replay remains the controlled discriminator
+between the two implementations.
+Receipt: [matched live control](../../benchmarks/results/20261204-qwen4-candidate/stream-recovery-matched-control.json).
+
 ### Isolated GDN prefill at the live split
 
 On one R9700, the assembled image's native Triton GDN prefill was
