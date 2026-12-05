@@ -1252,6 +1252,21 @@ and pre-filter parser indices. The fix makes the finish reason reflect the
 visible stream, while the separate live exact-tool gate must still recover
 the correct tool and arguments.
 
+### Recovering a valid call after an empty envelope
+
+With the native parser and captured output IDs, inserting empty tool
+markers ahead of a previously successful call reproduced the missing
+delta. The empty envelope consumed parser index 0 and the valid call
+started at index 1. Single-tool streaming now selects the first emitted
+call, maps that call's fragments to wire index 0, and keeps filtering
+later calls. Parallel-enabled streams preserve the parser indices.
+
+The exact packaged image `sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582`
+passed seven CPU stream regressions. Six native-parser token replays
+also passed with the same recovery logic and exact argument validation.
+The original live failure is still unattributed. The 64K and 120K live
+gate remains required. Receipt: `qwen4-packaged-empty-tool-recovery-x2ZMSlN7`.
+
 ### Isolated GDN prefill at the live split
 
 On one R9700, the assembled image's native Triton GDN prefill was
