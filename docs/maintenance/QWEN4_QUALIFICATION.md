@@ -823,6 +823,33 @@ Receipts: [profile matrix](../../benchmarks/results/20261204-qwen4-candidate/rcc
 [coding replay](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-code-replay.json),
 and [functional gates](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-functional-gates.json).
 
+### Shared-memory operating envelope
+
+The strict shared-memory soak passed 216
+requests in 36 waves over 1225 seconds
+with zero preemptions, container swap, or OOM. Peak container memory was
+13.73 GiB, and sampled host available memory stayed above
+40.46 GiB. It used the same integrated image,
+TP2, FP8 device KV, direct io_uring Engram, MTP3, and prefill budget as
+the peer-IPC soak. Concurrent host KV was disabled in both profiles.
+
+| Input tokens per request | Submitted / peak active | Median TTFT | Median per-request decode TPS |
+| --- | ---: | ---: | ---: |
+| 8,192 | 16 / 8 | 15.19 s | 3.27 |
+| 32,512 | 4 / 3 | 16.92 s | 4.08 |
+| 65,024 | 2 / 2 | 19.60 s | 37.36 |
+| 130,048 | 2 / 2 | 39.84 s | 34.89 |
+
+For mixed contexts, median wave throughput was 1.7–3.2% lower with
+shared memory. For interactive coding, shared memory is the recommended
+starting point on ai-deploy based on the 38% median decode gain in the
+matched coding replay. Use peer IPC for prefill-heavy deployments when
+the host transport checks pass and representative workload measurements
+favor it. Keep the same model, KV budget, and admission limits when
+comparing the two profiles.
+
+[Strict shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json).
+
 ### Mixed-context soak verifier
 
 Run the same verifier used on ai-deploy against a completed candidate run.

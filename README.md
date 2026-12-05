@@ -44,6 +44,8 @@ Use [the Qwen4 Compose example](docker-compose.qwen4.example.yml) in its own
 project. It starts at TP2 with FP8 KV, zero general CPU weight offload, a
 32,768-token context, two sequences, and one MTP draft token. Choose the
 Engram mode explicitly. Direct io_uring uses the scoped Docker seccomp profile.
+The example defaults to shared-memory RCCL. The qualification notes compare
+that transport with peer IPC for coding and mixed-context workloads.
 The qualification notes give the measured limits for longer contexts and
 mixed workloads, including the current restriction on concurrent host KV.
 
