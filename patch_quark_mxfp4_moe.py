@@ -71,8 +71,15 @@ def aiter_triton_kernel_w4a16_moe_forward(""",
         "            score_mode=score_mode,\n"
         "            input_ids=input_ids,\n"
         "            hash_indices_table=hash_indices_table,\n"
-        "        )\n"
     )
+    modern_tail = (
+        tail
+        + "            activation_config=self.activation_config,\n"
+        + "            routing_replay_out=routing_replay_out,\n"
+        + "        )\n"
+    )
+    legacy_tail = tail + "        )\n"
+    tail = modern_tail if modern_tail in experts.read_text() else legacy_tail
     apply(
         experts,
         tail,
