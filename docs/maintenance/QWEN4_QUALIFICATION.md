@@ -1754,9 +1754,20 @@ and 40 open-object wire cases. The Qwen3.8 checkpoint needed explicit
 Quark weight quantization. The run kept FP8 KV and both tool compatibility
 switches. This result applies to the legacy image. The native Quark
 one-token comparison still had one cross-backend difference and one
-grouped repeat difference. Keep the native route opt-in pending the
-checkpoint-backed layer replay. Exact image and receipt identity:
-`benchmarks/results/20261204-qwen4-candidate/legacy-rdna4-tp2.json`.
+grouped repeat difference. Keep the native route opt-in.
+[Legacy image and gate receipts](../../benchmarks/results/20261204-qwen4-candidate/legacy-rdna4-tp2.json).
+
+An eager TP2 replay reproduced the saved token flip (7189 serial, 1597
+grouped) at the same last prompt position. The final chunk contained 4,033
+aggregate rows serially and 4,096 when grouped. The layer-0 routed-expert
+reference passed on both ranks in both runs and after the isolated routed
+reduction. Reduced error was below 0.33% against a 1.5% relative-L2 limit.
+The two runs selected identical experts but supplied different hidden states,
+logits, and routing weights. The next comparison holds the target sequence's
+GDN chunk boundaries and initial state fixed while varying independent
+peers, then varies the chunk partition with no peers. These results apply
+to the diagnostic legacy image.
+[Live capture and reference](../../benchmarks/results/20261204-qwen4-candidate/legacy-quark-layer0-reference.json).
 
 ### Concurrent host KV without speculation
 
