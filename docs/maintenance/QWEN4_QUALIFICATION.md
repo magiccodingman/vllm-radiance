@@ -1205,6 +1205,16 @@ extra MTP draft-layer tensors. For the emitted token, layer 1 attention
 is again the first measured divergence.
 [Accepted-row correlation](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-accepted-row.json).
 
+At the accepted Triton row, layer 1 again matched through PLE,
+attention mixing, and both input projections. The first differing value
+was the recurrent output entering gated normalization, with 100 and
+86 different elements across the two ranks and relative L2 of 0.0004344
+and 0.0002258. The gate input matched exactly. Sampler logging confirmed
+the same accepted row and token 2614. This narrows the mismatch to the
+convolution/recurrent computation or its entering state, before gated
+normalization. Those internal inputs were not yet held fixed.
+[Accepted Triton substage trace](../../benchmarks/results/20261204-qwen4-candidate/triton-gdn-mtp-layer1-substages.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
