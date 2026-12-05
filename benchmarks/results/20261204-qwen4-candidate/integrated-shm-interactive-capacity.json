@@ -1,0 +1,159 @@
+{
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-shm-capacity-M8teZC2p",
+  "shapes": [
+    {
+      "context": 8192,
+      "submitted_concurrency": 1,
+      "requests": 4,
+      "median_ttft_seconds": 1.555807207012549,
+      "median_output_decode_tps": 77.77455056328441,
+      "waves": [
+        {
+          "run_sha256": "6d6f32845df04ca86da3c73acb7e50de7cc79e160cd29d916148f18632d76cfd",
+          "active": 1.0,
+          "end_to_end_output_tps": 9.740301174111403
+        },
+        {
+          "run_sha256": "95bec28bec7fe5aaa9b39305e386c66209573fd34d047a641a20304f46c6deb8",
+          "active": 1.0,
+          "end_to_end_output_tps": 16.991084983162434
+        }
+      ]
+    },
+    {
+      "context": 8192,
+      "submitted_concurrency": 2,
+      "requests": 4,
+      "median_ttft_seconds": 2.4231260434607975,
+      "median_output_decode_tps": 42.94066738596056,
+      "waves": [
+        {
+          "run_sha256": "e9587475bb35941c1b5b17efd02fac8cf918db1a27e40e3cc8ba6d751962cb79",
+          "active": 2.0,
+          "end_to_end_output_tps": 10.551934402280615
+        },
+        {
+          "run_sha256": "b3b80789912d625f6eb33ff6fe8e309418f040a2e6c472785b40c0809abf8a82",
+          "active": 2.0,
+          "end_to_end_output_tps": 17.233456103057136
+        }
+      ]
+    },
+    {
+      "context": 8192,
+      "submitted_concurrency": 4,
+      "requests": 8,
+      "median_ttft_seconds": 4.936112810508348,
+      "median_output_decode_tps": 11.817996923576791,
+      "waves": [
+        {
+          "run_sha256": "bd5ba081e599e9639d3dac6e3c4c490335234e45225094b65070f950c2d84aae",
+          "active": 4.0,
+          "end_to_end_output_tps": 14.51137915076741
+        },
+        {
+          "run_sha256": "8a6cd6b8b7ce7e5894e1136adddfe1e9abe64acbf8e65cf8c47577e423aa7e32",
+          "active": 4.0,
+          "end_to_end_output_tps": 18.110739279737217
+        }
+      ]
+    },
+    {
+      "context": 8192,
+      "submitted_concurrency": 8,
+      "requests": 16,
+      "median_ttft_seconds": 7.56846957700327,
+      "median_output_decode_tps": 5.251058277813283,
+      "waves": [
+        {
+          "run_sha256": "67e94549240f24d307aebdd4aa5a289ede27f1cc07e5e3dc3ba2e1239e159eff",
+          "active": 8.0,
+          "end_to_end_output_tps": 18.431658859522507
+        },
+        {
+          "run_sha256": "9733f0d9b35c5717e10812fe5d29d95a2c52b3147c570cbd7d60b88c4de07f82",
+          "active": 8.0,
+          "end_to_end_output_tps": 18.677961418883335
+        }
+      ]
+    },
+    {
+      "context": 8192,
+      "submitted_concurrency": 16,
+      "requests": 32,
+      "median_ttft_seconds": 14.072298299986869,
+      "median_output_decode_tps": 3.211832900679111,
+      "waves": [
+        {
+          "run_sha256": "91f38ddc0472289d33198570c9158715f719d4134688c127aa5b1592d55b31d1",
+          "active": 8.0,
+          "end_to_end_output_tps": 18.898962857106586
+        },
+        {
+          "run_sha256": "c8e7f5687378b34327f2b1bad7e622e4005586d5bb6f92d75256aeb065b2e808",
+          "active": 8.0,
+          "end_to_end_output_tps": 18.853815921757977
+        }
+      ]
+    },
+    {
+      "context": 32512,
+      "submitted_concurrency": 1,
+      "requests": 4,
+      "median_ttft_seconds": 6.419152998481877,
+      "median_output_decode_tps": 78.0077766651674,
+      "waves": [
+        {
+          "run_sha256": "ced3a85a4f330d498d2359a7f7500510117f658a73cbcf53bdd5d4d4f6b18f0e",
+          "active": 1.0,
+          "end_to_end_output_tps": 4.698916234860351
+        },
+        {
+          "run_sha256": "5b0a5edcedc7848e3e11650e29f22650b11da5f14690a661a4d4544e4bb94455",
+          "active": 1.0,
+          "end_to_end_output_tps": 4.689251405646931
+        }
+      ]
+    },
+    {
+      "context": 32512,
+      "submitted_concurrency": 2,
+      "requests": 4,
+      "median_ttft_seconds": 10.04320761951385,
+      "median_output_decode_tps": 33.87974985025107,
+      "waves": [
+        {
+          "run_sha256": "a8827c412b6b617ce0de5737fee57913cae2fbee6f2d45e8f1411b3cdd54ec3a",
+          "active": 2.0,
+          "end_to_end_output_tps": 4.556210650150691
+        },
+        {
+          "run_sha256": "3a835498237061084f8e7d351f725efae2aa22eb9a064680d84c3294334fad51",
+          "active": 2.0,
+          "end_to_end_output_tps": 4.659574236485621
+        }
+      ]
+    },
+    {
+      "context": 32512,
+      "submitted_concurrency": 4,
+      "requests": 8,
+      "median_ttft_seconds": 16.78980155044701,
+      "median_output_decode_tps": 3.9318028954197803,
+      "waves": [
+        {
+          "run_sha256": "e648bf1e61fb386ad50a305b507baa17ba9937f322d69417451c0dcc183d12ae",
+          "active": 3.0,
+          "end_to_end_output_tps": 4.73329680020321
+        },
+        {
+          "run_sha256": "7c7342b7512d705f260f120c20d55ace2ea51d1edaa3b31fdce79c91f1158b70",
+          "active": 3.0,
+          "end_to_end_output_tps": 4.701319189101261
+        }
+      ]
+    }
+  ],
+  "image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "harness_revision": "ef29e3fcf0e0e740ff893cf0292077292c5f54a1"
+}

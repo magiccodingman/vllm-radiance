@@ -879,6 +879,30 @@ when comparing the two profiles.
 
 [Strict shared-memory soak and transport comparison](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mixed-soak.json).
 
+### Interactive C# capacity sweep
+
+Two passes across the shapes below completed 80 requests with fresh
+prefixes and zero preemptions, container swap, or OOM. Each request
+returned up to 32 output tokens, so median decode rates describe short
+responses under each prefill load. At concurrency one, each wave sends
+two sequential requests.
+
+| Input tokens | Submitted / peak active | Median TTFT | Median per-request decode TPS |
+| --- | ---: | ---: | ---: |
+| 8,192 | 1 / 1 | 1.56 s | 77.77 |
+| 8,192 | 2 / 2 | 2.42 s | 42.94 |
+| 8,192 | 4 / 4 | 4.94 s | 11.82 |
+| 8,192 | 8 / 8 | 7.57 s | 5.25 |
+| 8,192 | 16 / 8 | 14.07 s | 3.21 |
+| 32,512 | 1 / 1 | 6.42 s | 78.01 |
+| 32,512 | 2 / 2 | 10.04 s | 33.88 |
+| 32,512 | 4 / 3 | 16.79 s | 3.93 |
+
+For latency-sensitive C# work on this profile, begin with one or two
+active requests. Higher admission limits allow queued requests, and
+concurrent prefill materially increases time to first token.
+[Capacity receipt](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-interactive-capacity.json).
+
 ### Mixed-context soak verifier
 
 Run the same verifier used on ai-deploy against a completed candidate run.
