@@ -1235,6 +1235,14 @@ non-speculative reference is slower than the previous automatic
 dispatch profile. The parity probes preceded BetterBench in both arms.
 [Unpacked Triton graph benchmark](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json).
 
+Changing only the packed kernel's Q/K normalization from division by
+sqrt to multiplication by rsqrt did not restore parity. The scratch
+variant matched nine of 12 outputs against each baseline, and at
+position 25 chose a third continuation on the unconstrained JSON prompt.
+The two-line substitution is not adopted. The graph-enabled unpacked
+Triton profile remains the candidate for broader qualification.
+[Packed normalization control](../../benchmarks/results/20261204-qwen4-candidate/triton-packed-rsqrt-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
