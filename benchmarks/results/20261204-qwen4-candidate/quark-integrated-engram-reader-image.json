@@ -1,0 +1,20 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-reader-image-5Qi8cs7o",
+  "test_file_sha256": "700ca71f3189f36dbca2b164d24438e374b2fd498015072758c1ec60b392f62c",
+  "io_uring_seccomp_sha256": "0bf6e3d0f2c457c2ab72072823a0abf4b049c4727a16397125de7f87956ddd12",
+  "modes": {
+    "pread": {
+      "reported_backend": "pread",
+      "passed": 26,
+      "skipped": 0,
+      "log_sha256": "2b0c50bde87e0676ac3037f07b707a63b74f217c0c9c998ad1cfc35348f6e49e"
+    },
+    "io_uring": {
+      "reported_backend": "io_uring",
+      "passed": 26,
+      "skipped": 0,
+      "log_sha256": "51235b67f211d6cc427bad1399d84ab07136335835a3d2a47d053045f05649f5"
+    }
+  }
+}
