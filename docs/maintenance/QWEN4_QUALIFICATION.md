@@ -7,7 +7,15 @@ reference. Use the qualification gates in TESTING_POLICY.md and RELEASE_POLICY.m
 ## Candidate review
 
 The staged candidate is image
+`sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c`.
+It passed the unchanged 326-case LFM3 gate, TP2 cold start, three exact
+GDN prefix-resume cases, and structured retrieval with an 8,192-token
+prompt. The rendered Qwen4 service differs only in image identity from
+the broader tested profile. The only inspected Python or JSON source
+change is the width-7 convolution correction. The full performance
+and soak evidence below applies to the earlier image
 `sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba`.
+See the [rebuild and live recheck](../../benchmarks/results/20261204-qwen4-candidate/lfm3-native-precision-image.json).
 Use the [build and model manifest](../../benchmarks/results/20261204-qwen4-candidate/manifest.json)
 and [runtime recipe comparison](../../benchmarks/results/20261204-qwen4-candidate/quark-runtime-recipe-rebuild.json)
 to trace its inputs and the distinct rebuild identity.

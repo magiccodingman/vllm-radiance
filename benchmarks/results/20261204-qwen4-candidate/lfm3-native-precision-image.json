@@ -28,5 +28,27 @@
     "native_guards": "960224e8d276c9f8cd002238bb0839b7e961737e47c479f29e1eb45ac8110e39",
     "lfm3": "811061f5c27a8ae908b21f669a861184c44ad994ed18260f7ade03a5576a717e"
   },
-  "live_first_attempt": "Cold smoke passed; the host GDN harness lacked its Python helper. Repeat staged the helper."
+  "live_first_attempt": "Cold smoke passed; the host GDN harness lacked its Python helper. Repeat staged the helper.",
+  "live_retry": {
+    "model": "qwen4-fp8-control",
+    "maximum_context_tokens": 131072,
+    "compose_service_differences_from_prior_live_gates": [
+      "image"
+    ],
+    "gdn_prefix_resume_passed": 3,
+    "gdn_cache_block_tokens": 2176,
+    "gdn_prefill_budget": 6144,
+    "structured_retrieval": {
+      "length": 8192,
+      "passed": true,
+      "finish": "stop",
+      "input_ids_sha256": "99941bf4b277f3494ba0b646644d345f4f391ca4eac9aeb48657c811baebddec"
+    },
+    "log_sha256": {
+      "cold-smoke.log": "b413f61d2126cdf9cca9b69859c1a01e0d0af3a5cf0f6a290b0b277c7556b2ad",
+      "gdn.json": "0e7b5285410b5fad594bac478abb1094195c27d50ffd74dda6b16b07ddb2c53c",
+      "gdn.log": "dac70d79656067c9513b77a33f76c41d43297f08c3634e668168183c3f8d5c69",
+      "retrieval.log": "7af10b27b596bc11e3aa81b8a40764f0baa44d61e62abf2c48950b932d0fecdf"
+    }
+  }
 }
