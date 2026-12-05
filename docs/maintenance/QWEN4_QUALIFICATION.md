@@ -1490,3 +1490,15 @@ arithmetic or intermediate precision for this fixture, independent
 of different gate inputs. The reference covers one token and does
 not qualify a replacement for the long-context prefill kernel.
 Receipt: `qwen4-gdn-identical-gates-BA59qGgd`.
+
+For the one-token case, a CPU reconstruction of the chunk kernel's
+explicit BF16 intermediate casts reproduced the GPU final state.
+The zero-state cases matched exactly and the nonzero-state cases
+matched within 1e-8 relative L2. Omitting only the residual-value
+cast left roughly 0.00117–0.00120 relative L2 in the nonzero-state
+cases. The staged computation rounds the beta-weighted values and
+keys, casts the incoming state for the prediction dot product, and
+rounds the update before multiplying by the key. This explains the
+measured state difference for this fixture. It leaves the multi-token
+triangular solve and the cost of a precision change to qualify.
+Receipt: `qwen4-gdn-wy-rounding-2LIfEpNy`.
