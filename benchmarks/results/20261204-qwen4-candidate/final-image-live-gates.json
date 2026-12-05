@@ -1,0 +1,42 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "run": "qwen4-final-image-release-live-r0ZN0GTf",
+  "cold_start_and_restart_context": 131072,
+  "gdn_exact_cases": 3,
+  "gdn_cached_tokens_per_case": 4352,
+  "retrieval_input_tokens": {
+    "raw-json": [
+      8192,
+      32512,
+      65024,
+      130048
+    ],
+    "raw-json-stream": [
+      8192,
+      130048
+    ]
+  },
+  "native_tool_cases": 12,
+  "native_tool_target_lengths": [
+    64512,
+    122880
+  ],
+  "sampled_tool_passes": 30,
+  "open_object_passes": 40,
+  "client_wire_passes": 40,
+  "xgrammar_request_isolation_cases": 4,
+  "artifact_sha256": {
+    "render.json": "a4bf9adaf75001300d9e3ea3547582e1ec16d35eca28a6d2a7bf981e9b42c1e1",
+    "gdn.json": "0e7b5285410b5fad594bac478abb1094195c27d50ffd74dda6b16b07ddb2c53c",
+    "cold-smoke.log": "44a0ad0981046cb1bd4427c8b7f82c5356109e66443cb90ae51d2885d0f51b3c",
+    "restart-smoke.log": "08cf13e534766a0f11fc213c1f730e18a2a6dae40fdc391df40b081b9a05f5ea",
+    "gdn.log": "dac70d79656067c9513b77a33f76c41d43297f08c3634e668168183c3f8d5c69",
+    "raw-json.log": "f6e8193e12f80fdff4227365afc503faf2155383ee67f7d55b15d003306cd299",
+    "raw-json-stream.log": "f8568cb8ec5812e2f55fdf639c6970394f0b1aef7f0a8cdfd7e210a6a95e0d6a",
+    "native-tools.log": "70ec759d33f6122002cd03b994cdc0e019ebe742aea934987655af204d2e9dc2",
+    "sampled-tool.log": "cb4d60bc75af12ab14816f91e449fdf9c1d118acd5276aef53b4acc62f63cba0",
+    "open-object.log": "f0603647c5a7a3a8ace582dbe4cc3bf8a22a1e0a311dac3a2bc3e567a77081ef",
+    "client-tool.log": "b190d7346c81c44fe27cd9e749fb69af0f3da88bce43e2941bc31537ec4d434f",
+    "xgrammar.log": "0313025a264e63817a08d558717bd2fdd46a78110e2e599aa6d71f33e8aa45eb"
+  }
+}
