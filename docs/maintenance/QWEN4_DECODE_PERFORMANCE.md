@@ -65,3 +65,29 @@ serving checks are tracked separately.
 MTP3 local argmax passed exact parity but lost single-request throughput
 in the same workload. It remains disabled.
 [Local argmax receipt](../../benchmarks/results/20261205-qwen4-decode-performance/mtp-local-argmax.json).
+
+## Upstream candidates reviewed
+
+The kickoff comparison from vLLM `937ab3837e9b1` to `f3698f2ce752`
+contained 48 new commits.
+
+- [vLLM #71999](https://github.com/vllm-project/vllm/pull/71999) wires
+  the quantization config into the AMD target and MTP output heads.
+  The official FP8 checkpoint index has a head weight and no head
+  scale tensor. Treat this as a quantized-head compatibility fix.
+  A throughput experiment would also need a verified quantization
+  path for the head.
+- [vLLM #69442](https://github.com/vllm-project/vllm/pull/69442) updates
+  AITER to v0.1.30.post2 with FlyDSL 0.5.3 and adjusts MXFP4 dispatch.
+  Keep that stack change separate from the official FP8 DFlash2
+  comparison so dispatch and speculative effects remain attributable.
+- [vLLM #72079](https://github.com/vllm-project/vllm/pull/72079) changes
+  the NVIDIA hyperconnection combine/norm implementation. The AMD
+  kernel uses a separate file with a tiled reduction. The RDNA4
+  experiment tests scalar injection independently from the full-width
+  tile and checks exact BF16 outputs against the installed AMD kernel.
+- [machddev's Radiance fork](https://github.com/machddev/radiance-r9700-qwen4/tree/6258fac456616aa55c78df2d164c8099695f2a24)
+  offers an external reference for launch chains, QSA selection and
+  DFlash2 scheduling. Its DFlash2 profile uses BF16 KV, RAM Engram
+  and a different TP transport. Compare kernel ideas under the
+  selected FP8 KV and disk-backed profile before porting them.
