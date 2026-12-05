@@ -1,0 +1,155 @@
+{
+  "betterbench_revision": "575cc3925bac922d6ad4a39e62502673799979d9",
+  "matched_corpus_hash": "6da31fd1a658b4ae",
+  "candidate": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-code-replay-tuned-moe-Ulcqxdcw",
+    "raw_report_sha256": "e3ca848109c9689150393765570b9fba0f2ee418b216298114e21baf2064a7f5",
+    "categories": {
+      "code": {
+        "runs": 8,
+        "decode_tps_median": 79.71148914001755,
+        "ttft_ms_median": 114.91992144146934,
+        "work_items": [
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            81,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            82,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            92,
+            800,
+            "length"
+          ],
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            81,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            91,
+            800,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25)** — decode t/s median ≈ **79.7**, ITL 1%-low ≈ **68.2 t/s**, TTFT p50 ≈ **115 ms**",
+    "concurrency": [],
+    "speculative_counters": {
+      "num_drafts_total": 2285,
+      "num_draft_tokens_total": 6855,
+      "num_accepted_tokens_total": 3511,
+      "num_verified_tokens_total": 6855
+    }
+  },
+  "parent": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-code-replay-zK3KLKsj/candidate-zK3KLKsjcandidate",
+    "raw_report_sha256": "d826b9eae3e7307f0b54a799807be69204b7d67371436979d4b62dc32d90ffc4",
+    "categories": {
+      "code": {
+        "runs": 8,
+        "decode_tps_median": 76.71200825186976,
+        "ttft_ms_median": 116.51520000305027,
+        "work_items": [
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            81,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            82,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            92,
+            800,
+            "length"
+          ],
+          [
+            "code-gen-medium",
+            78,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ],
+          [
+            "code-sql-short",
+            81,
+            300,
+            "length"
+          ],
+          [
+            "code-rust-long",
+            91,
+            800,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25)** — decode t/s median ≈ **76.7**, ITL 1%-low ≈ **66.2 t/s**, TTFT p50 ≈ **117 ms**",
+    "concurrency": [],
+    "speculative_counters": {
+      "num_drafts_total": 2285,
+      "num_draft_tokens_total": 6855,
+      "num_accepted_tokens_total": 3511,
+      "num_verified_tokens_total": 6855
+    }
+  },
+  "tuning": {
+    "source_commit": "ed4790bd90cb614920f8e596de7b62896dfd3422",
+    "table_sha256": "55b5af1972160fd089d26fca6b7e24b975a22a204f943ddf880994e2cbf43244",
+    "load_evidence": "qwen4-1  | (Worker_TP0 pid=201) INFO 12-05 06:28:47 [fused_moe.py:1336] Using configuration from /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=256,N=256,device_name=AMD_Radeon_R9700,dtype=fp8_w8a8,block_shape=[128,128].json for MoE layer.",
+    "active_gfx_clocks": {
+      "count": 28,
+      "min_mhz": 3352,
+      "max_mhz": 3443
+    },
+    "median_decode_gain_percent": 3.910053923108814
+  }
+}
