@@ -1044,6 +1044,22 @@ and the vLLM integration seam before selecting a port. Use matched numerical
 and timing tests for changes that fit. Preserve a concrete compatibility or
 performance finding for changes that do not fit this runtime.
 
+### StillDeadcode 2.5.0 kernel review
+
+Compared 2.4.1 `fe12b49a610b` with 2.5.0 `e96d7d3f0f51` for the
+gfx1201 serving paths.
+
+| Change | Applicability to the FP8 TP2 candidate |
+| --- | --- |
+| [GQA8 sparse QSA attention](https://codeberg.org/StillDeadcode/radiance/src/commit/e96d7d3f0f510e583c915d0cf1e2752199064b24/docs/QSA.md) | The kernel specializes on four-token KV pages and the standalone selected-page table. Use it as a reference if profiling isolates the native FP8 QSA scoring or decode kernel. A port needs a vLLM cache-layout adapter and an FP8 numerical oracle. |
+| GDN recurrent fold | The changed guard decouples allocated convolution history from the query width of the current step. This matters for a deeper speculative band that still issues short queries. The candidate uses vLLM's native GDN backend and MTP3. The guard is relevant if a future fold integration handles wider draft bands. |
+| FP8 weight layout and routed IQR/IQ8R | The FP8 layout entry now delegates to shared host packing code. The Qwen4 routed recipes require distinct quantized weight planes and were measured with their own serving setup. Keep the released Qwen FP8 checkpoint for this comparison. |
+
+The release supplies useful implementation references. None of these
+source changes is a drop-in patch for the measured FP8 TP2 profile.
+Prioritize the matched integrated-versus-parent benchmark and trace
+a reproduced regression before changing the active kernel path.
+
 ### Buffered and direct Engram under cgroup reclaim
 
 The packaged reader-guard image ran both modes with a 12 GiB native
