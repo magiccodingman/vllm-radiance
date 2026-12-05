@@ -1154,6 +1154,17 @@ batch shape does not explain the ranking change. The size of the hidden
 difference warrants investigating the decoder states leading to it.
 [Independent head projection](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-head-row-replay.json).
 
+A layer trace of the same JSON position compared all 240 target
+snapshots across both ranks. Layer 0 and layer 1 input matched
+bit for bit. The first measured difference on both ranks was layer 1
+attention output, with 540 changed elements and 0.001924 relative L2.
+Layer 1 expert output reached 0.017392 and layer 2 expert output
+reached 0.230234. The latter is the first large change at these
+capture boundaries. Layer 1 includes PLE ahead of attention, so the
+trace does not distinguish PLE, hyperconnection mixing, projection,
+or recurrent-state differences within that interval.
+[Layer trace summary](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-decoder-layer-trace.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
