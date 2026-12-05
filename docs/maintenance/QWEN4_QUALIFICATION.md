@@ -793,6 +793,36 @@ then three times without profiling. Capture one request with a two-iteration
 delay and a 20-iteration limit. Compare the two rank traces separately.
 Collective kernel durations can include time waiting for the peer rank.
 
+### Shared-memory RCCL comparison
+
+Hold the integrated image, device order, Engram placement, context limits,
+and MTP3 fixed and set `QWEN4_NCCL_P2P_DISABLE=1` to compare shared memory
+against PCIe peer IPC. All four 96-token profile arms returned the same
+token IDs. The median unprofiled times in seconds were:
+
+| Image | Peer IPC | Shared memory |
+| --- | ---: | ---: |
+| Parent | 1.185 | 1.319 |
+| Integrated | 1.374 | 1.315 |
+
+On the eight-request coding replay, shared memory raised median decode
+from 76.7 to 106.1 TPS on the integrated image. Request shapes, finish
+reasons, and speculative counters agreed. The timing result depends on
+the image and workload. The earlier 4 KiB all-reduce result alone would
+have favored peer IPC.
+
+On the shared-memory profile, cold start and restart passed, all three
+GDN prefix-resume cases passed, and all six structured JSON checks and
+12 native tool cases passed. Across both transports, the structured JSON
+responses matched in text and non-EOS tokens. The 130,048-token cases
+alternated between the two valid terminal EOS IDs while returning the
+same content and normal stop. The sustained-load qualification is
+tracked separately from these results.
+
+Receipts: [profile matrix](../../benchmarks/results/20261204-qwen4-candidate/rccl-image-transport-matrix.json),
+[coding replay](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-code-replay.json),
+and [functional gates](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-functional-gates.json).
+
 ### Mixed-context soak verifier
 
 Run the same verifier used on ai-deploy against a completed candidate run.
