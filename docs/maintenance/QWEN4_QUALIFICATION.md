@@ -349,6 +349,22 @@ guards while assessing native replacements and overlap with existing
 Radiance behavior. This does not qualify the legacy release stack on
 the candidate base. Receipt: `qwen4-stack-overlay-audit-CJeGcyoL`.
 
+The shared release audit passed the installed draft-head, FP8 KV
+calibration, TunableOp manifest and DFlash noise checks. The independent
+legacy R4D attention and HIP GDN extreme decay gates require modules from
+the legacy release image. The standalone Qwen4 image ships native QSA and
+GDN and has separate numerical and serving gates for those paths.
+
+The registered LFM3 native convolution suite passed 324/326 in the Qwen4
+image. Both failures were BF16 width-7 prefill with 4,096 channels and
+4,096 tokens, bias and SiLU. The legacy image passed both witness tests.
+The candidate passed both when the reference kept grouped convolution and
+SiLU in FP32 and rounded once at BF16 output, with the same state checks
+and tolerances. This isolates sensitivity to the reference rounding
+boundary. Keep the original release gate in place pending resolution.
+The Qwen4 checkpoint uses width 4 for both convolution configurations.
+[Shared release audit](../../benchmarks/results/20261204-qwen4-candidate/shared-release-gate-audit.json).
+
 Use the following evidence before retiring or porting the remaining
 overlays in a unified stack upgrade.
 
