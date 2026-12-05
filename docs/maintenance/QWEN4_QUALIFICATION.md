@@ -1670,8 +1670,12 @@ and failed on its unmodified parent. The same gate passed on normally
 packaged image `sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155`.
 The build inputs and inspected module hashes are recorded in
 `benchmarks/results/20261204-qwen4-candidate/raw-grammar-image.json`.
-The matched TP2 MTP3 replay at 8,192 and 130,048 input tokens is pending. Keep the original retrieval result until the
-live replay establishes a replacement.
+The packaged TP2 MTP3 image passed raw JSON at 8,192, 32,512, 65,024,
+and 130,048 tokens and passed streaming at 8,192 and 130,048 tokens.
+Every input token hash matched the original run. Both 130,048-token
+responses returned the same 14 output token IDs and stopped normally.
+The original failing receipt and the corrected cases are preserved in
+`benchmarks/results/20261204-qwen4-candidate/raw-grammar-live.json`.
 
 ### Compose restart and sustained direct Engram serving
 
