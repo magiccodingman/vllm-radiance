@@ -749,6 +749,25 @@ behavioral difference for this prompt. They do not establish a broader
 quality ranking. Retain the original dispatch and reject this broad
 toggle as a performance improvement. Receipt: `qwen4-skinny-ab-FMLMTmpY`.
 
+### Packaged candidate identities
+
+The initial candidate manifest records the source build, model verification
+and first runtime layer. Subsequent qualification is tied to the exact
+image reported by each run. For `d1cc95b0c698`, see the
+[CPU release gates](../../benchmarks/results/20261204-qwen4-candidate/packaged-release-cpu.json),
+[restart, GDN and structured JSON checks](../../benchmarks/results/20261204-qwen4-candidate/packaged-restart-gdn-json.json),
+[long-context tool checks](../../benchmarks/results/20261204-qwen4-candidate/packaged-long-context-tools.json),
+and [live direct Engram activity](../../benchmarks/results/20261204-qwen4-candidate/packaged-engram-reader-activity.json).
+
+Image `41a08452c3fe` adds the scoped Quark overlay on that packaged runtime.
+Its [dispatch](../../benchmarks/results/20261204-qwen4-candidate/packaged-quark-dispatch.json),
+[CPU qualification](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-cpu.json),
+and [native KV restore](../../benchmarks/results/20261204-qwen4-candidate/quark-integrated-native-kv.json)
+receipts record that exact image. The
+[recipe rebuild comparison](../../benchmarks/results/20261204-qwen4-candidate/quark-runtime-recipe-rebuild.json)
+records the distinct rebuild identity, matching configuration, and the
+nine matching installed file hashes.
+
 ### Operational candidate and rollback record
 
 The ai-deploy scratch receipt `qwen4-operational-profile-g6IBE1Fh` contains
