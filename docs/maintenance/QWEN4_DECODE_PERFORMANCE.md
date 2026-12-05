@@ -91,3 +91,25 @@ contained 48 new commits.
   DFlash2 scheduling. Its DFlash2 profile uses BF16 KV, RAM Engram
   and a different TP transport. Compare kernel ideas under the
   selected FP8 KV and disk-backed profile before porting them.
+
+## Matched context comparison
+
+The wider comparison uses explicit 2,048-, 32,512- and 65,024-token
+prompts, a 128-token generation cap, fresh cache salts, and two measured
+waves per shape after warmup. Streaming token IDs identify the first
+and last output chunks. Decode throughput excludes the first chunk,
+while whole-wave output throughput includes prefill and queuing.
+
+DFlash2 at width seven produced identical token IDs and finish reasons
+to MTP3 for 32 of 32 requests in this matrix. At 2,048 C# input tokens,
+its single-request decode rate was 208.7–208.8 tok/s against 92.7–93.9
+for MTP3. At 65,024 C# tokens, the corresponding ranges were 135.5–143.7
+and 87.8–88.8 tok/s. The independent strict witnesses in the shorter
+suite still disagree for width seven. Keep it as a profiling control.
+[Context matrix and profiler receipt](../../benchmarks/results/20261205-qwen4-decode-performance/decode-context-matrix-k7.json).
+
+The short decode traces show GEMM, MoE, and collective kernels among
+the largest duration groups. The rank with the longer collective
+duration changes between the two drafters. These are GPU event-duration
+sums across a fixed iteration window. They include wait time and do not
+directly identify critical-path duration or the cause of the rank skew.
