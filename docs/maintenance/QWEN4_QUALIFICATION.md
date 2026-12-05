@@ -1291,3 +1291,11 @@ Engram. It establishes sustained operation at the measured shapes.
 The canonical strict streaming failure and exact concurrent host-KV
 restore are separate open gates.
 Receipt: `qwen4-strict-stream-followup-zArHEMG5`.
+
+The installed serving parser, selected through `ParserManager`, replayed
+four successful captured token trajectories through the actual chat stream
+processor. All 32 combinations preserved the exact typed call, using the
+observed partitions and fixed widths of 1, 2, 3, 4, 8, 16, and 64 tokens.
+This rules out those re-partitions of the available trajectories as a
+reproducer. The original failed trajectory still needs a raw-token capture.
+Receipt: `qwen4-strict-parser-partitions-JqH2W5uG/serving-parser.jsonl`.
