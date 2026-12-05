@@ -13,7 +13,7 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
-- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py)$'
+- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py)$'
   areas: [qwen4, parser, structured-output]
 - pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
   areas: [qwen4]
@@ -136,6 +136,7 @@ profiles:
     - open-object-tool-live
     - qwen4-chat-stream-tool-finish-image
     - raw-completion-structured-reasoning-image
+    - qwen4-raw-json-retrieval-live
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
     - correctness-equivalence
@@ -753,6 +754,14 @@ tests:
   automatic: false
   ci: false
   description: With the explicit Int64 compat profile, require exact auto and strict tool values at 64K and 123K across body and streaming responses.
+- id: qwen4-raw-json-retrieval-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_qwen4_retrieval_gate.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --mode json > "$RUN_ROOT/qwen4-raw-json-retrieval.jsonl"'
+  automatic: false
+  ci: false
+  description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
 - id: qwen4-native-int64-image
   class: contract
   hardware: candidate-image
