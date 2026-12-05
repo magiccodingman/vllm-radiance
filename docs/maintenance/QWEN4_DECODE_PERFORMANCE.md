@@ -165,3 +165,22 @@ prefill and queuing. At concurrency eight, median TTFT was roughly
 2.1 seconds on both arms. The measured prefill prompts contained about
 1.5K, 3K, and 5.2K tokens, with similar median TTFT in both modes.
 [Matched BetterBench receipt](../../benchmarks/results/20261205-qwen4-decode-performance/betterbench-pair.json).
+
+## 128K restart and capacity check
+
+The same packaged image loaded cold and restarted at 131,072 context
+with concurrency two, 2.5 GiB of device FP8 KV per rank, direct
+io_uring Engram, and zero host KV offloading. Both waves completed two
+uncached 130,048-token C# prompts and generated 128 tokens per request
+without preemptions, container swap use, or OOM events. Sampled host
+available memory stayed above 41 GiB. Streaming structured retrieval
+at 130,048 tokens and the interleaved request-local whitespace gate
+passed after restart.
+
+These waves validate capacity. They took 52–60 seconds end to end,
+with the second request's prefill overlapping the first request's
+decode. Use the matched matrix through 65K for throughput comparisons.
+Host-KV-offloaded DFlash2 and higher concurrency at 128K need their
+own qualification. The existing MTP3 configuration remains the
+default.
+[Restart and capacity receipt](../../benchmarks/results/20261205-qwen4-decode-performance/dflash2-128k-qualification.json).
