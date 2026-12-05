@@ -1226,6 +1226,15 @@ route for this witness and establishes a candidate configuration for
 graph-mode and broader qualification.
 [Unpacked Triton MTP comparison](../../benchmarks/results/20261204-qwen4-candidate/eager-triton-unpacked-gdn-mtp-parity.json).
 
+The same unpacked Triton settings preserved all 12 exact-output
+matches with the eager compiler backend and FULL_AND_PIECEWISE graphs.
+In a matched BetterBench run, weighted decode rose from 45.1 to
+85.4 TPS with MTP3. Aggregate output rose from 49.9 to 83.7 TPS at C1
+and 129.9 to 170.0 at C4, with all requests successful. The unpacked
+non-speculative reference is slower than the previous automatic
+dispatch profile. The parity probes preceded BetterBench in both arms.
+[Unpacked Triton graph benchmark](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
