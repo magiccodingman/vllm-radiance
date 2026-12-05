@@ -749,6 +749,23 @@ behavioral difference for this prompt. They do not establish a broader
 quality ranking. Retain the original dispatch and reject this broad
 toggle as a performance improvement. Receipt: `qwen4-skinny-ab-FMLMTmpY`.
 
+### Mixed-context soak verifier
+
+Run the same verifier used on ai-deploy against a completed candidate run.
+
+```bash
+python benchmarks/bin/check_qwen4_mixed_soak.py "$RUN_DIR/soak" \
+  --exit-status "$RUN_DIR/exit-status.txt" --require-wave-time
+```
+
+The verifier requires complete passes across the four shapes, at least
+1,200 seconds of workload, valid responses, zero preemptions, zero
+container swap, and zero OOM events. It reports observed active concurrency,
+TTFT, decode throughput, and wave throughput including prefill. Use
+`--partial` only to inspect a running or failed attempt. The tracked
+verifier accepted the archived 1,330-second zero-preemption run and rejected
+the 1,315-second run with one preemption.
+
 ### Packaged candidate identities
 
 The initial candidate manifest records the source build, model verification
