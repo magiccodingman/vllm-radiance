@@ -1057,6 +1057,32 @@ mixed TTFT behavior, including a slow MTP3 single-stream code sample.
 The paired suite measures performance. Strict output equivalence remains
 a separate qualification gate. Receipt: `qwen4-mtp-betterbench-ZxjjtLGv`.
 
+### Integrated MTP output equivalence
+
+On the exact integrated image and shared-memory RCCL profile, MTP3
+raised weighted BetterBench median decode from 71.9 to 80.2 TPS.
+The separate 96-token forced continuation differed after 59 matching
+tokens. At that position the unmasked scores put EOS first in both
+modes. A fresh replay with identical token IDs matched from the frozen
+prefix, and the original prompt stopped after the same 60 tokens with
+natural termination.
+
+The short C# declaration prompt also reproduced a difference with
+natural termination enabled. All three MTP3 runs switched to a
+different continuation at output position 27, after the same valid
+C# declaration. With graph execution, MTP1 matched MTP3 on all 12
+runs in the natural-stop set and matched non-speculative output on
+nine. In eager mode, MTP1 and the non-speculative reference returned
+the same 13-token answer and normal stop on all three trials of the
+short C# prompt. This does not pass the graph-mode equivalence gate.
+Treat MTP throughput and application gate results as scoped evidence.
+
+Receipts: [BetterBench and forced parity](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mtp-reference.json),
+[frozen-prefix replay](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mtp-prefix-replay.json),
+[natural stopping](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mtp-natural-stop.json),
+[one draft token](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-mtp1-natural-stop.json),
+and [eager control](../../benchmarks/results/20261204-qwen4-candidate/integrated-shm-eager-mtp-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
