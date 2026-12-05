@@ -1,0 +1,29 @@
+{
+  "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "test_revision": "15e3cc173bfe5e498dbcd4eb4a99e2fd0d670fc3",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-xgrammar-live-cG510aEw",
+  "log_sha256": "755e699dba8037b0942685b7fc632de4fc2fc1999f13b857005b1b1ff301e948",
+  "cases": [
+    {
+      "compact_requested": false,
+      "finish_reason": "stop",
+      "completion_tokens": 38
+    },
+    {
+      "compact_requested": true,
+      "finish_reason": "stop",
+      "completion_tokens": 35
+    },
+    {
+      "compact_requested": false,
+      "finish_reason": "stop",
+      "completion_tokens": 38
+    },
+    {
+      "compact_requested": true,
+      "finish_reason": "stop",
+      "completion_tokens": 35
+    }
+  ],
+  "gate_scope": "Compact cases must emit the exact expected action and stop without formatting line breaks or tabs. Flexible cases observe surrounding request behavior."
+}
