@@ -83,7 +83,7 @@
         ]
       }
     },
-    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **79.9**, ITL 1%-low ≈ **70.1 t/s**, TTFT p50 ≈ **491 ms**",
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** \u2014 decode t/s median \u2248 **79.9**, ITL 1%-low \u2248 **70.1 t/s**, TTFT p50 \u2248 **491 ms**",
     "concurrency": [
       {
         "level": 1,
@@ -229,7 +229,7 @@
         ]
       }
     },
-    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **91.5**, ITL 1%-low ≈ **78.7 t/s**, TTFT p50 ≈ **490 ms**",
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** \u2014 decode t/s median \u2248 **91.5**, ITL 1%-low \u2248 **78.7 t/s**, TTFT p50 \u2248 **490 ms**",
     "concurrency": [
       {
         "level": 1,
@@ -293,5 +293,25 @@
       "num_verified_tokens_total": 14838
     }
   },
-  "finding": "Matched input/configuration and identical aggregate MTP counters. Decode regression reproduced across the two image identities."
+  "finding": "Matched input/configuration and identical aggregate MTP counters. Decode regression reproduced across the two image identities.",
+  "identical_core_files_sha256": {
+    "_C.abi3.so": "dabad395199def5ad288a6cdeb5a5d79a3adab042dfd0dc6f3bcf839dd8f1d30",
+    "_C_stable_libtorch.abi3.so": "acab90a88a662e23e4958905c648026b77251314670fd96cb84af1126a1b0f45",
+    "_moe_C_stable_libtorch.abi3.so": "3725376840243462460112bd1ae8d926a77d4d67115bd142290e536b5645fc6b",
+    "_rocm_C.abi3.so": "f8e55fd73d94f43932c9e217ac48482c87c3ef06cd75a03320d353e718abf517",
+    "cumem_allocator.abi3.so": "de3fb771bb7f09f9effe1b03db9880ac761e08aad10990dd4845741880427710",
+    "fs_io_C.abi3.so": "bb3dd566a3096d5fe9f106f7d76003d7917472951a29c699cb51a615fe1fe639",
+    "models/qwen4_exp/nvidia/ops/qsa.py": "afe71a1a44760af50b7aea0fa4d7858805e24decea42919b889a6acc583a2ae4",
+    "models/qwen4_exp/nvidia/ops/qsa_flashinfer.py": "2eaf1b04870b9b6283b40617e9b23b7904968cb48839bf4bfdb1ab778baf15e1",
+    "models/qwen4_exp/nvidia/ops/qsa_fp8.py": "db31e1754d1a8247123b766aafd5258d9bd146c619edc5453a4fe2c2c2cf01c9",
+    "models/qwen4_exp/nvidia/ops/qsa_indexer.py": "797514a28795df414cf9d7266c6156d6e36485a149445abf1462ac0f115a69d6",
+    "models/qwen4_exp/nvidia/ops/qsa_nvfp4.py": "a257f4f4b4fae582ed8a8e7ae205c2ad124cd91ba96bd6673818761f714f1593",
+    "models/qwen4_exp/nvidia/ops/qsa_prepare.py": "afcb0f24173a1ecf376a5a7fd492064d958e63671aec37ca1e378694438e6dd7",
+    "spinloop.abi3.so": "f0fef4767d2d9f19add96a7ea2da2da6a2b5397d53f4a3831b3e4b915f3296d9",
+    "third_party/flash_linear_attention/ops/fused_gdn_decode_post_conv_mtp.py": "f641542d2c036f80605682bcdc629f2d5bef813820771e931d8f9ca0e0989876",
+    "third_party/flash_linear_attention/ops/fused_gdn_prefill_post_conv.py": "0dec3bfe89978bcc3974bbb184fc14beec460deb1289efb073265e2904479cef",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/__init__.py": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/config.py": "3c6f634b1e16ede11545b919d44a0281a995605f73d3728c82e0c34d3fee5861",
+    "v1/worker/gpu/spec_decode/multi_module_mtp/speculator.py": "6cb44ce433a6d268a1d01794ea42f6ca2a98172386b07a838365905e5492f96c"
+  }
 }
