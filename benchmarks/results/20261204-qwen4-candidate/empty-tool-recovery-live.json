@@ -1,0 +1,202 @@
+{
+  "candidate_image": "sha256:0661f87514e87359fc75dec30fb4d12b01c359e1b64b16e2c6ccb6198c12b582",
+  "run": "qwen4-patched-stream-live-retry-xoK1x6sX",
+  "model": "Qwen4-35B-A3B-FP8",
+  "physical_gpu_count": 2,
+  "checks": [
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64511,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "13fa14d1a8b86e989fb054654ce81cf326d54c3d71bc7568683f00b654a01709",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 17.651618439005688,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64511,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "159f9792824626e39665050fa4a8773ce76fe9e0b31084eadbc5abd2dfd576d1",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 3.1703228330006823,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "122bcafe775e1c8f24a5284dfd308179ae8d77ddde976a352a95955e16343660",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 14.854760334943421,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.942114928970113,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.422502642031759,
+      "passed": true
+    },
+    {
+      "target_tokens": 64512,
+      "prompt_tokens": 64516,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3,
+      "request_sha256": "7ac90de4aaf3be1e35c6c70ed8424114bf5e15f6c3bf6a174963d74692eff6e0",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 7.513365425984375,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122872,
+      "case": "package_auto",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "aea3b92c990e8b524bd76c74ea392b3cdf678f979740bcc9c8af162efc9ee525",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 26.810347888967954,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122872,
+      "case": "package_auto",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "725a0fc5d4b9b677a608c08ace81a6eb52e508f80f12e724d7d52298a3bcf72d",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 3.168616872979328,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": false,
+      "attempt": 1,
+      "request_sha256": "54f7558366b6334e701b227f5d23a131fb049fb38f8d0d7150f13525afad2652",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 29.57982438802719,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 1,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 8.956521749030799,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 2,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.588629420031793,
+      "passed": true
+    },
+    {
+      "target_tokens": 122880,
+      "prompt_tokens": 122877,
+      "case": "package_strict",
+      "stream": true,
+      "attempt": 3,
+      "request_sha256": "1cc67d132df782e7b4fcf2da5103d71cf1b40e0b7b0ad12d393dd1b379a2f793",
+      "issues": [],
+      "finish_reason": "tool_calls",
+      "elapsed_seconds": 6.557725318009034,
+      "passed": true
+    }
+  ],
+  "strict_stream_capture_details": [
+    {
+      "wire": "122880-package_strict-stream-2.wire.jsonl",
+      "sha256": "6fa0dce2c7ff2f5d3a87f059a70470cd71ae62a106f2a7cc7812a03902fa29c4",
+      "generated_tokens": 606,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    },
+    {
+      "wire": "122880-package_strict-stream-3.wire.jsonl",
+      "sha256": "1e7d11d77b9b755f2ac53f566f0c1f244845e0e2f91a3b5c85709f2c8c3c513d",
+      "generated_tokens": 607,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    },
+    {
+      "wire": "122880-package_strict-stream.wire.jsonl",
+      "sha256": "07efb3ee29801ac302e1f2acaa825032a5262746dcfeb8a36665a348b884a28e",
+      "generated_tokens": 857,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    },
+    {
+      "wire": "64512-package_strict-stream-2.wire.jsonl",
+      "sha256": "01a101ea716c8996cdd9b3bba0af1176317bfa444bc606809250220f972c01ad",
+      "generated_tokens": 567,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    },
+    {
+      "wire": "64512-package_strict-stream-3.wire.jsonl",
+      "sha256": "bdbb43fb3a9b76c53043b9d666397587ee188b680ae842e7103800ab6d90f85a",
+      "generated_tokens": 687,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    },
+    {
+      "wire": "64512-package_strict-stream.wire.jsonl",
+      "sha256": "9c87c83499027ae3bf973f734fe76c826b008996cc4144d308cdde817ff6596c",
+      "generated_tokens": 641,
+      "tool_open_markers": 1,
+      "tool_close_markers": 1,
+      "visible_call_fragments": 3
+    }
+  ]
+}

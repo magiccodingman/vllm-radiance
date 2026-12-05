@@ -12,8 +12,8 @@
     "patch_qwen_tool_grammar.py": "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60"
   },
   "receipt": "qwen4-packaged-empty-tool-recovery-x2ZMSlN7",
-  "live_run": "qwen4-patched-stream-live-XWUvsDa9",
-  "status": "candidate-cpu-verified",
+  "live_run": "qwen4-patched-stream-live-retry-xoK1x6sX",
+  "status": "candidate-cpu-and-long-context-tool-verified",
   "passed": {
     "stream_finish_and_selection": 7,
     "synthetic_native_empty_envelope": 12,
@@ -32,7 +32,8 @@
         "passed": 26,
         "receipt_sha256": "653d47ed1774dcc3e584c3abcdc8760931bd55651c626f26a2bcb9f52d1deb9f"
       }
-    }
+    },
+    "long_context_tool_live": 12
   },
   "finish_only_negative_control": "Failed as expected on the empty envelope"
 }
