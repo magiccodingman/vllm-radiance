@@ -1,0 +1,171 @@
+{
+  "relative_l2": [
+    {
+      "seed": 1234,
+      "tokens": 1,
+      "chunk_output": {
+        "stock": 0.0036012365017086267,
+        "compensated": 0.003607124323025346,
+        "delta": 5.887821316719055e-06
+      },
+      "chunk_final_state": {
+        "stock": 0.002251141471788287,
+        "compensated": 0.002264739014208317,
+        "delta": 1.359754242002964e-05
+      }
+    },
+    {
+      "seed": 1234,
+      "tokens": 63,
+      "chunk_output": {
+        "stock": 0.004072450567036867,
+        "compensated": 0.0037083367351442575,
+        "delta": -0.0003641138318926096
+      },
+      "chunk_final_state": {
+        "stock": 0.0029835649766027927,
+        "compensated": 0.0024967771023511887,
+        "delta": -0.0004867878742516041
+      }
+    },
+    {
+      "seed": 1234,
+      "tokens": 64,
+      "chunk_output": {
+        "stock": 0.004073105752468109,
+        "compensated": 0.0037103008944541216,
+        "delta": -0.00036280485801398754
+      },
+      "chunk_final_state": {
+        "stock": 0.00301029602997005,
+        "compensated": 0.002502176444977522,
+        "delta": -0.000508119584992528
+      }
+    },
+    {
+      "seed": 1234,
+      "tokens": 65,
+      "chunk_output": {
+        "stock": 0.0040721888653934,
+        "compensated": 0.003707058262079954,
+        "delta": -0.00036513060331344604
+      },
+      "chunk_final_state": {
+        "stock": 0.0029800543561577797,
+        "compensated": 0.0025036924052983522,
+        "delta": -0.00047636195085942745
+      }
+    },
+    {
+      "seed": 1234,
+      "tokens": 129,
+      "chunk_output": {
+        "stock": 0.004112339112907648,
+        "compensated": 0.003724184585735202,
+        "delta": -0.00038815452717244625
+      },
+      "chunk_final_state": {
+        "stock": 0.0030231215059757233,
+        "compensated": 0.0025560178328305483,
+        "delta": -0.000467103673145175
+      }
+    },
+    {
+      "seed": 1235,
+      "tokens": 1,
+      "chunk_output": {
+        "stock": 0.0035026816185563803,
+        "compensated": 0.0035026816185563803,
+        "delta": 0.0
+      },
+      "chunk_final_state": {
+        "stock": 0.0022405628114938736,
+        "compensated": 0.002240854548290372,
+        "delta": 2.9173679649829865e-07
+      }
+    },
+    {
+      "seed": 1235,
+      "tokens": 63,
+      "chunk_output": {
+        "stock": 0.004089959431439638,
+        "compensated": 0.003741688560694456,
+        "delta": -0.00034827087074518204
+      },
+      "chunk_final_state": {
+        "stock": 0.002975655486807227,
+        "compensated": 0.0025302486028522253,
+        "delta": -0.00044540688395500183
+      }
+    },
+    {
+      "seed": 1235,
+      "tokens": 64,
+      "chunk_output": {
+        "stock": 0.00408620061352849,
+        "compensated": 0.0037416149862110615,
+        "delta": -0.0003445856273174286
+      },
+      "chunk_final_state": {
+        "stock": 0.002956204116344452,
+        "compensated": 0.0025193230248987675,
+        "delta": -0.00043688109144568443
+      }
+    },
+    {
+      "seed": 1235,
+      "tokens": 65,
+      "chunk_output": {
+        "stock": 0.0040855128318071365,
+        "compensated": 0.003738849190995097,
+        "delta": -0.0003466636408120394
+      },
+      "chunk_final_state": {
+        "stock": 0.002932743402197957,
+        "compensated": 0.002525695599615574,
+        "delta": -0.00040704780258238316
+      }
+    },
+    {
+      "seed": 1235,
+      "tokens": 129,
+      "chunk_output": {
+        "stock": 0.004088754300028086,
+        "compensated": 0.003768386086449027,
+        "delta": -0.00032036821357905865
+      },
+      "chunk_final_state": {
+        "stock": 0.003045418066903949,
+        "compensated": 0.002580139320343733,
+        "delta": -0.00046527874656021595
+      }
+    }
+  ],
+  "graph_latency": [
+    {
+      "tokens": 64,
+      "stock_ms": 0.04606693610548973,
+      "compensated_ms": 0.0489794984459877,
+      "ratio": 1.0632245724748968
+    },
+    {
+      "tokens": 512,
+      "stock_ms": 0.09937778115272522,
+      "compensated_ms": 0.1069241538643837,
+      "ratio": 1.0759362165679782
+    },
+    {
+      "tokens": 2048,
+      "stock_ms": 0.2951482832431793,
+      "compensated_ms": 0.3174435794353485,
+      "ratio": 1.0755393050136755
+    }
+  ],
+  "image_id": "sha256:8a56c4d3f23ec1fd677c02040524dc4ccc2b267a2ad6670ddc5a5e4070d6588a",
+  "run": "qwen4-gdn-wy-compensation-3KrGMrmC",
+  "kernel_sha256": {
+    "wy_fast.stock.py": "e2becd3f207282e75f63a3fb3c69e2c865dfa66c35aa5c23997392bdaa97fc61",
+    "wy_fast.py": "28e53e8347c4e4a48f39cf1c293a717400477a75577c03a3d9e68a8b6fe783ab"
+  },
+  "decision": "Do not integrate the isolated WY compensation. Residual errors remain and kernel latency increased."
+}

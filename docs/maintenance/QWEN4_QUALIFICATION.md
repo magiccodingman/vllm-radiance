@@ -1600,3 +1600,18 @@ results. Live cached-prefix equivalence and request-shape stability remain
 separate gates.
 
 Receipt: [GDN recurrence reference](../../benchmarks/results/20261204-qwen4-candidate/gdn-recurrence-reference.json).
+
+### GDN WY input-rounding compensation
+
+An isolated gfx1201 A/B split the scaled WY inputs into a BF16 value
+and BF16 residual, accumulating both matrix products into FP32. Both
+arms used the same pinned image and recurrent reference. The variant
+improved chunked output and state error in eight of ten seeded cases.
+Maximum output relative L2 fell from 0.00411 to 0.00377 and state
+error fell from 0.00305 to 0.00258. CUDA graph replay cost rose
+6.3%, 7.6%, and 7.6% at 64, 512, and 2,048 tokens, respectively.
+
+The isolated change leaves substantial residual error and does not
+qualify end-to-end invariance. Keep the shipped kernel and use this
+result to bound the contribution of WY input rounding.
+Receipt: [matched WY compensation](../../benchmarks/results/20261204-qwen4-candidate/gdn-wy-compensation.json).
