@@ -97,6 +97,8 @@ change_map:
   areas: [dflash, speculative]
 - pattern: '^(patch_mtp_loopbreak\.py|tests/test_mtp_draft_policy\.py)$'
   areas: [mtp, speculative]
+- pattern: '^benchmarks/bin/check_qwen4_mtp_parity\.py$'
+  areas: [qwen4, mtp, speculative, gdn]
 - pattern: '^radiance_draft_gpu\.py$'
   areas: [dflash, speculative]
 - pattern: '^tests/test_qwen_schema_literals\.py$'
