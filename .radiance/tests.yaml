@@ -141,6 +141,7 @@ profiles:
     - qwen4-raw-json-retrieval-stream-live
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
+    - qwen4-mtp-parity
     - correctness-equivalence
 tests:
 - id: lfm3-payload-checkout-cpu
@@ -852,6 +853,14 @@ tests:
   automatic: false
   ci: false
   description: Matched 10-pass/category publication lane with immutable manifests and telemetry.
+- id: qwen4-mtp-parity
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, mtp, speculative, gdn]
+  command: 'python benchmarks/bin/check_qwen4_mtp_parity.py compare "$QWEN4_MTP_REFERENCE_JSONL" "$QWEN4_MTP_CANDIDATE_JSONL" --output "$OUTPUT_JSON"'
+  automatic: false
+  ci: false
+  description: Compare exact Qwen4 greedy tokens, text, and finish reasons under matched no-speculation and MTP profiles.
 - id: correctness-equivalence
   class: correctness
   hardware: r9700-tp2

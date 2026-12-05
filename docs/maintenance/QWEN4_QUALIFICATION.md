@@ -1235,6 +1235,15 @@ non-speculative reference is slower than the previous automatic
 dispatch profile. The parity probes preceded BetterBench in both arms.
 [Unpacked Triton graph benchmark](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json).
 
+The `qwen4-mtp-parity` gate retains the four greedy witnesses. On
+each matched endpoint, run `python benchmarks/bin/check_qwen4_mtp_parity.py
+capture --base-url "$BASE_URL" --model "$MODEL_NAME" --output "$ARM_JSONL"`
+with the endpoint URL including `/v1`. Run the registered compare step
+on the resulting no-speculation and MTP captures. All prompt IDs,
+output IDs, visible text, and finish reasons must match across both
+profiles. This focused gate complements the broader registered
+correctness-equivalence gate.
+
 For this candidate, set the following overrides in the standalone
 Compose profile with three draft tokens. The compilation JSON sets its
 own capture sizes. Use shared-memory RCCL and the io_uring Engram
