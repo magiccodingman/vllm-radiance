@@ -23,6 +23,8 @@ services:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       RADIANCE_QWEN_INT64_BOUND_COMPAT: "${RADIANCE_QWEN_INT64_BOUND_COMPAT:-0}"
+      VLLM_GDN_DECODE_KERNEL: "${QWEN4_GDN_DECODE_KERNEL:-cuda}"
+      VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE: "${QWEN4_GDN_PACKED_RECURRENT_DECODE:-1}"
       VLLM_CACHE_ROOT: /cache/vllm
       TRITON_CACHE_DIR: /cache/triton
       AITER_JIT_DIR: /cache/aiter
@@ -46,7 +48,7 @@ services:
       - --max-model-len=${QWEN4_CONTEXT:-32768}
       - --max-num-seqs=${QWEN4_MAX_NUM_SEQS:-2}
       - --max-num-batched-tokens=${QWEN4_PREFILL_BUDGET:-2048}
-      - '--compilation-config={"cudagraph_capture_sizes":${QWEN4_GRAPH_CAPTURE_SIZES:-[1,2,4]}}'
+      - '--compilation-config=${QWEN4_COMPILATION_CONFIG:-{"cudagraph_capture_sizes":${QWEN4_GRAPH_CAPTURE_SIZES:-[1,2,4]}}}'
       - '--speculative-config={"method":"mtp","num_speculative_tokens":${QWEN4_MTP_TOKENS:-1}}'
       - '--reasoning-effort-map={"minimal":"low","medium":"low","max":"xhigh"}'
       - --reasoning-parser=qwen4

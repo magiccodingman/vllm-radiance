@@ -1235,6 +1235,20 @@ non-speculative reference is slower than the previous automatic
 dispatch profile. The parity probes preceded BetterBench in both arms.
 [Unpacked Triton graph benchmark](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-gdn-mtp.json).
 
+For this candidate, set the following overrides in the standalone
+Compose profile with three draft tokens. The compilation JSON sets its
+own capture sizes. Use shared-memory RCCL and the io_uring Engram
+configuration for the matched profile. Full release qualification is
+tracked separately from this benchmark.
+
+```dotenv
+QWEN4_GDN_DECODE_KERNEL=triton
+QWEN4_GDN_PACKED_RECURRENT_DECODE=0
+QWEN4_COMPILATION_CONFIG='{"cudagraph_mode":"FULL_AND_PIECEWISE","backend":"eager","custom_ops":["all"],"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'
+QWEN4_MTP_TOKENS=3
+QWEN4_NCCL_P2P_DISABLE=1
+```
+
 Changing only the packed kernel's Q/K normalization from division by
 sqrt to multiplication by rsqrt did not restore parity. The scratch
 variant matched nine of 12 outputs against each baseline, and at
