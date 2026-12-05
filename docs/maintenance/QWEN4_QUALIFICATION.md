@@ -1116,6 +1116,14 @@ execution path, so this does not isolate the kernel or qualify live
 decode equivalence.
 [Frozen-prefix receipt](../../benchmarks/results/20261204-qwen4-candidate/inductor-ir-off-frozen-prefix.json).
 
+With compilation and graphs disabled using enforce-eager, the 12
+uninterrupted probes again matched in nine cases. Both C# prompts
+and arithmetic matched on every repetition. Unconstrained JSON
+diverged at position 81 on all three repetitions, with both arms
+reaching 96 tokens. This reproduces the eager-compiler graph
+profile's outcome without compilation or graph capture.
+[Full eager control](../../benchmarks/results/20261204-qwen4-candidate/enforce-eager-live-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all
