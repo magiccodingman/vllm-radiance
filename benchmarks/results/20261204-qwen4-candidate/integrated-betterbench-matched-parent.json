@@ -1,0 +1,297 @@
+{
+  "betterbench_revision": "575cc3925bac922d6ad4a39e62502673799979d9",
+  "matched_corpus_hash": "90c110736ba1d8d9",
+  "candidate": {
+    "image_id": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-integrated-betterbench-KipyblpL",
+    "raw_report_sha256": "9eb353993b2a5a49dd978fbdb8451e649284e320923fdc711f78c15bce77c687",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 82.06246144110331,
+        "ttft_ms_median": 1117.0832494390197,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 86.73673882245976,
+        "ttft_ms_median": 116.65193492081016,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 83.49038394278024,
+        "ttft_ms_median": 123.82706499192864,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 71.633965760899,
+        "ttft_ms_median": 115.64234842080623,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **79.9**, ITL 1%-low ≈ **70.1 t/s**, TTFT p50 ≈ **491 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 46.29375086794607,
+        "aggregate_tps": 80.11880503223864,
+        "ttft_ms": [
+          110.48989300616086,
+          119.54770307056606,
+          113.46470098942518,
+          114.17471803724766,
+          121.51629792060703,
+          119.34678698889911,
+          117.7694849902764,
+          121.58112693578005
+        ],
+        "decode_tps": [
+          81.84842250257833,
+          84.64352457483498,
+          77.96515017593903,
+          71.60555457462682,
+          85.11767991973544,
+          87.67886421290282,
+          90.29500483155405,
+          91.75114130707469
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 21.358453099965118,
+        "aggregate_tps": 176.97910903510953,
+        "ttft_ms": [
+          1947.7774569531903,
+          1948.2291389722377,
+          1948.0023230426013,
+          701.8358709756285,
+          447.7811799151823,
+          179.0298499399796,
+          1947.711177985184,
+          183.0580880632624
+        ],
+        "decode_tps": [
+          62.03135416817206,
+          59.68412444387768,
+          54.328119791392375,
+          61.826337240260095,
+          52.24468471591888,
+          66.49252490972808,
+          47.81591836764447,
+          73.04031433189132
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "parent": {
+    "image_id": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-betterbench-matched-parent-pqykRtng",
+    "raw_report_sha256": "33756d10d09ce1c4bc3c4a4509d12c8f1261eb55229d1f0dfb3b4cb3008920dc",
+    "categories": {
+      "code": {
+        "runs": 2,
+        "decode_tps_median": 92.68121790007233,
+        "ttft_ms_median": 1124.9592524836771,
+        "work_items": [
+          [
+            "code-gen-medium",
+            79,
+            600,
+            "length"
+          ],
+          [
+            "code-debug-medium",
+            80,
+            600,
+            "length"
+          ]
+        ]
+      },
+      "file_edit": {
+        "runs": 2,
+        "decode_tps_median": 99.1892475760684,
+        "ttft_ms_median": 110.86424649693072,
+        "work_items": [
+          [
+            "edit-refactor-medium",
+            117,
+            500,
+            "length"
+          ],
+          [
+            "edit-searchreplace-short",
+            86,
+            132,
+            "stop"
+          ]
+        ]
+      },
+      "json": {
+        "runs": 2,
+        "decode_tps_median": 95.61917446438181,
+        "ttft_ms_median": 114.92103553609923,
+        "work_items": [
+          [
+            "json-extract-short",
+            85,
+            124,
+            "stop"
+          ],
+          [
+            "json-schema-medium",
+            84,
+            450,
+            "length"
+          ]
+        ]
+      },
+      "reasoning": {
+        "runs": 2,
+        "decode_tps_median": 83.73119148916297,
+        "ttft_ms_median": 110.15245405724272,
+        "work_items": [
+          [
+            "reason-plan-medium",
+            103,
+            600,
+            "length"
+          ],
+          [
+            "reason-causal-medium",
+            78,
+            500,
+            "length"
+          ]
+        ]
+      }
+    },
+    "weighted_summary": "**Combined (weighted code:0.25, reasoning:0.2, json:0.12, file_edit:0.1)** — decode t/s median ≈ **91.5**, ITL 1%-low ≈ **78.7 t/s**, TTFT p50 ≈ **490 ms**",
+    "concurrency": [
+      {
+        "level": 1,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 39.70760540210176,
+        "aggregate_tps": 93.40779839127944,
+        "ttft_ms": [
+          105.75839690864086,
+          106.44025495275855,
+          108.86980197392404,
+          108.14745503012091,
+          111.80417996365577,
+          110.53741304203868,
+          113.8380840420723,
+          109.16369699407369
+        ],
+        "decode_tps": [
+          95.44429590498648,
+          98.82077521952289,
+          90.91678303834009,
+          83.9041479182036,
+          99.26504287522532,
+          102.80397275125254,
+          105.29089501972844,
+          106.90950653873341
+        ]
+      },
+      {
+        "level": 4,
+        "requests": 8,
+        "ok": 8,
+        "wall_s": 20.396440295968205,
+        "aggregate_tps": 185.32645624183738,
+        "ttft_ms": [
+          1958.037875010632,
+          1958.356989081949,
+          1958.3554100245237,
+          698.0213479837403,
+          446.02514198049903,
+          181.34439794812351,
+          1957.9870059387758,
+          178.67014603689313
+        ],
+        "decode_tps": [
+          61.94863314518908,
+          60.68649980539456,
+          55.30797932753127,
+          64.37281328554191,
+          54.74995120148923,
+          68.80916684997123,
+          48.707375870051195,
+          80.63716900942839
+        ]
+      }
+    ],
+    "speculative_counters": {
+      "num_drafts_total": 4946,
+      "num_draft_tokens_total": 14838,
+      "num_accepted_tokens_total": 7880,
+      "num_verified_tokens_total": 14838
+    }
+  },
+  "finding": "Matched input/configuration and identical aggregate MTP counters. Decode regression reproduced across the two image identities."
+}
