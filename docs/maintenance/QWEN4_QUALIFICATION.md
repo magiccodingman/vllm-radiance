@@ -1269,3 +1269,25 @@ tokenizer while exercising the shared Qwen parser delegation. Both
 checks are in the Qwen4 qualification plan. These are installed CPU
 contracts, and the missing-tool live failure remains open.
 Receipt: `qwen4-shared-parser-image-9VZpt6If`.
+
+### Exact-image sustained load
+
+The assembled Int64 candidate completed ten mixed-context cycles in
+1,314 seconds across both R9700s. The workload returned all 240
+requests and 7,680 output tokens. It recorded zero preemptions,
+container swap, or OOM events. Cgroup peak memory was 14.18 GiB,
+minimum sampled host available memory was 39.92 GiB, and sampled
+GPU hotspots peaked at 82 °C and 83 °C.
+
+| Prompt tokens | Submitted / peak active | Median / p95 TTFT | MTP verified-token acceptance |
+| --- | ---: | ---: | ---: |
+| 8,192 | 16 / 8 | 13.76 / 26.16 s | 68.2% |
+| 32,512 | 4 / 3 | 16.17 / 25.95 s | 61.4% |
+| 65,024 | 2 / 2 | 18.91 / 25.61 s | 67.3% |
+| 130,048 | 2 / 2 | 38.52 / 51.49 s | 62.3% |
+
+The run used 2.5 GiB of device FP8 KV per rank and direct io_uring
+Engram. It establishes sustained operation at the measured shapes.
+The canonical strict streaming failure and exact concurrent host-KV
+restore are separate open gates.
+Receipt: `qwen4-strict-stream-followup-zArHEMG5`.
