@@ -1442,3 +1442,15 @@ It also rounded some elements differently from the FP64 CPU result
 rounded to BF16. This isolates a second matrix dispatch difference
 and does not establish a tolerable whole-model performance trade-off.
 Receipt: `qwen4-gdn-qkvz-row-t3hiMnfC`.
+
+Holding both the layer 0 hyperconnection up and GDN QKVZ projections
+invariant removed the measured differences before the native GDN
+core at the traced position. The recurrence output still differed
+on both ranks (relative L2 0.00255 and 0.00457), and greedy decode
+selected 15666 while both fresh-prefill attempts selected 20178.
+The decode trace generated the same four IDs as the native
+attention-substage control. The result leaves convolution, prior
+recurrent state, and the recurrence arithmetic to discriminate.
+The two projection substitutions alone are insufficient for exact
+end-to-end replay and are absent from the packaged image.
+Receipt: `qwen4-layer0-invariant-qkvz-i4Ia1bqy`.
