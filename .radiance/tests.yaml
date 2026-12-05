@@ -13,7 +13,7 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
-- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py)$'
+- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|tests/test_qwen4_raw_completion_stream\.py)$'
   areas: [qwen4, parser, structured-output]
 - pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
   areas: [qwen4]
@@ -137,6 +137,7 @@ profiles:
     - qwen4-chat-stream-tool-finish-image
     - raw-completion-structured-reasoning-image
     - qwen4-raw-json-retrieval-live
+    - qwen4-raw-completion-stream-cpu
     - qwen4-raw-json-retrieval-stream-live
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
@@ -763,6 +764,14 @@ tests:
   automatic: false
   ci: false
   description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
+- id: qwen4-raw-completion-stream-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, parser, structured-output]
+  command: python -m unittest discover -s tests -p test_qwen4_raw_completion_stream.py
+  automatic: true
+  ci: false
+  description: Verify SSE reassembly and reject missing finish, missing DONE, and inconsistent output token counts.
 - id: qwen4-raw-json-retrieval-stream-live
   class: correctness
   hardware: r9700-tp2
