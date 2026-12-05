@@ -1,0 +1,19 @@
+{
+  "source_revision": "f589918fb53bdf658659e4a5f23b9bf40df5ff88",
+  "image_id": "sha256:d1cc95b0c69870e5e5bc74fd9c5f35c8ffe5a2eda608f6f9d788fee987061155",
+  "command": "python tools/radiance.py qualify qwen4 --run-auto",
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-specific-cpu-image-hPixtkT7",
+  "log_sha256": "9456542cebf8ad0d4e5c4ead04e54af7cd54d7284ffe06e73045c960ca746dda",
+  "exit_status": 0,
+  "passed": [
+    "control-plane-validate",
+    "mtp-draft-policy-cpu",
+    "python-compile",
+    "gdn-prefix-resume-gate-cpu",
+    "client-tool-gate-cpu",
+    "client-tool-values-cpu",
+    "qwen-history-replay-cpu",
+    "qwen-schema-literals-cpu",
+    "qwen4-raw-completion-stream-cpu"
+  ]
+}
