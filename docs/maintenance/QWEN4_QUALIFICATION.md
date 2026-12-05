@@ -1326,3 +1326,12 @@ during cleanup. Retain the capability check. A forced config
 override would bypass the upstream guard without establishing
 numerical invariance.
 Receipt: `qwen4-batch-invariant-control-h2NLSmFp`.
+
+The five captured fresh-prefill versus decode disagreements also
+change top-logprob order. The observed top-one margins span 0.125–1.0
+nats in decode and 0.375–4.5 nats in fresh prefill. In every case each
+winner remains in the other path's top five. These captures show
+ranking changes even when one path separates its winner by several
+nats. The result is stronger than a tie-breaking explanation and
+still does not identify which operator changed the ranking.
+Receipt: `qwen4-prefill-chunk-replay-vgk4OFBa/fresh-prefill-logprob-comparison.json`.
