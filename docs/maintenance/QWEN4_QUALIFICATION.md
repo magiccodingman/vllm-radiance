@@ -1514,3 +1514,15 @@ state. This provides a multi-token numerical reference for evaluating
 precision changes. It does not measure real-request throughput or
 qualify recurrent prefill as a replacement.
 Receipt: `qwen4-gdn-multitoken-reference-jBfO05iL`.
+
+A one-R9700 microbenchmark timed chunk prefill and generic recurrent
+prefill with identical prepared tensors. The recurrent path used
+one in-place state slot and matched the output and final state of
+the path retaining every token's state. Five warmed iterations
+averaged 0.22 vs 0.10 ms at 64 tokens, 0.18 vs 0.77 ms at 512,
+and 0.35 vs 3.27 ms at 2,048 (chunk vs recurrent). This excludes
+projections and convolution and includes the recurrent fixture's
+state reset. It argues against substituting sequential recurrence
+for long chunks. A short-tail dispatch still needs an end-to-end
+numerical and timing control before it can change a serving profile.
+Receipt: `qwen4-gdn-precision-cost-Sd4MssyA`.
