@@ -25,5 +25,18 @@
     "vllm/tool_parsers/structural_tag_registry.py": "cbcd3d7036c6e7d30df77255985f2c9f95c50e1f4b46aba880260ee3435d5503"
   },
   "identical_image_config_sha256": "20420ff1f34ba70446abeb29ff1c8427f5b8fd3bad4f82eebf899bc131d95fbe",
-  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-runtime-recipe-quark-jhK6Y0Lg"
+  "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-runtime-recipe-quark-jhK6Y0Lg",
+  "runtime_source_inventory": {
+    "includes": [
+      "vllm/**/*.py",
+      "vllm/**/*.json",
+      "transformers/**/*.py",
+      "transformers/**/*.json",
+      "xgrammar/**/*.py",
+      "xgrammar/**/*.json"
+    ],
+    "identical_files": 7517,
+    "manifest_sha256": "f5985eb2328b767ed6599ad49d721fd4938fbe34674884d567bdebcf60dad63f",
+    "scratch_run": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-recipe-runtime-source-QnBW0c9m"
+  }
 }
