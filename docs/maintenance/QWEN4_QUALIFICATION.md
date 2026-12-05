@@ -365,6 +365,17 @@ boundary. Keep the original release gate in place pending resolution.
 The Qwen4 checkpoint uses width 4 for both convolution configurations.
 [Shared release audit](../../benchmarks/results/20261204-qwen4-candidate/shared-release-gate-audit.json).
 
+Installed source comparison identified the missing legacy correction.
+The legacy forward and update Triton kernels cast width-7 operands to
+FP32 before multiplying. The pinned upstream kernels omitted those casts.
+The native runtime recipe now applies the existing width-specific
+correction after verifying both function fingerprints. Width-4 arithmetic
+is preserved. Rebuilding the pinned recipe changed only the convolution
+file in the inspected vLLM, Transformers and XGrammar source inventory.
+The resulting image passed the unchanged native suite at 326/326.
+[Rebuilt image and regression receipt](../../benchmarks/results/20261204-qwen4-candidate/lfm3-native-precision-image.json).
+
+
 Use the following evidence before retiring or porting the remaining
 overlays in a unified stack upgrade.
 

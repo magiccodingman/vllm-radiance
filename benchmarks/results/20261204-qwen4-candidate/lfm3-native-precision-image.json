@@ -1,0 +1,32 @@
+{
+  "recipe_revision": "3812b13e790ffaa9355f74fbe2884d10cd3bca27",
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "parent": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "comparison_image": "sha256:41a08452c3fea94ac2b633edea69d59f808810f1bae099d8702666ddcf1bd0ba",
+  "build_run": "qwen4-lfm3-native-precision-image-nGFVktdV",
+  "gates_run": "qwen4-lfm3-native-precision-gates-EW5fyGBE",
+  "live_retry_run": "qwen4-lfm3-native-precision-live-retry-DfLiYpWC",
+  "registered_lfm3_tests_passed": 326,
+  "registered_lfm3_tests_total": 326,
+  "source_inventory_scope": "Python and JSON files in vLLM, Transformers and XGrammar",
+  "source_inventory_files": 7517,
+  "sole_source_difference": "vllm/model_executor/layers/mamba/ops/causal_conv1d.py",
+  "identical_image_config_sha256": "20420ff1f34ba70446abeb29ff1c8427f5b8fd3bad4f82eebf899bc131d95fbe",
+  "context_sha256": [
+    "d6861e91bc716cd10c854e36e603f6b9d04d07baab49e122c535eaf0acd808d0  Dockerfile",
+    "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085  _patchlib.py",
+    "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74  ngram_embedding.py",
+    "00844844cd483ccb825210524527ab2e1814d0af87e7af8df8141ab0526a683b  patch_chat_stream_tool_finish.py",
+    "6f36d42200c8e721cd37cc696f7ac329827f118277a9c3a042a49e7863319cc3  patch_completion_structured_reasoning.py",
+    "24b6604924b7e60b0d9e29b64b3accc7688022e678cffc77e903084fc0ed6b42  patch_from_json_filter.py",
+    "b34e6fa7e32854063b48a70cafdbb54709ccdaf21205d848309a333c18793da8  patch_lfm3_backport.py",
+    "288393747e825e5aac57cd61719312fe42f86c7d82300c014f67a72eb5e46f2d  patch_quark_mxfp4_moe.py",
+    "79f16a8e97974f25ab56dba0c17838324e1f07485fae126c7927a991455adb60  patch_qwen_tool_grammar.py"
+  ],
+  "log_sha256": {
+    "build": "1f53b3e41d191c41d42c6468d4c9621ae6c7f86b55683761debbfd346d7234e8",
+    "native_guards": "960224e8d276c9f8cd002238bb0839b7e961737e47c479f29e1eb45ac8110e39",
+    "lfm3": "811061f5c27a8ae908b21f669a861184c44ad994ed18260f7ade03a5576a717e"
+  },
+  "live_first_attempt": "Cold smoke passed; the host GDN harness lacked its Python helper. Repeat staged the helper."
+}
