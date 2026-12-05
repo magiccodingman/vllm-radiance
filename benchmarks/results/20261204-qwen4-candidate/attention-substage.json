@@ -1,0 +1,495 @@
+{
+  "initial_decisions": {
+    "decode": 15666,
+    "fresh": [
+      20178
+    ],
+    "repeat": [
+      20178
+    ]
+  },
+  "first_difference": {
+    "154": {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 5.357430161293806e-06,
+        "max_abs": 0.0001220703125,
+        "different_elements": 1
+      }
+    },
+    "155": {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 5.357430161293806e-06,
+        "max_abs": 0.0001220703125,
+        "different_elements": 1
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "input",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 5.357430161293806e-06,
+        "max_abs": 0.0001220703125,
+        "different_elements": 1
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "qkvz",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 7.978229396879068e-05,
+        "max_abs": 0.015625,
+        "different_elements": 11
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "ba",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0019883609998814136,
+        "max_abs": 0.0001220703125,
+        "different_elements": 975
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "zgate",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "gatednorm",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0036183106609610372,
+        "max_abs": 0.015625,
+        "different_elements": 993
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "outprojection",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004337605766876313,
+        "max_abs": 0.0078125,
+        "different_elements": 1199
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 0,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004337605766876313,
+        "max_abs": 0.0078125,
+        "different_elements": 1199
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "input",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.006853636425265168,
+        "max_abs": 0.005859375,
+        "different_elements": 5102
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.020496552367591667,
+        "max_abs": 0.0234375,
+        "different_elements": 1878
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "qkv",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.008350463724534019,
+        "max_abs": 0.0341796875,
+        "different_elements": 3699
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "gatedattention",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.017390243934019976,
+        "max_abs": 0.01171875,
+        "different_elements": 1772
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "outprojection",
+      "prefill_repeat": {
+        "rel_l2": 0.00040274671239655255,
+        "max_abs": 0.0009765625,
+        "different_elements": 35
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.023244208885996414,
+        "max_abs": 0.0126953125,
+        "different_elements": 1846
+      }
+    },
+    {
+      "worker_pid": 154,
+      "layer": 3,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.00040274671239655255,
+        "max_abs": 0.0009765625,
+        "different_elements": 35
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.023244208885996414,
+        "max_abs": 0.0126953125,
+        "different_elements": 1846
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "input",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 5.357430161293806e-06,
+        "max_abs": 0.0001220703125,
+        "different_elements": 1
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "qkvz",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 7.070718174377282e-06,
+        "max_abs": 0.0009765625,
+        "different_elements": 21
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "ba",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "recurrent",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004676499929171347,
+        "max_abs": 0.00048828125,
+        "different_elements": 1040
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "zgate",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 1.082782777155838e-05,
+        "max_abs": 0.0009765625,
+        "different_elements": 2
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "gatednorm",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.003538563234576415,
+        "max_abs": 0.0078125,
+        "different_elements": 1045
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "outprojection",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004337605766876313,
+        "max_abs": 0.0078125,
+        "different_elements": 1199
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 0,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.004337605766876313,
+        "max_abs": 0.0078125,
+        "different_elements": 1199
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "input",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.006853636425265168,
+        "max_abs": 0.005859375,
+        "different_elements": 5102
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "blockinput",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.020496552367591667,
+        "max_abs": 0.0234375,
+        "different_elements": 1878
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "qkv",
+      "prefill_repeat": {
+        "rel_l2": 0.0,
+        "max_abs": 0.0,
+        "different_elements": 0
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.007541213828931369,
+        "max_abs": 0.03515625,
+        "different_elements": 3672
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "gatedattention",
+      "prefill_repeat": {
+        "rel_l2": 0.00016187475710173734,
+        "max_abs": 0.00048828125,
+        "different_elements": 12
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.020556590492305783,
+        "max_abs": 0.02203369140625,
+        "different_elements": 1815
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "outprojection",
+      "prefill_repeat": {
+        "rel_l2": 0.00040274671239655255,
+        "max_abs": 0.0009765625,
+        "different_elements": 35
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.023244208885996414,
+        "max_abs": 0.0126953125,
+        "different_elements": 1846
+      }
+    },
+    {
+      "worker_pid": 155,
+      "layer": 3,
+      "output": "attention",
+      "prefill_repeat": {
+        "rel_l2": 0.00040274671239655255,
+        "max_abs": 0.0009765625,
+        "different_elements": 35
+      },
+      "decode_vs_prefill": {
+        "rel_l2": 0.023244208885996414,
+        "max_abs": 0.0126953125,
+        "different_elements": 1846
+      }
+    }
+  ]
+}

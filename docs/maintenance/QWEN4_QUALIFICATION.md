@@ -1375,3 +1375,22 @@ and output projections. The layer 3 finding likewise does not
 identify an individual QSA kernel. The diagnostic image mount was
 temporary, and these results do not change the qualification profile.
 Receipt: `qwen4-layer-transition-trace-c8qKq9e0`.
+
+With attention substages traced, both ranks again had identical
+layer 0 input rows. The first decode/prefill difference appeared
+before the GDN projections, after layer 0's hyperconnection input
+mix. One element moved by 0.000122. Relative L2 difference then
+grew to 0.00199 and 0.00468 on the two ranks at the GDN recurrence
+output, before gated normalization. The two fresh-prefill runs
+remained identical through all traced layer 0 substages.
+
+For the fresh-prefill repeat at layer 3, the projected QKV rows
+were identical. The right rank first differed at the gated
+attention result before output projection, while the left rank
+matched there. After output projection the difference appeared on
+both ranks. The two fresh-prefill runs still selected the same
+next token in this arm. These results isolate the first observed
+divergences to the layer 0 input mix and an internal layer 3
+attention stage, and do not identify individual arithmetic
+operations or a correctness fix.
+Receipt: `qwen4-attention-substage-trace-IKr02wlE`.
