@@ -1502,3 +1502,15 @@ rounds the update before multiplying by the key. This explains the
 measured state difference for this fixture. It leaves the multi-token
 triangular solve and the cost of a precision change to qualify.
 Receipt: `qwen4-gdn-wy-rounding-2LIfEpNy`.
+
+The matched-gate FP64 comparison now covers 1, 63, 64, 65, and 129
+tokens using seeded variations of the captured projection rows and
+the checkpoint decay parameters. Both rank shapes show the residual
+difference on either side of the 64-token chunk boundary. Across ten
+cases, chunked prefill output relative L2 error was 0.00324–0.00433
+and final-state relative L2 error was 0.00217–0.00356. The generic
+recurrent path stayed below 2.3e-5 for output and 8.8e-7 for final
+state. This provides a multi-token numerical reference for evaluating
+precision changes. It does not measure real-request throughput or
+qualify recurrent prefill as a replacement.
+Receipt: `qwen4-gdn-multitoken-reference-jBfO05iL`.
