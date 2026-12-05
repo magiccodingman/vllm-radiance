@@ -113,3 +113,11 @@ the largest duration groups. The rank with the longer collective
 duration changes between the two drafters. These are GPU event-duration
 sums across a fixed iteration window. They include wait time and do not
 directly identify critical-path duration or the cause of the rank skew.
+
+The packaged three-token image matched all 32 comparative outputs.
+Its single-stream C# decode measured 182–183 tok/s at 2K, 177–183
+at 32K, and 171–176 at 65K. MTP3 measured 93–94, 92, and 88–89
+tok/s respectively. Three-token DFlash2 also passed three exact GDN
+prefix resumes, two streaming retrieval cases through 65,024 input
+tokens, and eight open-object tool wire cases.
+[Packaged three-token receipt](../../benchmarks/results/20261205-qwen4-decode-performance/decode-context-matrix-k3.json).
