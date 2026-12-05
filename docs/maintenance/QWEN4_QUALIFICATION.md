@@ -1468,3 +1468,13 @@ prior-state difference. This fixture does not measure the full
 model's convolution and uses the captured row outside its original
 history.
 Receipt: `qwen4-gdn-step-valid-slot-2GRGKB3E`.
+
+Using the prefill path's exact BF16-normalized Q and K in the
+packed decode kernel reduced the difference in all four isolated
+cases. Output relative L2 fell from 0.0040–0.0126 to
+0.00271–0.00354. Final-state relative L2 fell from
+0.00233–0.00267 to 0.00160–0.00218. Q/K rounding is one
+contributor. The remaining error calls for a comparison of gate
+arithmetic and reduction or intermediate precision rather than a
+serving-wide normalization change.
+Receipt: `qwen4-gdn-normalization-ab-PRc6KknZ`.
