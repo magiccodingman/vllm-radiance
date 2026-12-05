@@ -1,0 +1,169 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "arms": {
+    "mtp3": {
+      "run": "qwen4-decode-mtp3-tier0-RFgQ4FkV",
+      "speculative_counts": {
+        "drafts": 514.0,
+        "accepted_tokens": 1016.0,
+        "draft_tokens": 1542.0,
+        "verified_tokens": 1542.0
+      },
+      "output_tokens_per_step": 2.9766536964980546,
+      "waves": {
+        "c1-r1": {
+          "median_ttft_s": 1.3833213920006528,
+          "median_request_output_tps_including_prefill": 51.06057871866804,
+          "raw_sha256": "14022c67db845048376ad32de3bdc77d3a830159cc17518d0f83e2b87a5c9602"
+        },
+        "c1-r2": {
+          "median_ttft_s": 0.40215976850595325,
+          "median_request_output_tps_including_prefill": 70.39737220202142,
+          "raw_sha256": "46622e49dcebd801efe910dfb9f2636479dec213af953e1f7695f9b0744739f0"
+        },
+        "c1-r3": {
+          "median_ttft_s": 0.4051084365346469,
+          "median_request_output_tps_including_prefill": 68.99375774087156,
+          "raw_sha256": "4f758fe7bbc286345a90a4f62768319294190cd26db20fa4dad9a35b23b196ae"
+        },
+        "c2-r1": {
+          "median_ttft_s": 1.6721585835912265,
+          "median_request_output_tps_including_prefill": 27.927642340186345,
+          "raw_sha256": "093baf5c48ededbfaeea145f3973bc52c3718186526adc69570312afb5a6a152"
+        },
+        "c2-r2": {
+          "median_ttft_s": 0.6040917549398728,
+          "median_request_output_tps_including_prefill": 52.26160684481589,
+          "raw_sha256": "dba39dc9ea406cbc8722b7b55514e36ca6dc611ca0767409426ff96beb3dff7e"
+        },
+        "c2-r3": {
+          "median_ttft_s": 0.5992930489592254,
+          "median_request_output_tps_including_prefill": 53.88347175398237,
+          "raw_sha256": "3f191e6f9f996fe0454ac189a681116371082113885f97a826d063f4523fd512"
+        }
+      }
+    },
+    "dflash2": {
+      "run": "qwen4-decode-dflash2-tier0-uii16uPh",
+      "speculative_counts": {
+        "drafts": 196.0,
+        "accepted_tokens": 1346.0,
+        "draft_tokens": 1372.0,
+        "verified_tokens": 1372.0
+      },
+      "output_tokens_per_step": 7.86734693877551,
+      "waves": {
+        "c1-r1": {
+          "median_ttft_s": 1.3950767104979604,
+          "median_request_output_tps_including_prefill": 100.09690757292746,
+          "raw_sha256": "82203f832f5118a394bce157216f721f4b66e06838a5f6eb2b79654f2d0a99d6"
+        },
+        "c1-r2": {
+          "median_ttft_s": 0.3980747949681245,
+          "median_request_output_tps_including_prefill": 156.5351794756079,
+          "raw_sha256": "c03d22e94585b2f8f4d2807600c17ce213badf3f5e2812d2db51f43538b0f68f"
+        },
+        "c1-r3": {
+          "median_ttft_s": 0.39865935902344063,
+          "median_request_output_tps_including_prefill": 156.27211568883428,
+          "raw_sha256": "6bb0c8c65dbb472833974ca8d95ed8e73c29e5f2a3d13706ce874dd66e29b8fa"
+        },
+        "c2-r1": {
+          "median_ttft_s": 1.667244658980053,
+          "median_request_output_tps_including_prefill": 35.26453968781273,
+          "raw_sha256": "2ab6d7714c0070abb36ac9bee3b73e60e8cc1de8ee5c11bc1025e0adb202f872"
+        },
+        "c2-r2": {
+          "median_ttft_s": 0.6072363545536064,
+          "median_request_output_tps_including_prefill": 86.95260521071452,
+          "raw_sha256": "57a5c63e4e6cdbb6dd4a32617039597d595e8db9603c05864352833cf65a8c4a"
+        },
+        "c2-r3": {
+          "median_ttft_s": 0.5932194154593162,
+          "median_request_output_tps_including_prefill": 86.14501549204525,
+          "raw_sha256": "114921c6405e6a1a5af4744366acc3fb1384ae2344548b811c77c368c8071157"
+        }
+      }
+    }
+  },
+  "exact_2k_outputs": {
+    "c1-r1": [
+      true,
+      true
+    ],
+    "c1-r2": [
+      true,
+      true
+    ],
+    "c1-r3": [
+      true,
+      true
+    ],
+    "c2-r1": [
+      true,
+      true
+    ],
+    "c2-r2": [
+      true,
+      true
+    ],
+    "c2-r3": [
+      true,
+      true
+    ]
+  },
+  "strict_witnesses": {
+    "compared": 12,
+    "matched": 6,
+    "differences": [
+      {
+        "case": "original_csharp",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      }
+    ]
+  }
+}
