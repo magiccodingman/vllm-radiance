@@ -1176,6 +1176,16 @@ at equivalent boundaries. This narrows the witness after PLE and input
 projection without identifying the exact arithmetic or state transition.
 [Layer 1 substage comparisons](../../benchmarks/results/20261204-qwen4-candidate/eager-mtp-layer1-substages.json).
 
+Forcing the installed Triton GDN selector on both full-eager arms
+left all 12 non-speculative outputs unchanged compared with automatic
+dispatch. The MTP3 arm logged Triton selection and still matched nine
+of 12 outputs. The same unconstrained JSON prompt diverged at token
+25 on every repetition instead of token 81 under automatic dispatch.
+The fused speculative path is therefore not necessary for the
+observed end-to-end divergence. This test does not establish whether
+the earlier Triton mismatch starts at the same decoder stage.
+[Matched Triton selector control](../../benchmarks/results/20261204-qwen4-candidate/eager-triton-gdn-mtp-parity.json).
+
 ### Buffered Engram with a 12 GiB host KV pool
 
 The buffered reader with a 12 GiB native host KV pool matched all

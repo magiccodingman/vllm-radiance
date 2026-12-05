@@ -1,0 +1,345 @@
+{
+  "reference": "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-triton-gdn-parity-SNlyFtCi/no-spec-SNlyFtCinospec/natural-stop.jsonl",
+  "arms": {
+    "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-triton-gdn-parity-SNlyFtCi/mtp3-SNlyFtCimtp3/natural-stop.jsonl": [
+      {
+        "case": "original_csharp",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "first_difference": 25,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "first_difference": 25,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "first_difference": 25,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      }
+    ],
+    "/nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-eager-live-parity-sccrLNuA/mtp3-sccrLNuAmtp3/natural-stop.jsonl": [
+      {
+        "case": "original_csharp",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "original_csharp",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          13,
+          13
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "first_difference": 81,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "first_difference": 81,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "first_difference": 81,
+        "text_equal": false,
+        "finish_reasons": [
+          "length",
+          "length"
+        ],
+        "lengths": [
+          96,
+          96
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 0,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 1,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      },
+      {
+        "case": "language_neutral",
+        "trial": 2,
+        "first_difference": null,
+        "text_equal": true,
+        "finish_reasons": [
+          "stop",
+          "stop"
+        ],
+        "lengths": [
+          23,
+          23
+        ]
+      }
+    ]
+  }
+}
