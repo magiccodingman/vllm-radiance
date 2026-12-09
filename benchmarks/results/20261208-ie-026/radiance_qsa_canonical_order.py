@@ -11,6 +11,16 @@ _COUNT = 0
 _DECODE_EVENTS = 0
 
 
+def ordered_competitive_blocks(blocks, visible):
+    """Device-only traversal control for grouped rows and graph replay."""
+    import torch
+
+    if blocks.ndim != 2 or visible.shape != (blocks.shape[0],):
+        raise ValueError("QSA traversal requires one visible count per selection row")
+    ordered = torch.sort(blocks, dim=-1).values
+    return torch.where(visible[:, None] > blocks.shape[1], ordered, blocks)
+
+
 def canonicalize_decode(root, prefix, table, owners, positions, visible, blocks, budget, ratio):
     """Fix the sparse traversal order while retaining the stock M1 block set."""
     global _DECODE_EVENTS
