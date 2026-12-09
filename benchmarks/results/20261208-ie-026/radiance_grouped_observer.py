@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import time
 from pathlib import Path
 
 _COUNTER = 0
@@ -68,7 +69,7 @@ def observe_state(model_state, batch, proposed, graph_mode, adaptive, block_tabl
     if len(key) != 32:
         raise ValueError("grouped observation requires a run-local 32-byte key")
     record = make_record(batch, proposed, graph_mode, adaptive, key)
-    record.update(rank=dist.get_rank(), step=_STATE_COUNTER)
+    record.update(rank=dist.get_rank(), step=_STATE_COUNTER, clock_ns=time.monotonic_ns())
     if not getattr(model_state, "prefix_caching", False):
         record["state_status"] = "prefix_caching_inactive"
     elif record["status"] != "host_fixed_width" or not 1 <= batch.num_reqs <= 2:
