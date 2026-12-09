@@ -10,24 +10,24 @@ from ie026_qwen4_prefill_boundary import POSITIONS
 
 STAGES = ("entry", "attention-input", "attention-output", "mlp-hc-residual",
           "mlp-hc-injection", "mlp-input", "mlp-output")
-ORDER = [(layer, stage) for layer in range(4) for stage in STAGES]
-
-
-def assess(directory):
+def assess(directory, full=False):
+    order = [(layer, stage) for layer in range(40 if full else 4) for stage in STAGES]
     results = []
     for rank in (0, 1):
-        captures = []
-        for path in sorted(directory.glob(f"early-rank-{rank}-event-*.json")):
-            captures.append(json.loads(path.read_text()))
-        if len(captures) != 6 * len(ORDER):
+        if full:
+            path = directory / f"full-boundary-rank-{rank}.jsonl"
+            captures = [json.loads(line) for line in path.read_text().splitlines()]
+        else:
+            captures = [json.loads(path.read_text()) for path in sorted(directory.glob(f"early-rank-{rank}-event-*.json"))]
+        if len(captures) != 6 * len(order):
             raise ValueError(f"incomplete rank {rank} prefill captures")
         for length, coordinates in POSITIONS.items():
             records = [capture for capture in captures if capture["rows"] == length]
-            if len(records) != 3 * len(ORDER):
+            if len(records) != 3 * len(order):
                 raise ValueError(f"incomplete rank {rank} length {length} captures")
-            repeats = [records[i:i + len(ORDER)] for i in range(0, len(records), len(ORDER))]
+            repeats = [records[i:i + len(order)] for i in range(0, len(records), len(order))]
             for repeat in repeats:
-                if [(event["layer"], event["stage"]) for event in repeat] != ORDER or any(
+                if [(event["layer"], event["stage"]) for event in repeat] != order or any(
                     event["rank"] != rank or set(event["row_sha256"]) != set(map(str, coordinates))
                     for event in repeat
                 ):
@@ -49,5 +49,6 @@ def assess(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
+    parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.observations), indent=2))
+    print(json.dumps(assess(args.observations, args.full), indent=2))

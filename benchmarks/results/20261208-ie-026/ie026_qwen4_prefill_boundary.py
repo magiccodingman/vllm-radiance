@@ -17,10 +17,11 @@ _count = 0
 def observe(layer, stage, value, positions, sequence_parallel):
     global _count
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not root or layer not in range(4):
+    if not root:
         return
     root = Path(root)
-    if not (root / "qsa-early-boundary-enabled").is_file():
+    full = (root / "qsa-full-boundary-enabled").is_file()
+    if layer not in range(40 if full else 4) or not (full or (root / "qsa-early-boundary-enabled").is_file()):
         return
     rows = positions.shape[-1]
     if rows not in POSITIONS:
@@ -32,7 +33,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
     if (sequence_parallel or torch.cuda.is_current_stream_capturing()
             or value.shape[0] != rows or positions.ndim not in (1, 2)
             or value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024
-            or _count >= _LIMIT):
+            or _count >= (_LIMIT * 10 if full else _LIMIT)):
         raise ValueError("invalid or oversized Qwen4 prefill boundary witness")
     index = torch.tensor(coordinates, device=value.device)
     logical = positions.reshape(-1, rows).index_select(1, index)
@@ -43,6 +44,8 @@ def observe(layer, stage, value, positions, sequence_parallel):
     rank = torch.distributed.get_rank()
     record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]), "row_sha256": hashes}
-    with (root / f"early-rank-{rank}-event-{_count:03}.json").open("x") as out:
+    path = root / (f"full-boundary-rank-{rank}.jsonl" if full else f"early-rank-{rank}-event-{_count:03}.json")
+    with path.open("a" if full else "x") as out:
         json.dump(record, out, sort_keys=True)
+        out.write("\n")
     _count += 1
