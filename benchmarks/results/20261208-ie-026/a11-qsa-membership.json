@@ -6,14 +6,78 @@
   "scope": "Stock passive capture of competitive prefill rows on TP2, ten QSA layers per rank and length, three repetitions per cell",
   "observations": 120,
   "results": {
-    "2056": {"paired_cells": 60, "membership_changed_cells": 32, "order_only_change_present_cells": 60},
-    "2164": {"paired_cells": 60, "membership_changed_cells": 56, "order_only_change_present_cells": 60}
+    "2056": {
+      "paired_cells": 60,
+      "membership_changed_cells": 32,
+      "order_only_change_present_cells": 60
+    },
+    "2164": {
+      "paired_cells": 60,
+      "membership_changed_cells": 56,
+      "order_only_change_present_cells": 60
+    }
   },
   "earliest_layer_and_zero_based_position_with_membership_change": [
-    {"rows": 2056, "rank": 0, "layer": 19, "position": 2054, "repeats": [0, 2]},
-    {"rows": 2056, "rank": 1, "layer": 19, "position": 2054, "repeats": [0, 2]},
-    {"rows": 2164, "rank": 0, "layer": 7, "position": 2055, "repeats": [0, 2]},
-    {"rows": 2164, "rank": 1, "layer": 3, "position": 2064, "repeats": [0, 2]}
+    {
+      "rows": 2056,
+      "rank": 0,
+      "layer": 19,
+      "position": 2054,
+      "repeats": [
+        0,
+        2
+      ]
+    },
+    {
+      "rows": 2056,
+      "rank": 1,
+      "layer": 19,
+      "position": 2054,
+      "repeats": [
+        0,
+        2
+      ]
+    },
+    {
+      "rows": 2164,
+      "rank": 0,
+      "layer": 7,
+      "position": 2055,
+      "repeats": [
+        0,
+        2
+      ]
+    },
+    {
+      "rows": 2164,
+      "rank": 1,
+      "layer": 3,
+      "position": 2064,
+      "repeats": [
+        0,
+        2
+      ]
+    }
   ],
-  "interpretation": "Order-only and membership changes can coexist in separate rows of the same paired cell. Sorting cannot remove changed block sets. Capture identical Q, K and cutoff scores at the earliest affected layer before assigning cause to selection or its inputs."
+  "interpretation": "Order-only and membership changes can coexist in separate rows of the same paired cell. Sorting cannot remove changed block sets. Capture identical Q, K and cutoff scores at the earliest affected layer before assigning cause to selection or its inputs.",
+  "cleanup": {
+    "runner_exit": 0,
+    "health_http": 200,
+    "lease_released": true,
+    "stream_chunks_content_finish": [
+      4,
+      2,
+      1
+    ]
+  },
+  "wire": {
+    "exact_token_pairs": 60,
+    "total_pairs": 60,
+    "exact_top_pairs": {
+      "64": 15,
+      "2016": 15,
+      "2056": 0,
+      "2164": 0
+    }
+  }
 }
