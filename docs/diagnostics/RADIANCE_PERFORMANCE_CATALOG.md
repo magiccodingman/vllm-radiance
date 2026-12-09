@@ -889,3 +889,31 @@ Use the [matched performance receipt](../../benchmarks/results/20261208-ie-026/q
 for exact inputs, runtime options and per-wave measurements. Use the
 [A08 correction inventory](../numerical-assurance/IE026_A08_INTEGRATION.md)
 for admission and numerical applicability before another serving run.
+
+## R-P60 — Stock AMD Qwen4 2K crossover and session variability
+
+A sequential A/B/B/A crossover held the TP2 AMD MXFP4 configuration
+fixed at 2,048 input tokens, 128 output tokens, concurrency one, FP8
+KV, FP8 DFlash2 width three, and BF16 disk Engram. Each session had
+a fresh compile-cache volume, one warmup and two measured requests.
+
+| Arm | Image | Warm decode TPS |
+| --- | --- | ---: |
+| A1 | Historical | 115.48, 112.70 |
+| B1 | Current | 112.75, 108.56 |
+| B2 | Current | 114.30, 114.68 |
+| A2 | Historical | 154.09, 154.01 |
+
+All prompt and output fingerprints matched their archives. One A2
+request made 99 instead of 96 verifier proposals with 96 accepted in
+both cases. A2's second request matched the archived counters and
+remained fast. Both prior and current images can be slow. The earlier
+high baseline reappeared in one historical session. The crossover
+cannot separate an image interaction from session-dependent behavior.
+
+The [receipt](../../benchmarks/results/20261208-ie-026/a11-stock-abba.json)
+retains exact image and wave identity. Next capture matched slow and
+fast runs on the historical image with correlated target/draft graph
+launches, chosen collective route and clocks aligned to the measured
+decode interval. Counter and snapshot evidence alone do not establish
+a device-kernel cause.
