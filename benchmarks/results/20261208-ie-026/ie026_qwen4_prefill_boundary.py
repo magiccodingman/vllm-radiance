@@ -12,6 +12,8 @@ POSITIONS = {
 }
 _LIMIT = 168  # Four layers, seven taps, six requests per rank.
 _count = 0
+_decode_count = 0
+DECODE_POSITIONS = (2056, 2057, 2164, 2165)
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -20,6 +22,9 @@ def observe(layer, stage, value, positions, sequence_parallel):
     if not root:
         return
     root = Path(root)
+    if positions.shape[-1] == 1 and (root / "qsa-decode-boundary-enabled").is_file():
+        observe_decode(root, layer, stage, value, positions, sequence_parallel)
+        return
     full = (root / "qsa-full-boundary-enabled").is_file()
     if layer not in range(40 if full else 4) or not (full or (root / "qsa-early-boundary-enabled").is_file()):
         return
@@ -49,3 +54,27 @@ def observe(layer, stage, value, positions, sequence_parallel):
         json.dump(record, out, sort_keys=True)
         out.write("\n")
     _count += 1
+
+
+def observe_decode(root, layer, stage, value, positions, sequence_parallel):
+    """Hash the exact M1 decode row at the first two post-prefill positions."""
+    global _decode_count
+    import torch
+
+    if layer not in range(40) or torch.cuda.is_current_stream_capturing():
+        return
+    coordinates = positions.reshape(-1).tolist()
+    position = coordinates[0]
+    if position not in DECODE_POSITIONS:
+        return
+    if (sequence_parallel or value.shape[0] != 1 or any(pos != position for pos in coordinates)
+            or value.numel() * value.element_size() > 512 * 1024 or _decode_count >= 3360):
+        raise ValueError("invalid M1 decode boundary witness")
+    raw = value.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
+    rank = torch.distributed.get_rank()
+    record = {"layer": layer, "stage": stage, "position": position, "rank": rank,
+              "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
+              "sha256": hashlib.sha256(raw).hexdigest()}
+    with (root / f"decode-boundary-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+    _decode_count += 1
