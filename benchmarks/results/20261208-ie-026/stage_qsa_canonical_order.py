@@ -16,14 +16,30 @@ HOOK = """        from .radiance_qsa_canonical_order import canonicalize
             row_end, token_topk, compress_ratio, logits,
         )
 """
+FLAG_ANCHOR = 'from os import getenv as _radiance_getenv\n'
+GRAPH_FLAG = '_RADIANCE_QSA_DEVICE_ORDER = _radiance_getenv("RADIANCE_QSA_RESEARCH_DEVICE_ORDER") == "1"\n'
+DEVICE_HOOK = """        if _RADIANCE_QSA_DEVICE_ORDER and not has_prefill and (token_topk, compress_ratio) == (2048, 4):
+            from .radiance_qsa_canonical_order import ordered_competitive_blocks
+
+            blocks.copy_(ordered_competitive_blocks(blocks, visible_blocks))
+"""
+
+
+def stage(text, device_order=False):
+    hook = HOOK
+    if device_order:
+        text = replace_once(text, FLAG_ANCHOR, FLAG_ANCHOR + "\n" + GRAPH_FLAG)
+        hook += DEVICE_HOOK
+    return replace_once(text, ANCHOR, hook + ANCHOR)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("focal_ops", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--device-order", action="store_true")
     args = parser.parse_args()
-    text = replace_once(args.focal_ops.read_text(), ANCHOR, HOOK + ANCHOR)
+    text = stage(args.focal_ops.read_text(), args.device_order)
     compile(text, str(args.output), "exec")
     with args.output.open("x") as f:
         f.write(text)
