@@ -1,0 +1,16 @@
+{
+  "run": "ie026-a11-qsa-decode-order-XmmFsrJP",
+  "source": "043476c9",
+  "fidelity_sha256": "fef17888ea6135b2b70b882c7d120894a817c396fbdf578e293a775b48833dc3",
+  "scope": "TP2 eager target-only with canonical prefill in both arms. Sort stock-selected blocks during M1 decode in the candidate only.",
+  "pairs_per_length_control_candidate_cross": [3, 3, 9],
+  "exact_token_pairs": 60,
+  "results": {
+    "64": {"exact_top_pairs": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2016": {"exact_top_pairs": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2056": {"exact_top_pairs": [0, 3, 0], "max_selected_logprob_delta": [0.0032485947012901306, 0, 0.003992073237895966]},
+    "2164": {"exact_top_pairs": [0, 3, 0], "max_selected_logprob_delta": [0.001017180155031383, 0, 0.0013475733576342463]}
+  },
+  "admissions": {"rank0": 120, "rank1": 120, "layers_per_rank": 10, "observed_order_changes": 240},
+  "interpretation": "Membership-preserving decode sorting restores exact within-mode score repeatability for both bounded long prompts. Stock-to-canonical scores differ on those prompts. Grouped, graph, DFlash2, full-logit fidelity, quality and performance remain unqualified."
+}
