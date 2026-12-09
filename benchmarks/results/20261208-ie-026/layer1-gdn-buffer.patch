@@ -1,0 +1,23 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -9,0 +10 @@
++FULL_INPUT = {}
+@@ -28,0 +30,14 @@
++def gdn_tap(prefix, name, value):
++    packed = len(value)
++    if ".layers.1." not in "." + prefix or packed not in FIRST:
++        return
++    if name.endswith("-input"):
++        if value.shape != (packed, 2048) or value.dtype != torch.bfloat16:
++            raise ValueError("unexpected full GDN input descriptor")
++        if packed not in FULL_INPUT:
++            FULL_INPUT[packed] = value.new_empty((1424, 2048))
++        first = FIRST[packed]
++        FULL_INPUT[packed].copy_(value[first:first + 1424])
++    tap(1, "gdn-" + name, value, packed)
++
++
+@@ -42,0 +58,3 @@
++    if packed in FULL_INPUT:
++        payload = FULL_INPUT[packed].detach().contiguous().cpu().view(torch.uint8).numpy()
++        rows["1:gdn-full-input"] = [sha256(payload).hexdigest()]

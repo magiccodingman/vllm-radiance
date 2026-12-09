@@ -1,0 +1,157 @@
+{
+  "revision": "5848881",
+  "scope": "CPU independently certified BF16 arithmetic on the same 32 sampled live HC-up descriptor rows per rank, across all N8192 channels. Reversed-rank-order replay was checked. The frozen historical comparison is the experimental invariant gate.",
+  "source_receipt": "a02-mhm-live-hc-up.json",
+  "ranks": [
+    {
+      "rank": 0,
+      "sampled_rows": [
+        0,
+        55,
+        111,
+        167,
+        223,
+        279,
+        335,
+        391,
+        447,
+        503,
+        559,
+        615,
+        671,
+        727,
+        783,
+        839,
+        894,
+        950,
+        1006,
+        1062,
+        1118,
+        1174,
+        1230,
+        1286,
+        1342,
+        1398,
+        1454,
+        1510,
+        1566,
+        1622,
+        1678,
+        1734
+      ],
+      "words": 262144,
+      "reference_sha256": "52fad6aca34c2236cfd0cf1d9d0264455996671b3111241af15475f9595c2308",
+      "invariant_gate_vs_reference": 23,
+      "prior_mhm_reference_errors": {
+        "dual": 24,
+        "group2": 24
+      },
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "sampled_rows": [
+        0,
+        55,
+        111,
+        167,
+        223,
+        279,
+        335,
+        391,
+        447,
+        503,
+        559,
+        615,
+        671,
+        727,
+        783,
+        839,
+        894,
+        950,
+        1006,
+        1062,
+        1118,
+        1174,
+        1230,
+        1286,
+        1342,
+        1398,
+        1454,
+        1510,
+        1566,
+        1622,
+        1678,
+        1734
+      ],
+      "words": 262144,
+      "reference_sha256": "52fad6aca34c2236cfd0cf1d9d0264455996671b3111241af15475f9595c2308",
+      "invariant_gate_vs_reference": 23,
+      "prior_mhm_reference_errors": {
+        "dual": 24,
+        "group2": 24
+      },
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 65536,
+          "fp64_interval_certified": 65536,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    }
+  ]
+}

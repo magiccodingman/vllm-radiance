@@ -13,6 +13,14 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_qwen4_packaged_natural|assess_qwen4_full_graph_telemetry|check_qwen4_packaged_natural)\.py|tests/test_qwen4_natural_graph_gate\.py)$'
+  areas: [qwen4, conformance]
+- pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_flashnext_host_dispatch|flashnext_host_dispatch_trace|stage_flashnext_path_receipt)\.py|tests/test_flashnext_host_dispatch_gate\.py)$'
+  areas: [conformance]
+- pattern: '^(benchmarks/results/20261208-ie-026/(assess_qwen38_attention_(?:trace|substitution)|stage_qwen38_attention_trace|check_qwen38_control_fidelity)\.py|tests/test_qwen38_attention_trace_gate\.py)$'
+  areas: [conformance]
+- pattern: '^benchmarks/conformance/.*(?:qsa_reference_bundle|qsa_bundled_reference)\.py$'
+  areas: [conformance, qwen4]
 - pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|tests/test_qwen4_raw_completion_stream\.py)$'
   areas: [qwen4, parser, structured-output]
 - pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
@@ -106,7 +114,7 @@ change_map:
 - pattern: '^(radiance_arnq\.py$|tests/test_fp8_stream_install\.py$)'
   areas: [mxfp4, allreduce]
 profiles:
-  pr: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
+  pr: [betterbench-receipts-cpu, gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, qsa-reference-bundle-cpu, qwen4-natural-graph-gate-cpu, mhm-preservation-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, mtp-token-wire-cpu, flashnext-host-trace-gate-cpu, qwen38-attention-trace-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
   upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   qwen4:
@@ -147,6 +155,70 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: flashnext-host-trace-gate-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance]
+  command: python -m unittest discover -s tests -p test_flashnext_host_dispatch_gate.py
+  automatic: true
+  ci: true
+  description: Require full frozen archived wire fields and paired worker trace steps before attributing dispatch.
+- id: qwen38-attention-trace-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance]
+  command: python -m unittest discover -s tests -p test_qwen38_attention_trace_gate.py
+  automatic: true
+  ci: true
+  description: Require matched scheduler position and frozen serving evidence before comparing attention boundaries.
+- id: qwen4-natural-graph-gate-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4]
+  command: python -m unittest discover -s tests -p test_qwen4_natural_graph_gate.py
+  automatic: true
+  ci: true
+  description: Reject mismatched serving references and incomplete or padded graph replay telemetry.
+- id: betterbench-receipts-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance]
+  command: python -m unittest discover -s tests -p test_betterbench_receipts.py
+  automatic: true
+  ci: true
+  description: Recover completed benchmark requests and reject overwritten or corrupted evidence.
+- id: mhm-preservation-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: python tools/verify_mhm_preservation.py
+  automatic: true
+  ci: true
+  description: Check the complete preserved Matrix Hail Mary corpus against its pinned Git object manifest.
+- id: qsa-reference-bundle-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4]
+  command: env PYTHONPATH=benchmarks/conformance/src python -m unittest discover -s benchmarks/conformance/tests -p test_qsa_reference_bundle.py
+  automatic: true
+  ci: true
+  description: Authenticate descriptor-scoped QSA bundle, rank, geometry and operand provenance without GPU.
+- id: mtp-token-wire-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, mtp, qwen4-numerical-diagnostics]
+  command: python -m unittest discover -s benchmarks/conformance/tests -p test_mtp_token_wire.py
+  automatic: true
+  ci: true
+  description: Verify first divergent token, score margin, within-mode repeatability, and malformed trace rejection without private fixtures.
+- id: sealed-projection-rows-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: uv run --project benchmarks/conformance --locked --group dev --extra cpu-tests python -m unittest discover -s tests -p test_sealed_projection_rows.py
+  automatic: true
+  ci: false
+  description: Reject wrong owned rows, stale stock and mismatched checkpoint weights before touching the output. Check disabled, no-op and canonical rows.
 - id: lfm3-payload-checkout-cpu
   class: contract
   hardware: cpu
@@ -918,3 +990,75 @@ tests:
   ci: false
   description: Installed upstream independent proposal stream with biased negative
     control.
+- id: qwen4-hc-geometry-witness-native
+  class: contract
+  hardware: r9700
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: PYTHONPATH=benchmarks/conformance/src python -m qwen_r9700_lab.qwen4_hc_replay "$RADIANCE_HC_LEFT_FRAME" "$RADIANCE_HC_RIGHT_FRAME" --execution "$RADIANCE_DIAGNOSTIC_IMAGE_SHA256" --expect-stock different
+  automatic: false
+  ci: false
+  description: Opt-in sealed native HC projection replay against its known batch-geometry negative and same-row positive controls in the pinned image.
+- id: qwen4-gdn-geometry-witness-native
+  class: contract
+  hardware: r9700
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: PYTHONPATH=benchmarks/conformance/src python -m qwen_r9700_lab.qwen4_gdn_replay "$RADIANCE_GDN_FRAME" --execution "$RADIANCE_DIAGNOSTIC_IMAGE_SHA256"
+  automatic: false
+  ci: false
+  description: Opt-in stock-capture reproduction and canonical-row geometry control using the pinned checkpoint shard, independently per rank.
+- id: qwen4-natural-device-parity-tp2
+  class: contract
+  hardware: r9700-tp2
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: >-
+    python benchmarks/bin/run_qwen4_hostkv_repeatability.py
+    --endpoint "$RADIANCE_DIAGNOSTIC_ENDPOINT" --model "$MODEL_NAME"
+    --device-only --capture-prompts --repeats 2 --arrival-gap-ms 2
+    --execution-sha256 "$RADIANCE_DIAGNOSTIC_EXECUTION_SHA256"
+    --compare-to "$RADIANCE_NATURAL_TARGET_RECEIPT" --output "$RUN_ROOT/candidate.jsonl"
+  automatic: false
+  ci: false
+  description: Strict natural concurrent Qwen4 target and speculative parity against a matched target receipt in private run storage.
+- id: qwen4-layer8-native-state-witness
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: >-
+    PYTHONPATH=benchmarks/conformance/src python -m qwen_r9700_lab.native_state_replay_receipt
+    "$RADIANCE_NATIVE_CAPTURE_ROOT" "$RADIANCE_NATURAL_REPLAY_PLAN"
+    "$RUN_ROOT/native-state-replay.json"
+  automatic: false
+  ci: false
+  description: Verify retained TP2 layer-eight convolution and recurrent re-execution against live output and isolated stale and wrong-position controls.
+- id: qwen4-layer7-frozen-prefill-projections
+  class: contract
+  hardware: r9700
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: >-
+    PYTHONPATH=benchmarks/conformance/src python -m qwen_r9700_lab.frozen_projection_replay
+    "$RADIANCE_PREFILL_TARGET_FRAME" "$RADIANCE_PREFILL_VERIFIER_FRAME"
+    "$RUN_ROOT/native-local-products.pt"
+  automatic: false
+  ci: false
+  description: Replay retained peer geometry and fixed owner inputs through Qwen4 layer-seven projections, reporting measured native dispatch and baseline differences.
+- id: qwen4-layer7-explicit-prefill-pin
+  class: contract
+  hardware: r9700
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: >-
+    PYTHONPATH=benchmarks/conformance/src python -m qwen_r9700_lab.hipblaslt_pin_replay
+    "$RADIANCE_PIN_LIBRARY" "$RADIANCE_PREFILL_TARGET_FRAME" "$RADIANCE_PREFILL_VERIFIER_FRAME"
+    benchmarks/results/20261206-ie-008/qkv-rocprof.json --algorithm 107505
+  automatic: false
+  ci: false
+  description: Verify the runtime-local explicit hipBLASLt algorithm against retained Qwen4 owner and actual peers under the pinned ROCm build.
+- id: mhm-certified-unsigned-l1-native
+  class: contract
+  hardware: r9700
+  areas: [conformance, qwen4-numerical-diagnostics]
+  command: >-
+    PYTHONPATH="$RADIANCE_MHM_NATIVE:$RADIANCE_MHM_SRC"
+    python benchmarks/results/20261208-ie-026/check_mhm004_unsigned.py
+  automatic: false
+  ci: false
+  description: Reject the signed-width false-admission witness in both operand orientations and verify exact BF16 fallback under the pinned gfx1201 certificate stack.

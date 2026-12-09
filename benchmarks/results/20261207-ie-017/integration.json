@@ -1,0 +1,167 @@
+{
+  "stock_fidelity": {
+    "mixed-0": true,
+    "mixed-1": true,
+    "solo-0": true,
+    "solo-1": true,
+    "solo-stock-trace": true,
+    "mixed-stock-trace": true
+  },
+  "candidate_repeatability_and_observer_fidelity": {
+    "solo": true,
+    "mixed": true
+  },
+  "key_vs_frozen_stock_misses": {
+    "mixed-0": [],
+    "mixed-1": [],
+    "mixed-stock-trace": [],
+    "mixed-candidate-0": [
+      12296,
+      12297,
+      12298,
+      12299,
+      12300,
+      12301
+    ],
+    "mixed-candidate-1": [
+      12296,
+      12297,
+      12298,
+      12299,
+      12300,
+      12301
+    ],
+    "mixed-candidate-trace": [
+      12296,
+      12297,
+      12298,
+      12299,
+      12300,
+      12301
+    ]
+  },
+  "timestamp_mixed_vs_candidate_solo": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "timestamp_mixed_vs_frozen_solo": [
+    {
+      "position": 12296,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "timestamp_gate": false,
+  "strict_gate": false,
+  "ranks": {
+    "0": {
+      "first_candidate_solo_mixed_difference": [
+        2,
+        "attention-output"
+      ],
+      "mixed_focal_dispatch": {
+        "1418": 78
+      },
+      "compared_boundaries": 171
+    },
+    "1": {
+      "first_candidate_solo_mixed_difference": [
+        2,
+        "attention-output"
+      ],
+      "mixed_focal_dispatch": {
+        "1418": 78
+      },
+      "compared_boundaries": 171
+    }
+  }
+}

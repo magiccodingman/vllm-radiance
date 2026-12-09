@@ -1,0 +1,98 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "checkpoint": "AMD Quark MXFP4 3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "ranks": [
+    {
+      "frame_sha256": "f67aad4d417ee2730e57dedc04197c4418499937aff990f0bbb12298d3c34b99",
+      "rank": 0,
+      "captured_rows": 1,
+      "peer_policy": "repeat captured row",
+      "variants": [
+        {
+          "rows": 1,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 2,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 4,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 5,
+          "target_row": 0,
+          "stock_vs_captured_different": 3,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 8,
+          "target_row": 0,
+          "stock_vs_captured_different": 3,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 9,
+          "target_row": 0,
+          "stock_vs_captured_different": 2,
+          "canonical_vs_m1_different": 0
+        }
+      ],
+      "elapsed_seconds": 0.7114942420012085,
+      "torch_peak_allocated_bytes": 92397568
+    },
+    {
+      "frame_sha256": "c8ff53403a4724db1ef680182b611b4fbf40cc78ecf1f11571ccc0dd45fec275",
+      "rank": 1,
+      "captured_rows": 1,
+      "peer_policy": "repeat captured row",
+      "variants": [
+        {
+          "rows": 1,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 2,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 4,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 5,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 8,
+          "target_row": 0,
+          "stock_vs_captured_different": 0,
+          "canonical_vs_m1_different": 0
+        },
+        {
+          "rows": 9,
+          "target_row": 0,
+          "stock_vs_captured_different": 1,
+          "canonical_vs_m1_different": 0
+        }
+      ],
+      "elapsed_seconds": 0.69206819300598,
+      "torch_peak_allocated_bytes": 92397568
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "run": "ie026-layer1-ple-e1wBNZuu",
+  "control": "ie026-full-producer-vZQAjRff",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "5ebb212e60d26949ed1b989ddfc587459630b9a1356de6092c847c3479b2f2fd",
+  "ranks": {
+    "0": {
+      "combine_and_ple_input_exact": [
+        "1:ple-carry",
+        "1:ple-prev-output",
+        "1:ple-prev-injection",
+        "1:ple-input"
+      ],
+      "ple_output_changed_focal_offsets": [
+        622,
+        880,
+        1137
+      ]
+    },
+    "1": {
+      "combine_and_ple_input_exact": [
+        "1:ple-carry",
+        "1:ple-prev-output",
+        "1:ple-prev-injection",
+        "1:ple-input"
+      ],
+      "ple_output_changed_focal_offsets": [
+        622,
+        880,
+        1137
+      ]
+    }
+  },
+  "wire_and_previous_taps_preserved": true,
+  "interpretation": "The residual combine and its input rows match at the three authenticated focal offsets. Difference is present after PLE; first differing operation inside PLE remains unobserved. Compare n-gram rows, K/V projection, gate and short convolution before selecting a repair."
+}

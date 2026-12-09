@@ -1,0 +1,6 @@
+{"weight": "model.language_model.layers.4.mlp.experts.0.gate_proj", "k_partial": 16, "certified": 7746, "uncertain": 446, "uncertain_mismatch": 12, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}
+{"weight": "model.language_model.layers.4.mlp.experts.0.gate_proj", "k_partial": 32, "certified": 2975, "uncertain": 1121, "uncertain_mismatch": 19, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}
+{"weight": "model.language_model.layers.4.mlp.experts.0.gate_proj", "k_partial": 64, "certified": 571, "uncertain": 1477, "uncertain_mismatch": 21, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}
+{"weight": "mtp.layers.0.mlp.experts.0.down_proj", "k_partial": 16, "certified": 7832, "uncertain": 360, "uncertain_mismatch": 4, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}
+{"weight": "mtp.layers.0.mlp.experts.0.down_proj", "k_partial": 32, "certified": 3158, "uncertain": 938, "uncertain_mismatch": 8, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}
+{"weight": "mtp.layers.0.mlp.experts.0.down_proj", "k_partial": 64, "certified": 583, "uncertain": 1465, "uncertain_mismatch": 14, "observed_wmma": ["v_wmma_f32_16x16x16_fp8_fp8"]}

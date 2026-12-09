@@ -1,0 +1,323 @@
+{
+  "run": "ie026-qwen4-package-certified-full-sO0H8OcA",
+  "image": "sha256:d50c18ac23115ecfdd02f5f9568a1a2be4d0147cb6038a5356c21c4ea8025638",
+  "guarded_events": {
+    "0": 32,
+    "1": 32
+  },
+  "results": {
+    "csharp-checked": {
+      "stock": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 153.00035948166624
+      },
+      "cert": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 230.21681196405552
+      }
+    },
+    "csharp-coalesce": {
+      "stock": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 163.11127098742872
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 286.6946065041702
+      }
+    },
+    "csharp-dictionary": {
+      "stock": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 210.7637010049075
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 238.72146147186868
+      }
+    },
+    "idempotent-event": {
+      "stock": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 252.07148501067422
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 262.8379290108569
+      }
+    }
+  },
+  "requests": [
+    {
+      "task": "csharp-checked",
+      "arm": "stock",
+      "tag": 700,
+      "prompt_tokens": 36,
+      "wall_ms": 140.04267897689715,
+      "exact_answer": false,
+      "wire_sha256": "89dd372f12f2fd3745a0b0b22be37cc43f87cb2b9e54a569655f23ea60af3626"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "cert",
+      "tag": 701,
+      "prompt_tokens": 36,
+      "wall_ms": 301.31942295702174,
+      "exact_answer": false,
+      "wire_sha256": "b97d68976372f6242b3daab887aa834333541e7053723b07edacc5f2d7dcbd2d"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "cert",
+      "tag": 702,
+      "prompt_tokens": 36,
+      "wall_ms": 159.1142009710893,
+      "exact_answer": false,
+      "wire_sha256": "b97d68976372f6242b3daab887aa834333541e7053723b07edacc5f2d7dcbd2d"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "stock",
+      "tag": 703,
+      "prompt_tokens": 36,
+      "wall_ms": 165.95803998643532,
+      "exact_answer": false,
+      "wire_sha256": "89dd372f12f2fd3745a0b0b22be37cc43f87cb2b9e54a569655f23ea60af3626"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "stock",
+      "tag": 704,
+      "prompt_tokens": 37,
+      "wall_ms": 151.07854397501796,
+      "exact_answer": false,
+      "wire_sha256": "ba910244f0d47a5331b1a655c86485434e4089d6ebf7134054e3de4edda4bf93"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "cert",
+      "tag": 705,
+      "prompt_tokens": 37,
+      "wall_ms": 321.6155130066909,
+      "exact_answer": true,
+      "wire_sha256": "e211f37b61a6157f1bd82ff4c5eb3e3f36676f65e3c88d68d96bd59e5e307d70"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "cert",
+      "tag": 706,
+      "prompt_tokens": 37,
+      "wall_ms": 251.77370000164956,
+      "exact_answer": true,
+      "wire_sha256": "e211f37b61a6157f1bd82ff4c5eb3e3f36676f65e3c88d68d96bd59e5e307d70"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "stock",
+      "tag": 707,
+      "prompt_tokens": 37,
+      "wall_ms": 175.14399799983948,
+      "exact_answer": false,
+      "wire_sha256": "ba910244f0d47a5331b1a655c86485434e4089d6ebf7134054e3de4edda4bf93"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "stock",
+      "tag": 708,
+      "prompt_tokens": 49,
+      "wall_ms": 225.67981202155352,
+      "exact_answer": true,
+      "wire_sha256": "347bad83ba128c9cd2608408d0530380ee4277703b87576898df01832b817443"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "cert",
+      "tag": 709,
+      "prompt_tokens": 49,
+      "wall_ms": 272.8809859836474,
+      "exact_answer": true,
+      "wire_sha256": "708046628d682ae250725568e26ef41b7dfc0ff0d3bacbc417d8d6fac26a4b75"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "cert",
+      "tag": 710,
+      "prompt_tokens": 49,
+      "wall_ms": 204.56193696008995,
+      "exact_answer": true,
+      "wire_sha256": "708046628d682ae250725568e26ef41b7dfc0ff0d3bacbc417d8d6fac26a4b75"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "stock",
+      "tag": 711,
+      "prompt_tokens": 49,
+      "wall_ms": 195.84758998826146,
+      "exact_answer": true,
+      "wire_sha256": "347bad83ba128c9cd2608408d0530380ee4277703b87576898df01832b817443"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "stock",
+      "tag": 712,
+      "prompt_tokens": 50,
+      "wall_ms": 273.4999560052529,
+      "exact_answer": true,
+      "wire_sha256": "800a1f1ce8e5f87b96476437b6650be0da45e7800e8d89db9733b23db3e713e5"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "cert",
+      "tag": 713,
+      "prompt_tokens": 50,
+      "wall_ms": 262.52205902710557,
+      "exact_answer": true,
+      "wire_sha256": "e82787b7bc6f467c6a6cf83d067a18b57c5d8d9325024e09c31f878bfe5e880c"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "cert",
+      "tag": 714,
+      "prompt_tokens": 50,
+      "wall_ms": 263.1537989946082,
+      "exact_answer": true,
+      "wire_sha256": "e82787b7bc6f467c6a6cf83d067a18b57c5d8d9325024e09c31f878bfe5e880c"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "stock",
+      "tag": 715,
+      "prompt_tokens": 50,
+      "wall_ms": 230.64301401609555,
+      "exact_answer": true,
+      "wire_sha256": "800a1f1ce8e5f87b96476437b6650be0da45e7800e8d89db9733b23db3e713e5"
+    }
+  ],
+  "runtime": [
+    {
+      "mode": "FULL",
+      "unpadded": 1,
+      "padded": 1,
+      "padding": 0,
+      "iterations": 58
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 36,
+      "padded": 36,
+      "padding": 0,
+      "iterations": 4
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 37,
+      "padded": 37,
+      "padding": 0,
+      "iterations": 4
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 49,
+      "padded": 49,
+      "padding": 0,
+      "iterations": 4
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 50,
+      "padded": 50,
+      "padding": 0,
+      "iterations": 4
+    }
+  ],
+  "cross_mode": [
+    {
+      "tag": 700,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 701,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 702,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 703,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 704,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 705,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 706,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 707,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 708,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 709,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 710,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 711,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 712,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 713,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 714,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    },
+    {
+      "tag": 715,
+      "wire_exact": true,
+      "answer_exactness_equal": true
+    }
+  ]
+}

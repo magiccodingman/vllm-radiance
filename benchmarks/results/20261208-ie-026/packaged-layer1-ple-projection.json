@@ -1,0 +1,67 @@
+{
+  "run": "ie026-ple-internal-j3ozd5OF",
+  "control": "ie026-layer1-ple-e1wBNZuu",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "d04064e1f6726b146b759584db51ba2d18c2ae7f832f58c0742076e32ce1c5fc",
+  "ranks": {
+    "0": {
+      "1:ple-inner-embedding": [],
+      "1:ple-inner-key": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-value": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-gated": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-conv-input": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-after-conv": [
+        622,
+        880,
+        1137
+      ]
+    },
+    "1": {
+      "1:ple-inner-embedding": [],
+      "1:ple-inner-key": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-value": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-gated": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-conv-input": [
+        622,
+        880,
+        1137
+      ],
+      "1:ple-inner-after-conv": [
+        622,
+        880,
+        1137
+      ]
+    }
+  },
+  "prior_wire_and_fingerprints_exact": true,
+  "projection": "Replicated bias-free merged column linear. Checkpoint key BF16 [8192,2048], value BF16 [2048,2048].",
+  "next_gate": "Capture admitted packed inputs, actual weight/dispatch and projection outputs privately, then compare single-row stock and independently rounded references with frozen peer rows."
+}

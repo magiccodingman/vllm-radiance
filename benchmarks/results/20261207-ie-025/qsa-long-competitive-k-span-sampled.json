@@ -1,0 +1,255 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "stock_run": "ie-025-qsa-sampled-stock-SWeVLast",
+  "candidate_run": "ie-025-qsa-sampled-canonical-ZTLUzUDa",
+  "greedy_control": "qsa-long-competitive-k-span-natural.json",
+  "profiles": {
+    "key": {
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "seed": 104730
+    },
+    "timestamp": {
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "seed": 104729
+    }
+  },
+  "sampled_stock_different_from_greedy": [
+    [
+      "later-peer",
+      "timestamp"
+    ]
+  ],
+  "prefill_cutoff_matches_greedy_by_arm": {
+    "stock": true,
+    "candidate": true
+  },
+  "scope": "One seed per request identity at temperature 0.7 and top-p 0.9, paired over all three placements with sealed long prefixes and TP2 eager device KV.",
+  "limits": "Matched sampled wire and cutoff checks only. No sampled full-logit or distributional equivalence claim. No graph, offloaded KV or release qualification.",
+  "ranks": {
+    "0": {
+      "baseline": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 0.00027942657470703125,
+        "canonical_k_margin": 0.00027942657470703125,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2846,
+        "changed_key_rows": 48
+      },
+      "swap": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 0.00027942657470703125,
+        "canonical_k_margin": 0.00027942657470703125,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2846,
+        "changed_key_rows": 48
+      },
+      "later-peer": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 6.0558319091796875e-05,
+        "canonical_k_margin": 6.0558319091796875e-05,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2853,
+        "changed_key_rows": 46
+      }
+    },
+    "1": {
+      "baseline": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 0.00027942657470703125,
+        "canonical_k_margin": 0.00027942657470703125,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2846,
+        "changed_key_rows": 48
+      },
+      "swap": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 0.00027942657470703125,
+        "canonical_k_margin": 0.00027942657470703125,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2846,
+        "changed_key_rows": 48
+      },
+      "later-peer": {
+        "position": 11976,
+        "visible": 2994,
+        "budget": 512,
+        "stock_margin": 6.0558319091796875e-05,
+        "canonical_k_margin": 6.0558319091796875e-05,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "raw_key_changed": true,
+        "observed_cached": {
+          "key": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          },
+          "timestamp": {
+            "committed_exact": true,
+            "cached": 10880,
+            "token_exact": true,
+            "text_exact": true,
+            "finish_exact": true
+          }
+        },
+        "selector_rows": 2853,
+        "changed_key_rows": 46
+      }
+    }
+  },
+  "stock_peer_repeatability": [
+    {
+      "case": "key",
+      "arms": [
+        "baseline",
+        "swap"
+      ],
+      "unique_outputs": 1
+    },
+    {
+      "case": "timestamp",
+      "arms": [
+        "baseline",
+        "swap",
+        "later-peer"
+      ],
+      "unique_outputs": 1
+    }
+  ]
+}

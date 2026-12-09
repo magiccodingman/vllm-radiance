@@ -1,0 +1,62 @@
+{
+  "source_revision": "c12ca4e552fd1c3d6d892fe9ea990764c9a6002a",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "stock_linear_sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+  "passive_linear_sha256": "de9efad7aff7964fc929d4bf3194221405c30101b9891b6d334e4616e9ba1118",
+  "model_directory": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "hardware_pci": "0000:03:00.0",
+  "graph_mode": "eager",
+  "prefix_caching": false,
+  "observer_off_on_exact": true,
+  "response_sha256": "c9ab03dd9440fa57096cc75d41da708543ee40d5c904a3390f770f01c5daef15",
+  "stock_packed_capture": [
+    {
+      "layer": 12,
+      "dtype": "bfloat16",
+      "tp": 1,
+      "activation_shape": [
+        80,
+        4096
+      ],
+      "output_shape": [
+        80,
+        2048
+      ],
+      "input_sha256": "81a15089dfc118782c499a114d47bb5fe588bbeb4a79299828227dfac99bc49b",
+      "output_sha256": "c6ce3aa4dc80885f2ad8dca798c78d9fb8f138f2caa9a04f8ccb2197f3c450f2",
+      "weight_sha256": "74f8ae66e5d53df0b620a4c39c8fa2d0cb291854072d4f20971d4d005633ec76"
+    },
+    {
+      "layer": 16,
+      "dtype": "bfloat16",
+      "tp": 1,
+      "activation_shape": [
+        80,
+        4096
+      ],
+      "output_shape": [
+        80,
+        2048
+      ],
+      "input_sha256": "168bdd54578be91ed156fcffe6cd650d28b030b905e79a586c62cd6ef18031f3",
+      "output_sha256": "8ff71c000f9631df2c2521e86d1ece676916f2a508a95867fce4009a64245a2f",
+      "weight_sha256": "d34f9c83ac3674fa47432a25f6149a3196125147946f37a198f862adbe7f989d"
+    },
+    {
+      "layer": 20,
+      "dtype": "bfloat16",
+      "tp": 1,
+      "activation_shape": [
+        80,
+        4096
+      ],
+      "output_shape": [
+        80,
+        2048
+      ],
+      "input_sha256": "65ffae978daff0c818f73a80dcc89eed8d9eaa3b6096ca8d48dd1c11d5d51f5b",
+      "output_sha256": "c81567040d8de23ce9c832093f149d823b15632aa1baa15cd7b213bb864f6da4",
+      "weight_sha256": "19fcf0dea3c0722fe78e7c415077362dd489d8bcb3d6e4fc35c35a75975984aa"
+    }
+  ]
+}

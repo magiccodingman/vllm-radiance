@@ -1,0 +1,77 @@
+{
+  "schema": "radiance/ie006-recovered-qwen4-moe-controls/v1",
+  "scope": "historical resumed device-only TP2 prefill witnesses, distinct from the current DFlash natural gate",
+  "lanes": [
+    {
+      "lane": "shared_stock",
+      "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+      "model_overlay_sha256": "963685597ec3d89728e282c0d1f51d6d3b066884ebede3195fce2615fa3967c3",
+      "component_receipt_sha256": "d597356b5b6cdafe185ba1cf67af0a6777ad916e0debf2760e8c1b0a5e5b6b26",
+      "device_gate_sha256": "09017cebf76b7c63fe9c128e6d5e603b610e97e574026a02c2d145ab2e7a00ee",
+      "rows": 16,
+      "first_observed": {
+        "equal": 8,
+        "moe-shared-pre-reduction": 8
+      },
+      "stage_exact_counts": {
+        "mlp-input": 16,
+        "router-logits": 16,
+        "moe-route-ids": 16,
+        "moe-route-weights": 16,
+        "moe-shared-pre-reduction": 8,
+        "moe-routed-pre-reduction": 16,
+        "moe-combined-post-reduction": 8
+      },
+      "device_pair_controls_valid": true,
+      "device_pair_exact": 6,
+      "device_pair_total": 8
+    },
+    {
+      "lane": "shared_invariant_router_stock",
+      "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+      "model_overlay_sha256": "00407f673974146e3e72b776390f86f735f5bab900f4f2594eee8ae3752816bd",
+      "component_receipt_sha256": "39fc58efff6abdeeab290ed468005ee1dff13c142940f114f67ca4b6955e1814",
+      "device_gate_sha256": "46d869589d76225b65931b673a5d97665eccf1a325d58b5f26a4972767398109",
+      "rows": 16,
+      "first_observed": {
+        "equal": 8,
+        "router-logits": 8
+      },
+      "stage_exact_counts": {
+        "mlp-input": 16,
+        "router-logits": 8,
+        "moe-route-ids": 16,
+        "moe-route-weights": 8,
+        "moe-shared-pre-reduction": 16,
+        "moe-routed-pre-reduction": 8,
+        "moe-combined-post-reduction": 8
+      },
+      "device_pair_controls_valid": true,
+      "device_pair_exact": 6,
+      "device_pair_total": 8
+    },
+    {
+      "lane": "shared_and_router_invariant",
+      "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+      "model_overlay_sha256": "db52db946cee5cca179057002f55c47e9ecf86a4be0d4335115d94aa6447e610",
+      "component_receipt_sha256": "c150f7de56dc6fd04b034309f6f3863cdd6ffba6b90ce92b1aaf3feac4bc587f",
+      "device_gate_sha256": "035651925129b2898d5261464916f8751a06d1d6f5d4f9f39b6fe9308ad4ded7",
+      "rows": 16,
+      "first_observed": {
+        "equal": 16
+      },
+      "stage_exact_counts": {
+        "mlp-input": 16,
+        "router-logits": 16,
+        "moe-route-ids": 16,
+        "moe-route-weights": 16,
+        "moe-shared-pre-reduction": 16,
+        "moe-routed-pre-reduction": 16,
+        "moe-combined-post-reduction": 16
+      },
+      "device_pair_controls_valid": true,
+      "device_pair_exact": 8,
+      "device_pair_total": 8
+    }
+  ]
+}

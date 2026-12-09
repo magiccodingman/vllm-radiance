@@ -1,0 +1,115 @@
+{
+  "run": "ie026-ple-kv-frames-qnwuNPFr",
+  "control": "ie026-ple-internal-j3ozd5OF",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "c77e3079d85a862861cf41e5a31cfa25cd5dee60f161905205919afe436f6512",
+  "capture_files": {
+    "ple-kv-rank0-m2718.pt": "8afd49e8cffd9b410557697a0dac43dce49b772ebd1dfa1c76042317a9d4d807",
+    "ple-kv-rank0-m2725.pt": "15de0707f39d844df36cee4d4e9a48c5eb3b9c075390b5014a049cf5e24fa46e",
+    "ple-kv-rank1-m2718.pt": "5055034e20e6a9dd5ee66b25deacad768702ab77d26926ede44743634bc3b406",
+    "ple-kv-rank1-m2725.pt": "5f056e59399d23ef2b1077be669ab77b04828af6b78b09b802c4c7c74075fd4f"
+  },
+  "focal_offsets": [
+    622,
+    880,
+    1137
+  ],
+  "observer_preserved_all_prior_fingerprints_and_wire": true,
+  "exact_focal_input_bytes": true,
+  "independent_reference": {
+    "0": {
+      "key": {
+        "compared_words": 24576,
+        "rational_checks": 0,
+        "packed_word_differences": [
+          3,
+          1,
+          4
+        ],
+        "stock_vs_reference": {
+          "2718": [
+            4,
+            1,
+            2
+          ],
+          "2725": [
+            4,
+            0,
+            2
+          ]
+        },
+        "reference_sha256": "b245fc932eb238c7862fc64ee06769d8af33cf818148b9777202ee73a3a861f6"
+      },
+      "value": {
+        "compared_words": 6144,
+        "rational_checks": 0,
+        "packed_word_differences": [
+          1,
+          1,
+          1
+        ],
+        "stock_vs_reference": {
+          "2718": [
+            1,
+            2,
+            1
+          ],
+          "2725": [
+            0,
+            1,
+            0
+          ]
+        },
+        "reference_sha256": "316a9286948bb0739d0de2c66b4e2d8b7ac7084c6e2ff4fad29afd27f2424602"
+      }
+    },
+    "1": {
+      "key": {
+        "compared_words": 24576,
+        "rational_checks": 0,
+        "packed_word_differences": [
+          3,
+          1,
+          4
+        ],
+        "stock_vs_reference": {
+          "2718": [
+            4,
+            1,
+            2
+          ],
+          "2725": [
+            4,
+            0,
+            2
+          ]
+        },
+        "reference_sha256": "b245fc932eb238c7862fc64ee06769d8af33cf818148b9777202ee73a3a861f6"
+      },
+      "value": {
+        "compared_words": 6144,
+        "rational_checks": 0,
+        "packed_word_differences": [
+          1,
+          1,
+          1
+        ],
+        "stock_vs_reference": {
+          "2718": [
+            1,
+            2,
+            1
+          ],
+          "2725": [
+            0,
+            1,
+            0
+          ]
+        },
+        "reference_sha256": "316a9286948bb0739d0de2c66b4e2d8b7ac7084c6e2ff4fad29afd27f2424602"
+      }
+    }
+  },
+  "reference_source": "Checkpoint BF16 weights with independent FP64 interval-certified direct BF16 rounding.",
+  "pending": "Verify actual native one-row and packed dispatch and runtime weight fingerprint; no candidate substitution was attempted."
+}

@@ -1,0 +1,48 @@
+{
+  "source_revision": "70a401e7d60766f52dd0afcd9aff043cafbd8923",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "full_decode_only": [
+    {
+      "stage": "chat",
+      "prompt_tokens": 37,
+      "completion_tokens": 3,
+      "finish_reason": "stop",
+      "tool_calls": 0
+    },
+    {
+      "stage": "reasoning",
+      "prompt_tokens": 44,
+      "completion_tokens": 96,
+      "finish_reason": "length",
+      "tool_calls": 0
+    },
+    {
+      "stage": "tool",
+      "prompt_tokens": 177,
+      "completion_tokens": 28,
+      "finish_reason": "tool_calls",
+      "tool_calls": 1
+    }
+  ],
+  "piecewise": {
+    "capture_sizes": [
+      1,
+      2,
+      177,
+      256
+    ],
+    "smoke": [
+      {
+        "stage": "chat",
+        "prompt_tokens": 37,
+        "completion_tokens": 96,
+        "finish_reason": "length",
+        "tool_calls": 0
+      }
+    ],
+    "first_failure": "chat did not contain expected city",
+    "tool_reached": false,
+    "pair_reached": false
+  },
+  "limitation": "Runner receipt does not cover the smoke request selected graph shape."
+}

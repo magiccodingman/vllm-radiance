@@ -1,0 +1,339 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "shared": {
+        "input": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        },
+        "output": {
+          "elements": 512,
+          "differing": 0,
+          "first_indices": []
+        },
+        "fp64_reference": [
+          {
+            "index": 0,
+            "reference": -0.4751527134794742,
+            "stock_solo": 48883,
+            "stock_mixed": 48883
+          },
+          {
+            "index": 16,
+            "reference": -0.6351874395622872,
+            "stock_solo": 48931,
+            "stock_mixed": 48931
+          }
+        ],
+        "checkpoint_exact": true,
+        "receipts": [
+          {
+            "row": 0,
+            "prefix": "language_model.model.layers.7.mlp.shared_expert.gate_up_proj",
+            "method": "UnquantizedLinearMethod",
+            "stock_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+              "__amd_rocclr_copyBuffer.kd"
+            ],
+            "serial_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]"
+            ],
+            "output_partition": [
+              256,
+              256
+            ],
+            "tensors": {
+              "input": {
+                "shape": [
+                  1,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+              },
+              "output": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc"
+              },
+              "oracle": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc"
+              },
+              "weight": {
+                "shape": [
+                  512,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "d89429cfea2e785eebdffb26e060f05f20edaffdfc1a0a709b58a5e96505b992"
+              }
+            }
+          },
+          {
+            "row": 0,
+            "prefix": "language_model.model.layers.7.mlp.shared_expert.gate_up_proj",
+            "method": "UnquantizedLinearMethod",
+            "stock_kernels": [
+              "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT128x32x128_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA1_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA0_LBSPPB256_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA8_NLCB1_ONLL0_PAP0_PGL0_PGR1_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG64_2_1_WGMXCC1.kd",
+              "__amd_rocclr_copyBuffer.kd"
+            ],
+            "serial_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]"
+            ],
+            "output_partition": [
+              256,
+              256
+            ],
+            "tensors": {
+              "input": {
+                "shape": [
+                  1418,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "3fb647d8f5c4f2780f841a22a2885b37b26e5a65dc8b11a66be4ae18ceeb1a87"
+              },
+              "output": {
+                "shape": [
+                  1418,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "b5961f00df58e1819f5e63aef5e6338352c7c962e0780fe1d0251a25275483eb"
+              },
+              "oracle": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc"
+              },
+              "weight": {
+                "shape": [
+                  512,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "d89429cfea2e785eebdffb26e060f05f20edaffdfc1a0a709b58a5e96505b992"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "1": {
+      "shared": {
+        "input": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        },
+        "output": {
+          "elements": 512,
+          "differing": 1,
+          "first_indices": [
+            309
+          ]
+        },
+        "fp64_reference": [
+          {
+            "index": 0,
+            "reference": -0.5632106957127689,
+            "stock_solo": 48912,
+            "stock_mixed": 48912
+          },
+          {
+            "index": 16,
+            "reference": -0.2853538737690542,
+            "stock_solo": 48786,
+            "stock_mixed": 48786
+          },
+          {
+            "index": 309,
+            "reference": 0.018615791108459234,
+            "stock_solo": 15512,
+            "stock_mixed": 15513
+          }
+        ],
+        "checkpoint_exact": true,
+        "receipts": [
+          {
+            "row": 0,
+            "prefix": "language_model.model.layers.7.mlp.shared_expert.gate_up_proj",
+            "method": "UnquantizedLinearMethod",
+            "stock_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+              "__amd_rocclr_copyBuffer.kd"
+            ],
+            "serial_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]"
+            ],
+            "output_partition": [
+              256,
+              256
+            ],
+            "tensors": {
+              "input": {
+                "shape": [
+                  1,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+              },
+              "output": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "42907aa8d6068cd85bf816baae035457a19028f49c82edb9d80ceb26f970e467"
+              },
+              "oracle": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "42907aa8d6068cd85bf816baae035457a19028f49c82edb9d80ceb26f970e467"
+              },
+              "weight": {
+                "shape": [
+                  512,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "265c5375bb401206b9f3b6a8ba744c47c3d7d0ec6821025448be8a80f82fd8d7"
+              }
+            }
+          },
+          {
+            "row": 0,
+            "prefix": "language_model.model.layers.7.mlp.shared_expert.gate_up_proj",
+            "method": "UnquantizedLinearMethod",
+            "stock_kernels": [
+              "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT128x32x128_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA1_DTVB0_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA0_LBSPPB256_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA0_LPB16_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA8_NLCB1_ONLL0_PAP0_PGL0_PGR1_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGRO1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG64_2_1_WGMXCC1.kd",
+              "__amd_rocclr_copyBuffer.kd"
+            ],
+            "serial_kernels": [
+              "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]"
+            ],
+            "output_partition": [
+              256,
+              256
+            ],
+            "tensors": {
+              "input": {
+                "shape": [
+                  1418,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "3fb647d8f5c4f2780f841a22a2885b37b26e5a65dc8b11a66be4ae18ceeb1a87"
+              },
+              "output": {
+                "shape": [
+                  1418,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "be87be3cbc982c9bef79e7fbb8e36a8a4845cf6dff4b04071bd6ec8a669fadff"
+              },
+              "oracle": {
+                "shape": [
+                  1,
+                  512
+                ],
+                "stride": [
+                  512,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "42907aa8d6068cd85bf816baae035457a19028f49c82edb9d80ceb26f970e467"
+              },
+              "weight": {
+                "shape": [
+                  512,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "dtype": "torch.bfloat16",
+                "sha256": "265c5375bb401206b9f3b6a8ba744c47c3d7d0ec6821025448be8a80f82fd8d7"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -94,6 +94,8 @@
+     layer = int(components[components.index("layers") + 1])
+     if layer in (1, 2):
+         tap(layer, "gdn-" + name, value, packed)
++    if layer in (4, 5, 6):
++        gdn_family_tap(layer, name, value, packed)
+ 
+ 
+ PLE_WEIGHT = None
+@@ -151,6 +153,7 @@
+             rows[f"{layer}:gdn-full-input"] = [sha256(host).hexdigest()]
+             site = "gdn-input"
+         spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
++    report_gdn_family(rank, packed)
+     attention = {}
+     for (size, site), item in ATTENTION_STAGES.items():
+         if size != packed:
+@@ -187,3 +190,37 @@
+     for i, offset in enumerate(ATTENTION_OFFSETS):
+         item["value"][i].copy_(value[begin + offset])
+     item["placement"].fill_(packed)
++
++
++GDN_OFFSETS = (0, 43, 86, 109, 157, 209, 257, 305, 358, 407, 455, 503, 551, 599, 647, 695, 743, 791, 840, 888, 942, 965, 1015, 1066, 1119, 1175, 1182, 1258, 1273, 1336)
++GDN_FAMILY = {}
++
++
++def gdn_family_tap(layer, site, value, packed):
++    is_full = (layer, site) == (4, "qkvz")
++    first = FIRST[packed]
++    shape = (1424 if is_full else len(GDN_OFFSETS), *value.shape[1:])
++    key = layer, site
++    item = reserve_buffers(("gdn-family", key), {site: value}, {site: shape})[site]
++    GDN_FAMILY[packed, key] = item
++    if is_full:
++        item["value"].copy_(value[first:first+1424])
++    else:
++        for i,offset in enumerate(GDN_OFFSETS):
++            item["value"][i].copy_(value[first+offset])
++    item["placement"].fill_(packed)
++
++
++def report_gdn_family(rank, packed):
++    stages = {}
++    for (size, (layer,site)), item in GDN_FAMILY.items():
++        if packed != size:
++            continue
++        raw = read_owned(item, packed)
++        data = raw.view(torch.uint8).numpy()
++        stages[f"{layer}:{site}"] = dict(dtype=str(raw.dtype),shape=list(raw.shape),
++                                             offsets=list(range(1424)) if (layer,site)==(4,"qkvz") else GDN_OFFSETS,
++                                             rows=[sha256(row).hexdigest() for row in data])
++    path=Path(f"/width-layer-captures/gdn-family-rank{rank}.jsonl")
++    with path.open("a") as stream:
++        print(json.dumps(dict(packed=packed, rank=rank, stages=stages)),file=stream)

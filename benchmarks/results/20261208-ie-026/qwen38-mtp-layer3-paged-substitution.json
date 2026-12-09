@@ -1,0 +1,212 @@
+{
+  "run": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "shadow": "ie026-qwen38-paged-shadow-XzN5CqgI",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "wire": {
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+    "candidate_sha256": "2840e40ddee299f264e52548c3ec5b624068019102e48fdea84446b3ea0ec964",
+    "archive": {
+      "control": {
+        "first_difference": null,
+        "token_agreement": 48,
+        "wire_exact": false
+      },
+      "mtp": {
+        "first_difference": 13,
+        "token_agreement": 47,
+        "wire_exact": false
+      }
+    },
+    "unmarked_stock_exact": true
+  },
+  "results": [
+    {
+      "rank": 0,
+      "first_target_unequal_layer": 7,
+      "changed_layers_vs_mtp": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "downstream_matches": {
+        "target_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        },
+        "stock_mtp": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "capture_sha256": {
+        "gdn0-rank0.jsonl": "88150864cce4d12b9b341967f20ec4595d87b6d21e1bffba8e6010eca2172d51",
+        "layers-rank0.jsonl": "aa98973f2f2e6e4f58cb619774215394ba08d15d173abf7ddc4fe176371b26c7",
+        "rank0.jsonl": "509eefbd67da8a4d3865cc3e7bc8b53357f3648120de7078ead65d96e8711040"
+      }
+    },
+    {
+      "rank": 1,
+      "first_target_unequal_layer": 7,
+      "changed_layers_vs_mtp": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "downstream_matches": {
+        "target_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        },
+        "stock_mtp": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "capture_sha256": {
+        "gdn0-rank1.jsonl": "2d46eb34b43277e38715e2fd46722381b702c704e5a9577b7f79cef8dd288061",
+        "layers-rank1.jsonl": "d8982a70ad7d21d5bbcd75d83132647011597a5b3d0fa3163bbf59bdede7a088",
+        "rank1.jsonl": "afbc519521670f3941a4834ee2999ec33bc625761ae5160a018b64caf962e282"
+      }
+    }
+  ],
+  "original_stock_mtp_vs_archived_target_token_agreement": {
+    "same": 47,
+    "total": 48
+  },
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

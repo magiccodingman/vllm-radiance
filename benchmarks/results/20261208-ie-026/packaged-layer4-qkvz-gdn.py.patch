@@ -1,0 +1,12 @@
+--- a/gdn.py
++++ b/gdn.py
+@@ -1536,6 +1536,9 @@
+             gdn_tap(self.prefix, "hip-input", hidden_states)
+             gdn_tap(self.prefix, "qkvz", projected_states_qkvz)
+             gdn_tap(self.prefix, "ba", projected_states_ba)
++            if ".layers.4." in "." + self.prefix and num_tokens in (2718, 2725):
++                from early_producer_probe import record_qkvz
++                record_qkvz(self.in_proj_qkvz, hidden_states, projected_states_qkvz)
+             if ".layers.2." in "." + self.prefix and num_tokens in (2718, 2725):
+                 from qkvz_causal import replace_qkvz
+                 replace_qkvz(hidden_states, projected_states_qkvz)

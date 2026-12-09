@@ -1,0 +1,165 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "timing_run": "ie-025-qsa-piecewise-owned-key-cost-retry-T1XmJ5KZ",
+  "control_run": "ie-025-qsa-piecewise-layer11-cutoff-canonical-q1qzvAaB",
+  "correctness_receipt": "qsa-long-piecewise-owned-cutoff.json",
+  "rejected_startup": "ie-025-qsa-piecewise-owned-key-cost-CCCzrOt3",
+  "rejected_reason": "Staged replay driver did not contain the timing-repeats argument; retry used the checked-in driver.",
+  "timed_source_sha256": "653baa8055be5c9f742bc004d9a505d2b668e07ec850127a5ea263959339592d",
+  "scope": "CUDA events inside the authenticated live layer-11 QSA callback, K=2048, N=128, M1424 owned rows in packed M2846/M2853. Both ranks on TP2. Two measured repeats per placement after warmup.",
+  "limits": "Projection and clone/copy device interval excludes operand hashes, output certification, sampler and unrelated serving overhead. No claim about net serving latency from this interval.",
+  "frozen_wire_and_cutoff": true,
+  "warmup_repeat": 0,
+  "ranks": {
+    "0": [
+      {
+        "repeat": 0,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 11.661829948425293,
+        "assembly_ms": 0.01408000010997057,
+        "total_ms": 11.675909996032715
+      },
+      {
+        "repeat": 0,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.180420994758606,
+        "assembly_ms": 0.01360000018030405,
+        "total_ms": 1.1940209865570068
+      },
+      {
+        "repeat": 0,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1760510206222534,
+        "assembly_ms": 0.013439999893307686,
+        "total_ms": 1.1894910335540771
+      },
+      {
+        "repeat": 1,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.1550209522247314,
+        "assembly_ms": 0.013000999577343464,
+        "total_ms": 1.1680220365524292
+      },
+      {
+        "repeat": 1,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1882319450378418,
+        "assembly_ms": 0.01375999953597784,
+        "total_ms": 1.2019920349121094
+      },
+      {
+        "repeat": 1,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 1.096930980682373,
+        "assembly_ms": 0.014159999787807465,
+        "total_ms": 1.1110910177230835
+      },
+      {
+        "repeat": 2,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1687730550765991,
+        "assembly_ms": 0.013799999840557575,
+        "total_ms": 1.1825729608535767
+      },
+      {
+        "repeat": 2,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 1.075402021408081,
+        "assembly_ms": 0.013279999606311321,
+        "total_ms": 1.0886820554733276
+      },
+      {
+        "repeat": 2,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.0803120136260986,
+        "assembly_ms": 0.013039999641478062,
+        "total_ms": 1.09335196018219
+      }
+    ],
+    "1": [
+      {
+        "repeat": 0,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 16.404382705688477,
+        "assembly_ms": 0.0142000000923872,
+        "total_ms": 16.418582916259766
+      },
+      {
+        "repeat": 0,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.2041829824447632,
+        "assembly_ms": 0.014159999787807465,
+        "total_ms": 1.2183430194854736
+      },
+      {
+        "repeat": 0,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1801530122756958,
+        "assembly_ms": 0.013799999840557575,
+        "total_ms": 1.193953037261963
+      },
+      {
+        "repeat": 1,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.0729520320892334,
+        "assembly_ms": 0.013079999946057796,
+        "total_ms": 1.0860320329666138
+      },
+      {
+        "repeat": 1,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1211730241775513,
+        "assembly_ms": 0.0142000000923872,
+        "total_ms": 1.1353729963302612
+      },
+      {
+        "repeat": 1,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 1.1189730167388916,
+        "assembly_ms": 0.01408000010997057,
+        "total_ms": 1.133052945137024
+      },
+      {
+        "repeat": 2,
+        "arm": "later-peer",
+        "packed": 2853,
+        "projection_ms": 1.1723339557647705,
+        "assembly_ms": 0.014039999805390835,
+        "total_ms": 1.1863739490509033
+      },
+      {
+        "repeat": 2,
+        "arm": "baseline",
+        "packed": 2846,
+        "projection_ms": 1.086253046989441,
+        "assembly_ms": 0.013039999641478062,
+        "total_ms": 1.0992929935455322
+      },
+      {
+        "repeat": 2,
+        "arm": "swap",
+        "packed": 2846,
+        "projection_ms": 1.1151529550552368,
+        "assembly_ms": 0.012839999981224537,
+        "total_ms": 1.1279929876327515
+      }
+    ]
+  }
+}

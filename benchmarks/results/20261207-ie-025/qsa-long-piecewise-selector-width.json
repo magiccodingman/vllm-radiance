@@ -1,0 +1,407 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "eager_run": "ie-025-qsa-piecewise-selector-eager-3yKgZMWn",
+  "piecewise_run": "ie-025-qsa-piecewise-selector-piecewise-ikh2hOke",
+  "prior": "qsa-long-piecewise-layer3-selector-boundary.json",
+  "tapped_sources_sha256": {
+    "qsa_long_selector_trace.py": "c8521a950ed99bd90e3cad8cc4724f4a39c1e68446beed9c106f04c1a160ac06",
+    "qsa-indexer.py": "1128354a74c05878e3e00b8024630b53a3c14abd84a1f4eef26b9e24b1821d19",
+    "profile-qsa.py": "7a5783b46cb4999adb7250ef0d1a9017d998e14864214ce3d1d1daa51f090796",
+    "model_runner.py": "8ac84ed89966a27401f52bb9b7bb5b2fe5ea320af29035b480ff3b86faffee69"
+  },
+  "scope": "Two authenticated selector tails per wave, before top-k. Compare only the common visible key/score prefix. Graph taps write scores, logical page-backed keys and device metadata within the selected execution.",
+  "limits": "Shows score-domain truncation before top-k, with exact common prefix. The first remaining cause to verify is which capture-time host field pins selector width. Groups beyond the graph score tensor were not compared.",
+  "frozen_attention": true,
+  "ranks": {
+    "0": {
+      "baseline:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "baseline:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:key": {
+        "eager": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "piecewise": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12308
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      }
+    },
+    "1": {
+      "baseline:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "baseline:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:key": {
+        "eager": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "piecewise": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 45,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 45,
+          "scheduled_position": 12308
+        },
+        "key_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 45,
+          "differing": 0,
+          "first_differing": null
+        }
+      }
+    }
+  }
+}

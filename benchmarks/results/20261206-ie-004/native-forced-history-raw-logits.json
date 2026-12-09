@@ -1,0 +1,99 @@
+{
+  "arms": {
+    "target": {
+      "forced_output_tokens": 8,
+      "off_on_exact": true,
+      "native_rows_per_request": [
+        1
+      ],
+      "trace_sha256": "f468b8edea904d489cc59f319916fd537ded39abaa9fa50e56f8d46f0ddb9662",
+      "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+      "request_seconds": [
+        3.026355205991422,
+        3.011536755002453
+      ]
+    },
+    "width-three": {
+      "forced_output_tokens": 8,
+      "off_on_exact": true,
+      "native_rows_per_request": [
+        1,
+        4
+      ],
+      "trace_sha256": "c2a345396aac096301627ae6a7cf63c376a8c91d5a78d6a004711de19f443258",
+      "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+      "request_seconds": [
+        2.7416162610024912,
+        2.740067006991012
+      ]
+    }
+  },
+  "comparison": {
+    "schema": "urn:qwen:portable-diagnostic:v1/comparison",
+    "left_sha256": "f468b8edea904d489cc59f319916fd537ded39abaa9fa50e56f8d46f0ddb9662",
+    "right_sha256": "c2a345396aac096301627ae6a7cf63c376a8c91d5a78d6a004711de19f443258",
+    "observations": 8,
+    "equal_observed_boundaries": false,
+    "differing_boundaries": 7,
+    "first_difference": {
+      "position": 12288,
+      "layer": 0,
+      "name": "post-reduction-logits",
+      "kind": "tensor"
+    },
+    "claim": "finite_declared_boundary_comparison",
+    "finite_values_verified": false,
+    "numerical_difference_is_automatically_a_bug": false,
+    "sampling_distribution_verified": false,
+    "formal_equivalence_proven": false,
+    "sha256": "ac2e38d67ba3f5585821e9bf07d53d31bf6f06fcc817e53c4f3a91bfad615b3d"
+  },
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "input_manifests": {
+    "target": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/check_qwen4_hostkv_repeatability.py",
+      "99fa18bdac476bc3b7367ab0077b0d777c0fba2968d9c85c28ba53c8cef65838  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/image-id.txt",
+      "a489810ec00490bcb27688c38622fc2fa7b4dea6c21dc5b730afb32d92743d90  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/model-path.txt",
+      "bef44c41d0e2a9a9cb19f8a19caa657c35b80d7badc3f88d12e4b166f998ad49  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/model.py",
+      "1b2d7bf9b1380c3c471d13f3fde8be367155c0f8bee86de86297ec72ddb6f305  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qwen_gdn_linear_attn.py",
+      "e99fdcab388646ce50e5124ad7225b58d30ddb55e207c133cd1154e0aa012166  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qwen_r9700_lab/__init__.py",
+      "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qwen_r9700_lab/diagnostic_contract.py",
+      "530eae297991237454e5358792369c9c5b801bfff21e864b178596c1b0e12731  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qwen_r9700_lab/forced_history.py",
+      "508dc800c70a315120e9cc423eab5cd67695f285305df9676e825a43246cfe20  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/qwen_r9700_lab/qwen4_forced_worker.py",
+      "7507b9de83d272b92b4f37225f160deaeace6ce85dd7711a37879062e6aa5f71  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/target/scheduler.py"
+    ],
+    "width-three": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/check_qwen4_hostkv_repeatability.py",
+      "99fa18bdac476bc3b7367ab0077b0d777c0fba2968d9c85c28ba53c8cef65838  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/image-id.txt",
+      "8e0b529f988a7ba8df5c5f6a8571a81850120aba3b971b6a0e96cd4eabff9cff  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/model-path.txt",
+      "bef44c41d0e2a9a9cb19f8a19caa657c35b80d7badc3f88d12e4b166f998ad49  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/model.py",
+      "1b2d7bf9b1380c3c471d13f3fde8be367155c0f8bee86de86297ec72ddb6f305  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qwen_gdn_linear_attn.py",
+      "e99fdcab388646ce50e5124ad7225b58d30ddb55e207c133cd1154e0aa012166  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qwen_r9700_lab/__init__.py",
+      "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qwen_r9700_lab/diagnostic_contract.py",
+      "530eae297991237454e5358792369c9c5b801bfff21e864b178596c1b0e12731  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qwen_r9700_lab/forced_history.py",
+      "508dc800c70a315120e9cc423eab5cd67695f285305df9676e825a43246cfe20  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/qwen_r9700_lab/qwen4_forced_worker.py",
+      "0039025ab0c971ff487167b92fc425be1bf222cfa3ccafdaa6a9d0a90403cbaf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-tp2-prefill-dvNtpNDE/width-three/scheduler.py"
+    ]
+  },
+  "checkpoint": "AMD Quark MXFP4 3a6923b99623cdad0d42ad68935a7fbc7d85cce5"
+}

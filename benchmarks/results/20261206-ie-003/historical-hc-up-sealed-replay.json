@@ -1,0 +1,41 @@
+{
+  "frame_sha256": [
+    "6f747ac30e9e567ef8bac6cc8562fc50781fb0aca1e0af674743dad78dc98069",
+    "8dabf34ac705b6b945291cfa69eca06df051b684130b0995faeb1bd247302e1e"
+  ],
+  "rows": [
+    1737,
+    1738
+  ],
+  "stock_capture_left": {
+    "exact": true,
+    "different_elements": 0,
+    "maximum_absolute": 0.0
+  },
+  "stock_capture_right": {
+    "exact": true,
+    "different_elements": 0,
+    "maximum_absolute": 0.0
+  },
+  "original_targets_equal": false,
+  "reference_target_injected": true,
+  "stock_geometry": {
+    "exact": false,
+    "different_elements": 11,
+    "maximum_absolute": 0.03125
+  },
+  "invariant_geometry": {
+    "exact": true,
+    "different_elements": 0,
+    "maximum_absolute": 0.0
+  },
+  "single_row_positive_control": {
+    "exact": true,
+    "different_elements": 0,
+    "maximum_absolute": 0.0
+  },
+  "elapsed_seconds": 1.6785258570016595,
+  "torch_peak_allocated_bytes": 485483008,
+  "checkpoint_family": "official Qwen4 FP8 historical control",
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c"
+}

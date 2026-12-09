@@ -1,0 +1,85 @@
+--- a/gate/replay.py
++++ b/gate/replay.py
+@@ -40,45 +40,20 @@
+         yield filename, route, fields, raw["payload"], reference
+ 
+ 
+-def run_holdouts(directory):
+-    requests = (
+-        ("completion", "completions", dict(
+-            prompt="In C#, an interface and an abstract class differ because",
+-            return_token_ids=True, ignore_eos=True, max_tokens=12,
+-            request_id="ie026-flash-next-csharp-trace",
+-        )),
++def replay_traced_n9(directory, fixtures):
++    """Prove selective admission on the archived safe request only."""
++    name, route, fields, payload, reference = next(
++        item for item in fixtures if item[0] == "sequence-n9-continuous.json"
+     )
+-    passing = True
+-    for name, route, fields in requests:
+-        payload = dict(model="flash-next-v2-giant", temperature=0, seed=17, **fields)
+-        response = []
+-        for _ in range(1):
+-            request = Request(f"http://127.0.0.1:18746/v1/{route}",
+-                              data=json.dumps(payload).encode(),
+-                              headers={"Content-Type": "application/json"})
+-            with urlopen(request, timeout=120) as wire:
+-                choice, = json.load(wire)["choices"]
+-            response.append(choice)
+-        a, = response
+-        if name == "completion":
+-            seen = a.get("token_ids")
+-            satisfied = isinstance(seen, list) and len(seen) == 12 and a["finish_reason"] == "length"
+-            keys = ("token_ids", "text", "finish_reason", "stop_reason")
+-        else:
+-            keys = ("message", "finish_reason", "stop_reason")
+-            try:
+-                value = json.loads(a["message"]["content"])
+-                satisfied = value == {"is_even": True} and value["is_even"] is True
+-            except (KeyError, TypeError, ValueError):
+-                satisfied = False
+-        repeat_exact = None
+-        record = dict(case=name, repeat_exact=repeat_exact, behavioral_gate=satisfied,
+-                      response_sha256=hashlib.sha256(json.dumps({key:a.get(key) for key in keys},
+-                                                               sort_keys=True).encode()).hexdigest())
+-        with (directory / "flash-next-fresh-holdouts.jsonl").open("a") as output:
+-            output.write(json.dumps(record)+"\n")
+-        passing = passing and satisfied
+-    return passing
++    known = dict(payload, request_id="ie026-flash-next-n9-control")
++    request = Request(f"http://127.0.0.1:18746/v1/{route}", data=json.dumps(known).encode(),
++                      headers={"Content-Type": "application/json"})
++    with urlopen(request, timeout=120) as response:
++        choice, = json.load(response)["choices"]
++    exact = {field: field in choice and choice[field] == reference[field] for field in fields}
++    with (directory / "flash-next-archived-trace.json").open("x") as output:
++        json.dump(dict(fixture=name, equal=exact, wire_passed=all(exact.values())), output)
++    return all(exact.values())
+ 
+ 
+ def main():
+@@ -110,7 +85,7 @@
+             receipt.write(json.dumps(results[-1]) + "\n")
+     print(json.dumps(results))
+     historical_pass = all(row["wire_passed"] for row in results)
+-    raise SystemExit(0 if historical_pass and run_holdouts(directory) else 1)
++    raise SystemExit(0 if historical_pass and replay_traced_n9(directory, fixtures) else 1)
+ 
+ 
+ if __name__ == "__main__":
+--- a/target/flashnext_roctx.py
++++ b/target/flashnext_roctx.py
+@@ -5,9 +5,9 @@
+ import re
+ 
+ 
+-REQUEST = "ie026-flash-next-csharp-trace"
+-WORKER_REQUEST = re.compile(r"cmpl-ie026-flash-next-csharp-trace-0(?:-[0-9a-f]{8})?")
+-MAX_STEPS = 24
++REQUEST = "ie026-flash-next-n9-control"
++WORKER_REQUEST = re.compile(r"cmpl-ie026-flash-next-n9-control-0(?:-[0-9a-f]{8})?")
++MAX_STEPS = 3
+ 
+ 
+ @lru_cache(maxsize=1)

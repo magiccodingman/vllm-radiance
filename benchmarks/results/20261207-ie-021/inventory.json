@@ -1,0 +1,406 @@
+{
+  "excluded_architecture": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39
+  ],
+  "sites": {
+    "0": {
+      "checkpoint_key": "model.language_model.layers.0.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "197982e757231449ccabad14e4a1193934ae103747e62564a95424586d52cef4",
+        "48694869d666f779474887191e09868e6b5c9923faaae81708c956f240f9e5b1"
+      ]
+    },
+    "1": {
+      "checkpoint_key": "model.language_model.layers.1.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "caf69cd902cf34167636aa7aead96ce3d866b8ee9b76b903cf4ef48d60bbeae2",
+        "ad1efeec6dcc63da021c571c2ad5097daa51aef13a200e386b60e20db84e36e4"
+      ]
+    },
+    "2": {
+      "checkpoint_key": "model.language_model.layers.2.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "5c977d442442693dd0f55faa26dd0f7f1275b7f10560fe66c4774fce7af6497a",
+        "b298614aa789dacf93095e7b318f86c3189c10acc3386334ace09cb528b4fc16"
+      ]
+    },
+    "4": {
+      "checkpoint_key": "model.language_model.layers.4.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "9ae1057000da9bd01c996e8149fa9db91394fe525ea3f5d365fef6b90d29595c",
+        "4e1c4a1aebfcc870bc20e7eb391115f219ca2eec93c9e936b0ca99c5652b61bb"
+      ]
+    },
+    "5": {
+      "checkpoint_key": "model.language_model.layers.5.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+        "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f"
+      ]
+    },
+    "6": {
+      "checkpoint_key": "model.language_model.layers.6.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "6f50ab6f8718c9f63f0d0d1209336500441253d06ba77b7e943b305849190133",
+        "1aea5b8661168fd3654493bcddb716c7454b5421da24636468b0afa190cc84ef"
+      ]
+    },
+    "8": {
+      "checkpoint_key": "model.language_model.layers.8.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "5e45a58117a72f1110e5acee19939ec7d5e5335fc03a9a210d654b978b85f7c5",
+        "2ee5fd1a373c3987ce69055dfae09c9e140c11c4a2f162d88392a9c8aa872e29"
+      ]
+    },
+    "9": {
+      "checkpoint_key": "model.language_model.layers.9.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "ec94f7c92721e10af1d81c6392afd39b83316eb01ba2d983e6a7feaa4d2fd3d4",
+        "270553323edb5584fba6b96d8161cd91e61285f44025be0f284303c23ea6193b"
+      ]
+    },
+    "10": {
+      "checkpoint_key": "model.language_model.layers.10.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "33e2cfc27d4e199cf6d8fc06c24f031dd595752a5e6b3ea4a7372cd966ac1aad",
+        "c7c856be36ca62d2a07d01189a514d8bc47a664e2cac3f2de6950bf1e8bd680c"
+      ]
+    },
+    "12": {
+      "checkpoint_key": "model.language_model.layers.12.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "52ce3a08b2136bc1ff52fb678b74bf843d16cbc9675da1fe257de3dc1906a76a",
+        "c971f23a4ce0222261de7bfc3988202d2155d7d737226dca65451aaae07b2e22"
+      ]
+    },
+    "13": {
+      "checkpoint_key": "model.language_model.layers.13.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "8ff26adf34504e0f10f70c3e3606573b0de67799b19a267791b3829b3a575f77",
+        "d0ed4d24d10043b7075611c8f63d1db1b6f4148cac2e75e617e8a908fd3e1323"
+      ]
+    },
+    "14": {
+      "checkpoint_key": "model.language_model.layers.14.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "44639c53e2783765e758a3da1d31d0ef9e42b71372eb7391d8049a4692868167",
+        "dd6cd19376421c53c833111af985aa4c04154c91a5d3c7c1018a13b3e789bc9f"
+      ]
+    },
+    "16": {
+      "checkpoint_key": "model.language_model.layers.16.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "1936af743640ffb0d75b257a1da3b37e923957d0c358686ec8d19d431e9cf99c",
+        "19581c6c8c2b2e23ac69bda61b81283af632ad04d11284e95dfc85f0aee97a46"
+      ]
+    },
+    "17": {
+      "checkpoint_key": "model.language_model.layers.17.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+        "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec"
+      ]
+    },
+    "18": {
+      "checkpoint_key": "model.language_model.layers.18.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "01e3b051479f88c8c05e72b52fadf25d2777372703f0c1e5c147ae457c66bc35",
+        "b7689c1b646e074b319751b9c1e17adb1b68c5c556c1181f8a2cc040741489f0"
+      ]
+    },
+    "20": {
+      "checkpoint_key": "model.language_model.layers.20.linear_attn.out_proj.weight",
+      "shard": "model-00032-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "cc4e65fd98001fe0552b4bdbf783e2d0dfed85c7d091c912207e9a45151f11ad",
+        "500d6fd96a9bc6fb942398497665559094b91c9f97461395df1b59e1a4607022"
+      ]
+    },
+    "21": {
+      "checkpoint_key": "model.language_model.layers.21.linear_attn.out_proj.weight",
+      "shard": "model-00032-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "31b2c58c1d14b44a050f4a0d587f7f0034ef0fb83d01c986a627c52f8a60be10",
+        "7818701882eff6175b333b5ab75a41822d860844309e9786ef8c38be93e33d0c"
+      ]
+    },
+    "22": {
+      "checkpoint_key": "model.language_model.layers.22.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "2622990fc0e20cd6cd39fdf97a30963e49e4d79e366c4275a6dfaee8c7da7b72",
+        "88ba5a9740524dfa3963c33f1d7bf12b2af4b2de2ec11c84ff22db0ddf007538"
+      ]
+    },
+    "24": {
+      "checkpoint_key": "model.language_model.layers.24.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "58ab35f3e6bc869deca5b167e4900bd5936afddb70b6fdd2c7452c6f5c7d146c",
+        "7aabe7c2018e70ea3db6e3269039c1aa1ac2dee906556e3fe88cb88777c29b9a"
+      ]
+    },
+    "25": {
+      "checkpoint_key": "model.language_model.layers.25.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "1d06ba03ed947bd3f3ea4dabebae188227be2a1db6c9a65e3f2ab348862f9aea",
+        "1362cfa13c79d8050a285dd0e3600c86a36223e067247041bc2d9b940ebc3897"
+      ]
+    },
+    "26": {
+      "checkpoint_key": "model.language_model.layers.26.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "e7af167dc545ec61007d1816eac98d9c4198513f441cff539a2aaa633a14dded",
+        "98a0da861d6933b67f929c740d0de56e286f743544792d318b4bb763a8ba8db5"
+      ]
+    },
+    "28": {
+      "checkpoint_key": "model.language_model.layers.28.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "0b2a60a082ac25c9507c4a579b1727ab90609e89e7eaad726e927bc25cc9ece0",
+        "e7a576f0bbe217f8835cffeed6c70b28fe29d619a570b62308e768ac811bdc45"
+      ]
+    },
+    "29": {
+      "checkpoint_key": "model.language_model.layers.29.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "b13e6a9fae77dd8d50dec6b4d0dd59cdcdba2ead80f3971bff6647f8a38e2e3e",
+        "78d9420851e9d23e9906153b0c726327d7150b3e2edd8a58860e4ea77445eecf"
+      ]
+    },
+    "30": {
+      "checkpoint_key": "model.language_model.layers.30.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "027fe01c11e517fc38d1bc29c1d2ba597903ecb34b74831f1aa350fd9cdefa74",
+        "402ced153dc4586bc0f0c76ffc737bd99b0753521b690580b65b06988d45f45f"
+      ]
+    },
+    "32": {
+      "checkpoint_key": "model.language_model.layers.32.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "82b7645f985ac96a2bf7e844b85312de7fbd01e1e5b44eaa87b35142ded21533",
+        "7578e2ee970fc28936568141910bf06f3a81b93d3a987c9987b6e2746ff14f41"
+      ]
+    },
+    "33": {
+      "checkpoint_key": "model.language_model.layers.33.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "c5755179dbf8bcc16246755141639d125073737279d2c0cba986d5ef550edfad",
+        "55d06a21c745388414a2bb8ba388fe6e29c8c2ea96383075614ccb993380ce50"
+      ]
+    },
+    "34": {
+      "checkpoint_key": "model.language_model.layers.34.linear_attn.out_proj.weight",
+      "shard": "model-00031-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "45ead70e2ed8e08b2de1ebeed0f93d86eb3236b9381dddefdbe0aadebf9553b8",
+        "063948cf2937910cf64946187e8050e7d88bcf128d3bd8f0a40a87bc99e5911d"
+      ]
+    },
+    "36": {
+      "checkpoint_key": "model.language_model.layers.36.linear_attn.out_proj.weight",
+      "shard": "model-00032-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "06c8ca2d17be475bbb2fc614643bcb5ea29af432f29dbd2460b1044fafb8e434",
+        "e9183a73a98f83582a5bc8adaceca99ea0c8447fa999a79f9cd8648e12ee1a4d"
+      ]
+    },
+    "37": {
+      "checkpoint_key": "model.language_model.layers.37.linear_attn.out_proj.weight",
+      "shard": "model-00032-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "47349988df60f535e40e31988713273dd5fc233e9a4a7ba0773a075a6fe1779c",
+        "91063459efb006e29a1a35414b3e7d04a450a1b3ed654afd4b67cce827aebc4a"
+      ]
+    },
+    "38": {
+      "checkpoint_key": "model.language_model.layers.38.linear_attn.out_proj.weight",
+      "shard": "model-00033-of-00033.safetensors",
+      "dtype": "BF16",
+      "shape": [
+        2048,
+        4096
+      ],
+      "rank_sha256": [
+        "b0fc8d46d4d8d9a44db041679c53a3c0397ded998c6b21c9d56234b7e4be2945",
+        "a1bb1903c8774bd04f8e3a234a6ee9f081ca7b96653a808225cd1c18f959994b"
+      ]
+    }
+  }
+}

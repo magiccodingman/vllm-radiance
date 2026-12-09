@@ -1,0 +1,509 @@
+{
+  "norm_intervention": {
+    "focal_logit_and_heads_exact": [
+      true,
+      true,
+      true
+    ],
+    "fixed_candidate": true,
+    "same_target_schedule": true,
+    "same_verifier_schedule": true,
+    "paired_target_matches_frozen": [
+      true,
+      true,
+      true
+    ],
+    "peer_exact": 23,
+    "peer_compared": 23
+  },
+  "model_boundaries_by_position_and_rank": [
+    {
+      "25": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": null
+      },
+      "27": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": [
+          27,
+          22,
+          "attention-output"
+        ]
+      }
+    },
+    {
+      "25": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": null
+      },
+      "27": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": [
+          27,
+          22,
+          "attention-output"
+        ]
+      }
+    }
+  ],
+  "gdn_components_by_rank": [
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      }
+    ]
+  ],
+  "gdn_layer25_components_by_rank": [
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ]
+  ],
+  "first_frozen_difference": {
+    "position": 27,
+    "exact": [
+      false,
+      false,
+      false
+    ]
+  }
+}

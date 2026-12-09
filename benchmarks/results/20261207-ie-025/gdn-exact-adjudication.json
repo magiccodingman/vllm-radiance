@@ -1,0 +1,49 @@
+{
+  "checkpoint_key": "model.language_model.layers.5.linear_attn.out_proj.weight",
+  "shard": "model-00033-of-00033.safetensors",
+  "authentic_tp2_operands": true,
+  "reports": [
+    {
+      "rank": 0,
+      "position_source": "sealed stock pair",
+      "input_sha256": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+      "weight_sha256": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+      "stock_solo_differences": 1,
+      "stock_mixed_differences": 0,
+      "adjudication": [
+        {
+          "output": 1833,
+          "solo_exact": false,
+          "mixed_exact": true,
+          "fp64_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "position_source": "sealed stock pair",
+      "input_sha256": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+      "weight_sha256": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+      "stock_solo_differences": 1,
+      "stock_mixed_differences": 0,
+      "adjudication": [
+        {
+          "output": 824,
+          "solo_exact": false,
+          "mixed_exact": true,
+          "fp64_exact": true
+        }
+      ]
+    }
+  ],
+  "stock_reduction_check": {
+    "solo": [
+      0,
+      0
+    ],
+    "mixed": [
+      0,
+      0
+    ]
+  }
+}

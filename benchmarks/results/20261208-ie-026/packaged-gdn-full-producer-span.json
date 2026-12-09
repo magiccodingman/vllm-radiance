@@ -1,0 +1,55 @@
+{
+  "run": "ie026-full-producer-vZQAjRff",
+  "reference": "ie026-layer1-gdn-vrNwWrfH",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "source_sha256": "f5af6a2c26ba5782c8a0d94e1eedfcd6720842467826297d0746fcd315a86585",
+  "wire_and_all_previous_taps_exact": true,
+  "focal_logical_start": 10880,
+  "ranks": {
+    "0": {
+      "differing_zero_based_focal_offsets": {
+        "0:attention-input": [],
+        "0:attention-output": [],
+        "0:mlp-input": [],
+        "0:mlp-output": [],
+        "1:post-ple": [
+          622,
+          880,
+          1137
+        ],
+        "1:attention-input": [
+          880,
+          1137
+        ],
+        "1:gdn-input": [
+          880,
+          1137
+        ]
+      },
+      "private_fingerprint_file_sha256": "70d969f5c3de887dcfc300ef5a90329fb89c4b677f8a5d20863fc6e15101ead6"
+    },
+    "1": {
+      "differing_zero_based_focal_offsets": {
+        "0:attention-input": [],
+        "0:attention-output": [],
+        "0:mlp-input": [],
+        "0:mlp-output": [],
+        "1:post-ple": [
+          622,
+          880,
+          1137
+        ],
+        "1:attention-input": [
+          880,
+          1137
+        ],
+        "1:gdn-input": [
+          880,
+          1137
+        ]
+      },
+      "private_fingerprint_file_sha256": "495a86235ede2759afe8d482e1df1dffe6b592484dec4fd443109bac93934427"
+    }
+  },
+  "conclusion": "Earliest full-span difference observed after layer-1 pending HC combine plus PLE. Separate incoming streams, pre-PLE combine and Engram operations before attributing. Two of the three differences survive into GDN."
+}

@@ -1,0 +1,118 @@
+{
+  "run": "ie026-canonical-operand-observer-3QRpliTC",
+  "historical_wire_reference": "ie-025-qsa-peer-geometry-matched-stock-gtTxHPEJ",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "08d6afa8d64fcb750384cb4d6871b089406a2fd3223192b7e8837db98ab1bea1",
+  "note": "Observer-only source overlay. All projections remained stock. Its inherited scope-completion log is not proof of substitution.",
+  "stock_wire": {
+    "baseline": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "9c582c2c839486a0c4cbb7b007a329895dbd4c2ba004d276e706dffda40a57e7",
+        "token_sha256": "d1810323abf2cf33a8a6ac833c592cb56689dca24fd6cdfdf177b2b9fda2a1fd",
+        "text_sha256": "25c50ca32e8b674f254bc8243808f9c766d80da1e68da86aa8f98a9fe7cc0897",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "later-peer": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "48eb3f238967d35f5a28c216565559b09c8bca0d3ab5a0534d81e5392f8dd043",
+        "token_sha256": "94da228d77ee5ce62e0754d9654e4fb6c66e4618fd2c378211032e8146bb7140",
+        "text_sha256": "ddd3742d470b99d3326fb141fdb87c357d69b7a32b92ca693788affb4464091c",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    }
+  },
+  "historical_stock_wire_exact": {
+    "baseline": {
+      "key": true,
+      "timestamp": false
+    },
+    "later-peer": {
+      "key": true,
+      "timestamp": true
+    }
+  },
+  "cells": {
+    "0": [
+      {
+        "layer": 7,
+        "rank": 0,
+        "packed": 2718,
+        "first": 1294,
+        "span": 1424,
+        "rows": {
+          "input": "052e4a7f3dd26ef03a4bffc7471fc00885774cb546f2d5edea20a8e15b82c03c",
+          "raw-q": "07cb75eef0cc7a092974f7707aa7dfe1ad74bffa5a407525af5be8bb0f6d86ab",
+          "raw-k": "3145ce07e4cad242bb8858aae1cdd917ff2c3bac799ff19be136a216bdde2e42"
+        },
+        "weight": "282ccb19768ea5cb3438bca39360de7c396ddf06e12dbb696d5ffb8740e2b5dd"
+      },
+      {
+        "layer": 7,
+        "rank": 0,
+        "packed": 2725,
+        "first": 1301,
+        "span": 1424,
+        "rows": {
+          "input": "40356cce7d10ebb26004ced6e65643ea3895942ef05df70de8132dfe674e8d71",
+          "raw-q": "81406d2a2fb64095d276b284552c56ceb97265bdf2963713a54306176d60cb8f",
+          "raw-k": "f33a86a258a19ccf711ddd306e8f39eb0c04704b09a5bfee3c156509cabc7050"
+        },
+        "weight": "282ccb19768ea5cb3438bca39360de7c396ddf06e12dbb696d5ffb8740e2b5dd"
+      }
+    ],
+    "1": [
+      {
+        "layer": 7,
+        "rank": 1,
+        "packed": 2718,
+        "first": 1294,
+        "span": 1424,
+        "rows": {
+          "input": "052e4a7f3dd26ef03a4bffc7471fc00885774cb546f2d5edea20a8e15b82c03c",
+          "raw-q": "07cb75eef0cc7a092974f7707aa7dfe1ad74bffa5a407525af5be8bb0f6d86ab",
+          "raw-k": "3145ce07e4cad242bb8858aae1cdd917ff2c3bac799ff19be136a216bdde2e42"
+        },
+        "weight": "282ccb19768ea5cb3438bca39360de7c396ddf06e12dbb696d5ffb8740e2b5dd"
+      },
+      {
+        "layer": 7,
+        "rank": 1,
+        "packed": 2725,
+        "first": 1301,
+        "span": 1424,
+        "rows": {
+          "input": "40356cce7d10ebb26004ced6e65643ea3895942ef05df70de8132dfe674e8d71",
+          "raw-q": "81406d2a2fb64095d276b284552c56ceb97265bdf2963713a54306176d60cb8f",
+          "raw-k": "f33a86a258a19ccf711ddd306e8f39eb0c04704b09a5bfee3c156509cabc7050"
+        },
+        "weight": "282ccb19768ea5cb3438bca39360de7c396ddf06e12dbb696d5ffb8740e2b5dd"
+      }
+    ]
+  },
+  "interpretation": "Observed layer-7 package inputs differ across peer placement. Confirm the missing baseline observer-off wire, then localize upstream before certifying new projectors."
+}

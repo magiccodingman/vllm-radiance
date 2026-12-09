@@ -1,0 +1,70 @@
+# Qwen4 DFlash2 correction inventory
+
+[IE-026-A08](https://docs.google.com/document/d/1jNb5fVtuH7TWfnObpo2Nfe1DY-pZ7kyV6FRyudceINE/edit)
+tests whether existing corrections transfer to AMD Quark MXFP4 on two
+R9700s with FP8 device KV, FP8 DFlash2 width three, and disk Engram.
+The stock control uses image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`
+from `1be1a03efc75c52f53691730d32c1d0f0b8fc30f`.
+See the [A07 receipt](../../benchmarks/results/20261208-ie-026/qwen4-amd-dflash3-a07-reassessment.json)
+for the image, reference runs and exact launch identities.
+
+| Mechanism | Status in the stock control | Transfer limit |
+| --- | --- | --- |
+| AMD GDN invariant QKVZ and trace-safe BF16 persistent matmul | Installed and enabled at AMD decoder layers 0 and 1. The startup fix retains the same fixed BF16 tiles. | The later GDN projection family and current DFlash2 verifier arithmetic are separate. See [GDN projection evidence](../known-issues/GDN-PROJECTION-STOCK-001.md). |
+| MHM corrected unsigned L1 certificate, GDN QKVZ and main QKV prefill | Installed, inactive. The installed module digest is `15a07b9c11777381db5ed0a917202dfa91dde7d1896f8fc16c3d9963517bd7d8`. No request manifest is configured. | TP2 requires sealed weights on both ranks, a marked exclusive unpadded prefill beginning at position zero, at most 512 rows, and eager or qualified PIECEWISE metadata. The opt-in FULL bypass admits one unpadded stock decode row. Marked width-three grouped verification rejects four rows. [Unsigned sealed replay](../../benchmarks/results/20261208-ie-026/mhm004-unsigned-sealed-serving.json). |
+| Canonical QSA Q/K and live graph metadata | Installed, inactive. The QSA module digest is `7cb4107fcd4eaceaa316a0f2ccc1e829904394a7c7fe59e2762ccaa7cf7b802b`. The owner, bundle and live metadata flags are unset. | The existing canonical bundle binds an authenticated PIECEWISE prefill owner on its pinned base. New profiles require matching sealed operands and verified cache producers. The metadata boundary is independently opt-in. [Known QSA graph issue](../known-issues/QSA-PIECEWISE-WIDTH-001.md). |
+| HyperConnection down/up and mix | Independent exact and causal witnesses retained. The scoped one-word diagnostic is not integrated into this serving profile. | The authenticated [owned-row replay](../../benchmarks/results/20261208-ie-026/qwen4-hc-owned-exact-serving-witness.json) covers one PIECEWISE decode witness at 20 physical rows. Contract and cost need validation on actual grouped DFlash2 descriptors. |
+| Existing invariant router and shared-expert linears | Installed, inactive. `RADIANCE_QWEN4_INVARIANT_KV` is unset in the stock launch. It selects an invariant BF16/FP32 router matrix and invariant BF16 shared down projection and expert gate. | These dtype and layout checks do not authenticate a grouped verification owner or establish equivalence to the independently exact shared-down replay. No exact A08 width-three admission record supports enabling this flag for qualification. |
+| Shared-down and routed experts | Stock native Quark W4A16 installed and selected. Exact shared-down diagnostic variants are retained outside the serving route. | [Shared-down causal evidence](../../benchmarks/results/20261207-ie-025/shared-down-tp2-serving-causal.json) is independent of grouped route IDs, peer placement and collective ownership. Packed W4A16/W4A4 references do not qualify automatic activation changes. |
+| GDN convolution, recurrence and state restore | Stock Triton GDN configured. Proposed exact interventions remain diagnostic outside this profile. | [GDN family trace](../../benchmarks/results/20261208-ie-026/packaged-gdn-full-producer-span.json) follows producer drift into GDN. Test logical history and state separately before moving an older architecture's repair. |
+| FP8 device cache, Engram and cache precision | Device FP8 and disk io_uring Engram configured. Host and NVMe KV offload are outside the profile. | DFlash2 and direct eager selected different hybrid block sizes in A07. Admission of a certified producer, a grouped consumer and same-arithmetic cache restoration each need evidence. [Cached stock marker receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-cached-marker.json). |
+| MHM prepared arithmetic P01–P23 | Pinned and preserved. The packaged certificate uses the authenticated staged route for admitted projections. Other prepared routes are research, diagnostic or deferred according to their individually measured contracts. | See [technology transfer](MHM005_TRANSFER.md) and [preserved corpus](MHM_RESEARCH_PRESERVATION.md). Compact memory, sparse repair, span-specialized M1, wider exact fallback and quantized oracles do not constitute grouped verifier admission. |
+
+The launch uses stock arithmetic even though the optional certificate
+and QSA code are present. Keep the archive, the same-image direct
+reference and any corrected arm as separate artifacts. The archive
+documents historical behavior. The independent reference determines
+exactness for a declared operation. Neither implies the other.
+
+The current admission guard blocks a simple corrected-versus-stock
+width-three serving toggle. Activating the prefill marker and dropping
+it at the first grouped verifier iteration would change the supported
+contract. The smallest integration to assess is explicit producer and
+consumer ownership for the real grouped scheduler geometry, with
+independent projection evidence and validation of prior state and cache
+lineage. Keep unsupported groups fail-closed while that work is open.
+
+## Target-only qualification of the installed prefill correction
+
+The [paired stock and certified prefill receipt](../../benchmarks/results/20261208-ie-026/qwen4-amd-a08-corrected-prefill.json)
+used the same repaired TP2 image and the historical short prompt panel.
+The stock and independently checked arms each emitted 24 projection
+receipts per rank. All 48 corrected projection checks passed. Stock
+matched 6 of 12 historical responses, while corrected matched 3 of 12.
+The corrected arm also matched the same-image stock arm on 3 of 12.
+The changes first appeared at token indices 0 for short C#, 1 for
+original C#, and 12 for compact JSON. Independent projection
+exactness and agreement with the historical response are distinct.
+This evidence excludes the two proven prefill corrections alone as
+a way to recover historical output parity on this panel. Grouped
+DFlash2 admission and overall task quality remain unqualified.
+
+## Functional and bounded serving screen
+
+The [functional and BetterBench receipt](../../benchmarks/results/20261208-ie-026/qwen4-amd-a08-bounded-quality.json)
+records successful chat, reasoning and tool smoke, 40/40 streaming and
+non-streaming open-object cases, and a sampled tool failure at 29/30.
+Attempt 11 selected `assert` where the fixture required `click`.
+
+The full BetterBench run was stopped because its single-stream stage
+could not fit the guarded window. The reduced screen completed with
+four repetitions per category and 12 requests per concurrency level.
+Weighted decode was 85.3 TPS and weighted median TTFT was 130 ms.
+At submitted concurrency 1/2/4/8, aggregate output throughput was
+83.0/102.2/106.2/110.4 TPS, with 12/12 completions in each wave.
+Median TTFT increased from 126 ms at C1 to 17.94 s at C8.
+This is an unqualified performance screen without a semantic task score.
+
+The original experimental endpoint was restored, passed health and
+streaming inference, and released the lease.

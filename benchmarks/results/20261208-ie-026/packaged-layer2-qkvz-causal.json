@@ -1,0 +1,168 @@
+{
+  "run": "ie026-qwen4-layer2-qkvz-causal-retry-uw7QfM8y",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "oracle_sha256": "a252d033c59fac3541a526d01f4e3f0698223b3d7e592787f90b0e2b4d4b0057",
+  "hook_sha256": "15efcc7e0e389d544eb80a4d159ded621482bd02469463ecfb67237b3f5cabe9",
+  "controls": {
+    "disabled": {
+      "mode": "disabled",
+      "control_passed": true,
+      "ranks": {},
+      "stock_wire_matches": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      }
+    },
+    "noop": {
+      "mode": "noop",
+      "control_passed": true,
+      "ranks": {},
+      "stock_wire_matches": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      }
+    },
+    "canonical": {
+      "mode": "canonical",
+      "control_passed": true,
+      "ranks": {
+        "0": {
+          "pre_conv_differing_rows": 0,
+          "post_conv_differing_rows": 0,
+          "recurrence_inputs": {
+            "q": 0,
+            "k": 0,
+            "v": 0,
+            "g": 0,
+            "beta": 0
+          },
+          "sampled_remaining": {
+            "2:entry": 0,
+            "2:post-ple": 0,
+            "2:attention-input": 0,
+            "2:gdn-hip-input": 0,
+            "2:gdn-qkvz": 0,
+            "2:gdn-ba": 0,
+            "2:gdn-post-conv": 0,
+            "2:gdn-core": 0,
+            "2:gdn-gate-z": 0,
+            "2:gdn-normalized": 0,
+            "2:attention-output": 0,
+            "2:mlp-input": 0,
+            "2:mlp-output": 0,
+            "3:entry": 0,
+            "3:post-ple": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "2:gdn-full-input": 0
+          }
+        },
+        "1": {
+          "pre_conv_differing_rows": 0,
+          "post_conv_differing_rows": 0,
+          "recurrence_inputs": {
+            "q": 0,
+            "k": 0,
+            "v": 0,
+            "g": 0,
+            "beta": 0
+          },
+          "sampled_remaining": {
+            "2:entry": 0,
+            "2:post-ple": 0,
+            "2:attention-input": 0,
+            "2:gdn-hip-input": 0,
+            "2:gdn-qkvz": 0,
+            "2:gdn-ba": 0,
+            "2:gdn-post-conv": 0,
+            "2:gdn-core": 0,
+            "2:gdn-gate-z": 0,
+            "2:gdn-normalized": 0,
+            "2:attention-output": 0,
+            "2:mlp-input": 0,
+            "2:mlp-output": 0,
+            "3:entry": 0,
+            "3:post-ple": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "2:gdn-full-input": 0
+          }
+        }
+      },
+      "stock_wire_matches": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": false
+      }
+    }
+  },
+  "canonical_cross_placement_wire": {
+    "timestamp": {
+      "case": true,
+      "owner": true,
+      "prompt_sha256": true,
+      "token_sha256": true,
+      "text_sha256": true,
+      "committed": true,
+      "cached": true,
+      "finish": true
+    },
+    "key": {
+      "case": true,
+      "prompt_sha256": false,
+      "token_sha256": false,
+      "text_sha256": false,
+      "committed": true,
+      "cached": true,
+      "finish": true
+    }
+  },
+  "canonical_qsa_operands": {
+    "3": {
+      "0": {
+        "weight_equal": true,
+        "row_digests_equal": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": false
+        }
+      },
+      "1": {
+        "weight_equal": true,
+        "row_digests_equal": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": false
+        }
+      }
+    },
+    "7": {
+      "0": {
+        "weight_equal": true,
+        "row_digests_equal": {
+          "input": false,
+          "raw-q": false,
+          "raw-k": false
+        }
+      },
+      "1": {
+        "weight_equal": true,
+        "row_digests_equal": {
+          "input": false,
+          "raw-q": false,
+          "raw-k": false
+        }
+      }
+    }
+  },
+  "scope": "Two frozen placements following prior PLE substitution. No held-out history, general repair, verifier or throughput qualification."
+}

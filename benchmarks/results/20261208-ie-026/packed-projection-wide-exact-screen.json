@@ -1,0 +1,151 @@
+{
+  "run": "ie026-exact-projection-tiled-QlpsyQpi",
+  "image_id": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "negative": {
+    "run": "ie026-exact-projection-family-cHEFhqJZ",
+    "reason": "Unsliced 6144-channel weight exceeds the existing 32 MiB largest scratch weight bound.",
+    "log_sha256": "b314bf65eaa19a884eade8fab5ed8f30109f174ab8658303985637b96a8ed8cf"
+  },
+  "method": "Exact fused interval and correction, sequential output channel tiles. Sum of isolated per-tile timing medians. Stock measured on the same 1424 owned rows, and separately on the original packed inputs. CPU concatenation, graph, service and startup excluded.",
+  "ranks": {
+    "0": {
+      "gdn_qkvz": {
+        "tile_rows": [
+          32,
+          32,
+          32
+        ],
+        "output_tile_max_channels": 2048,
+        "owned_rows": 1424,
+        "reference_words": 368640,
+        "cells": {
+          "2718": {
+            "stock_packed_ms": 0.5665159821510315,
+            "stock_owned_ms": 0.3187029957771301,
+            "exact_owned_tile_ms": [
+              13.792074203491211,
+              16.442541122436523,
+              11.927183151245117
+            ],
+            "exact_owned_sum_tile_ms": 42.16179847717285
+          },
+          "2725": {
+            "stock_packed_ms": 0.5644959807395935,
+            "stock_owned_ms": 0.3142330050468445,
+            "exact_owned_tile_ms": [
+              13.768133163452148,
+              16.430118560791016,
+              11.891793251037598
+            ],
+            "exact_owned_sum_tile_ms": 42.09004497528076
+          }
+        }
+      },
+      "main_qkv": {
+        "tile_rows": [
+          32,
+          32,
+          128
+        ],
+        "output_tile_max_channels": 2048,
+        "owned_rows": 1424,
+        "reference_words": 78336,
+        "cells": {
+          "2718": {
+            "stock_packed_ms": 0.4413740038871765,
+            "stock_owned_ms": 0.25309300422668457,
+            "exact_owned_tile_ms": [
+              12.495279312133789,
+              12.589400291442871,
+              4.216432094573975
+            ],
+            "exact_owned_sum_tile_ms": 29.301111698150635
+          },
+          "2725": {
+            "stock_packed_ms": 0.4485340118408203,
+            "stock_owned_ms": 0.25855299830436707,
+            "exact_owned_tile_ms": [
+              12.498600006103516,
+              12.57898998260498,
+              3.713989019393921
+            ],
+            "exact_owned_sum_tile_ms": 28.791579008102417
+          }
+        }
+      }
+    },
+    "1": {
+      "gdn_qkvz": {
+        "tile_rows": [
+          32,
+          32,
+          32
+        ],
+        "output_tile_max_channels": 2048,
+        "owned_rows": 1424,
+        "reference_words": 282624,
+        "cells": {
+          "2718": {
+            "stock_packed_ms": 0.5659469962120056,
+            "stock_owned_ms": 0.3151240050792694,
+            "exact_owned_tile_ms": [
+              13.584193229675293,
+              15.342002868652344,
+              11.21008586883545
+            ],
+            "exact_owned_sum_tile_ms": 40.136281967163086
+          },
+          "2725": {
+            "stock_packed_ms": 0.569687008857727,
+            "stock_owned_ms": 0.3146030008792877,
+            "exact_owned_tile_ms": [
+              13.582563400268555,
+              15.340043067932129,
+              11.178465843200684
+            ],
+            "exact_owned_sum_tile_ms": 40.10107231140137
+          }
+        }
+      },
+      "main_qkv": {
+        "tile_rows": [
+          32,
+          32,
+          128
+        ],
+        "output_tile_max_channels": 2048,
+        "owned_rows": 1424,
+        "reference_words": 73728,
+        "cells": {
+          "2718": {
+            "stock_packed_ms": 0.4560439884662628,
+            "stock_owned_ms": 0.25285300612449646,
+            "exact_owned_tile_ms": [
+              12.375828742980957,
+              12.401390075683594,
+              3.7234020233154297
+            ],
+            "exact_owned_sum_tile_ms": 28.50062084197998
+          },
+          "2725": {
+            "stock_packed_ms": 0.4469349980354309,
+            "stock_owned_ms": 0.2641730010509491,
+            "exact_owned_tile_ms": [
+              12.367207527160645,
+              12.406879425048828,
+              3.705681085586548
+            ],
+            "exact_owned_sum_tile_ms": 28.47976803779602
+          }
+        }
+      }
+    }
+  },
+  "sha256": {
+    "native.json": "0faf6d733d787785ba4ad5dd6d839b1d1b8271b1a30a9e9bd1566825dec42dc3",
+    "native.log": "9850072bfc3a09de8e016002871abffae16e173ca3938a92a4f4c9a90576993f",
+    "screen_exact_projection_family.py": "d1fc8c4b11852ae399276e20624c53f8d366f1b952e2178a740aa89788b2ccde",
+    "target/launch.sh": "54d4cdf90b8952ab62c4afd6e2b75d5aae705c13e5f20f16f9867b4b087f0b6e",
+    "target/inputs.sha256": "5629f1971efea66282c75b9270acf707c747a1934d8f52dc82af7f3a79708039"
+  }
+}

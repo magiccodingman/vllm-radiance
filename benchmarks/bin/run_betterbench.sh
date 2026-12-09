@@ -50,6 +50,8 @@ actual_commit=$(git -C "$BETTERBENCH_ROOT" rev-parse HEAD)
 profile_path=${BENCH_ROOT}/betterbench/${PROFILE}.json
 [[ -f $profile_path ]] || { echo "Unknown BetterBench profile: ${PROFILE}" >&2; exit 2; }
 
+export PYTHONPATH="${BETTERBENCH_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
+
 mkdir -p "$RUN_DIR/betterbench" "$RUN_DIR/logs" "$RUN_DIR/telemetry"
 cp "$profile_path" "$RUN_DIR/betterbench/profile.json"
 printf '%s\n' "$BETTERBENCH_COMMIT" >"$RUN_DIR/betterbench/commit.txt"
@@ -64,7 +66,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-"${VENV}/bin/betterbench" run \
+"${VENV}/bin/python" "${SCRIPT_DIR}/run_betterbench_receipted.py" \
+  "$RUN_DIR/betterbench/receipts" run \
   --endpoint "$BASE_URL" \
   --model "$MODEL_NAME" \
   --config "$profile_path" \

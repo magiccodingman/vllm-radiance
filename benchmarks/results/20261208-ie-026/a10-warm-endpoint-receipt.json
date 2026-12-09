@@ -1,0 +1,96 @@
+{
+  "run": "ie026-a10-warm-receipt-jbqkqa6k",
+  "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "scope": "Resident original FP8 TP2 control, two short requests per lane, same container throughout. No restart or alternation.",
+  "benchmark_wall_s": 10.249005,
+  "lanes": {
+    "warm-first": {
+      "index": {
+        "status": "complete",
+        "requests": {
+          "ok": 2
+        },
+        "stages": {
+          "single_stream": {
+            "status": "result",
+            "elapsed_ns": 4850180895
+          }
+        }
+      },
+      "cases": [
+        {
+          "ok": true,
+          "prompt_id": "chat-followup",
+          "prompt_tokens": 123,
+          "completion_tokens": 200,
+          "ttft_ms": 94.36997599914321,
+          "decode_tps": 72.56202373341974
+        },
+        {
+          "ok": true,
+          "prompt_id": "chat-clarify",
+          "prompt_tokens": 106,
+          "completion_tokens": 160,
+          "ttft_ms": 84.4003239981248,
+          "decode_tps": 83.54114855176853
+        }
+      ],
+      "counter_deltas": {
+        "prefix_cache_hits_total": 0.0,
+        "num_preemptions_total": 0.0,
+        "prompt_tokens_cached_total": 0.0
+      },
+      "result_sha256": "d7c4d9b3947eb7be66096098972ce945af67262ca12d347e6260bf9bcae41597"
+    },
+    "warm-repeat": {
+      "index": {
+        "status": "complete",
+        "requests": {
+          "ok": 2
+        },
+        "stages": {
+          "single_stream": {
+            "status": "result",
+            "elapsed_ns": 4833310636
+          }
+        }
+      },
+      "cases": [
+        {
+          "ok": true,
+          "prompt_id": "chat-followup",
+          "prompt_tokens": 123,
+          "completion_tokens": 200,
+          "ttft_ms": 91.94445899993298,
+          "decode_tps": 72.75207578105437
+        },
+        {
+          "ok": true,
+          "prompt_id": "chat-clarify",
+          "prompt_tokens": 106,
+          "completion_tokens": 160,
+          "ttft_ms": 78.32249299826799,
+          "decode_tps": 83.58782065899955
+        }
+      ],
+      "counter_deltas": {
+        "prefix_cache_hits_total": 0.0,
+        "num_preemptions_total": 0.0,
+        "prompt_tokens_cached_total": 0.0
+      },
+      "result_sha256": "9d2d91ab431cacf2b1ad6d200dc7096bbe97a80701dbf1118a9bade65c59721c"
+    }
+  },
+  "retained_same_container_restoration": {
+    "model_load_s_by_rank": [
+      43.756797,
+      43.781021
+    ],
+    "engine_init_s": 9.27,
+    "engine_compile_s": 0.11,
+    "graph_capture_s": 4,
+    "load_gib_per_rank": 19.23,
+    "note": "Warm build caches retained during service restart. This was not a clean compile or matched cold benchmark."
+  },
+  "lease_released": true
+}

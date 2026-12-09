@@ -1,0 +1,695 @@
+{
+  "frozen_exact": true,
+  "observations": [
+    {
+      "site": 0,
+      "rank": 0,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "197982e757231449ccabad14e4a1193934ae103747e62564a95424586d52cef4",
+      "input": "a786768aa51c5e962488e764bd58e806d69283a1fddfb7127dadd67777ad0813",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.0848110020160675,
+              0.07700099796056747,
+              0.08101099729537964,
+              0.07631099969148636,
+              0.0753910019993782
+            ],
+            "candidate": [
+              0.0408409982919693,
+              0.06056100130081177,
+              0.05872099846601486,
+              0.05917099863290787,
+              0.05827099829912186
+            ],
+            "serial": [
+              0.09101100265979767,
+              0.08880099654197693,
+              0.08300100266933441,
+              0.08208099752664566,
+              0.08100099861621857
+            ]
+          },
+          "median_ms": {
+            "stock": 0.07700099796056747,
+            "candidate": 0.05872099846601486,
+            "serial": 0.08300100266933441
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.12869100272655487,
+              0.12661099433898926,
+              0.12581099569797516,
+              0.12168200314044952,
+              0.12387199699878693
+            ],
+            "candidate": [
+              0.03896100074052811,
+              0.05984099954366684,
+              0.05977100133895874,
+              0.05927100032567978,
+              0.05823099985718727
+            ],
+            "serial": [
+              0.15031200647354126,
+              0.15132099390029907,
+              0.12428200244903564,
+              0.15369199216365814,
+              0.14916199445724487
+            ]
+          },
+          "median_ms": {
+            "stock": 0.12581099569797516,
+            "candidate": 0.05927100032567978,
+            "serial": 0.15031200647354126
+          }
+        }
+      ]
+    },
+    {
+      "site": 0,
+      "rank": 1,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "48694869d666f779474887191e09868e6b5c9923faaae81708c956f240f9e5b1",
+      "input": "ba929b1593c91f9e981ad6eb204a6504b5ab355c1833f2cb68c880a61035ac0a",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08505100011825562,
+              0.08169099688529968,
+              0.07200100272893906,
+              0.08075100183486938,
+              0.07743100076913834
+            ],
+            "candidate": [
+              0.03868100047111511,
+              0.06160099804401398,
+              0.05992100015282631,
+              0.058559998869895935,
+              0.06096100062131882
+            ],
+            "serial": [
+              0.09655199944972992,
+              0.09314099699258804,
+              0.0859609991312027,
+              0.08096099644899368,
+              0.0830409973859787
+            ]
+          },
+          "median_ms": {
+            "stock": 0.08075100183486938,
+            "candidate": 0.05992100015282631,
+            "serial": 0.0859609991312027
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.12424100190401077,
+              0.12725099921226501,
+              0.13089199364185333,
+              0.12519200146198273,
+              0.13130199909210205
+            ],
+            "candidate": [
+              0.03880099952220917,
+              0.060120999813079834,
+              0.058580998331308365,
+              0.06256099790334702,
+              0.058681000024080276
+            ],
+            "serial": [
+              0.15466199815273285,
+              0.16522300243377686,
+              0.15020200610160828,
+              0.1506430059671402,
+              0.15340200066566467
+            ]
+          },
+          "median_ms": {
+            "stock": 0.12725099921226501,
+            "candidate": 0.058681000024080276,
+            "serial": 0.15340200066566467
+          }
+        }
+      ]
+    },
+    {
+      "site": 5,
+      "rank": 0,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+      "input": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08390200138092041,
+              0.08048100024461746,
+              0.07755099982023239,
+              0.07776100188493729,
+              0.07525099813938141
+            ],
+            "candidate": [
+              0.03848100081086159,
+              0.06101100146770477,
+              0.05986100062727928,
+              0.059971000999212265,
+              0.059000998735427856
+            ],
+            "serial": [
+              0.09296099841594696,
+              0.08660099655389786,
+              0.08468099683523178,
+              0.08168099820613861,
+              0.08388199657201767
+            ]
+          },
+          "median_ms": {
+            "stock": 0.07776100188493729,
+            "candidate": 0.05986100062727928,
+            "serial": 0.08468099683523178
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.12938199937343597,
+              0.12869200110435486,
+              0.12952199578285217,
+              0.1297920048236847,
+              0.12853199243545532
+            ],
+            "candidate": [
+              0.03852099925279617,
+              0.060701001435518265,
+              0.05937099829316139,
+              0.059160999953746796,
+              0.06028100103139877
+            ],
+            "serial": [
+              0.1468919962644577,
+              0.1520020067691803,
+              0.14872199296951294,
+              0.1576720029115677,
+              0.15583199262619019
+            ]
+          },
+          "median_ms": {
+            "stock": 0.12938199937343597,
+            "candidate": 0.05937099829316139,
+            "serial": 0.1520020067691803
+          }
+        }
+      ]
+    },
+    {
+      "site": 5,
+      "rank": 1,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+      "input": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08338099718093872,
+              0.08039099723100662,
+              0.08510100096464157,
+              0.07664100080728531,
+              0.0768510028719902
+            ],
+            "candidate": [
+              0.03860099986195564,
+              0.061760999262332916,
+              0.059721000492572784,
+              0.05938100069761276,
+              0.05883999913930893
+            ],
+            "serial": [
+              0.09776199609041214,
+              0.08476100116968155,
+              0.08372200280427933,
+              0.07988099753856659,
+              0.08152099698781967
+            ]
+          },
+          "median_ms": {
+            "stock": 0.08039099723100662,
+            "candidate": 0.05938100069761276,
+            "serial": 0.08372200280427933
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.11872100085020065,
+              0.12943199276924133,
+              0.1293420046567917,
+              0.13013200461864471,
+              0.12848199903964996
+            ],
+            "candidate": [
+              0.03856100142002106,
+              0.06293100118637085,
+              0.059790998697280884,
+              0.05990000069141388,
+              0.0590909980237484
+            ],
+            "serial": [
+              0.15841199457645416,
+              0.151201993227005,
+              0.15156200528144836,
+              0.15188199281692505,
+              0.16788199543952942
+            ]
+          },
+          "median_ms": {
+            "stock": 0.1293420046567917,
+            "candidate": 0.059790998697280884,
+            "serial": 0.15188199281692505
+          }
+        }
+      ]
+    },
+    {
+      "site": 6,
+      "rank": 0,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "6f50ab6f8718c9f63f0d0d1209336500441253d06ba77b7e943b305849190133",
+      "input": "97dbd3461896e6b1332492826974a406e0520b4aa730221fbd48625bd8b419eb",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08132100105285645,
+              0.07649099826812744,
+              0.07504100352525711,
+              0.07516100257635117,
+              0.08931200206279755
+            ],
+            "candidate": [
+              0.03815999999642372,
+              0.06036999821662903,
+              0.05917000025510788,
+              0.05944100022315979,
+              0.059470999985933304
+            ],
+            "serial": [
+              0.09522099792957306,
+              0.08200100064277649,
+              0.08376099914312363,
+              0.08352100104093552,
+              0.07936099916696548
+            ]
+          },
+          "median_ms": {
+            "stock": 0.07649099826812744,
+            "candidate": 0.05944100022315979,
+            "serial": 0.08352100104093552
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.12452200055122375,
+              0.1264919936656952,
+              0.12658199667930603,
+              0.13168199360370636,
+              0.12122199684381485
+            ],
+            "candidate": [
+              0.038679998368024826,
+              0.06026099994778633,
+              0.06003100052475929,
+              0.05993099883198738,
+              0.06104100123047829
+            ],
+            "serial": [
+              0.1579120010137558,
+              0.1525219976902008,
+              0.14292199909687042,
+              0.15356199443340302,
+              0.15680299699306488
+            ]
+          },
+          "median_ms": {
+            "stock": 0.1264919936656952,
+            "candidate": 0.06003100052475929,
+            "serial": 0.15356199443340302
+          }
+        }
+      ]
+    },
+    {
+      "site": 6,
+      "rank": 1,
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "1aea5b8661168fd3654493bcddb716c7454b5421da24636468b0afa190cc84ef",
+      "input": "576361360e5ae3e1399ff2f2764428cb14281fa4a93718fbaf6714d832769568",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.0816510021686554,
+              0.07656099647283554,
+              0.07613100111484528,
+              0.07496099919080734,
+              0.0806410014629364
+            ],
+            "candidate": [
+              0.03852099925279617,
+              0.059390999376773834,
+              0.058501001447439194,
+              0.058191001415252686,
+              0.05846000090241432
+            ],
+            "serial": [
+              0.08324100077152252,
+              0.08108100295066833,
+              0.08152099698781967,
+              0.08028200268745422,
+              0.08100099861621857
+            ]
+          },
+          "median_ms": {
+            "stock": 0.07656099647283554,
+            "candidate": 0.05846000090241432,
+            "serial": 0.08108100295066833
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "stock_reduced_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.11488199979066849,
+              0.12580199539661407,
+              0.12424200028181076,
+              0.12804199755191803,
+              0.12942199409008026
+            ],
+            "candidate": [
+              0.03876100108027458,
+              0.06059100106358528,
+              0.05948000028729439,
+              0.059470001608133316,
+              0.05852099880576134
+            ],
+            "serial": [
+              0.15064199268817902,
+              0.14360199868679047,
+              0.14885200560092926,
+              0.14180199801921844,
+              0.14608199894428253
+            ]
+          },
+          "median_ms": {
+            "stock": 0.12580199539661407,
+            "candidate": 0.059470001608133316,
+            "serial": 0.14608199894428253
+          }
+        }
+      ]
+    }
+  ]
+}

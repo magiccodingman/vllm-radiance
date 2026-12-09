@@ -1,0 +1,46 @@
+{
+  "lanes": {
+    "target": {
+      "accepted_drafts": 0,
+      "baseline_commit": 13,
+      "baseline_wire_parity": false,
+      "batch_requests": 2,
+      "commit": 198,
+      "first_output_differences": [
+        null,
+        2
+      ],
+      "positions": [
+        12298
+      ],
+      "probe_wire_parity": true
+    },
+    "width-three": {
+      "accepted_drafts": 1,
+      "baseline_commit": 198,
+      "baseline_wire_parity": true,
+      "batch_requests": 2,
+      "commit": 198,
+      "first_output_differences": [
+        null,
+        null
+      ],
+      "positions": [
+        12297,
+        12298,
+        12299,
+        12300
+      ],
+      "probe_wire_parity": true
+    }
+  },
+  "position": 12298,
+  "projection_equal_on_both_ranks": true,
+  "replay_plan_sha256": "7522670adf28a5c77cb5d542c4689bbf581f5e3d54bc368f7bf4a89b68451319",
+  "request_token_parity": [
+    true,
+    false
+  ],
+  "schema": "radiance/natural-qsa-m1/v1",
+  "sha256": "8ec1eb94fd863322e4f63f1a45891e73eab441e677ef5b820f211ca3891986e0"
+}

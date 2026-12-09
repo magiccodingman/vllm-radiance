@@ -1,0 +1,62 @@
+{
+  "implementation": "11f70c0cbec6a6e50edf5d906448b7612d97a891",
+  "capture_implementation": "db0f67848ded4140e6c90a0c3b881dcd5217daf0",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "prior": "stock-piecewise-hc-mix-operations.json",
+  "rank0": {
+    "shape": [
+      37,
+      8192
+    ],
+    "stride": [
+      8192,
+      1
+    ],
+    "groups": 4,
+    "eps": 0.000001,
+    "weight_sha256": "e551f0ce7df11ad318c473c89becdc4dd5c23a652508a40962e8414192055081",
+    "input_sha256": "f6323fe49f4609baaca729545af6ca5d5a20648ef50ab3851fccc1947c1f2350",
+    "serving_sha256": "81020931df32fd7b54d48a788f233cf5a9dddd210d77dccab4a0c759287f5be6",
+    "nonfinite": {
+      "input": 25563,
+      "weight": 0,
+      "serving": 303104,
+      "reference": 303104
+    },
+    "input_nan": 25557,
+    "input_inf": 6,
+    "poisoned_groups": 148,
+    "groups_total": 148,
+    "nan_mask_exact": true,
+    "nonfinite_mask_exact": true
+  },
+  "rank1": {
+    "shape": [
+      37,
+      8192
+    ],
+    "stride": [
+      8192,
+      1
+    ],
+    "groups": 4,
+    "eps": 0.000001,
+    "weight_sha256": "e551f0ce7df11ad318c473c89becdc4dd5c23a652508a40962e8414192055081",
+    "input_sha256": "f6323fe49f4609baaca729545af6ca5d5a20648ef50ab3851fccc1947c1f2350",
+    "serving_sha256": "81020931df32fd7b54d48a788f233cf5a9dddd210d77dccab4a0c759287f5be6",
+    "nonfinite": {
+      "input": 25563,
+      "weight": 0,
+      "serving": 303104,
+      "reference": 303104
+    },
+    "input_nan": 25557,
+    "input_inf": 6,
+    "poisoned_groups": 148,
+    "groups_total": 148,
+    "nan_mask_exact": true,
+    "nonfinite_mask_exact": true
+  },
+  "first_token": 775,
+  "finite_gpu_comparison": "inapplicable to this nonfinite witness"
+}

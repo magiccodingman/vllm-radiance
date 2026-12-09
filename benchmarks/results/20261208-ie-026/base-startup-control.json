@@ -1,0 +1,25 @@
+{
+  "runs": {
+    "ie026-base-smoke-7slmVBSh": {
+      "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+      "manifest_sha256": "5ac7285ce256f24a239127d1586cb523e276411bb15fe91291c6a5c061db2381"
+    },
+    "ie026-packaged-smoke-xE6i5Ebz": {
+      "image": "sha256:cce430d7588aaa0e71b06235098bcc8e1938900fdb35c5a3eee7f00477032b3e",
+      "manifest_sha256": "31ad98b92b0e76352de435f4873323fbac3000d974bbddf5575e4f26d4e43a6d"
+    }
+  },
+  "scripts_matched_excluding_container_name": true,
+  "canonical_enabled": false,
+  "base_success": [
+    "startup",
+    "health",
+    "models",
+    "chat",
+    "reasoning"
+  ],
+  "base_failure": "HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION on both GPUs during the tool check",
+  "candidate_failure": "same observed fault during the same step",
+  "verdict": "The package is not required to reproduce this fault. Root cause remains unlocalized.",
+  "next_control": "Repeat pinned base with DFlash2 disabled, preserving graph mode, cache configuration and workload to isolate the speculation dependency."
+}

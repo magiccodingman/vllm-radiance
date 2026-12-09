@@ -1,0 +1,349 @@
+{
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "control": {
+    "frozen_wire": true,
+    "metric_delta": {
+      "vllm:spec_decode_num_drafts_total": 0,
+      "vllm:spec_decode_num_draft_tokens_total": 0,
+      "vllm:spec_decode_num_accepted_tokens_total": 0
+    },
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+  },
+  "verifier": {
+    "frozen_wire": true,
+    "metric_delta": {
+      "vllm:spec_decode_num_drafts_total": 17,
+      "vllm:spec_decode_num_draft_tokens_total": 51,
+      "vllm:spec_decode_num_accepted_tokens_total": 30
+    },
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+  },
+  "ranks": {
+    "0": {
+      "13": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "paths": [
+          [],
+          []
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": null
+      },
+      "14": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false,
+          "convolution_split": [
+            false,
+            false,
+            false
+          ],
+          "convolution_operands": {
+            "history": true,
+            "weight": true,
+            "bias": true
+          }
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": true,
+          "verifier_accepted_counts": [
+            1
+          ]
+        }
+      },
+      "26": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false,
+          "convolution_split": [
+            false,
+            false,
+            false
+          ],
+          "convolution_operands": {
+            "history": true,
+            "weight": true,
+            "bias": true
+          }
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": false,
+          "verifier_accepted_counts": [
+            4
+          ]
+        }
+      }
+    },
+    "1": {
+      "13": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "paths": [
+          [],
+          []
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": null
+      },
+      "14": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false,
+          "convolution_split": [
+            false,
+            false,
+            false
+          ],
+          "convolution_operands": {
+            "history": true,
+            "weight": true,
+            "bias": true
+          }
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": true,
+          "verifier_accepted_counts": [
+            1
+          ]
+        }
+      },
+      "26": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false,
+          "convolution_split": [
+            false,
+            false,
+            false
+          ],
+          "convolution_operands": {
+            "history": true,
+            "weight": true,
+            "bias": true
+          }
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_operands",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": false,
+          "verifier_accepted_counts": [
+            4
+          ]
+        }
+      }
+    }
+  },
+  "previous_capture_exact_excluding_new_observations": true,
+  "scope": "two matched layer-zero rows, TP2 eager"
+}

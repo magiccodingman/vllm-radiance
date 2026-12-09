@@ -1,0 +1,63 @@
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -219,7 +219,7 @@
+             from qsa_k_causal import substitute_selector_span
+ 
+             raw_q, raw_k = substitute_selector_span(self, hidden_states, raw_q, raw_k)
+-        if self.layer_id in (7, 11, 15):
++        if self.layer_id in (7, 11, 15, 19):
+             from qsa_piecewise_owned_key import substitute as substitute_live_key
+ 
+             raw_q, raw_k = substitute_live_key(self, hidden_states, raw_q, raw_k)
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -11,6 +11,7 @@
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
+ _LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
++_LAYER19_MODE = os.getenv("RADIANCE_QSA19_JOINT_MODE", "")
+ _LAYER15_APPLY = os.getenv("RADIANCE_QSA15_JOINT") == "1"
+ _QUERY_MODE = os.getenv("RADIANCE_QSA11_QUERY_MODE", "")
+ _COUPLED_MODE = os.getenv("RADIANCE_QSA_COUPLED_KEY_MODE", "")
+@@ -37,6 +38,10 @@
+                 raise ValueError("coupled QSA trial requires the sealed layer-7 candidate")
+             routes[11] = _COUPLED_MODE
+             routes[15] = "apply" if _LAYER15_APPLY else "calibrate"
++            if _LAYER19_MODE:
++                if _LAYER19_MODE not in ("calibrate", "apply") or routes[15] != "apply":
++                    raise ValueError("layer-19 trial requires the sealed layer-15 route")
++                routes[19] = _LAYER19_MODE
+         _SCOPE = dict(receipt, calls=set(), routes=routes, native=native[0] if native else None)
+ 
+ 
+@@ -75,7 +80,7 @@
+ 
+         refs, rationals = [], 0
+         for rows in hidden[focal].detach().cpu().split(512):
+-            exact, proof = certify_fp64_bf16_projection(rows, (weight if layer_id == 15 else weight[512:]).detach().cpu())
++            exact, proof = certify_fp64_bf16_projection(rows, (weight if layer_id in (15, 19) else weight[512:]).detach().cpu())
+             if proof["failed_coordinates"]:
+                 raise ValueError("held-out independent reference failed")
+             rationals += len(proof["rational_coordinates"])
+@@ -85,8 +90,8 @@
+         with (ROOT / f"qsa-piecewise-key-reference-rank{rank}.jsonl").open("a") as out:
+             print(json.dumps(dict(owner=_SCOPE["owner"], layer=layer_id, packed=packed, first_row=first,
+                                   rows=measured, weight=digest(weight), rational_words=rationals,
+-                                  focal_k_reference=digest(reference[:, 512:] if layer_id == 15 else reference),
+-                                  **({"focal_q_reference": digest(reference[:, :512])} if layer_id == 15 else {}))), file=out)
++                                  focal_k_reference=digest(reference[:, 512:] if layer_id in (15, 19) else reference),
++                                  **({"focal_q_reference": digest(reference[:, :512])} if layer_id in (15, 19) else {}))), file=out)
+         return raw_q, raw_k
+     seal = json.loads(Path(__file__).with_name(f"qsa-layer{layer_id}-owned-seal.json").read_text())
+     expected = seal["ranks"][str(rank)][str(packed)]
+@@ -94,8 +99,8 @@
+             or measured != expected["rows"] or digest(weight) != seal["weight"]):
+         raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
+-    query_mode = _QUERY_MODE if layer_id == 11 else "apply" if layer_id == 15 and _LAYER15_APPLY else ""
+-    joint = query_mode == "apply"
++    query_mode = _QUERY_MODE if layer_id == 11 else ""
++    joint = query_mode == "apply" or layer_id in (15, 19)
+     if query_mode == "calibrate":
+         from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
+ 

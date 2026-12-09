@@ -1,0 +1,85 @@
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -11,9 +11,12 @@
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
+ _LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
++_QUERY_MODE = os.getenv("RADIANCE_QSA11_QUERY_MODE", "")
+ _COUPLED_MODE = os.getenv("RADIANCE_QSA_COUPLED_KEY_MODE", "")
+ if _LAYER not in (7, 11) or _COUPLED_MODE not in ("", "calibrate", "apply"):
+     raise ValueError("unsupported exact QSA K configuration")
++if _QUERY_MODE not in ("", "calibrate", "apply") or (_QUERY_MODE and _COUPLED_MODE != "apply"):
++    raise ValueError("layer-11 Q trial requires both sealed K routes")
+ 
+ 
+ def begin(receipt, requests=(), *, apply=True):
+@@ -88,20 +91,56 @@
+             or measured != expected["rows"] or digest(weight) != seal["weight"]):
+         raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
++    query_mode = _QUERY_MODE if layer_id == 11 else ""
++    joint = query_mode == "apply"
++    if query_mode == "calibrate":
++        from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
++
++        references = []
++        for rows in hidden[focal].detach().cpu().split(512):
++            reference, proof = certify_fp64_bf16_projection(rows, weight[:512].detach().cpu())
++            if proof["failed_coordinates"]:
++                raise ValueError("independent layer-11 index Q reference failed")
++            references.append(reference)
++        with (ROOT / f"qsa11-query-reference-rank{rank}.jsonl").open("a") as out:
++            print(json.dumps(dict(owner=_SCOPE["owner"], packed=packed, first_row=first,
++                                  rows=measured, weight=digest(weight),
++                                  focal_q_reference=digest(torch.cat(references)))), file=out)
++    if joint:
++        query_seal = json.loads(Path(__file__).with_name("qsa-layer11-query-seal.json").read_text())
++        query_expected = query_seal["ranks"][str(rank)][str(packed)]
++        if (query_seal["span"] != span or query_seal["weight"] != seal["weight"]
++                or query_expected["first_row"] != first or query_expected["rows"] != measured):
++            raise ValueError("layer-11 Q seal does not match focal ownership or stock operands")
+     project = getattr(indexer, "radiance_exact_key_project", None)
+     if project is None:
+         project, _, _ = build_partitioned_exact_projection(
+-            weight[512:].contiguous(), fused_center=fused_partition_center)
++            (weight if joint else weight[512:]).contiguous(), fused_center=fused_partition_center)
+         indexer.radiance_exact_key_project = project
+     timing = os.getenv("RADIANCE_QSA_OWNED_KEY_TIMING") == "1"
+     if timing:
+         start, projected, assembled = (torch.cuda.Event(enable_timing=True) for _ in range(3))
+         start.record()
+-    exact = project(hidden[focal])
++    projected_value = project(hidden[focal])
++    exact = projected_value[:, 512:] if joint else projected_value
+     if timing:
+         projected.record()
+     key = raw_k.clone()
+     key[focal].copy_(exact)
++    query = raw_q
++    if joint:
++        exact_q = projected_value[:, :512]
++        if digest(exact_q) != query_expected["focal_q_reference"]:
++            raise ValueError("GPU index Q disagrees with the independent projection")
++        query = raw_q.clone()
++        query[focal].copy_(exact_q)
++        if not all(torch.equal(query[part], raw_q[part]) for part in (slice(first), slice(first + span, None))):
++            raise ValueError("exact Q substitution escaped the owner scope")
++        with (ROOT / f"qsa11-query-applied-rank{rank}.jsonl").open("a") as out:
++            print(json.dumps(dict(owner=_SCOPE["owner"], packed=packed, physical=first, span=span,
++                                  reference_sha256=digest(exact_q), peer_query_stock=True,
++                                  changed_query_rows=int((exact_q.view(torch.int16) !=
++                                                            raw_q[focal].view(torch.int16)).any(1).sum()))), file=out)
+     if timing:
+         assembled.record()
+ 
+@@ -119,8 +158,8 @@
+                                 assembly_ms=projected.elapsed_time(assembled),
+                                 total_ms=start.elapsed_time(assembled))
+         print(json.dumps(dict(public_scope, calls=1, layer=layer_id, reference_key_sha256=realized, changed_key_rows=changed,
+-                              raw_query_stock=True, peer_key_stock=True)), file=out)
+-    return raw_q, key
++                              raw_query_stock=not joint, peer_key_stock=True)), file=out)
++    return query, key
+ 
+ 
+ def selector_receipt(position, positions):

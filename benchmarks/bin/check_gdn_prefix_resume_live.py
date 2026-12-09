@@ -49,7 +49,7 @@ def tokenize_fixture(post, sentence, required):
     return tokens[:required]
 
 
-def run_case(base_url, model, sentence, block_tokens, prefill_budget):
+def run_case(base_url, model, sentence, block_tokens, prefill_budget, iteration_cutoff=None):
     base_url = base_url.rstrip("/").removesuffix("/v1")
     def post(path, payload):
         return request_json("POST", f"{base_url}{path}", {"model": model, **payload}, timeout=180)
@@ -68,9 +68,12 @@ def run_case(base_url, model, sentence, block_tokens, prefill_budget):
             "return_token_ids": True,
         })
         choice = response["choices"][0]
+        usage = response["usage"]
+        cache_details = usage.get("prompt_tokens_details") or {}
         return {
             "cached": cached_tokens(response),
-            "prompt_tokens": response["usage"]["prompt_tokens"],
+            "cache_telemetry_present": cache_details.get("cached_tokens") is not None,
+            "prompt_tokens": usage["prompt_tokens"],
             "token_ids": choice["token_ids"],
             "text": choice["text"],
             "finish_reason": choice["finish_reason"],
@@ -79,7 +82,9 @@ def run_case(base_url, model, sentence, block_tokens, prefill_budget):
     resume_salt = uuid.uuid4().hex
     cold = completion(prompt, uuid.uuid4().hex, 32)
     primer = completion(prompt[: prefix + 1], resume_salt, 1)
-    cutoff = 2 * block_tokens - 1
+    cutoff = 2 * block_tokens - 1 if iteration_cutoff is None else iteration_cutoff
+    if not 2 * block_tokens - 1 <= cutoff < suffix:
+        raise ValueError("the iteration cutoff must prove a multi-block step and admit the suffix")
     thresholds = (cutoff, prefill_budget, float("inf"))
     before = iteration_buckets(base_url, thresholds)
     resumed = completion(prompt, resume_salt, 32)
@@ -111,6 +116,8 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--cache-block-tokens", type=int, required=True)
     parser.add_argument("--prefill-budget", type=int, required=True)
+    parser.add_argument("--iteration-cutoff", type=int,
+                        help="use an installed histogram bucket between 2*block-1 and 2*block+10")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     block = args.cache_block_tokens
@@ -120,13 +127,14 @@ def main():
         parser.error(f"result already exists: {args.output}")
 
     cases = [
-        run_case(args.base_url, args.model, sentence, block, args.prefill_budget)
+        run_case(args.base_url, args.model, sentence, block, args.prefill_budget, args.iteration_cutoff)
         for sentence in PROMPTS
     ]
     result = {
         "model": args.model,
         "cache_block_tokens": block,
         "prefill_budget": args.prefill_budget,
+        "iteration_cutoff": args.iteration_cutoff if args.iteration_cutoff is not None else 2 * block - 1,
         "cases": cases,
         "passed": all(case["passed"] for case in cases),
     }

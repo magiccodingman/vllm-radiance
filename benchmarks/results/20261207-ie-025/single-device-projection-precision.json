@@ -1,0 +1,646 @@
+[
+  {
+    "pci": "0000:03:00.0",
+    "render_node": "renderD128",
+    "architecture": "gfx1201",
+    "visible_devices": 1,
+    "synthetic_inputs": true,
+    "serving_model_loaded": false,
+    "families": {
+      "gdn_output": {
+        "weight_shape": [
+          2048,
+          4096
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.04262100160121918,
+                0.0377810001373291,
+                0.0295609999448061,
+                0.029999999329447746,
+                0.032680001109838486
+              ],
+              "candidate": [
+                0.05816100165247917,
+                0.08836100250482559,
+                0.08528099954128265,
+                0.08458200097084045,
+                0.08357100188732147
+              ],
+              "serial": [
+                0.08000099658966064,
+                0.09839099645614624,
+                0.098301000893116,
+                0.097461998462677,
+                0.0982310026884079
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 6,
+            "stock_one_different_from_fp64": 6,
+            "stock_batched_different_from_fp64": 4,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.02239999920129776,
+                0.0200399998575449,
+                0.03192000091075897,
+                0.03227999806404114,
+                0.03160100057721138
+              ],
+              "candidate": [
+                0.06236099824309349,
+                0.0857509970664978,
+                0.0838410034775734,
+                0.0882209986448288,
+                0.08572199940681458
+              ],
+              "serial": [
+                0.1554030030965805,
+                0.17591199278831482,
+                0.17576199769973755,
+                0.17612199485301971,
+                0.1907529979944229
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 6,
+            "stock_one_different_from_fp64": 8,
+            "stock_batched_different_from_fp64": 6,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      },
+      "shared_gate_up": {
+        "weight_shape": [
+          1024,
+          2048
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": true,
+            "candidate_local_exact": true,
+            "candidate_reversed_exact": true,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.02988000027835369,
+                0.025200000032782555,
+                0.013681000098586082,
+                0.013240000233054161,
+                0.013120999559760094
+              ],
+              "candidate": [
+                0.056630998849868774,
+                0.05592099949717522,
+                0.0551609992980957,
+                0.055330999195575714,
+                0.0553710013628006
+              ],
+              "serial": [
+                0.06832099705934525,
+                0.06728000193834305,
+                0.060290999710559845,
+                0.05148100107908249,
+                0.05140100046992302
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": true,
+              "changed_exact": true,
+              "changed_eager_exact": true,
+              "restored_exact": true
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 0,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": true,
+            "candidate_local_exact": true,
+            "candidate_reversed_exact": true,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.056060999631881714,
+                0.03260999917984009,
+                0.029519999399781227,
+                0.019279999658465385,
+                0.013319999910891056
+              ],
+              "candidate": [
+                0.044519998133182526,
+                0.055000998079776764,
+                0.053360000252723694,
+                0.05420999974012375,
+                0.053939998149871826
+              ],
+              "serial": [
+                0.10405199974775314,
+                0.09804199635982513,
+                0.09536100178956985,
+                0.09456100314855576,
+                0.09544199705123901
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": true,
+              "changed_exact": true,
+              "changed_eager_exact": true,
+              "restored_exact": true
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 0,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      },
+      "qsa_packed_qk": {
+        "weight_shape": [
+          512,
+          2048
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.03836100175976753,
+                0.012839999981224537,
+                0.012120000086724758,
+                0.012120000086724758,
+                0.012679999694228172
+              ],
+              "candidate": [
+                0.05373099818825722,
+                0.05714099854230881,
+                0.0569010004401207,
+                0.05637099966406822,
+                0.056439999490976334
+              ],
+              "serial": [
+                0.05978100001811981,
+                0.05052100121974945,
+                0.05100100114941597,
+                0.050880998373031616,
+                0.05044100061058998
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 1,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.02524000033736229,
+                0.013159999623894691,
+                0.012559999711811543,
+                0.012319999746978283,
+                0.012480000033974648
+              ],
+              "candidate": [
+                0.03216100111603737,
+                0.055900998413562775,
+                0.055590998381376266,
+                0.0566210001707077,
+                0.05520999804139137
+              ],
+              "serial": [
+                0.10894200205802917,
+                0.0944020003080368,
+                0.10032100230455399,
+                0.094200998544693,
+                0.09392199665307999
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 2,
+            "stock_one_different_from_fp64": 2,
+            "stock_batched_different_from_fp64": 2,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "pci": "0000:06:00.0",
+    "render_node": "renderD129",
+    "architecture": "gfx1201",
+    "visible_devices": 1,
+    "synthetic_inputs": true,
+    "serving_model_loaded": false,
+    "families": {
+      "gdn_output": {
+        "weight_shape": [
+          2048,
+          4096
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.04425999894738197,
+                0.03753000125288963,
+                0.029400000348687172,
+                0.029479999095201492,
+                0.032680999487638474
+              ],
+              "candidate": [
+                0.05832099914550781,
+                0.09000100195407867,
+                0.08527100086212158,
+                0.08501199632883072,
+                0.08413100242614746
+              ],
+              "serial": [
+                0.08036100119352341,
+                0.09765099734067917,
+                0.09800100326538086,
+                0.09818100184202194,
+                0.09829200059175491
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 6,
+            "stock_one_different_from_fp64": 6,
+            "stock_batched_different_from_fp64": 4,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.04160099849104881,
+                0.03116000071167946,
+                0.03164000064134598,
+                0.031321000307798386,
+                0.020200999453663826
+              ],
+              "candidate": [
+                0.0772010013461113,
+                0.08867199718952179,
+                0.0858910009264946,
+                0.08702100068330765,
+                0.08588100224733353
+              ],
+              "serial": [
+                0.1530430018901825,
+                0.17503300309181213,
+                0.17291200160980225,
+                0.17284199595451355,
+                0.18080200254917145
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 6,
+            "stock_one_different_from_fp64": 8,
+            "stock_batched_different_from_fp64": 6,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      },
+      "shared_gate_up": {
+        "weight_shape": [
+          1024,
+          2048
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": true,
+            "candidate_local_exact": true,
+            "candidate_reversed_exact": true,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.03189000114798546,
+                0.02524000033736229,
+                0.013801000081002712,
+                0.01336000021547079,
+                0.013360999524593353
+              ],
+              "candidate": [
+                0.031599998474121094,
+                0.056161001324653625,
+                0.05155099928379059,
+                0.05565100163221359,
+                0.0561009980738163
+              ],
+              "serial": [
+                0.06828100234270096,
+                0.06672099977731705,
+                0.0602709986269474,
+                0.05176100134849548,
+                0.05260099843144417
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": true,
+              "changed_exact": true,
+              "changed_eager_exact": true,
+              "restored_exact": true
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 0,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": true,
+            "candidate_local_exact": true,
+            "candidate_reversed_exact": true,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.024761000648140907,
+                0.013679999858140945,
+                0.013441000133752823,
+                0.013240000233054161,
+                0.013360999524593353
+              ],
+              "candidate": [
+                0.0318400003015995,
+                0.053971000015735626,
+                0.05336099863052368,
+                0.053631000220775604,
+                0.05390099808573723
+              ],
+              "serial": [
+                0.11082100123167038,
+                0.0952410027384758,
+                0.09536200016736984,
+                0.10336200147867203,
+                0.09780099987983704
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": true,
+              "changed_exact": true,
+              "changed_eager_exact": true,
+              "restored_exact": true
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 0,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      },
+      "qsa_packed_qk": {
+        "weight_shape": [
+          512,
+          2048
+        ],
+        "cells": [
+          {
+            "rows": 4,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.02340099960565567,
+                0.012520000338554382,
+                0.012160000391304493,
+                0.012040000408887863,
+                0.012160000391304493
+              ],
+              "candidate": [
+                0.031279999762773514,
+                0.05401099845767021,
+                0.054290998727083206,
+                0.05747099965810776,
+                0.05456100031733513
+              ],
+              "serial": [
+                0.059960998594760895,
+                0.051201000809669495,
+                0.05835999920964241,
+                0.06592100113630295,
+                0.07257100194692612
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 0,
+            "stock_one_different_from_fp64": 1,
+            "stock_batched_different_from_fp64": 0,
+            "parallel_same_prefix_different_at_m8": 0
+          },
+          {
+            "rows": 8,
+            "source_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "stock_local_exact": false,
+            "candidate_local_exact": false,
+            "candidate_reversed_exact": false,
+            "candidate_reorder_invariant": true,
+            "timing": {
+              "stock": [
+                0.0246799997985363,
+                0.012800999917089939,
+                0.012480000033974648,
+                0.012160999700427055,
+                0.012319999746978283
+              ],
+              "candidate": [
+                0.03112100064754486,
+                0.056070998311042786,
+                0.05549100041389465,
+                0.05698100104928017,
+                0.05494000017642975
+              ],
+              "serial": [
+                0.11142200231552124,
+                0.09328199923038483,
+                0.09428100287914276,
+                0.09228099882602692,
+                0.09408199787139893
+              ]
+            },
+            "candidate_graph": {
+              "initial_exact": false,
+              "changed_exact": false,
+              "changed_eager_exact": true,
+              "restored_exact": false
+            },
+            "parallel_different_from_fp64": 2,
+            "stock_one_different_from_fp64": 2,
+            "stock_batched_different_from_fp64": 2,
+            "parallel_same_prefix_different_at_m8": 0
+          }
+        ]
+      }
+    }
+  }
+]

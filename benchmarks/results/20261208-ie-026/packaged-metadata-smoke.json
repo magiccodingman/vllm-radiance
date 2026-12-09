@@ -1,0 +1,30 @@
+{
+  "run": "ie026-packaged-metadata-vytMmRqU",
+  "overlay_control": "ie026-qsa-metadata-UqCMJj4V",
+  "package_source": "280e1f88f0a9c012b53dc6aee873eb35de6e811b",
+  "image": "sha256:360405fefb31b4edd4b47160b4838ab51abfd04c550b3bd84c67d6b75b381c52",
+  "launch_sha256": "4395afb617c5a563c7cd2afd237732b9280c041a588d0eb4e4493bb0f301b0e7",
+  "mount_destinations": [
+    "/models/qwen4-dflash2",
+    "/model",
+    "/cache"
+  ],
+  "canonical_enabled": false,
+  "scope": "TP2 PIECEWISE non-speculative Qwen4 AMD; installed optional live-metadata callbacks",
+  "passed": [
+    "health",
+    "models",
+    "chat",
+    "reasoning",
+    "tool",
+    "stream"
+  ],
+  "aperture_faults": 0,
+  "streaming": {
+    "done": true,
+    "chunks": 12,
+    "content_chunks": 10,
+    "finish_events": 1
+  },
+  "next_gate": "Exercise a marked QSA owner inside the installed package with a matched launcher, verify actual scope/dispatch and identify whether the sealed research operands transfer."
+}

@@ -1,0 +1,762 @@
+{
+  "position": 12305,
+  "observer_exact": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "arm": "swap",
+      "comparisons": 80,
+      "first_difference": null,
+      "differences": [],
+      "layer_eight_gdn": {
+        "attention-input": true,
+        "projected-qkvz": true,
+        "projected-ba": true,
+        "post-convolution": true,
+        "recurrent-output": true,
+        "core-before-norm": true,
+        "gate-z": true,
+        "gated-norm": true
+      },
+      "gdn_span_exact_by_offset": {
+        "attention-input": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-qkvz": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-ba": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "post-convolution": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "recurrent-output": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "core-before-norm": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gate-z": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gated-norm": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "gdn_entry": {
+        "exact": true,
+        "accepted_prior_tokens": [
+          1,
+          1
+        ],
+        "same_physical_slot": false
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "comparisons": 80,
+      "first_difference": [
+        12,
+        "attention-output"
+      ],
+      "differences": [
+        [
+          12,
+          "attention-output"
+        ],
+        [
+          12,
+          "mlp-output"
+        ],
+        [
+          13,
+          "attention-output"
+        ],
+        [
+          13,
+          "mlp-output"
+        ],
+        [
+          14,
+          "attention-output"
+        ],
+        [
+          14,
+          "mlp-output"
+        ],
+        [
+          15,
+          "attention-output"
+        ],
+        [
+          15,
+          "mlp-output"
+        ],
+        [
+          16,
+          "attention-output"
+        ],
+        [
+          16,
+          "mlp-output"
+        ],
+        [
+          17,
+          "attention-output"
+        ],
+        [
+          17,
+          "mlp-output"
+        ],
+        [
+          18,
+          "attention-output"
+        ],
+        [
+          18,
+          "mlp-output"
+        ],
+        [
+          19,
+          "attention-output"
+        ],
+        [
+          19,
+          "mlp-output"
+        ],
+        [
+          20,
+          "attention-output"
+        ],
+        [
+          20,
+          "mlp-output"
+        ],
+        [
+          21,
+          "attention-output"
+        ],
+        [
+          21,
+          "mlp-output"
+        ],
+        [
+          22,
+          "attention-output"
+        ],
+        [
+          22,
+          "mlp-output"
+        ],
+        [
+          23,
+          "attention-output"
+        ],
+        [
+          23,
+          "mlp-output"
+        ],
+        [
+          24,
+          "attention-output"
+        ],
+        [
+          24,
+          "mlp-output"
+        ],
+        [
+          25,
+          "attention-output"
+        ],
+        [
+          25,
+          "mlp-output"
+        ],
+        [
+          26,
+          "attention-output"
+        ],
+        [
+          26,
+          "mlp-output"
+        ],
+        [
+          27,
+          "attention-output"
+        ],
+        [
+          27,
+          "mlp-output"
+        ],
+        [
+          28,
+          "attention-output"
+        ],
+        [
+          28,
+          "mlp-output"
+        ],
+        [
+          29,
+          "attention-output"
+        ],
+        [
+          29,
+          "mlp-output"
+        ],
+        [
+          30,
+          "attention-output"
+        ],
+        [
+          30,
+          "mlp-output"
+        ],
+        [
+          31,
+          "attention-output"
+        ],
+        [
+          31,
+          "mlp-output"
+        ],
+        [
+          32,
+          "attention-output"
+        ],
+        [
+          32,
+          "mlp-output"
+        ],
+        [
+          33,
+          "attention-output"
+        ],
+        [
+          33,
+          "mlp-output"
+        ],
+        [
+          34,
+          "attention-output"
+        ],
+        [
+          34,
+          "mlp-output"
+        ],
+        [
+          35,
+          "attention-output"
+        ],
+        [
+          35,
+          "mlp-output"
+        ],
+        [
+          36,
+          "attention-output"
+        ],
+        [
+          36,
+          "mlp-output"
+        ],
+        [
+          37,
+          "attention-output"
+        ],
+        [
+          37,
+          "mlp-output"
+        ],
+        [
+          38,
+          "attention-output"
+        ],
+        [
+          38,
+          "mlp-output"
+        ],
+        [
+          39,
+          "attention-output"
+        ],
+        [
+          39,
+          "mlp-output"
+        ]
+      ],
+      "layer_eight_gdn": {
+        "attention-input": true,
+        "projected-qkvz": true,
+        "projected-ba": true,
+        "post-convolution": true,
+        "recurrent-output": true,
+        "core-before-norm": true,
+        "gate-z": true,
+        "gated-norm": true
+      },
+      "gdn_span_exact_by_offset": {
+        "attention-input": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-qkvz": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-ba": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "post-convolution": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "recurrent-output": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "core-before-norm": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gate-z": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gated-norm": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "gdn_entry": {
+        "exact": true,
+        "accepted_prior_tokens": [
+          1,
+          1
+        ],
+        "same_physical_slot": false
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "comparisons": 80,
+      "first_difference": null,
+      "differences": [],
+      "layer_eight_gdn": {
+        "attention-input": true,
+        "projected-qkvz": true,
+        "projected-ba": true,
+        "post-convolution": true,
+        "recurrent-output": true,
+        "core-before-norm": true,
+        "gate-z": true,
+        "gated-norm": true
+      },
+      "gdn_span_exact_by_offset": {
+        "attention-input": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-qkvz": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-ba": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "post-convolution": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "recurrent-output": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "core-before-norm": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gate-z": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gated-norm": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "gdn_entry": {
+        "exact": true,
+        "accepted_prior_tokens": [
+          1,
+          1
+        ],
+        "same_physical_slot": false
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "comparisons": 80,
+      "first_difference": [
+        12,
+        "attention-output"
+      ],
+      "differences": [
+        [
+          12,
+          "attention-output"
+        ],
+        [
+          12,
+          "mlp-output"
+        ],
+        [
+          13,
+          "attention-output"
+        ],
+        [
+          13,
+          "mlp-output"
+        ],
+        [
+          14,
+          "attention-output"
+        ],
+        [
+          14,
+          "mlp-output"
+        ],
+        [
+          15,
+          "attention-output"
+        ],
+        [
+          15,
+          "mlp-output"
+        ],
+        [
+          16,
+          "attention-output"
+        ],
+        [
+          16,
+          "mlp-output"
+        ],
+        [
+          17,
+          "attention-output"
+        ],
+        [
+          17,
+          "mlp-output"
+        ],
+        [
+          18,
+          "attention-output"
+        ],
+        [
+          18,
+          "mlp-output"
+        ],
+        [
+          19,
+          "attention-output"
+        ],
+        [
+          19,
+          "mlp-output"
+        ],
+        [
+          20,
+          "attention-output"
+        ],
+        [
+          20,
+          "mlp-output"
+        ],
+        [
+          21,
+          "attention-output"
+        ],
+        [
+          21,
+          "mlp-output"
+        ],
+        [
+          22,
+          "attention-output"
+        ],
+        [
+          22,
+          "mlp-output"
+        ],
+        [
+          23,
+          "attention-output"
+        ],
+        [
+          23,
+          "mlp-output"
+        ],
+        [
+          24,
+          "attention-output"
+        ],
+        [
+          24,
+          "mlp-output"
+        ],
+        [
+          25,
+          "attention-output"
+        ],
+        [
+          25,
+          "mlp-output"
+        ],
+        [
+          26,
+          "attention-output"
+        ],
+        [
+          26,
+          "mlp-output"
+        ],
+        [
+          27,
+          "attention-output"
+        ],
+        [
+          27,
+          "mlp-output"
+        ],
+        [
+          28,
+          "attention-output"
+        ],
+        [
+          28,
+          "mlp-output"
+        ],
+        [
+          29,
+          "attention-output"
+        ],
+        [
+          29,
+          "mlp-output"
+        ],
+        [
+          30,
+          "attention-output"
+        ],
+        [
+          30,
+          "mlp-output"
+        ],
+        [
+          31,
+          "attention-output"
+        ],
+        [
+          31,
+          "mlp-output"
+        ],
+        [
+          32,
+          "attention-output"
+        ],
+        [
+          32,
+          "mlp-output"
+        ],
+        [
+          33,
+          "attention-output"
+        ],
+        [
+          33,
+          "mlp-output"
+        ],
+        [
+          34,
+          "attention-output"
+        ],
+        [
+          34,
+          "mlp-output"
+        ],
+        [
+          35,
+          "attention-output"
+        ],
+        [
+          35,
+          "mlp-output"
+        ],
+        [
+          36,
+          "attention-output"
+        ],
+        [
+          36,
+          "mlp-output"
+        ],
+        [
+          37,
+          "attention-output"
+        ],
+        [
+          37,
+          "mlp-output"
+        ],
+        [
+          38,
+          "attention-output"
+        ],
+        [
+          38,
+          "mlp-output"
+        ],
+        [
+          39,
+          "attention-output"
+        ],
+        [
+          39,
+          "mlp-output"
+        ]
+      ],
+      "layer_eight_gdn": {
+        "attention-input": true,
+        "projected-qkvz": true,
+        "projected-ba": true,
+        "post-convolution": true,
+        "recurrent-output": true,
+        "core-before-norm": true,
+        "gate-z": true,
+        "gated-norm": true
+      },
+      "gdn_span_exact_by_offset": {
+        "attention-input": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-qkvz": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "projected-ba": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "post-convolution": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "recurrent-output": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "core-before-norm": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gate-z": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "gated-norm": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "gdn_entry": {
+        "exact": true,
+        "accepted_prior_tokens": [
+          1,
+          1
+        ],
+        "same_physical_slot": false
+      }
+    }
+  ]
+}

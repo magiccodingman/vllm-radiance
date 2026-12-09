@@ -1,0 +1,165 @@
+{
+  "exact_frozen_wires": 4,
+  "ranks": {
+    "0": {
+      "path": "chunk",
+      "uses_initial_state": true,
+      "initial_state_exact": true,
+      "qkvz_rows_different": 56,
+      "qkvz_first_offsets": [
+        107,
+        108,
+        110,
+        111,
+        235,
+        236,
+        237,
+        239,
+        240,
+        241,
+        364,
+        365,
+        367,
+        368,
+        369,
+        491,
+        493,
+        495,
+        497,
+        619
+      ],
+      "planes": {
+        "q": {
+          "rows_different": 9,
+          "first_offsets": [
+            237,
+            238,
+            239,
+            240,
+            876,
+            1137,
+            1389,
+            1390,
+            1391
+          ]
+        },
+        "k": {
+          "rows_different": 2,
+          "first_offsets": [
+            750,
+            754
+          ]
+        },
+        "v": {
+          "rows_different": 11,
+          "first_offsets": [
+            237,
+            240,
+            365,
+            620,
+            623,
+            624,
+            879,
+            880,
+            1134,
+            1137,
+            1388
+          ]
+        },
+        "g": {
+          "rows_different": 0,
+          "first_offsets": []
+        },
+        "beta": {
+          "rows_different": 0,
+          "first_offsets": []
+        }
+      }
+    },
+    "1": {
+      "path": "chunk",
+      "uses_initial_state": true,
+      "initial_state_exact": true,
+      "qkvz_rows_different": 54,
+      "qkvz_first_offsets": [
+        107,
+        108,
+        109,
+        111,
+        112,
+        113,
+        236,
+        237,
+        239,
+        241,
+        365,
+        366,
+        367,
+        368,
+        369,
+        492,
+        493,
+        494,
+        497,
+        620
+      ],
+      "planes": {
+        "q": {
+          "rows_different": 5,
+          "first_offsets": [
+            108,
+            109,
+            110,
+            877,
+            881
+          ]
+        },
+        "k": {
+          "rows_different": 10,
+          "first_offsets": [
+            113,
+            239,
+            498,
+            500,
+            876,
+            1262,
+            1263,
+            1387,
+            1388,
+            1389
+          ]
+        },
+        "v": {
+          "rows_different": 17,
+          "first_offsets": [
+            108,
+            109,
+            114,
+            369,
+            370,
+            497,
+            498,
+            620,
+            621,
+            622,
+            1007,
+            1138,
+            1390,
+            1391,
+            1392,
+            1393,
+            1394
+          ]
+        },
+        "g": {
+          "rows_different": 0,
+          "first_offsets": []
+        },
+        "beta": {
+          "rows_different": 0,
+          "first_offsets": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1797 @@
+{
+  "boundaries": 160,
+  "first_differences": {
+    "focal": {
+      "layer": 0,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    "peer": {
+      "layer": 0,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    }
+  },
+  "comparisons": [
+    {
+      "layer": 0,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 0,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 1,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "layer": 1,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 1,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 2,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 3,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 4,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 5,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 6,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 7,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 8,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 9,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 10,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 11,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 12,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 13,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 14,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 15,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 16,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 17,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 18,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "entry",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "post-ple",
+      "shape": [
+        256,
+        8192
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "attn-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "attn-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "attn-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "mlp-input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "mlp-injection",
+      "shape": [
+        256,
+        4
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "layer": 19,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    }
+  ],
+  "revision": "a937120eef0e87849472b14f630146cb961f44d0",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "frozen_stock": "qsa-stock-owned-prefill-pair.json",
+  "frozen_raw_and_projection_anchors_exact": true,
+  "raw_trace_sha256": {
+    "focal-first": "ceb298159f9ba17442f6d1889ff03a775b74c798a56abe98a5d63197602be630",
+    "focal-last": "8001c55739d84348178378e3e32168056b53e2c7a6be1e88c7bbd7c5cb02c195"
+  }
+}

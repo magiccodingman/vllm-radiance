@@ -1,0 +1,66 @@
+{
+  "tp": 1,
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "certified_prefill": false,
+  "canonical_qsa": false,
+  "cases": {
+    "csharp-first-duplicate": {
+      "repeat_controls": {
+        "0": {
+          "prompt_tokens": 58,
+          "exact": {
+            "ids": true,
+            "text": true,
+            "scores": true
+          },
+          "ids_sha256": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+          "text_sha256": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c"
+        },
+        "0.6": {
+          "prompt_tokens": 58,
+          "exact": {
+            "ids": true,
+            "text": true,
+            "scores": true
+          },
+          "ids_sha256": "9cc957059f3432bf40d2ae17bd24e49aa8bd872558f4510885cca1080c9a13d0",
+          "text_sha256": "1bb7603ab25a4c482dbc6f026f54d07125c44971ca7ea1384c02cd4e28353111"
+        }
+      },
+      "stream": {
+        "ttft_ms": 113.48071997053921,
+        "output_tps": 27.176881822565363,
+        "wall_ms": 1842.9425799986348
+      }
+    },
+    "transaction-retry": {
+      "repeat_controls": {
+        "0": {
+          "prompt_tokens": 49,
+          "exact": {
+            "ids": true,
+            "text": true,
+            "scores": true
+          },
+          "ids_sha256": "3312c0df8ff5e031477a7dd4c70c1ca22aff02a3f4249ffb13d12d5ea071b443",
+          "text_sha256": "2f740f1574119faa7f50aa389c80747639b35ac31a9d5fb2ffdc7f752ccef7e2"
+        },
+        "0.6": {
+          "prompt_tokens": 49,
+          "exact": {
+            "ids": true,
+            "text": true,
+            "scores": true
+          },
+          "ids_sha256": "86b69e6900d5bc5006c9b2060bc785836d4d85cb856d25b34a3c353dccc9a000",
+          "text_sha256": "e34efa9a1cb4ab5355d923dd1d1df01d1381d559bce48286d70094168b7fc531"
+        }
+      },
+      "stream": {
+        "ttft_ms": 106.79092799546197,
+        "output_tps": 27.130510062133634,
+        "wall_ms": 1839.2294440418482
+      }
+    }
+  }
+}

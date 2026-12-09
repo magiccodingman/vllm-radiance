@@ -1,0 +1,267 @@
+{
+  "implementation": "9a0f8a8d233c65210422205c08259628477f2ab0",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source": "../20261207-ie-022/routing.json",
+  "previous": "quark-checkpoint-routed-graph.json",
+  "contract": "historical exact output with retained BF16 gammas and authenticated packed weights; separate same-route synthetic peer graph control",
+  "devices": {
+    "renderD128": {
+      "rank": 0,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "packed_exact": {
+        "w1": true,
+        "w2": true,
+        "s1": true,
+        "s2": true
+      },
+      "reconstructed": {
+        "relative_error": 0.0031474575537705496,
+        "focal_words_vs_historical": 793,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "frozen_gammas": {
+        "relative_error": 0.002905166707974666,
+        "focal_words_vs_historical": 0,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "frozen_gamma_observation": {
+        "ids": [
+          25,
+          97,
+          100,
+          210,
+          220,
+          221,
+          227,
+          237
+        ],
+        "injected_bf16_sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+      }
+    },
+    "renderD129": {
+      "rank": 1,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "packed_exact": {
+        "w1": true,
+        "w2": true,
+        "s1": true,
+        "s2": true
+      },
+      "reconstructed": {
+        "relative_error": 0.0027688418302986937,
+        "focal_words_vs_historical": 763,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "frozen_gammas": {
+        "relative_error": 0.002731129464187719,
+        "focal_words_vs_historical": 0,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "frozen_gamma_observation": {
+        "ids": [
+          25,
+          97,
+          100,
+          210,
+          220,
+          221,
+          227,
+          237
+        ],
+        "injected_bf16_sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+      }
+    }
+  }
+}

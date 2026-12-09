@@ -10,7 +10,7 @@ TPS: 53.9 / 135.6 / 172.3 / 186.7. All performance requests succeeded; MTP's
 tool gate failed 1/30, while the other lanes passed 30/30. All speculative lanes
 failed strict non-spec equivalence (1/8). These limits prevent an all-modes-qualified
 sign-off; no assertion or generation policy was weakened. See the
-[publication report](V030_PUBLICATION_20260922.md), current README tables and
+[publication report](research/vllm-0.30/V030_PUBLICATION_20260922.md), current README tables and
 `benchmarks/results/20260922-v030-publication/`. The initial platform-sanity JSON
 and prior records are unchanged. Production stays stopped; MR !42 stays Draft.
 

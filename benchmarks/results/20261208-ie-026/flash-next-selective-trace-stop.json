@@ -1,0 +1,49 @@
+{
+  "run": "ie026-flash-next-selective-trace-UEsdDepb",
+  "image_id": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "sha256": {
+    "run.sh": "407b7d3e2fea352cb0454ce491ab70f8e38a9a56b28c7ee1b5c38586f26c5017",
+    "target/launch.sh": "efcb8d56cb660f72bf3bbc452eeee2cd0d26ed989c445682104fe034a5bfbaee",
+    "target/gpu_model_runner.py": "c7802c180a4cd5df945fe3e67908b01cc8da09fced4b15bbeff08c7b91e66559",
+    "target/flashnext_roctx.py": "bb241f7f070c1277e9e8c504430611d8ea715bf7155a99045c3a2d49e4f2cdf4",
+    "gate/replay.py": "4db900fdf5dd6bdc48693138b6d9091c85635a9b07d8e11c990280e5daa34d32",
+    "server.log": "0bf55ab4530dbb1eefa4d6176de25a01dea66c4d4a3a3d6bf0c4a10148567c19",
+    "flash-next-wires.jsonl": "3d401dcc8740c93aae175ba872c8630329722754782dbf59fe6e90e7ec92dfd9"
+  },
+  "archived": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "queue_exceptions": 2,
+  "trace_admission_lines": 0,
+  "trace_files": [],
+  "outcome": "Stopped at repeated device fault; no kernel provenance or fresh wire parity established."
+}

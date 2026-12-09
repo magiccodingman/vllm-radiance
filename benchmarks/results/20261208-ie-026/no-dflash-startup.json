@@ -1,0 +1,11 @@
+{
+  "run": "ie026-no-dflash-smoke-W2zcRcuo",
+  "base": "ie026-base-smoke-7slmVBSh",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "manifest_sha256": "812e0cae13aa339150afb322af5581eb17f91aba86caf37f65a76028d319052a",
+  "changed_flag": "removed --speculative-config",
+  "gpu_fault": "HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION on both physical GPUs",
+  "startup_stage": "before HTTP health became ready, after FULL graph capture progress",
+  "verdict": "DFlash2 is not necessary to reproduce the aperture fault; timing differs from the tool-stage cases",
+  "next_control": "Same non-speculative profile with graph execution disabled. Preserve earlier profiles and separate startup from serving."
+}

@@ -1,0 +1,154 @@
+{
+  "run": "ie026-qwen38-logical-kv-as0Qydv8",
+  "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "wires": {
+    "control": {
+      "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+      "candidate_sha256": "6f28eb7f129b0e73453f1cadbdd2b432c4358dde882b10488e81efe9ac2d4282",
+      "archive": {
+        "control": {
+          "first_difference": 39,
+          "token_agreement": 39,
+          "wire_exact": false
+        },
+        "mtp": {
+          "first_difference": 13,
+          "token_agreement": 38,
+          "wire_exact": false
+        }
+      },
+      "unmarked_stock_exact": true
+    },
+    "mtp": {
+      "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+      "candidate_sha256": "823e27f31b8682b8e12c28f9ca8f16f73c488046f0c13abef6724a29ece52752",
+      "archive": {
+        "control": {
+          "first_difference": 13,
+          "token_agreement": 47,
+          "wire_exact": false
+        },
+        "mtp": {
+          "first_difference": null,
+          "token_agreement": 48,
+          "wire_exact": true
+        }
+      },
+      "unmarked_stock_exact": true
+    }
+  },
+  "results": [
+    {
+      "rank": 0,
+      "layer_outputs_exact": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "capture_sha256": {
+        "control": {
+          "layers-rank0.jsonl": "4da898313bd58615e6fb0e09d7b91574c486b687ad997071f99e3a4e6a9f53eb",
+          "gdn0-rank0.jsonl": "937da022a78c7b5982403b30e45bfc09076246ae149cb959b5778cffa1773477"
+        },
+        "mtp": {
+          "layers-rank0.jsonl": "2fe858be31a46ae3432673e55caa38c7f74badce6335b50857abd4cd11d6c647",
+          "gdn0-rank0.jsonl": "82e93192e7a92ab476af19aefa705ff0bde4db959132a35cf3d761cefd4f7d60"
+        }
+      },
+      "cache": {
+        "block_size": [
+          2048,
+          2048
+        ],
+        "scales_exact": true,
+        "unequal_keys": [],
+        "unequal_values": []
+      }
+    },
+    {
+      "rank": 1,
+      "layer_outputs_exact": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "capture_sha256": {
+        "control": {
+          "layers-rank1.jsonl": "48e81331aaf05a8c098485fac541d57a799eb9d378d07799b8f1eeb01a4c6a4c",
+          "gdn0-rank1.jsonl": "37490889f6c3edcc6f55f0d7889eaf62bbf11cb3c4c023eb216e7512b0572a6f"
+        },
+        "mtp": {
+          "layers-rank1.jsonl": "69b9598cc08752936797429abd92ab1d7f94c7fcca73de4c4e8aa95e878c05ee",
+          "gdn0-rank1.jsonl": "12d92ecf9f127dbef4e7435f3e84318e503a8de14c67a7392d9fc78b7359d464"
+        }
+      },
+      "cache": {
+        "block_size": [
+          2048,
+          2048
+        ],
+        "scales_exact": true,
+        "unequal_keys": [],
+        "unequal_values": []
+      }
+    }
+  ],
+  "kv_history_verified": true,
+  "step1_scheduled_tokens": {
+    "target_only": [
+      1,
+      1
+    ],
+    "mtp": [
+      4,
+      4
+    ]
+  },
+  "installed_source": {
+    "vllm/v1/attention/ops/chunked_prefill_paged_decode.py": "973db848a790b2e8d99e728b2fc4f44b501bbe58c62747244ddff04cfcf11a85",
+    "vllm/v1/attention/ops/prefix_prefill.py": "e0c9f6b08d20871521d0784652cd30a3d74f5adb5542e921377a2e040a4da758"
+  },
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

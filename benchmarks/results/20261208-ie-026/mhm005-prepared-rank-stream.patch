@@ -1,0 +1,17 @@
+--- a/qualify_mhm005_prepared.py
++++ b/qualify_mhm005_prepared.py
+@@ -32,8 +32,13 @@
+             plan = PreparedProjection(descriptor, weights, m)
+             if not same_bits(plan.run(inputs), expected):
+                 raise ValueError(f"{contract.value} disagrees with the independent reference")
++            stream = torch.cuda.Stream(device=weights.device)
++            stream.wait_stream(torch.cuda.current_stream(weights.device))
++            with torch.cuda.stream(stream):
++                plan.run(inputs)
++            stream.synchronize()
+             graph = torch.cuda.CUDAGraph()
+-            with torch.cuda.graph(graph):
++            with torch.cuda.graph(graph, stream=stream):
+                 plan.run(inputs)
+             inputs.copy_(rows[:m].flip(0))
+             graph.replay()

@@ -1,0 +1,248 @@
+{
+  "run": "ie026-qwen38-native-verifier-retry-Us477Nis",
+  "image_id": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "failed_instrumentation": {
+    "run": "ie026-qwen38-native-verifier-SpeYAhii",
+    "cause": "Text in the multimodal forward passes as embeddings. The corrected observer reads the scheduled token buffer.",
+    "control_log_sha256": "90ccbb6f10c95c3afbc420c4136f802dd6d40027be4692b41f756d59144e87a7"
+  },
+  "arms": {
+    "control": {
+      "frozen_wire": true,
+      "metric_delta": {
+        "vllm:spec_decode_num_drafts_total": 0,
+        "vllm:spec_decode_num_draft_tokens_total": 0,
+        "vllm:spec_decode_num_accepted_tokens_total": 0
+      },
+      "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+    },
+    "mtp": {
+      "frozen_wire": true,
+      "metric_delta": {
+        "vllm:spec_decode_num_drafts_total": 17,
+        "vllm:spec_decode_num_draft_tokens_total": 51,
+        "vllm:spec_decode_num_accepted_tokens_total": 30
+      },
+      "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+    }
+  },
+  "rows": [
+    {
+      "matched_prefix_rows": [
+        {
+          "generated_index": 0,
+          "verification_rows": 1,
+          "hidden_exact": true,
+          "logits_exact": true,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 1,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 2,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 3,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 4,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 5,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 6,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 7,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 8,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 9,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 10,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 11,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 12,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 13,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": false
+        }
+      ],
+      "rank": 0
+    },
+    {
+      "matched_prefix_rows": [
+        {
+          "generated_index": 0,
+          "verification_rows": 1,
+          "hidden_exact": true,
+          "logits_exact": true,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 1,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 2,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 3,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 4,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 5,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 6,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 7,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 8,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 9,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 10,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 11,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 12,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": true
+        },
+        {
+          "generated_index": 13,
+          "verification_rows": 4,
+          "hidden_exact": false,
+          "logits_exact": false,
+          "top_token_exact": false
+        }
+      ],
+      "rank": 1
+    }
+  ],
+  "sha256": {
+    "run.sh": "268cc5f611de46c1dc0f24bbfcf2706d020dc6aba5d33214f1d1983e4661a678",
+    "target/stock-runner.py": "b1d01d2ff4fd1c07c77f34c69a80d8a02f750efca915a121c5ba29590a69b64c",
+    "target/gpu_model_runner.py": "485544ed9dc3ded9b1e94ca251a66ccd55061a3b988dc871c5746a8a3e4bca42",
+    "target/ie026_native_trace.py": "146146d2134ffd8e01fb600675962353b4369541452912ec6d04edcec430450c",
+    "assess.py": "796a907591879d17218110c1432b59b37653627afe09c371ce3c88cee0cd8f3c",
+    "capture/control/rank0.jsonl": "fd57aa26fe859f925c6b7df1848fb3224153fad4f5220a0a06979718ce0a6dc3",
+    "capture/control/rank1.jsonl": "4f0f82f64d27fee496d6c3135c932af9f9bfa6a92867f948db8dde75717777be",
+    "capture/mtp/rank0.jsonl": "e3ecf9367cbe9329ffad338b235410e55940b4dc38139651b0f6fa4584a64d40",
+    "capture/mtp/rank1.jsonl": "d11cd5a27b23f52645042211d44ff44346fd18f7765acf9ae9f0b7ac7235cbc1"
+  }
+}

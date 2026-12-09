@@ -1,0 +1,292 @@
+{
+  "controls": {
+    "held-width3.json": {
+      "rows": 3,
+      "exact": true
+    },
+    "captures/ie024-selector-raw-rank0.jsonl": {
+      "rows": 9,
+      "exact": true
+    },
+    "captures/ie024-selector-prefill-rank0.jsonl": {
+      "rows": 3,
+      "exact": true
+    },
+    "captures/ie024-selector-permutation-rank0.jsonl": {
+      "rows": 3,
+      "exact": true
+    },
+    "captures/ie024-selector-raw-rank1.jsonl": {
+      "rows": 9,
+      "exact": true
+    },
+    "captures/ie024-selector-prefill-rank1.jsonl": {
+      "rows": 3,
+      "exact": true
+    },
+    "captures/ie024-selector-permutation-rank1.jsonl": {
+      "rows": 3,
+      "exact": true
+    }
+  },
+  "matrix": [
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "row": 1516,
+      "shape": [
+        2846,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "row": 1516,
+      "shape": [
+        2846,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "row": 94,
+      "shape": [
+        2853,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "row": 1516,
+      "shape": [
+        2846,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "row": 1516,
+      "shape": [
+        2846,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "row": 94,
+      "shape": [
+        2853,
+        2048
+      ],
+      "results": [
+        {
+          "row": 94,
+          "shift": 0,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 94,
+          "shift": 1280,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 0,
+          "q": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": false,
+          "k_matches_stock": true
+        },
+        {
+          "row": 1516,
+          "shift": 768,
+          "q": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "k": "ddf8f23f13f40638b3d332c122221996cc72030366179fefd35f0f5be9727db1",
+          "q_matches_peer": true,
+          "k_matches_stock": true
+        }
+      ]
+    }
+  ]
+}

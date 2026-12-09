@@ -1,0 +1,24 @@
+--- a/ie026_native_layers.py
++++ b/ie026_native_layers.py
+@@ -57,10 +57,17 @@
+             values[index]=fingerprints(result,indices)
+         return after
+     embedded=fingerprints(inputs_embeds,indices)
+-    with ExitStack() as stack:
+-        for index,module in modules.items():
+-            stack.callback(module.register_forward_hook(hook(index)).remove)
+-        yield
++    from ie026_gdn_boundary import ACTIVE, emit
++    frame=dict(indices=indices,positions=[pos for _,pos in targets],rows={},states={})
++    handle=ACTIVE.set(frame)
++    try:
++        with ExitStack() as stack:
++            for index,module in modules.items():
++                stack.callback(module.register_forward_hook(hook(index)).remove)
++            yield
++    finally:
++        ACTIVE.reset(handle)
++    emit(frame,torch.distributed.get_rank(),step)
+     if values.keys()!=modules.keys():
+         raise ValueError("target decoder observer missed a layer")
+     rank=torch.distributed.get_rank()

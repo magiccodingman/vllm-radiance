@@ -1,0 +1,87 @@
+{
+  "schema": "radiance/ie009-strict-combined/v1",
+  "pin_dispatches": 8,
+  "original_target_exact": 8,
+  "cross_mode_exact": 1,
+  "cross_mode_total": 8,
+  "target_repeat_exact": 4,
+  "verifier_repeat_exact": 2,
+  "within_mode_total": 4,
+  "gate": 1,
+  "witness_sha256": "00788b120cbd371115d73a6baea14083ee90a5076c1535867a007de128ad87ac",
+  "execution_sha256": "d3d417f66a08eaca63674d4df4d411019c23359c47a02dd6928e24c6fcb88574",
+  "first_decisions": [
+    {
+      "request_index": 0,
+      "first_committed_index": 2,
+      "native_margin_unavailable": "missing or ambiguous verifier row at first divergence"
+    },
+    {
+      "position": 12298,
+      "request_index": 1,
+      "arms": {
+        "left": {
+          "top_two_margin": 0.25,
+          "committed": 13
+        },
+        "right": {
+          "top_two_margin": 0.0,
+          "committed": 198
+        }
+      }
+    },
+    {
+      "request_index": 0,
+      "first_committed_index": 2,
+      "native_margin_unavailable": "missing or ambiguous verifier row at first divergence"
+    },
+    {
+      "position": 12298,
+      "request_index": 1,
+      "arms": {
+        "left": {
+          "top_two_margin": 0.25,
+          "committed": 13
+        },
+        "right": {
+          "top_two_margin": 0.0,
+          "committed": 198
+        }
+      }
+    },
+    {
+      "request_index": 0,
+      "first_committed_index": 2,
+      "native_margin_unavailable": "missing or ambiguous verifier row at first divergence"
+    },
+    {
+      "position": 12298,
+      "request_index": 1,
+      "arms": {
+        "left": {
+          "top_two_margin": 0.25,
+          "committed": 13
+        },
+        "right": {
+          "top_two_margin": 0.0,
+          "committed": 198
+        }
+      }
+    },
+    {
+      "position": 12298,
+      "request_index": 1,
+      "arms": {
+        "left": {
+          "top_two_margin": 0.75,
+          "committed": 13
+        },
+        "right": {
+          "top_two_margin": 0.0,
+          "committed": 198
+        }
+      }
+    }
+  ],
+  "sha256": "f5c31720e1f9f86a57bcc3c23912a8b85b413140ce46cfe7771973de6a176163"
+}

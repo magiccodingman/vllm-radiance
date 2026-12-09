@@ -1,0 +1,150 @@
+{
+  "revision": "cfddaf9",
+  "historical_capture_image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "cpu_image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Authentic retained Qwen4 layer-1 HC-up paired stock placements, device-a-resume, M1737/M1738, BF16 N8192/K256. Prior same-shape stock replay exact. CPU certification of all changed identical-input rows plus eight stable rows per rank.",
+  "fixture_sha256": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-1-device-a-resume-rank0-m1737.pt": "39026f8e140b8e6a983077c1068aaab1d5cd612640679d90ab454e996c9613f3",
+    "hc-gemm-1-device-a-resume-rank0-m1738.pt": "33fed65a993b57c3d7b62f73e4865eec32b7f8782ba65a3c160c605d48e83e0c",
+    "hc-gemm-1-device-a-resume-rank1-m1737.pt": "b0bd402690a32bef5382c84950250a95735fc891e329733ee635a12fb7642550",
+    "hc-gemm-1-device-a-resume-rank1-m1738.pt": "e28b98fcee36be986de610eb1925fa77b67cdee979d94c598f2437eb20bc88d8"
+  },
+  "results": [
+    {
+      "rank": 0,
+      "same_input_rows": 1735,
+      "different_input_rows": 2,
+      "stock_disagreement_rows": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "stock_disagreement_words": 11,
+      "first_stock_only_exact": 9,
+      "second_stock_only_exact": 2,
+      "neither_stock_exact": 0,
+      "sampled_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "reference_sha256": "c18d30d1b575c40de22fbdc9dff48497d967a17e735716b9577ee96c717feac6",
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "same_input_rows": 1735,
+      "different_input_rows": 2,
+      "stock_disagreement_rows": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "stock_disagreement_words": 11,
+      "first_stock_only_exact": 9,
+      "second_stock_only_exact": 2,
+      "neither_stock_exact": 0,
+      "sampled_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "reference_sha256": "c18d30d1b575c40de22fbdc9dff48497d967a17e735716b9577ee96c717feac6",
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    }
+  ]
+}

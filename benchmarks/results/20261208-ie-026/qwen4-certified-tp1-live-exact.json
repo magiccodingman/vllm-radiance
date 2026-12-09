@@ -1,0 +1,163 @@
+{
+  "run": "ie026-qwen4-certified-tp1-check-mNebAQ6l",
+  "image": "sha256:48d45ed6b5343263e68b0109d1f62c2119398c5e764614283f696c6cc9606155",
+  "responses": [
+    {
+      "tag": 2601,
+      "task": "csharp-first-duplicate",
+      "mode": "stock",
+      "rows": 58,
+      "token_sha256": "1fdbde450d28e0fd307f2d7e24262501be0001e71f7d4db49d73fcd10204e0f5",
+      "text_sha256": "8b4c0a8a026f1a75c0fc74992357e540fc66bbedf722a05578be59b0a75fc1ea"
+    },
+    {
+      "tag": 2602,
+      "task": "csharp-first-duplicate",
+      "mode": "check",
+      "rows": 58,
+      "token_sha256": "1fdbde450d28e0fd307f2d7e24262501be0001e71f7d4db49d73fcd10204e0f5",
+      "text_sha256": "8b4c0a8a026f1a75c0fc74992357e540fc66bbedf722a05578be59b0a75fc1ea"
+    },
+    {
+      "tag": 2603,
+      "task": "transaction-retry",
+      "mode": "stock",
+      "rows": 49,
+      "token_sha256": "1d2f42b0c36cc80da0c6fbe4f2945ca3783c815de85ae40f2d7121c3b0b3b0f3",
+      "text_sha256": "d3e9b86655e9444b62cab2ce215f5f561e8ac5311c5def72573f629b6133b552"
+    },
+    {
+      "tag": 2604,
+      "task": "transaction-retry",
+      "mode": "check",
+      "rows": 49,
+      "token_sha256": "6f9ff5e8958ff932f4678831fa592f10efa193829d2dc7907a12ac808d1edf73",
+      "text_sha256": "7f1172a36e4f1e2acd7a5bb8d11dc6395556de93b6b2f23f98259195fee38f86"
+    }
+  ],
+  "projection_events": [
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-2601-0-91217ead",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE"
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-2601-0-91217ead",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE"
+    },
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-check-2602-0-a2ad5330",
+      "mode": "check",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "tp_size": 1,
+      "tile_widths": [
+        4608,
+        4608
+      ],
+      "certified_ms": 16.822741582989693,
+      "temporary_bytes": 32655220,
+      "exact_crosscheck": true
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-check-2602-0-a2ad5330",
+      "mode": "check",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "tp_size": 1,
+      "tile_widths": [
+        6144,
+        6144
+      ],
+      "certified_ms": 5.9300597831606865,
+      "temporary_bytes": 43421044,
+      "exact_crosscheck": true
+    },
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-2603-0-95504096",
+      "mode": "stock",
+      "rows": 49,
+      "graph_mode": "NONE"
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-2603-0-95504096",
+      "mode": "stock",
+      "rows": 49,
+      "graph_mode": "NONE"
+    },
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-check-2604-0-b407643a",
+      "mode": "check",
+      "rows": 49,
+      "graph_mode": "NONE",
+      "tp_size": 1,
+      "tile_widths": [
+        4608,
+        4608
+      ],
+      "certified_ms": 13.355612769722939,
+      "temporary_bytes": 31998364,
+      "exact_crosscheck": true
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-check-2604-0-b407643a",
+      "mode": "check",
+      "rows": 49,
+      "graph_mode": "NONE",
+      "tp_size": 1,
+      "tile_widths": [
+        6144,
+        6144
+      ],
+      "certified_ms": 4.345435813069344,
+      "temporary_bytes": 42563740,
+      "exact_crosscheck": true
+    }
+  ],
+  "weight_manifest_sha256": "c71be2eba9546ecb9fd1d25bafc42dd88be39b533925d9ed52c46cb523afe083",
+  "gpu_pci": "0000:03:00.0",
+  "post_panel_vram": {
+    "value": 23689,
+    "unit": "MB"
+  },
+  "token_agreement_by_task": [
+    {
+      "task": "csharp-first-duplicate",
+      "exact": true
+    },
+    {
+      "task": "transaction-retry",
+      "exact": false
+    }
+  ],
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

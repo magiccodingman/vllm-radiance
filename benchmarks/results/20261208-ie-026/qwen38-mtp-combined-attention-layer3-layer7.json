@@ -1,0 +1,73 @@
+{
+  "run": "ie026-qwen38-combined-attention-punYIAds",
+  "reference": "ie026-qwen38-layer7-shadow-9H7eQLEf",
+  "control": "ie026-qwen38-layer7-cache-control-KVVo5Cgb",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "wire": {
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+    "candidate_sha256": "444555d4abf5ffa894468ddd0daedaf37e98fd7917c84031b136554045afbe02",
+    "archive": {
+      "control": {
+        "first_difference": 13,
+        "token_agreement": 38,
+        "wire_exact": false
+      },
+      "mtp": {
+        "first_difference": 39,
+        "token_agreement": 39,
+        "wire_exact": false
+      }
+    },
+    "unmarked_stock_exact": true
+  },
+  "target_reference": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "results": [
+    {
+      "rank": 0,
+      "layer7_decoder_exact": true,
+      "first_target_unequal_layer": 11,
+      "downstream_matches": {
+        "target_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        },
+        "layer3_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "layer7_decoder_exact": true,
+      "first_target_unequal_layer": 11,
+      "downstream_matches": {
+        "target_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        },
+        "layer3_only": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      }
+    }
+  ],
+  "guarded_runner_exit": 0,
+  "restored_endpoint_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "restored_endpoint_health_http": 200,
+  "lease_released": true
+}

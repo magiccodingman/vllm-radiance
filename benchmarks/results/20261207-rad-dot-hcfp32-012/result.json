@@ -1,0 +1,95 @@
+{
+  "records": [
+    {
+      "site": "layer3-mlp",
+      "label": "solo-trace",
+      "rank": 0,
+      "m": 1,
+      "predicted_temporary_bytes": 512,
+      "free_device_bytes": 16859004928,
+      "focal": {
+        "candidate_sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+        "stock_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+        "changed": 2,
+        "first_indices": [
+          213,
+          236
+        ],
+        "fp64_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+        "fp64_exact": false
+      },
+      "held_out": null,
+      "passed": false,
+      "dispatch": {
+        "amdgcn_sha256": "16dda2454d140d0a8f3942d4242bf59d7e77b9d67f12454d1efb82f08c2c9afb",
+        "matrix_instructions": [
+          "v_wmma_f32_16x16x16_bf16"
+        ]
+      },
+      "stock_ms": [],
+      "candidate_ms": []
+    },
+    {
+      "site": "layer3-mlp",
+      "label": "solo-trace",
+      "rank": 1,
+      "m": 1,
+      "predicted_temporary_bytes": 512,
+      "free_device_bytes": 16859004928,
+      "focal": {
+        "candidate_sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+        "stock_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+        "changed": 2,
+        "first_indices": [
+          213,
+          236
+        ],
+        "fp64_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+        "fp64_exact": false
+      },
+      "held_out": null,
+      "passed": false,
+      "dispatch": {
+        "amdgcn_sha256": "16dda2454d140d0a8f3942d4242bf59d7e77b9d67f12454d1efb82f08c2c9afb",
+        "matrix_instructions": [
+          "v_wmma_f32_16x16x16_bf16"
+        ]
+      },
+      "stock_ms": [],
+      "candidate_ms": []
+    }
+  ],
+  "driver_exits": {
+    "solo-trace": 1,
+    "mixed-0": 0,
+    "solo-1": 0,
+    "mixed-1": 0,
+    "solo-0": 0
+  },
+  "prior_family_assessment_exact": null,
+  "candidate_matrix_passed": false,
+  "probe_off_fidelity": {
+    "solo-0": true,
+    "solo-1": true,
+    "mixed-0": true,
+    "mixed-1": true
+  },
+  "timings": [
+    {
+      "site": "layer3-mlp",
+      "m": 1,
+      "rank": 0,
+      "fp32_ms": null,
+      "stock_ms": null,
+      "prior_fp64_ms": 6.455870151519775
+    },
+    {
+      "site": "layer3-mlp",
+      "m": 1,
+      "rank": 1,
+      "fp32_ms": null,
+      "stock_ms": null,
+      "prior_fp64_ms": 0.7720289826393127
+    }
+  ]
+}

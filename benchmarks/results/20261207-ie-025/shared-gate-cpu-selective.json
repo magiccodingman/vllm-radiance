@@ -1,0 +1,278 @@
+{
+  "device": "cpu",
+  "authentic_tp2_operands": true,
+  "cases": [
+    {
+      "rank": 0,
+      "arm": "solo",
+      "size": 1,
+      "source_rows": [
+        0
+      ],
+      "frozen_stock_differences": 0,
+      "stock_one_focal_differences": 0,
+      "stock_one_exact_adjudication": [],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 28,
+      "reference_sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc",
+      "candidate_sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc"
+    },
+    {
+      "rank": 0,
+      "arm": "mixed",
+      "size": 1,
+      "source_rows": [
+        0
+      ],
+      "frozen_stock_differences": 0,
+      "stock_one_focal_differences": 0,
+      "stock_one_exact_adjudication": [],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 28,
+      "reference_sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc",
+      "candidate_sha256": "da9d43e7f6859efc6c790c4ea3b8494ecc1798bbe44f631f8c03580d124551fc"
+    },
+    {
+      "rank": 0,
+      "arm": "mixed",
+      "size": 4,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19
+      ],
+      "frozen_stock_differences": 1,
+      "stock_one_focal_differences": 0,
+      "stock_one_exact_adjudication": [],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 92,
+      "reference_sha256": "3afcb6d1b554e452372368b2d60b9d2f59b87972a4a97b8da45d71d459934e19",
+      "candidate_sha256": "3afcb6d1b554e452372368b2d60b9d2f59b87972a4a97b8da45d71d459934e19"
+    },
+    {
+      "rank": 0,
+      "arm": "mixed",
+      "size": 8,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "frozen_stock_differences": 2,
+      "stock_one_focal_differences": 0,
+      "stock_one_exact_adjudication": [],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 201,
+      "reference_sha256": "5883382c2b54d3211b5db2570d85d84618dba3c9c6a3c55b9f8b58c27f87e247",
+      "candidate_sha256": "5883382c2b54d3211b5db2570d85d84618dba3c9c6a3c55b9f8b58c27f87e247"
+    },
+    {
+      "rank": 0,
+      "arm": "mixed",
+      "size": 32,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "frozen_stock_differences": 6,
+      "stock_one_focal_differences": 0,
+      "stock_one_exact_adjudication": [],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 735,
+      "reference_sha256": "e583dfa9e6f488fb6d3552a2d4935e7062ac1435b6a7dacee04204a21017b838",
+      "candidate_sha256": "e583dfa9e6f488fb6d3552a2d4935e7062ac1435b6a7dacee04204a21017b838"
+    },
+    {
+      "rank": 1,
+      "arm": "solo",
+      "size": 1,
+      "source_rows": [
+        0
+      ],
+      "frozen_stock_differences": 1,
+      "stock_one_focal_differences": 1,
+      "stock_one_exact_adjudication": [
+        {
+          "output": 309,
+          "saved_stock_rounds_exactly": false,
+          "fp64_rounds_exactly": true
+        }
+      ],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 22,
+      "reference_sha256": "a95a4544bf338e93720a3fe1c094123750b6fb7f585cf3a31d1630747e95c831",
+      "candidate_sha256": "a95a4544bf338e93720a3fe1c094123750b6fb7f585cf3a31d1630747e95c831"
+    },
+    {
+      "rank": 1,
+      "arm": "mixed",
+      "size": 1,
+      "source_rows": [
+        0
+      ],
+      "frozen_stock_differences": 0,
+      "stock_one_focal_differences": 1,
+      "stock_one_exact_adjudication": [
+        {
+          "output": 309,
+          "saved_stock_rounds_exactly": false,
+          "fp64_rounds_exactly": true
+        }
+      ],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 22,
+      "reference_sha256": "a95a4544bf338e93720a3fe1c094123750b6fb7f585cf3a31d1630747e95c831",
+      "candidate_sha256": "a95a4544bf338e93720a3fe1c094123750b6fb7f585cf3a31d1630747e95c831"
+    },
+    {
+      "rank": 1,
+      "arm": "mixed",
+      "size": 4,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19
+      ],
+      "frozen_stock_differences": 0,
+      "stock_one_focal_differences": 1,
+      "stock_one_exact_adjudication": [
+        {
+          "output": 309,
+          "saved_stock_rounds_exactly": false,
+          "fp64_rounds_exactly": true
+        }
+      ],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 80,
+      "reference_sha256": "cc8ed125af02bca51ab1c4d2c0417d294f9b1c9b32c8df4e18686947a8fcafa7",
+      "candidate_sha256": "cc8ed125af02bca51ab1c4d2c0417d294f9b1c9b32c8df4e18686947a8fcafa7"
+    },
+    {
+      "rank": 1,
+      "arm": "mixed",
+      "size": 8,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "frozen_stock_differences": 1,
+      "stock_one_focal_differences": 1,
+      "stock_one_exact_adjudication": [
+        {
+          "output": 309,
+          "saved_stock_rounds_exactly": false,
+          "fp64_rounds_exactly": true
+        }
+      ],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 183,
+      "reference_sha256": "4457e8f8486a3bd8d451650dfd623796c57dec71a8541cce2bc477862f9078cb",
+      "candidate_sha256": "4457e8f8486a3bd8d451650dfd623796c57dec71a8541cce2bc477862f9078cb"
+    },
+    {
+      "rank": 1,
+      "arm": "mixed",
+      "size": 32,
+      "source_rows": [
+        0,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "frozen_stock_differences": 4,
+      "stock_one_focal_differences": 1,
+      "stock_one_exact_adjudication": [
+        {
+          "output": 309,
+          "saved_stock_rounds_exactly": false,
+          "fp64_rounds_exactly": true
+        }
+      ],
+      "selective_differences": 0,
+      "reversed_differences": 0,
+      "uncertain": 797,
+      "reference_sha256": "b791ff98098efd8d7d91c8a869887d72fb082be3c08fb2526428b87a4c8cf9f5",
+      "candidate_sha256": "b791ff98098efd8d7d91c8a869887d72fb082be3c08fb2526428b87a4c8cf9f5"
+    }
+  ]
+}

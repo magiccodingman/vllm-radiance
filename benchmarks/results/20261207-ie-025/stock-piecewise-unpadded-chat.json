@@ -1,0 +1,100 @@
+{
+  "implementation": "d484f598883972418f470bf38ea88d64e6fc7c46",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "capture_sizes": [
+    1,
+    2,
+    37,
+    44,
+    177,
+    256
+  ],
+  "rank0": [
+    {
+      "mode": "FULL",
+      "prompt_or_decode_tokens": 1,
+      "input_rows": 1,
+      "descriptor_rows": 1,
+      "steps": 95
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 1,
+      "input_rows": 1,
+      "descriptor_rows": 1,
+      "steps": 1
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 2,
+      "input_rows": 2,
+      "descriptor_rows": 2,
+      "steps": 2
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 4,
+      "input_rows": 4,
+      "descriptor_rows": 4,
+      "steps": 1
+    },
+    {
+      "mode": "PIECEWISE",
+      "prompt_or_decode_tokens": 37,
+      "input_rows": 37,
+      "descriptor_rows": 37,
+      "steps": 1
+    }
+  ],
+  "rank1": [
+    {
+      "mode": "FULL",
+      "prompt_or_decode_tokens": 1,
+      "input_rows": 1,
+      "descriptor_rows": 1,
+      "steps": 95
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 1,
+      "input_rows": 1,
+      "descriptor_rows": 1,
+      "steps": 1
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 2,
+      "input_rows": 2,
+      "descriptor_rows": 2,
+      "steps": 2
+    },
+    {
+      "mode": "NONE",
+      "prompt_or_decode_tokens": 4,
+      "input_rows": 4,
+      "descriptor_rows": 4,
+      "steps": 1
+    },
+    {
+      "mode": "PIECEWISE",
+      "prompt_or_decode_tokens": 37,
+      "input_rows": 37,
+      "descriptor_rows": 37,
+      "steps": 1
+    }
+  ],
+  "chat": {
+    "usage": {
+      "prompt_tokens": 37,
+      "total_tokens": 133,
+      "completion_tokens": 96,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "finish_reason": "length",
+    "expected_city_present": false
+  },
+  "tool_reached": false,
+  "paired_reached": false
+}

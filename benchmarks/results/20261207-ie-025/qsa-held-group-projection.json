@@ -1,0 +1,82 @@
+{
+  "observer_exact": true,
+  "position": 10974,
+  "compression_ratio": 4,
+  "arms": [
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [],
+      "cached_changed": 0,
+      "new_changed": 0,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": []
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [],
+      "cached_changed": 0,
+      "new_changed": 0,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": []
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [
+        2725
+      ],
+      "cached_changed": 0,
+      "new_changed": 1,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": [
+        10903
+      ]
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [],
+      "cached_changed": 0,
+      "new_changed": 0,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": []
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [],
+      "cached_changed": 0,
+      "new_changed": 0,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": []
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "visible": 2743,
+      "cached_groups": 2720,
+      "changed": [
+        2725
+      ],
+      "cached_changed": 0,
+      "new_changed": 1,
+      "changed_activation_tokens": [],
+      "changed_raw_key_tokens": [
+        10903
+      ]
+    }
+  ],
+  "pool_normalization_observed": false
+}

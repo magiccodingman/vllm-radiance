@@ -1,0 +1,81 @@
+{
+  "revision": "f661e44b47f1a455b77a55ef2d2023dacd804fb3",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "references": "same-order stock prefill inputs and independently certified exact QSA result",
+  "contracts_sha256": "833103f1bebf82e4d422404d9b9b956454e132d21756fb94fc6ca9b8ba601af2",
+  "raw_causal_positions_per_owner": 8,
+  "observations": {
+    "focal-first": {
+      "operation": {
+        "label": "focal-first",
+        "rows": 256,
+        "canonical_sha256": "fe272bd6d40e97dcf0012576f43e3ac77862daafd7d4fec855f635f88bfb017b",
+        "stock_sha256": "029bf1d71467a958d5faa719098f31bd64f38b8333f58a9daf4376af96dfe2f9"
+      },
+      "owners": {
+        "focal": {
+          "wire_exact": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          }
+        },
+        "peer": {
+          "wire_exact": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          }
+        }
+      }
+    },
+    "focal-last": {
+      "operation": {
+        "label": "focal-last",
+        "rows": 256,
+        "canonical_sha256": "ec1e01d6fee318c031a982111ff43e1d66974cb2b840e8d6a08462dd16ba22f0",
+        "stock_sha256": "2d1a282757f28b0cb95d49f602fec2e24c5873807ea41fdbdf0c16197fbcf8fd"
+      },
+      "owners": {
+        "focal": {
+          "wire_exact": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          }
+        },
+        "peer": {
+          "wire_exact": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          }
+        }
+      }
+    }
+  }
+}

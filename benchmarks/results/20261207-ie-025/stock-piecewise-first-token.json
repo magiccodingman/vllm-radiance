@@ -1,0 +1,133 @@
+{
+  "implementation": "2814a530b4273a823367fb27cdc739cbf89a1448",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "probe_sha256": "a491e43af55c50dae0eaa61c751c5f1bee868c9a6c2ed6bdf225ca5f0730bf5a",
+  "synthetic_prompt": "Answer with the city name only. What is the capital of Japan?",
+  "max_tokens": 96,
+  "temperature": 0,
+  "prompt_tokens": 37,
+  "arms": {
+    "control": {
+      "prompt_mode": "NONE",
+      "rows": {
+        "head-rank0": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "e5358ac9f15069df86f0a668d3bbb9ec63197e8da911325f007c42460dcc2e99"
+          },
+          {
+            "position": 37,
+            "consumed": 51076,
+            "dtype": "torch.bfloat16",
+            "sha256": "05853583ce35047f806e1194e8dacbb1766c8e4ee8c98a95a2f450ddb51f654d"
+          }
+        ],
+        "head-rank1": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "e5358ac9f15069df86f0a668d3bbb9ec63197e8da911325f007c42460dcc2e99"
+          },
+          {
+            "position": 37,
+            "consumed": 51076,
+            "dtype": "torch.bfloat16",
+            "sha256": "05853583ce35047f806e1194e8dacbb1766c8e4ee8c98a95a2f450ddb51f654d"
+          }
+        ],
+        "logits-rank0": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "8fa4b6d44839ce83c6882faa97ce5b845f01490fce0f5b2be052f03753fbcab0"
+          },
+          {
+            "position": 37,
+            "consumed": 51076,
+            "dtype": "torch.bfloat16",
+            "sha256": "f1881a9bb56f4d0baa7dfc241946588ab2d66e2d746509a04e78908cbc7a7831"
+          }
+        ]
+      },
+      "rank0_prefill": {
+        "mode": "NONE",
+        "prompt_or_decode_tokens": 37,
+        "input_rows": 37,
+        "descriptor_rows": 37
+      },
+      "rank1_prefill": {
+        "mode": "NONE",
+        "prompt_or_decode_tokens": 37,
+        "input_rows": 37,
+        "descriptor_rows": 37
+      },
+      "first_decode_input": 51076,
+      "http_status": 200
+    },
+    "piecewise": {
+      "prompt_mode": "PIECEWISE",
+      "rows": {
+        "head-rank0": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+          },
+          {
+            "position": 37,
+            "consumed": 775,
+            "dtype": "torch.bfloat16",
+            "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+          }
+        ],
+        "head-rank1": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+          },
+          {
+            "position": 37,
+            "consumed": 775,
+            "dtype": "torch.bfloat16",
+            "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+          }
+        ],
+        "logits-rank0": [
+          {
+            "position": 36,
+            "consumed": 248069,
+            "dtype": "torch.bfloat16",
+            "sha256": "858ee414940a74a44545d9006730ad6d48c56c91b84307f0826fc3e142627503"
+          },
+          {
+            "position": 37,
+            "consumed": 775,
+            "dtype": "torch.bfloat16",
+            "sha256": "858ee414940a74a44545d9006730ad6d48c56c91b84307f0826fc3e142627503"
+          }
+        ]
+      },
+      "rank0_prefill": {
+        "mode": "PIECEWISE",
+        "prompt_or_decode_tokens": 37,
+        "input_rows": 37,
+        "descriptor_rows": 37
+      },
+      "rank1_prefill": {
+        "mode": "PIECEWISE",
+        "prompt_or_decode_tokens": 37,
+        "input_rows": 37,
+        "descriptor_rows": 37
+      },
+      "first_decode_input": 775,
+      "http_status": 400
+    }
+  }
+}

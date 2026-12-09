@@ -1,0 +1,67 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -151,6 +151,7 @@
+             rows[f"{layer}:gdn-full-input"] = [sha256(host).hexdigest()]
+             site = "gdn-input"
+         spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
++    report_attention_projections(rank, packed)
+     attention = {}
+     for (size, site), item in ATTENTION_STAGES.items():
+         if size != packed:
+@@ -161,7 +162,7 @@
+                                rows=[sha256(row).hexdigest() for row in row_bytes])
+     path = Path(f"/width-layer-captures/qsa3-attention-rank{rank}.jsonl")
+     with path.open("a") as stream:
+-        print(json.dumps(dict(packed=packed, offsets=ATTENTION_OFFSETS, stages=attention)), file=stream)
++        print(json.dumps(dict(packed=packed, rank=rank, offsets=ATTENTION_OFFSETS, stages=attention)), file=stream)
+     path = Path(f"/width-layer-captures/producer-spans-rank{rank}.jsonl")
+     with path.open("a") as stream:
+         print(json.dumps(dict(packed=packed, rank=rank, spans=spans)), file=stream)
+@@ -187,3 +188,47 @@
+     for i, offset in enumerate(ATTENTION_OFFSETS):
+         item["value"][i].copy_(value[begin + offset])
+     item["placement"].fill_(packed)
++
++
++ATTENTION_PROJECTIONS = {}
++ATTENTION_WEIGHTS = {}
++
++
++def record_attention_projection(layer_name, site, module, activation):
++    packed = len(activation)
++    if packed not in FIRST or ".layers.3." not in layer_name:
++        return
++    weight = module.weight
++    expected_rows = {"qkv": 4608, "output": 2048}[site]
++    if (activation.shape != (packed, 2048) or activation.dtype != torch.bfloat16
++            or weight.shape != (expected_rows, 2048) or weight.dtype != torch.bfloat16
++            or module.bias is not None):
++        raise ValueError("unexpected layer-three projection descriptor")
++    prev = ATTENTION_WEIGHTS.setdefault(site, (weight, type(module.quant_method).__name__))
++    if prev[0] is not weight:
++        raise ValueError("loaded layer-three projection weight changed")
++    item = reserve_buffers(("projection", site), {"input": activation}, {"input": (max(FIRST), 2048)})["input"]
++    ATTENTION_PROJECTIONS[site] = item
++    item["value"][:packed].copy_(activation)
++    item["placement"].fill_(packed)
++
++
++def report_attention_projections(rank, packed):
++    if set(ATTENTION_PROJECTIONS) != {"qkv", "output"}:
++        raise ValueError("missing layer-three projection operand")
++    records = {}
++    for site, item in ATTENTION_PROJECTIONS.items():
++        raw = read_owned(item, packed)[:packed]
++        weight, method = ATTENTION_WEIGHTS[site]
++        loaded = weight.detach().cpu().contiguous().view(torch.uint8).numpy()
++        result_site = "qkv" if site == "qkv" else "projection-output"
++        captured = read_owned(ATTENTION_STAGES[packed, result_site], packed)
++        path = Path(f"/width-layer-captures/layer3-{site}-rank{rank}-m{packed}.pt")
++        with path.open("xb") as stream:
++            torch.save({"activation": raw.contiguous().clone(), "result": captured,
++                        "offsets": ATTENTION_OFFSETS, "first": FIRST[packed]}, stream)
++        records[site] = dict(shape=list(weight.shape), strides=list(weight.stride()),
++                             sha256=sha256(loaded).hexdigest(), method=method)
++    path = Path(f"/width-layer-captures/layer3-weight-rank{rank}-m{packed}.json")
++    with path.open("x") as stream:
++        json.dump(records, stream)

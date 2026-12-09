@@ -1,0 +1,208 @@
+{
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "eager_run": "ie026-qwen4-eager-fixed-mlp-interval-DPvTEVm9",
+  "piecewise_run": "ie026-qwen4-piecewise-mlp-interval-QxoT1jsl",
+  "wire_exact_per_arm": 4,
+  "head_or_score_exact_per_arm": 96,
+  "position": 20,
+  "ranks": {
+    "0": {
+      "eager_mode": "NONE",
+      "graph_mode": "PIECEWISE",
+      "eager_padded": 1,
+      "graph_padded": 20,
+      "rows": [
+        {
+          "layer": 0,
+          "stage": "entry",
+          "eager_shape": [
+            1,
+            8192
+          ],
+          "graph_shape": [
+            20,
+            8192
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "attention-input",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "attention-output",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-hc-residual",
+          "eager_shape": [
+            1,
+            8192
+          ],
+          "graph_shape": [
+            20,
+            8192
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-hc-injection",
+          "eager_shape": [
+            1,
+            4
+          ],
+          "graph_shape": [
+            20,
+            4
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-input",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": false
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-output",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": false
+        }
+      ]
+    },
+    "1": {
+      "eager_mode": "NONE",
+      "graph_mode": "PIECEWISE",
+      "eager_padded": 1,
+      "graph_padded": 20,
+      "rows": [
+        {
+          "layer": 0,
+          "stage": "entry",
+          "eager_shape": [
+            1,
+            8192
+          ],
+          "graph_shape": [
+            20,
+            8192
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "attention-input",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "attention-output",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-hc-residual",
+          "eager_shape": [
+            1,
+            8192
+          ],
+          "graph_shape": [
+            20,
+            8192
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-hc-injection",
+          "eager_shape": [
+            1,
+            4
+          ],
+          "graph_shape": [
+            20,
+            4
+          ],
+          "exact": true
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-input",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": false
+        },
+        {
+          "layer": 0,
+          "stage": "mlp-output",
+          "eager_shape": [
+            1,
+            2048
+          ],
+          "graph_shape": [
+            20,
+            2048
+          ],
+          "exact": false
+        }
+      ]
+    }
+  }
+}

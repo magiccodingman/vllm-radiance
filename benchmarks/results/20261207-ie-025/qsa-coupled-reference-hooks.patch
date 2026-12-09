@@ -1,0 +1,106 @@
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -11,8 +11,9 @@
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
+ _LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
+-if _LAYER not in (7, 11):
+-    raise ValueError("unsupported exact QSA K layer")
++_COUPLED_MODE = os.getenv("RADIANCE_QSA_COUPLED_KEY_MODE", "")
++if _LAYER not in (7, 11) or _COUPLED_MODE not in ("", "calibrate", "apply"):
++    raise ValueError("unsupported exact QSA K configuration")
+ 
+ 
+ def begin(receipt, requests=(), *, apply=True):
+@@ -26,25 +27,31 @@
+         calibrate = os.getenv("RADIANCE_QSA_PIECEWISE_CALIBRATE_KEY") == "1"
+         if apply and calibrate:
+             raise ValueError("stock reference capture and canonical K substitution must run separately")
+-        _SCOPE = dict(receipt, calls=0, apply=apply, calibrate=calibrate, native=native[0] if native else None)
++        routes = {_LAYER: "apply"} if apply else {_LAYER: "calibrate"} if calibrate else {}
++        if _COUPLED_MODE:
++            if routes != {7: "apply"}:
++                raise ValueError("coupled QSA trial requires the sealed layer-7 candidate")
++            routes[11] = _COUPLED_MODE
++        _SCOPE = dict(receipt, calls=set(), routes=routes, native=native[0] if native else None)
+ 
+ 
+ def finish():
+     global _SCOPE
+     scope, _SCOPE = _SCOPE, None
+-    if scope is not None and scope["calls"] != int(scope["apply"] or scope["calibrate"]):
++    if scope is not None and scope["calls"] != set(scope["routes"]):
+         raise ValueError("live PIECEWISE owner did not execute exactly one selected K intervention")
+ 
+ 
+ def substitute(indexer, hidden, raw_q, raw_k):
+-    if _SCOPE is None or not (_SCOPE["apply"] or _SCOPE["calibrate"]) or indexer.layer_id != _LAYER:
++    layer_id = indexer.layer_id
++    if _SCOPE is None or layer_id not in _SCOPE["routes"]:
+         return raw_q, raw_k
+     import torch
+ 
+     if torch.cuda.is_current_stream_capturing():
+         raise ValueError("live canonical K diagnostic requires the QSA eager seam")
+     packed, first, span = (_SCOPE[field] for field in ("packed", "physical", "owned"))
+-    if (_SCOPE["calls"] or span != 1424 or hidden.shape != (packed, 2048)
++    if (layer_id in _SCOPE["calls"] or span != 1424 or hidden.shape != (packed, 2048)
+             or raw_q.shape != (packed, 512) or raw_k.shape != (packed, 128)):
+         raise ValueError("unexpected PIECEWISE owner descriptor")
+     layer = indexer.index_qk_proj
+@@ -58,7 +65,7 @@
+     focal = slice(first, first + span)
+     measured = {name: row_digest(value[focal]) for name, value in
+                 (("input", hidden), ("raw-q", raw_q), ("raw-k", raw_k))}
+-    if _SCOPE["calibrate"]:
++    if _SCOPE["routes"][layer_id] == "calibrate":
+         from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
+ 
+         refs, rationals = [], 0
+@@ -69,15 +76,15 @@
+             rationals += len(proof["rational_coordinates"])
+             refs.append(exact)
+         reference = torch.cat(refs)
+-        _SCOPE["calls"] += 1
++        _SCOPE["calls"].add(layer_id)
+         with (ROOT / f"qsa-piecewise-key-reference-rank{rank}.jsonl").open("a") as out:
+-            print(json.dumps(dict(owner=_SCOPE["owner"], layer=_LAYER, packed=packed, first_row=first,
++            print(json.dumps(dict(owner=_SCOPE["owner"], layer=layer_id, packed=packed, first_row=first,
+                                   rows=measured, weight=digest(weight), rational_words=rationals,
+                                   focal_k_reference=digest(reference))), file=out)
+         return raw_q, raw_k
+-    seal = json.loads(Path(__file__).with_name(f"qsa-layer{_LAYER}-owned-seal.json").read_text())
++    seal = json.loads(Path(__file__).with_name(f"qsa-layer{layer_id}-owned-seal.json").read_text())
+     expected = seal["ranks"][str(rank)][str(packed)]
+-    if (seal["layer"] != _LAYER or seal["span"] != span or expected["first_row"] != first
++    if (seal["layer"] != layer_id or seal["span"] != span or expected["first_row"] != first
+             or measured != expected["rows"] or digest(weight) != seal["weight"]):
+         raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
+@@ -104,14 +111,14 @@
+     if not all(torch.equal(key[part], raw_k[part]) for part in (slice(first), slice(first + span, None))):
+         raise ValueError("exact K substitution escaped the owner scope")
+     changed = int((key[focal].view(torch.int16) != raw_k[focal].view(torch.int16)).any(dim=1).sum())
+-    _SCOPE["calls"] += 1
++    _SCOPE["calls"].add(layer_id)
+     with (ROOT / f"qsa-piecewise-owned-key-rank{rank}.jsonl").open("a") as out:
+-        public_scope = {key: value for key, value in _SCOPE.items() if key not in {"native", "apply", "calibrate"}}
++        public_scope = {key: value for key, value in _SCOPE.items() if key not in {"native", "routes", "calls"}}
+         if timing:
+             public_scope.update(projection_ms=start.elapsed_time(projected),
+                                 assembly_ms=projected.elapsed_time(assembled),
+                                 total_ms=start.elapsed_time(assembled))
+-        print(json.dumps(dict(public_scope, layer=_LAYER, reference_key_sha256=realized, changed_key_rows=changed,
++        print(json.dumps(dict(public_scope, calls=1, layer=layer_id, reference_key_sha256=realized, changed_key_rows=changed,
+                               raw_query_stock=True, peer_key_stock=True)), file=out)
+     return raw_q, key
+ 
+@@ -126,6 +133,6 @@
+     if not 0 <= offset < _SCOPE["owned"] or positions.shape != (_SCOPE["packed"],):
+         raise ValueError("unexpected PIECEWISE cutoff observer geometry")
+     row = _SCOPE["physical"] + offset
+-    if int(positions[row]) != position or _SCOPE["calls"] != int(_SCOPE["apply"] or _SCOPE["calibrate"]):
++    if int(positions[row]) != position or _SCOPE["calls"] != set(_SCOPE["routes"]):
+         raise ValueError("live selector does not own the expected cutoff row")
+-    return SelectorReceipt(_SCOPE["apply"]), _SCOPE["native"], row, None
++    return SelectorReceipt(11 in _SCOPE["calls"] and _SCOPE["routes"][11] == "apply"), _SCOPE["native"], row, None

@@ -1,0 +1,1717 @@
+{
+  "physical_execution": "sequential isolated",
+  "source_manifest": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-0-device-a-resume-rank0-m1737.pt": "2f0df498e4da5cdc49920a4b5597013f5caf713a4f78f599ebee1a8715f4889c",
+    "hc-gemm-0-device-a-resume-rank0-m1738.pt": "6c73a08f4844b564e6c3a47fc8d56d406f2925f12206b0ceab7b56d43f84bc22",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-0-device-a-resume-rank1-m1737.pt": "1499f70730028f64d114fb7e32bf8c1cd6923a030e793a52391893f86a2f0896",
+    "hc-gemm-0-device-a-resume-rank1-m1738.pt": "2260a4693b8d17a3193819bb1ccf3046b6e7b205c3b06fe48a9d6231511577d2"
+  },
+  "devices": [
+    {
+      "device": "renderD128",
+      "pci": "0000:03:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "paired live HC-up operands; experimental invariant gate control",
+      "results": [
+        {
+          "rank": 0,
+          "authenticated_pair_rows": 1735,
+          "sampled_rows": [
+            0,
+            55,
+            111,
+            167,
+            223,
+            279,
+            335,
+            391,
+            447,
+            503,
+            559,
+            615,
+            671,
+            727,
+            783,
+            839,
+            894,
+            950,
+            1006,
+            1062,
+            1118,
+            1174,
+            1230,
+            1286,
+            1342,
+            1398,
+            1454,
+            1510,
+            1566,
+            1622,
+            1678,
+            1734
+          ],
+          "integer_words": 64,
+          "historical_gate_reference": {
+            "differences": 23,
+            "max_absolute_error": 0.0625,
+            "first_differing_positions": [
+              [
+                3,
+                2545
+              ],
+              [
+                4,
+                3936
+              ],
+              [
+                5,
+                499
+              ],
+              [
+                5,
+                6229
+              ],
+              [
+                5,
+                7747
+              ],
+              [
+                8,
+                4149
+              ],
+              [
+                14,
+                6926
+              ],
+              [
+                15,
+                6786
+              ],
+              [
+                16,
+                4188
+              ],
+              [
+                17,
+                2256
+              ],
+              [
+                18,
+                5701
+              ],
+              [
+                19,
+                3480
+              ],
+              [
+                19,
+                7545
+              ],
+              [
+                20,
+                2056
+              ],
+              [
+                21,
+                6170
+              ],
+              [
+                24,
+                192
+              ]
+            ]
+          },
+          "invariant_replay_differences": 0,
+          "variants": {
+            "dual": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.03368999809026718
+            },
+            "group2": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.038621000945568085
+            }
+          }
+        },
+        {
+          "rank": 1,
+          "authenticated_pair_rows": 1735,
+          "sampled_rows": [
+            0,
+            55,
+            111,
+            167,
+            223,
+            279,
+            335,
+            391,
+            447,
+            503,
+            559,
+            615,
+            671,
+            727,
+            783,
+            839,
+            894,
+            950,
+            1006,
+            1062,
+            1118,
+            1174,
+            1230,
+            1286,
+            1342,
+            1398,
+            1454,
+            1510,
+            1566,
+            1622,
+            1678,
+            1734
+          ],
+          "integer_words": 64,
+          "historical_gate_reference": {
+            "differences": 23,
+            "max_absolute_error": 0.0625,
+            "first_differing_positions": [
+              [
+                3,
+                2545
+              ],
+              [
+                4,
+                3936
+              ],
+              [
+                5,
+                499
+              ],
+              [
+                5,
+                6229
+              ],
+              [
+                5,
+                7747
+              ],
+              [
+                8,
+                4149
+              ],
+              [
+                14,
+                6926
+              ],
+              [
+                15,
+                6786
+              ],
+              [
+                16,
+                4188
+              ],
+              [
+                17,
+                2256
+              ],
+              [
+                18,
+                5701
+              ],
+              [
+                19,
+                3480
+              ],
+              [
+                19,
+                7545
+              ],
+              [
+                20,
+                2056
+              ],
+              [
+                21,
+                6170
+              ],
+              [
+                24,
+                192
+              ]
+            ]
+          },
+          "invariant_replay_differences": 0,
+          "variants": {
+            "dual": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.022280000150203705
+            },
+            "group2": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.021560000255703926
+            }
+          }
+        }
+      ]
+    },
+    {
+      "device": "renderD129",
+      "pci": "0000:06:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "paired live HC-up operands; experimental invariant gate control",
+      "results": [
+        {
+          "rank": 0,
+          "authenticated_pair_rows": 1735,
+          "sampled_rows": [
+            0,
+            55,
+            111,
+            167,
+            223,
+            279,
+            335,
+            391,
+            447,
+            503,
+            559,
+            615,
+            671,
+            727,
+            783,
+            839,
+            894,
+            950,
+            1006,
+            1062,
+            1118,
+            1174,
+            1230,
+            1286,
+            1342,
+            1398,
+            1454,
+            1510,
+            1566,
+            1622,
+            1678,
+            1734
+          ],
+          "integer_words": 64,
+          "historical_gate_reference": {
+            "differences": 23,
+            "max_absolute_error": 0.0625,
+            "first_differing_positions": [
+              [
+                3,
+                2545
+              ],
+              [
+                4,
+                3936
+              ],
+              [
+                5,
+                499
+              ],
+              [
+                5,
+                6229
+              ],
+              [
+                5,
+                7747
+              ],
+              [
+                8,
+                4149
+              ],
+              [
+                14,
+                6926
+              ],
+              [
+                15,
+                6786
+              ],
+              [
+                16,
+                4188
+              ],
+              [
+                17,
+                2256
+              ],
+              [
+                18,
+                5701
+              ],
+              [
+                19,
+                3480
+              ],
+              [
+                19,
+                7545
+              ],
+              [
+                20,
+                2056
+              ],
+              [
+                21,
+                6170
+              ],
+              [
+                24,
+                192
+              ]
+            ]
+          },
+          "invariant_replay_differences": 0,
+          "variants": {
+            "dual": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.024800999090075493
+            },
+            "group2": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.021320000290870667
+            }
+          }
+        },
+        {
+          "rank": 1,
+          "authenticated_pair_rows": 1735,
+          "sampled_rows": [
+            0,
+            55,
+            111,
+            167,
+            223,
+            279,
+            335,
+            391,
+            447,
+            503,
+            559,
+            615,
+            671,
+            727,
+            783,
+            839,
+            894,
+            950,
+            1006,
+            1062,
+            1118,
+            1174,
+            1230,
+            1286,
+            1342,
+            1398,
+            1454,
+            1510,
+            1566,
+            1622,
+            1678,
+            1734
+          ],
+          "integer_words": 64,
+          "historical_gate_reference": {
+            "differences": 23,
+            "max_absolute_error": 0.0625,
+            "first_differing_positions": [
+              [
+                3,
+                2545
+              ],
+              [
+                4,
+                3936
+              ],
+              [
+                5,
+                499
+              ],
+              [
+                5,
+                6229
+              ],
+              [
+                5,
+                7747
+              ],
+              [
+                8,
+                4149
+              ],
+              [
+                14,
+                6926
+              ],
+              [
+                15,
+                6786
+              ],
+              [
+                16,
+                4188
+              ],
+              [
+                17,
+                2256
+              ],
+              [
+                18,
+                5701
+              ],
+              [
+                19,
+                3480
+              ],
+              [
+                19,
+                7545
+              ],
+              [
+                20,
+                2056
+              ],
+              [
+                21,
+                6170
+              ],
+              [
+                24,
+                192
+              ]
+            ]
+          },
+          "invariant_replay_differences": 0,
+          "variants": {
+            "dual": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.021841000765562057
+            },
+            "group2": {
+              "reference": {
+                "differences": 24,
+                "max_absolute_error": 0.03125,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    4,
+                    3936
+                  ],
+                  [
+                    5,
+                    6229
+                  ],
+                  [
+                    5,
+                    7747
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    14,
+                    6926
+                  ],
+                  [
+                    15,
+                    6786
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    19,
+                    7545
+                  ],
+                  [
+                    20,
+                    2056
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    21,
+                    6170
+                  ],
+                  [
+                    24,
+                    192
+                  ]
+                ]
+              },
+              "historical_gate": {
+                "differences": 21,
+                "max_absolute_error": 0.0625,
+                "first_differing_positions": [
+                  [
+                    1,
+                    6919
+                  ],
+                  [
+                    3,
+                    2545
+                  ],
+                  [
+                    3,
+                    6225
+                  ],
+                  [
+                    5,
+                    499
+                  ],
+                  [
+                    8,
+                    4149
+                  ],
+                  [
+                    9,
+                    6918
+                  ],
+                  [
+                    14,
+                    1768
+                  ],
+                  [
+                    16,
+                    4188
+                  ],
+                  [
+                    17,
+                    2256
+                  ],
+                  [
+                    18,
+                    5701
+                  ],
+                  [
+                    19,
+                    3480
+                  ],
+                  [
+                    19,
+                    6859
+                  ],
+                  [
+                    20,
+                    6436
+                  ],
+                  [
+                    24,
+                    6737
+                  ],
+                  [
+                    26,
+                    6618
+                  ],
+                  [
+                    26,
+                    7732
+                  ]
+                ]
+              },
+              "integer_word_differences": 0,
+              "packed_placement_differences": [
+                0,
+                0
+              ],
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "m32_ms": 0.021040000021457672
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

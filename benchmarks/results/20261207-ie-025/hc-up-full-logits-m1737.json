@@ -1,0 +1,123 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "observer_runner_sha256": "6d1f89c667aad6a9031c246dac5f4e2f5b72209e36e72cfb6d4869977f263370",
+  "stock_receipt": "hc-up-full-logits-stock.json",
+  "intervention_receipt": "hc-up-causal-m1737.json",
+  "scope": "Historical Qwen4 FP8 TP2 eager, M1737 only. Pre-mask full-vocabulary scores. Compare positions with identical emitted prefixes, including the first disagreement; later positions are excluded.",
+  "stock_self_control": {
+    "compared": 8,
+    "changed_values": 0
+  },
+  "evidence": {
+    "capture_preserved_prior_intervention": true,
+    "matched_history": [
+      {
+        "client": 0,
+        "offset": 0,
+        "stock_sha256": "e19bb2bf512a3b29f2ac3dff578e9d4b26dab229a6de081b04c6c0db74bc5c70",
+        "candidate_sha256": "deeae954c3e6044187de0b29096c5bde31258baa1295a477c1d357fd0f2778aa",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 247204,
+          "max_abs_logit_delta": 3.71875,
+          "rms_logit_delta": 0.7743741365652971,
+          "kl_from_first": 0.5135656525794894,
+          "chosen_logprob_delta": -0.9820205096383248,
+          "same_top_token": false,
+          "top_margin_first": 1.375,
+          "top_margin_second": 0.875
+        }
+      },
+      {
+        "client": 1,
+        "offset": 0,
+        "stock_sha256": "6c7fef62f06e04ea9f509b5b52d5eb78ea6cebcec58ffec0685ccdce506ab305",
+        "candidate_sha256": "6c7fef62f06e04ea9f509b5b52d5eb78ea6cebcec58ffec0685ccdce506ab305",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 0.875,
+          "top_margin_second": 0.875
+        }
+      },
+      {
+        "client": 1,
+        "offset": 1,
+        "stock_sha256": "d086513d9bee75e141596380e5706f3c1a0ce48c7f662be7b11ecf9e938643c0",
+        "candidate_sha256": "d086513d9bee75e141596380e5706f3c1a0ce48c7f662be7b11ecf9e938643c0",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 7.0,
+          "top_margin_second": 7.0
+        }
+      },
+      {
+        "client": 1,
+        "offset": 2,
+        "stock_sha256": "4a93a9a82e88a5b4eca2349d56820cc18c5cc8e04ec23e76ee3a4fe0627ef302",
+        "candidate_sha256": "4a93a9a82e88a5b4eca2349d56820cc18c5cc8e04ec23e76ee3a4fe0627ef302",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 2.5,
+          "top_margin_second": 2.5
+        }
+      },
+      {
+        "client": 1,
+        "offset": 3,
+        "stock_sha256": "f1f967af4d6e56414dcd92f35c74fba747a4e436b32364ecbb1bfed314e073b1",
+        "candidate_sha256": "f1f967af4d6e56414dcd92f35c74fba747a4e436b32364ecbb1bfed314e073b1",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 0.0,
+          "top_margin_second": 0.0
+        }
+      }
+    ],
+    "excluded": [
+      {
+        "client": 0,
+        "offset": 1,
+        "reason": "generated history diverged"
+      },
+      {
+        "client": 0,
+        "offset": 2,
+        "reason": "generated history diverged"
+      },
+      {
+        "client": 0,
+        "offset": 3,
+        "reason": "generated history diverged"
+      }
+    ]
+  }
+}

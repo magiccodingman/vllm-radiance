@@ -1,0 +1,41 @@
+{
+  "plain": {
+    "exit": 0,
+    "elapsed_s": 0.414040562001901,
+    "final_result": true
+  },
+  "wrapped": {
+    "exit": 0,
+    "elapsed_s": 0.41419897900050273,
+    "final_result": true,
+    "index": {
+      "status": "complete",
+      "requests": {
+        "ok": 4
+      },
+      "stages": {
+        "single_stream": {
+          "status": "result",
+          "elapsed_ns": 140971764
+        }
+      }
+    }
+  },
+  "interrupted": {
+    "exit": -15,
+    "elapsed_s": 0.3569206510001095,
+    "final_result": false,
+    "index": {
+      "status": "incomplete",
+      "requests": {
+        "ok": 3
+      },
+      "stages": {
+        "single_stream": {
+          "status": "start",
+          "elapsed_ns": null
+        }
+      }
+    }
+  }
+}

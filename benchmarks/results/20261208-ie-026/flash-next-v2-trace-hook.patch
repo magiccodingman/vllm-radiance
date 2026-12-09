@@ -1,0 +1,13 @@
+--- a/vllm/v1/worker/gpu/model_runner.py
++++ b/vllm/v1/worker/gpu/model_runner.py
+@@ -1633,7 +1633,10 @@
+             self.ec_connector.no_forward(scheduler_output).ec_connector_output,
+         )
+ 
++    from flashnext_roctx import trace_focal
++
+     @torch.inference_mode()
++    @trace_focal
+     def execute_model(
+         self,
+         scheduler_output: SchedulerOutput,

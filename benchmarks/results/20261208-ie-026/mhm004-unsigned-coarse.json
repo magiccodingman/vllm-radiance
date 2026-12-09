@@ -1,0 +1,39 @@
+{
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "gpu": "gfx1201",
+  "matrix": {
+    "m": 1,
+    "n": 64,
+    "k": 2048
+  },
+  "output_word_encoding": "uint16 BF16 bits",
+  "cases": [
+    {
+      "a_coarse": 2147483648,
+      "b_coarse": 1077936128,
+      "deferred": 64,
+      "output_word": 17665
+    },
+    {
+      "a_coarse": 1077936128,
+      "b_coarse": 2147483648,
+      "deferred": 64,
+      "output_word": 17665
+    },
+    {
+      "a_coarse": 4278190080,
+      "b_coarse": 1075847168,
+      "deferred": 64,
+      "output_word": 17792,
+      "previous_signed_radius_word": 17791
+    },
+    {
+      "a_coarse": 1075847168,
+      "b_coarse": 4278190080,
+      "deferred": 64,
+      "output_word": 17792,
+      "previous_signed_radius_word": 17791
+    }
+  ],
+  "heldout_serving": "attempt stopped at first marked prompt because fixture dependency shadowed image diagnostic package; isolate fixture-only PYTHONPATH before retry"
+}

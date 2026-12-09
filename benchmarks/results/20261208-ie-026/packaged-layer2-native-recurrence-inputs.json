@@ -1,0 +1,345 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "path": "chunk",
+      "state": [
+        {
+          "query_start": 1294,
+          "query_stop": 2718,
+          "query_offsets": [
+            0,
+            1294,
+            2718
+          ],
+          "slot": 9,
+          "state_sha256": "3dd01ac3825c9d764a6b2fc7994e29b5362ea27e2dce136fad97449a1aa28f2c"
+        },
+        {
+          "query_start": 1301,
+          "query_stop": 2725,
+          "query_offsets": [
+            0,
+            1301,
+            2725
+          ],
+          "slot": 25,
+          "state_sha256": "3dd01ac3825c9d764a6b2fc7994e29b5362ea27e2dce136fad97449a1aa28f2c"
+        }
+      ],
+      "initial_state_exact": true,
+      "operands": {
+        "q": {
+          "differing_rows": 9,
+          "first_offsets": [
+            108,
+            491,
+            492,
+            494,
+            496,
+            747,
+            750,
+            1004,
+            1260
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "k": {
+          "differing_rows": 8,
+          "first_offsets": [
+            370,
+            495,
+            496,
+            497,
+            498,
+            621,
+            1006,
+            1266
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "v": {
+          "differing_rows": 11,
+          "first_offsets": [
+            239,
+            240,
+            367,
+            496,
+            879,
+            880,
+            882,
+            883,
+            1010,
+            1260,
+            1263
+          ],
+          "strides": [
+            [
+              2048,
+              128,
+              1
+            ],
+            [
+              2048,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "g": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        },
+        "beta": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        }
+      },
+      "earlier_stage_differences": {
+        "hip-input": [],
+        "qkvz": [],
+        "ba": [],
+        "post-conv": [],
+        "core": [
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "gate-z": [],
+        "normalized": [
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "attention-output": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ]
+      }
+    },
+    "1": {
+      "path": "chunk",
+      "state": [
+        {
+          "query_start": 1294,
+          "query_stop": 2718,
+          "query_offsets": [
+            0,
+            1294,
+            2718
+          ],
+          "slot": 9,
+          "state_sha256": "2f755ba3c2974783163de2eb4eb474c080bca0f85861b7e558457af01f518cf6"
+        },
+        {
+          "query_start": 1301,
+          "query_stop": 2725,
+          "query_offsets": [
+            0,
+            1301,
+            2725
+          ],
+          "slot": 25,
+          "state_sha256": "2f755ba3c2974783163de2eb4eb474c080bca0f85861b7e558457af01f518cf6"
+        }
+      ],
+      "initial_state_exact": true,
+      "operands": {
+        "q": {
+          "differing_rows": 6,
+          "first_offsets": [
+            108,
+            112,
+            237,
+            238,
+            366,
+            621
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "k": {
+          "differing_rows": 6,
+          "first_offsets": [
+            114,
+            115,
+            369,
+            620,
+            1134,
+            1391
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "v": {
+          "differing_rows": 8,
+          "first_offsets": [
+            114,
+            237,
+            242,
+            243,
+            620,
+            1006,
+            1009,
+            1262
+          ],
+          "strides": [
+            [
+              2048,
+              128,
+              1
+            ],
+            [
+              2048,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "g": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        },
+        "beta": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        }
+      },
+      "earlier_stage_differences": {
+        "hip-input": [],
+        "qkvz": [],
+        "ba": [],
+        "post-conv": [],
+        "core": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "gate-z": [],
+        "normalized": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "attention-output": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ]
+      }
+    }
+  },
+  "run": "ie026-qwen4-layer2-owned-state-mZGxKaG4",
+  "control": "ie026-qwen4-layer2-gdn-urFWXqKX",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "config_sha256": {
+    "gdn.py": "9ce654175bd08bfd3fdc83232a6c5a5e896912f1f7bb5ec5ab786c735811c7b2",
+    "early_producer_probe.py": "7c76f680ccd66ced52774cfec23b0abebead6cf95da0c6595cc6df14be76d78f",
+    "observer_backend.py": "288bf2271b397f28fe52837a14d59abb8469b874be57fba33c2eebd6dda961d4",
+    "inputs.sha256": "c17f84d2ea9a6ee97672a6b804d87e0d8279f3f36479928043176433cdc106a8"
+  },
+  "scope": "Exact focal initial recurrent state, and native q/k/v/g/beta rows bound to two live 1424-row spans per rank. Cross-placement differences on entry exclude recurrence as the first measured producer. Upstream QKV projection, convolution inputs/state and L2 preparation remain to be separated."
+}

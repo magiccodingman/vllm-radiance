@@ -1,0 +1,466 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "roles": {
+        "qkv": {
+          "shape": [
+            4608,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.09032200276851654,
+              "stock_ms": 0.10852199792861938
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.0857509970664978,
+              "stock_ms": 0.07072100043296814
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 1.075310410669772e-05,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08570099622011185,
+              "stock_ms": 0.08180200308561325
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 1.075310410669772e-05,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.40367600321769714,
+              "stock_ms": 0.25052300095558167
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.1002156458393983e-08,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.6998909711837769,
+              "stock_ms": 0.4348269999027252
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.6845800280570984,
+              "stock_ms": 0.4409570097923279
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false
+        },
+        "output": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 2.6253770268880317e-09,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.060440998524427414,
+              "stock_ms": 0.036761000752449036
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 2.6253770268880317e-09,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.05745000019669533,
+              "stock_ms": 0.036920998245477676
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.05750099942088127,
+              "stock_ms": 0.04156100004911423
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.1847119927406311,
+              "stock_ms": 0.1559620052576065
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3268750011920929,
+              "stock_ms": 0.22020399570465088
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3277449905872345,
+              "stock_ms": 0.21747300028800964
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "roles": {
+        "qkv": {
+          "shape": [
+            4608,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.4369667244172888e-06,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08813100308179855,
+              "stock_ms": 0.07312099635601044
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.4369667244172888e-06,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08826199918985367,
+              "stock_ms": 0.0729610025882721
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.09181100130081177,
+              "stock_ms": 0.07172100245952606
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.39824599027633667,
+              "stock_ms": 0.2547439932823181
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.7026100158691406,
+              "stock_ms": 0.44236600399017334
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.6751700043678284,
+              "stock_ms": 0.44228699803352356
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false
+        },
+        "output": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.05795099958777428,
+              "stock_ms": 0.036761000752449036
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.05993099883198738,
+              "stock_ms": 0.03728000074625015
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.05775099992752075,
+              "stock_ms": 0.04176099970936775
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.1911119967699051,
+              "stock_ms": 0.15806299448013306
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3274950087070465,
+              "stock_ms": 0.22196300327777863
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.33263498544692993,
+              "stock_ms": 0.2184929996728897
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false
+        }
+      }
+    }
+  ],
+  "custody": "two real TP rank shards, sequential replay on one physical gfx1201",
+  "ready_vram_point_samples": {
+    "target-vram-point.json": {
+      "gpu_data": [
+        {
+          "gpu": 0,
+          "mem_usage": {
+            "total_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_vram": {
+              "value": 16429,
+              "unit": "MB"
+            },
+            "free_vram": {
+              "value": 16195,
+              "unit": "MB"
+            },
+            "total_visible_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_visible_vram": {
+              "value": 16429,
+              "unit": "MB"
+            },
+            "free_visible_vram": {
+              "value": 16195,
+              "unit": "MB"
+            },
+            "total_gtt": {
+              "value": 30432,
+              "unit": "MB"
+            },
+            "used_gtt": {
+              "value": 20,
+              "unit": "MB"
+            },
+            "free_gtt": {
+              "value": 30412,
+              "unit": "MB"
+            }
+          }
+        },
+        {
+          "gpu": 1,
+          "mem_usage": {
+            "total_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_vram": {
+              "value": 16429,
+              "unit": "MB"
+            },
+            "free_vram": {
+              "value": 16195,
+              "unit": "MB"
+            },
+            "total_visible_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_visible_vram": {
+              "value": 16429,
+              "unit": "MB"
+            },
+            "free_visible_vram": {
+              "value": 16195,
+              "unit": "MB"
+            },
+            "total_gtt": {
+              "value": 30432,
+              "unit": "MB"
+            },
+            "used_gtt": {
+              "value": 14,
+              "unit": "MB"
+            },
+            "free_gtt": {
+              "value": 30418,
+              "unit": "MB"
+            }
+          }
+        }
+      ]
+    },
+    "verifier-vram-point.json": {
+      "gpu_data": [
+        {
+          "gpu": 0,
+          "mem_usage": {
+            "total_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_vram": {
+              "value": 17381,
+              "unit": "MB"
+            },
+            "free_vram": {
+              "value": 15243,
+              "unit": "MB"
+            },
+            "total_visible_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_visible_vram": {
+              "value": 17381,
+              "unit": "MB"
+            },
+            "free_visible_vram": {
+              "value": 15243,
+              "unit": "MB"
+            },
+            "total_gtt": {
+              "value": 30432,
+              "unit": "MB"
+            },
+            "used_gtt": {
+              "value": 20,
+              "unit": "MB"
+            },
+            "free_gtt": {
+              "value": 30412,
+              "unit": "MB"
+            }
+          }
+        },
+        {
+          "gpu": 1,
+          "mem_usage": {
+            "total_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_vram": {
+              "value": 17381,
+              "unit": "MB"
+            },
+            "free_vram": {
+              "value": 15243,
+              "unit": "MB"
+            },
+            "total_visible_vram": {
+              "value": 32624,
+              "unit": "MB"
+            },
+            "used_visible_vram": {
+              "value": 17381,
+              "unit": "MB"
+            },
+            "free_visible_vram": {
+              "value": 15243,
+              "unit": "MB"
+            },
+            "total_gtt": {
+              "value": 30432,
+              "unit": "MB"
+            },
+            "used_gtt": {
+              "value": 14,
+              "unit": "MB"
+            },
+            "free_gtt": {
+              "value": 30418,
+              "unit": "MB"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "host_memavailable_min_kib": 36956872
+}

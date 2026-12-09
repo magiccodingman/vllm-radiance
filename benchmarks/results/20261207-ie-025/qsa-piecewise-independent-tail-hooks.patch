@@ -1,0 +1,102 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -753,7 +753,7 @@
+         _ie015_qsa_boundary(self, "selected", selected)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id == 3:
++        if self.indexer.layer_id == 11:
+             long_tap("qsa-main-slots", main_metadata.slot_mapping)
+             long_tap("qsa-token-to-req", indexer_metadata.token_to_req)
+             long_tap("qsa-selected", selected)
+@@ -783,7 +783,7 @@
+             gate[num_tokens:].zero_()
+         assert query is not None
+         _ie015_qsa_boundary(self, "query", query)
+-        if self.indexer.layer_id == 3:
++        if self.indexer.layer_id == 11:
+             long_tap("qsa-main-query", query)
+         impl.forward(
+             self,
+@@ -802,7 +802,7 @@
+         qkv, _ = self.qkv_proj(hidden_states)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id == 3:
++        if self.indexer.layer_id == 11:
+             long_tap("qsa-main-qkv", qkv)
+         num_tokens = hidden_states.shape[0]
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+@@ -833,7 +833,7 @@
+             flat_output = flat_output * torch.sigmoid(gate.view(num_tokens, -1))
+             _ie015_qsa_boundary(self, "sparse-output", attn_output)
+             _ie015_qsa_boundary(self, "projection-input", flat_output)
+-            if self.indexer.layer_id == 3:
++            if self.indexer.layer_id == 11:
+                 long_tap("qsa-sparse-output", attn_output)
+                 long_tap("qsa-projection-input", flat_output)
+             output, _ = self.o_proj(flat_output)
+@@ -869,7 +869,7 @@
+             flat_output = flat_output * torch.sigmoid(gate)
+         _ie015_qsa_boundary(self, "sparse-output", attn_output)
+         _ie015_qsa_boundary(self, "projection-input", flat_output)
+-        if self.indexer.layer_id == 3:
++        if self.indexer.layer_id == 11:
+             long_tap("qsa-sparse-output", attn_output)
+             long_tap("qsa-projection-input", flat_output)
+         output, _ = self.o_proj(flat_output)
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -426,7 +426,7 @@
+             has_prefill=metadata.num_prefills > 0,
+             trace_selector=self.layer_id == 35,
+             trace_prefill_selector=self.layer_id == selector_layer(),
+-            trace_long_selector=self.layer_id == 3,
++            trace_long_selector=self.layer_id == 11,
+         )
+ 
+     def forward(
+@@ -474,7 +474,7 @@
+             projected_q, raw_keys = self.project(hidden_states)
+             from qsa_long_boundary_trace import tap as long_tap
+ 
+-            if self.layer_id == 3:
++            if self.layer_id == 11:
+                 long_tap("qsa-index-raw-q", projected_q)
+                 long_tap("qsa-index-raw-k", raw_keys)
+             q, main_outputs = self._fused_prepare(
+@@ -496,7 +496,7 @@
+                 raw_metadata,
+                 compressed_metadata,
+             )
+-        if attn.use_fused_qsa_prepare and self.layer_id == 3:
++        if attn.use_fused_qsa_prepare and self.layer_id == 11:
+             long_tap("qsa-index-prepared-q", q)
+         if self.skip_topk:
+             if out is None:
+--- a/prefill_selector_receipt.py
++++ b/prefill_selector_receipt.py
+@@ -30,6 +30,14 @@
+                 tensor = tensor[:visible]
+             payload = tensor.contiguous().view(torch.uint8).numpy().tobytes()
+             fingerprints[key] = sha256(payload).hexdigest()
++        membership = {}
++        if os.getenv("RADIANCE_QSA_CUTOFF_MEMBERSHIP") == "1":
++            for name in ("blocks", "selected"):
++                indices = self.values[name].flatten()
++                present = indices[indices >= 0].sort().values
++                payload = present.contiguous().view(torch.uint8).numpy().tobytes()
++                membership[f"{name}_membership"] = sha256(payload).hexdigest()
++                membership[f"{name}_valid"] = present.numel()
+         rank = torch.distributed.get_rank()
+         if os.getenv("RADIANCE_QSA_COMPRESSED_KEY_GROUPS") == "1":
+             keys = self.values["key-bytes"][:visible]
+@@ -51,7 +59,7 @@
+             with margin_path.open("a") as out:
+                 print(json.dumps(dict(owner=request, position=int(self.values["position"].item()),
+                                       visible=visible, budget=self.ie016_metadata["block_topk"],
+-                                      fingerprints=fingerprints, **margin)), file=out)
++                                      fingerprints=fingerprints, **margin, **membership)), file=out)
+         path = Path(f"/width-layer-captures/ie024-selector-prefill-rank{rank}.jsonl")
+         with path.open("a") as out:
+             print(json.dumps(dict(owner=request, physical_row=row,

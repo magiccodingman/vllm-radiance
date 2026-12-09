@@ -1,0 +1,12 @@
+--- a/gpu_model_runner.py
++++ b/gpu_model_runner.py
+@@ -4598,6 +4598,9 @@
+ 
+                 sample_hidden_states = hidden_states[logits_indices]
+                 logits = self.model.compute_logits(sample_hidden_states)
++                from qwen38_native_verifier_trace import capture as trace_native_verifier
++                trace_native_verifier(self, scheduler_output, self.input_ids.gpu, positions,
++                                      logits_indices, sample_hidden_states, logits)
+             else:
+                 # Rare case.
+                 assert not self.is_pooling_model

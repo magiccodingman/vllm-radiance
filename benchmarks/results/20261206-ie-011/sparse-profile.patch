@@ -1,0 +1,22 @@
+--- native-qsa.py
++++ diagnostic-qsa.py
+@@ -1219,6 +1219,8 @@
+     block_table: torch.Tensor,
+     token_to_req: torch.Tensor,
+     out: torch.Tensor | None = None,
++    *,
++    profile_base_programs: int | None = None,
+ ) -> torch.Tensor:
+     """Run sparse GQA directly over paged bf16 or fp8 K/V caches."""
+     if not q.is_cuda or not HAS_TRITON:
+@@ -1263,6 +1265,10 @@
+     group_size = q.shape[1] // k_cache.shape[2]
+     block_m = triton.next_power_of_2(group_size)
+     base_programs = q.shape[0] * k_cache.shape[2]
++    if profile_base_programs is not None:
++        if profile_base_programs <= 0:
++            raise ValueError("invalid reference dispatch geometry")
++        base_programs = profile_base_programs
+     cdna_version = get_cdna_version()
+     cdna_bf16 = cdna_version in (3, 4) and k_cache.dtype == torch.bfloat16
+     if cdna_bf16:

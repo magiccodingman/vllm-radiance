@@ -1,0 +1,289 @@
+{
+  "projection": {
+    "0": {
+      "baseline": {
+        "packed": 2846,
+        "physical": 1422,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 132
+      },
+      "swap": {
+        "packed": 2846,
+        "physical": 1422,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 132
+      },
+      "later-peer": {
+        "packed": 2853,
+        "physical": 0,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 128
+      }
+    },
+    "1": {
+      "baseline": {
+        "packed": 2846,
+        "physical": 1422,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 132
+      },
+      "swap": {
+        "packed": 2846,
+        "physical": 1422,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 132
+      },
+      "later-peer": {
+        "packed": 2853,
+        "physical": 0,
+        "span": 1424,
+        "reference_sha256": "94eabf80f27af5393e4ce50111dc4071be881b6f9d2fa3dceaa0a7d79b17507a",
+        "peer_query_stock": true,
+        "changed_query_rows": 128
+      }
+    }
+  },
+  "first_changed_token": {
+    "swap": null,
+    "later-peer": null
+  },
+  "control_spans": {
+    "0": {
+      "swap": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      },
+      "later-peer": {
+        "qsa-sparse-output": [
+          11479,
+          11756
+        ],
+        "qsa-output": [
+          11479,
+          11756
+        ]
+      }
+    },
+    "1": {
+      "swap": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      },
+      "later-peer": {
+        "qsa-sparse-output": [
+          11479,
+          11756
+        ],
+        "qsa-output": [
+          11479,
+          11756
+        ]
+      }
+    }
+  },
+  "candidate_spans": {
+    "0": {
+      "swap": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      },
+      "later-peer": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      }
+    },
+    "1": {
+      "swap": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      },
+      "later-peer": {
+        "qsa-sparse-output": [],
+        "qsa-output": []
+      }
+    }
+  },
+  "placement": {
+    "fidelity": {
+      "swap": {
+        "compared": 24,
+        "mismatches": 0,
+        "missing": 0,
+        "unmatched_history": 0,
+        "preserves_target": true
+      },
+      "later-peer": {
+        "compared": 24,
+        "mismatches": 24,
+        "missing": 0,
+        "unmatched_history": 0,
+        "preserves_target": false
+      }
+    },
+    "ranks": {
+      "0": {
+        "swap": {
+          "packed": 2846,
+          "baseline_packed": 2846,
+          "focal_request_index": 1,
+          "baseline_request_index": 1,
+          "differing_key_blocks": 0,
+          "differing_score_blocks": 0,
+          "changed_boundaries": [],
+          "first_measured_boundary": null
+        },
+        "later-peer": {
+          "packed": 2853,
+          "baseline_packed": 2846,
+          "focal_request_index": 0,
+          "baseline_request_index": 1,
+          "differing_key_blocks": 0,
+          "differing_score_blocks": 0,
+          "changed_boundaries": [
+            "layer16-attention-output",
+            "layer16-mlp-input",
+            "layer16-mlp-output",
+            "layer17-post-ple",
+            "layer17-attention-input",
+            "layer17-attention-output",
+            "layer17-mlp-input",
+            "layer17-mlp-output",
+            "layer18-post-ple",
+            "layer18-attention-input",
+            "layer18-attention-output",
+            "layer18-mlp-input",
+            "layer18-mlp-output",
+            "layer19-post-ple",
+            "layer19-attention-input",
+            "layer19-attention-output",
+            "layer19-mlp-input",
+            "layer19-mlp-output",
+            "layer23-post-ple",
+            "layer23-attention-input",
+            "layer23-attention-output",
+            "layer23-mlp-input",
+            "layer23-mlp-output",
+            "layer27-post-ple",
+            "layer27-attention-input",
+            "layer27-attention-output",
+            "layer27-mlp-input",
+            "layer27-mlp-output",
+            "layer31-post-ple",
+            "layer31-attention-input",
+            "layer31-attention-output",
+            "layer31-mlp-input",
+            "layer31-mlp-output",
+            "layer35-post-ple",
+            "layer35-attention-input",
+            "layer35-attention-output",
+            "layer35-mlp-input",
+            "layer35-mlp-output",
+            "layer39-post-ple",
+            "layer39-attention-input",
+            "layer39-attention-output",
+            "layer39-mlp-input",
+            "layer39-mlp-output"
+          ],
+          "first_measured_boundary": "layer16-attention-output"
+        }
+      },
+      "1": {
+        "swap": {
+          "packed": 2846,
+          "baseline_packed": 2846,
+          "focal_request_index": 1,
+          "baseline_request_index": 1,
+          "differing_key_blocks": 0,
+          "differing_score_blocks": 0,
+          "changed_boundaries": [],
+          "first_measured_boundary": null
+        },
+        "later-peer": {
+          "packed": 2853,
+          "baseline_packed": 2846,
+          "focal_request_index": 0,
+          "baseline_request_index": 1,
+          "differing_key_blocks": 0,
+          "differing_score_blocks": 0,
+          "changed_boundaries": [
+            "layer16-attention-output",
+            "layer16-mlp-input",
+            "layer16-mlp-output",
+            "layer17-post-ple",
+            "layer17-attention-input",
+            "layer17-attention-output",
+            "layer17-mlp-input",
+            "layer17-mlp-output",
+            "layer18-post-ple",
+            "layer18-attention-input",
+            "layer18-attention-output",
+            "layer18-mlp-input",
+            "layer18-mlp-output",
+            "layer19-post-ple",
+            "layer19-attention-input",
+            "layer19-attention-output",
+            "layer19-mlp-input",
+            "layer19-mlp-output",
+            "layer23-post-ple",
+            "layer23-attention-input",
+            "layer23-attention-output",
+            "layer23-mlp-input",
+            "layer23-mlp-output",
+            "layer27-post-ple",
+            "layer27-attention-input",
+            "layer27-attention-output",
+            "layer27-mlp-input",
+            "layer27-mlp-output",
+            "layer31-post-ple",
+            "layer31-attention-input",
+            "layer31-attention-output",
+            "layer31-mlp-input",
+            "layer31-mlp-output",
+            "layer35-post-ple",
+            "layer35-attention-input",
+            "layer35-attention-output",
+            "layer35-mlp-input",
+            "layer35-mlp-output",
+            "layer39-post-ple",
+            "layer39-attention-input",
+            "layer39-attention-output",
+            "layer39-mlp-input",
+            "layer39-mlp-output"
+          ],
+          "first_measured_boundary": "layer16-attention-output"
+        }
+      }
+    },
+    "wire_exact": {
+      "swap": true,
+      "later-peer": true
+    }
+  },
+  "same_placement": {
+    "compared": 114,
+    "mismatches": 42,
+    "missing": 0,
+    "unmatched_history": 30,
+    "preserves_target": false
+  },
+  "source": "0f5e20bf80f3414a0d18ab930298bcc5eb129abe",
+  "runs": {
+    "calibration": "ie-025-qsa11-query-calibrate-qvspg6gu",
+    "joint": "ie-025-qsa11-query-apply-83gvsmu1"
+  },
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "hook_sha256": "d74f7435e1ba6704e5994273884664fa83f186810dfa524de827cfb33402e729",
+  "query_seal_sha256": "868542657a7442797cb5c264ae4907c823f0696c7e8ca70d98a32a8153d92759",
+  "scope": "TP2 gfx1201, held-out three PIECEWISE placements, owned layer-7 K and joint layer-11 Q/K, width three",
+  "result": "Focal wire and layer-11 sparse and projected spans invariant. Exact verifier parity fails in later-peer."
+}

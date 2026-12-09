@@ -1,0 +1,363 @@
+{
+  "cases": [
+    {
+      "case": 0,
+      "prompt_tokens": 20,
+      "check": {
+        "mode": "check",
+        "serial": 1,
+        "ttft_ms": 1854.195546999108,
+        "wall_ms": 3400.940586987417,
+        "output_tps": 20.042087867457656,
+        "output_sha256": "d8a5fbb83e0237d1aab6f5eed621983b61cd06430d63b3765a7fe34daa9ed2df",
+        "tokens": 32
+      },
+      "repeats": {
+        "stock": [
+          {
+            "mode": "stock",
+            "serial": 4,
+            "ttft_ms": 100.73058004491031,
+            "wall_ms": 1663.64851500839,
+            "output_tps": 19.83469464807464,
+            "output_sha256": "7ff48e90f32a6af36ce95974b6f699cb4b4e06723f00fd26f100ff01f21261ec",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 7,
+            "ttft_ms": 69.11561801098287,
+            "wall_ms": 1600.4331220174208,
+            "output_tps": 20.244005517401614,
+            "output_sha256": "7ff48e90f32a6af36ce95974b6f699cb4b4e06723f00fd26f100ff01f21261ec",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 8,
+            "ttft_ms": 72.60015601059422,
+            "wall_ms": 1636.0702810343355,
+            "output_tps": 19.827689383914045,
+            "output_sha256": "7ff48e90f32a6af36ce95974b6f699cb4b4e06723f00fd26f100ff01f21261ec",
+            "tokens": 32
+          }
+        ],
+        "cert": [
+          {
+            "mode": "cert",
+            "serial": 5,
+            "ttft_ms": 70.6445710384287,
+            "wall_ms": 1636.4798640133813,
+            "output_tps": 19.797739991607074,
+            "output_sha256": "d8a5fbb83e0237d1aab6f5eed621983b61cd06430d63b3765a7fe34daa9ed2df",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 6,
+            "ttft_ms": 94.93774198926985,
+            "wall_ms": 1663.250811980106,
+            "output_tps": 19.766461552336064,
+            "output_sha256": "d8a5fbb83e0237d1aab6f5eed621983b61cd06430d63b3765a7fe34daa9ed2df",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 9,
+            "ttft_ms": 95.61037999810651,
+            "wall_ms": 1663.7475329916924,
+            "output_tps": 19.768678996490046,
+            "output_sha256": "d8a5fbb83e0237d1aab6f5eed621983b61cd06430d63b3765a7fe34daa9ed2df",
+            "tokens": 32
+          }
+        ]
+      },
+      "cross_mode_output_exact": false,
+      "medians": {
+        "stock": {
+          "ttft_ms": 72.60015601059422,
+          "wall_ms": 1636.0702810343355,
+          "output_tps": 19.83469464807464
+        },
+        "cert": {
+          "ttft_ms": 94.93774198926985,
+          "wall_ms": 1663.250811980106,
+          "output_tps": 19.768678996490046
+        }
+      },
+      "rank_operation": {
+        "0": {
+          "main_qkv": {
+            "certified_ms": 0.08400099724531174,
+            "peak_temporary_bytes": 29513188,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.07175999879837036,
+            "peak_temporary_bytes": 39309796,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        },
+        "1": {
+          "main_qkv": {
+            "certified_ms": 0.08572100102901459,
+            "peak_temporary_bytes": 29513188,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.0716409981250763,
+            "peak_temporary_bytes": 39309796,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        }
+      }
+    },
+    {
+      "case": 1,
+      "prompt_tokens": 21,
+      "check": {
+        "mode": "check",
+        "serial": 10,
+        "ttft_ms": 1128.241057973355,
+        "wall_ms": 2698.235747986473,
+        "output_tps": 19.74528971161105,
+        "output_sha256": "0d780ad8b99b49bf58f92e877d622289f1744130b82ea4d72025124c665c9b41",
+        "tokens": 32
+      },
+      "repeats": {
+        "stock": [
+          {
+            "mode": "stock",
+            "serial": 13,
+            "ttft_ms": 70.41190500603989,
+            "wall_ms": 1599.5580179733224,
+            "output_tps": 20.27275205234967,
+            "output_sha256": "42081d6b5af9fa463d1e88c7c71e43c8f0e444cce76fac620bb27767d6dab89e",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 16,
+            "ttft_ms": 69.4829819840379,
+            "wall_ms": 1600.1722969813272,
+            "output_tps": 20.25231357942477,
+            "output_sha256": "42081d6b5af9fa463d1e88c7c71e43c8f0e444cce76fac620bb27767d6dab89e",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 17,
+            "ttft_ms": 70.12017001397908,
+            "wall_ms": 1599.764283047989,
+            "output_tps": 20.266151934198795,
+            "output_sha256": "42081d6b5af9fa463d1e88c7c71e43c8f0e444cce76fac620bb27767d6dab89e",
+            "tokens": 32
+          }
+        ],
+        "cert": [
+          {
+            "mode": "cert",
+            "serial": 14,
+            "ttft_ms": 71.21177099179476,
+            "wall_ms": 1636.8059890228324,
+            "output_tps": 19.800788507629395,
+            "output_sha256": "0d780ad8b99b49bf58f92e877d622289f1744130b82ea4d72025124c665c9b41",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 15,
+            "ttft_ms": 99.03814998688176,
+            "wall_ms": 1663.3652299642563,
+            "output_tps": 19.81682756552956,
+            "output_sha256": "0d780ad8b99b49bf58f92e877d622289f1744130b82ea4d72025124c665c9b41",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 18,
+            "ttft_ms": 70.96546498360112,
+            "wall_ms": 1637.738862016704,
+            "output_tps": 19.785886113909445,
+            "output_sha256": "0d780ad8b99b49bf58f92e877d622289f1744130b82ea4d72025124c665c9b41",
+            "tokens": 32
+          }
+        ]
+      },
+      "cross_mode_output_exact": false,
+      "medians": {
+        "stock": {
+          "ttft_ms": 70.12017001397908,
+          "wall_ms": 1599.764283047989,
+          "output_tps": 20.266151934198795
+        },
+        "cert": {
+          "ttft_ms": 71.21177099179476,
+          "wall_ms": 1637.738862016704,
+          "output_tps": 19.800788507629395
+        }
+      },
+      "rank_operation": {
+        "0": {
+          "main_qkv": {
+            "certified_ms": 0.08812099695205688,
+            "peak_temporary_bytes": 29567740,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.07304099947214127,
+            "peak_temporary_bytes": 39380476,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        },
+        "1": {
+          "main_qkv": {
+            "certified_ms": 0.08908099681138992,
+            "peak_temporary_bytes": 29567740,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.07236099988222122,
+            "peak_temporary_bytes": 39380476,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "prompt_tokens": 240,
+      "check": {
+        "mode": "check",
+        "serial": 19,
+        "ttft_ms": 1560.4252190096304,
+        "wall_ms": 3096.718164975755,
+        "output_tps": 20.17844323336726,
+        "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+        "tokens": 32
+      },
+      "repeats": {
+        "stock": [
+          {
+            "mode": "stock",
+            "serial": 22,
+            "ttft_ms": 163.78392500337213,
+            "wall_ms": 1699.9218440032564,
+            "output_tps": 20.180479640905432,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 25,
+            "ttft_ms": 163.79662498366088,
+            "wall_ms": 1700.0620419858024,
+            "output_tps": 20.17880481908732,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          },
+          {
+            "mode": "stock",
+            "serial": 26,
+            "ttft_ms": 163.43527095159516,
+            "wall_ms": 1699.772845953703,
+            "output_tps": 20.177857070219396,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          }
+        ],
+        "cert": [
+          {
+            "mode": "cert",
+            "serial": 23,
+            "ttft_ms": 163.73285598820075,
+            "wall_ms": 1699.9252939713188,
+            "output_tps": 20.17976344207253,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 24,
+            "ttft_ms": 164.0274110250175,
+            "wall_ms": 1700.0720910145901,
+            "output_tps": 20.181704610448207,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          },
+          {
+            "mode": "cert",
+            "serial": 27,
+            "ttft_ms": 163.77127601299435,
+            "wall_ms": 1699.9749430106021,
+            "output_tps": 20.179615936334223,
+            "output_sha256": "64cd5c005c1f048338125c2d12b4742c04398c41075390a2cb1e2943f09c01f8",
+            "tokens": 32
+          }
+        ]
+      },
+      "cross_mode_output_exact": true,
+      "medians": {
+        "stock": {
+          "ttft_ms": 163.78392500337213,
+          "wall_ms": 1699.9218440032564,
+          "output_tps": 20.17880481908732
+        },
+        "cert": {
+          "ttft_ms": 163.77127601299435,
+          "wall_ms": 1699.9749430106021,
+          "output_tps": 20.17976344207253
+        }
+      },
+      "rank_operation": {
+        "0": {
+          "main_qkv": {
+            "certified_ms": 0.2775630056858063,
+            "peak_temporary_bytes": 41514628,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.35992398858070374,
+            "peak_temporary_bytes": 54859396,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        },
+        "1": {
+          "main_qkv": {
+            "certified_ms": 0.2825639843940735,
+            "peak_temporary_bytes": 41514628,
+            "fallback_admission": "finite_certificate_output_required"
+          },
+          "gdn_qkvz": {
+            "certified_ms": 0.34872400760650635,
+            "peak_temporary_bytes": 54859396,
+            "fallback_admission": "finite_certificate_output_required"
+          }
+        }
+      }
+    }
+  ],
+  "guarded_event_counts": {
+    "0": 54,
+    "1": 54
+  },
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "mode": "PIECEWISE TP2 prepared exact K128, no runtime source overlays",
+  "matched_previously_mounted_wire": [
+    {
+      "prompt_tokens": 20,
+      "stock_exact": true,
+      "certified_exact": true
+    },
+    {
+      "prompt_tokens": 21,
+      "stock_exact": true,
+      "certified_exact": true
+    },
+    {
+      "prompt_tokens": 240,
+      "stock_exact": true,
+      "certified_exact": true
+    }
+  ]
+}

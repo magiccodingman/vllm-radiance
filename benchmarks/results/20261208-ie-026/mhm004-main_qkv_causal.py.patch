@@ -1,0 +1,20 @@
+--- a/main_qkv_causal.py
++++ b/main_qkv_causal.py
+@@ -6,7 +6,7 @@
+ from pathlib import Path
+ 
+ import torch
+-from qwen_r9700_lab.sealed_projection_rows import substitute_projection_rows
++from ie026_mhm_rows import dispatch as substitute_projection_rows
+ from vllm.radiance_qsa_backend import _SCOPE, live_graph_boundary
+ 
+ ROOT = Path("/width-layer-captures")
+@@ -45,7 +45,7 @@
+         raise ValueError("main QKV scope requires the 24 certified rows")
+     output_digest = substitute_projection_rows(
+         inputs, output, weight, fixture=fixture, focal=focal, packed=packed,
+-        placement=FIRST, span=1424, max_rows=24, mode=mode,
++        placement=FIRST, span=1424, max_rows=24, mode=mode, site="main_qkv",
+     )
+     with (ROOT / f"main-qkv-causal-rank{rank}.jsonl").open("a") as stream:
+         print(json.dumps(dict(rank=rank, packed=packed, mode=mode, rows=len(offsets), offsets=offsets,

@@ -1,0 +1,1612 @@
+{
+  "observer_exact": true,
+  "layer": 15,
+  "boundaries": {
+    "11428": [
+      {
+        "rank": 0,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": null,
+          "different": []
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": true,
+          "query": true,
+          "sparse-output": true,
+          "projection-input": true
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      {
+        "rank": 0,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": null,
+          "different": []
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": true,
+          "query": true,
+          "sparse-output": true,
+          "projection-input": true
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      {
+        "rank": 0,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": false,
+          "query": true,
+          "sparse-output": false,
+          "projection-input": false
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": false,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        }
+      },
+      {
+        "rank": 1,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": null,
+          "different": []
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": true,
+          "query": true,
+          "sparse-output": true,
+          "projection-input": true
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      {
+        "rank": 1,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": null,
+          "different": []
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": true,
+          "query": true,
+          "sparse-output": true,
+          "projection-input": true
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      {
+        "rank": 1,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11428,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        },
+        "qsa_exact": {
+          "qkv": true,
+          "selected": false,
+          "query": true,
+          "sparse-output": false,
+          "projection-input": false
+        },
+        "selected_qsa_layer": 15,
+        "selected_qsa_exact": {
+          "query": false,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        }
+      }
+    ],
+    "11431": [
+      {
+        "rank": 0,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11431,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      }
+    ],
+    "11463": [
+      {
+        "rank": 0,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11463,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      }
+    ],
+    "11585": [
+      {
+        "rank": 0,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 11585,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      }
+    ],
+    "12200": [
+      {
+        "rank": 0,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 0,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "label": "baseline",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1422,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "swap",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1424,
+          1422
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": true,
+        "verifier_entry_exact": true,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": null,
+          "different": []
+        }
+      },
+      {
+        "rank": 1,
+        "label": "later-peer",
+        "timestamp_prefill": [
+          10880,
+          12303
+        ],
+        "backend": "triton",
+        "scheduler_rows": [
+          1429,
+          1424
+        ],
+        "prefill_input_exact": true,
+        "prefill_write_exact": false,
+        "verifier_entry_exact": false,
+        "write_matches_verifier_entry": true,
+        "same_prefill_and_verifier_slot": true,
+        "boundary_trace": {
+          "position": 12200,
+          "compared": 68,
+          "first": [
+            15,
+            "attention-output"
+          ],
+          "different": [
+            [
+              15,
+              "attention-output"
+            ],
+            [
+              15,
+              "mlp-output"
+            ],
+            [
+              16,
+              "input"
+            ],
+            [
+              16,
+              "attention-input"
+            ],
+            [
+              16,
+              "attention-output"
+            ],
+            [
+              16,
+              "mlp-output"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "projection": [
+    {
+      "rank": 0,
+      "label": "baseline",
+      "first_row": 1422,
+      "changes": {
+        "input": [],
+        "raw-q": [],
+        "raw-k": []
+      }
+    },
+    {
+      "rank": 0,
+      "label": "swap",
+      "first_row": 1422,
+      "changes": {
+        "input": [],
+        "raw-q": [],
+        "raw-k": []
+      }
+    },
+    {
+      "rank": 0,
+      "label": "later-peer",
+      "first_row": 0,
+      "changes": {
+        "input": [],
+        "raw-q": [
+          10890,
+          10895,
+          10904,
+          10929,
+          10936,
+          10941,
+          10948,
+          10949,
+          10969,
+          10982,
+          10988,
+          10993,
+          11010,
+          11016,
+          11022,
+          11027,
+          11030,
+          11049,
+          11052,
+          11054,
+          11070,
+          11074,
+          11079,
+          11098,
+          11109,
+          11115,
+          11120,
+          11134,
+          11152,
+          11155,
+          11169,
+          11183,
+          11189,
+          11190,
+          11195,
+          11207,
+          11228,
+          11244,
+          11249,
+          11255,
+          11261,
+          11295,
+          11304,
+          11305,
+          11309,
+          11318,
+          11332,
+          11356,
+          11378,
+          11388,
+          11397,
+          11412,
+          11418,
+          11428,
+          11431,
+          11437,
+          11456,
+          11458,
+          11460,
+          11463,
+          11472,
+          11476,
+          11482,
+          11491,
+          11497,
+          11521,
+          11526,
+          11529,
+          11532,
+          11536,
+          11540,
+          11550,
+          11562,
+          11567,
+          11583,
+          11585,
+          11619,
+          11621,
+          11623,
+          11635,
+          11644,
+          11646,
+          11648,
+          11668,
+          11671,
+          11675,
+          11678,
+          11680,
+          11682,
+          11683,
+          11689,
+          11698,
+          11708,
+          11730,
+          11731,
+          11751,
+          11754,
+          11757,
+          11760,
+          11763,
+          11766,
+          11768,
+          11773,
+          11781,
+          11782,
+          11784,
+          11809,
+          11818,
+          11830,
+          11836,
+          11845,
+          11846,
+          11854,
+          11860,
+          11867,
+          11879,
+          11887,
+          11889,
+          11898,
+          11904,
+          11913,
+          11923,
+          11932,
+          11940,
+          11955,
+          11959,
+          11984,
+          11986,
+          11990,
+          11993,
+          12013,
+          12016,
+          12024,
+          12037,
+          12044,
+          12051,
+          12052,
+          12054,
+          12064,
+          12068,
+          12069,
+          12077,
+          12081,
+          12092,
+          12100,
+          12107,
+          12127,
+          12128,
+          12142,
+          12146,
+          12148,
+          12154,
+          12155,
+          12163,
+          12174,
+          12205,
+          12215,
+          12219,
+          12225,
+          12231,
+          12235,
+          12239,
+          12264,
+          12278,
+          12279,
+          12284,
+          12298,
+          12300
+        ],
+        "raw-k": [
+          10893,
+          10894,
+          10899,
+          10900,
+          10989,
+          10994,
+          11049,
+          11075,
+          11077,
+          11111,
+          11171,
+          11197,
+          11223,
+          11263,
+          11282,
+          11289,
+          11300,
+          11354,
+          11355,
+          11370,
+          11414,
+          11420,
+          11428,
+          11430,
+          11438,
+          11469,
+          11500,
+          11509,
+          11510,
+          11555,
+          11561,
+          11608,
+          11665,
+          11743,
+          11748,
+          11814,
+          11828,
+          11838,
+          11870,
+          11900,
+          11913,
+          11986,
+          12005,
+          12018,
+          12021,
+          12024,
+          12106,
+          12115,
+          12176,
+          12183,
+          12199,
+          12240
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "label": "baseline",
+      "first_row": 1422,
+      "changes": {
+        "input": [],
+        "raw-q": [],
+        "raw-k": []
+      }
+    },
+    {
+      "rank": 1,
+      "label": "swap",
+      "first_row": 1422,
+      "changes": {
+        "input": [],
+        "raw-q": [],
+        "raw-k": []
+      }
+    },
+    {
+      "rank": 1,
+      "label": "later-peer",
+      "first_row": 0,
+      "changes": {
+        "input": [],
+        "raw-q": [
+          10890,
+          10895,
+          10904,
+          10929,
+          10936,
+          10941,
+          10948,
+          10949,
+          10969,
+          10982,
+          10988,
+          10993,
+          11010,
+          11016,
+          11022,
+          11027,
+          11030,
+          11049,
+          11052,
+          11054,
+          11070,
+          11074,
+          11079,
+          11098,
+          11109,
+          11115,
+          11120,
+          11134,
+          11152,
+          11155,
+          11169,
+          11183,
+          11189,
+          11190,
+          11195,
+          11207,
+          11228,
+          11244,
+          11249,
+          11255,
+          11261,
+          11295,
+          11304,
+          11305,
+          11309,
+          11318,
+          11332,
+          11356,
+          11378,
+          11388,
+          11397,
+          11412,
+          11418,
+          11428,
+          11431,
+          11437,
+          11456,
+          11458,
+          11460,
+          11463,
+          11472,
+          11476,
+          11482,
+          11491,
+          11497,
+          11521,
+          11526,
+          11529,
+          11532,
+          11536,
+          11540,
+          11550,
+          11562,
+          11567,
+          11583,
+          11585,
+          11619,
+          11621,
+          11623,
+          11635,
+          11644,
+          11646,
+          11648,
+          11668,
+          11671,
+          11675,
+          11678,
+          11680,
+          11682,
+          11683,
+          11689,
+          11698,
+          11708,
+          11730,
+          11731,
+          11751,
+          11754,
+          11757,
+          11760,
+          11763,
+          11766,
+          11768,
+          11773,
+          11781,
+          11782,
+          11784,
+          11809,
+          11818,
+          11830,
+          11836,
+          11845,
+          11846,
+          11854,
+          11860,
+          11867,
+          11879,
+          11887,
+          11889,
+          11898,
+          11904,
+          11913,
+          11923,
+          11932,
+          11940,
+          11955,
+          11959,
+          11984,
+          11986,
+          11990,
+          11993,
+          12013,
+          12016,
+          12024,
+          12037,
+          12044,
+          12051,
+          12052,
+          12054,
+          12064,
+          12068,
+          12069,
+          12077,
+          12081,
+          12092,
+          12100,
+          12107,
+          12127,
+          12128,
+          12142,
+          12146,
+          12148,
+          12154,
+          12155,
+          12163,
+          12174,
+          12205,
+          12215,
+          12219,
+          12225,
+          12231,
+          12235,
+          12239,
+          12264,
+          12278,
+          12279,
+          12284,
+          12298,
+          12300
+        ],
+        "raw-k": [
+          10893,
+          10894,
+          10899,
+          10900,
+          10989,
+          10994,
+          11049,
+          11075,
+          11077,
+          11111,
+          11171,
+          11197,
+          11223,
+          11263,
+          11282,
+          11289,
+          11300,
+          11354,
+          11355,
+          11370,
+          11414,
+          11420,
+          11428,
+          11430,
+          11438,
+          11469,
+          11500,
+          11509,
+          11510,
+          11555,
+          11561,
+          11608,
+          11665,
+          11743,
+          11748,
+          11814,
+          11828,
+          11838,
+          11870,
+          11900,
+          11913,
+          11986,
+          12005,
+          12018,
+          12021,
+          12024,
+          12106,
+          12115,
+          12176,
+          12183,
+          12199,
+          12240
+        ]
+      }
+    }
+  ]
+}

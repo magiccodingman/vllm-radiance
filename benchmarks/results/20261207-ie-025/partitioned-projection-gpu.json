@@ -1,0 +1,460 @@
+[
+  {
+    "pci": "0000:03:00.0",
+    "observations": [
+      {
+        "operator": "gdn_output",
+        "descriptor": [
+          2048,
+          4096
+        ],
+        "rows": 4,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 8,
+            "different_from_stock_one": 10,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "warmed_ms": [
+              0.2686629891395569,
+              0.2557229995727539,
+              0.2501330077648163,
+              0.24955399334430695,
+              0.25254300236701965
+            ],
+            "median_ms": 0.25254300236701965
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 6,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 67108864,
+            "warmed_ms": [
+              3.016840934753418,
+              3.013000965118408,
+              3.0141708850860596,
+              3.0017809867858887,
+              3.009521007537842
+            ],
+            "median_ms": 3.013000965118408
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 6,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "partial_bytes": 8388608,
+            "warmed_ms": [
+              0.493366003036499,
+              0.32428398728370667,
+              0.515745997428894,
+              0.31114399433135986,
+              0.3076840043067932
+            ],
+            "median_ms": 0.32428398728370667
+          }
+        }
+      },
+      {
+        "operator": "gdn_output",
+        "descriptor": [
+          2048,
+          4096
+        ],
+        "rows": 8,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 9,
+            "different_from_stock_one": 13,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "warmed_ms": [
+              0.21960300207138062,
+              0.2568730115890503,
+              0.25491300225257874,
+              0.2528739869594574,
+              0.2534730136394501
+            ],
+            "median_ms": 0.2534730136394501
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 8,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 67108864,
+            "warmed_ms": [
+              3.3558859825134277,
+              3.373504877090454,
+              3.3786048889160156,
+              3.3574750423431396,
+              3.0705718994140625
+            ],
+            "median_ms": 3.3574750423431396
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 8,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "partial_bytes": 16777216,
+            "warmed_ms": [
+              0.2837640047073364,
+              0.4982369840145111,
+              0.3153949975967407,
+              0.3137339949607849,
+              0.31510499119758606
+            ],
+            "median_ms": 0.31510499119758606
+          }
+        }
+      },
+      {
+        "operator": "qsa_packed_qk",
+        "descriptor": [
+          512,
+          2048
+        ],
+        "rows": 4,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 1,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "warmed_ms": [
+              0.12344200164079666,
+              0.15750199556350708,
+              0.15811200439929962,
+              0.1557219922542572,
+              0.15299199521541595
+            ],
+            "median_ms": 0.1557219922542572
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 1,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 8388608,
+            "warmed_ms": [
+              1.8247849941253662,
+              1.8503049612045288,
+              1.8472050428390503,
+              1.8499549627304077,
+              1.852484941482544
+            ],
+            "median_ms": 1.8499549627304077
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 1,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "partial_bytes": 1048576,
+            "warmed_ms": [
+              0.07724100351333618,
+              0.11632200330495834,
+              0.11325199902057648,
+              0.11369200050830841,
+              0.11326099932193756
+            ],
+            "median_ms": 0.11326099932193756
+          }
+        }
+      },
+      {
+        "operator": "qsa_packed_qk",
+        "descriptor": [
+          512,
+          2048
+        ],
+        "rows": 8,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 2,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "warmed_ms": [
+              0.1183210015296936,
+              0.15858200192451477,
+              0.15863199532032013,
+              0.15493199229240417,
+              0.15403200685977936
+            ],
+            "median_ms": 0.15493199229240417
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 8388608,
+            "warmed_ms": [
+              1.6415419578552246,
+              1.6575729846954346,
+              1.663532018661499,
+              1.6711119413375854,
+              1.664412021636963
+            ],
+            "median_ms": 1.663532018661499
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "partial_bytes": 2097152,
+            "warmed_ms": [
+              0.07504100352525711,
+              0.12142200022935867,
+              0.11664199829101562,
+              0.11174199730157852,
+              0.11591099947690964
+            ],
+            "median_ms": 0.11591099947690964
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pci": "0000:06:00.0",
+    "observations": [
+      {
+        "operator": "gdn_output",
+        "descriptor": [
+          2048,
+          4096
+        ],
+        "rows": 4,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 8,
+            "different_from_stock_one": 10,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "warmed_ms": [
+              0.21836300194263458,
+              0.2546130120754242,
+              0.25052300095558167,
+              0.25008299946784973,
+              0.25125399231910706
+            ],
+            "median_ms": 0.25052300095558167
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 6,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 67108864,
+            "warmed_ms": [
+              0.543287992477417,
+              0.569707989692688,
+              0.5707380175590515,
+              0.5689679980278015,
+              0.5665079951286316
+            ],
+            "median_ms": 0.5689679980278015
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 6,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "partial_bytes": 8388608,
+            "warmed_ms": [
+              0.6680489778518677,
+              0.4748469889163971,
+              0.4727259874343872,
+              0.6085780262947083,
+              0.4628860056400299
+            ],
+            "median_ms": 0.4748469889163971
+          }
+        }
+      },
+      {
+        "operator": "gdn_output",
+        "descriptor": [
+          2048,
+          4096
+        ],
+        "rows": 8,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 9,
+            "different_from_stock_one": 13,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "warmed_ms": [
+              0.21596300601959229,
+              0.2491530030965805,
+              0.24743400514125824,
+              0.25226399302482605,
+              0.24952399730682373
+            ],
+            "median_ms": 0.2491530030965805
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 8,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 67108864,
+            "warmed_ms": [
+              0.5432069897651672,
+              0.5682179927825928,
+              0.5662580132484436,
+              0.5620579719543457,
+              0.5646070241928101
+            ],
+            "median_ms": 0.5646070241928101
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 8,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 33554432,
+            "partial_bytes": 16777216,
+            "warmed_ms": [
+              0.47172701358795166,
+              0.5099970102310181,
+              0.5064470171928406,
+              0.5065969824790955,
+              0.5055170059204102
+            ],
+            "median_ms": 0.5064470171928406
+          }
+        }
+      },
+      {
+        "operator": "qsa_packed_qk",
+        "descriptor": [
+          512,
+          2048
+        ],
+        "rows": 4,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 1,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "warmed_ms": [
+              0.12400099635124207,
+              0.15359200537204742,
+              0.1559319943189621,
+              0.1587820053100586,
+              0.15077200531959534
+            ],
+            "median_ms": 0.15359200537204742
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 1,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 8388608,
+            "warmed_ms": [
+              0.19620199501514435,
+              0.22227299213409424,
+              0.2217330038547516,
+              0.22893400490283966,
+              0.22217300534248352
+            ],
+            "median_ms": 0.22217300534248352
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 1,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "partial_bytes": 1048576,
+            "warmed_ms": [
+              0.09544099867343903,
+              0.13084200024604797,
+              0.13025100529193878,
+              0.1321219950914383,
+              0.1321219950914383
+            ],
+            "median_ms": 0.13084200024604797
+          }
+        }
+      },
+      {
+        "operator": "qsa_packed_qk",
+        "descriptor": [
+          512,
+          2048
+        ],
+        "rows": 8,
+        "precision": {
+          "torch.float32": {
+            "different_from_fp64": 2,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "warmed_ms": [
+              0.11804100126028061,
+              0.15642200410366058,
+              0.1550920009613037,
+              0.15249300003051758,
+              0.15146200358867645
+            ],
+            "median_ms": 0.15249300003051758
+          },
+          "torch.float64": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 8388608,
+            "warmed_ms": [
+              0.19960300624370575,
+              0.22238299250602722,
+              0.22601400315761566,
+              0.22427299618721008,
+              0.2229830026626587
+            ],
+            "median_ms": 0.2229830026626587
+          },
+          "fp32_width16_fp64_sum": {
+            "different_from_fp64": 0,
+            "different_from_stock_one": 2,
+            "reordered_different": 0,
+            "same_prefix_different_at_m8": 0,
+            "cached_weight_bytes": 4194304,
+            "partial_bytes": 2097152,
+            "warmed_ms": [
+              0.1034810021519661,
+              0.13835200667381287,
+              0.14048199355602264,
+              0.18185299634933472,
+              0.14017200469970703
+            ],
+            "median_ms": 0.14017200469970703
+          }
+        }
+      }
+    ]
+  }
+]

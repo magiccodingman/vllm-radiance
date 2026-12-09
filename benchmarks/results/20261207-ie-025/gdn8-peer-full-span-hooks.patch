@@ -1,0 +1,128 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -23,6 +23,10 @@
+             "prepared-k", "prepared-v", "prepared-g", "prepared-beta",
+             "recurrent-output", "core-before-norm", "gate-z", "gated-norm")
+ GDN_STATES = {}
++GDN_FULL = {}
++GDN_FOCAL_SLICES = {2846: (1422, 2846), 2853: (0, 1424)}
++GDN_FULL_TAPS = ("conv-input", "prepared-q", "prepared-k", "prepared-v", "prepared-g",
++                 "prepared-beta", "recurrent-output")
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
+ _BUFFERS = {}
+@@ -51,6 +55,8 @@
+     logical = ("timestamp", "key") if owner[1] == 0 else ("key", "timestamp")
+     for _, hits, _, _ in GDN_STATES.get(size, {}).values():
+         hits.zero_()
++    for _, hits in GDN_FULL.get(size, {}).values():
++        hits.zero_()
+     return dict(owner=next(iter(plan)), mode=mode.name, size=size, logical=logical,
+                 positions=[positions[row] for row in LAST_ROWS[size]])
+ 
+@@ -104,6 +110,7 @@
+     if PROPAGATION:
+         save_spans(scope, rank)
+     save_gdn_states(scope, rank)
++    save_gdn_span(scope, rank)
+     with (ROOT / f"qsa-long-hidden-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, boundaries=evidence)), file=out)
+ 
+@@ -186,3 +193,49 @@
+         })
+     with (ROOT / f"qsa-gdn8-state-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, state=evidence)), file=out)
++
++def tap_gdn_span(stage, value):
++    size = value.shape[0]
++    if size not in GDN_FOCAL_SLICES:
++        return
++    if stage not in GDN_FULL_TAPS:
++        raise ValueError("unexpected GDN full-span stage")
++    import torch
++
++    start, end = GDN_FOCAL_SLICES[size]
++    focal = value[start:end]
++    group = GDN_FULL.setdefault(size, {})
++    if stage not in group:
++        allocated = sum(buf.numel() * buf.element_size()
++                        for stages in GDN_FULL.values() for buf, _ in stages.values())
++        if allocated + focal.numel() * focal.element_size() > 96 * 1024**2:
++            raise ValueError("GDN focal span exceeds its device allocation bound")
++        group[stage] = (torch.empty_like(focal, memory_format=torch.contiguous_format),
++                        torch.zeros((), dtype=torch.int32, device=value.device))
++    out, hits = group[stage]
++    if out.shape != focal.shape or out.dtype != focal.dtype:
++        raise ValueError("GDN focal span changed descriptor")
++    out.copy_(focal)
++    hits.add_(1)
++
++
++def save_gdn_span(scope, rank):
++    import torch
++
++    size = scope["size"]
++    owner = scope["logical"].index("timestamp")
++    scheduler_bounds = (0, LAST_ROWS[size][0] + 1, size)
++    if GDN_FOCAL_SLICES[size] != scheduler_bounds[owner:owner + 2]:
++        raise ValueError("GDN focal span is outside authenticated request segment")
++    stages = GDN_FULL.get(size, {})
++    if set(stages) != set(GDN_FULL_TAPS):
++        raise ValueError("GDN full-span probe failed to collect all stages")
++    result = {}
++    for site, (buffer, hits) in stages.items():
++        if hits.item() != 1:
++            raise ValueError("GDN focal span did not execute exactly once")
++        raw = buffer.detach().contiguous().view(torch.uint8).cpu().numpy()
++        result[site] = dict(dtype=str(buffer.dtype), shape=list(buffer.shape),
++                            rows=[sha256(row.tobytes()).hexdigest() for row in raw])
++    with (ROOT / f"qsa-gdn8-span-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, spans=result)), file=out)
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1585,10 +1585,12 @@
+ 
+     def _radiance_gdn_component(self, stage, value, indices=None):
+         if ".layers.8." in self.prefix and value is not None and indices is None:
+-            from qsa_long_boundary_trace import tap, GDN_TAPS
++            from qsa_long_boundary_trace import tap, tap_gdn_span, GDN_TAPS
+ 
+             if stage in GDN_TAPS:
+                 tap("gdn8-" + stage, value)
++            if stage == "recurrent-output":
++                tap_gdn_span(stage, value)
+         if getattr(self, "radiance_graph_gdn_buffers", None) is not None:
+             from graph_layer_receipt import capture_gdn
+             capture_gdn(self, stage, value, indices)
+@@ -2431,10 +2433,13 @@
+         # 1.2: Process the remaining part
+         if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
+                 and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
+-            from qsa_long_boundary_trace import tap_gdn_state
++            from qsa_long_boundary_trace import tap_gdn_span, tap_gdn_state
+ 
++            tap_gdn_span("conv-input", mixed_qkv_non_spec)
+             tap_gdn_state("conv-entry", num_actual_tokens, conv_state, non_spec_state_indices_tensor,
+                           non_spec_query_start_loc, has_initial_state)
++            tap_gdn_state("conv-width-band", num_actual_tokens, conv_state[..., :conv_weights.shape[-1] - 1],
++                          non_spec_state_indices_tensor, non_spec_query_start_loc, has_initial_state)
+         conv_input_non_spec = mixed_qkv_non_spec
+         prefill_post_conv = None
+         if (
+@@ -2731,7 +2736,7 @@
+             assert prefill_has_initial_state is not None
+             if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
+                     and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
+-                from qsa_long_boundary_trace import tap, tap_gdn_state
++                from qsa_long_boundary_trace import tap, tap_gdn_span, tap_gdn_state
+ 
+                 tap_gdn_state("recurrent-entry", num_actual_tokens, ssm_state, prefill_state_indices,
+                               attn_metadata.prefill_query_start_loc, prefill_has_initial_state)
+@@ -2739,6 +2744,7 @@
+                                     ("g", g_non_spec), ("beta", beta_non_spec)):
+                     row_value = value.squeeze(0) if value.shape[0] == 1 else value
+                     tap("gdn8-prepared-" + site, row_value)
++                    tap_gdn_span("prepared-" + site, row_value)
+             self._radiance_gdn_prefill_state(
+                 ssm_state, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                 prefill_has_initial_state, non_spec_token_indx,

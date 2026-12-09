@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "case": "json",
+      "trial": 0,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "89d310c59225949cd7eb766c300cb962ccf94d4f53e1af682fa2f02a07484bfd",
+      "output_ids_sha256": "f486c69605593abe093841faa2d195bf38ffd804e5014405ffc1da7f98775d90",
+      "valid": true,
+      "value": {
+        "count": 3
+      },
+      "finish": "stop"
+    },
+    {
+      "case": "tool",
+      "trial": 0,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "218c67daaf91458225897a054e53fb4666f405303147935b0d70556b556c8ca7",
+      "output_ids_sha256": "397bb58398dac6b279af6ea879671eb007588238fb970aed3d8fd61b9c7f84e3",
+      "valid": true,
+      "value": {
+        "name": "lookup_city",
+        "arguments": {
+          "city": "Tokyo"
+        }
+      },
+      "finish": "tool_calls"
+    },
+    {
+      "case": "json",
+      "trial": 1,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "89d310c59225949cd7eb766c300cb962ccf94d4f53e1af682fa2f02a07484bfd",
+      "output_ids_sha256": "f486c69605593abe093841faa2d195bf38ffd804e5014405ffc1da7f98775d90",
+      "valid": true,
+      "value": {
+        "count": 3
+      },
+      "finish": "stop"
+    },
+    {
+      "case": "tool",
+      "trial": 1,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "218c67daaf91458225897a054e53fb4666f405303147935b0d70556b556c8ca7",
+      "output_ids_sha256": "397bb58398dac6b279af6ea879671eb007588238fb970aed3d8fd61b9c7f84e3",
+      "valid": true,
+      "value": {
+        "name": "lookup_city",
+        "arguments": {
+          "city": "Tokyo"
+        }
+      },
+      "finish": "tool_calls"
+    },
+    {
+      "case": "json",
+      "trial": 2,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "89d310c59225949cd7eb766c300cb962ccf94d4f53e1af682fa2f02a07484bfd",
+      "output_ids_sha256": "f486c69605593abe093841faa2d195bf38ffd804e5014405ffc1da7f98775d90",
+      "valid": true,
+      "value": {
+        "count": 3
+      },
+      "finish": "stop"
+    },
+    {
+      "case": "tool",
+      "trial": 2,
+      "prompt_count_exact": true,
+      "prompt_ids_sha256": "218c67daaf91458225897a054e53fb4666f405303147935b0d70556b556c8ca7",
+      "output_ids_sha256": "397bb58398dac6b279af6ea879671eb007588238fb970aed3d8fd61b9c7f84e3",
+      "valid": true,
+      "value": {
+        "name": "lookup_city",
+        "arguments": {
+          "city": "Tokyo"
+        }
+      },
+      "finish": "tool_calls"
+    }
+  ],
+  "valid": true,
+  "matched_mixed_full_graph": false,
+  "exact_reference": null
+}

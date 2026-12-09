@@ -1,0 +1,55 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -359,14 +359,38 @@
+-            if spans and not path.exists() and label == "1-device-a-resume":
+-                offset = lowrank.shape[0] - 1737
+-                if offset in (0, 1) and spans == [(offset, lowrank.shape[0])]:
+-                    weight_path = capture_dir / f"hc-gemm-weight-rank{rank}.pt"
+-                    if not weight_path.exists():
+-                        torch.save(self.input_mix_weight_up.weight.detach().cpu(), weight_path)
+-                    torch.save({"lowrank": lowrank.detach().cpu().contiguous(),
+-                                "gate": gate.detach().cpu().contiguous(),
+-                                "spans": spans}, path)
+-                    mixed = hc_gate_mix(xn, gate, self.hc_count)
+-                    torch.save({"normalized": xn.detach().cpu().contiguous(),
+-                                "mixed": mixed.detach().cpu().contiguous()},
+-                               capture_dir / f"hc-native-{label}-rank{rank}-m{lowrank.shape[0]}.pt")
+-                    return hidden_states, mixed, injection
++            if spans and label == "1-device-a-resume":
++                from hashlib import sha256
++                import json
++
++                m = lowrank.shape[0]
++                offset = m - 1737
++                if offset not in (0, 1) or spans != [(offset, m)]:
++                    raise RuntimeError("guarded HC-up intervention owner span changed")
++                marker = capture_dir / f"canonical-rank{rank}-m{m}.json"
++                if marker.exists():
++                    raise RuntimeError("duplicate guarded HC-up intervention")
++                payload_path = Path("/hc-payloads") / f"rank{rank}-m{m}.pt"
++                payload = torch.load(payload_path, map_location="cpu", weights_only=True)
++
++                def fingerprint(value):
++                    raw = value.detach().cpu().contiguous().view(torch.int16).numpy()
++                    return sha256(raw.tobytes()).hexdigest()
++
++                inputs = dict(lowrank=lowrank, gate=gate, normalized=xn, weight=self.input_mix_weight_up.weight)
++                if payload["rank"] != rank or payload["m"] != m or any(
++                    fingerprint(value) != payload[f"{key}_sha256"] for key, value in inputs.items()
++                ):
++                    raise RuntimeError("guarded HC-up intervention operands changed")
++                indices = payload["indices"]
++                replacement = payload["replacement"]
++                if (indices.dtype != torch.int64 or indices.shape != (7,)
++                        or indices.tolist() != [i + offset for i in (127, 639, 767, 895, 1023, 1151, 1535)]
++                        or replacement.shape != (7, 8192) or replacement.dtype != gate.dtype):
++                    raise RuntimeError("guarded HC-up substitution descriptor changed")
++                modified = gate.clone()
++                modified[indices.to(gate.device)] = replacement.to(gate.device)
++                mixed = hc_gate_mix(xn, modified, self.hc_count)
++                observed = fingerprint(mixed)
++                if observed != payload["expected_output_sha256"]:
++                    raise RuntimeError("guarded HC-up native mix output changed")
++                marker.write_text(json.dumps(dict(rank=rank, m=m, indices=indices.tolist(),
++                                                  mix_sha256=observed)) + "\n")
++                return hidden_states, mixed, injection

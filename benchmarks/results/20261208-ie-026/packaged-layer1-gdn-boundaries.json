@@ -1,0 +1,61 @@
+{
+  "run": "ie026-layer1-gdn-vrNwWrfH",
+  "control": "ie026-early-producers-XlGNS81L",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "source_digests": {
+    "target/gdn.py": "385e62f5053ddb52303a44faaf7e1a70bd50e9e7c12968c32f9d44c655d55f2c",
+    "target/early_producer_probe.py": "7faa92ea28ebe0bbec1e7dc3a657403ca69c85310389a4ea4df4dfc423b322cf",
+    "target/inputs.sha256": "4df078fd13fd99c81bc1a49b8480eed9925e61f23481780a4c0e7e1e59f325a9"
+  },
+  "wire_preserved": true,
+  "prior_sampled_boundaries_preserved": true,
+  "ranks": {
+    "0": {
+      "sampled_changed_offsets": {
+        "1:gdn-hip-input": [],
+        "1:gdn-qkvz": [],
+        "1:gdn-ba": [],
+        "1:gdn-post-conv": [],
+        "1:gdn-core": [
+          1023,
+          1422,
+          1423
+        ],
+        "1:gdn-gate-z": [],
+        "1:gdn-normalized": [
+          1023,
+          1422,
+          1423
+        ]
+      },
+      "full_input_sha256": [
+        "5eee0d81c1dcd052b26dabaa9af25e922c6ecc8b71d5b4c8af364e8826c3a34c",
+        "d54c217c7e04f354f46f981024d876bbb17e1dae3414a1befef3f8ce2e1a48dd"
+      ]
+    },
+    "1": {
+      "sampled_changed_offsets": {
+        "1:gdn-hip-input": [],
+        "1:gdn-qkvz": [],
+        "1:gdn-ba": [],
+        "1:gdn-post-conv": [],
+        "1:gdn-core": [
+          1023,
+          1422,
+          1423
+        ],
+        "1:gdn-gate-z": [],
+        "1:gdn-normalized": [
+          1023,
+          1422,
+          1423
+        ]
+      },
+      "full_input_sha256": [
+        "5eee0d81c1dcd052b26dabaa9af25e922c6ecc8b71d5b4c8af364e8826c3a34c",
+        "d54c217c7e04f354f46f981024d876bbb17e1dae3414a1befef3f8ce2e1a48dd"
+      ]
+    }
+  },
+  "conclusion": "Full GDN input differs even though all eight samples match through convolution. First sampled change is recurrent core output, but this does not isolate recurrence. Localize full-input differing rows and trace upstream provenance, then independently compare recurrent inputs and initial state."
+}

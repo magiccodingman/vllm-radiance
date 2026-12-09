@@ -1,0 +1,883 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "parity": {
+        "x": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        },
+        "ids": {
+          "elements": 8,
+          "differing": 0,
+          "first_indices": []
+        },
+        "gammas": {
+          "elements": 8,
+          "differing": 0,
+          "first_indices": []
+        },
+        "output": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        }
+      },
+      "actual_expert_ids": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "observed_local_routes": {
+        "solo": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "mixed": [
+          1,
+          310,
+          2,
+          39,
+          10,
+          343,
+          4,
+          139
+        ]
+      },
+      "checkpoint_scale_sha256": {
+        "25": {
+          "gate_proj": "1edaba4a9dfadabc1e67552305dafa9fecf7eed74a6d387c5e1828477c5ae508",
+          "up_proj": "014b668690c194e6b763f60567d3ce68ab77309497ef130cc254bb5a17d11e99",
+          "down_proj": "47c7d669172cb71905743bbe59b9994c5be6f79d9fb9e85a2ea824c57a255636"
+        },
+        "97": {
+          "gate_proj": "da4432698890f2d0aa6eab2e4c8f273b7213d1b05c6f4bebd46c5bf5fad843b3",
+          "up_proj": "a96090fa1810ea263325ed50c580c41de6547e30627a6f03b16d9f12a0823bcf",
+          "down_proj": "e462840e75cc8856356aa52fa41f530586fd742d097d95e81092aac79d6c5803"
+        },
+        "100": {
+          "gate_proj": "078235e4690f05f93d430fa825ae2cc8ba681b5c1571655af1a2561f9e3a3fbf",
+          "up_proj": "8ea8cd6cf84b2dad626097c385dd725c13b7c8d2aceef5dc791e1d235b43816b",
+          "down_proj": "ba73bf7a3582cad43a1fd8b19d960c54d1c0e8c21d3ab6c998371b5e637b00a3"
+        },
+        "210": {
+          "gate_proj": "4b1aa4dae7a2f25eba16c7bcac7bb6aee0402c1d2c3df6b69a8d8d9aedface1c",
+          "up_proj": "71fda75f3ad9bd3e522eb19e1ca66b23e067086e2f454632f4e5be2e71faa9d0",
+          "down_proj": "28ab03a19466f2abd78d215741781eea6bf818b6e217b78d86c8e3b02a8919d3"
+        },
+        "220": {
+          "gate_proj": "f0247f16c9130158a99465c425686a2baab3fa3e9ecc17c153873cfc59a806aa",
+          "up_proj": "dde47c0e0945f48be893c38381ba7f2b3c00360ee7165d0148e2c58641696d0e",
+          "down_proj": "e2cd9a3406416d0c7dbda8fbfd84ab74028050ceba15d456967a6d57b27b5b2d"
+        },
+        "221": {
+          "gate_proj": "515547a047cdbcf47ee7dd8143f34bc32d24ae45a32edd8ea7b9d963ed4b1c5b",
+          "up_proj": "fd2b3299716f0889e04c74abe1c39474776c78e11eef71fa581af62fb23bcedc",
+          "down_proj": "c305a2c60ab3f48413882bb208360e8a5da6763b5802db2697745d6badc373e2"
+        },
+        "227": {
+          "gate_proj": "8f76c2d1fd54f49c6b4cffdee1169ca40f380c06266524c3ae2db5509efce7f0",
+          "up_proj": "5e9759e497ae6a94c57f744fd77fb00532728ab6e6d843c6b8502f0bdf7f8866",
+          "down_proj": "f676b24b32023f313d81765ca1499148a33cfbe022defe652ea054aedf457baa"
+        },
+        "237": {
+          "gate_proj": "d506b48b41b9516465908606aab37c3c97746e0a89febefee3ec80de10419861",
+          "up_proj": "fc21dcc5c90d3d1c22031e78591e98155a4c89fe3f33b4663d1f6fd49d9353ef",
+          "down_proj": "d8b6a8fdaeafaeefd285180fcde39a80fe7b705fb79e4dffa60240b78eac017d"
+        }
+      },
+      "fp64_relative_l2": {
+        "solo": 0.002905166707974666,
+        "mixed": 0.002905166707974666
+      },
+      "live_packing_same": true,
+      "receipts": [
+        {
+          "row": 0,
+          "block_m": 16,
+          "intermediate_shape": [
+            8,
+            256
+          ],
+          "intermediate_dtype": "torch.bfloat16",
+          "external_scale_swizzle": null,
+          "applies_weights_on_input": false,
+          "packing": {
+            "w1": {
+              "shape": [
+                256,
+                1024,
+                512
+              ],
+              "stride": [
+                524288,
+                1,
+                1024
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "f74f6abc966a5b7f18fd4e251c3dc01b13cf852eb0b4515b78dc16d8c1e48de8",
+                "97": "1b0f84cd0dbd7d32eaa693b99cea825ef741c65fa6b93e7fec2304bc56f61c03",
+                "100": "44aee5d86df647dfb903e12f7f5077eecad9ddaa06d0d60c7b4b272327974e0f",
+                "210": "888e7f8373f56ddd53d469d7a0a04882a479ffa909113d8665754e8773fdd57a",
+                "220": "a5a0ddcc844f6623a9735d56fe9cde71e1cfb68a9cdfc03b326a652c5706f193",
+                "221": "1c43fcf73bb4c893136c3f4ece490b54add45f96dd3a40e8f38b22f75aacf39e",
+                "227": "b8fe284fb98f955e6e375805d5d18ffacffd984cfc153a2383f581a71a7ba017",
+                "237": "70da961f2e077c1c880ad62c709ddeec7cd0d239bece5415f9cc992fd0dd6cae"
+              }
+            },
+            "w2": {
+              "shape": [
+                256,
+                128,
+                2048
+              ],
+              "stride": [
+                262144,
+                1,
+                128
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "2d4d0bb07e14adcb4db382cf7a4bc2a9e3e22b56a1eb95b974fc916cccfad6b0",
+                "97": "1f732ada036b435dea16cbc6b518e7341b3220e75c44c97a9d699bdbb81d8525",
+                "100": "e1d967311af9c1e8a10bc6aa6364c4c337522352fe7aa5af61c339314c1318c7",
+                "210": "1c5bd603f09d51b86a4102429474d5d6331b507a67ba264630b52ec35a3d10fd",
+                "220": "4b8b961a71d3da571752e7286ca6ff7dc1c63e1bbca1196e75252828e812e126",
+                "221": "5e4749386f0a7ff620792ef5bd828513b406a1f5699ff45e9daf868078e841b4",
+                "227": "1eb345b1da09fa3a6a709847a05d6e5057b972c6ea184c21b9dbf16152744502",
+                "237": "65dff5f35fecc7c570baeb3634df887423513d40986e60475d808f12ac9da98e"
+              }
+            },
+            "s1": {
+              "shape": [
+                256,
+                64,
+                512
+              ],
+              "stride": [
+                32768,
+                512,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "c0cb0138db0e74d109607259f6137ffeed966efcabb1dcf53f0d751bcced68c3",
+                "97": "25004b070e3171d028554809ae225191f7f4fd6dd42ef02654af1f49b37bf954",
+                "100": "e4f1eac22cef9aa366efb59ef03e80a11c80461dab6c275a05d741e79cc01b17",
+                "210": "4255b6ae965fd8ea23f09936495e2a3550e497679ca29dac5a97d5a34544a50c",
+                "220": "2ffb13bbaa0f1e0b50647b0bc68274eda59628b84f39760b7d534a8691c7b77f",
+                "221": "7f8b74ed7978a8268ff9353710af2e9b57655b452dfc58dd5b2f890b4f224c9b",
+                "227": "5f4545945bf9a79bc0de4b18852efc8c1b1711edad6ff527f05231b8d62741bf",
+                "237": "1ac511ca233c3535af0c8b0ee4f51acf91943b3ee425d4e960925786b1b69930"
+              }
+            },
+            "s2": {
+              "shape": [
+                256,
+                8,
+                2048
+              ],
+              "stride": [
+                16384,
+                2048,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "9c3a3504eaf1b1c206316868079a49719cda04e5e2f87a073ae3341b9b0acff5",
+                "97": "a063ba9184b3b3f2467688c6c771525899ae260b9713f9dabf6ba8ee02a34975",
+                "100": "b29e54d695a16ce33a1a6b074b2d4a2cde66e8bc70afa86c9bf47cd99b55384e",
+                "210": "a1b4ed61b61124660c338d905bc1491d0cc1ae65e96c8dcd001bc8748ce60a30",
+                "220": "54f2ba9f9dc2b54d5dae2d8aba9d22f09d3451bb189f37d45b9676927f55a7af",
+                "221": "50f2170abad94438a0a85d5b2e52b1caaa4e333b878e492ddfffa0e96ced5171",
+                "227": "7ad5a3942ba34dbf76431236c45ba690d4b40603e3ac36425f9eabc5600893bf",
+                "237": "f6b214baeb1b24a53fa9e009382c07890d3458f16922b8b1a54edbaee8098b90"
+              }
+            }
+          },
+          "tensors": {
+            "ids": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int16",
+              "sha256": "bc9cd900c2671ef548483b8e94b86e604daf6116634ff641dc8b9fa1f200f2ff"
+            },
+            "gammas": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+            },
+            "hist": {
+              "shape": [
+                256
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int32",
+              "sha256": "2e8fd7ca9985127379ac09505a111a4405eea7021a41796c1aaf01c4491b9154"
+            },
+            "sorted_positions": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int64",
+              "sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa"
+            },
+            "x": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+            },
+            "output": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "f92e27276b97f099c77c14ea311f43482ff832e80ef5bb0b795db6e93c7bdadb"
+            }
+          }
+        },
+        {
+          "row": 0,
+          "block_m": 64,
+          "intermediate_shape": [
+            11344,
+            256
+          ],
+          "intermediate_dtype": "torch.bfloat16",
+          "external_scale_swizzle": null,
+          "applies_weights_on_input": false,
+          "packing": {
+            "w1": {
+              "shape": [
+                256,
+                1024,
+                512
+              ],
+              "stride": [
+                524288,
+                1,
+                1024
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "f74f6abc966a5b7f18fd4e251c3dc01b13cf852eb0b4515b78dc16d8c1e48de8",
+                "97": "1b0f84cd0dbd7d32eaa693b99cea825ef741c65fa6b93e7fec2304bc56f61c03",
+                "100": "44aee5d86df647dfb903e12f7f5077eecad9ddaa06d0d60c7b4b272327974e0f",
+                "210": "888e7f8373f56ddd53d469d7a0a04882a479ffa909113d8665754e8773fdd57a",
+                "220": "a5a0ddcc844f6623a9735d56fe9cde71e1cfb68a9cdfc03b326a652c5706f193",
+                "221": "1c43fcf73bb4c893136c3f4ece490b54add45f96dd3a40e8f38b22f75aacf39e",
+                "227": "b8fe284fb98f955e6e375805d5d18ffacffd984cfc153a2383f581a71a7ba017",
+                "237": "70da961f2e077c1c880ad62c709ddeec7cd0d239bece5415f9cc992fd0dd6cae"
+              }
+            },
+            "w2": {
+              "shape": [
+                256,
+                128,
+                2048
+              ],
+              "stride": [
+                262144,
+                1,
+                128
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "2d4d0bb07e14adcb4db382cf7a4bc2a9e3e22b56a1eb95b974fc916cccfad6b0",
+                "97": "1f732ada036b435dea16cbc6b518e7341b3220e75c44c97a9d699bdbb81d8525",
+                "100": "e1d967311af9c1e8a10bc6aa6364c4c337522352fe7aa5af61c339314c1318c7",
+                "210": "1c5bd603f09d51b86a4102429474d5d6331b507a67ba264630b52ec35a3d10fd",
+                "220": "4b8b961a71d3da571752e7286ca6ff7dc1c63e1bbca1196e75252828e812e126",
+                "221": "5e4749386f0a7ff620792ef5bd828513b406a1f5699ff45e9daf868078e841b4",
+                "227": "1eb345b1da09fa3a6a709847a05d6e5057b972c6ea184c21b9dbf16152744502",
+                "237": "65dff5f35fecc7c570baeb3634df887423513d40986e60475d808f12ac9da98e"
+              }
+            },
+            "s1": {
+              "shape": [
+                256,
+                64,
+                512
+              ],
+              "stride": [
+                32768,
+                512,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "c0cb0138db0e74d109607259f6137ffeed966efcabb1dcf53f0d751bcced68c3",
+                "97": "25004b070e3171d028554809ae225191f7f4fd6dd42ef02654af1f49b37bf954",
+                "100": "e4f1eac22cef9aa366efb59ef03e80a11c80461dab6c275a05d741e79cc01b17",
+                "210": "4255b6ae965fd8ea23f09936495e2a3550e497679ca29dac5a97d5a34544a50c",
+                "220": "2ffb13bbaa0f1e0b50647b0bc68274eda59628b84f39760b7d534a8691c7b77f",
+                "221": "7f8b74ed7978a8268ff9353710af2e9b57655b452dfc58dd5b2f890b4f224c9b",
+                "227": "5f4545945bf9a79bc0de4b18852efc8c1b1711edad6ff527f05231b8d62741bf",
+                "237": "1ac511ca233c3535af0c8b0ee4f51acf91943b3ee425d4e960925786b1b69930"
+              }
+            },
+            "s2": {
+              "shape": [
+                256,
+                8,
+                2048
+              ],
+              "stride": [
+                16384,
+                2048,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "9c3a3504eaf1b1c206316868079a49719cda04e5e2f87a073ae3341b9b0acff5",
+                "97": "a063ba9184b3b3f2467688c6c771525899ae260b9713f9dabf6ba8ee02a34975",
+                "100": "b29e54d695a16ce33a1a6b074b2d4a2cde66e8bc70afa86c9bf47cd99b55384e",
+                "210": "a1b4ed61b61124660c338d905bc1491d0cc1ae65e96c8dcd001bc8748ce60a30",
+                "220": "54f2ba9f9dc2b54d5dae2d8aba9d22f09d3451bb189f37d45b9676927f55a7af",
+                "221": "50f2170abad94438a0a85d5b2e52b1caaa4e333b878e492ddfffa0e96ced5171",
+                "227": "7ad5a3942ba34dbf76431236c45ba690d4b40603e3ac36425f9eabc5600893bf",
+                "237": "f6b214baeb1b24a53fa9e009382c07890d3458f16922b8b1a54edbaee8098b90"
+              }
+            }
+          },
+          "tensors": {
+            "ids": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int16",
+              "sha256": "bc9cd900c2671ef548483b8e94b86e604daf6116634ff641dc8b9fa1f200f2ff"
+            },
+            "gammas": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+            },
+            "hist": {
+              "shape": [
+                256
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int32",
+              "sha256": "7b83a1d59444a65d45bf97c6074fe47c70b0ef53741663027482592a16569568"
+            },
+            "sorted_positions": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int64",
+              "sha256": "65711a9aebfd1f07fe222c3598570c0f8b74e48e0207e3cb5ee3d3a1bcfd7f8c"
+            },
+            "x": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+            },
+            "output": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "f92e27276b97f099c77c14ea311f43482ff832e80ef5bb0b795db6e93c7bdadb"
+            }
+          }
+        }
+      ]
+    },
+    "1": {
+      "parity": {
+        "x": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        },
+        "ids": {
+          "elements": 8,
+          "differing": 0,
+          "first_indices": []
+        },
+        "gammas": {
+          "elements": 8,
+          "differing": 0,
+          "first_indices": []
+        },
+        "output": {
+          "elements": 2048,
+          "differing": 0,
+          "first_indices": []
+        }
+      },
+      "actual_expert_ids": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "observed_local_routes": {
+        "solo": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "mixed": [
+          1,
+          310,
+          2,
+          39,
+          10,
+          343,
+          4,
+          139
+        ]
+      },
+      "checkpoint_scale_sha256": {
+        "25": {
+          "gate_proj": "3f072b761734ef05c56450222d03c358c8573ff43c2a1332d9b67daed3d03818",
+          "up_proj": "c0d2d1c77c382d8fbe7fa3317636c666c0946601c0606ce6bf8c99b368fca119",
+          "down_proj": "03f4e22dad6c3ccddf6ca97f0c5604daa22775634061edba5cd86b06d91c6c8e"
+        },
+        "97": {
+          "gate_proj": "81935c45984f634b12ba9169d770cac6fa1020529ee234a1f90f515e46415707",
+          "up_proj": "1f376b35e770fc3acbbf153a5d4cf61176e03b9ad28ad8fab2bd1e9bb9c74f75",
+          "down_proj": "8853903836661c5a052fd69b7cf119d2c058adacd516d342ddf3b014cb08eee3"
+        },
+        "100": {
+          "gate_proj": "75bd8fa7da5b2acba800c6e2d558fd9fd4ba6d2b196f4657c6b4ec84866775e8",
+          "up_proj": "84075a010db0eb29b0d5c6f30316d33f0041d082bd7b32014984c9f90e7ac0d2",
+          "down_proj": "59499da4c6c6ae7b92e5b1ae6a74112e817d997eb516478fd709450bfd4f3872"
+        },
+        "210": {
+          "gate_proj": "830aa68856510436dbfb9f5bcf22692c5db0916482eeeb41f7d92cb1310685e6",
+          "up_proj": "595a78cdfbff328fdf417a74525978c20e1f2cf0c12a9eaae64a29d7457cf1ae",
+          "down_proj": "100abed32530d1b8c4eef2cfe5998d0be7597b00a240d90ca8211911bad43879"
+        },
+        "220": {
+          "gate_proj": "763463a862171dfb916f5c09f4fe23e9a393f9952a08d551b1a3c3da8518f67c",
+          "up_proj": "a65fa737b56a0a82dc4395fe86c2ff10597db486abcca62c3a1476b8ed55e9a9",
+          "down_proj": "19b2f2fec521634dcf6853b9a2132c2784860e65acc261b8d58b11d08865b225"
+        },
+        "221": {
+          "gate_proj": "41cbc2ef575283872574b8d81ad3dedc476a80ddeddb26e830ddeffee84ecccf",
+          "up_proj": "36e048cb983b6652905a62d9704024db574ec6a97044d3655b52edb1840793d3",
+          "down_proj": "7c43de64552cb3fbd74a62645a2ec6b9cdb4b89fd7e6aba5fc81eddbf9691bbc"
+        },
+        "227": {
+          "gate_proj": "61fe515622f5265a925042a43a4068cac516073b1ef39c8fb3359708396cac02",
+          "up_proj": "81ff243eb4de5e398a1f2e1a965f1c075c65238db27ba32a59985ff18dff1a62",
+          "down_proj": "2e221224a089324a99a5324f804d1b3dd25b59aa5a972f419c42d0100481a3a2"
+        },
+        "237": {
+          "gate_proj": "f759464154adbbb4e8a84c8a0b1107af285e8afd63469bb74b55c5854e208551",
+          "up_proj": "66555e2e17d00159441b88b12b055213743c735bbcd23ee3556b83917fc80f2b",
+          "down_proj": "d09d1625b982e430643e9cfffc8b7c4b09768bafc19942d84c0513e42687f7c7"
+        }
+      },
+      "fp64_relative_l2": {
+        "solo": 0.002731129464187719,
+        "mixed": 0.002731129464187719
+      },
+      "live_packing_same": true,
+      "receipts": [
+        {
+          "row": 0,
+          "block_m": 16,
+          "intermediate_shape": [
+            8,
+            256
+          ],
+          "intermediate_dtype": "torch.bfloat16",
+          "external_scale_swizzle": null,
+          "applies_weights_on_input": false,
+          "packing": {
+            "w1": {
+              "shape": [
+                256,
+                1024,
+                512
+              ],
+              "stride": [
+                524288,
+                1,
+                1024
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "677eaa495c5913e2d1ad73231e892591e02e09a08db5e2db89ab3ab3f584db69",
+                "97": "8dc2d854255c203f0c43bfb08bf0f3ef5a60b32f3e2ed2fac66cfa15f8a00e86",
+                "100": "132dc78ea30d7bf13e472d12338573d6a29bf175a16ba3d2358ddc0098083c9c",
+                "210": "1118832c45df956e84f398e8506686bfaec4814a979b2f8a568d8cdc42fe1abc",
+                "220": "6bc0eb616acddc31ae131b2f85ed12d9b69d10a3df9943d106c85ebc4e6e075f",
+                "221": "9b318539bd7f9fd2bc8610be7d4bb2ba54527782cc76af282ec139ccaccb62d9",
+                "227": "8beb0e00adf0daae455c120a8aae563bc4b4f35871bda748abad454e4fb00549",
+                "237": "1c31bc54ccd2b7b5ad456182550aff18cb36da98c4784b56b64cf458551f54c4"
+              }
+            },
+            "w2": {
+              "shape": [
+                256,
+                128,
+                2048
+              ],
+              "stride": [
+                262144,
+                1,
+                128
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "667f05ca8f9167a5687f6e6b618488749bf915db28f0ac86ad9773099b0fb973",
+                "97": "0cfa6afdc841246e1512c05f080fcaac3f64f287bb7cbb58e400f9d383207a7a",
+                "100": "642a184b8ecdb91201679a7de1602c7b0daf0731e33aee78fa40aeef0729c812",
+                "210": "0f5942022899c078efa3764f1c8c55c4455fc638a6fb2c0aa6cf9e01ecb0856a",
+                "220": "4e0a91752bd11cfe6db341db830a2ddb5bf41ef13dbee23d1bb8796c0f1cdc25",
+                "221": "b8adb99837ffe5017c14d16d930bbbfc64eb2c99f476efe53e9c16664b04e2b8",
+                "227": "4fc63fe74c01e3dbd1dbe2f5db6e9a303cd9576b61bd1ed28628e815dd90eaac",
+                "237": "8ec70003e55872455ab92bf46727d97fba9867a3c9e85f6644b9cca3ab7d46a8"
+              }
+            },
+            "s1": {
+              "shape": [
+                256,
+                64,
+                512
+              ],
+              "stride": [
+                32768,
+                512,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "d17fb82d3edc1b2a2c84e7a26e2f5838a3aab4c97a3361e5088d40e1fad94481",
+                "97": "b822bd0ad2e879cfcd7537e2294b62ec730334c7331b6ec5ee7fd955b550c47d",
+                "100": "198c6a692e8100a56135a0c444b36ef8d1ecac8e5276d05f9bfaff8ed4cc588a",
+                "210": "2038c8103e4fe6b67fe113d0f7561d8e6362651d276e09999b1385680273d543",
+                "220": "aeabfda99c6dfa10dd6af19ada38611eb5296bd32613d412aa45ad983b32f7e9",
+                "221": "75384c317fcfff1e85348ef5078b0e3370c01247368314cd72503bb248893f5c",
+                "227": "f44d789a66824c0fa4c3d8a9a5d4745dfa163ff413dd8dcb6a8532be80aceb3a",
+                "237": "0903a9ea8629043eeccae1f555408848d253f4005ac2d5b65e44e89a80c0448f"
+              }
+            },
+            "s2": {
+              "shape": [
+                256,
+                8,
+                2048
+              ],
+              "stride": [
+                16384,
+                2048,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "287ec5fe1bd244bd4f5cd19607a3a84df6454019ea725cfb522bfd6387bfd46c",
+                "97": "e4e74a9d773a4fcdffdb52ef652f8c09bf96a48a81445d06b3f89a70ce268404",
+                "100": "43b3e9fbde7c8890c1c88a16a386d0c83d3bca7dadda218d3df2c96268eb0994",
+                "210": "147c3eb22a06d3635c5a04803d07f843f7d448552ca75a96ef5c3d2a7068d5d6",
+                "220": "cec26b212fd50c2b544feb582070bc5d7dbd5ed79de0af085f50dc4de5d479a9",
+                "221": "bab94dcc12269312892ecbe7f67b7147048d2623fe7f634a5135d759ce008140",
+                "227": "96c5c9c879f26b6924f7b021cbf1dd93112256a051f2b1b5cb10974ddce2d685",
+                "237": "d262930b614e392108f2ecf8d27d2b95517c9abb662e4d8337c355f4aa46bae2"
+              }
+            }
+          },
+          "tensors": {
+            "ids": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int16",
+              "sha256": "bc9cd900c2671ef548483b8e94b86e604daf6116634ff641dc8b9fa1f200f2ff"
+            },
+            "gammas": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+            },
+            "hist": {
+              "shape": [
+                256
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int32",
+              "sha256": "2e8fd7ca9985127379ac09505a111a4405eea7021a41796c1aaf01c4491b9154"
+            },
+            "sorted_positions": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int64",
+              "sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa"
+            },
+            "x": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+            },
+            "output": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "0e720e8f2b5d0f4357bec2c3787c31bd14787e0e9c5e544f7eb1abd90732a8e9"
+            }
+          }
+        },
+        {
+          "row": 0,
+          "block_m": 64,
+          "intermediate_shape": [
+            11344,
+            256
+          ],
+          "intermediate_dtype": "torch.bfloat16",
+          "external_scale_swizzle": null,
+          "applies_weights_on_input": false,
+          "packing": {
+            "w1": {
+              "shape": [
+                256,
+                1024,
+                512
+              ],
+              "stride": [
+                524288,
+                1,
+                1024
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "677eaa495c5913e2d1ad73231e892591e02e09a08db5e2db89ab3ab3f584db69",
+                "97": "8dc2d854255c203f0c43bfb08bf0f3ef5a60b32f3e2ed2fac66cfa15f8a00e86",
+                "100": "132dc78ea30d7bf13e472d12338573d6a29bf175a16ba3d2358ddc0098083c9c",
+                "210": "1118832c45df956e84f398e8506686bfaec4814a979b2f8a568d8cdc42fe1abc",
+                "220": "6bc0eb616acddc31ae131b2f85ed12d9b69d10a3df9943d106c85ebc4e6e075f",
+                "221": "9b318539bd7f9fd2bc8610be7d4bb2ba54527782cc76af282ec139ccaccb62d9",
+                "227": "8beb0e00adf0daae455c120a8aae563bc4b4f35871bda748abad454e4fb00549",
+                "237": "1c31bc54ccd2b7b5ad456182550aff18cb36da98c4784b56b64cf458551f54c4"
+              }
+            },
+            "w2": {
+              "shape": [
+                256,
+                128,
+                2048
+              ],
+              "stride": [
+                262144,
+                1,
+                128
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "667f05ca8f9167a5687f6e6b618488749bf915db28f0ac86ad9773099b0fb973",
+                "97": "0cfa6afdc841246e1512c05f080fcaac3f64f287bb7cbb58e400f9d383207a7a",
+                "100": "642a184b8ecdb91201679a7de1602c7b0daf0731e33aee78fa40aeef0729c812",
+                "210": "0f5942022899c078efa3764f1c8c55c4455fc638a6fb2c0aa6cf9e01ecb0856a",
+                "220": "4e0a91752bd11cfe6db341db830a2ddb5bf41ef13dbee23d1bb8796c0f1cdc25",
+                "221": "b8adb99837ffe5017c14d16d930bbbfc64eb2c99f476efe53e9c16664b04e2b8",
+                "227": "4fc63fe74c01e3dbd1dbe2f5db6e9a303cd9576b61bd1ed28628e815dd90eaac",
+                "237": "8ec70003e55872455ab92bf46727d97fba9867a3c9e85f6644b9cca3ab7d46a8"
+              }
+            },
+            "s1": {
+              "shape": [
+                256,
+                64,
+                512
+              ],
+              "stride": [
+                32768,
+                512,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "d17fb82d3edc1b2a2c84e7a26e2f5838a3aab4c97a3361e5088d40e1fad94481",
+                "97": "b822bd0ad2e879cfcd7537e2294b62ec730334c7331b6ec5ee7fd955b550c47d",
+                "100": "198c6a692e8100a56135a0c444b36ef8d1ecac8e5276d05f9bfaff8ed4cc588a",
+                "210": "2038c8103e4fe6b67fe113d0f7561d8e6362651d276e09999b1385680273d543",
+                "220": "aeabfda99c6dfa10dd6af19ada38611eb5296bd32613d412aa45ad983b32f7e9",
+                "221": "75384c317fcfff1e85348ef5078b0e3370c01247368314cd72503bb248893f5c",
+                "227": "f44d789a66824c0fa4c3d8a9a5d4745dfa163ff413dd8dcb6a8532be80aceb3a",
+                "237": "0903a9ea8629043eeccae1f555408848d253f4005ac2d5b65e44e89a80c0448f"
+              }
+            },
+            "s2": {
+              "shape": [
+                256,
+                8,
+                2048
+              ],
+              "stride": [
+                16384,
+                2048,
+                1
+              ],
+              "dtype": "torch.uint8",
+              "selected_expert_sha256": {
+                "25": "287ec5fe1bd244bd4f5cd19607a3a84df6454019ea725cfb522bfd6387bfd46c",
+                "97": "e4e74a9d773a4fcdffdb52ef652f8c09bf96a48a81445d06b3f89a70ce268404",
+                "100": "43b3e9fbde7c8890c1c88a16a386d0c83d3bca7dadda218d3df2c96268eb0994",
+                "210": "147c3eb22a06d3635c5a04803d07f843f7d448552ca75a96ef5c3d2a7068d5d6",
+                "220": "cec26b212fd50c2b544feb582070bc5d7dbd5ed79de0af085f50dc4de5d479a9",
+                "221": "bab94dcc12269312892ecbe7f67b7147048d2623fe7f634a5135d759ce008140",
+                "227": "96c5c9c879f26b6924f7b021cbf1dd93112256a051f2b1b5cb10974ddce2d685",
+                "237": "d262930b614e392108f2ecf8d27d2b95517c9abb662e4d8337c355f4aa46bae2"
+              }
+            }
+          },
+          "tensors": {
+            "ids": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int16",
+              "sha256": "bc9cd900c2671ef548483b8e94b86e604daf6116634ff641dc8b9fa1f200f2ff"
+            },
+            "gammas": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+            },
+            "hist": {
+              "shape": [
+                256
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int32",
+              "sha256": "7b83a1d59444a65d45bf97c6074fe47c70b0ef53741663027482592a16569568"
+            },
+            "sorted_positions": {
+              "shape": [
+                8
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.int64",
+              "sha256": "65711a9aebfd1f07fe222c3598570c0f8b74e48e0207e3cb5ee3d3a1bcfd7f8c"
+            },
+            "x": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "3fd05e11914c2a0331ef100b6de35b8b06791e9bd7a01ed0cc4ef68e29b8becd"
+            },
+            "output": {
+              "shape": [
+                2048
+              ],
+              "stride": [
+                1
+              ],
+              "dtype": "torch.bfloat16",
+              "sha256": "0e720e8f2b5d0f4357bec2c3787c31bd14787e0e9c5e544f7eb1abd90732a8e9"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

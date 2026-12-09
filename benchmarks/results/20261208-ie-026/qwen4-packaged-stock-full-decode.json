@@ -1,0 +1,67 @@
+{
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "mode": "stock TP2 FULL_DECODE_ONLY",
+  "counters": {
+    "drafts": 0,
+    "drafted": 0,
+    "accepted": 0
+  },
+  "cases": [
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    }
+  ],
+  "run": "ie026-qwen4-package-full-decode-mgY45cLH",
+  "launch_sha256": "84a447263aa03acffd3e26753f24801b286fcdfac0419143a990a5f70a46a187",
+  "capture": {
+    "mode": "FULL_DECODE_ONLY",
+    "advertised_sizes": [
+      1
+    ],
+    "completed_workers": [
+      0,
+      1
+    ],
+    "completed_contexts": 1,
+    "per_request_replay_attested": false
+  },
+  "certified_projection_receipts": 0,
+  "target_container_exit": 0,
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

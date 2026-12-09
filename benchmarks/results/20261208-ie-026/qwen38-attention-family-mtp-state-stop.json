@@ -1,0 +1,130 @@
+{
+  "run": "ie026-qwen38-attention-family-mtp-EgxGLbgG",
+  "reference": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "toggle": "ie026-qwen38-observer-toggle-olL1JLxt",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "wire": {
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+    "candidate_sha256": "2840e40ddee299f264e52548c3ec5b624068019102e48fdea84446b3ea0ec964",
+    "archive": {
+      "control": {
+        "first_difference": null,
+        "token_agreement": 48,
+        "wire_exact": false
+      },
+      "mtp": {
+        "first_difference": 13,
+        "token_agreement": 47,
+        "wire_exact": false
+      }
+    },
+    "unmarked_stock_exact": true
+  },
+  "disposition": "Frozen MTP responses and decoder fingerprints matched, but the exact GDN state gate failed. Attention comparisons are exploratory only.",
+  "results": [
+    {
+      "rank": 0,
+      "changed_gdn_state_fields": [
+        "conv_slot",
+        "recurrent_slots"
+      ],
+      "changed_recurrent_rows": [
+        1,
+        2,
+        3
+      ],
+      "decoder_trace_exact": true,
+      "exploratory_only": {
+        "7": {
+          "qkv": {
+            "inputs": true,
+            "output": true
+          },
+          "core": {
+            "inputs": true,
+            "output": false
+          },
+          "output": {
+            "inputs": false,
+            "output": false
+          }
+        },
+        "11": {
+          "qkv": {
+            "inputs": false,
+            "output": false
+          },
+          "core": {
+            "inputs": false,
+            "output": false
+          },
+          "output": {
+            "inputs": false,
+            "output": false
+          }
+        }
+      },
+      "capture_sha256": "cd91bb30c9bf00d8def6c98cfb7d72e0eb0230f6b3507f57fbf69e62da288eb3"
+    },
+    {
+      "rank": 1,
+      "changed_gdn_state_fields": [
+        "conv_slot",
+        "recurrent_slots"
+      ],
+      "changed_recurrent_rows": [
+        1,
+        2,
+        3
+      ],
+      "decoder_trace_exact": true,
+      "exploratory_only": {
+        "7": {
+          "qkv": {
+            "inputs": true,
+            "output": true
+          },
+          "core": {
+            "inputs": true,
+            "output": false
+          },
+          "output": {
+            "inputs": false,
+            "output": false
+          }
+        },
+        "11": {
+          "qkv": {
+            "inputs": false,
+            "output": false
+          },
+          "core": {
+            "inputs": false,
+            "output": false
+          },
+          "output": {
+            "inputs": false,
+            "output": false
+          }
+        }
+      },
+      "capture_sha256": "756537fe11ee69f21cda4b66f3a69c7188c18841220e99d9aeb483683dd5b005"
+    }
+  ],
+  "recovery_observation": {
+    "endpoint_health": "no HTTP response",
+    "owned_target": "exited normally",
+    "original_container": "started; engine startup failed",
+    "original_container_gpu_hangs": 2,
+    "lease": "guarded recovery still running at observation",
+    "kernel_events": [
+      "Dec 09 09:06:05 ai-deploy kernel: amdgpu 0000:03:00.0: Failed to evict process queues",
+      "Dec 09 09:06:05 ai-deploy kernel: amdgpu: Failed to quiesce KFD",
+      "Dec 09 09:06:05 ai-deploy kernel: amdgpu 0000:03:00.0: GPU reset begin!. Source:  3",
+      "Dec 09 09:06:05 ai-deploy kernel: amdgpu 0000:03:00.0: MES(1) failed to respond to msg=INVALIDATE_TLBS",
+      "Dec 09 09:06:05 ai-deploy kernel: amdgpu 0000:03:00.0: Failed to restore process queues",
+      "Dec 09 09:06:08 ai-deploy kernel: amdgpu 0000:03:00.0: MES(1) failed to respond to msg=INVALIDATE_TLBS"
+    ],
+    "resumption": "Require verified GPU and endpoint recovery before any new lease."
+  }
+}

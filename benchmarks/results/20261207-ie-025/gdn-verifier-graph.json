@@ -1,0 +1,773 @@
+{
+  "frozen_exact": true,
+  "observations": [
+    {
+      "site": 0,
+      "rank": 0,
+      "capture_sha256": "16bf6507444443d41b53635342b23b9594b826c98eb0fa1ea27631ef8ca74136",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "197982e757231449ccabad14e4a1193934ae103747e62564a95424586d52cef4",
+      "input": "a786768aa51c5e962488e764bd58e806d69283a1fddfb7127dadd67777ad0813",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08584100008010864,
+              0.0802609995007515,
+              0.07775100320577621,
+              0.07809100300073624,
+              0.07577099651098251
+            ],
+            "candidate": [
+              0.03900099918246269,
+              0.06160099804401398,
+              0.0611799992620945,
+              0.06387099623680115,
+              0.05869099870324135
+            ],
+            "serial": [
+              0.08480100333690643,
+              0.08300100266933441,
+              0.0833209976553917,
+              0.08320099860429764,
+              0.0947910025715828
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.07809100300073624,
+            "candidate": 0.0611799992620945,
+            "serial": 0.0833209976553917
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.1368120014667511,
+              0.12809200584888458,
+              0.1271509975194931,
+              0.12412100285291672,
+              0.12761099636554718
+            ],
+            "candidate": [
+              0.03903999924659729,
+              0.06116100028157234,
+              0.05967099964618683,
+              0.05889099836349487,
+              0.05854099988937378
+            ],
+            "serial": [
+              0.1578720062971115,
+              0.15232199430465698,
+              0.16520200669765472,
+              0.15392200648784637,
+              0.1509619951248169
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.12761099636554718,
+            "candidate": 0.05889099836349487,
+            "serial": 0.15392200648784637
+          }
+        }
+      ]
+    },
+    {
+      "site": 0,
+      "rank": 1,
+      "capture_sha256": "3ddda9ccd55e50805dce020aa844a3f2bc124c9aca0221f099b2e7c0fbb0c01f",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "48694869d666f779474887191e09868e6b5c9923faaae81708c956f240f9e5b1",
+      "input": "ba929b1593c91f9e981ad6eb204a6504b5ab355c1833f2cb68c880a61035ac0a",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.1017410010099411,
+              0.0795309990644455,
+              0.0953420028090477,
+              0.08073099702596664,
+              0.07787200063467026
+            ],
+            "candidate": [
+              0.03848100081086159,
+              0.06049099937081337,
+              0.05969100072979927,
+              0.058740001171827316,
+              0.05336099863052368
+            ],
+            "serial": [
+              0.09341099858283997,
+              0.09052199870347977,
+              0.08396100252866745,
+              0.08020099997520447,
+              0.08560100197792053
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.08073099702596664,
+            "candidate": 0.058740001171827316,
+            "serial": 0.08560100197792053
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.13134199380874634,
+              0.12334199994802475,
+              0.12616199254989624,
+              0.12748199701309204,
+              0.12939199805259705
+            ],
+            "candidate": [
+              0.039480000734329224,
+              0.06339100003242493,
+              0.05962099879980087,
+              0.06293100118637085,
+              0.061740998178720474
+            ],
+            "serial": [
+              0.15401199460029602,
+              0.15056300163269043,
+              0.15364199876785278,
+              0.1546420007944107,
+              0.14648200571537018
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.12748199701309204,
+            "candidate": 0.061740998178720474,
+            "serial": 0.15364199876785278
+          }
+        }
+      ]
+    },
+    {
+      "site": 5,
+      "rank": 0,
+      "capture_sha256": "6e9518ad2204c394a038cad4a92b09a60d146197d47c19f7ba0caa207fbe4381",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+      "input": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.09046100080013275,
+              0.0762609988451004,
+              0.0783109962940216,
+              0.07388100028038025,
+              0.07518099993467331
+            ],
+            "candidate": [
+              0.03868100047111511,
+              0.05995099991559982,
+              0.062081001698970795,
+              0.06140099838376045,
+              0.056880999356508255
+            ],
+            "serial": [
+              0.09432099759578705,
+              0.08604100346565247,
+              0.0811609998345375,
+              0.0833209976553917,
+              0.08364100009202957
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.0762609988451004,
+            "candidate": 0.05995099991559982,
+            "serial": 0.08364100009202957
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.13612200319766998,
+              0.12296199798583984,
+              0.1342419981956482,
+              0.1233220025897026,
+              0.12248200178146362
+            ],
+            "candidate": [
+              0.03908099979162216,
+              0.057760998606681824,
+              0.0575609989464283,
+              0.06280100345611572,
+              0.062001001089811325
+            ],
+            "serial": [
+              0.16999199986457825,
+              0.1533219963312149,
+              0.15660199522972107,
+              0.15140199661254883,
+              0.1530819982290268
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.1233220025897026,
+            "candidate": 0.057760998606681824,
+            "serial": 0.1533219963312149
+          }
+        }
+      ]
+    },
+    {
+      "site": 5,
+      "rank": 1,
+      "capture_sha256": "f5b2079795367850db7208550f557578bac6f2edbe08feb42db36648a7d653e5",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+      "input": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.09070099890232086,
+              0.07731200009584427,
+              0.07300099730491638,
+              0.0748709961771965,
+              0.07396099716424942
+            ],
+            "candidate": [
+              0.03876100108027458,
+              0.060130998492240906,
+              0.05917099863290787,
+              0.05973999947309494,
+              0.05758100003004074
+            ],
+            "serial": [
+              0.09639199823141098,
+              0.0825209990143776,
+              0.0835610032081604,
+              0.08016099780797958,
+              0.08160100132226944
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.0748709961771965,
+            "candidate": 0.05917099863290787,
+            "serial": 0.0825209990143776
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.1286419928073883,
+              0.12272100150585175,
+              0.13256199657917023,
+              0.12436199933290482,
+              0.12584200501441956
+            ],
+            "candidate": [
+              0.03896100074052811,
+              0.05760100111365318,
+              0.05700099840760231,
+              0.06264100223779678,
+              0.06159999966621399
+            ],
+            "serial": [
+              0.17065300047397614,
+              0.14716200530529022,
+              0.1504029929637909,
+              0.15282200276851654,
+              0.1524830013513565
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.12584200501441956,
+            "candidate": 0.05760100111365318,
+            "serial": 0.1524830013513565
+          }
+        }
+      ]
+    },
+    {
+      "site": 6,
+      "rank": 0,
+      "capture_sha256": "d4712362b951334e04acf45d168a51c06dc77fab6d3f9081ef221f3c8daf6e3e",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "6f50ab6f8718c9f63f0d0d1209336500441253d06ba77b7e943b305849190133",
+      "input": "97dbd3461896e6b1332492826974a406e0520b4aa730221fbd48625bd8b419eb",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08298199623823166,
+              0.07448100298643112,
+              0.07396099716424942,
+              0.07535099983215332,
+              0.08547099679708481
+            ],
+            "candidate": [
+              0.0384799987077713,
+              0.0616610012948513,
+              0.06013000011444092,
+              0.05897099897265434,
+              0.05960100144147873
+            ],
+            "serial": [
+              0.09641200304031372,
+              0.08244100213050842,
+              0.08084099739789963,
+              0.08104100078344345,
+              0.08096099644899368
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.07535099983215332,
+            "candidate": 0.05960100144147873,
+            "serial": 0.08104100078344345
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.11956100165843964,
+              0.13576200604438782,
+              0.1286419928073883,
+              0.13004200160503387,
+              0.13084200024604797
+            ],
+            "candidate": [
+              0.03864099830389023,
+              0.061090998351573944,
+              0.06008100137114525,
+              0.0604109987616539,
+              0.0588809996843338
+            ],
+            "serial": [
+              0.15299199521541595,
+              0.1485619992017746,
+              0.14780199527740479,
+              0.15136200189590454,
+              0.15536199510097504
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.13004200160503387,
+            "candidate": 0.06008100137114525,
+            "serial": 0.15136200189590454
+          }
+        }
+      ]
+    },
+    {
+      "site": 6,
+      "rank": 1,
+      "capture_sha256": "b2bc67cd3c80f09538bcf95c9731ec8a6ec6fc5efde1d91b01bb01c77b75def1",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "1aea5b8661168fd3654493bcddb716c7454b5421da24636468b0afa190cc84ef",
+      "input": "576361360e5ae3e1399ff2f2764428cb14281fa4a93718fbaf6714d832769568",
+      "cells": [
+        {
+          "rows": 4,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.08487100154161453,
+              0.07688099890947342,
+              0.07905100286006927,
+              0.06968099623918533,
+              0.07616099715232849
+            ],
+            "candidate": [
+              0.039000000804662704,
+              0.06055000051856041,
+              0.059560999274253845,
+              0.05783100053668022,
+              0.06186100095510483
+            ],
+            "serial": [
+              0.09208100289106369,
+              0.08340100198984146,
+              0.08040100336074829,
+              0.08248099684715271,
+              0.08028099685907364
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.07688099890947342,
+            "candidate": 0.059560999274253845,
+            "serial": 0.08248099684715271
+          }
+        },
+        {
+          "rows": 8,
+          "source_rows": [
+            0,
+            19,
+            511,
+            1000,
+            1100,
+            1200,
+            1300,
+            1417
+          ],
+          "stock_local_exact": true,
+          "candidate_local_exact": true,
+          "candidate_reversed_exact": true,
+          "timing": {
+            "stock": [
+              0.12164200097322464,
+              0.1321219950914383,
+              0.13144199550151825,
+              0.13016100227832794,
+              0.12580199539661407
+            ],
+            "candidate": [
+              0.039080001413822174,
+              0.059560999274253845,
+              0.05960100144147873,
+              0.06025100126862526,
+              0.059151001274585724
+            ],
+            "serial": [
+              0.14726200699806213,
+              0.14416199922561646,
+              0.15064199268817902,
+              0.15532299876213074,
+              0.15508200228214264
+            ]
+          },
+          "stock_reduced_exact": true,
+          "candidate_reduced_exact": true,
+          "candidate_graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          },
+          "median_ms": {
+            "stock": 0.13016100227832794,
+            "candidate": 0.059560999274253845,
+            "serial": 0.15064199268817902
+          }
+        }
+      ]
+    }
+  ]
+}

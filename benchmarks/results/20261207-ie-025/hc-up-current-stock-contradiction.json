@@ -1,0 +1,190 @@
+{
+  "revision": "97571f9458b1d2db088a3e36b3bf0015540334ee",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "historical_receipt": "hc-up-stock-contradiction.json",
+  "scope": "Isolated stock ROCm GEMM on both physical R9700s, same retained BF16 HC-up weight and activation bytes, M1737/M1738, no serving candidate.",
+  "device_pci": {
+    "renderD128": "0000:03:00.0",
+    "renderD129": "0000:06:00.0"
+  },
+  "trace_sha256": {
+    "renderD128.json": "82551071de69d21b8e640f7af07291e03e4b8633818c425ad2ad6ccb6278f5cc",
+    "renderD129.json": "82551071de69d21b8e640f7af07291e03e4b8633818c425ad2ad6ccb6278f5cc"
+  },
+  "results": [
+    {
+      "rank": 0,
+      "same_input_rows": 1735,
+      "different_input_rows": 2,
+      "stock_disagreement_rows": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "stock_disagreement_words": 11,
+      "first_stock_only_exact": 9,
+      "second_stock_only_exact": 2,
+      "neither_stock_exact": 0,
+      "sampled_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "reference_sha256": "c18d30d1b575c40de22fbdc9dff48497d967a17e735716b9577ee96c717feac6",
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ],
+      "current_stock": {
+        "packed_differences_to_frozen": [
+          0,
+          0
+        ],
+        "disagreement_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "disagreement_words": 11,
+        "first_stock_only_exact": 9,
+        "second_stock_only_exact": 2,
+        "neither_stock_exact": 0,
+        "historical_disputed_coordinates_reproduced": true
+      }
+    },
+    {
+      "rank": 1,
+      "same_input_rows": 1735,
+      "different_input_rows": 2,
+      "stock_disagreement_rows": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "stock_disagreement_words": 11,
+      "first_stock_only_exact": 9,
+      "second_stock_only_exact": 2,
+      "neither_stock_exact": 0,
+      "sampled_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "reference_sha256": "c18d30d1b575c40de22fbdc9dff48497d967a17e735716b9577ee96c717feac6",
+      "reversed_exact": true,
+      "certificates": [
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 30720,
+          "fp64_interval_certified": 30720,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ],
+      "current_stock": {
+        "packed_differences_to_frozen": [
+          0,
+          0
+        ],
+        "disagreement_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "disagreement_words": 11,
+        "first_stock_only_exact": 9,
+        "second_stock_only_exact": 2,
+        "neither_stock_exact": 0,
+        "historical_disputed_coordinates_reproduced": true
+      }
+    }
+  ]
+}

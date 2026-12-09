@@ -1,0 +1,114 @@
+{
+  "scope": "Observed full-vocabulary target fidelity only. Original execution, geometry and independent-reference receipts remain separate.",
+  "arms": {
+    "1737": {
+      "source": "hc-up-full-logits-m1737.json",
+      "classification": {
+        "compared": [
+          [
+            "client0:step0",
+            "logits"
+          ],
+          [
+            "client1:step0",
+            "logits"
+          ],
+          [
+            "client1:step1",
+            "logits"
+          ],
+          [
+            "client1:step2",
+            "logits"
+          ],
+          [
+            "client1:step3",
+            "logits"
+          ]
+        ],
+        "mismatches": [
+          [
+            "client0:step0",
+            "logits"
+          ]
+        ],
+        "missing": [],
+        "unmatched_history": [
+          [
+            "client0:step1",
+            "logits"
+          ],
+          [
+            "client0:step2",
+            "logits"
+          ],
+          [
+            "client0:step3",
+            "logits"
+          ]
+        ],
+        "preserves_target": false
+      }
+    },
+    "1738": {
+      "source": "hc-up-full-logits-m1738.json",
+      "classification": {
+        "compared": [
+          [
+            "client0:step0",
+            "logits"
+          ],
+          [
+            "client0:step1",
+            "logits"
+          ],
+          [
+            "client0:step2",
+            "logits"
+          ],
+          [
+            "client0:step3",
+            "logits"
+          ],
+          [
+            "client1:step0",
+            "logits"
+          ],
+          [
+            "client1:step1",
+            "logits"
+          ],
+          [
+            "client1:step2",
+            "logits"
+          ],
+          [
+            "client1:step3",
+            "logits"
+          ]
+        ],
+        "mismatches": [
+          [
+            "client1:step0",
+            "logits"
+          ],
+          [
+            "client1:step1",
+            "logits"
+          ],
+          [
+            "client1:step2",
+            "logits"
+          ],
+          [
+            "client1:step3",
+            "logits"
+          ]
+        ],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": false
+      }
+    }
+  }
+}

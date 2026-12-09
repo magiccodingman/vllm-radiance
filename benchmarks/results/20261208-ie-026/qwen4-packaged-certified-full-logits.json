@@ -1,0 +1,1409 @@
+{
+  "runtime": [
+    {
+      "mode": "FULL",
+      "unpadded": 1,
+      "padded": 1,
+      "padding": 0,
+      "iterations": 28
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 20,
+      "padded": 20,
+      "padding": 0,
+      "iterations": 2
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 21,
+      "padded": 21,
+      "padding": 0,
+      "iterations": 2
+    }
+  ],
+  "observer_wire_exact": true,
+  "comparisons": {
+    "20": {
+      "stock_eager_against_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 4.5625,
+          "right_margin": 4.5625,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.375,
+          "right_margin": 0.375,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 5.125,
+          "right_margin": 5.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.25,
+          "right_margin": 3.25,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.0,
+          "right_margin": 3.0,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 2,
+          "right_max_tie_count": 2,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.0,
+          "right_margin": 0.0,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 3.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 1.0,
+          "max_finite_abs_delta": 0.0
+        }
+      ],
+      "cert_eager_against_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 4.375,
+          "right_margin": 4.375,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.375,
+          "right_margin": 0.375,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 5.125,
+          "right_margin": 5.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.875,
+          "right_margin": 2.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.25,
+          "right_margin": 3.25,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.125,
+          "right_margin": 0.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 4.125,
+          "right_margin": 4.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.0
+        }
+      ],
+      "stock_against_cert_eager": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 4.5625,
+          "right_margin": 4.375,
+          "max_finite_abs_delta": 0.90625
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.375,
+          "right_margin": 0.375,
+          "max_finite_abs_delta": 0.484375
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 5.125,
+          "right_margin": 5.125,
+          "max_finite_abs_delta": 0.7109375
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.25,
+          "right_margin": 2.875,
+          "max_finite_abs_delta": 2.015625
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.0,
+          "right_margin": 3.25,
+          "max_finite_abs_delta": 1.34375
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": false,
+          "finite_support_different": 0,
+          "argmax_set_exact": false,
+          "left_max_tie_count": 2,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.0,
+          "right_margin": 0.125,
+          "max_finite_abs_delta": 0.765625
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 4.125,
+          "max_finite_abs_delta": 0.875
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.5
+        }
+      ],
+      "stock_against_cert_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 4.5625,
+          "right_margin": 4.375,
+          "max_finite_abs_delta": 0.90625
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.375,
+          "right_margin": 0.375,
+          "max_finite_abs_delta": 0.484375
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 5.125,
+          "right_margin": 5.125,
+          "max_finite_abs_delta": 0.7109375
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.25,
+          "right_margin": 2.875,
+          "max_finite_abs_delta": 2.015625
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.0,
+          "right_margin": 3.25,
+          "max_finite_abs_delta": 1.34375
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": false,
+          "finite_support_different": 0,
+          "argmax_set_exact": false,
+          "left_max_tie_count": 2,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.0,
+          "right_margin": 0.125,
+          "max_finite_abs_delta": 0.765625
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 4.125,
+          "max_finite_abs_delta": 0.875
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.5
+        }
+      ]
+    },
+    "21": {
+      "stock_eager_against_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.375,
+          "right_margin": 1.375,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 1.0,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 9.125,
+          "right_margin": 9.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 3.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.375,
+          "right_margin": 2.375,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.625,
+          "right_margin": 2.625,
+          "max_finite_abs_delta": 0.0
+        }
+      ],
+      "cert_eager_against_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.125,
+          "right_margin": 1.125,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.25,
+          "right_margin": 1.25,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 1.0,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 9.0625,
+          "right_margin": 9.0625,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 3.875,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.0,
+          "right_margin": 2.0,
+          "max_finite_abs_delta": 0.0
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            true,
+            true
+          ],
+          "logits_exact": true,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.75,
+          "right_margin": 2.75,
+          "max_finite_abs_delta": 0.0
+        }
+      ],
+      "stock_against_cert_eager": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 1.125,
+          "max_finite_abs_delta": 1.359375
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.375,
+          "right_margin": 1.25,
+          "max_finite_abs_delta": 0.970703125
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.9375
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 1.0,
+          "max_finite_abs_delta": 0.75
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 9.125,
+          "right_margin": 9.0625,
+          "max_finite_abs_delta": 0.5
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 3.875,
+          "max_finite_abs_delta": 0.72265625
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.375,
+          "right_margin": 2.0,
+          "max_finite_abs_delta": 0.71875
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.625,
+          "right_margin": 2.75,
+          "max_finite_abs_delta": 0.6875
+        }
+      ],
+      "stock_against_cert_graph": [
+        {
+          "output_index": 0,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 1.125,
+          "max_finite_abs_delta": 1.359375
+        },
+        {
+          "output_index": 1,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.375,
+          "right_margin": 1.25,
+          "max_finite_abs_delta": 0.970703125
+        },
+        {
+          "output_index": 2,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 0.875,
+          "right_margin": 0.875,
+          "max_finite_abs_delta": 0.9375
+        },
+        {
+          "output_index": 3,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 1.0,
+          "right_margin": 1.0,
+          "max_finite_abs_delta": 0.75
+        },
+        {
+          "output_index": 4,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 9.125,
+          "right_margin": 9.0625,
+          "max_finite_abs_delta": 0.5
+        },
+        {
+          "output_index": 5,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 3.875,
+          "right_margin": 3.875,
+          "max_finite_abs_delta": 0.72265625
+        },
+        {
+          "output_index": 6,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.375,
+          "right_margin": 2.0,
+          "max_finite_abs_delta": 0.71875
+        },
+        {
+          "output_index": 7,
+          "emitted_exact": true,
+          "head_exact": [
+            false,
+            false
+          ],
+          "logits_exact": false,
+          "argmax_exact": true,
+          "finite_support_different": 0,
+          "argmax_set_exact": true,
+          "left_max_tie_count": 1,
+          "right_max_tie_count": 1,
+          "left_emitted_is_maximal": true,
+          "right_emitted_is_maximal": true,
+          "left_emitted_is_right_maximal": true,
+          "right_emitted_is_left_maximal": true,
+          "left_margin": 2.625,
+          "right_margin": 2.75,
+          "max_finite_abs_delta": 0.6875
+        }
+      ]
+    }
+  },
+  "run": "ie026-qwen4-certified-full-logits-E8r2nEkv",
+  "reference": "ie026-qwen4-eager-prefill-logits-mdqPeLit",
+  "image": "sha256:d50c18ac23115ecfdd02f5f9568a1a2be4d0147cb6038a5356c21c4ea8025638",
+  "eager_image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "runner_sha256": "cca9b6fcaa01fc0fdc2106b18fa3f4e3ead0ffd4b14f1c5a92aba6f0e9b9bb60",
+  "probe_sha256": "1c5c7855a11b5349e8a2a655b1b23542b15629e0cae4e0c7320f01f6edb167a1",
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

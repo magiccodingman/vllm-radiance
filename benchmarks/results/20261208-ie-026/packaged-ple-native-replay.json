@@ -1,0 +1,88 @@
+{
+  "run": "ie026-ple-native-replay-hCKYShTL",
+  "capture": "ie026-ple-kv-frames-qnwuNPFr",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "script_sha256": "2880f6dcb4a582dff2468eaf2bf0dc58ef74452b6b707132c6d3fecae7e7c3c3",
+  "physical_gpu": "0000:03:00.0",
+  "frame_ranks": [
+    0,
+    1
+  ],
+  "entry_point": "rocm_unquantized_gemm_impl",
+  "results": {
+    "0": {
+      "2718": {
+        "packed_vs_captured": [
+          0,
+          0,
+          0
+        ],
+        "single_vs_captured": [
+          3,
+          2,
+          4
+        ],
+        "single_vs_reference": [
+          3,
+          1,
+          1
+        ]
+      },
+      "2725": {
+        "packed_vs_captured": [
+          0,
+          0,
+          0
+        ],
+        "single_vs_captured": [
+          4,
+          0,
+          1
+        ],
+        "single_vs_reference": [
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    "1": {
+      "2718": {
+        "packed_vs_captured": [
+          0,
+          0,
+          0
+        ],
+        "single_vs_captured": [
+          3,
+          2,
+          4
+        ],
+        "single_vs_reference": [
+          3,
+          1,
+          1
+        ]
+      },
+      "2725": {
+        "packed_vs_captured": [
+          0,
+          0,
+          0
+        ],
+        "single_vs_captured": [
+          4,
+          0,
+          1
+        ],
+        "single_vs_reference": [
+          3,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "scope": "Offline replay of both logical-rank captures on one R9700. Uses concatenated checkpoint K/V, not a direct fingerprint of loaded serving weights. Device kernel symbol not isolated.",
+  "next_gate": "Verify loaded runtime weight and observed native symbols, then qualify candidate against explicitly chosen arithmetic and held-out full serving."
+}

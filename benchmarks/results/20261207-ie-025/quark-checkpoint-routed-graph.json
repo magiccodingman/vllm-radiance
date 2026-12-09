@@ -1,0 +1,131 @@
+{
+  "implementation": "c07353fe3b995c47d79ba74317b50f58b47144bc",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "source": "../20261207-ie-022/routing.json",
+  "ranks": {
+    "rank0": {
+      "rank": 0,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "relative_error": 0.0031474575537705496,
+      "focal_words_vs_historical": 793,
+      "routing": "log-gamma reconstruction for observed experts with synthetic same-route peers",
+      "cases": [
+        {
+          "rows": 8,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        },
+        {
+          "rows": 64,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        },
+        {
+          "rows": 256,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        }
+      ]
+    },
+    "rank1": {
+      "rank": 1,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "relative_error": 0.0027688418302986937,
+      "focal_words_vs_historical": 763,
+      "routing": "log-gamma reconstruction for observed experts with synthetic same-route peers",
+      "cases": [
+        {
+          "rows": 8,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        },
+        {
+          "rows": 64,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        },
+        {
+          "rows": 256,
+          "check": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          },
+          "focal_matches_session_solo": true
+        }
+      ]
+    }
+  },
+  "contract": "same-session exactness with authenticated selected expert weights, reconstructed scores and synthetic peers; historical exactness unproven"
+}

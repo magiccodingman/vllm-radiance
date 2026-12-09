@@ -1,0 +1,36 @@
+--- a/radiance_qsa_backend.py
++++ b/radiance_qsa_backend.py
+@@ -96,23 +96,14 @@
+         raise ValueError("canonical QSA received an unsupported projection descriptor")
+     measured = {name: row_digest(value[focal]) for name, value in zip(
+         ("input", "raw-q", "raw-k"), values[:3], strict=True)}
+-    reference = admit_cell(bundle, int(layer), torch.distributed.get_rank(), packed,
+-                           focal.start, focal.stop - focal.start, digest(weight), measured)
+-    joint = "q" in reference
+-    projector = getattr(indexer, "_radiance_canonical_qsa_project", None)
+-    if projector is None:
+-        projector, _, _ = build_partitioned_exact_projection(
+-            (weight if joint else weight[512:]).contiguous(), fused_center=fused_partition_center)
+-        indexer._radiance_canonical_qsa_project = projector
+-    output = projector(hidden[focal])
+-    exact_k = output[:, 512:] if joint else output
+-    if digest(exact_k) != reference["k"] or (joint and digest(output[:, :512]) != reference["q"]):
+-        raise ValueError("canonical QSA projection disagrees with its independent reference")
+-    key = raw_k.clone()
+-    key[focal].copy_(exact_k)
+-    query = raw_q
+-    if joint:
+-        query = raw_q.clone()
+-        query[focal].copy_(output[:, :512])
++    if layer == "7":
++        import json
++
++        rank = torch.distributed.get_rank()
++        path = Path(f"/width-layer-captures/layer7-operands-rank{rank}.jsonl")
++        with path.open("a") as stream:
++            print(json.dumps(dict(layer=7, rank=rank, packed=packed, first=focal.start,
++                                  span=focal.stop - focal.start, rows=measured,
++                                  weight=digest(weight))), file=stream)
+     calls.add(layer)
+-    return query, key
++    return raw_q, raw_k

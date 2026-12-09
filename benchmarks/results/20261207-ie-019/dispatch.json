@@ -1,0 +1,477 @@
+{
+  "dispatch": {
+    "0": {
+      "solo-candidate0-trace": {
+        "events": [
+          {
+            "name": "ie019-gdn-projection-1-rank-0",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::split",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::narrow",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::slice",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::linear",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::t",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::transpose",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::matmul",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::mm",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipExtModuleLaunchKernel",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "ie019-gdn-projection-1-rank-0",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "aten::cat",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::narrow",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::slice",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipMemcpyAsync",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "__amd_rocclr_copyBuffer.kd",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          }
+        ],
+        "kernels": [
+          {
+            "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+            "launch": {
+              "External id": 11,
+              "device": 0,
+              "stream": 1,
+              "hsa_queue": 8,
+              "correlation": 1,
+              "kind": "Dispatch Kernel",
+              "grid": [
+                4096,
+                1,
+                1
+              ],
+              "block": [
+                128,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "__amd_rocclr_copyBuffer.kd",
+            "launch": {
+              "External id": 12,
+              "device": 0,
+              "stream": 1,
+              "hsa_queue": 8,
+              "correlation": 2,
+              "kind": "Dispatch Kernel",
+              "bytes": 4096,
+              "memory bandwidth (GB/s)": 2.3813953488372093
+            }
+          }
+        ],
+        "trace_sha256": "49e0bf9bd36b80fc9cbf123a75a36c8882c5f26256c9edf94c47d31d744e7bfb"
+      },
+      "mixed-candidate0-trace": {
+        "events": [
+          {
+            "name": "ie019-gdn-projection-1418-rank-0",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::reshape",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::view",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::t",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::transpose",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::empty",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipModuleLaunchKernel",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::view",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          }
+        ],
+        "kernels": [],
+        "trace_sha256": "19718e29875ecc6010c6f3aa42e856d719b56e7d17865c0b2ef429b5bca56636"
+      }
+    },
+    "1": {
+      "solo-candidate0-trace": {
+        "events": [
+          {
+            "name": "ie019-gdn-projection-1-rank-1",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::split",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::narrow",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::slice",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::linear",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::t",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::transpose",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::matmul",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::mm",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipExtModuleLaunchKernel",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "ie019-gdn-projection-1-rank-1",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "aten::cat",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::narrow",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::slice",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipMemcpyAsync",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "__amd_rocclr_copyBuffer.kd",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          }
+        ],
+        "kernels": [
+          {
+            "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAB_SCD_SAV_UserArgs_MT64x64x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR0_CLS0_CADS0_DTLA0_DTLB0_DTLM0_DTVA0_DTVB1_DTVMXSA0_DTVMXSB0_DTVSM0_DPLB0_EPS0_ELFLR0_EMLLn1_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMB_GLS0_HPLR0_ISA1201_ICIW0_IU1_K1_LDSSI0_LDSTI0_LBSPPA128_LBSPPB0_LBSPPMXSA0_LBSPPMXSB0_LBSPPM0_LPA16_LPB0_LPMXSA0_LPMXSB0_LPM0_LRVW8_LWPMn1_MIAV1_MIWT2_2_MXLIBL_MXSFNS_MO40_MGRIPM1_NTn1_NTA0_NTB0_NTC0_NTD0_NTE0_NTMXSA0_NTMXSB0_NTM0_NTWS0_NVn1_NVA0_NVB0_NVC0_NVD0_NVE0_NVMXSA0_NVMXSB0_NVM0_NVWS0_NEPBS0_NLCA1_NLCB4_ONLL0_PAP0_PGL0_PGR2_PLR1_PKA0_SGROB0_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKFDPO0_SKWS0_SKXCCM0_SNLL0_SIP1_SGRO0_TDMI0_TDMIM0_TDMLWS0_TDMPLB0_TDMS0_TIN0_THn1_THA0_THB0_THC0_THD0_THE0_THMXSA0_THMXSB0_THM0_THWS0_TLDS2_TLDSMn1_ULSGRO0_USL1_USLMX0_UDFMAC0_UIOFGRO0_UPLRP0_USFGROn1_USI0_VSn1_VWA1_VWB1_WSGRA0_WSGRB0_WS32_WG32_4_1_WGMXCC1.kd",
+            "launch": {
+              "External id": 11,
+              "device": 1,
+              "stream": 1,
+              "hsa_queue": 8,
+              "correlation": 1,
+              "kind": "Dispatch Kernel",
+              "grid": [
+                4096,
+                1,
+                1
+              ],
+              "block": [
+                128,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "__amd_rocclr_copyBuffer.kd",
+            "launch": {
+              "External id": 12,
+              "device": 1,
+              "stream": 1,
+              "hsa_queue": 8,
+              "correlation": 2,
+              "kind": "Dispatch Kernel",
+              "bytes": 4096,
+              "memory bandwidth (GB/s)": 2.3813953488372093
+            }
+          }
+        ],
+        "trace_sha256": "850066cd7f31a54eab3482b7210f1691704bc3c919cbc6a6ccadec9160e5a3d5"
+      },
+      "mixed-candidate0-trace": {
+        "events": [
+          {
+            "name": "ie019-gdn-projection-1418-rank-1",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::reshape",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::view",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::t",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::transpose",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::as_strided",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::empty",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipPointerGetAttribute",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipModuleLaunchKernel",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "aten::view",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          },
+          {
+            "name": "matmul_kernel_persistent.kd",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "ie019-gdn-projection-1418-rank-1",
+            "device_type": "DeviceType.CUDA"
+          },
+          {
+            "name": "hipDeviceSynchronize",
+            "device_type": "DeviceType.CPU"
+          }
+        ],
+        "kernels": [
+          {
+            "name": "matmul_kernel_persistent.kd",
+            "launch": {
+              "device": 1,
+              "stream": 1,
+              "hsa_queue": 8,
+              "correlation": 8,
+              "kind": "Dispatch Kernel",
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "block": [
+                256,
+                1,
+                1
+              ]
+            }
+          }
+        ],
+        "trace_sha256": "ade4aa1cf6e8964fbf6bae408af0bf29075fd82b07ec5967eb6e4beb4c2d9a6e"
+      }
+    }
+  },
+  "stock_fidelity": {
+    "solo-stock-trace": true,
+    "mixed-stock-trace": true
+  },
+  "repeats": [
+    true,
+    true
+  ],
+  "full_logits": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ]
+}

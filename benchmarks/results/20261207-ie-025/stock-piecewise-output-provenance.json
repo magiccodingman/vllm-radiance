@@ -1,0 +1,199 @@
+{
+  "implementation": "d22a929cdc964d4548d52e3b59de372aa0c7258b",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "patched_wrapper_sha256": "61cfdc4883abf5fd5e105d0ba07cd5ce5e94558ee941f31db8641347751cf846",
+  "prior": "stock-piecewise-first-token.json",
+  "source_receipts": {
+    "rank0": {
+      "capture": {
+        "stage": "capture",
+        "capture_addresses_match": true,
+        "args_count": 0,
+        "inputs": {
+          "input_ids": {
+            "shape": [
+              37
+            ],
+            "dtype": "torch.int32",
+            "sha256": "3b18c58c739716e76429634a61375c45b3b5cd470c22ab6d3e14cee23dd992e1"
+          },
+          "positions": {
+            "shape": [
+              3,
+              37
+            ],
+            "dtype": "torch.int64"
+          },
+          "query_start_loc": {
+            "shape": [
+              3
+            ],
+            "dtype": "torch.int32"
+          },
+          "ngram_context": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "torch.int32"
+          }
+        },
+        "output_shape": [
+          37,
+          2048
+        ],
+        "output_rows": {
+          "0": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "36": "0768b91218a34ea2175dd56d1f247de79f2497bff6d633413005d773346cf5b1"
+        }
+      },
+      "replay": {
+        "stage": "replay",
+        "capture_addresses_match": true,
+        "args_count": 0,
+        "inputs": {
+          "input_ids": {
+            "shape": [
+              37
+            ],
+            "dtype": "torch.int32",
+            "sha256": "c1809da706144a55a2783109d60dccd3191b3850753f416d37b684937c709c47"
+          },
+          "positions": {
+            "shape": [
+              3,
+              37
+            ],
+            "dtype": "torch.int64"
+          },
+          "query_start_loc": {
+            "shape": [
+              2
+            ],
+            "dtype": "torch.int32"
+          },
+          "ngram_context": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "torch.int32"
+          }
+        },
+        "output_shape": [
+          37,
+          2048
+        ],
+        "output_rows": {
+          "0": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "36": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+        }
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    },
+    "rank1": {
+      "capture": {
+        "stage": "capture",
+        "capture_addresses_match": true,
+        "args_count": 0,
+        "inputs": {
+          "input_ids": {
+            "shape": [
+              37
+            ],
+            "dtype": "torch.int32",
+            "sha256": "3b18c58c739716e76429634a61375c45b3b5cd470c22ab6d3e14cee23dd992e1"
+          },
+          "positions": {
+            "shape": [
+              3,
+              37
+            ],
+            "dtype": "torch.int64"
+          },
+          "query_start_loc": {
+            "shape": [
+              3
+            ],
+            "dtype": "torch.int32"
+          },
+          "ngram_context": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "torch.int32"
+          }
+        },
+        "output_shape": [
+          37,
+          2048
+        ],
+        "output_rows": {
+          "0": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "36": "28b90940c571043c57a23860081972b556c479cab44c1430e498803463cdab77"
+        }
+      },
+      "replay": {
+        "stage": "replay",
+        "capture_addresses_match": true,
+        "args_count": 0,
+        "inputs": {
+          "input_ids": {
+            "shape": [
+              37
+            ],
+            "dtype": "torch.int32",
+            "sha256": "c1809da706144a55a2783109d60dccd3191b3850753f416d37b684937c709c47"
+          },
+          "positions": {
+            "shape": [
+              3,
+              37
+            ],
+            "dtype": "torch.int64"
+          },
+          "query_start_loc": {
+            "shape": [
+              2
+            ],
+            "dtype": "torch.int32"
+          },
+          "ngram_context": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "torch.int32"
+          }
+        },
+        "output_shape": [
+          37,
+          2048
+        ],
+        "output_rows": {
+          "0": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "36": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+        }
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    }
+  },
+  "wire": {
+    "finish_reason": "length",
+    "first_token_id": 775,
+    "completion_tokens": 96
+  }
+}

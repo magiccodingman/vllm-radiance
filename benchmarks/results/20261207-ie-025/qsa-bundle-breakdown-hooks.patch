@@ -1,0 +1,100 @@
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -1,10 +1,12 @@
+ """Use a certified QSA route in the owner-aware PIECEWISE research seam."""
++from hashlib import sha256
+ import json
+ import os
++from time import perf_counter_ns
+ from pathlib import Path
+ 
+ from bf16_partials_device import fused_partition_center
+-from qsa_exact_operation_panel import build_partitioned_exact_projection, digest, row_digest
++from qsa_exact_operation_panel import build_partitioned_exact_projection, bits, digest, row_digest
+ from qwen_r9700_lab.natural_telemetry import exact_native_id
+ from qwen_r9700_lab.qsa_reference_bundle import admit_cell, load_bundle
+ 
+@@ -51,11 +53,16 @@
+             or type(indexer.index_qk_proj.quant_method).__name__ != "UnquantizedLinearMethod"):
+         raise ValueError("live QSA projection does not match the sealed descriptor")
+     rank = torch.distributed.get_rank()
++    profile = {}
++    entered = perf_counter_ns()
+     focal = slice(first, first + span)
+     peer = (slice(first), slice(first + span, None))
+-    measured = {name: row_digest(value[focal]) for name, value in zip(
++    measured = {name: timed_digest(value[focal], profile, "input-" + name, rowwise=True) for name, value in zip(
+         ("input", "raw-q", "raw-k"), values[:3], strict=True)}
+-    reference = admit_cell(BUNDLE, layer, rank, packed, first, span, digest(weight), measured)
++    weight_hash = timed_digest(weight, profile, "weight")
++    start = perf_counter_ns()
++    reference = admit_cell(BUNDLE, layer, rank, packed, first, span, weight_hash, measured)
++    profile["lookup_ms"] = elapsed(start)
+     joint = "q" in reference
+     projector = getattr(indexer, "radiance_exact_key_project", None)
+     if projector is None:
+@@ -64,32 +71,62 @@
+         indexer.radiance_exact_key_project = projector
+     from qsa_bundled_timing import start_operator, finish_operator
+ 
++    start = perf_counter_ns()
+     interval = start_operator(layer, "sealed-owned-projection")
+     projected = projector(hidden[focal])
+     finish_operator(interval)
++    profile["projection_host_ms"] = elapsed(start)
+     exact_k = projected[:, 512:] if joint else projected
+-    key_hash = digest(exact_k)
++    key_hash = timed_digest(exact_k, profile, "output-k")
+     if key_hash != reference["k"]:
+         raise ValueError("GPU K projection differs from the independent reference")
++    start = perf_counter_ns()
+     key = replace_owned(raw_k, exact_k, focal, peer)
++    profile["peer-k_ms"] = elapsed(start)
+     query = raw_q
+     if joint:
+         exact_q = projected[:, :512]
+-        query_hash = digest(exact_q)
++        query_hash = timed_digest(exact_q, profile, "output-q")
+         if query_hash != reference["q"]:
+             raise ValueError("GPU index Q projection differs from the independent reference")
++        start = perf_counter_ns()
+         query = replace_owned(raw_q, exact_q, focal, peer)
++        profile["peer-q_ms"] = elapsed(start)
++        start = perf_counter_ns()
+         append(f"qsa{layer}-query-applied", rank, dict(owner=_SCOPE["owner"], packed=packed,
+                physical=first, span=span, reference_sha256=query_hash, peer_query_stock=True,
+                changed_query_rows=changed(raw_q[focal], exact_q)))
++        profile["query_receipt_ms"] = elapsed(start)
+     _SCOPE["calls"].add(layer)
+     public = {key: value for key, value in _SCOPE.items() if key not in ("native", "routes", "calls")}
++    start = perf_counter_ns()
+     append("qsa-piecewise-owned-key", rank, dict(public, calls=1, layer=layer,
+            reference_key_sha256=key_hash, changed_key_rows=changed(raw_k[focal], exact_k),
+            raw_query_stock=not joint, peer_key_stock=True))
++    profile["key_receipt_ms"] = elapsed(start)
++    profile["total_ms"] = elapsed(entered)
++    append("qsa-bundle-breakdown", rank, dict(owner=_SCOPE["owner"], packed=packed, layer=layer, phases=profile))
+     return query, key
+ 
+ 
++
++def elapsed(start):
++    return (perf_counter_ns() - start) / 1_000_000
++
++
++def timed_digest(value, profile, name, *, rowwise=False):
++    import torch
++
++    start = perf_counter_ns()
++    data = bits(value).view(torch.uint8).numpy()
++    profile[name + "_host_snapshot_ms"] = elapsed(start)
++    start = perf_counter_ns()
++    block = "".join(sha256(row.tobytes()).hexdigest() for row in data).encode("ascii") if rowwise else data.tobytes()
++    result = sha256(block).hexdigest()
++    profile[name + "_hash_ms"] = elapsed(start)
++    return result
++
++
+ def replace_owned(stock, exact, focal, peer):
+     import torch
+ 

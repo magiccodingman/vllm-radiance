@@ -1,0 +1,483 @@
+{
+  "norm_intervention": {
+    "focal_logit_and_heads_exact": [
+      true,
+      true,
+      true
+    ],
+    "fixed_candidate": true,
+    "same_target_schedule": true,
+    "same_verifier_schedule": true,
+    "paired_target_matches_frozen": [
+      true,
+      true,
+      true
+    ],
+    "peer_exact": 23,
+    "peer_compared": 23
+  },
+  "model_boundaries_by_position_and_rank": [
+    {
+      "25": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": null
+      },
+      "27": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": [
+          27,
+          22,
+          "attention-output"
+        ]
+      }
+    },
+    {
+      "25": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": null
+      },
+      "27": {
+        "compared": 175,
+        "target_captured": 175,
+        "verifier_captured": 175,
+        "first_different": [
+          27,
+          22,
+          "attention-output"
+        ]
+      }
+    }
+  ],
+  "gdn_layer22_components_by_rank": [
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 27,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ]
+  ],
+  "layer22_state_at_27": [
+    [
+      {
+        "position": 27,
+        "boundary": "layer22-entry-ba",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-logical-focal",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-storage",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": true
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-window",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-qkvz",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-recurrent-entry",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false,
+        "materialized_predecessor_equal_bytes": true
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-recurrent-predecessor-write",
+        "captured": [
+          false,
+          true
+        ],
+        "verifier_offsets": [
+          null,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      }
+    ],
+    [
+      {
+        "position": 27,
+        "boundary": "layer22-entry-ba",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-logical-focal",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-storage",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": true
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-conv-window",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-qkvz",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-recurrent-entry",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false,
+        "materialized_predecessor_equal_bytes": true
+      },
+      {
+        "position": 27,
+        "boundary": "layer22-entry-recurrent-predecessor-write",
+        "captured": [
+          false,
+          true
+        ],
+        "verifier_offsets": [
+          null,
+          1
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      }
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "host": {
+    "target_scratch": {
+      "samples": 135,
+      "minimum_memavailable_kib": 37640904,
+      "maximum_memory_psi_full_avg10_percent": 1.26
+    },
+    "constraint_sweep": {
+      "samples": 66,
+      "minimum_memavailable_kib": 37425612,
+      "maximum_memory_psi_full_avg10_percent": 0.54
+    }
+  },
+  "ready_device_point_sample": [
+    {
+      "gpu": 0,
+      "used_vram": {
+        "value": 16547,
+        "unit": "MB"
+      },
+      "total_vram": {
+        "value": 32624,
+        "unit": "MB"
+      }
+    },
+    {
+      "gpu": 1,
+      "used_vram": {
+        "value": 16547,
+        "unit": "MB"
+      },
+      "total_vram": {
+        "value": 32624,
+        "unit": "MB"
+      }
+    }
+  ]
+}

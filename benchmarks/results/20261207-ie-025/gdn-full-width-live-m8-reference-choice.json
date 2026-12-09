@@ -1,0 +1,318 @@
+{
+  "serving_revision": "b7b5351e0c5ec6df9b0523c53b2af2d59df71ed7",
+  "assessor_revision": "6482e99",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Two sealed eight-token held-out prefixes, eager TP1, directly rounded BF16 diagnostic CPU oracle at GDN layers 12/16/20. No serving-performance or model-quality inference.",
+  "prompts_sha256": "ddc5986dfa02992ab3ef0798d8163a1296a57243ccc3475e8576435c13af893d",
+  "frozen_serial_trial": "gdn-full-width-live-m8-holdout.json",
+  "results": {
+    "focal": {
+      "projections": [
+        {
+          "case": "focal-on-1",
+          "layer": 12,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 10,
+          "changed_from_serial_stock": 11,
+          "rational_checks": 0,
+          "input_sha256": "c9c990a33f9dee80e7f8512879f404d2da461216168c33bf79cf646a19e20e29",
+          "stock_sha256": "50d28af675c29c84d84ab133f6493a9f9272440ad50fdf5c28af582e0e9e1bdf",
+          "serial_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98",
+          "output_sha256": "209db766d8a1809e7ddb77fcb8a2e21b24f537b4964ac15033511f3ac2aa0b2a",
+          "returned_sha256": "209db766d8a1809e7ddb77fcb8a2e21b24f537b4964ac15033511f3ac2aa0b2a"
+        },
+        {
+          "case": "focal-on-1",
+          "layer": 16,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 8,
+          "rational_checks": 0,
+          "input_sha256": "591bb8fcd528fa1480a225b2f2c9ce3a187b863f03e08e9b76459a8d75342139",
+          "stock_sha256": "c717011bd41a27a3f80c9552ae730dc3f7f873b89dd165e2abdfb3d84ff0c08c",
+          "serial_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b",
+          "output_sha256": "b08f00b7063c966a890eccd4dd85581d8778b9b165248374f2eb3e72a04d51a1",
+          "returned_sha256": "b08f00b7063c966a890eccd4dd85581d8778b9b165248374f2eb3e72a04d51a1"
+        },
+        {
+          "case": "focal-on-1",
+          "layer": 20,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 7,
+          "changed_from_serial_stock": 7,
+          "rational_checks": 0,
+          "input_sha256": "4b3e95838a2b43248aa47a3d4ddab518d1ddbc8a75a26c69ba2e8c2195513c49",
+          "stock_sha256": "7ae9ca3745dbdc0be7ef7ed79b864b6ffd58ceb5595bab8c6eded88a55a453d6",
+          "serial_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7",
+          "output_sha256": "f9b4fada978c430773d33fcb08b7c8be9173dc6b4e39d96a92b908a2ffe27dbc",
+          "returned_sha256": "f9b4fada978c430773d33fcb08b7c8be9173dc6b4e39d96a92b908a2ffe27dbc"
+        },
+        {
+          "case": "focal-on-2",
+          "layer": 12,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 10,
+          "changed_from_serial_stock": 11,
+          "rational_checks": 0,
+          "input_sha256": "c9c990a33f9dee80e7f8512879f404d2da461216168c33bf79cf646a19e20e29",
+          "stock_sha256": "50d28af675c29c84d84ab133f6493a9f9272440ad50fdf5c28af582e0e9e1bdf",
+          "serial_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98",
+          "output_sha256": "209db766d8a1809e7ddb77fcb8a2e21b24f537b4964ac15033511f3ac2aa0b2a",
+          "returned_sha256": "209db766d8a1809e7ddb77fcb8a2e21b24f537b4964ac15033511f3ac2aa0b2a"
+        },
+        {
+          "case": "focal-on-2",
+          "layer": 16,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 8,
+          "rational_checks": 0,
+          "input_sha256": "591bb8fcd528fa1480a225b2f2c9ce3a187b863f03e08e9b76459a8d75342139",
+          "stock_sha256": "c717011bd41a27a3f80c9552ae730dc3f7f873b89dd165e2abdfb3d84ff0c08c",
+          "serial_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b",
+          "output_sha256": "b08f00b7063c966a890eccd4dd85581d8778b9b165248374f2eb3e72a04d51a1",
+          "returned_sha256": "b08f00b7063c966a890eccd4dd85581d8778b9b165248374f2eb3e72a04d51a1"
+        },
+        {
+          "case": "focal-on-2",
+          "layer": 20,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 7,
+          "changed_from_serial_stock": 7,
+          "rational_checks": 0,
+          "input_sha256": "4b3e95838a2b43248aa47a3d4ddab518d1ddbc8a75a26c69ba2e8c2195513c49",
+          "stock_sha256": "7ae9ca3745dbdc0be7ef7ed79b864b6ffd58ceb5595bab8c6eded88a55a453d6",
+          "serial_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7",
+          "output_sha256": "f9b4fada978c430773d33fcb08b7c8be9173dc6b4e39d96a92b908a2ffe27dbc",
+          "returned_sha256": "f9b4fada978c430773d33fcb08b7c8be9173dc6b4e39d96a92b908a2ffe27dbc"
+        }
+      ],
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      },
+      "direct_vs_serial": {
+        "wire_exact": false,
+        "token_ids_exact": true,
+        "head_changed_positions": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "logit_changed_positions": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    "peer": {
+      "projections": [
+        {
+          "case": "peer-on-1",
+          "layer": 12,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 11,
+          "rational_checks": 0,
+          "input_sha256": "8e1d4669468fbcc57fa15d0d4a28ca0a4351cd327ee89efc12c4368fc84cfc4e",
+          "stock_sha256": "40096200c1d84078b942eb49b03fdeaa11607dd2218f15c39ea16372079f2b4d",
+          "serial_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2",
+          "output_sha256": "5d69ab867dad76f239f54948e45d6ef1e9a8b13370ae41e111b7ad8a17e15b92",
+          "returned_sha256": "5d69ab867dad76f239f54948e45d6ef1e9a8b13370ae41e111b7ad8a17e15b92"
+        },
+        {
+          "case": "peer-on-1",
+          "layer": 16,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 14,
+          "changed_from_serial_stock": 12,
+          "rational_checks": 0,
+          "input_sha256": "b88d965a9de5554f7279969320dd42d0801adace30224e77e5a49b815516af3d",
+          "stock_sha256": "8b166dbc7ea3bd9536affe4cb4902231e342b6dd4d40637a90e120244789f0e2",
+          "serial_sha256": "8855a0e2538b5079461efa2ff84e182a4e4d8b8a88e0f407c7b04e8b6878e791",
+          "output_sha256": "b79be0c1a275c67158e6f901309f5d696fa2d56995a817a12f2db9af70122e88",
+          "returned_sha256": "b79be0c1a275c67158e6f901309f5d696fa2d56995a817a12f2db9af70122e88"
+        },
+        {
+          "case": "peer-on-1",
+          "layer": 20,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 7,
+          "rational_checks": 0,
+          "input_sha256": "5d82b25cff91513565324c469a51fc8cb6ec10cbbe0e4a020548fb1d5f2bd4af",
+          "stock_sha256": "6633a5f702165a0fa7ac65b20876afa97c1fe4a1385e4f75b91bead168a5aa3d",
+          "serial_sha256": "6ef4e69e604f9b5796fea06ec7a16e34b23cf251e11c06e7b9fcc5922bc46957",
+          "output_sha256": "ee89df1209d01f7cea335d32ca0f0259da18656a41558afc2d1f1be4a7ade534",
+          "returned_sha256": "ee89df1209d01f7cea335d32ca0f0259da18656a41558afc2d1f1be4a7ade534"
+        },
+        {
+          "case": "peer-on-2",
+          "layer": 12,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 11,
+          "rational_checks": 0,
+          "input_sha256": "8e1d4669468fbcc57fa15d0d4a28ca0a4351cd327ee89efc12c4368fc84cfc4e",
+          "stock_sha256": "40096200c1d84078b942eb49b03fdeaa11607dd2218f15c39ea16372079f2b4d",
+          "serial_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2",
+          "output_sha256": "5d69ab867dad76f239f54948e45d6ef1e9a8b13370ae41e111b7ad8a17e15b92",
+          "returned_sha256": "5d69ab867dad76f239f54948e45d6ef1e9a8b13370ae41e111b7ad8a17e15b92"
+        },
+        {
+          "case": "peer-on-2",
+          "layer": 16,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 14,
+          "changed_from_serial_stock": 12,
+          "rational_checks": 0,
+          "input_sha256": "b88d965a9de5554f7279969320dd42d0801adace30224e77e5a49b815516af3d",
+          "stock_sha256": "8b166dbc7ea3bd9536affe4cb4902231e342b6dd4d40637a90e120244789f0e2",
+          "serial_sha256": "8855a0e2538b5079461efa2ff84e182a4e4d8b8a88e0f407c7b04e8b6878e791",
+          "output_sha256": "b79be0c1a275c67158e6f901309f5d696fa2d56995a817a12f2db9af70122e88",
+          "returned_sha256": "b79be0c1a275c67158e6f901309f5d696fa2d56995a817a12f2db9af70122e88"
+        },
+        {
+          "case": "peer-on-2",
+          "layer": 20,
+          "rows": 8,
+          "applied": true,
+          "reference": "direct-bf16",
+          "changed_from_packed_stock": 9,
+          "changed_from_serial_stock": 7,
+          "rational_checks": 0,
+          "input_sha256": "5d82b25cff91513565324c469a51fc8cb6ec10cbbe0e4a020548fb1d5f2bd4af",
+          "stock_sha256": "6633a5f702165a0fa7ac65b20876afa97c1fe4a1385e4f75b91bead168a5aa3d",
+          "serial_sha256": "6ef4e69e604f9b5796fea06ec7a16e34b23cf251e11c06e7b9fcc5922bc46957",
+          "output_sha256": "ee89df1209d01f7cea335d32ca0f0259da18656a41558afc2d1f1be4a7ade534",
+          "returned_sha256": "ee89df1209d01f7cea335d32ca0f0259da18656a41558afc2d1f1be4a7ade534"
+        }
+      ],
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      },
+      "direct_vs_serial": {
+        "wire_exact": false,
+        "token_ids_exact": true,
+        "head_changed_positions": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "logit_changed_positions": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    }
+  }
+}

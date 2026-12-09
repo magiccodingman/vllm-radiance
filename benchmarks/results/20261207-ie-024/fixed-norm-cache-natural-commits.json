@@ -1,0 +1,494 @@
+{
+  "position": 12305,
+  "generated_index": 9,
+  "waves": [
+    {
+      "repeat": 0,
+      "arm": "device-a",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12302
+        ],
+        [
+          "key",
+          1,
+          12303
+        ],
+        [
+          "key",
+          2,
+          12304
+        ],
+        [
+          "key",
+          3,
+          12305
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "74c98283635a83a02d59bf63b05854ca5b704e1cb8682634d0642d0b6acdf0a2",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.25,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 0,
+      "arm": "host-a",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12309
+        ],
+        [
+          "key",
+          1,
+          12310
+        ],
+        [
+          "key",
+          2,
+          12311
+        ],
+        [
+          "key",
+          3,
+          12312
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "4468643f545832fbf221f1f499d7a0a1def6d1392c119937811902e895d88cea",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.125,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 0,
+      "arm": "device-b",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12302
+        ],
+        [
+          "key",
+          1,
+          12303
+        ],
+        [
+          "key",
+          2,
+          12304
+        ],
+        [
+          "key",
+          3,
+          12305
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "74c98283635a83a02d59bf63b05854ca5b704e1cb8682634d0642d0b6acdf0a2",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.25,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 0,
+      "arm": "host-b",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12309
+        ],
+        [
+          "key",
+          1,
+          12310
+        ],
+        [
+          "key",
+          2,
+          12311
+        ],
+        [
+          "key",
+          3,
+          12312
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "4468643f545832fbf221f1f499d7a0a1def6d1392c119937811902e895d88cea",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.125,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 1,
+      "arm": "host-b",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "timestamp",
+          0,
+          12304
+        ],
+        [
+          "timestamp",
+          1,
+          12305
+        ],
+        [
+          "timestamp",
+          2,
+          12306
+        ],
+        [
+          "timestamp",
+          3,
+          12307
+        ],
+        [
+          "key",
+          4,
+          12299
+        ],
+        [
+          "key",
+          5,
+          12300
+        ],
+        [
+          "key",
+          6,
+          12301
+        ],
+        [
+          "key",
+          7,
+          12302
+        ]
+      ],
+      "focal_slot": 0,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "94b1f02a37bf69f531a44c977457fbeeedf81370c5051d03b6cae009d0fac3f1",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "98b453b03e72d23d19925703578c14b8cfcf8c45e6528795e75c4b879a8a6090",
+      "peer_accepted_drafts": 0,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.125,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 1,
+      "arm": "device-b",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "timestamp",
+          0,
+          12304
+        ],
+        [
+          "timestamp",
+          1,
+          12305
+        ],
+        [
+          "timestamp",
+          2,
+          12306
+        ],
+        [
+          "timestamp",
+          3,
+          12307
+        ],
+        [
+          "key",
+          4,
+          12304
+        ],
+        [
+          "key",
+          5,
+          12305
+        ],
+        [
+          "key",
+          6,
+          12306
+        ],
+        [
+          "key",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 0,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "94b1f02a37bf69f531a44c977457fbeeedf81370c5051d03b6cae009d0fac3f1",
+      "peer_accepted_drafts": 1,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.125,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 1,
+      "arm": "host-a",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12309
+        ],
+        [
+          "key",
+          1,
+          12310
+        ],
+        [
+          "key",
+          2,
+          12311
+        ],
+        [
+          "key",
+          3,
+          12312
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "4468643f545832fbf221f1f499d7a0a1def6d1392c119937811902e895d88cea",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.125,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    },
+    {
+      "repeat": 1,
+      "arm": "device-a",
+      "graph_mode": "FULL",
+      "batch": 8,
+      "slots": [
+        [
+          "key",
+          0,
+          12302
+        ],
+        [
+          "key",
+          1,
+          12303
+        ],
+        [
+          "key",
+          2,
+          12304
+        ],
+        [
+          "key",
+          3,
+          12305
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "focal_slot": 1,
+      "focal_offset": 1,
+      "batch_drafts": 6,
+      "accepted_drafts": 1,
+      "rejected_drafts": 2,
+      "focal_inputs_sha256": "c07b82a61682ed4e8ed1522465bf55d25c32e69c98d837cfe7f4d9f774ab8475",
+      "causal_inputs_sha256": "23a7fe8919518cde35034436d468ff91780f50f7a509bf6f646c39023a1cb0d4",
+      "peer_inputs_sha256": "74c98283635a83a02d59bf63b05854ca5b704e1cb8682634d0642d0b6acdf0a2",
+      "peer_accepted_drafts": 3,
+      "raw_first_token_committed": true,
+      "raw_top_two_gap": 0.25,
+      "original_prefix_exact": true,
+      "original_focal_token_exact": true
+    }
+  ]
+}

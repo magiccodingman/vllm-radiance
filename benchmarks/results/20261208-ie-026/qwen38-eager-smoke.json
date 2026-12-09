@@ -1,0 +1,67 @@
+{
+  "run": "ie026-qwen38-eager-1QSbXlIQ",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "checkpoint": "Qwen3.8-27B-FP8-Qwen",
+  "checkpoint_revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "profile": {
+    "tensor_parallel_size": 2,
+    "enforce_eager": true,
+    "max_model_len": 8192,
+    "max_num_batched_tokens": 2048,
+    "max_num_seqs": 4,
+    "gpu_memory_utilization": 0.7,
+    "cpu_offload_gb": 0,
+    "kv_cache_dtype": "fp8",
+    "speculation": null
+  },
+  "config_sha256": {
+    "run.sh": "1342b797551a35fbb4d66560c112a2cf703ec5d1b0977152cc7d7fb14e948230",
+    "target/launch.sh": "5470ef20811840692e81be4041b4a4c9d04be50bf69f5dadce8b1351f3cd42d8",
+    "smoke.py": "68c95c810d5e2a5a1ebf6a8f671732ddb38d3fd9455e270aad5be118ea56d52e"
+  },
+  "generation": [
+    {
+      "prompt_sha256": "ab19d57b318f60ea756553f1b7835a4c5fa07c53d6ccc189a13054a1c703893a",
+      "repeat_exact": true,
+      "token_sha256": "3c4a0b07ad965c90dc23da5ffca46c20535c7b20cbb963d479539e04c64cbe37",
+      "text_sha256": "ba5d08e487a6e9c2ba2f5d4e26ddcd36d429b5501a50ba08c0d154c3e88d5693",
+      "usage": {
+        "prompt_tokens": 5,
+        "total_tokens": 37,
+        "completion_tokens": 32,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "prompt_sha256": "e626270e086b652755f38e2a8af1d04353b7c3ecded7eb0c72c8a2b2a85b8260",
+      "repeat_exact": true,
+      "token_sha256": "2abd74b64bc443506f9b78d1f8802992d95f34a44c3625fcf5a0f7813aa14be7",
+      "text_sha256": "95ad9f8e1bed2e2f77644267a260bc63fbe9ff5f4670f1d38faeac904ae95529",
+      "usage": {
+        "prompt_tokens": 7,
+        "total_tokens": 39,
+        "completion_tokens": 32,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    }
+  ],
+  "scope": "Sequential greedy repeatability within the packaged historical image. No cross-geometry, speculative, graph, long-context, or performance comparison.",
+  "restoration": {
+    "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "control_smoke_exit": 0,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true,
+    "watchdog_triggered": false
+  }
+}

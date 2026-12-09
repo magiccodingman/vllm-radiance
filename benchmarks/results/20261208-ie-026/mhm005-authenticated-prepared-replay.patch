@@ -1,0 +1,65 @@
+--- a/qualify_mhm004_authentic.py
++++ b/qualify_mhm004_authentic.py
+@@ -5,6 +5,8 @@
+ import torch
+ from bf16_certified_digit_pipeline import Pipeline, controls, offset_clone, same_bits
+ from bf16_partials_device import fused_partition_center
++from bf16_experimental_backend import PreparedProjection
++from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+ from qsa_exact_operation_panel import build_partitioned_exact_projection
+ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+ from replay_qkvz_family import checkpoint_weight
+@@ -17,6 +19,45 @@
+     return int((plan.output.view(torch.int16)==0x7FC0).sum())
+ 
+ 
++def compare_prepared(rows, weights, frozen, peers):
++    """Screen explicit corrected K128 contracts on authenticated activation rows."""
++    result = {}
++    for m in (8, len(rows)):
++        inputs = rows[:m].clone()
++        expected = frozen[:m]
++        cases = {}
++        for contract in CertifiedArithmetic:
++            descriptor = Descriptor(contract, len(weights), rows.shape[1],
++                                    fallback_capacity=m*len(weights)//8)
++            plan = PreparedProjection(descriptor, weights, m)
++            if not same_bits(plan.run(inputs), expected):
++                raise ValueError(f"{contract.value} disagrees with the independent reference")
++            graph = torch.cuda.CUDAGraph()
++            with torch.cuda.graph(graph):
++                plan.run(inputs)
++            inputs.copy_(rows[:m].flip(0))
++            graph.replay()
++            if not same_bits(plan.output.flip(0), expected):
++                raise ValueError(f"{contract.value} changed under graph permutation")
++            inputs.copy_(peers[:m])
++            inputs[0].copy_(rows[0])
++            graph.replay()
++            if not same_bits(plan.output[0], expected[0]):
++                raise ValueError(f"{contract.value} changed the focal row with different peers")
++            inputs.copy_(rows[:m])
++            graph.replay()
++            if not same_bits(plan.output, expected):
++                raise ValueError(f"{contract.value} did not restore its exact output")
++            cases[contract.value] = {
++                "output_words": expected.numel(),
++                "workspace_bytes": plan.workspace_bytes,
++                "gpu_eager_ms": timed(lambda: plan.run(inputs), 5),
++                "gpu_graph_ms": timed(graph.replay, 5),
++            }
++        result[m] = cases
++    return result
++
++
+ def screen(frames, weight):
+     w=weight.cuda().contiguous()
+     force=[]
+@@ -93,6 +134,7 @@
+     return dict(words=frozen.numel(),independent_cpu_words=oracle.numel(),fallback_requested=count,
+                 fallback_capacity=plan.capacity,explicit_bytes=plan.explicit_bytes(),m1=m1,
+                 reversal=True,changed_peers=True,graph=True,offset=True,
++                prepared=compare_prepared(rows,w,frozen,changed_peer),
+                 ms={name:timed(method,5) for name,method in {
+                     'stock_owned':lambda:rocm_unquantized_gemm_impl(rows,w,None),
+                     'integer_center':plan.product,'certificate':plan.certification,

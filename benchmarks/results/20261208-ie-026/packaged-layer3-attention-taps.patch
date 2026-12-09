@@ -1,0 +1,55 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -735,6 +735,8 @@
+             self.indexer.output_width,
+         ):
+             raise RuntimeError("QSA indexer returned an invalid selection shape")
++        from early_producer_probe import attention_trace
++        attention_trace(self.layer_name, "selection", selected, len(hidden_states))
+         impl = self.impl
+         if main_outputs is None:
+             assert key is not None and value is not None
+@@ -755,6 +757,7 @@
+             assert gate is not None
+             gate[num_tokens:].zero_()
+         assert query is not None
++        attention_trace(self.layer_name, "query", query, len(hidden_states))
+         impl.forward(
+             self,
+             query,
+@@ -771,6 +774,8 @@
+     ) -> torch.Tensor:
+         qkv, _ = self.qkv_proj(hidden_states)
+         num_tokens = hidden_states.shape[0]
++        from early_producer_probe import attention_trace
++        attention_trace(self.layer_name, "qkv", qkv, num_tokens)
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+         if self.use_fused_qsa_prepare:
+             # Norm/RoPE/gate and the K/V cache write happen inside the op.
+@@ -794,9 +799,12 @@
+                     gate,
+                     encoded_layer_name,
+                 )
++            attention_trace(self.layer_name, "sparse-output", attn_output, num_tokens)
+             flat_output = attn_output.view(num_tokens, -1)
+             flat_output = flat_output * torch.sigmoid(gate.view(num_tokens, -1))
++            attention_trace(self.layer_name, "projection-input", flat_output, num_tokens)
+             output, _ = self.o_proj(flat_output)
++            attention_trace(self.layer_name, "projection-output", output, num_tokens)
+             return output
+ 
+         q, k, v, gate = self._project_qkv_gate(qkv, positions)
+@@ -824,10 +832,13 @@
+                 attn_output,
+                 encoded_layer_name,
+             )
++        attention_trace(self.layer_name, "sparse-output", attn_output, num_tokens)
+         flat_output = attn_output.view(num_tokens, -1)
+         if gate is not None:
+             flat_output = flat_output * torch.sigmoid(gate)
++        attention_trace(self.layer_name, "projection-input", flat_output, num_tokens)
+         output, _ = self.o_proj(flat_output)
++        attention_trace(self.layer_name, "projection-output", output, num_tokens)
+         return output
+ 
+ 

@@ -1,0 +1,56 @@
+{
+  "run": "ie026-flash-next-archived-legacy-prefill-Krp0G5aJ",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "observer_sha256": "155233e5fa89ccd50964a87b4da69c14fa9218e4b9a45d1572caa0f140dfa21e",
+  "untagged": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "tagged": {
+    "http_status": 500,
+    "observed_rank": 0,
+    "step": 0,
+    "events": 298273,
+    "limit": 16384
+  },
+  "device_kernel_attribution": null,
+  "restoration": {
+    "guarded_runner_exit": 1,
+    "health_http_status": 200,
+    "lease_released": true,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

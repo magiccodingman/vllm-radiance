@@ -1,0 +1,1079 @@
+{
+  "arms": {
+    "target": {
+      "wire_off_matches_original": true,
+      "wire_on_matches_original": true,
+      "arrival_order_bound": true,
+      "schedule_off_matches_original": [
+        true,
+        true
+      ],
+      "schedule_on_matches_off": [
+        true,
+        true
+      ],
+      "native_trace_off_matches_original": [
+        true,
+        true
+      ],
+      "native_trace_on_matches_off": [
+        true,
+        true
+      ],
+      "original_native_decision": {
+        "positions": [
+          12298
+        ],
+        "input": 20178,
+        "top_margin": 0.75,
+        "num_requests": 2,
+        "total_drafts": 0
+      },
+      "off_native_decision": {
+        "positions": [
+          12298
+        ],
+        "input": 20178,
+        "top_margin": 0.75,
+        "num_requests": 2,
+        "total_drafts": 0
+      },
+      "on_native_decision": {
+        "positions": [
+          12298
+        ],
+        "input": 20178,
+        "top_margin": 0.75,
+        "num_requests": 2,
+        "total_drafts": 0
+      },
+      "pinned_dispatch_markers": 0,
+      "probe_fidelity": true
+    },
+    "width-three": {
+      "wire_off_matches_original": true,
+      "wire_on_matches_original": true,
+      "arrival_order_bound": true,
+      "schedule_off_matches_original": [
+        true,
+        true
+      ],
+      "schedule_on_matches_off": [
+        true,
+        true
+      ],
+      "native_trace_off_matches_original": [
+        true,
+        true
+      ],
+      "native_trace_on_matches_off": [
+        true,
+        true
+      ],
+      "original_native_decision": {
+        "positions": [
+          12297,
+          12298,
+          12299,
+          12300
+        ],
+        "input": 20178,
+        "top_margin": 0.0,
+        "num_requests": 2,
+        "total_drafts": 6
+      },
+      "off_native_decision": {
+        "positions": [
+          12297,
+          12298,
+          12299,
+          12300
+        ],
+        "input": 20178,
+        "top_margin": 0.0,
+        "num_requests": 2,
+        "total_drafts": 6
+      },
+      "on_native_decision": {
+        "positions": [
+          12297,
+          12298,
+          12299,
+          12300
+        ],
+        "input": 20178,
+        "top_margin": 0.0,
+        "num_requests": 2,
+        "total_drafts": 6
+      },
+      "pinned_dispatch_markers": 4,
+      "probe_fidelity": true
+    }
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "stages": [
+        {
+          "stage": "logical-position",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            null,
+            null
+          ]
+        },
+        {
+          "stage": "layer-0:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:attention-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:attention-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-6:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-7:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:qkv",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:query",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:selector",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:attention-core",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:projection-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:projection-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-8:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-9:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-10:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-11:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-12:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-13:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-14:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-15:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-16:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-17:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-18:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-19:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-20:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-21:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-22:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-23:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-24:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-25:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-26:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-27:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "stages": [
+        {
+          "stage": "logical-position",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            null,
+            null
+          ]
+        },
+        {
+          "stage": "layer-0:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-0:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-1:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:attention-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-2:mlp-output",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:attention-input",
+          "same_shape": true,
+          "equal": true,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-3:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:attention-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-4:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:attention-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:attention-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-5:mlp-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-6:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-7:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:qkv",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:query",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:selector",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:attention-core",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:projection-input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "qsa-layer-7:projection-output",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-8:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-9:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-10:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-11:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-12:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-13:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-14:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-15:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-16:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-17:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-18:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-19:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-20:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-21:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-22:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-23:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-24:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-25:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-26:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        },
+        {
+          "stage": "layer-27:input",
+          "same_shape": true,
+          "equal": false,
+          "native_rows": [
+            1418,
+            8
+          ]
+        }
+      ]
+    }
+  ]
+}

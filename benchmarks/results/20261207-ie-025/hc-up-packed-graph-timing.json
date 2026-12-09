@@ -1,0 +1,1156 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-1-device-a-resume-rank0-m1737.pt": "39026f8e140b8e6a983077c1068aaab1d5cd612640679d90ab454e996c9613f3",
+    "hc-gemm-1-device-a-resume-rank0-m1738.pt": "33fed65a993b57c3d7b62f73e4865eec32b7f8782ba65a3c160c605d48e83e0c",
+    "hc-gemm-1-device-a-resume-rank1-m1737.pt": "b0bd402690a32bef5382c84950250a95735fc891e329733ee635a12fb7642550",
+    "hc-gemm-1-device-a-resume-rank1-m1738.pt": "e28b98fcee36be986de610eb1925fa77b67cdee979d94c598f2437eb20bc88d8"
+  },
+  "checkpoint_weight": {
+    "key": "model.language_model.layers.4.attn_hyper_connection.input_mix_weight_up.weight",
+    "shard": "model-00033-of-00033.safetensors",
+    "index_sha256": "2b2c439ee21216b63d9fb49fe214c37f527077f4b40454a34c6e87ced12c0d28",
+    "raw_sha256": "215add4e8457993dbfb7815bf012d03ee819569a3225f267acaa3f513dd87787"
+  },
+  "baseline_receipt": "hc-up-fused-packed-graph.json",
+  "timing": "Median of six rotated order cycles, each a median of three warmed GPU events. The candidate and stock operator-only graphs use equal original inputs with per-arm qualified output checks before and after timing. No observer in timed graphs.",
+  "scope": "Standalone full M1737/M1738 replay, excludes input copy, recorder, sampling, TP reduction and serving.",
+  "summary": {
+    "captured": {
+      "candidate_eager": {
+        "min_ms": 5.678027868270874,
+        "max_ms": 5.730559587478638,
+        "median_ms": 5.708183407783508
+      },
+      "candidate_graph": {
+        "min_ms": 5.451426029205322,
+        "max_ms": 5.507632493972778,
+        "median_ms": 5.4840792417526245
+      },
+      "stock_eager": {
+        "min_ms": 0.10750100016593933,
+        "max_ms": 0.1109509989619255,
+        "median_ms": 0.10862575098872185
+      },
+      "stock_graph": {
+        "min_ms": 0.09030099958181381,
+        "max_ms": 0.09122100099921227,
+        "median_ms": 0.09054099954664707
+      }
+    },
+    "layer4": {
+      "candidate_eager": {
+        "min_ms": 7.115770101547241,
+        "max_ms": 7.191308975219727,
+        "median_ms": 7.14165198802948
+      },
+      "candidate_graph": {
+        "min_ms": 6.890218496322632,
+        "max_ms": 6.9721667766571045,
+        "median_ms": 6.920022249221802
+      },
+      "stock_eager": {
+        "min_ms": 0.10810599848628044,
+        "max_ms": 0.10982049629092216,
+        "median_ms": 0.1085785012692213
+      },
+      "stock_graph": {
+        "min_ms": 0.0902010016143322,
+        "max_ms": 0.09240099787712097,
+        "median_ms": 0.09053099900484085
+      }
+    }
+  },
+  "devices": {
+    "renderD128": {
+      "captured": {
+        "midpoint_interval_controls": true,
+        "results": [
+          {
+            "rank": 0,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+                "candidate_ms": 6.39488410949707,
+                "selected_words": 232011,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 93229568,
+                  "peak_allocated_bytes": 228020224,
+                  "peak_reserved_bytes": 266338304,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.678027868270874,
+                  "candidate_graph": 5.46734619140625,
+                  "stock_eager": 0.10994599759578705,
+                  "stock_graph": 0.09122100099921227
+                },
+                "stock_ms": 0.11864099651575089
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+                "candidate_ms": 6.395944118499756,
+                "selected_words": 232171,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 206476288,
+                  "peak_allocated_bytes": 311908352,
+                  "peak_reserved_bytes": 352321536,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.689423084259033,
+                  "candidate_graph": 5.451426029205322,
+                  "stock_eager": 0.1109509989619255,
+                  "stock_graph": 0.09030099958181381
+                },
+                "stock_ms": 0.12276099622249603
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+                "candidate_ms": 6.405064105987549,
+                "selected_words": 232011,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 290361856,
+                  "peak_allocated_bytes": 395792384,
+                  "peak_reserved_bytes": 434110464,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.7045228481292725,
+                  "candidate_graph": 5.462185859680176,
+                  "stock_eager": 0.11044600233435631,
+                  "stock_graph": 0.09102100133895874
+                },
+                "stock_ms": 0.12028100341558456
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+                "candidate_ms": 6.402994155883789,
+                "selected_words": 232171,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 374248448,
+                  "peak_allocated_bytes": 479680512,
+                  "peak_reserved_bytes": 520093696,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.696462869644165,
+                  "candidate_graph": 5.470345973968506,
+                  "stock_eager": 0.10867049917578697,
+                  "stock_graph": 0.09056099876761436
+                },
+                "stock_ms": 0.12469100207090378
+              }
+            ]
+          }
+        ]
+      },
+      "layer4": {
+        "midpoint_interval_controls": true,
+        "results": [
+          {
+            "rank": 0,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+                "candidate_ms": 8.00878620147705,
+                "selected_words": 444362,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 428773888,
+                  "peak_allocated_bytes": 563564544,
+                  "peak_reserved_bytes": 601882624,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.127900123596191,
+                  "candidate_graph": 6.893077373504639,
+                  "stock_eager": 0.10874099656939507,
+                  "stock_graph": 0.091000497341156
+                },
+                "stock_ms": 0.12108100205659866
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+                "candidate_ms": 7.970705986022949,
+                "selected_words": 444606,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 542020608,
+                  "peak_allocated_bytes": 647452672,
+                  "peak_reserved_bytes": 687865856,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.122470140457153,
+                  "candidate_graph": 6.909838438034058,
+                  "stock_eager": 0.10883599892258644,
+                  "stock_graph": 0.09081999957561493
+                },
+                "stock_ms": 0.12128099799156189
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+                "candidate_ms": 8.048888206481934,
+                "selected_words": 444362,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 625906176,
+                  "peak_allocated_bytes": 731336704,
+                  "peak_reserved_bytes": 769654784,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.130419969558716,
+                  "candidate_graph": 6.898238182067871,
+                  "stock_eager": 0.10982049629092216,
+                  "stock_graph": 0.09240099787712097
+                },
+                "stock_ms": 0.12078099697828293
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+                "candidate_ms": 7.939906120300293,
+                "selected_words": 444606,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 709792768,
+                  "peak_allocated_bytes": 815224832,
+                  "peak_reserved_bytes": 855638016,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.115770101547241,
+                  "candidate_graph": 6.890218496322632,
+                  "stock_eager": 0.10871100053191185,
+                  "stock_graph": 0.09030099958181381
+                },
+                "stock_ms": 0.11994099617004395
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "renderD129": {
+      "captured": {
+        "midpoint_interval_controls": true,
+        "results": [
+          {
+            "rank": 0,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+                "candidate_ms": 5.730673789978027,
+                "selected_words": 232011,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 93229568,
+                  "peak_allocated_bytes": 228020224,
+                  "peak_reserved_bytes": 266338304,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.711843967437744,
+                  "candidate_graph": 5.501352310180664,
+                  "stock_eager": 0.10750100016593933,
+                  "stock_graph": 0.09042099863290787
+                },
+                "stock_ms": 0.11572100222110748
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+                "candidate_ms": 6.349538803100586,
+                "selected_words": 232171,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 206476288,
+                  "peak_allocated_bytes": 311908352,
+                  "peak_reserved_bytes": 352321536,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.723413944244385,
+                  "candidate_graph": 5.497852325439453,
+                  "stock_eager": 0.10858100280165672,
+                  "stock_graph": 0.09040100127458572
+                },
+                "stock_ms": 0.12040100246667862
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+                "candidate_ms": 6.355270862579346,
+                "selected_words": 232011,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 290361856,
+                  "peak_allocated_bytes": 395792384,
+                  "peak_reserved_bytes": 434110464,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.730559587478638,
+                  "candidate_graph": 5.507632493972778,
+                  "stock_eager": 0.10771099850535393,
+                  "stock_graph": 0.09062100201845169
+                },
+                "stock_ms": 0.09964100271463394
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+                "candidate_ms": 6.373081207275391,
+                "selected_words": 232171,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 374248448,
+                  "peak_allocated_bytes": 479680512,
+                  "peak_reserved_bytes": 520093696,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 5.729168891906738,
+                  "candidate_graph": 5.497812509536743,
+                  "stock_eager": 0.10759099945425987,
+                  "stock_graph": 0.09052100032567978
+                },
+                "stock_ms": 0.12015099823474884
+              }
+            ]
+          }
+        ]
+      },
+      "layer4": {
+        "midpoint_interval_controls": true,
+        "results": [
+          {
+            "rank": 0,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+                "candidate_ms": 8.021017074584961,
+                "selected_words": 444362,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 428773888,
+                  "peak_allocated_bytes": 563564544,
+                  "peak_reserved_bytes": 601882624,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.157593011856079,
+                  "candidate_graph": 6.930206060409546,
+                  "stock_eager": 0.10844600200653076,
+                  "stock_graph": 0.09062099829316139
+                },
+                "stock_ms": 0.11966100335121155
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+                "candidate_ms": 7.987794876098633,
+                "selected_words": 444606,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 542020608,
+                  "peak_allocated_bytes": 647452672,
+                  "peak_reserved_bytes": 687865856,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.158953428268433,
+                  "candidate_graph": 6.955286026000977,
+                  "stock_eager": 0.10810599848628044,
+                  "stock_graph": 0.09026049822568893
+                },
+                "stock_ms": 0.11969099938869476
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "placements": [
+              {
+                "m": 1737,
+                "words": 14229504,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+                "candidate_ms": 7.9615960121154785,
+                "selected_words": 444362,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 625906176,
+                  "peak_allocated_bytes": 731336704,
+                  "peak_reserved_bytes": 769654784,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.152884006500244,
+                  "candidate_graph": 6.961826324462891,
+                  "stock_eager": 0.10823599994182587,
+                  "stock_graph": 0.09044099971652031
+                },
+                "stock_ms": 0.11603099852800369
+              },
+              {
+                "m": 1738,
+                "words": 14237696,
+                "reference_mismatches": 0,
+                "reversed_mismatches": 0,
+                "stock_frozen_mismatches": 0,
+                "oracle_chunks": 56,
+                "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+                "candidate_ms": 7.967916011810303,
+                "selected_words": 444606,
+                "m8_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "packed_graph": {
+                  "initial": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "changed": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  },
+                  "restored": {
+                    "executions": 1,
+                    "input_exact": true,
+                    "recorded_output_exact": true,
+                    "output_exact": true
+                  }
+                },
+                "graph_memory": {
+                  "allocated_before_bytes": 709792768,
+                  "peak_allocated_bytes": 815224832,
+                  "peak_reserved_bytes": 855638016,
+                  "allocator_cap_bytes": 2147483648
+                },
+                "graph_timing_ms": {
+                  "candidate_eager": 7.191308975219727,
+                  "candidate_graph": 6.9721667766571045,
+                  "stock_eager": 0.10834100097417831,
+                  "stock_graph": 0.0902010016143322
+                },
+                "stock_ms": 0.12057200074195862
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

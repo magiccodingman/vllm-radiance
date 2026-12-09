@@ -1,0 +1,233 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "overlay_sha256": "ae365b0160f79861d5cc10800fdcfc9abd78db628a6ef39bdf38e47329ffa09c",
+  "overlay_parent_sha256": "afbb5305052c57b09d48f31b83274eef8c20879e0ffe26900b92a0cad15fa3f3",
+  "prior_capture": "hc-up-native-capture.json",
+  "prior_failed_causal": "hc-up-causal-first-arm.json",
+  "canonical_payload": "hc-up-native-canonical-replay.json",
+  "scope": "Historical Qwen4 FP8 TP2 eager replay; seven owner rows only at M1737. M1738 executes stock. Returned top logprobs are sparse API evidence, not full logits. Recurrent-state effect remains unmeasured.",
+  "evidence": {
+    "markers": [
+      {
+        "rank": 0,
+        "m": 1737,
+        "indices": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "mix_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+      },
+      {
+        "rank": 1,
+        "m": 1737,
+        "indices": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "mix_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+      }
+    ],
+    "pairs": [
+      {
+        "repeat": 0,
+        "arm": "device-a",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      },
+      {
+        "repeat": 0,
+        "arm": "device-b",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "arm": "device-a",
+        "intervention": true,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": false,
+            "text_exact": false,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": false,
+            "common_history_steps": 1,
+            "selected_max_delta": null,
+            "common_top_max_delta": 1.267979621887207,
+            "top_support_changed_positions": [
+              0
+            ]
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "arm": "device-b",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 4,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 4,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      }
+    ],
+    "traces": {
+      "0": {
+        "matched_coordinates": 30,
+        "stock_only": 0,
+        "candidate_only": 0,
+        "changes": [
+          {
+            "stage": "hc-output-mix",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-input",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-output",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          }
+        ]
+      },
+      "1": {
+        "matched_coordinates": 30,
+        "stock_only": 0,
+        "candidate_only": 0,
+        "changes": [
+          {
+            "stage": "hc-output-mix",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-input",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-output",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          }
+        ]
+      }
+    }
+  }
+}

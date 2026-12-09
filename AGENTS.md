@@ -50,6 +50,13 @@ the human when unresolved judgment actually requires a human decision.**
 - Hardware qualification must only be claimed when it actually ran.
 - Use real upstream extension seams when they exist; do not invent abstraction layers that merely hide unavoidable vLLM coupling.
 
+## Numerical investigations and model integration
+
+Start with the [numerical diagnostics index](docs/diagnostics/README.md) and linked historical issues.
+Reuse the conformance contract and existing qualification gates before adding another diagnostic.
+Document coverage gaps for new architectures and preserve positive and negative witnesses.
+For natural generation failures, preserve the original peers and compare probe-off and probe-on scheduler, verifier, and wire receipts before treating captured operator state as evidence. See the [conformance capture workflow](benchmarks/conformance/README.md#natural-failure-capture-fidelity).
+
 ## Where to look
 
 - Dependency/upstream upgrades: `docs/maintenance/UPGRADE_POLICY.md`

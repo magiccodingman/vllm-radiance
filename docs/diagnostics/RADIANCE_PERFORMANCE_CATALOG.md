@@ -1,0 +1,891 @@
+# Radiance performance optimization catalog
+
+This catalog preserves measured improvements, rejected routes and reusable implementations from Radiance research. The pinned [Matrix Hail Mary catalog](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/50ac64f6bfa3a44cf76b5c15ef418199b7ebf3cd/docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md) covers MHM primitives. Radiance's independent replays belong here only when they add evidence on different operands, hardware, or execution paths.
+
+Add an entry at the next research milestone when a change yields a useful measurement or rules out a promising route. Pin the implementation, image, checkpoint or input custody, geometry, comparator, metric and matched receipt. Record numerical checks, resource use, applicability, reproduction and the next integration decision. Keep earlier receipts and negative controls immutable. Store raw operands in authorized scratch. Update the summary in the AI Inference Engineering workspace alongside the milestone.
+
+## R-P01 · Sliced stock K for the QSA Q-only candidate
+
+Implementation and receipt revision `af9ea9c2665e08e7b5f4ae3715555f276154d183`. On two gfx1201 ranks at packed M2846/M2853, replacing the redundant packed Q/K multiplication with the stock K slice cut the isolated canonical-Q candidate from 0.192–0.201 ms to 0.127–0.134 ms. Packed stock was 0.091–0.095 ms. Sliced K matched packed stock K on every measured value. Both routes retain the earlier K placement-sensitive result, so this is a cost reduction within an experimental route. Reproduce with the authenticated IE-025 packed panel and its two stock controls. Preserve the sliced implementation for diagnostics pending end-to-end qualification. [Matched receipt](../../benchmarks/results/20261207-ie-025/canonical-q-held.json)
+
+## R-P02 · Selective direct rounding with static device fallback
+
+Implementation and receipt revision `0c5603bbc1059dad41a5c9de27c9b5cd80114eaa`. The static masked direct-rounding route removed dynamic sparse compaction from the diagnostic callback. Authenticated rank-local shared-expert M32 inputs passed initial, reversed and restored graph replay on both R9700s. Isolated eager time was 0.188–0.220 ms versus 0.249–0.276 ms for the dynamic fused experimental route and 0.027–0.029 ms for stock. No serving-throughput gain was measured. Use `shared_gate_screen.py --arithmetic-device CAPTURES` under the existing single-device diagnostic lease with the sealed shared-gate captures. Retain as a portable exact-output diagnostic for the measured panel. [Graph and timing receipt](../../benchmarks/results/20261207-ie-025/shared-gate-static-graph.json)
+
+## R-P03 · Fused FP64 partition sum and BF16-input partials
+
+Implementation and receipt revisions `160e741f77c88899fb43cff2f7d6b38f33c054c3` and `0e91be5be2d98b920c48fa80e8137d2d27d86579`. At Flash-Next rank-local K3072/N2560/M16, the fused conversion and sum cut the FP64 reduction from 0.238–0.242 ms to 0.077–0.081 ms. The kernel loads the 30 MiB FP32 partial buffer and converts in registers before writing the FP64 center. A subsequent matched rotating comparison held the sum, interval and mask fixed. FP32-input Torch took 0.707–0.714 ms, Torch BF16-input with FP32 output 0.438–0.442 ms, and the explicit Triton BF16-input variant 0.360–0.365 ms. Graph correctness and direct-reference equality held on both R9700s for the bounded checkpoint-weight, synthetic-input panel. Reproduce with `gdn_static_arithmetic.py --flash-next MODEL`, the corresponding diagnostic flags and the original image under the sequential lease. These are improvements over experimental operators. Use the authenticated witness follow-up before considering any runtime integration. [Sum A/B](../../benchmarks/results/20261207-ie-025/flash-next-fused-partition-sum.json) · [Partial-product A/B](../../benchmarks/results/20261207-ie-025/flash-next-bf16-partial-products.json) · [Authenticated QSA](../../benchmarks/results/20261207-ie-025/qsa-bf16-products-authenticated.json)
+
+The separate [MHM candidate](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/50ac64f6bfa3a44cf76b5c15ef418199b7ebf3cd/docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md) was tested on authenticated Radiance operands as an independent route. Its [QSA causal result](../../benchmarks/results/20261207-ie-025/a02-group2-causal.json) changed the direct-reference prefill state and verifier fingerprints despite matching the measured selector indices. Preserve that negative qualification with the performance lead. See the MHM catalog for the original implementation and optimization measurements.
+
+## R-P04 · Engram disk prefill overlap
+
+Historical receipt revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`, source and prototype image identity in the receipt. On TP2 with FP8 device KV, graphs, one MTP draft token, io_uring Engram and host KV disabled, at C2 and 8,192 input tokens overlap saved approximately 27–47 ms TTFT while physical read bytes increased 34.78%. At 32,512 tokens the two request times redistributed in opposite directions and storage read bytes rose 49.67%. Both compared token sequences matched within each geometry. This is integrated prototype serving evidence against io_uring without overlap. Reproduce the two pinned warm-cache profiles in the receipt, preserving request mapping and NVMe counters. Keep the prototype for load-dependent evaluation. The measured tradeoff provides no basis for default promotion. [Matched serving receipt](../../benchmarks/results/20261204-qwen4-candidate/engram-prefill-overlap-comparison.json)
+
+## R-P05 · DFlash2 graph execution recovery
+
+Historical report revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`, tested baseline `46f484032c25fafd776afc6fe8aa16f58aa6307b` and full stack/image pins in the report. The dual-R9700 FP8/KV serving screen measured 34.65 versus 17.37 TPS at C1 and 222.44 versus 117.41 TPS at C8 for V2 PIECEWISE versus V2 eager. Ordinary Radiance achieved 35.32 and 222.94 TPS in that matched screen. Greedy target equivalence still failed. Reproduce with the report's pinned quick diagnostic matrix and strict correctness gate. Preserve graph recovery and separate drafter/verification settings for future qualification. [Integrated serving report and commands](../DFLASH2_OPTIMIZATION.md)
+
+## R-P06 · Disk Engram host-memory tradeoff with graph execution
+
+Historical receipt revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`. In the paired unpacked-Triton graph schedule, moving Engram from RAM to disk lowered observed peak cgroup memory from 44.00 to 14.01 GiB and raised minimum available host memory from 19.93 to 40.14 GiB. The disk arm had zero timed memory-limit events, versus 42 in the RAM arm. The two 130,048-token C2 waves held two active requests with matching sampled outputs. Disk median TTFT was 40.71/41.08 s versus 40.20/40.39 s for RAM and observed storage reads were approximately 2.02 GB per wave. Reproduce the paired schedule, context/concurrency waves and memory counters from the receipt. Keep disk Engram as a capacity lead for the measured profile and retest exact host-KV restoration before claiming combined capacity. [Matched placement receipt](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-engram-placement.json)
+
+## R-P07 · Selective FP8 drafter memory and depth tradeoff
+
+Historical report revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`, tested baseline `46f484032c25fafd776afc6fe8aa16f58aa6307b`. The selective FP8 drafter used 2.34 GiB versus 3.58 GiB for BF16 and matched the verified BF16 draft-mode tokens in the paired configuration. At K5 the dual-R9700 serving sweep measured 93.79 versus 86.24 TPS at C1 and 432.28 versus 429.35 TPS at C8, with estimated FP8 K5 capacity of 9.63 full 8K requests. At C4 FP8 K5 was slower (232.81 versus 285.98 TPS). The overall strict greedy target gate still failed. The report pins the quantization map, exact image and workload. Use its depth sweep, matched target and repeatability checks. Preserve the selective quantization and capacity data as experimental inputs to any later drafter study. [Serving sweep and reproducibility](../DFLASH2_OPTIMIZATION.md)
+
+## R-P08 · Larger gathers for exact selector fallback
+
+Implementation and receipt revision `99b21fb3263a3587e2df40b1f3cca5cd7430f48c`. For the 32 authenticated selector rows drawn from each M2846/M2853 packed arm on both gfx1201 ranks, increasing the gather batch from 32 to 512 reduced isolated selective recomputation time from 1.480–1.519 ms to 0.469–0.486 ms. The 128-row gather took 0.751–0.792 ms. Stock measured 0.028–0.043 ms at M32. The interval, 932 selected outputs per full panel, and exact forward, reversed and half-panel bits were held fixed. Frozen verifier output also matched with the diagnostic enabled. This improves the eager diagnostic; dynamic compaction, temporary bounds and the measured cost still limit serving applicability. Reproduce with the pinned layer-11 held-history projection panel and `RADIANCE_QSA_SELECTIVE_GATHER_AB=1`; keep the larger gather for bounded offline investigation. [Matched receipt](../../benchmarks/results/20261207-ie-025/selective-selector-gather.json)
+
+## R-P09 · Packed exact QSA partition-width tradeoff
+
+Exact packed comparator `f37bd0e039e546386a262cd1ae307491c8ee7c74` and wider implementation `525736eb2b24b512480a5ab67470fec303f4de33`. Across both physical gfx1201 GPUs, both retained ranks and authentic M2846/M2853 placements, width 16 used 31.88 MiB of per-tile partial storage and took 7.26–7.35 ms. Width 64 used 7.97 MiB and took 9.95–10.05 ms. Width 128 used 3.98 MiB and took 13.83–13.94 ms. All 24 isolated cells matched the direct reference, including reversal and M8 graph replay. These are scratch savings against the exact experimental route. Stock took about 0.12 ms in the original matched setup. Retain the wide paths as bounded research controls and profile fallback before pursuing them for serving. Reproduce with `qsa_exact_operation_panel.py MODEL CAPTURES MANIFEST --partition-width WIDTH`, the sealed private operands and the pinned image. [Matched width receipt](../../benchmarks/results/20261207-ie-025/qsa-wide-partitions.json)
+
+## R-P10 · On-chip exact QSA center and compact fallback controls
+
+The on-chip center implementation `e2847b5fa4246400bf23bc627dd9488b6e26a71e` removed the 31.88 MiB per-tile global partial buffer on authentic M2846/M2853 inputs. Process peak device allocation fell from 154.92 to 125.37 MiB. Both R9700s retained exact packed and reversed outputs, M8 graph replay, and the same selected-word profile fingerprints. The fused experimental route took 9.92–10.10 ms against 6.68–7.33 ms staged. The independent compact-fallback implementation `6a1deeba0ede96c8fdbd63909418ef452d50f32b` retained exact bits including empty, mixed, dense and tail mask graph controls, but increased median isolated fallback time from 0.097–0.098 to about 0.107 ms. Keep both as matched diagnostic controls. Neither result establishes a serving speedup. Reproduce using `qsa_exact_operation_panel.py MODEL CAPTURES MANIFEST --partition-width 16 --profile-stages`, varying `--center staged|fused` or `--fallback masked|compact` on the pinned image. [Center A/B](../../benchmarks/results/20261207-ie-025/qsa-fused-center.json) · [Fallback A/B](../../benchmarks/results/20261207-ie-025/qsa-compact-fallback.json)
+
+## R-P11 · Tighter error certificate reduces fallback and increases total cost
+
+Implementation revision `ffee5402b5baa5f0bb2483a0d18fbc4a53106461`. On the sealed BF16 QSA 102-row tile, the conservatively inflated absolute-product bound selected 1,952 of 65,280 words for recomputation, down from 2,989. Median fallback fell from 0.096–0.098 to 0.073–0.075 ms, but calculating the tighter bound took 0.152–0.163 ms versus about 0.033 ms for the norm bound. At authentic M2846/M2853 the paired whole-operation time increased from 7.25–7.35 to 9.18–9.44 ms. Exact full outputs, reversal, M8 graph replay, and independent magnitude checks passed. The comparison is against the exact diagnostic route. Reproduce with the pinned image and capture seal using `qsa_exact_operation_panel.py --partition-width 16 --profile-stages --certificate norm|absolute`. Preserve the independent magnitude checks and keep the norm certificate for the measured operating shape. [CPU feasibility](../../benchmarks/results/20261207-ie-025/qsa-certificate-cpu.json) · [GPU A/B](../../benchmarks/results/20261207-ie-025/qsa-absolute-certificate.json)
+
+## R-P12 · Faster verifier-sized GDN projection on held-out layers
+
+The held-out extension `afc2ff8` replays authenticated Qwen4 AMD BF16 GDN out-projection inputs and weights at layers 12, 16, and 20 on both gfx1201 ranks. At M4 the stock-order candidate took 0.0585–0.0602 ms versus stock at 0.0766–0.0848 ms. At M8 it took 0.0580–0.0612 ms versus 0.1242–0.1304 ms. Each of the 12 cells matched the serial stock M1 value locally, after the TP2 collective, after reversal, and in local graph replay. The frozen serving receipt held. These are isolated projection timings against stock and exclude the collective. Reproduce with the GDN verifier sealed panel, pinned runtime and guarded TP2 session. The [composed graph A/B](../../benchmarks/results/20261207-ie-025/gdn-verifier-reduced-timing.json), revision `c7434b6`, interleaved candidate and stock with the live collective captured in both graphs. It measured M4 at 0.06150–0.06228 versus 0.08216–0.08250 ms and M8 at 0.06252–0.06370 versus 0.12336–0.12456 ms, with exact graph outputs in all cells. Keep the candidate in guarded research until serving parity and workload-specific cost are established. [Matched held-out receipt](../../benchmarks/results/20261207-ie-025/gdn-verifier-heldout.json)
+
+The [natural serving correctness follow-up](../../benchmarks/results/20261207-ie-025/gdn-natural-raw-verifier.json), revision `e5fdb2275b754730bc9e8122a1e8c3c05a29af32`, exercised 26 M8 and four M4 graphs on the same three layers against the canonical-QSA control. All six fresh responses and 678 recorded logit/head comparisons matched. The observer was enabled in both arms, so the follow-up contributes correctness evidence only. The graph microbenchmark above remains the matched performance result.
+
+## R-P13 · Full-width GDN exactness costs about 4–6 µs per isolated graph replay
+
+Implementation revision `09c02eb` pins the traced M1 hipBLASLt 1.4.1 solution
+107373 for BF16 GDN `N=2048, K=4096`, at M4/M8. It prepares a bounded
+zero-workspace plan before capture. Layers 12, 16 and 20 across both
+R9700s reproduced serial M1 exactly, including changed and restored
+peers in every captured graph. Matched isolated graph medians were
+24.98–26.58 µs candidate versus 19.92–22.20 µs stock. Timed stock
+graphs reproduced stock batched eager outputs, which differed from the
+serial reference. Run the pinned image with
+`tp1_projection_screen.py MODEL --probe-gdn-algorithm LIBRARY TRACE --stock-algorithm-log LOG --gdn-heldout-graph`.
+Retain the candidate as a bounded correctness option. The [authentic TP1 follow-up](../../benchmarks/results/20261207-ie-025/gdn-full-width-authentic-replay.json) reproduced parity with live-captured projection operands on both GPUs. Matched isolated medians were 25.74–26.46 µs candidate versus 21.14–22.16 µs stock. Integrated serving latency and a full-model TP1 profile remain open.
+[Held-out graph A/B](../../benchmarks/results/20261207-ie-025/gdn-full-width-heldout-graph.json)
+
+## R-P14 · Blockwise norm certificate reduces fallback count but increases projection cost
+
+Revision `a4753ea` bounds the absolute product sum using sixteen 128-wide
+Cauchy terms and inflates the narrow FP32 product. It selected 2,681
+instead of 2,714 of 65,280 QSA words per profiled tile. Both physical
+gfx1201s passed the independent magnitude control, exact packed and
+reversed outputs, and the M8 graph control. Bound time rose from
+0.031–0.034 to 0.068–0.092 ms. Full isolated time rose from 6.96–7.24
+to 7.97–8.26 ms in matched comparisons at M2846/M2853. These measurements
+compare two exact experimental routes. Retain the implementation as an
+evidence control and use the original norm certificate for this geometry.
+Repeat the sealed layer-19 `qsa_exact_operation_panel.py` on the pinned
+image with `--partition-width 16 --profile-stages --certificate norm|block-norm`.
+[Matched A/B receipt](../../benchmarks/results/20261207-ie-025/qsa-block-norm-certificate.json)
+
+## R-P15 · Fusing QSA partition reduction and interval selection saves a buffer and costs latency
+
+Revision `8b6f21d` combines the existing FP64 partition reduction and BF16
+interval classification in one Triton launch. At M2846/M2853 on both gfx1201
+GPUs it removed one 510 KiB FP64 center buffer per 102-row tile. It preserved
+exact packed, reversed and graph outputs and the profiled selection-mask
+hashes. The fused stage cost 0.206–0.236 ms, compared with 0.075–0.087 ms
+for reduction plus 0.012–0.014 ms for classification. Whole isolated
+time increased from 7.19–7.28 ms staged to 10.00–10.09 ms fused.
+The FP32 partial buffer remained allocated. Keep the separate stages for
+the measured geometry and retain fusion as a memory experiment. Repeat on
+the sealed layer-19 panel with `--partition-width 16 --profile-stages`,
+toggling `--fuse-interval`. No serving throughput is inferred.
+[Matched A/B receipt](../../benchmarks/results/20261207-ie-025/qsa-fused-partition-interval.json)
+
+## R-P16 · Canonical QSA cost transfers to independent live activations
+
+Revision `10ff068` reused the exact staged width-16 candidate on the
+fresh layer-19 eager TP1 operand fixture. Both GPUs reproduced the frozen
+stock and canonical references at packed M2846/M2853, including reverse
+placement and M8 graph controls. Isolated candidate time was 6.27–6.76 ms
+versus 0.112–0.117 ms for stock. The stock result differed from the
+canonical reference as recorded separately. This is an implementation
+cost comparison and excludes serving work. Reproduce with the pinned
+image and the sealed live fixture using `qsa_fresh_witness.py MODEL CAPTURES`.
+Keep the exact path as a diagnostic and preserve the fresh fixture for
+future comparisons.
+[Fresh exact replay](../../benchmarks/results/20261207-ie-025/qsa-fresh-request-canonical.json)
+
+## R-P17 · Engram prefill overlap increased physical reads without a clear latency gain
+
+Historical evidence revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`.
+The recorded upstream #66941 prototype used TP2, FP8 device KV, graphs,
+one native MTP draft token, io_uring Engram and no host KV. A single C2
+pair at 8,192 input tokens per request saved 27–47 ms in TTFT and increased
+physical reads 34.8%. At 32,512 tokens, compare the sorted completion
+waves because the request arrival order changed. TTFT moved from
+approximately 7.959/11.101 s to 7.883/11.008 s and physical reads rose
+49.7%. Both token sequences matched at each length. Keep the prototype
+as a research comparison and leave overlap disabled for that profile.
+Repeat the recorded warm-kernel C2 A/B with exact image and source hashes
+from the receipt. Broader cold-cache and memory-pressure conclusions
+remain open.
+[Integrated overlap A/B](../../benchmarks/results/20261204-qwen4-candidate/engram-prefill-overlap-comparison.json)
+
+## R-P18 · Directly rounded shared scalar gate improves isolated cost
+
+Revision `13f5a38` dispatches one parallel FP64 reduction per input row
+and rounds directly to BF16 for the unquantized 2048-input, one-output
+shared gate. Both R9700s replayed authenticated M256 inputs in each owner
+order. The candidate matched all independent reference words and passed
+changed/restored graph inputs. Stock differed in one peer word. Candidate
+median time was 0.018–0.022 ms versus 0.040–0.043 ms stock and
+1.841–1.865 ms for the diagnostic full FP64 GEMM and rounding sequence.
+The figures compare isolated operations, not serving. Reproduce using
+`shared_down_replay.py MODEL CAPTURES RECEIPT` with the sealed TP1 shared
+expert operands and pinned image. Keep the separate BF16 down projection
+on its own qualification path.
+[Matched scalar screen](../../benchmarks/results/20261207-ie-025/shared-expert-exact-route-screen.json)
+
+Revision `4c7daca` transferred the same scalar kernel to all 40 checkpoint
+weights with the sealed fresh layer-18 M256/K2048 activations. It matched
+the independent BF16 reference on both cards, including eight graph
+checks across layers 0, 18, 24 and 39. Isolated warm medians for those
+sites were 0.020–0.036 ms candidate versus 0.042–0.047 ms stock.
+Two stock weights showed one placement-dependent word each. Reproduce
+with `shared_down_replay.py MODEL CAPTURES RECEIPT --scalar-family`.
+The result supports the scoped arithmetic kernel. Integrated throughput
+and TP2 remain unmeasured. [Checkpoint scalar screen](../../benchmarks/results/20261207-ie-025/shared-scalar-checkpoint-family.json)
+
+## R-P19 · Selective exact down projection costs more than direct FP64 at K512
+
+Revision `f955d8c` transfers the bounded interval policy to the
+authenticated M256/N2048/K512 shared down descriptor. Both R9700s and both
+orders retained exact output and graph replay at widths 16, 64 and 128.
+The three isolated latency ranges were 1.24–1.26, 1.58–1.59 and
+2.19–2.20 ms. Matched directly rounded FP64 took 0.85–0.91 ms while
+ordinary stock took 0.032–0.041 ms and retained 166 placement-dependent
+words. Retain the direct FP64 route for the bounded causal experiment.
+Repeat with `shared_down_replay.py MODEL CAPTURES RECEIPT` and the sealed
+TP1 operands. These are isolated operations.
+[Matched down screen](../../benchmarks/results/20261207-ie-025/shared-down-selective-screen.json)
+
+## R-P20 · MHM contracts remove shared-down placement drift at stock-like cost
+
+Revision `5dca044` screened the pinned MHM dual and group-two contracts at
+M256/N2048/K512 on both R9700s with sealed layer-1 and layer-5 TP1 inputs.
+They took 0.021–0.033 ms and 0.021–0.037 ms respectively, versus
+0.031–0.047 ms stock and 0.795–0.885 ms direct FP64 in the same run.
+Both retained exact permutation and graph replay. Dual missed 64–105
+independently rounded words per cell and group-two missed 46–76.
+These isolated latencies preserve a research lead. Keep the exact
+reference as the acceptance criterion. Reproduce using the pinned MHM
+source manifest and `shared_down_replay.py MODEL CAPTURES RECEIPT --heldout --mhm`.
+[Authentic held-out comparison](../../benchmarks/results/20261207-ie-025/shared-family-mhm-repacked.json)
+
+## R-P21 · Staged exact QSA beats direct FP64 on certified packed panels
+
+Revision `1c69519` replayed layers 15 and 19 at M2846/M2853, N640 and K2048
+on both R9700s. Staged exact took 7.12–7.36 ms, direct FP64 took
+9.23–10.86 ms and stock took 0.117–0.126 ms. Both exact diagnostics
+matched every certified packed hash after reversal and passed M8
+changed/restored graph replay. The gain applies to an isolated operation
+against the direct FP64 comparator. Keep direct FP64 for independent
+diagnostics. Reproduce with the sealed fixtures and
+`qsa_exact_operation_panel.py MODEL CAPTURES MANIFEST --compare-certified-paths CERTIFICATE`.
+[Matched receipt](../../benchmarks/results/20261207-ie-025/qsa-packed-direct-vs-staged.json)
+
+Revision `6467fee` screened the conventional FP32 GEMM center with a
+conservative full-K norm bound. It preserved the same exact outputs and
+graph checks but sent 91.45–94.77% of outputs through FP64 fallback, at
+51.61–53.45 ms against 7.19–7.35 ms staged in the same isolated run.
+Preserve the rejection as evidence that reducing the center's arithmetic
+alone can increase total cost. The same reproduction command selects
+this route in the newer source.
+[FP32 center comparison](../../benchmarks/results/20261207-ie-025/qsa-packed-fp32-center.json)
+
+## R-P22 · Direct BF16 epilogue reduces certified shared-down overhead
+
+Revision `00701a5` reused the existing direct BF16 conversion and
+removed redundant interval calculations, mask writes and zero-radius
+allocation when FP64 results already have an independent certificate.
+On live TP2 layer-18 rank-local M256/N2048/K256 operands, the direct
+epilogue took 0.401–0.453 ms versus 0.463–0.493 ms for the matched
+zero-radius interval path. All eight devices/rank/order cases matched
+the certified BF16 words after repacking and passed changed/restored
+graphs. The speedup is over the previous experimental route. Keep
+interval classification where the bound determines fallback.
+Reproduce from the sealed serving trace with
+`shared_down_replay.py MODEL CAPTURES RECEIPT --tp2-serving`.
+[Isolated comparison](../../benchmarks/results/20261207-ie-025/shared-down-tp2-direct-round.json)
+
+## R-P23 · Full-panel partial-product tiles improve the experimental route
+
+Revision `1f8f142` tested BF16 matrix partials with independently checked
+BF16 interval and fallback outputs on the sealed TP2 shared-down panel.
+At K256 and N2048, expanding width-16 tiles from 32 to 256 rows kept
+the exact output, selected-word counts and all graph controls, within
+the 32 MiB partial-buffer limit. Isolated latency fell from
+0.717–0.810 ms to 0.506–0.597 ms. Width 32 took 0.481–0.602 ms with
+more fallback words. Direct FP64 with the certified rounding epilogue
+remained faster at 0.395–0.451 ms in the same runs. Retain full-panel
+tiling for future certified partial-product work. Reproduce with
+`shared_down_replay.py MODEL CAPTURES RECEIPT --tp2-serving`.
+[Matched three-way screen](../../benchmarks/results/20261207-ie-025/shared-down-tp2-partial-products.json)
+
+## R-P24 · Compaction helps K256 fallback while fused intervals regress
+
+Revision `9c51b36` varied interval scheduling and fallback dispatch on
+the same sealed TP2 shared-down inputs. The four routes retained the
+same ambiguous words and exact graph/repacked outputs. With staged
+intervals, compaction reduced isolated time to 0.448–0.541 ms from
+0.505–0.607 ms. Fused intervals cost 0.926–1.155 ms with either fallback.
+Direct FP64 with certified rounding was still faster at 0.394–0.398 ms
+in the same run. Keep staged compaction as a K256 diagnostic option.
+The timing is relative to the experimental routes and measures one
+operation. Reproduce with
+`shared_down_replay.py MODEL CAPTURES RECEIPT --tp2-schedule`.
+[Matched schedule screen](../../benchmarks/results/20261207-ie-025/shared-down-tp2-partial-schedule.json)
+
+## R-P25 · MHM integer kernels transfer to K256 as exact diagnostics
+
+Revisions `c33098f` and `1787bc5` tested the pinned MHM raw integer
+kernels outside the prepared API's allowlist on the authentic TP2
+shared-down shards. Both matched every independently certified BF16
+output with no rejections and passed full-panel changed/restored
+graphs. The first run's graph oracle used the fixed-size output
+with a one-row callback. Its graph result is inconclusive, and the
+retained rerun compares against the certified M256 reference directly.
+Isolated tiled time was 1.097–1.233 ms and fused time was
+2.120–2.388 ms, both slower than direct FP64 in the same runs.
+Keep these kernels as independent diagnostics. The prepared API and
+serving policy retain their original scope.
+[Transfer receipt](../../benchmarks/results/20261207-ie-025/mhm003-shared-k256-exact.json)
+· [MHM source revision](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/8f080388e1cf65b3f629849aa41a97d6a24475b7)
+
+## R-P26 · A single GEMM center increases exact fallback cost
+
+Revision `8307e5c` uses BF16-input GEMM with FP32 output, a norm-based
+rounding interval, and compact exact recomputation. On authenticated
+TP2 shared-down M256/N2048/K256 operands, all eight isolated cells
+matched the independent BF16 reference across repacking and graph
+controls. The interval selected 142,251–174,344 of 524,288 outputs for
+recomputation per cell. Isolated time was 1.141–1.637 ms versus
+0.393–0.398 ms for certified direct FP64 and 0.032–0.044 ms for stock in
+the same run. Keep this as a negative control for wider intervals.
+The measured fallback density rules out this implementation as a
+speed improvement on these operands. Reproduce with
+`shared_down_replay.py MODEL CAPTURES RECEIPT --tp2-gemm-center`.
+[Matched receipt](../../benchmarks/results/20261207-ie-025/shared-down-tp2-single-gemm-center.json)
+
+## R-P27 · Captured shared-down forward and graph memory cost
+
+Revisions `5050c93` and `2f7cf49` bracketed the worker forward with
+GPU events before CPU certification. On the same Qwen4 FP8 TP2 M256
+joint PIECEWISE pair, the exact shared-down diagnostic took 93.52–93.81
+ms versus 73.51–74.14 ms for the Engram-only control. Runtime-reported
+graph memory was 0.80/0.87 GiB on the candidate ranks versus 0.64 GiB
+on each control rank. Each arm matched its frozen raw and wire control.
+The observations are from one process per arm and one wave per order.
+They quantify the diagnostic's forward cost relative to the Engram
+control. They do not measure HTTP TTFT or establish any FULL decode
+speedup. Reproduce with the two guarded M256 paired profiles and the
+`--owned-forward-timing` diagnostic. Preserve the direct FP64 route
+as the exact baseline when screening lower-cost operators.
+[Matched receipt](../../benchmarks/results/20261207-ie-025/shared-down-tp2-captured-forward-cost.json)
+
+## R-P28 · Partitioned exact arithmetic at Qwen3.5 decode widths
+
+Revisions `23df2a7` and `237c0c9` used retained Qwen3.5 grouped hidden
+rows and derived BF16 activations from the pinned checkpoint's gate
+and up projections. Across M1/4/8/16, three layers, three full/shard
+descriptors and both R9700s, both exact candidates matched every
+sampled focal output. M8/M16 graph replay passed changed and restored
+input checks. Within the same isolated cells, compact partitioned
+time was 0.116–0.154 ms versus 0.221–0.442 ms for certified direct FP64
+and 0.011–0.037 ms for stock. This is a speedup over the experimental
+exact implementation at decode widths. It does not establish an
+end-to-end speedup or cover Qwen4 M256. Reproduce through
+`shared_cross_model_screen.py MODEL CAPTURE METADATA --geometry` using
+the sealed Qwen3.5 fixture and image. Compare fused launch overhead
+before proposing runtime integration.
+[Matched receipt](../../benchmarks/results/20261207-ie-025/shared-down-qwen35-decode-geometries.json)
+
+## R-P29 · Wider output tiles for exact QSA normalization
+
+Revision `25e6a9ccb038ef9fc4677821c58e031f6b31ffca` held the K partition
+at 16 and varied the BF16 partial-product output tile on the sealed Qwen4
+layer-19 fixture, at packed M2846/M2853 on both physical R9700s.
+Median isolated time was 7.190 ms for 16×32, 7.005 ms for 32×32 and
+6.826 ms for 32×64. The wider tile was approximately 5% faster than
+the experimental exact baseline. Matched stock remained about 0.11–0.12 ms.
+All 24 cells matched the independent reference, reversed-row results and
+changed/restored M8 graph checks. The profiled fallback selection was
+identical and peak device allocation was unchanged across tiles.
+The fixed tile order and profiling instrumentation limit timing inference.
+Serving performance was outside this measurement.
+
+Reproduce with `qsa_exact_operation_panel.py MODEL CAPTURES MANIFEST
+--partition-width 16 --profile-stages --certificate norm --partial-tile TILE`.
+Preserve the alternate tile as an offline option. Both packed geometries
+used 28 chunks under the 32 MiB partial-buffer limit. For the 32×64 tile,
+the instrumented 102-row sample spent median 0.091 ms in masked fallback,
+0.076 ms in the FP64 partial reduction and 0.051 ms in the partial product.
+The fallback selected 2,714 of 65,280 words in that sample. The two
+largest measured stages together took over three times the partial-product
+time. These are single-chunk profiling observations. Selection density
+and per-stage timings for the full packed requests remain unmeasured.
+The follow-up at `91b19d7bc3cd51dbfca1cef12e484fe7714a0208` profiled
+all 28 chunks in each of eight packed cases with `--profile-packed`.
+Full-case fallback density was 4.59–4.60%. Sums of instrumented per-chunk
+medians were 2.73–2.87 ms for masked fallback, 2.11–2.21 ms for FP64
+reduction and 1.39–1.48 ms for the partial product. Event markers and
+sampling make these stage sums unsuitable as end-to-end latency.
+All packed, reversed and M8 graph checks passed. Use the measured mask
+distribution when screening any sparser exact fallback.
+[Packed profile receipt](../../benchmarks/results/20261207-ie-025/qsa-exact-packed-profile.json)
+[Matched receipt](../../benchmarks/results/20261207-ie-025/qsa-exact-partial-tiles.json)
+
+## R-P30 · Masked QSA dispatch size has limited impact
+
+Revision `dd7121ae9464dff9b9a4cfb212db48e109efe495` held the exact
+arithmetic, 32×64 partial tile and sealed M2846/M2853 operands fixed.
+At 1, 2, 4 and 8 output positions per program, isolated medians
+were 6.967, 6.886, 6.805 and 6.759 ms. All 32 replay cells passed the
+independent reference, reversed packing and graph controls. Fallback
+masks matched across variants for each device, rank and geometry.
+The eight-position variant improved the median by about 0.7% over
+four, within the overlapping per-case ranges. Retain four as the
+diagnostic default. This fixed-order screen does not establish a
+repeatable serving benefit. Reproduce with `--partial-tile 32x64
+--profile-stages --profile-packed --masked-items N`.
+[Matched receipt](../../benchmarks/results/20261207-ie-025/qsa-exact-masked-items.json)
+
+## R-P31 · Fused exact integer QSA transfer
+
+Radiance revision `4ed56ccb80bd7f337576d8a1269dbc5429c52dc4` screened
+the pinned Matrix Hail Mary fused integer kernel from
+`8f080388e1cf65b3f629849aa41a97d6a24475b7` on sealed QSA M2846/M2853,
+N640/K2048. All eight cases on both R9700s matched the independent
+arithmetic, frozen stock controls, reversal and changed/restored M8
+graph checks. The raw kernel eliminated the staged experimental
+31.88 MiB partial buffer. Peak reported device allocation was
+124.00 MiB against 154.92 MiB in the earlier same-fixture tile run.
+
+Isolated fused time was 19.47–20.15 ms against 0.114–0.124 ms for stock
+in this run. The earlier exact staged tile took 6.80–6.84 ms.
+Keep the fused path as a lower-workspace diagnostic. Its measured
+cost rules it out as a serving speedup on this descriptor. Reproduce
+with `qsa_exact_operation_panel.py MODEL CAPTURES MANIFEST --mhm-fused`
+and the read-only pinned native modules, with the pinned pure Python
+reference module staged under the diagnostic package.
+[QSA receipt](../../benchmarks/results/20261207-ie-025/qsa-exact-mhm-fused.json)
+· [MHM implementation](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/8f080388e1cf65b3f629849aa41a97d6a24475b7)
+
+## Historical backfill queue
+
+- **Host KV capacity and restoration.** The 12 GiB original [unpacked Triton GDN host-resume receipt](../../benchmarks/results/20261204-qwen4-candidate/graph-triton-unpacked-hostkv-resume.json), revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7`, preserved zero cgroup swap while only 1 of 8 exact comparisons passed. Keep this failure alongside the later scoped restoration receipts. Capacity improvements require exact restoration under the intended workload.
+- **Disk-backed Engram and native Quark.** Backfill authenticated reader placement, footprint, operating-profile results and optimization comparisons from the pinned [Qwen4 candidate receipts](../../benchmarks/results/20261204-qwen4-candidate/), including failures and changes in checkpoint, reader and host-memory configuration.
+- **Speculation, scheduling and measurement tooling.** Backfill matched draft-width, admission, benchmark and memory reductions from [DFlash2 research](../DFLASH2_OPTIMIZATION.md) and [IE-025 evidence](../../benchmarks/results/20261207-ie-025/). Keep harness cost distinct from service latency and decode throughput.
+
+## R-P32 · Fused exact integer HC-up transfer
+
+Radiance replay revision `71371a2b82abe9e1e6e2749e6c310e38e9ea35d7` and MHM source revision `8f080388e1cf65b3f629849aa41a97d6a24475b7`. On both physical R9700s at authentic layer-1 K256/N8192 and M1737/M1738, all 113,868,800 output words matched the independently certified direct-rounding reference across two retained ranks. Full row reversal preserved the outputs, and aligned stock reproduced the frozen evidence. The isolated eager primitive took 58.22–58.95 ms with a preallocated output versus 0.115–0.134 ms for stock, about 433–514× the stock cost. No graph, serving, or resource-saving claim follows from this replay. Keep the pinned implementation as an offline reference for future lower-cost candidates. Reproduce with `mhm_exact_hc_up.py CAPTURES MANIFEST`, the checksum-verified MHM overlay, and the pinned image and sequential lease in the receipt. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-fused-exact.json)
+
+## R-P33 · Compacted selective HC-up rounding
+
+Implementation and receipt revision `807160d0782a1e75f9d8eea740dfd83ab5ccc4c2`. On the same K256/N8192 M1737/M1738 fixtures and pinned image as R-P32, a BF16-input FP32 GEMM plus FP64 interval and compacted recomputation took 30.29–30.37 ms versus 58.22–58.95 ms in the earlier fused exact run. Matched stock took 0.114–0.124 ms. Both devices and both retained ranks matched every independent word and the packed reversal. Standalone M8 graphs passed original, changed and restored operand/output checks. About 15% of packed outputs went through exact recomputation. The existing cap allows M8 scratch tiles at this width; M128 was rejected before replay. Reproduce with `hc_up_selective_screen.py CAPTURES MANIFEST` under the pinned isolated lease. Preserve this faster offline route and investigate a tighter certified center and bounded wider tiles independently before any serving proposal. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-selective-compacted.json)
+
+## R-P34 · Partitioned HC-up center reduces exact fallback
+
+Implementation and receipt revision `005ee219af442b288fadfe478809d66e475dd89d`. On the same sealed HC-up layer-1 K256/N8192 M1737/M1738 fixtures and image as R-P33, replacing the single FP32 center with K16 BF16-input FP32 partials and an FP64 reduction lowered fallback from 15.0% to about 1.63% of words. Isolated time fell from 30.29–30.37 ms to 20.53–20.94 ms. Matched stock took 0.120–0.125 ms. Both devices and retained ranks matched every independently rounded word, full reversal, and standalone M8 original/changed/restored graph controls. Reproduce with `hc_up_selective_screen.py CAPTURES MANIFEST --partitioned` under the same guarded lease. Preserve the narrower certificate for offline research. The packed timings still include many M8 tile calls and do not qualify integrated serving. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-selective-partitioned.json)
+
+## R-P35 · Bounded M64 tiles reduce exact HC-up packing cost
+
+Implementation and receipt revision `ec7138873fc1d664b76c444b0218a39fa756a0b6`. On the same pinned K256/N8192 M1737/M1738 fixtures as R-P34, increasing K16 partition tiles from M8 to M64 reduced isolated time from 20.53–20.94 ms to 9.64–9.68 ms. Matched stock took 0.120–0.124 ms. Exact fallback counts, all certified output words, packed reversal and standalone M8 graph controls held on both GPUs and ranks. The per-tile FP32 partial bound increased from 4 to 32 MiB, within the existing 32 MiB ceiling. Total peak memory was not measured. Reproduce with `hc_up_selective_screen.py CAPTURES MANIFEST --partitioned --wide-tiles` under the pinned diagnostic lease. Preserve for offline qualification. The remaining stock-relative cost warrants testing whether partial materialization can be eliminated before any live candidate work. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-selective-wide.json)
+
+## R-P36 · Fused wide HC-up center removes materialized partials
+
+Implementation and receipt revision `168e3083012b4f18679392696332f8122665e3b5`. For the authentic K256/N8192 M1737/M1738 HC-up fixtures, the fused K16 center removed the 32 MiB FP32 partial tensor per M64 tile and retained a 4 MiB FP64 center. This describes explicit buffers, with total peak memory unmeasured. Isolated time was 9.33–9.54 ms versus 9.64–9.68 ms for the earlier staged M64 run and 0.118–0.137 ms for matched stock. Fallback counts, all certified outputs, packed reversal and standalone M8 graph replay held. Reproduce with `hc_up_selective_screen.py CAPTURES MANIFEST --partitioned --wide-tiles --fused-center` under the guarded lease. Retain the memory-saving diagnostic. The observed timing gain is small and calls for stage profiling before further arithmetic changes. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-selective-fused-center.json)
+
+## R-P37 · Wider fused HC-up output tiles
+
+Implementation and receipt revision `30c6bf5859a48eb04da57fa9ff81a15ca15477c2`. At M64/K16, changing the fused center output tile from N32 to N64 lowered isolated packed time from 9.33–9.54 ms to 6.36–6.42 ms for the captured weight, and from 10.56–10.71 ms to 8.00–8.06 ms for the layer-4 weight paired with the same operands. Both devices and retained ranks matched the prior exact outputs, fallback counts, reversal and standalone M8 graph checks. The prior N32 timings are separate warmed runs on the same hardware, image and inputs. Explicit partial and center tensor sizes are unchanged. Reproduce with `hc_up_selective_screen.py CAPTURES MANIFEST --partitioned --wide-tiles --fused-center --output-tile 64` and the optional sealed checkpoint sidecar. The isolated path still carries substantial cost relative to stock. [Benchmark receipt](../../benchmarks/results/20261207-ie-025/hc-up-fused-output-tile64.json)
+
+## R-P38 · N128 HC-up output tiling reaches diminishing returns
+
+Implementation and receipt revision `7e45648356815459fd8f80eca90e71fc90b0daa5`. N128 preserved output bits, fallback counts, reversal, and standalone M8 graph checks across the two R9700s and both weight panels. Compared with separate warmed N64 runs, median paired-cell time improved 2.0–2.4% on renderD128 and about 0.1% on renderD129 for both weights. The timing does not establish a repeatable cross-device gain. Keep N64 as the established comparison point and retain N128 for research. Reproduce the R-P37 command with `--output-tile 128`. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-fused-output-tile128.json)
+
+## R-P39 · Matched packed HC-up graph latency
+
+Implementation and receipt revision `b1a883624380c889c4663804807eb42d2976d89c`. Six rotated cycles compared operator-only eager and graph execution for stock and exact N64 on the same K256/N8192 M1737/M1738 original inputs across both GPUs and ranks. Median exact graph was 5.48 ms versus 5.71 ms eager on the captured weight and 6.92 ms versus 7.14 ms on the layer-4 cross-pair. Stock graph was about 0.091 ms for both. Each timed graph matched its own qualified output before and after timing. The graph reduces exact-path latency by about 3–4%, leaving a 61–76× isolated stock-graph gap. Reproduce with the R-P37 options plus `--packed-graph --graph-timing`. Keep the existing path for offline and bounded causal diagnostics. Serving capture, scheduling, collectives and sampling were outside the timing. [Matched receipt](../../benchmarks/results/20261207-ie-025/hc-up-packed-graph-timing.json)
+
+## R-P40 · Historical decode profile with io_uring versus RAM Engram
+
+Receipt revision `40f2015ed9826eeeac9ac7a53f6907d36e6741d7` retains the exact image, token fingerprint, placement flags, and scratch trace locations for three runs per arm. Median profiled wall time was 1.374 s for disk and 1.397 s for RAM. The token-ID digest matched across placements. The small observed difference comes from separate startup sessions and profiler runs. The receipt does not establish a repeatable throughput gain, cold-disk behavior, or a memory saving for this pair. For a rerun, hold the image, checkpoint, token sequence, serving flags and profiler window fixed, toggle only the two Engram configurations in the receipt, and alternate warmed arms. Record unprofiled TPS, NVMe reads and memory separately before making a deployment recommendation. [Paired decode receipt](../../benchmarks/results/20261204-qwen4-candidate/engram-decode-profile-placement.json)
+
+## R-P41 · Exact K-only QSA projection cuts packed research cost
+
+Implementation revision `856e11a04121c17fc1507481f9698d469784c5a9`. On authenticated layer-19 BF16 inputs at M2846/M2853 and K2048, computing the 128 K channels took 1.963–1.976 ms versus 9.764–9.887 ms for the same certified fused-center algorithm over all 640 Q/K channels. Matched stock packed Q/K took 0.109–0.117 ms. The K-only reduction is approximately 5× against the prior algorithm's full-width alternative. A serving route would still need stock Q and ownership handling. Both physical R9700s and both retained rank shards matched the independently certified BF16 K result, including original, changed and restored input in isolated graphs. Reproduce using `qsa_key_projection_graph.py MODEL CAPTURES MANIFEST` with the sealed layer-19 fixture and pinned image. Timing is isolated eager projection only. Preserve this path for testing a capture-compatible ownership mask and layer-11 transfer. [Matched receipt](../../benchmarks/results/20261207-ie-025/qsa-key-projection-graph.json)
+
+## R-P42 · Corrected PIECEWISE prefill reduces matched forward time
+
+On the paired TP2 long-prefix panel at M2846/M2853 with cached input
+anchors of 10,880 tokens, retaining the live-QSA metadata boundary and
+using PIECEWISE for the surrounding forward reduced the maximum
+rank-local CUDA-event time from 681–697 ms to 577–581 ms. Median matched
+ratios were 0.837–0.848 across the three placements. Paired request wall
+ratios were 0.914–0.983. The wall interval begins after cache priming and
+includes decode and request overhead. Both arms use the same QSA seam,
+so these are serving-panel measurements for the corrected graph versus
+eager prefill and do not isolate the seam's cost. Two measured repeats
+per placement followed a warmup, all wire outcomes were exact, and
+canonical K was disabled. The comparator, timing patch, image and
+normalized configuration identities are in the [receipt](../../benchmarks/results/20261207-ie-025/qsa-long-piecewise-live-metadata-latency.json).
+Reproduce on the pinned panel with
+`--natural --held-qsa-prompt --qsa-owner-audit --timing-repeats 3`.
+Retain the repaired graph as a comparison point for live K integration.
+
+## R-P43 · Live canonical K projection and owner assembly cost
+
+The exact layer-11 K projection in the repaired QSA callback takes
+1.073–1.188 ms for 1,424 owned rows at K2048/N128. Cloning stock K and
+copying the owned rows takes 0.0128–0.0142 ms. The combined CUDA-event
+interval is 1.086–1.202 ms per rank, at packed M2846/M2853. Two measured
+repeats per placement follow warmup. Wire outcomes, competitive selector
+fingerprints, and the exact K seal reproduce the prior control. The
+events exclude operand hashes and output certification. This is live
+operator cost, with no matched end-to-end speedup or overhead claim.
+Reproduce with the pinned PIECEWISE owned-K fixture and
+`RADIANCE_QSA_OWNED_KEY_TIMING=1` using
+`--natural --held-qsa-prompt --qsa-owner-audit --timing-repeats 3`.
+The [timing receipt](../../benchmarks/results/20261207-ie-025/qsa-long-piecewise-owned-key-cost.json)
+pins the source, image and matched cutoff reference.
+
+## R-P44 · Cost of the nine-site sealed QSA route
+
+Matched device-only, dual-R9700 PIECEWISE long-prefill runs at packed
+M2846/M2853 compared stock with the sealed research bundle. Each
+placement ran once for warmup and twice for measurement. Summed owned
+projection intervals on the slower rank were 43.87–54.95 ms. Stock
+Q/K projections over the packed input took 1.01–1.02 ms in total and
+continue to run in the sealed arm. The owned interval measures the
+extra projector and excludes reference checks, peer copies and stock
+Q/K. Server-forward medians were 576.59–577.42 ms for stock and
+770.81–799.64 ms for the bundle, an increase of approximately 34–39%.
+Paired request wall increased about 29%. Each arm passed its own
+frozen wire control, and tokens differ between arms. The wall
+interval also includes generation and request overhead after priming.
+These measurements characterize the guarded research implementation.
+Retain exactness and isolate admission, copying, and GPU work before
+choosing an optimization. Reproduce the two pinned receipts with
+`--timing-repeats 3` and the event hooks.
+[Measured bundle cost](../../benchmarks/results/20261207-ie-025/qsa-bundle-stock-cost.json)
+
+### R-P45. Grouped exact QSA snapshots improve some forward timings but regress request wall
+
+The TP2 width-three held-history screen grouped input and weight snapshots
+and combined the exact Q/K output snapshot. It retained the per-row and
+whole-tensor SHA-256 checks and capped each grouped transfer at 16 MiB.
+All captured owned K and Q receipts matched the previous sealed run
+(excluding generated request IDs), and both runs passed their frozen wire
+controls. The two timed repeats per placement do not measure throughput.
+
+| Placement | Sealed forward, ms | Grouped forward, ms | Sealed wall, s | Grouped wall, s |
+|---|---:|---:|---:|---:|
+| Baseline | 786.1 | 758.0 | 1.062 | 1.151 |
+| Swap | 799.6 | 740.9 | 1.064 | 1.103 |
+| Later peer | 770.8 | 778.7 | 1.059 | 1.151 |
+
+This measures a change to the sealed experiment. R-P44 is the stock
+comparison. A separate instrumented arm spent about 538–544 ms in the
+input snapshot interval, which includes waiting for outstanding GPU work.
+It cannot be read as memcpy duration or added to forward or GPU timings.
+Host input hashing took about 41–73 ms, lookup about 0.04 ms, and peer
+copy and check about 1.4–1.6 ms. Keep the original sealed route. The next
+timing discriminator should correlate host waits with prior device work
+before changing snapshot placement or attempting to optimize copying.
+
+Reproduce from the R-P44 setup with the preserved profiling or grouping
+diff, `--timing-repeats 3`, and the corresponding formatter in
+`benchmarks/conformance/native/stock_order/`. The grouped fingerprint
+utility remains separately testable. This experiment did not repeat
+heavy verification observers, qualify a serving path, or change defaults.
+[Evidence and manifests](../../benchmarks/results/20261207-ie-025/qsa-bundle-breakdown-and-grouped.json)
+· [Profiling diff](../../benchmarks/results/20261207-ie-025/qsa-bundle-breakdown-hooks.patch)
+· [Grouping diff](../../benchmarks/results/20261207-ie-025/qsa-bundle-grouped-snapshots-hooks.patch)
+
+### R-P46. Shared diagnostic scratch for sequential prefill placements
+
+The [shared scratch implementation](../../benchmarks/results/20261208-ie-026/layer2-recurrence-shared-scratch.patch)
+at `805e15e79c3b50e0ac2e7d8a1c587e907657604d` reuses compatible
+observer buffers within the existing 128 MiB per-process cap.
+The [request-scoped capture](../../benchmarks/results/20261208-ie-026/packaged-layer2-native-recurrence-inputs.json)
+at `240f7922f036d49ab93265d6282e3abe33a9ecdf` verified both
+1,424-row spans on both R9700s at packed M2718/M2725. Each write
+stamps the placement and each read rejects a stale buffer. Restrict
+recurrence capture to the authenticated live request to avoid retaining
+a warmup descriptor.
+
+For the verified descriptor, sharing only the five focal Q/K/V/G/beta
+destination buffers avoids 11,847,680 bytes of duplicate tensor payload
+per rank. This calculation uses BF16 channel widths 1024/1024/2048 and
+two FP32 16-channel gates. It excludes state, metadata, allocator
+overhead and small tags. The separate-buffer diagnostic previously
+hit the cap. The shared live capture preserved existing wire and
+fingerprints. Neither peak VRAM nor serving latency was measured.
+
+Reproduce by applying the shared scratch and live-scope patches to
+the layer-2 diagnostic and running the pinned two-placement panel
+under the guarded lease. The [CPU controls](../../benchmarks/results/20261208-ie-026/check_layer2_recurrence_scratch_cpu.py)
+exercise buffer reuse, invalid position, cross-placement overwrite and
+preallocation rejection. Retain this for sequential diagnostics. A
+concurrent observer needs independently scoped buffers or verified
+lifetime management.
+
+### R-P47. MHM group-two removes packed projection drift at higher isolated cost
+
+On both R9700s at packed M2718/M2725 and K2048, the pinned MHM
+group-two primitive produced exact placement agreement on all measured
+1,424 owned rows of GDN QKVZ (N6144) and all 28 observed main QKV rows
+(N4608). The installed stock GEMM reproduced its original outputs and
+differed across placements on 102 and 64 GDN words, and 18 and 24 main
+QKV words across the two ranks.
+
+| Operation | Installed stock, ms | Group-two, ms | Dual, ms |
+| --- | ---: | ---: | ---: |
+| GDN QKVZ | 0.539–0.565 | 0.773–0.795 | 0.788–0.804 |
+| Main QKV | 0.409–0.443 | 0.588–0.612 | 0.577–0.609 |
+
+Intervals are median GPU event timings across nine repetitions after two
+warmups. Stock allocates its result and MHM reuses the result buffer.
+These are measured isolated costs. Group-two differs from independent
+rounding on 41/393,216 and 22/307,200 screened GDN words, and 8/96,768
+and 2/92,160 screened main QKV words. Dual differs more on these same
+rows. Retain group-two as a performance and invariance reference.
+The strict independently rounded result remains the numerical oracle.
+The [screen](../../benchmarks/results/20261208-ie-026/packed-projection-mhm-screen.json)
+pins the operands, MHM manifest and image. Reproduce with
+`screen_mhm_projection_family.py MODEL GDN_CAPTURE QKV_CAPTURE`
+and the pinned overlay from R-P20 under the guarded offline lease.
+
+### R-P48. Sequential channel tiles keep wide exact diagnostics inside the guard
+
+The unsliced K2048/N6144 candidate hit the existing 32 MiB weight buffer
+admission limit before execution. Sequential tiles of at most 2,048
+output channels pass the original guard using the same fused interval
+and exact correction projector. Both ranks match all independently
+screened outputs on the authentic GDN QKVZ and main QKV panels.
+Both placements and reversed owned row order match for all 1,424 rows.
+
+| Operation | Native stock on the same owned rows, ms | Exact sum of tile medians, ms |
+| --- | ---: | ---: |
+| GDN QKVZ | 0.314–0.319 | 40.10–42.16 |
+| Main QKV | 0.253–0.264 | 28.48–29.30 |
+
+The exact result is about 108–135 times slower for the isolated owned
+projection. Each exact tile median uses three GPU event trials after
+two warmups. The sum excludes result assembly, graph capture and serving
+overhead. Keep this as an offline reference. The
+[paired receipt](../../benchmarks/results/20261208-ie-026/packed-projection-wide-exact-screen.json)
+preserves the over-cap negative and the bounded alternative. Reproduce
+with `screen_exact_projection_family.py MODEL GDN_CAPTURE QKV_CAPTURE`
+and the pinned stock operation modules on the guarded diagnostic image.
+
+### R-P49. Certified MHM-004 arithmetic on authenticated IE-026 operands
+
+The staged integer certificate and bounded exact fallback at MHM revision
+`5e35f96033e03244c75c5f9dd46b52a48cd31a30` reproduce both authenticated
+K2048 descriptors on dual R9700s. The 1,424 owned rows produce 30,621,696
+exact words across both ranks and descriptors against the prior exact
+implementation, with 150,528 separate CPU direct-rounding checks.
+Owned-row reversal, changed peers, offset storage and graph restoration
+pass. The default M1 capacity passes the sampled genuine rows. A separate
+overflow control explicitly rejects and the earlier MHM held-out
+capacity failure remains applicable.
+
+| Operation | Stock owned rows, ms | Staged, ms | Graph, ms |
+| --- | ---: | ---: | ---: |
+| GDN QKVZ | 0.317–0.321 | 2.428–2.524 | 2.195–2.304 |
+| Main QKV | 0.248–0.252 | 1.778–1.799 | 1.575–1.598 |
+
+These are isolated GPU times. The staged GDN and main projections are
+roughly 16–17× faster than the exact tile timings in R-P48, and still
+about 7–8× as slow as stock. The integer center dominates at 1.61–1.62 ms
+and 1.22–1.23 ms respectively. The
+[authenticated replay](../../benchmarks/results/20261208-ie-026/mhm004-authenticated-projection.json)
+retains source checksums, capacity and rejection controls. Run
+`qualify_mhm004_authentic.py MODEL GDN_CAPTURE QKV_CAPTURE` with the pinned
+MHM native modules and the authenticated receipt loaders on the same
+guarded diagnostic image. Model behavior and serving cost require a
+separate integrated experiment.
+
+### R-P50. Eager certified prefill timing on fresh prompts
+
+An exclusive TP2 lane compared stock with staged MHM-004 at only the
+marked first prefill for main QKV and layer-4 GDN QKVZ. Decode stayed
+stock. Three interleaved repetitions per case followed warmup. Each
+response returned 32 generated tokens. There was no prefix-cache reuse.
+TTFT includes HTTP and server preparation.
+
+| Input tokens | Stock TTFT, ms | Certified TTFT, ms | Stock output TPS | Certified output TPS |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 102.13 | 104.82 | 15.77 | 15.91 |
+| 21 | 104.89 | 105.34 | 15.68 | 16.03 |
+| 240 | 112.90 | 113.48 | 15.70 | 15.93 |
+
+The sample is too small to infer a throughput gain. The certified
+operation event timings at 240 input tokens are 0.451–0.465 ms for GDN
+and 0.360–0.364 ms for main QKV. Explicit prepared storage peaks at
+54,859,396 and 41,514,628 bytes respectively. Those byte counts are
+per-plan allocations, without a process VRAM claim. The short held-outs
+match independent exact tensors. One of three text responses differs
+from stock, with deterministic replay in each mode. Reproduce with
+`run_mhm004_heldout.py RUN_ROOT` in the explicit diagnostic profile and
+validate the [matched receipts](../../benchmarks/results/20261208-ie-026/mhm004-heldout-serving.json)
+with `assess_mhm004_heldout.py RUN_ROOT`.
+
+The [unsigned-width rerun](../../benchmarks/results/20261208-ie-026/mhm004-unsigned-heldout-complete-eager.json)
+uses the same workload and an independently checked 240-token prefill.
+It applies the [width correction](../../benchmarks/results/20261208-ie-026/mhm004-unsigned-coarse.patch)
+from MHM-005 `f6dccba03485ac2b3e6cfdbb65fc743b0056bee2` to the older
+staged snapshot. The corrected arithmetic has separate
+[GPU boundary controls](../../benchmarks/results/20261208-ie-026/mhm004-unsigned-coarse.json).
+
+| Input tokens | Stock TTFT, ms | Corrected TTFT, ms | Stock output TPS | Corrected output TPS |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 102.94 | 104.32 | 15.79 | 15.83 |
+| 21 | 104.93 | 104.83 | 15.76 | 15.56 |
+| 240 | 113.98 | 117.06 | 15.61 | 15.49 |
+
+At 240 rows, corrected operation timings were 0.451–0.456 ms for GDN
+and 0.352–0.369 ms for main QKV. Prepared bytes were unchanged.
+The exact oracle uses separately bounded 128-row chunks and 2,048-column
+tiles. The stock-versus-corrected text difference on the 20-token case
+reproduced. The measurements cover fresh eager TP2 prefill only, with
+stock decode. The runs do not isolate a cost for the unsigned change.
+
+For independent follow-up candidates, see the
+[MHM-005 catalog at its final research head](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/bd12372c60945a5b024e1fe5c3e6370f41e19552/docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md).
+Its K128 exact center, sparse and compact variants, and exact packed
+W4A16/W4A4 references were screened separately on the workstation.
+Only the unsigned coarse L1 correction was transferred into this
+serving comparison. Other variants require matched authentic-operand
+qualification before making a serving claim.
+
+The corrected [PIECEWISE follow-up](../../benchmarks/results/20261208-ie-026/mhm004-unsigned-heldout-complete-piecewise.json)
+passed the same three independent projection checks. Median matched
+graph TTFT differences were +1.94, +28.86 and +0.12 ms at 20, 21 and
+240 tokens. Stock and certified output rates were 19.79–20.24 and
+19.80–20.18 TPS. Graph callbacks may reauthenticate wrapper weights,
+and the request-level TTFT includes that work. These measurements
+neither isolate callback overhead nor establish graph/eager parity.
+
+### R-P51. Prepared MHM-005 exact projections on authentic rank inputs
+
+The [matched ai-deploy receipt](../../benchmarks/results/20261208-ie-026/mhm005-authenticated-prepared.json)
+uses the corrected nine-product, sparse and compact K128 plans at M8
+and M1424. Every plan matched the independent exact route through
+eager and device-local graph checks. The two R9700 ranks ran
+sequentially. At M1424 GDN, sparse eager took 1.77–1.87 ms versus
+1.98–2.01 ms for nine-product, while graph timings were 1.79–1.95
+versus 1.79–1.85 ms. Main QKV was near-neutral and varied by rank.
+Compact reduced per-plan workspace by 34,991,904 bytes for GDN and
+26,243,928 bytes for main QKV, with measurable overhead in some
+cells. It remains an explicit memory choice. Do not combine these
+isolated results with earlier surrogate timings into a serving gain.
+
+In [packaged PIECEWISE TP2 serving](../../benchmarks/results/20261208-ie-026/mhm005-packaged-prefill-tp2.json),
+the installed K128 paths repeated their own wire and matched the earlier
+mounted graph controls for all three prompts. Median matched TTFT
+differences were +22.34, +1.09 and −0.01 ms. Decode stayed stock at
+19.77–20.18 TPS in the certified arm. The isolated workspace comparison
+and the request-level timing use different scopes. Profile graph
+weight authentication and prefill separately before attributing the
+20-token increase.
+
+### R-P52. Span-guarded exact M1 projection on authentic rank inputs
+
+The [ai-deploy M1 receipt](../../benchmarks/results/20261208-ie-026/mhm005-authenticated-exact-m1.json)
+compares the span-guarded candidate to prepared K128 on identical
+authenticated rows. Median isolated eager latency improved from
+76–81 to 55–58 µs for GDN and 72–74 to 44–45 µs for main QKV.
+Graph medians improved from 60–63 to 57–59 µs and from 54–56
+to 46–47 µs respectively. All 150,528 tested words agreed with the
+independent arithmetic, and the separate span rejection control
+passed. Sustained live M1 and speculative verifier use still require
+a common numerical contract and explicit admission qualification.
+
+### R-P53. Exact owned-row replacement in padded HC decode
+
+The [isolated rank-device screen](../../benchmarks/results/20261208-ie-026/qwen4-hc-owned-row-screen.json)
+runs the stock packed M20 projection and replaces the low-rank K8192/N256
+slice for the sole owned row with the existing exact tiled M1 output.
+Both ranks matched the rounded reference at row indices 0 and 19.
+Nonowned rows, injection and alignment padding were bitwise unchanged.
+Changed and restored input controls passed under graph replay.
+
+Complete eager operation took 0.066–0.076 ms versus 0.042–0.048 ms for
+stock. Complete graph replay took 0.045–0.046 ms versus 0.023 ms stock.
+The full exact M20 tiled path measured 0.287–0.290 ms in a separate
+screen. The owned-row approach reduces exact work while adding latency
+to stock. These isolated results support experimenting with a guarded
+single-owner decode route. They do not establish end-to-end serving
+parity, scheduler compatibility, or a throughput improvement.
+
+### R-P54. Warm installed Qwen4 certified-prefill cost
+
+The [paired eager TP2 run](../../benchmarks/results/20261208-ie-026/qwen4-packaged-warm-cost.json)
+used image `sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be`
+with four excluded warmup calls and four measured calls per arm.
+Each request used the same 58-token prompt and 48 output tokens.
+Median TTFT was 104.57 ms stock and 113.66 ms certified. Output rates
+were 15.88 and 15.97 TPS. Median wall times were 3.064 and 3.054 s.
+These are measured request-level differences for a single prompt.
+They establish neither a decode speedup nor a general serving cost.
+
+The certified projection events measured roughly 0.140–0.141 ms for
+main QKV and 0.116–0.121 ms for GDN QKVZ across the two ranks. The
+reported per-site temporary sizes were 31,586,164 and 41,995,636
+bytes. These sizes cover the prepared workspace plus result, rather
+than peak GPU memory. The GPU event times cover the recorded
+projection scope, which is distinct from TTFT. These measurements
+do not attribute the remaining request overhead.
+
+Reproduce with the [guarded runner and assessor](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_warm_cost.py)
+against the same image and TP2 manifest. Compare per-site receipts
+before using the data, and retain the opt-in descriptor boundary.
+See R-P51 and the linked MHM-005 catalog for the exact projected
+arithmetic and isolated scheduling comparisons.
+
+### R-P55. Stock one-row FULL decode on the repaired Qwen4 package
+
+The [matched graph-cost receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-graph-cost.json)
+uses the same packaged image, TP2 placement, FP8 cache, prompt of 58
+tokens and output length of 48 for both arms. Stock eager ran before
+stock FULL_DECODE_ONLY under a single guarded lease. Both arms had
+two excluded warmups and four measured requests. Native telemetry
+accounted for all 188 FULL decode iterations and four eager prefills
+in the measured FULL arm.
+
+Median output throughput moved from 15.85 to 47.50 TPS, and median
+request wall time from 3.067 to 1.087 s. Median TTFT moved from
+107.78 to 101.45 ms. The device-wide VRAM snapshots before and after
+each arm were stable at 16,218 MB per GPU for eager and 15,791 MB
+and 15,727 MB for FULL. These snapshots do not measure peak or
+graph allocation directly. The observed speedup is integrated
+serving for this short, non-speculative stock configuration.
+It does not attribute a speedup to exact arithmetic or establish
+concurrent, speculative, long-context, or production capacity.
+
+The [stock graph parity receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-full-telemetry.json)
+separately verifies returned IDs and scores against eager on four
+task-and-temperature cases with runtime dispatch observed.
+Reproduce the timing with the [stock graph cost harness](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_stock_graph_cost.py)
+on the pinned image. Use the recorded one-row FULL decode capture
+and eager prefill, and review startup and memory gates on the same
+hardware before expanding capture sizes.
+
+### R-P56. Certified prefill cost with stock FULL decode
+
+The [paired TP2 receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-cost.json)
+compares stock and certified eager prefill on the same installed
+derivative, with stock one-row FULL decode in both arms. The test
+alternated arms, excluded four warmups, and measured four requests per
+arm at 58 input and 48 output tokens. Native telemetry accounted for
+all 12 eager prefills and 564 unpadded FULL iterations across warm and
+measured requests. Both ranks attested the installed projection paths.
+
+Median TTFT was 107.79 ms stock and 106.46 ms certified. Median output
+throughput was 45.02 and 46.10 TPS, and wall time was 1.150 and
+1.125 s. This is a bounded request-level cost measurement. Four
+measured calls per arm on one prompt provide insufficient evidence of
+a throughput improvement. R-P55 separately isolates the stock graph
+speedup. No peak memory or concurrency comparison was taken here.
+
+Reproduce with the [derivative build manifest](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-build.json)
+and the [warm cost checker](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_warm_cost.py)
+using the same TP2 manifest, exclusive scheduler geometry and
+`--assess --full-decode` to require native replay telemetry. The
+[separate answer panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-holdouts.json)
+contains the eager-to-FULL wire comparisons. This timing task did
+not compare output logits.
+
+### R-P57. Output-tiled certified prefill with TP1 FULL decode
+
+The [matched TP1 cost panel](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-warm-full.json)
+alternated stock and certified prefill on the same installed image.
+Both arms used one R9700, the same 58-token prompt, and 48 output
+tokens. After four warmups, four requests per arm were measured.
+Runtime telemetry verified 12 eager prefills and 564 unpadded single-row
+FULL decode iterations including warmups. Certified projection receipts
+verified both output tiles at each of the two sites.
+
+Stock versus certified medians were 83.19 versus 84.01 ms TTFT,
+47.87 versus 50.10 output TPS, and 1.064 versus 1.024 s wall time.
+The short matched panel found similar cost within the measured run.
+A single prompt and four measurements per arm cannot establish a
+speedup. Timing and correctness use separate gates. The
+[TP1 parity panel](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-full.json)
+verified the independent arithmetic and eager response match.
+
+Use the [pinned build and manifest](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-build-and-weights.json)
+and the [same warm-cost harness](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_warm_cost.py)
+with `--assess --full-decode --tp-size 1`. The device-wide post-panel
+VRAM snapshot is distinct from peak or per-arm allocation.
+
+### R-P58. Isolated TP1 one-row FULL decode on natural prompts
+
+Evidence revisions `e3406c5175a8904c0174537cc4a8662e532a6f0c` and
+`e61182803970625a41ca20f7ae3646a901320437`. This integrated screen
+used the same installed Qwen4 image
+`sha256:48d45ed6b5343263e68b0109d1f62c2119398c5e764614283f696c6cc9606155`
+on one R9700 with 49- and 58-token prompts, 48 streamed output tokens,
+one active sequence, and no speculation or prefix caching. The FULL
+profile kept prefill eager and used captured stock one-row decode.
+
+| Prompt | Stock eager / FULL output TPS | Certified eager / FULL output TPS | Stock eager / FULL TTFT (ms) | Certified eager / FULL TTFT (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| C# duplicate | 26.96 / 62.73 | 26.87 / 62.48 | 107.95 / 83.38 | 112.71 / 85.16 |
+| Transaction retry | 26.98 / 62.57 | 27.02 / 62.54 | 104.32 / 82.38 | 111.68 / 84.31 |
+
+The comparison is graph execution versus eager within each
+arithmetic mode. It provides no measurable improvement attributable
+to enabling certification. Each latency/throughput cell is the median
+of two streaming requests, and the graph and eager runs occurred in
+separate sessions with different startup/warmup schedules. Treat the
+magnitude as a serving screen. Same-arithmetic token IDs and returned
+logprobs matched on the separate greedy and fixed-seed parity calls.
+Native telemetry counted 24 eager prefills and 872 one-row FULL steps.
+No peak-memory savings or concurrent/speculative gain was measured.
+Repeat matched warmups and alternate graph mode across sessions before
+using these timings as a production estimate.
+
+Use the [same package manifest](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-build-and-weights.json)
+and the [natural qualification commands](../numerical-assurance/MODEL_QUALIFICATION.md).
+The [eager receipt](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-natural-paired.json)
+and [FULL receipt](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-natural-full.json)
+contain per-call timings. Preserve the one-row FULL path as an
+isolated candidate subject to the existing review gates.
+
+## R-P59 — Current AMD Qwen4 TP2 stock width-three serving comparison
+
+The repaired AMD Quark MXFP4 package at source
+`1be1a03efc75c52f53691730d32c1d0f0b8fc30f` was compared with the
+retained stock width-three DFlash2 profile on two R9700s. Both used FP8
+KV, an FP8 drafter and BF16 disk Engram. Request and output token
+fingerprints matched. Each shape had one warmup and two measured waves.
+
+| Prompt / concurrency | Current / historical decode TPS | Current / historical aggregate TPS | Current / historical TTFT |
+| --- | ---: | ---: | ---: |
+| 2048 / 1 | 114.02 / 157.03 | 89.96 / 113.06 | 0.309 / 0.323 s |
+| 7168 / 2 | 96.66 / 115.96 | 70.80 / 75.06 | 2.169 / 2.173 s |
+
+This is an integrated serving regression screen across two package
+revisions. The 2K decode rate was 27.4% lower. The retained counters
+show stable warmed draft acceptance and zero preemptions in both
+current shapes. The comparison does not isolate a kernel or imply a
+causal source change. Numerical archive agreement remains unresolved.
+
+Use the [matched performance receipt](../../benchmarks/results/20261208-ie-026/qwen4-amd-dflash3-a08-stock-performance.json)
+for exact inputs, runtime options and per-wave measurements. Use the
+[A08 correction inventory](../numerical-assurance/IE026_A08_INTEGRATION.md)
+for admission and numerical applicability before another serving run.

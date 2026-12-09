@@ -1,0 +1,52 @@
+{
+  "source_revision": "8f2087a309df128680f1120ddde6bb436d623d9e",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "paired_prompt_sha256": "02a2eb0412758d028f3418de95a8552c0b16ff62af0260211a71579ef7c06322",
+  "installed_source_sha256": {
+    "breakable_cudagraph": "5878b6b672ef7da0b6d59fe3c8e6671e629fbc6a2812d3d986ba7951dab4833c",
+    "cudagraph_utils": "ea3a11353d004baa278570a4bebb9d9ed543d867df9a8d0bba1610500a0c457d"
+  },
+  "profile": {
+    "compile_mode": 0,
+    "breakable": true,
+    "requested_mode": "FULL_AND_PIECEWISE",
+    "capture_sizes": [
+      1,
+      2,
+      256
+    ],
+    "decode_capture_requests": [
+      1,
+      2
+    ],
+    "tp": 2
+  },
+  "startup": {
+    "piecewise_capture_count": 3,
+    "graph_memory_GiB_per_rank": 0.43
+  },
+  "smoke": [
+    {
+      "stage": "chat",
+      "prompt_tokens": 37,
+      "completion_tokens": 3,
+      "finish_reason": "stop",
+      "tool_calls": 0
+    },
+    {
+      "stage": "reasoning",
+      "prompt_tokens": 44,
+      "completion_tokens": 96,
+      "finish_reason": "length",
+      "tool_calls": 0
+    },
+    {
+      "stage": "tool",
+      "prompt_tokens": 177,
+      "completion_tokens": 96,
+      "finish_reason": "length",
+      "tool_calls": 0
+    }
+  ],
+  "paired_requests_executed": false
+}

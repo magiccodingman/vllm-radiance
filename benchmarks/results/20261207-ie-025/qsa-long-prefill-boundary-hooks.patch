@@ -1,0 +1,94 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2251,6 +2251,10 @@
+ 
+         observe_qsa_prefill(input_batch, batch_desc.cg_mode)
+ 
++        from qsa_long_boundary_trace import begin, finish
++
++        long_prefill = begin(input_batch, batch_desc.cg_mode)
++
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+             # Use explicit cudagraph replay for FULL mode.
+@@ -2326,6 +2330,7 @@
+         if self.radiance_graph_projection is not None:
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
+         self.kv_connector.finish_forward()
++        finish(long_prefill)
+ 
+         if self.is_last_pp_rank:
+             if self.use_aux_hidden_state_outputs:
+--- a/model.py
++++ b/model.py
+@@ -431,6 +431,7 @@
+         aux_taps: list[torch.Tensor] | None = None,
+     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+         _phase2_width_layer_capture(self, "input", hidden_states, positions, input_ids)
++        from qsa_long_boundary_trace import tap as long_tap
+         attn_hc = self.attn_hyper_connection
+         if self.layer_idx in (1, 2, 35):
+             if prev_block_output is not None:
+@@ -459,6 +460,8 @@
+         if self.layer_idx in (1, 2, 35):
+             _phase2_width_layer_capture(self, "pre-attention-mix", hidden_states, positions, input_ids)
+ 
++        if self.layer_idx < 4:
++            long_tap(f"layer{self.layer_idx}-post-ple", hidden_states)
+         # Fuse a pending combine with this HC module's mix when possible.
+         if prev_block_output is not None and prev_injection is not None:
+             hidden_states, block_input, injection = attn_hc.combine_and_mix(
+@@ -470,6 +473,8 @@
+         if self.use_hc_sequence_parallel:
+             # Positions retain the full token axis for both text and MRoPE inputs.
+             block_input = sp_all_gather(block_input)[: positions.shape[-1]]
++        if self.layer_idx < 4:
++            long_tap(f"layer{self.layer_idx}-attention-input", block_input)
+         _phase2_width_layer_capture(self, "attention-input", block_input, positions, input_ids)
+         if aux_taps is not None:
+             aux_taps.append(block_input.clone())
+@@ -483,6 +488,8 @@
+         else:
+             raise ValueError("Invalid layer_type")
+ 
++        if self.layer_idx < 4:
++            long_tap(f"layer{self.layer_idx}-attention-output", attn_out)
+         _phase2_width_layer_capture(self, "attention-output", attn_out, positions, input_ids)
+         mlp_hc = self.mlp_hyper_connection
+         if self.use_hc_sequence_parallel:
+@@ -490,6 +497,8 @@
+         hidden_states, block_input, injection = mlp_hc.combine_and_mix(
+             hidden_states, attn_out, injection
+         )
++        if self.layer_idx < 4:
++            long_tap(f"layer{self.layer_idx}-mlp-input", block_input)
+         if self.use_sequence_parallel:
+             # MoE consumes local tokens and returns complete local outputs.
+             if self.layer_idx in (2, 7, 35) and block_input.shape[0] == positions.shape[-1]:
+@@ -508,6 +517,8 @@
+                 mlp_out = (
+                     sp_reduce_scatter(mlp_out) if reduce_output else sp_shard(mlp_out)
+                 )
++        if self.layer_idx < 4:
++            long_tap(f"layer{self.layer_idx}-mlp-output", mlp_out)
+         _phase2_width_layer_capture(self, "mlp-output", mlp_out, positions, input_ids)
+         return hidden_states, mlp_out, injection
+ 
+@@ -697,6 +708,9 @@
+                 raise ValueError("pipeline stage requires intermediate tensors")
+             hidden_states = intermediate_tensors["hidden_states"]
+ 
++        from qsa_long_boundary_trace import tap as long_tap
++
++        long_tap("embedding", hidden_states)
+         full_num_tokens = positions.shape[-1]
+         block_output = None
+         injection = None
+@@ -742,6 +756,7 @@
+                 injection = None
+                 hidden_states = hidden_states + deepstack_embed
+ 
++        long_tap("final-carry", hidden_states)
+         if not get_pp_group().is_last_rank:
+             # PP transports one tensor, not the delayed HC tuple. Materialize
+             # with the HC module that produced the pending injection.

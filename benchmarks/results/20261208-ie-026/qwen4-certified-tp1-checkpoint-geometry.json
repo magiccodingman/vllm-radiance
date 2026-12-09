@@ -1,0 +1,49 @@
+{
+  "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+  "dtype": "BF16",
+  "scope": "Checkpoint metadata and CPU descriptor construction only",
+  "sites": {
+    "main_qkv": {
+      "components": {
+        "q_proj": [
+          8192,
+          2048
+        ],
+        "k_proj": [
+          512,
+          2048
+        ],
+        "v_proj": [
+          512,
+          2048
+        ]
+      },
+      "aggregate_width": 9216,
+      "stock_unsplit_rejection": "unsupported certified BF16 projection dimensions",
+      "proposed_column_tiles": [
+        4608,
+        4608
+      ],
+      "tiles_individually_admitted": true
+    },
+    "gdn_qkvz": {
+      "components": {
+        "in_proj_qkv": [
+          8192,
+          2048
+        ],
+        "in_proj_z": [
+          4096,
+          2048
+        ]
+      },
+      "aggregate_width": 12288,
+      "stock_unsplit_rejection": "unsupported certified BF16 projection dimensions",
+      "proposed_column_tiles": [
+        6144,
+        6144
+      ],
+      "tiles_individually_admitted": true
+    }
+  }
+}

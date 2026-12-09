@@ -1,0 +1,27 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -772,6 +772,8 @@
+         positions: torch.Tensor,
+         hidden_states: torch.Tensor,
+     ) -> torch.Tensor:
++        from early_producer_probe import record_attention_projection
++        record_attention_projection(self.layer_name, "qkv", self.qkv_proj, hidden_states)
+         qkv, _ = self.qkv_proj(hidden_states)
+         num_tokens = hidden_states.shape[0]
+         from early_producer_probe import attention_trace
+@@ -803,6 +805,7 @@
+             flat_output = attn_output.view(num_tokens, -1)
+             flat_output = flat_output * torch.sigmoid(gate.view(num_tokens, -1))
+             attention_trace(self.layer_name, "projection-input", flat_output, num_tokens)
++            record_attention_projection(self.layer_name, "output", self.o_proj, flat_output)
+             output, _ = self.o_proj(flat_output)
+             attention_trace(self.layer_name, "projection-output", output, num_tokens)
+             return output
+@@ -837,6 +840,7 @@
+         if gate is not None:
+             flat_output = flat_output * torch.sigmoid(gate)
+         attention_trace(self.layer_name, "projection-input", flat_output, num_tokens)
++        record_attention_projection(self.layer_name, "output", self.o_proj, flat_output)
+         output, _ = self.o_proj(flat_output)
+         attention_trace(self.layer_name, "projection-output", output, num_tokens)
+         return output

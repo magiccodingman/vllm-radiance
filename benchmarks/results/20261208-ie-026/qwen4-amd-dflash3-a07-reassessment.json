@@ -1,0 +1,312 @@
+{
+  "assignment": "IE-026-A07",
+  "source_revision": "1be1a03efc75c52f53691730d32c1d0f0b8fc30f",
+  "ci": 17944,
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "base_image": "sha256:d50c18ac23115ecfdd02f5f9568a1a2be4d0147cb6038a5356c21c4ea8025638",
+  "installed_matmul_sha256": "34ebba3b08bbd8d22495d364a546fe25e1028cf260ed9f96402eff8c0bb202ee",
+  "build_log_sha256": "bd3de17e13c3903947a5debccd26f3ab0178bfe23b5579b29c25606e1ab6f227",
+  "root_cause": "First BF16 persistent matmul traced the lazy device capability query used exclusively for other dtype tile sizing.",
+  "runs": {
+    "startup_smoke": "ie026-a07-amd-dflash3-TlcGeGxC",
+    "dflash3_gates": "ie026-a07-dflash3-gates-P975YYMT",
+    "eager_target_only": "ie026-a07-target-only-LiFUNyfT"
+  },
+  "run_artifacts": {
+    "ie026-a07-amd-dflash3-TlcGeGxC": {
+      "launch": "fbfd3f94a6513f2b7fb301e9684679ba21b9eab543b4d9e42456cb348fa1f921",
+      "input_manifest": "b3e44c72524e16b8a64ca622652cffdb1145e29a019edbf24f2970cfdc343504",
+      "server_log": "81c9d99c75ea03b6d31b319f7fe61740768df7bc3aa01b9523b5949f837acbe8"
+    },
+    "ie026-a07-dflash3-gates-P975YYMT": {
+      "launch": "6d16b45a93462ce7bcf25af5ecbb867f02147c0af0b520e4686c45ab92ea0011",
+      "input_manifest": "0c58eca86798149f01e244bfad9ae999aeeede433ff224bd771a45f0898ac899",
+      "server_log": "7fdb6a105827be19c4f96977484421a59ae0a62530670426ad07c82d937325f2"
+    },
+    "ie026-a07-target-only-LiFUNyfT": {
+      "launch": "d2fc12b458a19dba9bbbbfe8c884f1dc7f27c7e672c394fbe78ca16cdd39df3a",
+      "input_manifest": "6245dd4db1794c5fffab16c24a17827e6827b20f2d9166f69f47a4103357399c",
+      "server_log": "888e2221e3910146578c0b28b51e02ef43e6c09514df45ebddb6756ed00fa610"
+    }
+  },
+  "startup": "pass; FULL_AND_PIECEWISE captured on both ranks",
+  "runtime_dflash_observed": true,
+  "smoke": {
+    "discovery": true,
+    "chat": true,
+    "reasoning": true,
+    "tools": true,
+    "streaming": true,
+    "timing": {
+      "ttft_s": 1.4666240269998525,
+      "decode_s": 0.8319650689991249,
+      "approx_output_tps": 75.72433308503035,
+      "usage": {
+        "prompt_tokens": 11,
+        "total_tokens": 75,
+        "completion_tokens": 64,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "smoke_timing_scope": "one short 11-input/64-output probe; no performance assertion",
+  "mixed_smoke_and_parity_telemetry_windows": [
+    {
+      "accepted": 92,
+      "verified": 117
+    },
+    {
+      "accepted": 344,
+      "verified": 699
+    }
+  ],
+  "first_runner_stop": "parity helper import missing; corrected scratch staging, package unchanged",
+  "graph_capture_gib_by_rank": [
+    0.67,
+    0.67
+  ],
+  "device_kv_tokens": {
+    "dflash3": 21100,
+    "eager_target_only": 42405
+  },
+  "hybrid_block_tokens": {
+    "dflash3": 2176,
+    "eager_target_only": 2112
+  },
+  "parity": {
+    "dflash_vs_archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "target_vs_archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "dflash_vs_same_image_eager": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "cases": [
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "prompt_tokens": 23,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 16
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "prompt_tokens": 23,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 16
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "prompt_tokens": 23,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 16
+      },
+      {
+        "case": "language_neutral",
+        "trial": 0,
+        "prompt_tokens": 17,
+        "output_tokens": 23,
+        "returned_logprobs_exact": true,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "language_neutral",
+        "trial": 1,
+        "prompt_tokens": 17,
+        "output_tokens": 23,
+        "returned_logprobs_exact": true,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "language_neutral",
+        "trial": 2,
+        "prompt_tokens": 17,
+        "output_tokens": 23,
+        "returned_logprobs_exact": true,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "original_csharp",
+        "trial": 0,
+        "prompt_tokens": 11,
+        "output_tokens": 70,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "original_csharp",
+        "trial": 1,
+        "prompt_tokens": 11,
+        "output_tokens": 70,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "original_csharp",
+        "trial": 2,
+        "prompt_tokens": 11,
+        "output_tokens": 70,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": null
+      },
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "prompt_tokens": 18,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 0
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "prompt_tokens": 18,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 0
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "prompt_tokens": 18,
+        "output_tokens": 96,
+        "returned_logprobs_exact": false,
+        "archive_first_changed_token": 0
+      }
+    ]
+  },
+  "skipped": [
+    "controlled capacity and throughput",
+    "BetterBench",
+    "sampled tool repeats",
+    "open-object gate",
+    "cache integrity",
+    "full verifier/logit safety suite"
+  ],
+  "skip_reason": "Frozen archived numerical gate failed; same-image comparator was run only to determine whether DFlash2 was necessary to reproduce the difference.",
+  "restoration": {
+    "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "health_http": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "readiness": "Startup recovered. Historical deterministic gate fails in both modes. Same-image greedy wire gate passes; score equality and readiness not established."
+}

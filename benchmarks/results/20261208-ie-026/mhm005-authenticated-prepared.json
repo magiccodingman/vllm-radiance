@@ -1,0 +1,527 @@
+{
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "source": "fb4f10c3162ad9490f759a0a9fd2622bc4ca741b",
+  "scope": "authenticated rank-local isolated projection, sequential rank devices, prepared scratch allocated before capture",
+  "ranks": {
+    "0": {
+      "adverse": {
+        "fallback_count": 126,
+        "overflow_requests": 126,
+        "first_column": [
+          52736,
+          16129,
+          16131,
+          0,
+          32704,
+          59136,
+          32768
+        ],
+        "ordinary_column": [
+          16256,
+          16256,
+          16258,
+          1,
+          32704,
+          32704,
+          32769
+        ]
+      },
+      "gdn": {
+        "words": 8749056,
+        "independent_cpu_words": 43008,
+        "fallback_requested": 18892,
+        "fallback_capacity": 1093632,
+        "explicit_bytes": 138544516,
+        "m1": [
+          {
+            "offset": 0,
+            "default_requested": 20,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 20,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 107,
+            "default_requested": 11,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 11,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 240,
+            "default_requested": 4,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 4,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 875,
+            "default_requested": 7,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 7,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1131,
+            "default_requested": 14,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 14,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1393,
+            "default_requested": 12,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 12,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1423,
+            "default_requested": 10,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 10,
+            "expanded_capacity": 768
+          }
+        ],
+        "reversal": true,
+        "changed_peers": true,
+        "graph": true,
+        "offset": true,
+        "prepared": {
+          "8": {
+            "exact-certified-nine-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38363332,
+              "gpu_eager_ms": 0.09300100058317184,
+              "gpu_graph_ms": 0.06752000004053116
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38412548,
+              "gpu_eager_ms": 0.09172099828720093,
+              "gpu_graph_ms": 0.07072100043296814
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38166820,
+              "gpu_eager_ms": 0.09324099868535995,
+              "gpu_graph_ms": 0.06800100207328796
+            }
+          },
+          "1424": {
+            "exact-certified-nine-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 121046404,
+              "gpu_eager_ms": 2.012381076812744,
+              "gpu_graph_ms": 1.8539389371871948
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 121106948,
+              "gpu_eager_ms": 1.8745399713516235,
+              "gpu_graph_ms": 1.9540189504623413
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 86054500,
+              "gpu_eager_ms": 2.056101083755493,
+              "gpu_graph_ms": 1.897739052772522
+            }
+          }
+        },
+        "ms": {
+          "stock_owned": 0.31890299916267395,
+          "integer_center": 1.6549769639968872,
+          "certificate": 0.41528400778770447,
+          "staged": 2.5343449115753174,
+          "graph": 2.4463050365448
+        }
+      },
+      "main": {
+        "words": 6561792,
+        "independent_cpu_words": 32256,
+        "fallback_requested": 5713,
+        "fallback_capacity": 820224,
+        "explicit_bytes": 106104196,
+        "m1": [
+          {
+            "offset": 0,
+            "default_requested": 3,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 3,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 107,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 240,
+            "default_requested": 4,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 4,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 875,
+            "default_requested": 3,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 3,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1131,
+            "default_requested": 35,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 35,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1393,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1423,
+            "default_requested": 3,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 3,
+            "expanded_capacity": 576
+          }
+        ],
+        "reversal": true,
+        "changed_peers": true,
+        "graph": true,
+        "offset": true,
+        "prepared": {
+          "8": {
+            "exact-certified-nine-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28784836,
+              "gpu_eager_ms": 0.0828000009059906,
+              "gpu_graph_ms": 0.05880099907517433
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28821764,
+              "gpu_eager_ms": 0.08423099666833878,
+              "gpu_graph_ms": 0.060440000146627426
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28637452,
+              "gpu_eager_ms": 0.08340100198984146,
+              "gpu_graph_ms": 0.05923999845981598
+            }
+          },
+          "1424": {
+            "exact-certified-nine-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 92980612,
+              "gpu_eager_ms": 1.25717294216156,
+              "gpu_graph_ms": 1.2716530561447144
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 93028868,
+              "gpu_eager_ms": 1.2343330383300781,
+              "gpu_graph_ms": 1.2834539413452148
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 66736684,
+              "gpu_eager_ms": 1.2810529470443726,
+              "gpu_graph_ms": 1.3438529968261719
+            }
+          }
+        },
+        "ms": {
+          "stock_owned": 0.24589300155639648,
+          "integer_center": 1.2287729978561401,
+          "certificate": 0.31160300970077515,
+          "staged": 1.861778974533081,
+          "graph": 1.6046960353851318
+        }
+      }
+    },
+    "1": {
+      "adverse": {
+        "fallback_count": 126,
+        "overflow_requests": 126,
+        "first_column": [
+          52736,
+          16129,
+          16131,
+          0,
+          32704,
+          59136,
+          32768
+        ],
+        "ordinary_column": [
+          16256,
+          16256,
+          16258,
+          1,
+          32704,
+          32704,
+          32769
+        ]
+      },
+      "gdn": {
+        "words": 8749056,
+        "independent_cpu_words": 43008,
+        "fallback_requested": 13194,
+        "fallback_capacity": 1093632,
+        "explicit_bytes": 138544516,
+        "m1": [
+          {
+            "offset": 0,
+            "default_requested": 9,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 9,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 107,
+            "default_requested": 4,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 4,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 240,
+            "default_requested": 1,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 1,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 875,
+            "default_requested": 6,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 6,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1131,
+            "default_requested": 10,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 10,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1393,
+            "default_requested": 9,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 9,
+            "expanded_capacity": 768
+          },
+          {
+            "offset": 1423,
+            "default_requested": 1,
+            "default_capacity": 384,
+            "default_rejected": 0,
+            "expanded_requested": 1,
+            "expanded_capacity": 768
+          }
+        ],
+        "reversal": true,
+        "changed_peers": true,
+        "graph": true,
+        "offset": true,
+        "prepared": {
+          "8": {
+            "exact-certified-nine-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38363332,
+              "gpu_eager_ms": 0.08600100129842758,
+              "gpu_graph_ms": 0.06471999734640121
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38412548,
+              "gpu_eager_ms": 0.09032099694013596,
+              "gpu_graph_ms": 0.06747999787330627
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 49152,
+              "workspace_bytes": 38166820,
+              "gpu_eager_ms": 0.08856099843978882,
+              "gpu_graph_ms": 0.06576099991798401
+            }
+          },
+          "1424": {
+            "exact-certified-nine-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 121046404,
+              "gpu_eager_ms": 1.977262020111084,
+              "gpu_graph_ms": 1.7882200479507446
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 121106948,
+              "gpu_eager_ms": 1.7726589441299438,
+              "gpu_graph_ms": 1.7867399454116821
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 8749056,
+              "workspace_bytes": 86054500,
+              "gpu_eager_ms": 2.21234393119812,
+              "gpu_graph_ms": 2.0537819862365723
+            }
+          }
+        },
+        "ms": {
+          "stock_owned": 0.35838401317596436,
+          "integer_center": 1.963942050933838,
+          "certificate": 0.48356500267982483,
+          "staged": 2.8374710083007812,
+          "graph": 2.6472690105438232
+        }
+      },
+      "main": {
+        "words": 6561792,
+        "independent_cpu_words": 32256,
+        "fallback_requested": 6314,
+        "fallback_capacity": 820224,
+        "explicit_bytes": 106104196,
+        "m1": [
+          {
+            "offset": 0,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 107,
+            "default_requested": 1,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 1,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 240,
+            "default_requested": 6,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 6,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 875,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1131,
+            "default_requested": 35,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 35,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1393,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          },
+          {
+            "offset": 1423,
+            "default_requested": 2,
+            "default_capacity": 288,
+            "default_rejected": 0,
+            "expanded_requested": 2,
+            "expanded_capacity": 576
+          }
+        ],
+        "reversal": true,
+        "changed_peers": true,
+        "graph": true,
+        "offset": true,
+        "prepared": {
+          "8": {
+            "exact-certified-nine-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28784836,
+              "gpu_eager_ms": 0.07936099916696548,
+              "gpu_graph_ms": 0.057680997997522354
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28821764,
+              "gpu_eager_ms": 0.08178099989891052,
+              "gpu_graph_ms": 0.05860099941492081
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 36864,
+              "workspace_bytes": 28637452,
+              "gpu_eager_ms": 0.08416099846363068,
+              "gpu_graph_ms": 0.058400001376867294
+            }
+          },
+          "1424": {
+            "exact-certified-nine-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 92980612,
+              "gpu_eager_ms": 1.2707339525222778,
+              "gpu_graph_ms": 1.2893339395523071
+            },
+            "exact-certified-eight-corrected-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 93028868,
+              "gpu_eager_ms": 1.2944140434265137,
+              "gpu_graph_ms": 1.3040540218353271
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "output_words": 6561792,
+              "workspace_bytes": 66736684,
+              "gpu_eager_ms": 1.322374939918518,
+              "gpu_graph_ms": 1.3081350326538086
+            }
+          }
+        },
+        "ms": {
+          "stock_owned": 0.23973199725151062,
+          "integer_center": 1.3732949495315552,
+          "certificate": 0.3473230004310608,
+          "staged": 2.0931830406188965,
+          "graph": 1.9138209819793701
+        }
+      }
+    }
+  }
+}

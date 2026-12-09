@@ -1,0 +1,342 @@
+"""Reject attention conclusions from unmatched positions or drifted references."""
+import json
+import shutil
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/results/20261208-ie-026"))
+
+from assess_qwen38_attention_substitution import (
+    assess_intermediate_state, audit_state_progression, audit_verifier_window, compare_family,
+    compare_intermediate_arms,
+)
+from assess_qwen38_attention_trace import compare
+from check_qwen38_control_fidelity import assess_toggle, qualify_layer7_control
+
+
+class AttentionTraceGateTests(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.frozen = {"wire": {"candidate_sha256": "wire", "fixture_digest": "fixture"}}
+        for arm in ("control", "mtp"):
+            self.write(f"{arm}.json", dict(
+                unmarked_stock_exact=True, archive={"mtp": {"wire_exact": arm == "mtp"}},
+                candidate_sha256="wire", fixture_digest="fixture",
+            ))
+            for rank in (0, 1):
+                directory = f"capture/{arm}"
+                positions = [14] if arm == "control" else [13, 14]
+                steps = dict(rank=rank, step=1, positions=positions)
+                layers = {str(i): ["other"] * (len(positions) - 1) + ["same" if i < 3 else arm]
+                          for i in range(4)}
+                stages = {site: {"inputs": ["same"], "output": [arm]}
+                          for site in ("qkv", "core", "output")}
+                self.write(f"{directory}/layers-rank{rank}.jsonl", dict(steps, layers=layers))
+                self.write(f"{directory}/gdn0-rank{rank}.jsonl",
+                           dict(steps, states={"layer3_attention": stages}))
+        (self.root / "target").mkdir()
+        (self.root / "target/image-id.txt").write_text("synthetic")
+
+    def write(self, relative, value):
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value) + "\n")
+
+    def test_focal_position_aligns_across_batches(self):
+        result = compare(self.root, self.frozen)
+        self.assertEqual([r["rank"] for r in result["results"]], [0, 1])
+        self.assertEqual(result["results"][0]["attention"]["qkv"], {"inputs": True, "output": False})
+        self.assertFalse(result["kv_history_verified"])
+
+    def test_observation_must_bind_same_scheduler_step(self):
+        relative = "capture/mtp/gdn0-rank1.jsonl"
+        row = json.loads((self.root / relative).read_text())
+        self.write(relative, dict(row, step=2))
+        with self.assertRaisesRegex(ValueError, "same execution"):
+            compare(self.root, self.frozen)
+
+    def test_frozen_intervention_wire_cannot_drift(self):
+        self.frozen["wire"]["candidate_sha256"] = "changed"
+        with self.assertRaisesRegex(ValueError, "Frozen intervention wire"):
+            compare(self.root, self.frozen)
+
+    def test_cache_scope_rejects_absent_logical_history(self):
+        with self.assertRaisesRegex(ValueError, "Logical K/V history"):
+            compare(self.root, self.frozen, require_cache=True)
+
+    def test_logical_history_flags_row_and_scale_drift(self):
+        for arm in ("control", "mtp"):
+            for rank in (0, 1):
+                relative = f"capture/{arm}/gdn0-rank{rank}.jsonl"
+                row = json.loads((self.root / relative).read_text())
+                cache = dict(length=15, block_size=16, scales=[1.0, 1.0],
+                             keys=["key"] * 15, values=["value"] * 15)
+                if arm == "mtp":
+                    cache["block_size"] = 32
+                    if rank == 1:
+                        cache["values"][13] = "different"
+                        cache["scales"][1] = 0.5
+                row["states"]["layer3_logical_kv"] = cache
+                self.write(relative, row)
+        result = compare(self.root, self.frozen, require_cache=True)
+        self.assertTrue(result["kv_history_verified"])
+        left, right = (row["cache"] for row in result["results"])
+        self.assertEqual(left["block_size"], [16, 32])
+        self.assertTrue(left["scales_exact"])
+        self.assertEqual(left["unequal_values"], [])
+        self.assertEqual(right["unequal_keys"], [])
+        self.assertEqual(right["unequal_values"], [13])
+        self.assertFalse(right["scales_exact"])
+
+    def test_prefix_replay_requires_equal_history_and_stock_mtp_match(self):
+        for arm in ("control", "mtp"):
+            for rank in (0, 1):
+                relative = f"capture/{arm}/gdn0-rank{rank}.jsonl"
+                row = json.loads((self.root / relative).read_text())
+                row["states"]["layer3_logical_kv"] = dict(
+                    length=15, block_size=2048, scales=[1.0, 1.0], keys=["k"] * 15, values=["v"] * 15)
+                if arm == "mtp":
+                    row["states"]["layer3_prefix_replay"] = dict(
+                        focal_query_row=0, stock="mtp", cache_backed="control",
+                        explicit_stock_exact=True, changed_words=1, paged="control",
+                        fp64_relative_l2={"stock_mtp": 0.01, "cache_backed_prefix": 0.002, "paged": 0.004})
+                self.write(relative, row)
+        result = compare(self.root, self.frozen, require_prefix_replay=True)
+        self.assertTrue(result["results"][1]["prefix_replay"]["cache_backed_matches_target_only"])
+        self.assertTrue(result["results"][1]["prefix_replay"]["paged_matches_target_only"])
+        self.assertEqual(result["results"][1]["prefix_replay"]["fp64_relative_l2"]["paged"], 0.004)
+        errors = row["states"]["layer3_prefix_replay"]["fp64_relative_l2"]
+        errors["paged"] = float("inf")
+        self.write(relative, row)
+        with self.assertRaisesRegex(ValueError, "Invalid FP64"):
+            compare(self.root, self.frozen, require_prefix_replay=True)
+        errors["paged"] = 0.004
+        row["states"]["layer3_prefix_replay"]["stock"] = "different"
+        self.write(relative, row)
+        with self.assertRaisesRegex(ValueError, "stock MTP output"):
+            compare(self.root, self.frozen, require_prefix_replay=True)
+        row["states"]["layer3_logical_kv"]["keys"][0] = "different"
+        self.write(relative, row)
+        with self.assertRaisesRegex(ValueError, "identical captured cache history"):
+            compare(self.root, self.frozen, require_prefix_replay=True)
+
+    def test_family_observer_requires_frozen_fidelity(self):
+        reference = self.root / "frozen"
+        shutil.copytree(self.root, reference)
+        for arm in ("control", "mtp"):
+            for rank in (0, 1):
+                relative = f"capture/{arm}/gdn0-rank{rank}.jsonl"
+                row = json.loads((self.root / relative).read_text())
+                stages = row["states"]["layer3_attention"]
+                row["states"]["attention_family"] = {"7": stages, "11": stages}
+                self.write(relative, row)
+        rows = compare_family(self.root, reference)
+        self.assertEqual(rows[1]["layers"]["7"]["core"], {"inputs": True, "output": False})
+        row["states"]["layer3_attention"]["core"]["inputs"] = ["changed"]
+        self.write(relative, row)
+        with self.assertRaisesRegex(ValueError, "changed the focal witness"):
+            compare_family(self.root, reference)
+
+    def test_toggle_rejects_worker_admission_drift(self):
+        arms = ("off", "on", "on", "off")
+        responses = [dict(arm=arm, sha256="same", matches_frozen=True,
+                          versus_archive={"ids": {"exact": True}})
+                     for arm in ("before", *arms, "after")]
+        (self.root / "fidelity.jsonl").write_text(
+            "".join(json.dumps(row) + "\n" for row in responses))
+        for rank in (0, 1):
+            common = [dict(rank=rank, step=step, positions=[14]) for step in range(4)]
+            layers = [dict(row, layers={"3": ["same"]}) for row in common]
+            states = [dict(row, states={"attention_family":
+                           {layer: dict.fromkeys(("qkv", "core", "output"), {})
+                            for layer in ("7", "11")}} if arm == "on" else {})
+                      for row, arm in zip(common, arms, strict=True)]
+            for label, records in (("gdn0", states), ("layers", layers)):
+                trace = self.root / f"capture/control/{label}-rank{rank}.jsonl"
+                trace.write_text("".join(json.dumps(row) + "\n" for row in records))
+        self.assertTrue(assess_toggle(self.root)["on_frozen_exact"])
+        states[1]["states"] = {}
+        trace = self.root / "capture/control/gdn0-rank1.jsonl"
+        trace.write_text("".join(json.dumps(row) + "\n" for row in states))
+        with self.assertRaisesRegex(ValueError, "did not match the requested toggle"):
+            assess_toggle(self.root)
+
+    def test_layer7_cache_toggle_preserves_frozen_decoder_and_rejects_off_capture(self):
+        arms = ("off", "on", "on", "off")
+        responses = [dict(arm=arm, sha256="same", matches_frozen=True,
+                          versus_archive={"ids": {"exact": True}})
+                     for arm in ("before", *arms, "after")]
+        (self.root / "fidelity.jsonl").write_text(
+            "".join(json.dumps(row) + "\n" for row in responses))
+        cache = {
+            "layer7_logical_kv": dict(length=15, scales=[1.0, 1.0],
+                                      keys=["k"] * 15, values=["v"] * 15),
+            "layer7_cache_geometry": dict(query_rows=1, focal_local_row=0, sequence_length=15),
+        }
+        family = {layer: dict.fromkeys(("qkv", "core", "output"), {})
+                  for layer in ("7", "11")}
+        for rank in (0, 1):
+            common = [dict(rank=rank, step=step, positions=[14]) for step in range(4)]
+            layers = [dict(row, layers={"3": ["same"]}) for row in common]
+            states = [dict(row, states={"attention_family": family} if arm == "on" else {})
+                      for row, arm in zip(common, arms, strict=True)]
+            for label, records in (("gdn0", states), ("layers", layers)):
+                (self.root / f"capture/control/{label}-rank{rank}.jsonl").write_text(
+                    "".join(json.dumps(row) + "\n" for row in records))
+        frozen = assess_toggle(self.root)
+        for rank in (0, 1):
+            path = self.root / f"capture/control/gdn0-rank{rank}.jsonl"
+            rows = [json.loads(line) for line in path.read_text().splitlines()]
+            for step in (1, 2):
+                rows[step]["states"].update(cache)
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        self.assertTrue(qualify_layer7_control(self.root, frozen)["on_frozen_exact"])
+        rows[0]["states"].update(cache)
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        with self.assertRaisesRegex(ValueError, "did not follow the toggle"):
+            qualify_layer7_control(self.root, frozen)
+
+    def test_family_reuse_binds_target_decoder_history(self):
+        reference = self.root / "frozen"
+        shutil.copytree(self.root, reference)
+        toggle = self.root / "toggle"
+        shutil.copytree(reference, toggle)
+        arms = ("off", "on", "on", "off")
+        responses = [dict(arm=arm, sha256="same", matches_frozen=True,
+                          versus_archive={"ids": {"exact": True}})
+                     for arm in ("before", *arms, "after")]
+        (toggle / "fidelity.jsonl").write_text(
+            "".join(json.dumps(row) + "\n" for row in responses))
+        for rank in (0, 1):
+            target = toggle / "capture/control"
+            mtp = self.root / "capture/mtp"
+            state_name = f"gdn0-rank{rank}.jsonl"
+            layer_name = f"layers-rank{rank}.jsonl"
+            for folder in (target, mtp):
+                path = folder / state_name
+                row = json.loads(path.read_text())
+                family = {layer: row["states"]["layer3_attention"] for layer in ("7", "11")}
+                if folder == mtp:
+                    row["states"]["attention_family"] = family
+                    path.write_text(json.dumps(row) + "\n")
+                else:
+                    states = [dict(row, step=i + 10,
+                                   states=dict(row["states"], attention_family=family)
+                                   if arm == "on" else row["states"])
+                              for i, arm in enumerate(arms)]
+                    path.write_text("".join(json.dumps(state) + "\n" for state in states))
+                    layers_path = target / layer_name
+                    layer = json.loads(layers_path.read_text())
+                    records = [dict(layer, step=i + 10) for i in range(len(arms))]
+                    layers_path.write_text("".join(json.dumps(record) + "\n" for record in records))
+        result = compare_family(self.root, reference, target_toggle=toggle)
+        self.assertEqual(result[1]["layers"]["7"]["core"], {"inputs": True, "output": False})
+        records[1]["layers"]["3"] = ["drift"]
+        layers_path.write_text("".join(json.dumps(record) + "\n" for record in records))
+        with self.assertRaisesRegex(ValueError, "changed the decoder layer history"):
+            compare_family(self.root, reference, target_toggle=toggle)
+
+    def test_state_progression_distinguishes_consumed_entry_and_whole_slot(self):
+        reference = self.root / "frozen"
+        shutil.copytree(self.root, reference)
+
+        def write(folder, bad_step=False):
+            for rank in (0, 1):
+                records = []
+                for step, position, accepted in ((1, 14, 1), (4, 26, 4)):
+                    slots = ["a", "b", "c", "d"]
+                    if folder == self.root:
+                        slots[1 if position == 14 else 0] = "other"
+                    records.append(dict(
+                        rank=rank, positions=[position], step=step + int(bad_step),
+                        states={"r4d_verifier": dict(accepted=[accepted], conv_columns=6,
+                                                   conv_slot=folder.name if position == 14 else "same",
+                                                   recurrent_slots=slots)},
+                        rows={"convolution_operands": ["same"]},
+                    ))
+                path = folder / f"capture/mtp/gdn0-rank{rank}.jsonl"
+                path.write_text("".join(json.dumps(row) + "\n" for row in records))
+
+        write(self.root)
+        write(reference)
+        rows = audit_state_progression(self.root, reference)["observations"]
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(row["recurrent_entry_exact"] for row in rows))
+        self.assertEqual(rows[0]["recurrent_slot_equality"], [True, False, True, True])
+        self.assertFalse(rows[0]["whole_convolution_slot_exact"])
+        self.assertEqual(rows[1]["recurrent_slot_equality"], [False, True, True, True])
+        write(reference, bad_step=True)
+        with self.assertRaisesRegex(ValueError, "Verifier step changed"):
+            audit_state_progression(self.root, reference)
+
+    def test_verifier_window_reports_score_drift_and_rejects_schedule_drift(self):
+        reference = self.root / "frozen"
+        shutil.copytree(self.root, reference)
+        endpoints = [dict(rank=rank, step=step, position=14 + step)
+                     for rank in (0, 1) for step in (0, 2)]
+        for rank in (0, 1):
+            rows = [dict(rank=rank, step=step, scheduled=1,
+                         rows=[dict(position=14 + step, token=42,
+                                    hidden_sha256="hidden", logits_sha256="logits")])
+                    for step in range(3)]
+            relative = f"capture/mtp/rank{rank}.jsonl"
+            (reference / relative).write_text("".join(json.dumps(row) + "\n" for row in rows))
+            rows[1]["rows"][0]["logits_sha256"] = "changed"
+            (self.root / relative).write_text("".join(json.dumps(row) + "\n" for row in rows))
+        result = audit_verifier_window(self.root, reference, endpoints)
+        self.assertFalse(result[1]["all_retained_records_exact"])
+        self.assertTrue(result[1]["state_interval"][1]["hidden_exact"])
+        self.assertFalse(result[1]["state_interval"][1]["logits_exact"])
+        rows[1]["scheduled"] = 2
+        (self.root / relative).write_text("".join(json.dumps(row) + "\n" for row in rows))
+        with self.assertRaisesRegex(ValueError, "schedule or token identity changed"):
+            audit_verifier_window(self.root, reference, endpoints)
+
+    def test_added_state_observation_requires_original_state_and_full_trace(self):
+        reference = self.root / "frozen"
+        shutil.copytree(self.root, reference)
+        for rank in (0, 1):
+            positions = (13, 14, 18, 22, 26)
+            trace = [dict(rank=rank, step=step, scheduled=1,
+                          rows=[dict(position=position, token=42,
+                                     hidden_sha256="hidden", logits_sha256="logits")])
+                     for step, position in enumerate(positions)]
+            state = [
+                dict(rank=rank, step=step, positions=[positions[step]],
+                     rows={"convolution_operands": ["operand"]},
+                     states={"r4d_verifier": dict(accepted=[accepted], conv_columns=6,
+                                                 conv_slot="conv", recurrent_slots=list("abcd"))})
+                for step, accepted in ((1, 1), (2, 2), (3, 3), (4, 4))
+            ]
+            for folder, records in ((self.root, state), (reference, [state[0], state[-1]])):
+                directory = folder / "capture/mtp"
+                (directory / f"rank{rank}.jsonl").write_text(
+                    "".join(json.dumps(row) + "\n" for row in trace))
+                (directory / f"gdn0-rank{rank}.jsonl").write_text(
+                    "".join(json.dumps(row) + "\n" for row in records))
+        result = assess_intermediate_state(self.root, reference)
+        self.assertEqual([row["recurrent_input_slot_offset"] for row in result["intermediate_state"]],
+                         [1, 2, 1, 2])
+        paired = self.root / "paired"
+        shutil.copytree(self.root, paired, ignore=shutil.ignore_patterns("frozen"))
+        path = paired / "capture/mtp/gdn0-rank1.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows[1]["states"]["r4d_verifier"]["recurrent_slots"][0] = "unused-changed"
+        rows[1]["states"]["r4d_verifier"]["conv_slot"] = "physical-changed"
+        rows[2]["states"]["r4d_verifier"]["recurrent_slots"][2] = "consumed-changed"
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        audit = compare_intermediate_arms(self.root, reference, paired, reference)
+        step_two, step_three = audit["comparison"][2:]
+        self.assertEqual(step_two["recurrent_slots_exact"], [False, True, True, True])
+        self.assertFalse(step_two["whole_convolution_slot_exact"])
+        self.assertTrue(step_two["consumed_recurrent_exact"])
+        self.assertTrue(step_two["consumed_convolution_operands_exact"])
+        self.assertFalse(step_three["consumed_recurrent_exact"])
+        trace[2]["rows"][0]["logits_sha256"] = "changed"
+        (reference / "capture/mtp/rank1.jsonl").write_text("".join(json.dumps(row) + "\n" for row in trace))
+        with self.assertRaisesRegex(ValueError, "changed a frozen verifier record"):
+            assess_intermediate_state(self.root, reference)

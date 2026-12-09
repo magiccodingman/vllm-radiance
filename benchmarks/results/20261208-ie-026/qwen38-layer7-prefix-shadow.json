@@ -1,0 +1,109 @@
+{
+  "run": "ie026-qwen38-layer7-shadow-9H7eQLEf",
+  "reference": "ie026-qwen38-intermediate-family-Evjo5uQf",
+  "control": "ie026-qwen38-layer7-cache-control-KVVo5Cgb",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "results": [
+    {
+      "rank": 0,
+      "target_geometry": {
+        "query_rows": 1,
+        "focal_local_row": 0,
+        "sequence_length": 15
+      },
+      "mtp_geometry": {
+        "query_rows": 4,
+        "focal_local_row": 0,
+        "sequence_length": 18
+      },
+      "scales_exact": true,
+      "block_size": [
+        2048,
+        2048
+      ],
+      "unequal_cache_positions": {
+        "keys": [],
+        "values": []
+      },
+      "boundaries": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "shadow_replay": {
+        "changed_words": 2436,
+        "cache_backed_matches_target_only": false,
+        "paged_matches_target_only": true,
+        "fp64_relative_l2": {
+          "stock_mtp": 0.017173034781575367,
+          "cache_backed_prefix": 0.0017105427820804122,
+          "paged": 0.0017457117280357344
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "target_geometry": {
+        "query_rows": 1,
+        "focal_local_row": 0,
+        "sequence_length": 15
+      },
+      "mtp_geometry": {
+        "query_rows": 4,
+        "focal_local_row": 0,
+        "sequence_length": 18
+      },
+      "scales_exact": true,
+      "block_size": [
+        2048,
+        2048
+      ],
+      "unequal_cache_positions": {
+        "keys": [],
+        "values": []
+      },
+      "boundaries": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "shadow_replay": {
+        "changed_words": 1742,
+        "cache_backed_matches_target_only": false,
+        "paged_matches_target_only": true,
+        "fp64_relative_l2": {
+          "stock_mtp": 0.01409806017162303,
+          "cache_backed_prefix": 0.001662379596382814,
+          "paged": 0.0016799104087528336
+        }
+      }
+    }
+  ],
+  "guarded_runner_exit": 0,
+  "restored_endpoint_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "restored_endpoint_health_http": 200,
+  "lease_released": true
+}

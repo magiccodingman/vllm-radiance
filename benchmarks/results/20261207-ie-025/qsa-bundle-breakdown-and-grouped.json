@@ -1,0 +1,690 @@
+{
+  "baseline_commit": "339427d",
+  "runs": {
+    "stock": {
+      "scratch_run": "ie-025-qsa-cost-stock-vxhhah2p",
+      "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+      "inputs_manifest_sha256": "1165cec27cb39c8987219aa1309cd25a24a6b4693ac5b70d4b66ce7e18101e88"
+    },
+    "sealed": {
+      "scratch_run": "ie-025-qsa-cost-sealed-n2ccy630",
+      "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+      "inputs_manifest_sha256": "3b298289c05670433684f0b3df4673662a2fc3421d33f64b1203d3b71a1080c2"
+    },
+    "profile": {
+      "scratch_run": "ie-025-qsa-cost-breakdown-1tnc7fla",
+      "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+      "inputs_manifest_sha256": "0ca2af2a0c5b30dd8b65e6cbec18dc07150bf63ddf16d93a9d622e4ad0c08853"
+    },
+    "grouped": {
+      "scratch_run": "ie-025-qsa-grouped-snapshots-elzges0w",
+      "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+      "inputs_manifest_sha256": "3f811b803904245fbd08a77b73a6c7138dc9727d662daacb614823e0fef30e88"
+    }
+  },
+  "profiling": {
+    "baseline": {
+      "forward_and_wire": {
+        "forward_ms": {
+          "stock": 577.4220886230469,
+          "sealed": 793.2310485839844
+        },
+        "forward_ratio": 1.3737389982007138,
+        "wall_seconds": {
+          "stock": 0.820454331493238,
+          "sealed": 1.1511094145098468
+        },
+        "wall_ratio": 1.4030194266288116,
+        "sealed_owned_operator_ms": 54.101967573165894,
+        "stock_qk_operator_ms": 1.0125709995627403
+      },
+      "median_phase_wall_ms": {
+        "input_hash": 40.5858125,
+        "input_snapshot": 544.0581915,
+        "weight_hash": 28.594797,
+        "weight_snapshot": 13.611883500000001,
+        "lookup": 0.0402895,
+        "projection_host": 21.3608445,
+        "output_wait_and_snapshot": 65.5436235,
+        "output_hash": 16.387251499999998,
+        "peer_copy_and_check": 1.6251820000000001,
+        "receipt": 1.8043779999999998,
+        "total": 733.8491985
+      },
+      "measured_waves": [
+        {
+          "repeat": 1,
+          "slower_host_rank": 0,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 40.859081,
+              "input_snapshot": 550.150196,
+              "weight_hash": 28.900142,
+              "weight_snapshot": 24.370358000000003,
+              "lookup": 0.040799,
+              "projection_host": 11.713024,
+              "output_wait_and_snapshot": 54.862401999999996,
+              "output_hash": 26.341907,
+              "peer_copy_and_check": 1.814038,
+              "receipt": 1.816028,
+              "total": 741.115502
+            },
+            {
+              "input_hash": 40.808456,
+              "input_snapshot": 568.151906,
+              "weight_hash": 30.691857,
+              "weight_snapshot": 3.040096,
+              "lookup": 0.04372,
+              "projection_host": 11.657444,
+              "output_wait_and_snapshot": 75.956893,
+              "output_hash": 6.699362,
+              "peer_copy_and_check": 1.465736,
+              "receipt": 1.794899,
+              "total": 740.549831
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "slower_host_rank": 1,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 83.06359499999999,
+              "input_snapshot": 533.005898,
+              "weight_hash": 10.370586,
+              "weight_snapshot": 3.522189,
+              "lookup": 0.04038,
+              "projection_host": 11.399779,
+              "output_wait_and_snapshot": 55.621201000000006,
+              "output_hash": 6.401094,
+              "peer_copy_and_check": 1.3561480000000001,
+              "receipt": 21.099667999999998,
+              "total": 726.125854
+            },
+            {
+              "input_hash": 40.312544,
+              "input_snapshot": 537.966187,
+              "weight_hash": 28.289452,
+              "weight_snapshot": 2.853409,
+              "lookup": 0.039779999999999996,
+              "projection_host": 31.008665,
+              "output_wait_and_snapshot": 76.224845,
+              "output_hash": 6.432596,
+              "peer_copy_and_check": 1.436326,
+              "receipt": 1.7927279999999999,
+              "total": 726.582895
+            }
+          ]
+        }
+      ]
+    },
+    "swap": {
+      "forward_and_wire": {
+        "forward_ms": {
+          "stock": 577.0389709472656,
+          "sealed": 798.4102478027344
+        },
+        "forward_ratio": 1.383564747959384,
+        "wall_seconds": {
+          "stock": 0.8242602044920204,
+          "sealed": 1.1513868249894585
+        },
+        "wall_ratio": 1.3969292663012811,
+        "sealed_owned_operator_ms": 64.95407152175903,
+        "stock_qk_operator_ms": 1.0116719901561737
+      },
+      "median_phase_wall_ms": {
+        "input_hash": 71.43163000000001,
+        "input_snapshot": 538.496726,
+        "weight_hash": 20.02677,
+        "weight_snapshot": 3.3361865,
+        "lookup": 0.0424395,
+        "projection_host": 22.332721999999997,
+        "output_wait_and_snapshot": 73.8235485,
+        "output_hash": 6.5543385,
+        "peer_copy_and_check": 1.4095815,
+        "receipt": 1.8591525,
+        "total": 739.5603185
+      },
+      "measured_waves": [
+        {
+          "repeat": 1,
+          "slower_host_rank": 1,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 84.873615,
+              "input_snapshot": 530.418442,
+              "weight_hash": 10.618413,
+              "weight_snapshot": 3.113084,
+              "lookup": 0.04217,
+              "projection_host": 33.928592,
+              "output_wait_and_snapshot": 51.519304,
+              "output_hash": 6.577844,
+              "peer_copy_and_check": 1.443503,
+              "receipt": 1.815878,
+              "total": 724.617692
+            },
+            {
+              "input_hash": 59.625207,
+              "input_snapshot": 537.931741,
+              "weight_hash": 29.480688,
+              "weight_snapshot": 3.4639100000000003,
+              "lookup": 0.04185,
+              "projection_host": 11.806172,
+              "output_wait_and_snapshot": 72.63648,
+              "output_hash": 6.607442,
+              "peer_copy_and_check": 1.423516,
+              "receipt": 1.8555869999999999,
+              "total": 725.120343
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "slower_host_rank": 0,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 83.23805300000001,
+              "input_snapshot": 539.061711,
+              "weight_hash": 10.572852000000001,
+              "weight_snapshot": 3.208463,
+              "lookup": 0.043029,
+              "projection_host": 32.859272,
+              "output_wait_and_snapshot": 75.010617,
+              "output_hash": 6.501235,
+              "peer_copy_and_check": 1.395647,
+              "receipt": 1.862718,
+              "total": 754.000294
+            },
+            {
+              "input_hash": 83.340721,
+              "input_snapshot": 534.924626,
+              "weight_hash": 10.594431,
+              "weight_snapshot": 3.145584,
+              "lookup": 0.038489,
+              "projection_host": 33.852967,
+              "output_wait_and_snapshot": 56.803077,
+              "output_hash": 26.27289,
+              "peer_copy_and_check": 1.871758,
+              "receipt": 1.875817,
+              "total": 752.9699410000001
+            }
+          ]
+        }
+      ]
+    },
+    "later-peer": {
+      "forward_and_wire": {
+        "forward_ms": {
+          "stock": 576.5894775390625,
+          "sealed": 803.3226318359375
+        },
+        "forward_ratio": 1.393199858256258,
+        "wall_seconds": {
+          "stock": 0.8182742549979594,
+          "sealed": 1.1505113504972542
+        },
+        "wall_ratio": 1.4060365227971676,
+        "sealed_owned_operator_ms": 44.29198360443115,
+        "stock_qk_operator_ms": 1.006231002509594
+      },
+      "median_phase_wall_ms": {
+        "input_hash": 72.781116,
+        "input_snapshot": 537.8816225,
+        "weight_hash": 10.659462,
+        "weight_snapshot": 13.9165205,
+        "lookup": 0.037974999999999995,
+        "projection_host": 11.640019500000001,
+        "output_wait_and_snapshot": 73.6386125,
+        "output_hash": 16.0374465,
+        "peer_copy_and_check": 1.6091134999999999,
+        "receipt": 5.0739600000000005,
+        "total": 743.5177535
+      },
+      "measured_waves": [
+        {
+          "repeat": 1,
+          "slower_host_rank": 1,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 83.566068,
+              "input_snapshot": 533.868553,
+              "weight_hash": 10.530093,
+              "weight_snapshot": 3.464188,
+              "lookup": 0.039648,
+              "projection_host": 11.649095,
+              "output_wait_and_snapshot": 54.709479,
+              "output_hash": 6.495193,
+              "peer_copy_and_check": 1.4375149999999999,
+              "receipt": 26.938746000000002,
+              "total": 732.9400860000001
+            },
+            {
+              "input_hash": 61.237541,
+              "input_snapshot": 540.919239,
+              "weight_hash": 10.595585,
+              "weight_snapshot": 3.065065,
+              "lookup": 0.03593,
+              "projection_host": 11.801260000000001,
+              "output_wait_and_snapshot": 90.227453,
+              "output_hash": 6.356475,
+              "peer_copy_and_check": 1.370147,
+              "receipt": 8.333852,
+              "total": 734.182493
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "slower_host_rank": 0,
+          "rank_phase_wall_ms": [
+            {
+              "input_hash": 84.324691,
+              "input_snapshot": 534.844006,
+              "weight_hash": 10.723339,
+              "weight_snapshot": 24.767976,
+              "lookup": 0.04002,
+              "projection_host": 11.478779,
+              "output_wait_and_snapshot": 57.049772,
+              "output_hash": 25.718418,
+              "peer_copy_and_check": 1.84808,
+              "receipt": 1.814068,
+              "total": 752.853014
+            },
+            {
+              "input_hash": 82.61932999999999,
+              "input_snapshot": 537.185068,
+              "weight_hash": 30.653411000000002,
+              "weight_snapshot": 2.924478,
+              "lookup": 0.042399,
+              "projection_host": 11.872771,
+              "output_wait_and_snapshot": 77.004643,
+              "output_hash": 6.644133999999999,
+              "peer_copy_and_check": 1.458185,
+              "receipt": 1.8007469999999999,
+              "total": 752.459662
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "owned_telemetry_equal_excluding_generated_owner_id": {
+    "qsa11-query-applied-rank0.jsonl": 9,
+    "qsa11-query-applied-rank1.jsonl": 9,
+    "qsa15-query-applied-rank0.jsonl": 9,
+    "qsa15-query-applied-rank1.jsonl": 9,
+    "qsa19-query-applied-rank0.jsonl": 9,
+    "qsa19-query-applied-rank1.jsonl": 9,
+    "qsa23-query-applied-rank0.jsonl": 9,
+    "qsa23-query-applied-rank1.jsonl": 9,
+    "qsa27-query-applied-rank0.jsonl": 9,
+    "qsa27-query-applied-rank1.jsonl": 9,
+    "qsa31-query-applied-rank0.jsonl": 9,
+    "qsa31-query-applied-rank1.jsonl": 9,
+    "qsa35-query-applied-rank0.jsonl": 9,
+    "qsa35-query-applied-rank1.jsonl": 9,
+    "qsa39-query-applied-rank0.jsonl": 9,
+    "qsa39-query-applied-rank1.jsonl": 9,
+    "qsa-piecewise-owned-key-rank0.jsonl": 81,
+    "qsa-piecewise-owned-key-rank1.jsonl": 81
+  },
+  "measurement": {
+    "baseline": {
+      "ungrouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 786.50439453125,
+            "wall_seconds": 1.0621411430183798,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9740139991044998,
+                "sealed-owned-projection": 43.9111829996109
+              },
+              {
+                "stock-qk": 0.9501350075006485,
+                "sealed-owned-projection": 43.526233434677124
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.7144165039062,
+            "wall_seconds": 0.8223699179943651,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0063309967517853
+              },
+              {
+                "stock-qk": 1.0002509877085686
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 785.6596069335938,
+            "wall_seconds": 1.0612625690118875,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9669760093092918,
+                "sealed-owned-projection": 43.82764708995819
+              },
+              {
+                "stock-qk": 0.9669339954853058,
+                "sealed-owned-projection": 43.611167907714844
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.1297607421875,
+            "wall_seconds": 0.8185387449921109,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0188110023736954
+              },
+              {
+                "stock-qk": 0.9735329896211624
+              }
+            ]
+          }
+        }
+      ],
+      "grouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 754.2837524414062,
+            "wall_seconds": 1.151278542005457,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9735749959945679,
+                "sealed-owned-projection": 41.83009898662567
+              },
+              {
+                "stock-qk": 0.9484139978885651,
+                "sealed-owned-projection": 64.18054866790771
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.7144165039062,
+            "wall_seconds": 0.8223699179943651,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0063309967517853
+              },
+              {
+                "stock-qk": 1.0002509877085686
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 761.6983642578125,
+            "wall_seconds": 1.1497227559739258,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.991413988173008,
+                "sealed-owned-projection": 62.99145269393921
+              },
+              {
+                "stock-qk": 0.9586129784584045,
+                "sealed-owned-projection": 63.61129713058472
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.1297607421875,
+            "wall_seconds": 0.8185387449921109,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0188110023736954
+              },
+              {
+                "stock-qk": 0.9735329896211624
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "swap": {
+      "ungrouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 785.2836303710938,
+            "wall_seconds": 1.060043539997423,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9476109966635704,
+                "sealed-owned-projection": 64.32569074630737
+              },
+              {
+                "stock-qk": 0.9462540000677109,
+                "sealed-owned-projection": 43.88661324977875
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 575.244140625,
+            "wall_seconds": 0.8189826979942154,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0095719918608665
+              },
+              {
+                "stock-qk": 0.9797310009598732
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 813.9998168945312,
+            "wall_seconds": 1.0684841909969691,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.989853985607624,
+                "sealed-owned-projection": 45.08908212184906
+              },
+              {
+                "stock-qk": 0.9557740092277527,
+                "sealed-owned-projection": 45.57532215118408
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 578.8338012695312,
+            "wall_seconds": 0.8295377109898254,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0137719884514809
+              },
+              {
+                "stock-qk": 0.9753329828381538
+              }
+            ]
+          }
+        }
+      ],
+      "grouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 725.3565673828125,
+            "wall_seconds": 1.054008665989386,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9884109944105148,
+                "sealed-owned-projection": 41.84584403038025
+              },
+              {
+                "stock-qk": 0.9599750116467476,
+                "sealed-owned-projection": 41.13638651371002
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 575.244140625,
+            "wall_seconds": 0.8189826979942154,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0095719918608665
+              },
+              {
+                "stock-qk": 0.9797310009598732
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 756.3856811523438,
+            "wall_seconds": 1.1510997230070643,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9932959899306297,
+                "sealed-owned-projection": 59.811414778232574
+              },
+              {
+                "stock-qk": 0.9492530003190041,
+                "sealed-owned-projection": 41.86412239074707
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 578.8338012695312,
+            "wall_seconds": 0.8295377109898254,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.0137719884514809
+              },
+              {
+                "stock-qk": 0.9753329828381538
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "later-peer": {
+      "ungrouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 784.0673217773438,
+            "wall_seconds": 1.062951867992524,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.962893009185791,
+                "sealed-owned-projection": 43.739991784095764
+              },
+              {
+                "stock-qk": 0.9461339935660362,
+                "sealed-owned-projection": 44.311264514923096
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 575.2339477539062,
+            "wall_seconds": 0.8152973729884252,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9990900009870529
+              },
+              {
+                "stock-qk": 0.9978509917855263
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 757.5429077148438,
+            "wall_seconds": 1.0540456750022713,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9796139970421791,
+                "sealed-owned-projection": 58.961801409721375
+              },
+              {
+                "stock-qk": 0.9600520059466362,
+                "sealed-owned-projection": 59.246132254600525
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.9450073242188,
+            "wall_seconds": 0.8212511370074935,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.013372004032135
+              },
+              {
+                "stock-qk": 0.9820929989218712
+              }
+            ]
+          }
+        }
+      ],
+      "grouped": [
+        {
+          "sealed": {
+            "max_rank_forward_ms": 773.0995483398438,
+            "wall_seconds": 1.1522721350193024,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9610119834542274,
+                "sealed-owned-projection": 63.45273381471634
+              },
+              {
+                "stock-qk": 0.9378539845347404,
+                "sealed-owned-projection": 41.837963581085205
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 575.2339477539062,
+            "wall_seconds": 0.8152973729884252,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9990900009870529
+              },
+              {
+                "stock-qk": 0.9978509917855263
+              }
+            ]
+          }
+        },
+        {
+          "sealed": {
+            "max_rank_forward_ms": 784.2677001953125,
+            "wall_seconds": 1.1514245290018152,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 0.9848139956593513,
+                "sealed-owned-projection": 87.40654665231705
+              },
+              {
+                "stock-qk": 0.9549349918961525,
+                "sealed-owned-projection": 58.21948683261871
+              }
+            ]
+          },
+          "stock": {
+            "max_rank_forward_ms": 577.9450073242188,
+            "wall_seconds": 0.8212511370074935,
+            "rank_operator_totals_ms": [
+              {
+                "stock-qk": 1.013372004032135
+              },
+              {
+                "stock-qk": 0.9820929989218712
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "scope": "Experimental TP2 warmed held width-three. Two measured repeats per placement. Host snapshot includes outstanding GPU work; intervals are not additive to GPU timings. Each arm validated against its own frozen wire; heavy verifier observers disabled in both cost arms.",
+  "disposition": "Keep original sealed route. Preserve candidate patch and standalone tested hashing utility. Grouped wall fails to improve despite better forward at two placements."
+}

@@ -1,0 +1,129 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2251,7 +2251,10 @@
+ 
+         from qsa_piecewise_owned_key import begin as begin_owned_key, finish as finish_owned_key
+ 
+-        begin_owned_key(observe_qsa_prefill(input_batch, batch_desc.cg_mode),
++        from qsa_bundled_timing import begin as begin_qsa_timing, finish as finish_qsa_timing
++
++        qsa_receipt = observe_qsa_prefill(input_batch, batch_desc.cg_mode)
++        begin_owned_key(qsa_receipt,
+                         input_batch.req_ids,
+                         apply=__import__("os").getenv("RADIANCE_QSA_PIECEWISE_APPLY_KEY") == "1")
+ 
+@@ -2262,6 +2265,7 @@
+         long_prefill = begin(input_batch, batch_desc.cg_mode)
+         reset_selector(long_prefill)
+ 
++        begin_qsa_timing(qsa_receipt)
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+             # Use explicit cudagraph replay for FULL mode.
+@@ -2336,6 +2340,7 @@
+ 
+         if self.radiance_graph_projection is not None:
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
++        finish_qsa_timing()
+         finish_owned_key()
+         self.kv_connector.finish_forward()
+         finish(long_prefill)
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -188,7 +188,9 @@
+         import os
+ 
+         from trace_prefill_projection import trace
++        from qsa_bundled_timing import start_operator, finish_operator
+ 
++        interval = start_operator(self.layer_id, "stock-qk")
+         with trace(self, hidden_states):
+             if os.environ.get("RADIANCE_RAD_DOT_PROJ_001") == "1":
+                 from rad_dot_projection_policy import project
+@@ -196,6 +198,7 @@
+                 qk, _ = project(self, hidden_states, enabled=True)
+             else:
+                 qk, _ = self.index_qk_proj(hidden_states)
++        finish_operator(interval)
+         raw_q, raw_k = qk.split(
+             (
+                 self.index_n_heads * self.index_head_dim,
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -62,7 +62,11 @@
+         projector, _, _ = build_partitioned_exact_projection(
+             (weight if joint else weight[512:]).contiguous(), fused_center=fused_partition_center)
+         indexer.radiance_exact_key_project = projector
++    from qsa_bundled_timing import start_operator, finish_operator
++
++    interval = start_operator(layer, "sealed-owned-projection")
+     projected = projector(hidden[focal])
++    finish_operator(interval)
+     exact_k = projected[:, 512:] if joint else projected
+     key_hash = digest(exact_k)
+     if key_hash != reference["k"]:
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -41,6 +41,7 @@
+ 
+ 
+ def begin(batch, mode):
++    return None
+     if (batch.num_tokens not in LAST_ROWS or batch.num_tokens != batch.num_tokens_after_padding
+             or not MARKER.is_file()):
+         return None
+@@ -79,6 +80,7 @@
+ 
+ 
+ def tap(site, value):
++    return None
+     size = value.shape[0]
+     if size not in LAST_ROWS:
+         return
+@@ -192,6 +194,7 @@
+ 
+ 
+ def tap_gdn_state(stage, rows, pool, slots, starts, initial):
++    return None
+     if rows not in LAST_ROWS or slots.shape != (2,) or starts.shape != (3,) or initial.shape != (2,):
+         return
+     import torch
+@@ -234,6 +237,7 @@
+         print(json.dumps(dict(scope, state=evidence)), file=out)
+ 
+ def tap_gdn_span(stage, value):
++    return None
+     size = value.shape[0]
+     if size not in GDN_FOCAL_SLICES:
+         return
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -18,6 +18,7 @@
+ 
+ 
+ def observe(row_start, q, cache, table, token_to_req, positions, lengths, visible, scores, max_seq_len, layer, backend):
++    return None
+     import torch
+ 
+     size, columns = q.size(0), scores.size(1)
+--- a/qsa7_producer_capture.py
++++ b/qsa7_producer_capture.py
+@@ -17,6 +17,7 @@
+ 
+ 
+ def record_projection(indexer, hidden, raw_k):
++    return None
+     size = hidden.shape[0]
+     if size not in GEOMETRY:
+         return
+--- a/profile-qsa.py
++++ b/profile-qsa.py
+@@ -1088,7 +1088,7 @@
+         context = capture_prefill(focal_position=focal)
+         if context is None:
+             from qsa_piecewise_owned_key import selector_receipt
+-            context = selector_receipt(focal, query_positions)
++            context = None
+     rows = q.shape[0]
+     output_width = token_topk + compress_ratio - 1
+     if out is None:

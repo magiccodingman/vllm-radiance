@@ -1,0 +1,123 @@
+{
+  "cases": {
+    "baseline-first": {
+      "geometry": [
+        [
+          "owner",
+          12298,
+          1
+        ],
+        [
+          "peer",
+          10880,
+          1417
+        ]
+      ],
+      "actual_batch_rows": 1418,
+      "history_token_exact": true,
+      "full_logits_exact": true,
+      "peer_and_owner_wire_exact": [
+        true,
+        true
+      ],
+      "chosen": 13,
+      "cache_hits": [
+        10880,
+        10880
+      ],
+      "wall_seconds": 8.313917613995727,
+      "paired_output_tokens": 24,
+      "whole_replay_output_tokens_per_second": 2.8867257428192667
+    },
+    "delay-peer": {
+      "geometry": [
+        [
+          "owner",
+          12298,
+          1
+        ]
+      ],
+      "actual_batch_rows": 1,
+      "history_token_exact": true,
+      "full_logits_exact": false,
+      "peer_and_owner_wire_exact": [
+        true,
+        true
+      ],
+      "chosen": 13,
+      "cache_hits": [
+        10880,
+        10880
+      ],
+      "wall_seconds": 8.614254458007053,
+      "paired_output_tokens": 24,
+      "whole_replay_output_tokens_per_second": 2.786079760819198
+    },
+    "reverse-arrival": {
+      "geometry": [
+        [
+          "peer",
+          12300,
+          1
+        ],
+        [
+          "owner",
+          12298,
+          1
+        ]
+      ],
+      "actual_batch_rows": 2,
+      "history_token_exact": true,
+      "full_logits_exact": false,
+      "peer_and_owner_wire_exact": [
+        true,
+        true
+      ],
+      "chosen": 13,
+      "cache_hits": [
+        10880,
+        10880
+      ],
+      "wall_seconds": 8.41322804900119,
+      "paired_output_tokens": 24,
+      "whole_replay_output_tokens_per_second": 2.8526505950173613
+    },
+    "baseline-last": {
+      "geometry": [
+        [
+          "owner",
+          12298,
+          1
+        ],
+        [
+          "peer",
+          10880,
+          1417
+        ]
+      ],
+      "actual_batch_rows": 1418,
+      "history_token_exact": true,
+      "full_logits_exact": true,
+      "peer_and_owner_wire_exact": [
+        true,
+        true
+      ],
+      "chosen": 13,
+      "cache_hits": [
+        10880,
+        10880
+      ],
+      "wall_seconds": 8.276106552002602,
+      "paired_output_tokens": 24,
+      "whole_replay_output_tokens_per_second": 2.8999143315998785
+    }
+  },
+  "archived_qkv_only_acceptance": {
+    "accepted": 68,
+    "proposed": 138
+  },
+  "archived_qkv_only_reference_misses": {
+    "count": 1,
+    "denominator": 8
+  }
+}

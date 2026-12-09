@@ -1,0 +1,86 @@
+{
+  "run": "ie026-qwen4-package-fixed-peers-98dlc4GM",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "runtime": [
+    {
+      "mode": "FULL",
+      "unpadded": 2,
+      "padded": 2,
+      "padding": 0,
+      "iterations": 124
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 107,
+      "padded": 107,
+      "padding": 0,
+      "iterations": 4
+    }
+  ],
+  "eager_runtime": [
+    {
+      "mode": "NONE",
+      "unpadded": 2,
+      "padded": 2,
+      "padding": 0,
+      "iterations": 124
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 107,
+      "padded": 107,
+      "padding": 0,
+      "iterations": 4
+    }
+  ],
+  "fixed_schedule": true,
+  "cases": [
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0.6,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0.6,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    }
+  ],
+  "stock_scheduler_sha256": "7b5133b17505030b2e06d97a2716beef4f3d75a9cc180f78657a78fbe9045078",
+  "paired_scheduler_sha256": "668ad149e0881b6bbe6692a4732cdb9ba8dd0a97e68279cef8fabecc6fc663b3",
+  "certified_projection_receipts": 0
+}

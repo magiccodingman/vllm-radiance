@@ -1,0 +1,693 @@
+{
+  "projection_input_class": {
+    "focal": "unmatched-operands",
+    "peer": "unmatched-operands"
+  },
+  "first_differences": {
+    "focal": {
+      "layer": 2,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    "peer": {
+      "layer": 2,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    }
+  },
+  "raw_and_wire": {
+    "cross_order": {
+      "focal": {
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "logits": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        },
+        "first_token_change": null,
+        "top_two_margins_at_change": null
+      },
+      "peer": {
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "logits": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        },
+        "first_token_change": null,
+        "top_two_margins_at_change": null
+      }
+    },
+    "same_order": {
+      "focal-first": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        }
+      },
+      "focal-last": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        }
+      }
+    }
+  },
+  "operations": {
+    "focal-first": {
+      "down": {
+        "input_sha256": "227657025e1bde858f8c67e6b2e065ee4296910408bd5d1b471eeb1a1f0b6849",
+        "stock_sha256": "20e5c149b6bab938f31675c4faebe531dd38ccdb296fbc2adb57b97aa89204de",
+        "weight_sha256": "b96534a530757e95b0902c1ee0d1b3548b1592256e790e6548dff93d6a8f615a",
+        "output_sha256": "923442f9914656b0816a7f4372e2761977bed818bdb8b0794229a2ee7bdc5a14",
+        "certified_words": 524288
+      },
+      "shared-gate": {
+        "input_sha256": "ad0bce15cbe9f96c1071ecae2acb1618d43bee79a160828023a30536e4a0d312",
+        "stock_sha256": "53011805aba6aa8fc39121dab85de71c92acff0e8fde0d376d95787f7c8732d2",
+        "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+        "output_sha256": "53011805aba6aa8fc39121dab85de71c92acff0e8fde0d376d95787f7c8732d2",
+        "certified_words": 256
+      },
+      "layer1-down": {
+        "input_sha256": "49e4d7d20f3e220e200059797f645cd1ee21587db3c01fb41efc3d61a0b963d1",
+        "weight_sha256": "3828f9030ee8b3d27e2bf2f3ca1d85c69acea62c14897ae6f88c0e27b3312347",
+        "stock_sha256": "5fd2559110d316804f6f4026579fdf5ba8403675bb175bb9b945e3de4d1f6ee8",
+        "output_sha256": "630191295ef2ad72346d33918d862000340bf5f76ea77436c323a842fafaaaa0",
+        "certified_words": 524288
+      }
+    },
+    "focal-last": {
+      "down": {
+        "input_sha256": "228e9c97a02c76bbd39446ab9b03362c481d1798e9928818d62639442d6cbb41",
+        "stock_sha256": "e83f4d522b390d74da5cb0b2e903f9faca450bcdefed3f65254f03a9e5674735",
+        "weight_sha256": "b96534a530757e95b0902c1ee0d1b3548b1592256e790e6548dff93d6a8f615a",
+        "output_sha256": "590b788186b4380fa277ee540d7608a2e056f5436d862c2e4c5aecbe4f9241d7",
+        "certified_words": 524288
+      },
+      "shared-gate": {
+        "input_sha256": "cef24f5b6ec819f66f4903e31dd013719797abb687eb3081752bdd471d1a0621",
+        "stock_sha256": "c612e27f125ed1cc79f9c09f487ab3bc52249d7871196b042e3ab9424b6e0e90",
+        "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+        "output_sha256": "04c017c8b32fe2aec366f9b69e408d76f52586518bdacba36d9195efbf6e3305",
+        "certified_words": 256
+      },
+      "layer1-down": {
+        "input_sha256": "1852c0cd6391e0c7a533807ca102ab0e20d0d93c2c7b26dc1105b2565ec7d33b",
+        "weight_sha256": "3828f9030ee8b3d27e2bf2f3ca1d85c69acea62c14897ae6f88c0e27b3312347",
+        "stock_sha256": "a5cfd12e652ef71332d2dc7d864952f8f60ed81733c9653d90774e1e9c615d1c",
+        "output_sha256": "956aedb2fec7d51b7880e023440ca624572d1058bf880faa96dc16b755a1733c",
+        "certified_words": 524288
+      }
+    }
+  },
+  "layers": {
+    "2": {
+      "moe": {
+        "method": "QuarkOCP_MX_MoEMethod",
+        "modular": false,
+        "observations": [
+          {
+            "stage": "expert-input",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "router-logits",
+            "layout": {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                256,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          }
+        ]
+      },
+      "shared": {
+        "observations": [
+          {
+            "stage": "input",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "gate-up",
+            "shape": [
+              256,
+              1024
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "activation",
+            "shape": [
+              256,
+              512
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-gate",
+            "shape": [
+              256,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "gated-output",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "first_differences": {
+          "focal": "down",
+          "peer": "down"
+        }
+      },
+      "fixture_sha256": {
+        "qsa-pair-focal-first-layer2-shared-activation.pt": "70f6f38d1fe2372c7701bd1d66e3dcbc319cae1fa40cc56faf8cf62b6bc2229c",
+        "qsa-pair-focal-first-layer2-shared-down.pt": "d0e99131d2aeea37a524403e5b47dd87815b51428830f70371982e4dcb86297e",
+        "qsa-pair-focal-last-layer2-shared-activation.pt": "90156fa4820690dbf79cb6a8dbfeebaff59c0256f868ca0bf8bbb8df8866b95a",
+        "qsa-pair-focal-last-layer2-shared-down.pt": "6b83beb059917b95d2779ecf137390b7072f2962151058637920b7ad26eecb52"
+      }
+    },
+    "3": {
+      "moe": {
+        "method": "QuarkOCP_MX_MoEMethod",
+        "modular": false,
+        "observations": [
+          {
+            "stage": "expert-input",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "router-logits",
+            "layout": {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                256,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ]
+      },
+      "shared": {
+        "observations": [
+          {
+            "stage": "input",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-up",
+            "shape": [
+              256,
+              1024
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "activation",
+            "shape": [
+              256,
+              512
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-gate",
+            "shape": [
+              256,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gated-output",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "first_differences": {
+          "focal": "input",
+          "peer": "input"
+        }
+      },
+      "fixture_sha256": {
+        "qsa-pair-focal-first-layer3-shared-activation.pt": "62b44e5629fbc7016c59481779668b549002c103f9c565142fced7a8309e7ce2",
+        "qsa-pair-focal-first-layer3-shared-down.pt": "77d17fba1215c66cdb2b8a7c7d5b804a5f4395c0a6b5b5c706e376bee534767d",
+        "qsa-pair-focal-last-layer3-shared-activation.pt": "2ee442f7adfdd52c9f38665c09be7c413548a764e42bed549d88d2bb22c2eac2",
+        "qsa-pair-focal-last-layer3-shared-down.pt": "5f4d20ecead84297ed1ef82ab6313208539622d4ce575c9e1d30f8289e101283"
+      }
+    },
+    "5": {
+      "moe": {
+        "method": "QuarkOCP_MX_MoEMethod",
+        "modular": false,
+        "observations": [
+          {
+            "stage": "expert-input",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "router-logits",
+            "layout": {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                256,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ]
+      },
+      "shared": {
+        "observations": [
+          {
+            "stage": "input",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-up",
+            "shape": [
+              256,
+              1024
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "activation",
+            "shape": [
+              256,
+              512
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-gate",
+            "shape": [
+              256,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gated-output",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "first_differences": {
+          "focal": "input",
+          "peer": "input"
+        }
+      },
+      "fixture_sha256": {
+        "qsa-pair-focal-first-layer5-shared-activation.pt": "3dac5fb381088e830535ec7994c9f9f4f62b9f6caa0c2e9d4da8b3f2ae6ccfd6",
+        "qsa-pair-focal-first-layer5-shared-down.pt": "c2397bc9be9637b1ea4de088ebc269ca190df6f2155405e5fe68225a6dc387b7",
+        "qsa-pair-focal-last-layer5-shared-activation.pt": "78ca1ceafe5ed77d53a64dabcb0e7d9bd8a67feb4e2cb147e8e9b591f7052b67",
+        "qsa-pair-focal-last-layer5-shared-down.pt": "5b9a6b9aa77cc5d5ee9a4749d66b3158c266f395ed2b1797b1e0041195f6c4b9"
+      }
+    }
+  },
+  "revision": "bb038840ee153cefd17ccfdd76c5fb44135b9701",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "unchanged layer-zero and layer-one contracts, eager TP1 M256, passive layer-two and layer-three/five census"
+}

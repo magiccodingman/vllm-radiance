@@ -1,0 +1,58 @@
+"""Build the IE-004 research overlay from the exact Phase II worker source."""
+
+import argparse
+import hashlib
+from pathlib import Path
+
+from .diagnostic_contract import DiagnosticError
+
+SOURCE = "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180"
+
+
+def build(source):
+    if hashlib.sha256(source).hexdigest() != SOURCE:
+        raise DiagnosticError("worker source differs from the qualified diagnostic anchor")
+    text = source.decode()
+    sample_anchor = "        sampler_output: SamplerOutput | None\n"
+    draft_anchor = "            if num_spec_tokens < self.num_speculative_steps:\n"
+    if text.count(sample_anchor) != 1 or text.count(draft_anchor) != 1:
+        raise DiagnosticError("worker injection site is ambiguous")
+    text = text.replace(sample_anchor, '''        from qwen_r9700_lab.qwen4_forced_worker import (
+            apply_native_history, capture_raw_logits, diagnostic_batch,
+        )
+
+        forced = diagnostic_batch(input_batch, "/ie004-history")
+        if forced is not None:
+            if shard_metadata is not None or grammar_output is not None or self.pp_handler is not None:
+                raise RuntimeError("IE-004 requires unsharded eager greedy sampling without grammar or PP")
+            rows, histories = forced
+            if __import__("pathlib").Path("/ie004-evidence/raw-enabled").is_file():
+                capture_raw_logits(logits, rows, histories, "/ie004-evidence/raw-logits.jsonl")
+            apply_native_history(logits, rows, histories)
+
+''' + sample_anchor)
+    text = text.replace(draft_anchor, '''            from qwen_r9700_lab.qwen4_forced_worker import diagnostic_batch, replace_native_drafts
+
+            forced = diagnostic_batch(input_batch, "/ie004-history")
+            if forced is not None:
+                rows, histories = forced
+                replace_native_drafts(
+                    draft_tokens[:, :num_spec_tokens], rows, histories,
+                    sampler_output.sampled_token_ids, num_sampled, self.vocab_size,
+                )
+''' + draft_anchor)
+    compile(text, "model_runner.py", "exec")
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    with args.destination.open("x") as stream:
+        stream.write(build(args.source.read_bytes()))
+
+
+if __name__ == "__main__":
+    main()

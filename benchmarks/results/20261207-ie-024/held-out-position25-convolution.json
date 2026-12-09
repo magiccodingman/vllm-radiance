@@ -1,0 +1,270 @@
+{
+  "focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": null
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": null
+    }
+  ],
+  "schedule_exact_vs_prior": {
+    "target": true,
+    "width3": false
+  },
+  "model_boundaries_by_rank": [
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        2,
+        "attention-output"
+      ]
+    },
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        2,
+        "attention-output"
+      ]
+    }
+  ],
+  "projection_window": {
+    "hc": {
+      "positions": 31,
+      "sites_per_position": 78,
+      "rank_frames": 624
+    },
+    "shared": {
+      "positions": 31,
+      "sites_per_position": 40,
+      "rank_frames": 320
+    }
+  },
+  "layer2": [
+    [
+      {
+        "position": 25,
+        "boundary": "layer2-entry-ba",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-logical-focal",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-storage",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": true
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-window",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-qkvz",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-recurrent-entry",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "boundary": "layer2-entry-ba",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-logical-focal",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-storage",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": true
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-conv-window",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-qkvz",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": true,
+        "conv_storage_only": false
+      },
+      {
+        "position": 25,
+        "boundary": "layer2-entry-recurrent-entry",
+        "captured": [
+          true,
+          true
+        ],
+        "verifier_offsets": [
+          0,
+          3
+        ],
+        "equal_bytes": null,
+        "conv_storage_only": false
+      }
+    ]
+  ],
+  "exact_vs_prior": {
+    "short_csharp": 32,
+    "language_neutral": 1
+  },
+  "first_frozen_difference": {
+    "position": 25,
+    "exact": [
+      false,
+      false,
+      false
+    ]
+  },
+  "focal_scheduler_frames": {
+    "target": [
+      [
+        {
+          "case": "short_csharp",
+          "before": 25,
+          "rows": 1,
+          "drafts": 0,
+          "prompt": 18
+        },
+        {
+          "case": "language_neutral",
+          "before": 23,
+          "rows": 1,
+          "drafts": 0,
+          "prompt": 17
+        }
+      ]
+    ],
+    "width3": [
+      [
+        {
+          "case": "language_neutral",
+          "before": 21,
+          "rows": 4,
+          "drafts": 3,
+          "prompt": 17
+        },
+        {
+          "case": "short_csharp",
+          "before": 22,
+          "rows": 4,
+          "drafts": 3,
+          "prompt": 18
+        }
+      ]
+    ]
+  }
+}

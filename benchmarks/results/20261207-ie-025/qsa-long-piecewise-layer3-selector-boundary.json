@@ -1,0 +1,394 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "eager_run": "ie-025-qsa-piecewise-attn-eager-htVMflcT",
+  "piecewise_run": "ie-025-qsa-piecewise-attn-piecewise-oec9hbCh",
+  "prior_boundaries": "qsa-long-piecewise-hidden-boundaries.json",
+  "tapped_sources_sha256": {
+    "qsa.py": "d29aa4a5b7eeeafcf7f87c46614f19389c444e778b23aa5e758aa2bea6318a4a",
+    "qsa-indexer.py": "55b00e8742962af266e807150c2e43c88062a7801d8d8ace49463aefbce5d128",
+    "qsa_long_boundary_trace.py": "846745888aa70f5772beb8cb70b96bfad67471473a18fd84f724d3ab224297d8"
+  },
+  "scope": "Two authenticated request-tail rows per wave. Actual replay taps before, inside and after layer-3 QSA. Same prior wire and verifier evidence.",
+  "limits": "Only the observed rows are compared. Selector cache contents, candidate eligibility, score inputs and kernel metadata are not yet adjudicated. Main cache slot ids may differ with allocator placement.",
+  "frozen_verifier": true,
+  "ordered_boundaries": [
+    "embedding",
+    "layer0-post-ple",
+    "layer0-attention-input",
+    "layer0-attention-output",
+    "layer0-mlp-input",
+    "layer0-mlp-output",
+    "layer1-post-ple",
+    "layer1-attention-input",
+    "layer1-attention-output",
+    "layer1-mlp-input",
+    "layer1-mlp-output",
+    "layer2-post-ple",
+    "layer2-attention-input",
+    "layer2-attention-output",
+    "layer2-mlp-input",
+    "layer2-mlp-output",
+    "layer3-post-ple",
+    "layer3-attention-input",
+    "layer3-attention-output",
+    "layer3-mlp-input",
+    "layer3-mlp-output",
+    "final-carry"
+  ],
+  "ranks": {
+    "0": {
+      "baseline:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "baseline:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": false,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      }
+    },
+    "1": {
+      "baseline:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "baseline:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:timestamp": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": true,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:key": {
+        "qsa_exact": {
+          "qsa-main-qkv": true,
+          "qsa-index-raw-q": true,
+          "qsa-index-raw-k": true,
+          "qsa-index-prepared-q": true,
+          "qsa-main-slots": false,
+          "qsa-token-to-req": true,
+          "qsa-selected": false,
+          "qsa-main-query": true,
+          "qsa-sparse-output": false,
+          "qsa-projection-input": false
+        },
+        "qsa_unobserved": {
+          "eager": [],
+          "piecewise": []
+        },
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      }
+    }
+  }
+}

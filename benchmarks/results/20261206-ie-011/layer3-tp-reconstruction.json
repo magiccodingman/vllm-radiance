@@ -1,0 +1,23 @@
+{
+  "target": {
+    "rank_local_qkv_exact": [
+      true,
+      true
+    ],
+    "tp_output_exact": [
+      true,
+      true
+    ]
+  },
+  "width-three": {
+    "rank_local_qkv_exact": [
+      true,
+      true
+    ],
+    "tp_output_exact": [
+      true,
+      true
+    ]
+  },
+  "padded_live_tp_matches_target": false
+}

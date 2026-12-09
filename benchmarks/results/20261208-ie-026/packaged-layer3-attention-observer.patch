@@ -1,0 +1,42 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -151,9 +151,39 @@
+             rows[f"{layer}:gdn-full-input"] = [sha256(host).hexdigest()]
+             site = "gdn-input"
+         spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
++    attention = {}
++    for (size, site), item in ATTENTION_STAGES.items():
++        if size != packed:
++            continue
++        raw = read_owned(item, packed)
++        row_bytes = raw.view(torch.uint8).numpy()
++        attention[site] = dict(dtype=str(raw.dtype), shape=list(raw.shape),
++                               rows=[sha256(row).hexdigest() for row in row_bytes])
++    path = Path(f"/width-layer-captures/qsa3-attention-rank{rank}.jsonl")
++    with path.open("a") as stream:
++        print(json.dumps(dict(packed=packed, offsets=ATTENTION_OFFSETS, stages=attention)), file=stream)
+     path = Path(f"/width-layer-captures/producer-spans-rank{rank}.jsonl")
+     with path.open("a") as stream:
+         print(json.dumps(dict(packed=packed, rank=rank, spans=spans)), file=stream)
+     path = Path(f"/width-layer-captures/early-producers-rank{rank}.jsonl")
+     with path.open("a") as stream:
+         print(json.dumps(dict(packed=packed, rank=rank, offsets=OFFSETS, ple_offsets=TARGET_OFFSETS, stages=rows)), file=stream)
++
++ATTENTION_OFFSETS = (0, 1, 107, 112, 237, 240, 241, 364, 366, 491, 494, 623, 747, 749, 875, 1003, 1004, 1005, 1009, 1131, 1260, 1262, 1387, 1388, 1389, 1393, 1422, 1423)
++ATTENTION_STAGES = {}
++
++
++def attention_trace(layer_name, site, value, packed):
++    if packed not in FIRST or ".layers.3." not in layer_name:
++        return
++    begin = FIRST[packed]
++    if len(value) <= begin + ATTENTION_OFFSETS[-1]:
++        raise ValueError(f"layer-3 attention site {site} lacks the focal span")
++    key = packed, site
++    if key not in ATTENTION_STAGES:
++        shape = (len(ATTENTION_OFFSETS), *value.shape[1:])
++        ATTENTION_STAGES[key] = reserve_buffers(("layer3-attention", site), {site: value}, {site: shape})[site]
++    item = ATTENTION_STAGES[key]
++    for i, offset in enumerate(ATTENTION_OFFSETS):
++        item["value"][i].copy_(value[begin + offset])
++    item["placement"].fill_(packed)

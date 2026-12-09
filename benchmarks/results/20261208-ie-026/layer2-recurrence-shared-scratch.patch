@@ -1,0 +1,201 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -10,6 +10,8 @@
+ TARGET_OFFSETS = (622, 880, 1137)
+ FULL_STAGES = {}
+ CAP_BYTES = 128 * 1024**2
++SHARED = {}
++RECURRENCE = {}
+ SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
+             (0, "mlp-output"), (1, "post-ple"), (1, "attention-input")}
+ 
+@@ -34,16 +36,45 @@
+     seen.add_(1)
+ 
+ 
++def reserve_buffers(group, descriptors):
++    # Only the two sequential placements share storage. Each capture records
++    # its placement on the device so reports reject a buffer overwritten by
++    # another placement, including a warmup or an unexpected graph replay.
++    keys = {
++        name: (group, name, value.device, value.dtype, tuple(value.shape))
++        for name, value in descriptors.items()
++    }
++    allocated = sum(data["bytes"] for data in SHARED.values())
++    required = sum(value.numel() * value.element_size() + 4
++                   for name, value in descriptors.items() if keys[name] not in SHARED)
++    if required + allocated > CAP_BYTES:
++        raise ValueError(
++            f"observer allocation exceeds cap: allocated={allocated}, requested={required}"
++        )
++    for name, value in descriptors.items():
++        key = keys[name]
++        if key not in SHARED:
++            SHARED[key] = dict(value=value.new_empty(value.shape),
++                               placement=value.new_zeros((), dtype=torch.int32),
++                               bytes=value.numel() * value.element_size() + 4)
++    return {name: SHARED[key] for name, key in keys.items()}
++
++
+ def record_span(packed, site, value):
+     key = packed, site
+-    if key not in FULL_STAGES:
+-        needed = 1424 * (value.numel() // packed) * value.element_size()
+-        allocated = sum(buffer.numel() * buffer.element_size() for buffer in FULL_STAGES.values())
+-        if needed + allocated > CAP_BYTES:
+-            raise ValueError("producer span observer exceeded its 128 MiB allocation cap")
+-        FULL_STAGES[key] = value.new_empty((1424, *value.shape[1:]))
+     first = FIRST[packed]
+-    FULL_STAGES[key].copy_(value[first:first + 1424])
++    value = value[first:first + 1424]
++    if key not in FULL_STAGES:
++        FULL_STAGES[key] = reserve_buffers(("span", site), {"span": value})["span"]
++    item = FULL_STAGES[key]
++    item["value"].copy_(value)
++    item["placement"].fill_(packed)
++
++
++def read_owned(item, packed):
++    if item["placement"].item() != packed:
++        raise ValueError("observer scratch was overwritten by another placement")
++    return item["value"].detach().contiguous().cpu()
+ 
+ 
+ def gdn_tap(prefix, name, value):
+@@ -63,6 +94,83 @@
+     tap(layer, "gdn-" + name, value, packed)
+ 
+ 
++def record_recurrence(prefix, path, metadata, q, k, v, g, beta, initial):
++    packed = metadata.num_actual_tokens
++    if ".layers.2." not in "." + prefix or packed not in FIRST:
++        return
++    first = FIRST[packed]
++    row_count = 1424
++    query_start = metadata.prefill_query_start_loc
++    states = metadata.prefill_state_indices
++    has_state = metadata.prefill_has_initial_state
++    if metadata.num_decode_tokens or metadata.spec_sequence_masks is not None:
++        raise ValueError("unexpected layer-2 prefill row route")
++    if any(value is None for value in (query_start, states, has_state)):
++        raise ValueError("missing layer-2 recurrent ownership metadata")
++    selected = {}
++    for name, value in (("q", q), ("k", k), ("v", v), ("g", g), ("beta", beta)):
++        if value.ndim < 3 or value.shape[:2] != (1, packed):
++            raise ValueError(f"unexpected recurrent input layout: {name}")
++        selected[name] = value[0, first:first + row_count]
++    if (initial.shape[0] != states.numel()
++            or query_start.numel() != states.numel() + 1
++            or not 0 < states.numel() <= packed):
++        raise ValueError("inconsistent recurrent metadata dimensions")
++    # Keep only the request-owned state. Validate the selector against the
++    # captured boundaries on the host after the native call.
++    matches = (query_start[:-1] == first) & (query_start[1:] == first + row_count)
++    selector = matches.to(torch.int32).argmax().reshape(1)
++    selected.update(initial=initial[:1], query_start=query_start, state_indices=states,
++                    has_initial_state=has_state)
++    signature = {name: (list(value.shape), list(value.stride()), str(value.dtype))
++                 for name, value in selected.items()}
++    current = RECURRENCE.get(packed)
++    if current is None:
++        current = dict(path=path, signature=signature,
++                       values=reserve_buffers("recurrence", selected),
++                       seen=q.new_zeros((), dtype=torch.int32))
++        RECURRENCE[packed] = current
++    if current["path"] != path or current["signature"] != signature:
++        raise ValueError("recurrence capture layout drift")
++    for name, value in selected.items():
++        item = current["values"][name]
++        if name == "initial":
++            torch.index_select(initial, 0, selector, out=item["value"])
++        else:
++            item["value"].copy_(value)
++        item["placement"].fill_(packed)
++    current["seen"].add_(1)
++
++
++def report_recurrence(packed, rank):
++    if packed not in RECURRENCE:
++        raise ValueError("actual layer-2 recurrence did not reach an observed native branch")
++    item = RECURRENCE[packed]
++    if item["seen"].item() != 1:
++        raise ValueError("expected exactly one layer-2 native recurrence capture")
++    values = {name: read_owned(value, packed) for name, value in item["values"].items()}
++    offsets = values["query_start"].tolist()
++    first = FIRST[packed]
++    matches = [idx for idx, start in enumerate(offsets[:-1])
++               if start == first and offsets[idx + 1] == first + 1424]
++    if len(matches) != 1:
++        raise ValueError("layer-2 recurrence does not bind to the focal query span")
++    focal = matches[0]
++    hashes = {}
++    for name in ("q", "k", "v", "g", "beta"):
++        host = values[name].view(torch.uint8).numpy()
++        hashes[name] = [sha256(row).hexdigest() for row in host]
++    state = values["initial"][0].contiguous().view(torch.uint8).numpy()
++    output = dict(packed=packed, rank=rank, path=item["path"],
++                  query_offsets=offsets, focal_index=focal,
++                  focal_state_slot=int(values["state_indices"][focal]),
++                  has_initial_state=bool(values["has_initial_state"][focal]),
++                  initial_state_sha256=sha256(state).hexdigest(), signature=item["signature"],
++                  row_hashes=hashes)
++    with Path(f"/width-layer-captures/gdn-recurrence-rank{rank}.jsonl").open("a") as stream:
++        print(json.dumps(output), file=stream)
++
++
+ PLE_WEIGHT = None
+ WEIGHT_REPORTED = False
+ 
+@@ -95,6 +203,8 @@
+ 
+ 
+ def reset(packed):
++    if packed in RECURRENCE:
++        RECURRENCE[packed]["seen"].zero_()
+     for _, seen in BUFFERS.get(packed, {}).values():
+         seen.zero_()
+ 
+@@ -103,6 +213,7 @@
+     stages = BUFFERS[packed]
+     rank = torch.distributed.get_rank()
+     report_ple_weight(rank)
++    report_recurrence(packed, rank)
+     rows = {}
+     for (layer, site), (value, seen) in stages.items():
+         if seen.item() != 1:
+@@ -113,7 +224,7 @@
+     for (size, (layer, site)), value in FULL_STAGES.items():
+         if size != packed:
+             continue
+-        host = value.detach().contiguous().cpu().view(torch.uint8).numpy()
++        host = read_owned(value, packed).view(torch.uint8).numpy()
+         if site == "gdn-span":
+             rows[f"{layer}:gdn-full-input"] = [sha256(host).hexdigest()]
+             site = "gdn-input"
+--- a/gdn.py
++++ b/gdn.py
+@@ -2633,6 +2633,12 @@
+                 initial_state = gather_initial_states(
+                     ssm_state, prefill_state_indices, prefill_has_initial_state
+                 )
++                from early_producer_probe import record_recurrence
++                record_recurrence(
++                    self.prefix, "chunk", attn_metadata,
++                    query_non_spec, key_non_spec, value_non_spec,
++                    g_non_spec, beta_non_spec, initial_state,
++                )
+                 # AITER writes the prefill rows straight into core_attn_out;
+                 # they follow the peeled decodes when there are no spec decodes.
+                 prefill_out = None
+@@ -2844,6 +2850,11 @@
+             attn_metadata.prefill_state_indices,
+             attn_metadata.prefill_has_initial_state,
+         )
++        from early_producer_probe import record_recurrence
++        record_recurrence(
++            self.prefix, "checkpoint", attn_metadata,
++            q, k, v, g, beta, initial_state,
++        )
+         num_rows = checkpoint.checkpoint_offsets.shape[0]
+         (checkpoint_state,) = current_workspace_manager().get_simultaneous(
+             self._checkpoint_buffer_spec

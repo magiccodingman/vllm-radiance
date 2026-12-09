@@ -1,0 +1,17 @@
+{
+  "revision": "75d77abff5880aa759788dde9cbfbe9b15cb51e6",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "request": "deterministic 128-token synthetic input, ordinary greedy generation with no forced history",
+  "capture_device": "0000:03:00.0",
+  "tensor_parallel": 1,
+  "eager": true,
+  "prefix_caching": false,
+  "observer_exact": true,
+  "scope": {
+    "layer": 19,
+    "rows": 128,
+    "weight": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa"
+  },
+  "response_sha256": "0657a067bfb0584ab6a563532e07322ab50eeca594f48a988b8236e77bb7de98",
+  "fixture_sha256": "5a2d9f3b643638fdc394d4c65c2098d7bce3f8738512dea224700cc0552bb09f"
+}

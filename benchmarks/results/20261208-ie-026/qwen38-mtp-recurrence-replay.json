@@ -1,0 +1,211 @@
+{
+  "capture": "ie026-qwen38-recurrent-inputs-SEd35QE1",
+  "run": "ie026-qwen38-recurrent-replay-zESapsS1",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "packed_source_sha256": "00a3b971b0dbb6ed26e246970a0e1a21a9a174030974685bdd3f0c8ab5fb4bfe",
+  "position": 14,
+  "ranks": [
+    {
+      "rank": 0,
+      "result": {
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 6.272138367107695e-08
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0011169112471687563
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.01565074920654297,
+              "relative_l2": 0.0003956143966057976
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0011171153517890396
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.015648841857910156,
+              "relative_l2": 0.00039560466620941243
+            },
+            "r4d_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 8.987905966120021e-08
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0011169112471687563
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.015649795532226562,
+              "relative_l2": 0.0003956103412918081
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0011169112471687563
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.015649795532226562,
+              "relative_l2": 0.0003956103412918081
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "result": {
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 5.2426563910441264e-08
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 2.7143049065428397e-05
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.0075511932373046875,
+              "relative_l2": 0.00021785843908166865
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 2.7101777661498602e-05
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.0075531005859375,
+              "relative_l2": 0.0002178598087469708
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 7.62939453125e-06,
+              "relative_l2": 1.4962150231688579e-06
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 5.6903715255028064e-08
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 2.7143049065428397e-05
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.0075531005859375,
+              "relative_l2": 0.00021786498456769166
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 2.7143049065428397e-05
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.0075531005859375,
+              "relative_l2": 0.00021786498456769166
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "run": "ie026-flash-next-first-decode-trace-gy4nvucr",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "uninstrumented_exact": 3,
+  "instrumented_response": "client read timeout; no comparable response",
+  "observer_scope": "CPU operator dispatch at one-token decode step 1",
+  "host_event_bound": 16384,
+  "traces": [
+    {
+      "rank": 0,
+      "host_events": 4325,
+      "sha256": "a7bb7861b2f03261414a364c621cdea6a0a4ac77e210f40313b2484fb6694f3a"
+    },
+    {
+      "rank": 1,
+      "host_events": 4325,
+      "sha256": "43e615f7111f686185ae7f2be57c9a5ddc2c845467c71e9cac69eb0c677b78e5"
+    }
+  ],
+  "disposition": "Observation admission established on both ranks. Trace-on wire fidelity failed to qualify. ROCm asynchronous signal warnings followed observation; no kernel or causal attribution. Fresh fault request withheld.",
+  "installed_profiler_audit": {
+    "torch/profiler/profiler.py": "291c3010e220ede8656e41d55c0a0c10f8c69979f8f801ab1c28bf40e3b21415",
+    "torch/autograd/profiler.py": "8579e1bcc45e3e5b869a8711ade1bb6318b482453dd333b001f6f942e4245617",
+    "finding": "CPU activity selects CPU events but the public wrapper requests Kineto. The installed autograd wrapper also defaults profiler_kind to KINETO even with use_kineto=False in the no-device path. Switching between these wrappers does not establish isolation from Kineto."
+  },
+  "restoration": {
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "health_http_status": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true,
+    "diagnostic_stopped": true
+  }
+}

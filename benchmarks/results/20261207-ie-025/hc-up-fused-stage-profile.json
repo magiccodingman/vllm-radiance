@@ -1,0 +1,619 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-1-device-a-resume-rank0-m1737.pt": "39026f8e140b8e6a983077c1068aaab1d5cd612640679d90ab454e996c9613f3",
+    "hc-gemm-1-device-a-resume-rank0-m1738.pt": "33fed65a993b57c3d7b62f73e4865eec32b7f8782ba65a3c160c605d48e83e0c",
+    "hc-gemm-1-device-a-resume-rank1-m1737.pt": "b0bd402690a32bef5382c84950250a95735fc891e329733ee635a12fb7642550",
+    "hc-gemm-1-device-a-resume-rank1-m1738.pt": "e28b98fcee36be986de610eb1925fa77b67cdee979d94c598f2437eb20bc88d8"
+  },
+  "comparator": "hc-up-selective-fused-center.json",
+  "scope": "Profile first, middle and tail tiles. Separate stage medians are not a decomposition of the uninstrumented full packed timing.",
+  "candidate": "Fused K16 M64 compacted exact HC-up; batched_product includes fused FP64 center accumulation.",
+  "instrumentation": "Seven per-tile HIP event repetitions with exact output validation; input_pack includes view setup and dispatch gaps.",
+  "prior_attempt": "Stage wrapper lacked optional warmup callback; no usable timings. Restored endpoint before corrected replay.",
+  "summary": {
+    "9": {
+      "samples": 4,
+      "median_ms": {
+        "input_pack": 0.010940000414848328,
+        "batched_product": 0.0725959986448288,
+        "error_bound": 0.028780500404536724,
+        "interval": 0.013599999714642763,
+        "masked_fallback": 0.03240000084042549
+      },
+      "center_median_fraction": 0.44924149380533496
+    },
+    "10": {
+      "samples": 4,
+      "median_ms": {
+        "input_pack": 0.006000000052154064,
+        "batched_product": 0.07089550048112869,
+        "error_bound": 0.028379999101161957,
+        "interval": 0.013379999902099371,
+        "masked_fallback": 0.03937549889087677
+      },
+      "center_median_fraction": 0.4473666828775973
+    },
+    "64": {
+      "samples": 16,
+      "median_ms": {
+        "input_pack": 0.015359999611973763,
+        "batched_product": 0.20288699865341187,
+        "error_bound": 0.04356049932539463,
+        "interval": 0.04524100013077259,
+        "masked_fallback": 0.08094049990177155
+      },
+      "center_median_fraction": 0.5235516437417984
+    }
+  },
+  "devices": {
+    "renderD128": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+              "candidate_ms": 9.445759773254395,
+              "selected_words": 232011,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015720000490546227,
+                    "batched_product": 0.22282199561595917,
+                    "error_bound": 0.045079998672008514,
+                    "interval": 0.04843999817967415,
+                    "masked_fallback": 0.08647999912500381
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.00547999981790781,
+                    "batched_product": 0.22366200387477875,
+                    "error_bound": 0.045361001044511795,
+                    "interval": 0.049600999802351,
+                    "masked_fallback": 0.09236100316047668
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 9,
+                  "stage_ms": {
+                    "input_pack": 0.01696000061929226,
+                    "batched_product": 0.07388100028038025,
+                    "error_bound": 0.028401000425219536,
+                    "interval": 0.014039999805390835,
+                    "masked_fallback": 0.029600000008940697
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12116099894046783
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+              "candidate_ms": 9.54214096069336,
+              "selected_words": 232171,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.00571999978274107,
+                    "batched_product": 0.2070620059967041,
+                    "error_bound": 0.04323999956250191,
+                    "interval": 0.0450810007750988,
+                    "masked_fallback": 0.08040100336074829
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.005520000122487545,
+                    "batched_product": 0.19637200236320496,
+                    "error_bound": 0.043081000447273254,
+                    "interval": 0.04476099833846092,
+                    "masked_fallback": 0.07992099970579147
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 10,
+                  "stage_ms": {
+                    "input_pack": 0.016440000385046005,
+                    "batched_product": 0.06981100142002106,
+                    "error_bound": 0.02703999914228916,
+                    "interval": 0.013399999588727951,
+                    "masked_fallback": 0.042670998722314835
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.11756099760532379
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+              "candidate_ms": 9.502921104431152,
+              "selected_words": 232011,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.0049600000493228436,
+                    "batched_product": 0.20631200075149536,
+                    "error_bound": 0.04307999834418297,
+                    "interval": 0.044920001178979874,
+                    "masked_fallback": 0.07924000173807144
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015320000238716602,
+                    "batched_product": 0.1957719922065735,
+                    "error_bound": 0.042920999228954315,
+                    "interval": 0.044999998062849045,
+                    "masked_fallback": 0.07992099970579147
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 9,
+                  "stage_ms": {
+                    "input_pack": 0.005880000069737434,
+                    "batched_product": 0.07056999951601028,
+                    "error_bound": 0.0270409993827343,
+                    "interval": 0.012679999694228172,
+                    "masked_fallback": 0.04244999960064888
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12108100205659866
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+              "candidate_ms": 9.311078071594238,
+              "selected_words": 232171,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015399999916553497,
+                    "batched_product": 0.19697199761867523,
+                    "error_bound": 0.04320000112056732,
+                    "interval": 0.045120999217033386,
+                    "masked_fallback": 0.07892099767923355
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015359999611973763,
+                    "batched_product": 0.1975110024213791,
+                    "error_bound": 0.04315999895334244,
+                    "interval": 0.04495999962091446,
+                    "masked_fallback": 0.08060099929571152
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 10,
+                  "stage_ms": {
+                    "input_pack": 0.005880000069737434,
+                    "batched_product": 0.07197999954223633,
+                    "error_bound": 0.026441000401973724,
+                    "interval": 0.013240000233054161,
+                    "masked_fallback": 0.043480001389980316
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12162099778652191
+            }
+          ]
+        }
+      ]
+    },
+    "renderD129": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+              "candidate_ms": 9.530383110046387,
+              "selected_words": 232011,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015479999594390392,
+                    "batched_product": 0.2124820053577423,
+                    "error_bound": 0.045120999217033386,
+                    "interval": 0.04708100110292435,
+                    "masked_fallback": 0.08408000320196152
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015879999846220016,
+                    "batched_product": 0.22602200508117676,
+                    "error_bound": 0.046000998467206955,
+                    "interval": 0.050241000950336456,
+                    "masked_fallback": 0.0931209996342659
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 9,
+                  "stage_ms": {
+                    "input_pack": 0.005679999943822622,
+                    "batched_product": 0.08541099727153778,
+                    "error_bound": 0.030400000512599945,
+                    "interval": 0.01408000010997057,
+                    "masked_fallback": 0.02964000031352043
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12272100150585175
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+              "candidate_ms": 9.491272926330566,
+              "selected_words": 232171,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.0056409998796880245,
+                    "batched_product": 0.2088319957256317,
+                    "error_bound": 0.043561000376939774,
+                    "interval": 0.045361001044511795,
+                    "masked_fallback": 0.08120100200176239
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015359999611973763,
+                    "batched_product": 0.19871200621128082,
+                    "error_bound": 0.043400999158620834,
+                    "interval": 0.04255999997258186,
+                    "masked_fallback": 0.0809210017323494
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 10,
+                  "stage_ms": {
+                    "input_pack": 0.006000000052154064,
+                    "batched_product": 0.06952100247144699,
+                    "error_bound": 0.030319999903440475,
+                    "interval": 0.01336000021547079,
+                    "masked_fallback": 0.036079999059438705
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.1180809959769249
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "f1538e49dd6244c6e24f4a1bc6bfd617d5264b49a5809d06e0b201b8c436613f",
+              "candidate_ms": 9.35129165649414,
+              "selected_words": 232011,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015239999629557133,
+                    "batched_product": 0.20193199813365936,
+                    "error_bound": 0.043561000376939774,
+                    "interval": 0.04540000110864639,
+                    "masked_fallback": 0.07996100187301636
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015440000221133232,
+                    "batched_product": 0.20384199917316437,
+                    "error_bound": 0.04376000165939331,
+                    "interval": 0.04636099934577942,
+                    "masked_fallback": 0.08404099941253662
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 9,
+                  "stage_ms": {
+                    "input_pack": 0.01600000075995922,
+                    "batched_product": 0.07131099700927734,
+                    "error_bound": 0.029160000383853912,
+                    "interval": 0.013159999623894691,
+                    "masked_fallback": 0.03516000136733055
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.13943099975585938
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "aa8828e24ef2a9df0dd3b8a77dde503016e9cd3ddde52863003be67ca172dacc",
+              "candidate_ms": 9.521513938903809,
+              "selected_words": 232171,
+              "stage_profile": [
+                {
+                  "start": 0,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015560000203549862,
+                    "batched_product": 0.19992199540138245,
+                    "error_bound": 0.04363999888300896,
+                    "interval": 0.04548100009560585,
+                    "masked_fallback": 0.0811609998345375
+                  }
+                },
+                {
+                  "start": 832,
+                  "rows": 64,
+                  "stage_ms": {
+                    "input_pack": 0.015599999576807022,
+                    "batched_product": 0.19807200133800507,
+                    "error_bound": 0.04355999827384949,
+                    "interval": 0.042601000517606735,
+                    "masked_fallback": 0.0809599980711937
+                  }
+                },
+                {
+                  "start": 1728,
+                  "rows": 10,
+                  "stage_ms": {
+                    "input_pack": 0.006000000052154064,
+                    "batched_product": 0.0724010020494461,
+                    "error_bound": 0.029719999060034752,
+                    "interval": 0.013399999588727951,
+                    "masked_fallback": 0.03571999818086624
+                  }
+                }
+              ],
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12213099747896194
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

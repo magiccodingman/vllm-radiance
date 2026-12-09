@@ -1,0 +1,219 @@
+{
+  "run": "ie026-qwen38-intermediate-state-XLylZjLR",
+  "reference": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "observations": [
+    {
+      "rank": 0,
+      "position": 14,
+      "step": 1,
+      "accepted_tokens": 1,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "step": 4,
+      "accepted_tokens": 4,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "step": 1,
+      "accepted_tokens": 1,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "step": 4,
+      "accepted_tokens": 4,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    }
+  ],
+  "verifier_window": [
+    {
+      "rank": 0,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    }
+  ],
+  "intermediate_state": [
+    {
+      "rank": 0,
+      "step": 2,
+      "position": 18,
+      "accepted_tokens": 3,
+      "recurrent_input_slot_offset": 2,
+      "convolution_history_start": 2
+    },
+    {
+      "rank": 0,
+      "step": 3,
+      "position": 22,
+      "accepted_tokens": 4,
+      "recurrent_input_slot_offset": 3,
+      "convolution_history_start": 3
+    },
+    {
+      "rank": 1,
+      "step": 2,
+      "position": 18,
+      "accepted_tokens": 3,
+      "recurrent_input_slot_offset": 2,
+      "convolution_history_start": 2
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "position": 22,
+      "accepted_tokens": 4,
+      "recurrent_input_slot_offset": 3,
+      "convolution_history_start": 3
+    }
+  ],
+  "scope": "Original MTP-intervention arm with the passive observer expanded at steps 2 and 3. Intermediate payloads are retained privately for the paired arm comparison.",
+  "guarded_runner_exit": 0,
+  "restored_endpoint_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "restored_endpoint_health_http": 200,
+  "lease_released": true
+}

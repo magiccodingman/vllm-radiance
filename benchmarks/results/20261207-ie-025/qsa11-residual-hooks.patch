@@ -1,0 +1,125 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -29,6 +29,8 @@
+                  "prepared-beta", "recurrent-output")
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
++RESIDUAL_POSITIONS = (11479, 11756)
++RESIDUAL_ROWS = {2846: (2021, 2298), 2853: (599, 876)}
+ PRODUCER_ROWS = {2846: 2688, 2853: 1266}
+ QSA7_BOUNDARIES = tuple("qsa7-" + site.removeprefix("qsa-") for site in QSA_BOUNDARIES) + ("qsa7-output",)
+ _BUFFERS = {}
+@@ -63,6 +65,9 @@
+     focal = logical.index("timestamp")
+     if not starts[focal] <= producer < starts[focal+1] or positions[producer] != 12146:
+         raise ValueError("producer row does not match logical position and owner")
++    if any(not starts[focal] <= row < starts[focal+1] or positions[row] != pos
++           for row, pos in zip(RESIDUAL_ROWS[size], RESIDUAL_POSITIONS, strict=True)):
++        raise ValueError("layer-11 residual rows do not belong to the focal request")
+     from qsa7_producer_capture import reset as reset_producer
+ 
+     reset_producer(size)
+@@ -83,9 +88,9 @@
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+     if site not in stages:
+-        stages[site] = (value.new_empty((3, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
++        stages[site] = (value.new_empty((5, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
+     buffer, hits = stages[site]
+-    for output, input_row in enumerate((*LAST_ROWS[size], PRODUCER_ROWS[size])):
++    for output, input_row in enumerate((*LAST_ROWS[size], PRODUCER_ROWS[size], *RESIDUAL_ROWS[size])):
+         buffer[output].copy_(value[input_row])
+     hits.add_(1)
+ 
+@@ -101,6 +106,7 @@
+         raise ValueError(f"long-prefill trace did not reach all sites: {sorted(stages)}")
+     evidence = {}
+     producer = {}
++    residual = {position: {} for position in RESIDUAL_POSITIONS}
+     for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *("gdn8-" + s for s in GDN_TAPS)):
+         if site not in stages:
+             continue
+@@ -120,7 +126,16 @@
+         producer[site] = dict(sha256=sha256(focal.view(torch.uint8).numpy().tobytes()).hexdigest())
+         if site == "qsa7-selected":
+             producer[site]["selected"] = focal.tolist()
++        for position, picked in zip(RESIDUAL_POSITIONS, host[3:], strict=True):
++            picked = picked.reshape(-1).contiguous()
++            item = dict(sha256=sha256(picked.view(torch.uint8).numpy().tobytes()).hexdigest())
++            if site == "qsa-selected":
++                item["selected"] = picked.tolist()
++            residual[position][site] = item
+     rank = torch.distributed.get_rank()
++    with (ROOT / f"qsa11-residual-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, positions_by_focus=RESIDUAL_POSITIONS,
++                              physical=RESIDUAL_ROWS[scope["size"]], residual=residual)), file=out)
+     with (ROOT / f"qsa-producer-12146-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, position=12146, physical=PRODUCER_ROWS[scope["size"]],
+                               boundaries=producer)), file=out)
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -3,7 +3,7 @@
+ import json
+ import os
+ 
+-from qsa_long_boundary_trace import LAST_ROWS, PRODUCER_ROWS
++from qsa_long_boundary_trace import LAST_ROWS, PRODUCER_ROWS, RESIDUAL_ROWS, RESIDUAL_POSITIONS
+ from qsa_prefill_owner_audit import ROOT
+ 
+ 
+@@ -28,7 +28,7 @@
+         raise ValueError("long selector columns exceed the bounded cache witness")
+     logical = torch.arange(columns, dtype=torch.long, device=q.device)
+     page_column, offsets = logical // page_size, logical % page_size
+-    for row in (PRODUCER_ROWS[size],) if layer == 7 else LAST_ROWS[size]:
++    for row in (PRODUCER_ROWS[size],) if layer == 7 else (*LAST_ROWS[size], *RESIDUAL_ROWS[size]):
+         if not row_start <= row < row_start + scores.size(0):
+             continue
+         local = row - row_start
+@@ -41,7 +41,7 @@
+                                 visible[local:local + 1].long())),
+             valid_pages=(pages >= 0) & (pages < cache.size(0)),
+         )
+-        if layer == 7:
++        if layer == 7 or row in RESIDUAL_ROWS[size]:
+             if q[row].numel() * q.element_size() > 65536:
+                 raise ValueError("selector query exceeds the private allocation bound")
+             values["query"] = q[row]
+@@ -86,6 +86,7 @@
+                              score_groups=[sha256(score.tobytes()).hexdigest() for score in score_bytes])
+     rank = torch.distributed.get_rank()
+     save_qsa7(scope, rank)
++    save_residual(scope, rank)
+     with (ROOT / f"qsa-long-selector-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, selectors=reports)), file=out)
+ 
+@@ -112,3 +113,29 @@
+         print(json.dumps(dict(scope, position=position, length=length, visible=visible,
+                               backend=backend, max_seq_len=max_seq_len, table_capacity=table_capacity,
+                               hashes=hashes)), file=out)
++
++def save_residual(scope, rank):
++    import torch
++
++    size = scope["size"]
++    state = _STATE[(11, size)]
++    reports = {}
++    for expected, row in zip(RESIDUAL_POSITIONS, RESIDUAL_ROWS[size], strict=True):
++        buffers, hits, (backend, max_seq_len, capacity, dtype) = state[row]
++        position, length, visible = buffers["geometry"].tolist()
++        if (hits.item() != 1 or position != expected or visible != (expected + 1) // 4
++                or not buffers["valid_pages"][:visible].all().item()):
++            raise ValueError("layer-11 residual selector ownership or cache failed")
++        private = dict(query=buffers["query"].detach().contiguous().cpu(),
++                       key_bytes=buffers["key_bytes"][:visible].detach().contiguous().cpu(),
++                       scores=buffers["scores"][:visible].detach().contiguous().cpu())
++        path = ROOT / f"qsa11-residual-{scope['owner']}-{position}-rank{rank}.pt"
++        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
++        with os.fdopen(fd, "wb") as out:
++            torch.save(dict(private, key_dtype=dtype), out)
++        hashes = {name: sha256(value.view(torch.uint8).numpy().tobytes()).hexdigest()
++                  for name, value in private.items()}
++        reports[position] = dict(position=position, length=length, visible=visible, backend=backend,
++                                 max_seq_len=max_seq_len, capacity=capacity, hashes=hashes)
++    with (ROOT / f"qsa11-residual-selector-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, reports=reports)), file=out)

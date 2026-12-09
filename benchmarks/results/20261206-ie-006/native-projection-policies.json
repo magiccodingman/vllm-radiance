@@ -1,0 +1,557 @@
+{
+  "schema": "radiance/ie006-native-projection-policies/v1",
+  "ranks": [
+    {
+      "rank": 0,
+      "hc": {
+        "frame_sha256": [
+          "d8921bcd39f528e5af6cbfd961919bd74472ef06b1ff1fb23eb94279faed9329",
+          "18a283159ed502bfcf9bcab1ae0668ada97ca399da790001a5c26040bc374b97"
+        ],
+        "operator": "hc-down-merged",
+        "rows": [
+          1418,
+          8
+        ],
+        "stock_capture_left": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "stock_capture_right": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "original_targets_equal": true,
+        "reference_target_injected": true,
+        "stock_geometry": {
+          "exact": false,
+          "different_elements": 1,
+          "maximum_absolute": 0.03125
+        },
+        "invariant_geometry": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "single_row_positive_control": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "linear_policy": {
+          "stock": {
+            "geometry_differences": 1,
+            "stock_target_differences": 0,
+            "target_vs_fp64_differences": 1,
+            "alternate_vs_fp64_differences": 0
+          },
+          "single_library_row": {
+            "geometry_differences": 0,
+            "stock_target_differences": 1,
+            "target_vs_fp64_differences": 0,
+            "alternate_vs_fp64_differences": 0
+          },
+          "installed_invariant": {
+            "geometry_differences": 0,
+            "stock_target_differences": 0,
+            "target_vs_fp64_differences": 1,
+            "alternate_vs_fp64_differences": 1
+          },
+          "flash_next_r7_strided": {
+            "geometry_differences": 1,
+            "stock_target_differences": 1,
+            "target_vs_fp64_differences": 0,
+            "alternate_vs_fp64_differences": 1
+          }
+        },
+        "verifier_full_batch_warm_gpu_ms": {
+          "stock": 0.04132099822163582,
+          "invariant": 0.11802099645137787,
+          "r7_strided": 0.060371000319719315
+        },
+        "elapsed_seconds": 1.8968526069947984,
+        "torch_peak_allocated_bytes": 119410176
+      },
+      "gdn": {
+        "frame_sha256": "f67aad4d417ee2730e57dedc04197c4418499937aff990f0bbb12298d3c34b99",
+        "rank": 0,
+        "captured_rows": 1,
+        "peer_policy": "repeat captured row",
+        "variants": [
+          {
+            "rows": 1,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 1
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          },
+          {
+            "rows": 2,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 1
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          },
+          {
+            "rows": 4,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 1
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          },
+          {
+            "rows": 5,
+            "target_row": 0,
+            "stock_vs_captured_different": 3,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 3,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 4
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          },
+          {
+            "rows": 8,
+            "target_row": 0,
+            "stock_vs_captured_different": 3,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 3,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 4
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          },
+          {
+            "rows": 9,
+            "target_row": 0,
+            "stock_vs_captured_different": 2,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 2,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 1,
+                "alternate_vs_fp64_differences": 3
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 2,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 4,
+                "alternate_vs_fp64_differences": 4
+              }
+            }
+          }
+        ],
+        "elapsed_seconds": 1.2541526399872964,
+        "torch_peak_allocated_bytes": 92446720
+      }
+    },
+    {
+      "rank": 1,
+      "hc": {
+        "frame_sha256": [
+          "3110272337a66243de48748d049e247073edf19caa0b70d6c8877c0ae14a27e9",
+          "d8443297b5af41127c807bdd4283ec5c58cbfa8304e0f321a2f1f0e29da5ddb8"
+        ],
+        "operator": "hc-down-merged",
+        "rows": [
+          1418,
+          8
+        ],
+        "stock_capture_left": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "stock_capture_right": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "original_targets_equal": true,
+        "reference_target_injected": true,
+        "stock_geometry": {
+          "exact": false,
+          "different_elements": 1,
+          "maximum_absolute": 0.03125
+        },
+        "invariant_geometry": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "single_row_positive_control": {
+          "exact": true,
+          "different_elements": 0,
+          "maximum_absolute": 0.0
+        },
+        "linear_policy": {
+          "stock": {
+            "geometry_differences": 1,
+            "stock_target_differences": 0,
+            "target_vs_fp64_differences": 1,
+            "alternate_vs_fp64_differences": 0
+          },
+          "single_library_row": {
+            "geometry_differences": 0,
+            "stock_target_differences": 1,
+            "target_vs_fp64_differences": 0,
+            "alternate_vs_fp64_differences": 0
+          },
+          "installed_invariant": {
+            "geometry_differences": 0,
+            "stock_target_differences": 0,
+            "target_vs_fp64_differences": 1,
+            "alternate_vs_fp64_differences": 1
+          },
+          "flash_next_r7_strided": {
+            "geometry_differences": 1,
+            "stock_target_differences": 1,
+            "target_vs_fp64_differences": 0,
+            "alternate_vs_fp64_differences": 1
+          }
+        },
+        "verifier_full_batch_warm_gpu_ms": {
+          "stock": 0.15136300027370453,
+          "invariant": 0.12307199835777283,
+          "r7_strided": 0.06028100103139877
+        },
+        "elapsed_seconds": 1.5985959109966643,
+        "torch_peak_allocated_bytes": 119410176
+      },
+      "gdn": {
+        "frame_sha256": "c8ff53403a4724db1ef680182b611b4fbf40cc78ecf1f11571ccc0dd45fec275",
+        "rank": 1,
+        "captured_rows": 1,
+        "peer_policy": "repeat captured row",
+        "variants": [
+          {
+            "rows": 1,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          },
+          {
+            "rows": 2,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          },
+          {
+            "rows": 4,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          },
+          {
+            "rows": 5,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          },
+          {
+            "rows": 8,
+            "target_row": 0,
+            "stock_vs_captured_different": 0,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          },
+          {
+            "rows": 9,
+            "target_row": 0,
+            "stock_vs_captured_different": 1,
+            "canonical_vs_m1_different": 0,
+            "linear_policy": {
+              "stock": {
+                "geometry_differences": 1,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 1
+              },
+              "single_library_row": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              },
+              "installed_invariant": {
+                "geometry_differences": 0,
+                "stock_target_differences": 0,
+                "target_vs_fp64_differences": 0,
+                "alternate_vs_fp64_differences": 0
+              },
+              "flash_next_r7_strided": {
+                "geometry_differences": 0,
+                "stock_target_differences": 3,
+                "target_vs_fp64_differences": 3,
+                "alternate_vs_fp64_differences": 3
+              }
+            }
+          }
+        ],
+        "elapsed_seconds": 1.2529643699963344,
+        "torch_peak_allocated_bytes": 92446720
+      }
+    }
+  ]
+}
