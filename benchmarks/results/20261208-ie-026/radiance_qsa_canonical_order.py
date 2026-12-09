@@ -8,15 +8,52 @@ from pathlib import Path
 _LENGTHS = {2056, 2164}
 _LIMIT = 120
 _COUNT = 0
+_DECODE_EVENTS = 0
+
+
+def canonicalize_decode(root, prefix, table, owners, positions, visible, blocks, budget, ratio):
+    """Fix the sparse traversal order while retaining the stock M1 block set."""
+    global _DECODE_EVENTS
+    import torch
+    import torch.distributed as dist
+
+    position = int(positions[0].item())
+    if not 2051 <= position <= 2195:
+        return
+    if (not prefix.startswith("language_model.model.layers.") or not prefix.endswith(".self_attn.indexer")
+            or torch.cuda.is_current_stream_capturing() or table.shape[0] != 1
+            or int(owners[0].item()) != 0 or (budget, ratio) != (2048, 4)
+            or blocks.shape != (1, 512) or int(visible[0].item()) != (position + 1) // ratio
+            or _DECODE_EVENTS >= 1920):
+        raise ValueError("canonical QSA decode descriptor rejected")
+    ordered = torch.sort(blocks, dim=-1).values
+    if not (0 <= int(ordered[0, 0].item()) <= int(ordered[0, -1].item()) < int(visible[0].item())):
+        raise ValueError("canonical QSA decode index outside visible blocks")
+    if bool((ordered[:, 1:] == ordered[:, :-1]).any().item()):
+        raise ValueError("canonical QSA decode found duplicate blocks")
+    changed = not torch.equal(blocks, ordered)
+    blocks.copy_(ordered)
+    if position in (2056, 2057, 2164, 2165):
+        rank = dist.get_rank()
+        with (root / f"decode-order-rank-{rank}.jsonl").open("a") as out:
+            print(json.dumps({"layer": prefix, "position": position, "rank": rank,
+                              "changed_order": changed}), file=out)
+    _DECODE_EVENTS += 1
 
 
 def canonicalize(prefix, prefill, rows, max_seq_len, table, owners, positions,
                  visible, blocks, row_start, row_end, budget, ratio, logits=None):
     global _COUNT
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not root or not prefill or rows not in _LENGTHS:
+    if not root:
         return
     root = Path(root)
+    if not prefill:
+        if rows == 1 and (root / "qsa-decode-order-enabled").is_file():
+            canonicalize_decode(root, prefix, table, owners, positions, visible, blocks, budget, ratio)
+        return
+    if rows not in _LENGTHS:
+        return
     mutate = (root / "qsa-canonical-enabled").is_file()
     tie_break = (root / "qsa-tie-break-enabled").is_file()
     observe_membership = (root / "qsa-membership-enabled").is_file()
