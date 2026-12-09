@@ -78,3 +78,22 @@ hits across equivalent histories, and a reused physical block with a
 different generation. A live GPU observation must be tested for wire
 fidelity again if it introduces synchronization. Keep grouped
 certification closed until both producer and consumer are proven.
+
+Allocation lifetime changes when `get_new_blocks` takes a block from
+the free queue. A cache hit can call `touch` and increase references
+without changing that lifetime. Reaching reference count zero can
+leave a hash valid until eviction or reuse. Observe allocation and
+lookup as distinct events, and account for `move_block_hashes` when a
+private state copy inherits a prefix. Existing reuse watchers are
+registered by unpinning blocks and have cache-management semantics.
+Passive diagnostics should avoid using that API to manufacture a
+generation marker.
+
+The [mixed-peer fixture](../../benchmarks/results/20261208-ie-026/capture_grouped_mixed.py)
+and [receipt](../../benchmarks/results/20261208-ie-026/a11-grouped-mixed-peer-observer.json)
+retain the two-request wire check. Copy the fixture next to
+`benchmarks/bin/run_kv_offload_restore_gate.py` in a scratch directory
+and run it against the pinned loopback endpoint with a fresh output
+path for each observer mode. Run it only inside the guarded diagnostic
+window. The file has synthetic inputs and carries no captured prompts
+or responses from production.
