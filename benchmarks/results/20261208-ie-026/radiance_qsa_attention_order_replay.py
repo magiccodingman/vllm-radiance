@@ -12,6 +12,8 @@ _BLOCKS = 512
 _RAN = False
 _PASSIVE_COUNT = 0
 _PASSIVE_ROWS = {2056: (2050, 2051, 2055), 2164: (2050, 2051, 2064, 2163)}
+_DECODE_COUNT = 0
+_DECODE_POSITIONS = {2056, 2057, 2164, 2165}
 
 
 def sha(tensor):
@@ -90,9 +92,51 @@ def observe_sparse_inputs(q, k, v, indices, block_table, owners, stock, root):
     _PASSIVE_COUNT += 1
 
 
-def replay(layer, operation, q, k, v, indices, block_table, owners, stock):
+def observe_decode_sparse(q, k, v, indices, table, owners, stock, slots, root):
+    global _DECODE_COUNT
+    import torch
+    import torch.distributed as dist
+
+    if q.shape[0] != 1 or table.shape[0] != 1 or slots is None or slots.numel() != 1:
+        return
+    pages, page_size, heads, dim = k.shape
+    slot = int(slots.item())
+    if slot < 0 or slot >= pages * page_size:
+        return
+    physical_page, offset = divmod(slot, page_size)
+    logical_pages = (table[0] == physical_page).nonzero().flatten().tolist()
+    if len(logical_pages) != 1:
+        return
+    position = logical_pages[0] * page_size + offset
+    if position not in _DECODE_POSITIONS:
+        return
+    selected = [item for item in indices[0].tolist() if item >= 0]
+    if (torch.cuda.is_current_stream_capturing() or int(owners[0].item()) != 0
+            or not selected or max(selected) > position or len(selected) != len(set(selected))
+            or len(selected) * heads * dim * (k.element_size() + v.element_size()) > 16 * 1024**2
+            or _DECODE_COUNT >= 12):
+        raise ValueError("invalid or oversized decode sparse witness")
+    physical, offsets = resolve_pages(table[0], selected, page_size, pages)
+    rank = dist.get_rank()
+    record = {
+        "rank": rank, "position": position, "q_sha256": sha(q[0]),
+        "ordered_indices_sha256": sha(indices[0]),
+        "membership_sha256": hashlib.sha256(json.dumps(sorted(selected)).encode()).hexdigest(),
+        "k_sha256": sha(k.view(torch.uint8)[physical, offsets]),
+        "v_sha256": sha(v.view(torch.uint8)[physical, offsets]),
+        "output_sha256": sha(stock[0]),
+    }
+    with (root / f"decode-sparse-rank-{rank}-step-{_DECODE_COUNT:03}.json").open("x") as out:
+        json.dump(record, out, sort_keys=True)
+    _DECODE_COUNT += 1
+
+
+def replay(layer, operation, q, k, v, indices, block_table, owners, stock, slots=None):
     global _RAN
     path = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (path and q.shape[0] == 1 and getattr(layer, "layer_name", None) == _LAYER
+            and (Path(path) / "qsa-decode-sparse-enabled").is_file()):
+        observe_decode_sparse(q, k, v, indices, block_table, owners, stock, slots, Path(path))
     if (path and q.shape[0] in _PASSIVE_ROWS and getattr(layer, "layer_name", None) == _LAYER
             and (Path(path) / "qsa-sparse-inputs-enabled").is_file()):
         observe_sparse_inputs(q, k, v, indices, block_table, owners, stock, Path(path))
