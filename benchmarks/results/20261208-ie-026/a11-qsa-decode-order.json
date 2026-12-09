@@ -12,5 +12,6 @@
     "2164": {"exact_top_pairs": [0, 3, 0], "max_selected_logprob_delta": [0.001017180155031383, 0, 0.0013475733576342463]}
   },
   "admissions": {"rank0": 120, "rank1": 120, "layers_per_rank": 10, "observed_order_changes": 240},
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
   "interpretation": "Membership-preserving decode sorting restores exact within-mode score repeatability for both bounded long prompts. Stock-to-canonical scores differ on those prompts. Grouped, graph, DFlash2, full-logit fidelity, quality and performance remain unqualified."
 }
