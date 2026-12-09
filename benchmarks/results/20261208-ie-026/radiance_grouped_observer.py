@@ -105,3 +105,33 @@ def observe_state(model_state, batch, proposed, graph_mode, adaptive, block_tabl
         json.dump(record, f, sort_keys=True)
         f.write("\n")
     _STATE_COUNTER += 1
+
+
+_PREFILL_COUNTER = 0
+_PREFILL_LIMIT = 32
+
+
+def observe_prefill(batch, graph_mode):
+    """Save host-known prompt chunks before dispatch, with no tensor copy."""
+    global _PREFILL_COUNTER
+    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (not root or not batch.has_prefill or _PREFILL_COUNTER >= _PREFILL_LIMIT
+            or not (Path(root) / "prefill-enabled").is_file()):
+        return
+    import torch.distributed as dist
+
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("prefill observation requires a run-local 32-byte key")
+    record = make_record(batch, {}, graph_mode, batch.num_admitted_draft_tokens is not None, key)
+    n = len(batch.req_ids)
+    record.update(
+        rank=dist.get_rank(), step=_PREFILL_COUNTER,
+        is_prefilling_host=[bool(x) for x in batch.is_prefilling_np[:n]],
+        prefill_lengths_host=[int(x) for x in batch.prefill_len_np[:n]],
+        computed_prefill_host=[int(x) for x in batch.num_computed_prefill_tokens_np[:n]],
+    )
+    with (Path(root) / f"prefill-rank-{record['rank']}-step-{_PREFILL_COUNTER:03}.json").open("x") as f:
+        json.dump(record, f, sort_keys=True)
+        f.write("\n")
+    _PREFILL_COUNTER += 1

@@ -7,7 +7,8 @@ from pathlib import Path
 
 RUNNER_SHA256 = "b5bde6b2a7f3db9bc9be6b8406907bd5c95d092d9a585c62cdb61c58fcf15a57"
 ANCHOR = "            block_tables, slot_mappings = self.prepare_attn(input_batch)\n"
-HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe
+HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe, observe_prefill
+            observe_prefill(input_batch, batch_desc.cg_mode.name)
             observe(
                 input_batch,
                 scheduler_output.scheduled_spec_decode_tokens,
