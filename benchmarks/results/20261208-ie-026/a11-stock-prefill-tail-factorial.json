@@ -1,0 +1,128 @@
+{
+  "run": "ie026-a11-prefill-tail-DINiYxnQ",
+  "prefill_budget": 4096,
+  "stock_observer_absent": true,
+  "series": {
+    "2015": {
+      "prompt_sha256": "0fd5a08135e421919a577e43712baab5120713a201fa42db3bbe8e1b7f9f8113",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      ],
+      "row_remainder_32": 31
+    },
+    "2016": {
+      "prompt_sha256": "e6aa061af4c4851a4652b0c7304365e0ce9fbb768e774108a11afca14c7f728b",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      ],
+      "row_remainder_32": 0
+    },
+    "2056": {
+      "prompt_sha256": "f12e8b91bf67d120ad5a2d1ac6b0c5f3b4b5115bcacf7421877c009b93dda9a7",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0022455286234617233,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0031341295689344406,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.005379658192396164,
+          "exact_top": false
+        }
+      ],
+      "row_remainder_32": 8
+    },
+    "2080": {
+      "prompt_sha256": "9c5f0837cde84e80a2d0985eae2119efd6b468d072ae53d11f670bb96ceec28d",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.00022443034686148167,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0008355341851711273,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0006672749295830727,
+          "exact_top": false
+        }
+      ],
+      "row_remainder_32": 0
+    }
+  },
+  "fixture_sha256": "3b6350c42e8e4e2738212e8bdf333363dd1f95f26dcf0893cbcf21c25977cb8b",
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "interpretation": "2015 partial tail is repeatable and 2080 aligned is variable. Partial 32-row tail is neither necessary nor sufficient in this panel."
+}

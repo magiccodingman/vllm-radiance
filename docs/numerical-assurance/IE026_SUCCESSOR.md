@@ -97,3 +97,21 @@ and run it against the pinned loopback endpoint with a fresh output
 path for each observer mode. Run it only inside the guarded diagnostic
 window. The file has synthetic inputs and carries no captured prompts
 or responses from production.
+
+The [tail factorial](../../benchmarks/results/20261208-ie-026/a11-stock-prefill-tail-factorial.json)
+separates the MoE routing tile from sequence length. The unaligned
+2,015-token control remained score-exact, while the aligned
+2,080-token arm failed exact scores on all pairs. Both retained output
+IDs. The AITER `sort_tokens` wrapper derives `EVEN_M` from whether the
+token count divides `HIST_BLOCK_M`, and the profiler observed both
+specializations. This distinction alone does not explain the failure.
+
+The pinned checkpoint has an indexer budget of 2,048 and compression
+ratio four. The AMD selector passes a compressed top-k width of 512
+to the ROCm per-row top-k. The observed QSA score grid adds a ninth
+column tile between 2,016 and 2,056 while the top-k kernel symbol
+remains the same. The selection becomes competitive once the visible
+compressed columns exceed the budget. Use a repeated same-operand
+score/selection capture at a sealed focus row to determine whether
+that is where differences originate. These thresholds and dispatch
+observations are test leads. They do not establish a QSA cause.
