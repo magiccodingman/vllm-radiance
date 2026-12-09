@@ -16,5 +16,6 @@
     "rank0": "56b77b17a72552c1f6712364e8771d970746f78f8e5657449144fa30a8e45f21",
     "rank1": "d7067d22070f3cccee003b7659efb2b04c049023acaf4e76da64a4870c38db21"
   },
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
   "interpretation": "All sampled prefill boundaries repeated exactly. Selected logprob drift begins at the second or third generated token. Prioritize first decode execution and prefill-to-decode cache handoff, without treating sampled row fingerprints as proof of entire cache equivalence."
 }
