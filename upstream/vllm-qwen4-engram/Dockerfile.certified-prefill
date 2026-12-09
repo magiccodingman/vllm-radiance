@@ -1,0 +1,20 @@
+# Experimental layer over the verified IE-026 canonical QSA image.
+ARG RADIANCE_NUMERICAL_BASE_IMAGE
+FROM ${RADIANCE_NUMERICAL_BASE_IMAGE}
+
+RUN --mount=type=bind,source=.,target=/opt/radiance-source,readonly \
+    set -eu; \
+    src=/opt/radiance-source; \
+    root="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; \
+    python3 "$src/tools/verify_mhm_preservation.py"; \
+    for f in bf16_backend_contract bf16_dot_reference bf16_truncated_certificate bf16_lattice_certificate; do \
+        test ! -e "$root/qwen_r9700_lab/$f.py"; \
+        cp "$src/benchmarks/conformance/src/qwen_r9700_lab/$f.py" "$root/qwen_r9700_lab/"; \
+    done; \
+    for f in bf16_experimental_backend invariant_bf16_screen bf16_integer_tiles bf16_integer_decode bf16_fused_exact_prefill bf16_dual_wmma_prefill bf16_certified_digit_pipeline bf16_invariance_propagation bf16_digit_epilogue bf16_digit_center; do \
+        test ! -e "$root/$f.py"; \
+        cp "$src/benchmarks/conformance/native/$f.py" "$root/"; \
+    done; \
+    cp "$src/upstream/vllm-qwen4-engram/radiance_certified_prefill.py" "$root/vllm/"; \
+    python3 "$src/upstream/vllm-qwen4-engram/install-certified-prefill.py" "$root"; \
+    python3 -m py_compile "$root/vllm/radiance_certified_prefill.py"

@@ -1,0 +1,239 @@
+"""Contract checks for the independently installed Qwen4 experimental hooks."""
+
+import importlib.util
+import json
+from hashlib import sha256
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+
+PATH = Path(__file__).resolve().parents[1] / "upstream/vllm-qwen4-engram/install-numerical-backend.py"
+def load_installer(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+installer = load_installer("numerical_installer", PATH)
+certified = load_installer("certified_installer", PATH.with_name("install-certified-prefill.py"))
+
+INDEX = """class Indexer:
+    def project(self, hidden_states):
+        qk = hidden_states
+        return qk.split((512, 128), dim=-1)
+
+    def project_qk(self):
+        pass
+"""
+RUN = """class Runner:
+    def run(self, input_batch, batch_desc):
+        # Run model.
+        output = self.model(input_batch)
+        self.kv_connector.finish_forward()
+        return output
+"""
+
+
+QSA = """def qwen4_exp_qsa_with_output(a: int) -> None:
+    pass
+
+def qwen4_exp_qsa_prepare_with_output(a: int, b: int) -> None:
+    pass
+"""
+PLE = """def qwen4_exp_ple_short_conv(a: int):
+    return a
+"""
+
+
+class InstallerTests(unittest.TestCase):
+    def test_checks_all_sources_before_installing_hooks(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sources = ((installer.INDEXER, INDEX), (installer.RUNNER, RUN),
+                       (installer.QSA, QSA), (installer.PLE, PLE))
+            for name, source in sources:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source)
+            pins = {name: sha256(source.encode()).hexdigest()
+                    for name, source in sources}
+            with patch.object(installer, "EXPECTED", {**pins, installer.RUNNER: "0" * 64}):
+                with self.assertRaisesRegex(ValueError, "unsupported numerical backend source"):
+                    installer.install(root)
+                self.assertEqual((root / installer.INDEXER).read_text(), INDEX)
+            with patch.object(installer, "EXPECTED", pins):
+                installer.install(root)
+                self.assertIn("return substitute(self, hidden_states, *projected)",
+                              (root / installer.INDEXER).read_text())
+                self.assertIn("@live_graph_boundary", (root / installer.QSA).read_text())
+                self.assertIn("@live_graph_boundary", (root / installer.PLE).read_text())
+                self.assertIn("with projection_scope(input_batch, batch_desc.cg_mode.name):",
+                              (root / installer.RUNNER).read_text())
+                with self.assertRaisesRegex(ValueError, "unsupported numerical backend source"):
+                    installer.install(root)
+
+
+class CertifiedInstallerTests(unittest.TestCase):
+    def test_checked_hooks_reject_drift_without_partial_install(self):
+        sources = {
+            certified.RUNNER: """class Runner:
+    def run(self, input_batch, batch_desc):
+        with projection_scope(input_batch, batch_desc.cg_mode.name):
+            return self.model(input_batch)
+""",
+            certified.QSA: """class QSA:
+    def run(self, hidden_states):
+        qkv, _ = self.qkv_proj(hidden_states)
+        return qkv
+""",
+            certified.GDN: """class GDN:
+    def run(self, hidden_states):
+        if self.fused:
+            projected_states_qkvz, _ = self.in_proj_qkvz(hidden_states)
+            projected_states_ba, _ = self.in_proj_ba(hidden_states)
+        return projected_states_qkvz, projected_states_ba
+""",
+        }
+        pins = {name: sha256(source.encode()).hexdigest() for name, source in sources.items()}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in sources.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            with patch.object(certified, "EXPECTED", {**pins, certified.GDN: "0" * 64}):
+                with self.assertRaisesRegex(ValueError, "unsupported certified prefill source"):
+                    certified.install(root)
+                self.assertEqual({name: (root / name).read_text() for name in sources}, sources)
+            with patch.object(certified, "EXPECTED", pins):
+                certified.install(root)
+                self.assertIn("certified_prefill_scope(input_batch", (root / certified.RUNNER).read_text())
+                self.assertIn('certified_prefill("main_qkv"', (root / certified.QSA).read_text())
+                self.assertIn('"gdn_qkvz", hidden_states', (root / certified.GDN).read_text())
+                with self.assertRaisesRegex(ValueError, "unsupported certified prefill source"):
+                    certified.install(root)
+
+
+class CertifiedPrefillAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        fake_backend = ModuleType("vllm.radiance_qsa_backend")
+        fake_backend.live_graph_boundary = lambda function: function
+        with patch.dict(sys.modules, {
+            "torch": ModuleType("torch"),
+            "vllm": ModuleType("vllm"),
+            "vllm.radiance_qsa_backend": fake_backend,
+        }):
+            self.backend = load_installer(
+                "certified_prefill_admission", PATH.with_name("radiance_certified_prefill.py"))
+        self.load_manifest = self.backend.manifest.__wrapped__
+        manifest_guard = patch.object(self.backend, "manifest", return_value={"pinned": True})
+        manifest_guard.start()
+        self.addCleanup(manifest_guard.stop)
+
+    def batch(self, positions, *, peer=False, padded=None):
+        return SimpleNamespace(
+            req_ids=["cmpl-ie026-mhm-check-1-0"] + (["unmarked-peer"] if peer else []),
+            positions=SimpleNamespace(tolist=lambda: positions),
+            num_tokens=len(positions),
+            num_tokens_after_padding=len(positions) if padded is None else padded,
+        )
+
+    def test_mixed_peer_and_full_graph_reject_marked_prefill(self):
+        for batch, mode in ((self.batch([0, 1], peer=True), "NONE"), (self.batch([0, 1]), "FULL")):
+            with self.subTest(mode=mode, ids=batch.req_ids):
+                with self.assertRaisesRegex(ValueError, "exclusive eager or PIECEWISE"):
+                    with self.backend.scope(batch, mode):
+                        self.fail("inadmissible batch entered the certified route")
+
+    def test_nonzero_single_row_bypasses_and_grouped_suffix_fails(self):
+        with self.backend.scope(self.batch([17]), "NONE"):
+            self.assertIsNone(self.backend.SCOPE.get())
+        with self.assertRaisesRegex(ValueError, "unexpected grouped decode"):
+            with self.backend.scope(self.batch([17, 18]), "NONE"):
+                self.fail("grouped cached suffix entered the certified route")
+
+    def test_eager_prefill_binds_both_sites_without_leaking_scope(self):
+        with self.backend.scope(self.batch([0, 1]), "NONE"):
+            frame = self.backend.SCOPE.get()
+            self.assertEqual((frame["mode"], frame["rows"]), ("check", 2))
+            frame["sites"].update(self.backend.WIDTHS)
+        self.assertIsNone(self.backend.SCOPE.get())
+        with self.assertRaisesRegex(ValueError, "missed a required projection"):
+            with self.backend.scope(self.batch([0, 1]), "NONE"):
+                self.backend.SCOPE.get()["sites"].add("main_qkv")
+        self.assertIsNone(self.backend.SCOPE.get())
+
+    def test_piecewise_prefill_requires_live_metadata_and_exact_positions(self):
+        flag = "RADIANCE_QWEN4_LIVE_GRAPH_METADATA"
+        with patch.dict("os.environ", {flag: "0"}):
+            with self.assertRaisesRegex(ValueError, "held-out prefill geometry rejected"):
+                with self.backend.scope(self.batch([0, 1]), "PIECEWISE"):
+                    self.fail("PIECEWISE prefill entered without live graph metadata")
+        with patch.dict("os.environ", {flag: "1"}):
+            with self.backend.scope(self.batch([0, 1]), "PIECEWISE"):
+                frame = self.backend.SCOPE.get()
+                self.assertEqual(frame["graph_mode"], "PIECEWISE")
+                frame["sites"].update(self.backend.WIDTHS)
+            for batch in (self.batch([0, 2]), self.batch([0, 1], padded=3)):
+                with self.subTest(batch=batch):
+                    with self.assertRaisesRegex(ValueError, "held-out prefill geometry rejected"):
+                        with self.backend.scope(batch, "PIECEWISE"):
+                            self.fail("PIECEWISE prefill entered with unsupported positions")
+        self.assertIsNone(self.backend.SCOPE.get())
+
+    def test_full_decode_opt_in_bypasses_only_one_unpadded_nonzero_row(self):
+        flag = {"RADIANCE_CERTIFIED_PREFILL_ALLOW_FULL_DECODE": "1"}
+        with patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_ALLOW_FULL_DECODE": "0"}):
+            with self.assertRaisesRegex(ValueError, "exclusive eager or PIECEWISE"):
+                with self.backend.scope(self.batch([17]), "FULL"):
+                    self.fail("FULL decode silently entered without opt-in")
+        with patch.dict("os.environ", flag):
+            with self.backend.scope(self.batch([17]), "FULL"):
+                self.assertIsNone(self.backend.SCOPE.get())
+            invalid = (self.batch([0]), self.batch([16, 17]), self.batch([17], padded=2),
+                       self.batch([17], peer=True))
+            for batch in invalid:
+                with self.subTest(batch=batch):
+                    with self.assertRaisesRegex(ValueError, "exclusive eager or PIECEWISE"):
+                        with self.backend.scope(batch, "FULL"):
+                            self.fail("FULL graph entered with an unsupported geometry")
+
+    def test_width_three_verification_cannot_use_single_row_bypass(self):
+        flags = {
+            "RADIANCE_CERTIFIED_PREFILL_ALLOW_FULL_DECODE": "1",
+            "RADIANCE_QWEN4_LIVE_GRAPH_METADATA": "1",
+        }
+        with patch.dict("os.environ", flags):
+            for mode in ("NONE", "PIECEWISE", "FULL"):
+                with self.subTest(mode=mode):
+                    with self.assertRaises(ValueError):
+                        with self.backend.scope(self.batch([17, 18, 19, 20]), mode):
+                            self.fail("Marked width-three verifier entered the certified route")
+                    self.assertIsNone(self.backend.SCOPE.get())
+
+    def test_tp1_manifest_requires_its_explicit_opt_in(self):
+        sites = dict.fromkeys(self.backend.WIDTHS, "a" * 64)
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "weights.json"
+
+            def load(data, flag):
+                payload = json.dumps(data).encode()
+                path.write_bytes(payload)
+                with patch.dict("os.environ", {
+                    "RADIANCE_CERTIFIED_PREFILL_MANIFEST": str(path),
+                    "RADIANCE_CERTIFIED_PREFILL_SHA256": sha256(payload).hexdigest(),
+                    "RADIANCE_CERTIFIED_PREFILL_TP1_TILED": flag,
+                }):
+                    return self.load_manifest()
+
+            self.assertEqual(load({"0": sites}, "1"), {"0": sites})
+            self.assertEqual(load({"0": sites, "1": sites}, "0"), {"0": sites, "1": sites})
+            with self.assertRaisesRegex(ValueError, "pinned projection weights"):
+                load({"0": sites}, "0")
+            with self.assertRaisesRegex(ValueError, "pinned projection weights"):
+                load({"0": sites, "1": sites}, "1")

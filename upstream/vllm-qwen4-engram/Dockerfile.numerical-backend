@@ -1,0 +1,22 @@
+# Optional IE-026 image layer. Resolve the supplied local tag to the pinned base
+# image ID before building. Build from the Radiance repository root.
+ARG QWEN4_DFLASH2_IMAGE
+FROM ${QWEN4_DFLASH2_IMAGE}
+
+RUN --mount=type=bind,source=.,target=/opt/radiance-source,readonly \
+    set -eu; \
+    src=/opt/radiance-source; \
+    root="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; \
+    package="$root/qwen_r9700_lab"; \
+    test ! -e "$package"; \
+    mkdir "$package"; \
+    for f in diagnostic_contract invariance_screen linear_policy_evidence natural_telemetry projection_ownership qsa_reference_bundle; do \
+        cp "$src/benchmarks/conformance/src/qwen_r9700_lab/$f.py" "$package/"; \
+    done; \
+    for f in bf16_partials_device qsa_exact_operation_panel selective_fp64_device verifier_projection_panel; do \
+        test ! -e "$root/$f.py"; \
+        cp "$src/benchmarks/conformance/native/stock_order/$f.py" "$root/"; \
+    done; \
+    cp "$src/upstream/vllm-qwen4-engram/radiance_qsa_backend.py" "$root/vllm/"; \
+    python3 "$src/upstream/vllm-qwen4-engram/install-numerical-backend.py" "$root"; \
+    python3 -m py_compile "$root/vllm/radiance_qsa_backend.py"

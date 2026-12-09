@@ -19,6 +19,8 @@ change_map:
   areas: [conformance]
 - pattern: '^(benchmarks/results/20261208-ie-026/(assess_qwen38_attention_(?:trace|substitution)|stage_qwen38_attention_trace|check_qwen38_control_fidelity)\.py|tests/test_qwen38_attention_trace_gate\.py)$'
   areas: [conformance]
+- pattern: '^(upstream/vllm-qwen4-engram/.*(?:numerical-backend|certified-prefill).*|upstream/vllm-qwen4-engram/radiance_(?:qsa_backend|certified_prefill)\.py|tests/test_qwen4_numerical_installer\.py)$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/conformance/.*(?:qsa_reference_bundle|qsa_bundled_reference)\.py$'
   areas: [conformance, qwen4]
 - pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|tests/test_qwen4_raw_completion_stream\.py)$'
@@ -114,7 +116,7 @@ change_map:
 - pattern: '^(radiance_arnq\.py$|tests/test_fp8_stream_install\.py$)'
   areas: [mxfp4, allreduce]
 profiles:
-  pr: [betterbench-receipts-cpu, gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, qsa-reference-bundle-cpu, qwen4-natural-graph-gate-cpu, mhm-preservation-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, mtp-token-wire-cpu, flashnext-host-trace-gate-cpu, qwen38-attention-trace-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
+  pr: [betterbench-receipts-cpu, gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, qsa-reference-bundle-cpu, qwen4-numerical-installer-cpu, qwen4-natural-graph-gate-cpu, qwen4-bf16-trace-safe-matmul-cpu, mhm-preservation-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, mtp-token-wire-cpu, flashnext-host-trace-gate-cpu, qwen38-attention-trace-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu]
   upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   qwen4:
@@ -155,6 +157,14 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: qwen4-numerical-installer-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python -m unittest discover -s tests -p test_qwen4_numerical_installer.py
+  automatic: true
+  ci: true
+  description: Require pinned source and explicit ownership, geometry and graph metadata for numerical hooks.
 - id: flashnext-host-trace-gate-cpu
   class: contract
   hardware: cpu
@@ -171,6 +181,14 @@ tests:
   automatic: true
   ci: true
   description: Require matched scheduler position and frozen serving evidence before comparing attention boundaries.
+- id: qwen4-bf16-trace-safe-matmul-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance, qwen4]
+  command: python -m unittest discover -s tests -p test_qwen4_bf16_trace_safe_matmul.py
+  automatic: true
+  ci: true
+  description: Keep immutable non-BF16 tile capability queries out of the fixed BF16 trace.
 - id: qwen4-natural-graph-gate-cpu
   class: contract
   hardware: cpu
