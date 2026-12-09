@@ -1,0 +1,19 @@
+{
+  "run": "ie026-a11-qsa-membership-AXAULpf1",
+  "observer_revision": "8d24bd58",
+  "assessment_revision": "f44ebf88",
+  "wire_receipt_sha256": "c66cc4e19ffd9d9168a10f43cf949b8431443b2bb45a77f3241b6651ed835671",
+  "scope": "Stock passive capture of competitive prefill rows on TP2, ten QSA layers per rank and length, three repetitions per cell",
+  "observations": 120,
+  "results": {
+    "2056": {"paired_cells": 60, "membership_changed_cells": 32, "order_only_change_present_cells": 60},
+    "2164": {"paired_cells": 60, "membership_changed_cells": 56, "order_only_change_present_cells": 60}
+  },
+  "earliest_layer_and_zero_based_position_with_membership_change": [
+    {"rows": 2056, "rank": 0, "layer": 19, "position": 2054, "repeats": [0, 2]},
+    {"rows": 2056, "rank": 1, "layer": 19, "position": 2054, "repeats": [0, 2]},
+    {"rows": 2164, "rank": 0, "layer": 7, "position": 2055, "repeats": [0, 2]},
+    {"rows": 2164, "rank": 1, "layer": 3, "position": 2064, "repeats": [0, 2]}
+  ],
+  "interpretation": "Order-only and membership changes can coexist in separate rows of the same paired cell. Sorting cannot remove changed block sets. Capture identical Q, K and cutoff scores at the earliest affected layer before assigning cause to selection or its inputs."
+}
