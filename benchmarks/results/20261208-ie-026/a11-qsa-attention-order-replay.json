@@ -1,0 +1,72 @@
+{
+  "run": "ie026-a11-qsa-order-replay-GYLz8JtU",
+  "descriptor": "AMD stock TP2 QSA layer 3, 2056 eager prefill rows, final query, 2048 selected expanded tokens",
+  "intervention": "A/B/A scratch-only attention replay of two observed stock orders with identical selected membership and identical live Q/K/V, table and other rows.",
+  "result": [
+    {
+      "different_output_words": 2,
+      "first_order_repeats_exactly": true,
+      "first_sha256": "46acf0da824ad85e1d7abd17fb8ac71b1e161240334db4b4e5c5ca065ed0e897",
+      "max_abs_delta": 1.52587890625e-05,
+      "plan_sha256": "26a3e377a60281b90e929a93b04de6f65f60466a2b3bf05e8332f18968228afe",
+      "q_row_sha256": "ec6aafe0c24a4a4e4e90bc47ea2a43fc90a4fa4d765f709cd0912d0d59127d50",
+      "rank": 0,
+      "repeated_sha256": "46acf0da824ad85e1d7abd17fb8ac71b1e161240334db4b4e5c5ca065ed0e897",
+      "rows": 2056,
+      "scratch_span_bytes": 25288800,
+      "second_sha256": "e1b58a0f6bc65e2edb94c3fefc1089cbbd2f9bc4eb0398cc4bdb1f35df22cf25",
+      "selection_width": 2048,
+      "stock_row_sha256": "9f1ad3b1a6dbd5d729b97396c25b5501422d2f9f9b1befa4b66413a4c815d76f"
+    },
+    {
+      "different_output_words": 7,
+      "first_order_repeats_exactly": true,
+      "first_sha256": "fa71748155278c89821a46c7558f2262e69cba0fb3dbef6fada3df0a8b2a16ea",
+      "max_abs_delta": 0.001953125,
+      "plan_sha256": "2d0baf0f75336a04ef5b522788fba7188727cd0147b168d8c2e6d372572b3ac3",
+      "q_row_sha256": "d9bbbec7943681c77dc35c6c0af79659d2347cfb8e6b90b8b04f189a58864ff1",
+      "rank": 1,
+      "repeated_sha256": "fa71748155278c89821a46c7558f2262e69cba0fb3dbef6fada3df0a8b2a16ea",
+      "rows": 2056,
+      "scratch_span_bytes": 25288800,
+      "second_sha256": "e0073c70d965a066be6f042c4aad23f9e50aa92b130f6e951a8675d238a32c80",
+      "selection_width": 2048,
+      "stock_row_sha256": "fa71748155278c89821a46c7558f2262e69cba0fb3dbef6fada3df0a8b2a16ea"
+    }
+  ],
+  "observer_wire": {
+    "64": {
+      "token_matches": 9,
+      "score_matches": 9
+    },
+    "2016": {
+      "token_matches": 9,
+      "score_matches": 9
+    },
+    "2056": {
+      "token_matches": 9,
+      "score_matches": 0
+    },
+    "2164": {
+      "token_matches": 9,
+      "score_matches": 0
+    }
+  },
+  "artifact_sha256": {
+    "qsa.py": "52dd7cac1186a6969e8a073ac9f9707fd90a8d56c0ecde10067285549f62f52d",
+    "radiance_qsa_attention_order_replay.py": "8bd1c8c5b78508a4fde705f85c8b4207329e7e5f8bfeaf17cf259f91c8a0f2e5",
+    "fidelity.json": "de13b1954581cd4e5ba243cca802d1043ce46b3d46d7583a5096539001f71a11"
+  },
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "verdict": "Order is causal for the two measured attention rows. This scratch replay neither proves whole-model logprob causality nor qualifies an alternate numerical contract."
+}
