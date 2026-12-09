@@ -35,6 +35,8 @@ def observe(batch, proposed, graph_mode, adaptive):
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not root or not proposed or _COUNTER >= _LIMIT:
         return
+    if not (Path(root) / "enabled").is_file():
+        return
     import torch.distributed as dist
 
     key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
