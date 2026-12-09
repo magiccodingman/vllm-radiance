@@ -65,10 +65,11 @@ def observe_sparse_inputs(q, k, v, indices, block_table, owners, stock, root):
     import torch.distributed as dist
 
     rows = q.shape[0]
-    if torch.cuda.is_current_stream_capturing() or block_table.shape[0] != 1 or _PASSIVE_COUNT >= 6:
-        raise ValueError("sparse witness requires six isolated eager single-owner prefills")
+    if torch.cuda.is_current_stream_capturing() or block_table.shape[0] != 1 or _PASSIVE_COUNT >= 12:
+        raise ValueError("sparse witness requires bounded eager single-owner prefills")
     pages, page_size, heads, dim = k.shape
-    record = {"rank": dist.get_rank(), "rows": rows, "positions": {}}
+    record = {"rank": dist.get_rank(), "rows": rows, "positions": {},
+              "selection": "canonical_ties" if (root / "qsa-tie-break-enabled").is_file() else "stock"}
     for position in _PASSIVE_ROWS[rows]:
         selected = [item for item in indices[position].tolist() if item >= 0]
         if (int(owners[position].item()) != 0 or len(set(selected)) != len(selected)
