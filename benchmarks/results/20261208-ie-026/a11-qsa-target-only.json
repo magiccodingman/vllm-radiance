@@ -8,5 +8,6 @@
   "target_cross_arm_max_selected_delta": {"64": 0, "2016": 0, "2056": 0.0033748745918273926, "2164": 0.001735782134346664},
   "target_vs_dflash_off_arm_exact_top_pairs_by_length": {"64": 0, "2016": 9, "2056": 0, "2164": 0},
   "target_vs_dflash_off_arm_exact_token_pairs": 36,
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
   "interpretation": "The long-prompt score drift persists in target-only decode, beginning at generated token two or three. DFlash2 is not necessary for this particular repeatability failure. The short 64-token-context cross-mode drift is distinct from the within-mode long-context witness."
 }

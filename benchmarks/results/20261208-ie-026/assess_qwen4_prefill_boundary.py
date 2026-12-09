@@ -5,11 +5,40 @@ import itertools
 import json
 from pathlib import Path
 
-from ie026_qwen4_prefill_boundary import POSITIONS
+from ie026_qwen4_prefill_boundary import DECODE_POSITIONS, POSITIONS
 
 
 STAGES = ("entry", "attention-input", "attention-output", "mlp-hc-residual",
           "mlp-hc-injection", "mlp-input", "mlp-output")
+
+
+def assess_decode(directory):
+    order = [(layer, stage) for layer in range(40) for stage in STAGES]
+    results = []
+    for rank in (0, 1):
+        path = directory / f"decode-boundary-rank-{rank}.jsonl"
+        captures = [json.loads(line) for line in path.read_text().splitlines()]
+        if len(captures) != len(DECODE_POSITIONS) * 3 * len(order):
+            raise ValueError(f"incomplete rank {rank} decode captures")
+        for position in DECODE_POSITIONS:
+            records = [capture for capture in captures if capture["position"] == position]
+            repeats = [records[i:i + len(order)] for i in range(0, len(records), len(order))]
+            if len(repeats) != 3 or any(
+                [(x["layer"], x["stage"]) for x in repeat] != order for repeat in repeats
+            ) or any(x["rank"] != rank for x in records):
+                raise ValueError(f"invalid rank {rank} position {position} decode sequence")
+            for i, j in itertools.combinations(range(3), 2):
+                paired = list(zip(repeats[i], repeats[j], strict=True))
+                if any(a["dtype"] != b["dtype"] or a["row_shape"] != b["row_shape"] for a, b in paired):
+                    raise ValueError("matched decode descriptors differ")
+                first = next(
+                    ({"layer": a["layer"], "stage": a["stage"]} for a, b in paired if a["sha256"] != b["sha256"]),
+                    None,
+                )
+                results.append({"rank": rank, "position": position, "repeats": [i, j], "first_difference": first})
+    return results
+
+
 def assess(directory, full=False):
     order = [(layer, stage) for layer in range(40 if full else 4) for stage in STAGES]
     results = []
@@ -49,6 +78,9 @@ def assess(directory, full=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
-    parser.add_argument("--full", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true")
+    mode.add_argument("--decode", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.observations, args.full), indent=2))
+    results = assess_decode(args.observations) if args.decode else assess(args.observations, args.full)
+    print(json.dumps(results, indent=2))
