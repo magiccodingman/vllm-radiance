@@ -1,0 +1,81 @@
+{
+  "fidelity": [
+    "71150f83292a78d7ab50742d31172c654c0229c60ada241c22fff3c0246600a3",
+    "da4e0867f77f9f163592d4f37b4f2d8408627e74b41b9d05931c5f8dc4bf3ac5"
+  ],
+  "layer": 8,
+  "ranks": [
+    {
+      "first_differing_projected_position": 10880,
+      "fixed_weight_fp64_terminal_pre_activation_differences": 2021,
+      "logical_entry_different_elements": 0,
+      "native_write": [
+        {
+          "cache_layout": [
+            4096,
+            3
+          ],
+          "predicted_cache_exit_matches": true,
+          "route": "triton_causal_conv1d_fn"
+        },
+        {
+          "cache_layout": [
+            4096,
+            6
+          ],
+          "predicted_cache_exit_matches": true,
+          "route": "triton_causal_conv1d_fn"
+        }
+      ],
+      "positions": [
+        10880,
+        12296
+      ],
+      "projected_rows_differing": 1064,
+      "rank": 0,
+      "terminal_window_element_differences": [
+        0,
+        2021,
+        0,
+        0
+      ]
+    },
+    {
+      "first_differing_projected_position": 10880,
+      "fixed_weight_fp64_terminal_pre_activation_differences": 1949,
+      "logical_entry_different_elements": 0,
+      "native_write": [
+        {
+          "cache_layout": [
+            4096,
+            3
+          ],
+          "predicted_cache_exit_matches": true,
+          "route": "triton_causal_conv1d_fn"
+        },
+        {
+          "cache_layout": [
+            4096,
+            6
+          ],
+          "predicted_cache_exit_matches": true,
+          "route": "triton_causal_conv1d_fn"
+        }
+      ],
+      "positions": [
+        10880,
+        12296
+      ],
+      "projected_rows_differing": 1064,
+      "rank": 1,
+      "terminal_window_element_differences": [
+        0,
+        1949,
+        0,
+        0
+      ]
+    }
+  ],
+  "schema": "radiance/ie007-logical-convolution-producer/v1",
+  "sha256": "60d7a7825359e92dcae335c075bb37efc60d58c226449376e9a570f412c9618e"
+}

@@ -1,0 +1,1015 @@
+{
+  "stock": {
+    "owner_geometry_both_ranks": {
+      "baseline": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "swap": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "later-peer": {
+        "packed": 2725,
+        "physical": 1301,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      }
+    },
+    "focal_stock_wire": {
+      "baseline": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "af88ee826fd7a5e584cd2953ae2669675a43ca651d41b0b745a4f4d9f5e26452",
+        "text_sha256": "fff7e31994020912dd96717e0198253c9c6de98e38f49db83278acaaf29416a5",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "swap": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "af88ee826fd7a5e584cd2953ae2669675a43ca651d41b0b745a4f4d9f5e26452",
+        "text_sha256": "fff7e31994020912dd96717e0198253c9c6de98e38f49db83278acaaf29416a5",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "later-peer": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "focal_verifier_fidelity": {
+      "swap": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": true
+      },
+      "later-peer": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ]
+        ],
+        "missing": [],
+        "unmatched_history": [
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "preserves_target": false
+      }
+    }
+  },
+  "sealed": {
+    "owner_geometry_both_ranks": {
+      "baseline": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "swap": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "later-peer": {
+        "packed": 2725,
+        "physical": 1301,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      }
+    },
+    "focal_stock_wire": {
+      "baseline": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "swap": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "later-peer": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "focal_verifier_fidelity": {
+      "swap": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": true
+      },
+      "later-peer": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": true
+      }
+    }
+  },
+  "first_changed_within_arm": {
+    "stock": {
+      "swap": null,
+      "later-peer": 3
+    },
+    "sealed": {
+      "swap": null,
+      "later-peer": null
+    }
+  },
+  "cross_arm_focal_fidelity": {
+    "baseline": {
+      "compared": [
+        [
+          "baseline:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "mismatches": [
+        [
+          "baseline:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "missing": [],
+      "unmatched_history": [
+        [
+          "baseline:timestamp:position12306",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12306",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12306",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12307",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12307",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12307",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12308",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12308",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12308",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12309",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12309",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12309",
+          "logits-rank0"
+        ],
+        [
+          "baseline:timestamp:position12310",
+          "head-rank0"
+        ],
+        [
+          "baseline:timestamp:position12310",
+          "head-rank1"
+        ],
+        [
+          "baseline:timestamp:position12310",
+          "logits-rank0"
+        ]
+      ],
+      "preserves_target": false
+    },
+    "swap": {
+      "compared": [
+        [
+          "swap:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "mismatches": [
+        [
+          "swap:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "missing": [],
+      "unmatched_history": [
+        [
+          "swap:timestamp:position12306",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12306",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12306",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12307",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12307",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12307",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12308",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12308",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12308",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12309",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12309",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12309",
+          "logits-rank0"
+        ],
+        [
+          "swap:timestamp:position12310",
+          "head-rank0"
+        ],
+        [
+          "swap:timestamp:position12310",
+          "head-rank1"
+        ],
+        [
+          "swap:timestamp:position12310",
+          "logits-rank0"
+        ]
+      ],
+      "preserves_target": false
+    },
+    "later-peer": {
+      "compared": [
+        [
+          "later-peer:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "mismatches": [
+        [
+          "later-peer:timestamp:position12303",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12303",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12303",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12304",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12305",
+          "logits-rank0"
+        ]
+      ],
+      "missing": [],
+      "unmatched_history": [
+        [
+          "later-peer:timestamp:position12306",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12306",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12306",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12307",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12307",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12307",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12308",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12308",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12308",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12309",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12309",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12309",
+          "logits-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12310",
+          "head-rank0"
+        ],
+        [
+          "later-peer:timestamp:position12310",
+          "head-rank1"
+        ],
+        [
+          "later-peer:timestamp:position12310",
+          "logits-rank0"
+        ]
+      ],
+      "preserves_target": false
+    }
+  },
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "run_manifests": {
+    "ie-025-qsa-peer-geometry-matched-stock-gtTxHPEJ": "5980d07603551492bc20213dc163eb517a7ed156ddaca95e79975645d9fd77c6",
+    "ie-025-qsa-peer-geometry-sealed-rz3AjeHC": "97139647a046dce8edbbb59d054990c5536227f65332cd7148b312bd151adf08"
+  },
+  "previous_stock_control": {
+    "focal_assessment_exact": true,
+    "all_committed_full_verifier_observations_exact": true
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "roles": {
+        "qkv": {
+          "shape": [
+            4608,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.08889099955558777,
+              "stock_ms": 0.10860099643468857
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.08880099654197693,
+              "stock_ms": 0.07232099771499634
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 1.075310410669772e-05,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08939199894666672,
+              "stock_ms": 0.07236099988222122
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 1.075310410669772e-05,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.4076949954032898,
+              "stock_ms": 0.2540630102157593
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.1002156458393983e-08,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.7062979936599731,
+              "stock_ms": 0.45115500688552856
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.6760979890823364,
+              "stock_ms": 0.4486350119113922
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false,
+          "assessment": {
+            "cases": 6,
+            "exact_geometry_invariance": true,
+            "independent_accuracy": true,
+            "worst_rel_l2": 0.0,
+            "canonical_differs_from_stock_cases": 3
+          }
+        },
+        "output": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 2.6253770268880317e-09,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.06230099871754646,
+              "stock_ms": 0.03704100102186203
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 2.6253770268880317e-09,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.06160099804401398,
+              "stock_ms": 0.03736099973320961
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 2,
+              "canonical_ms": 0.05927100032567978,
+              "stock_ms": 0.041439998894929886
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.1913519948720932,
+              "stock_ms": 0.161871999502182
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3320940136909485,
+              "stock_ms": 0.22553299367427826
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_vs_fp64_rel_l2": 0.00017205670883413404,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3359839916229248,
+              "stock_ms": 0.22144199907779694
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false,
+          "assessment": {
+            "cases": 6,
+            "exact_geometry_invariance": true,
+            "independent_accuracy": true,
+            "worst_rel_l2": 0.00017205670883413404,
+            "canonical_differs_from_stock_cases": 3
+          }
+        }
+      },
+      "generated": {
+        "exact": true,
+        "relative_l2": 0.0,
+        "wrong_owner_equal": false
+      }
+    },
+    {
+      "rank": 1,
+      "roles": {
+        "qkv": {
+          "shape": [
+            4608,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.4369667244172888e-06,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08696100115776062,
+              "stock_ms": 0.10424099862575531
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 2.4369667244172888e-06,
+              "stock_changed_values": 1,
+              "canonical_ms": 0.08572100102901459,
+              "stock_ms": 0.10412099957466125
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.0888110026717186,
+              "stock_ms": 0.08256100118160248
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.4015040099620819,
+              "stock_ms": 0.24801300466060638
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.6971679925918579,
+              "stock_ms": 0.43625500798225403
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.6769279837608337,
+              "stock_ms": 0.43669500946998596
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false,
+          "assessment": {
+            "cases": 6,
+            "exact_geometry_invariance": true,
+            "independent_accuracy": true,
+            "worst_rel_l2": 0.0,
+            "canonical_differs_from_stock_cases": 2
+          }
+        },
+        "output": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "comparisons": [
+            {
+              "rows": 1,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.05897099897265434,
+              "stock_ms": 0.0392410010099411
+            },
+            {
+              "rows": 2,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.06227999925613403,
+              "stock_ms": 0.03748000040650368
+            },
+            {
+              "rows": 8,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.057691000401973724,
+              "stock_ms": 0.04132099822163582
+            },
+            {
+              "rows": 1418,
+              "owner": 1,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.18818199634552002,
+              "stock_ms": 0.1587820053100586
+            },
+            {
+              "rows": 2834,
+              "owner": 1417,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3314639925956726,
+              "stock_ms": 0.22391200065612793
+            },
+            {
+              "rows": 2834,
+              "owner": 0,
+              "canonical_exact": true,
+              "canonical_vs_fp64_rel_l2": 0.0,
+              "stock_vs_fp64_rel_l2": 0.0,
+              "stock_changed_values": 0,
+              "canonical_ms": 0.3306939899921417,
+              "stock_ms": 0.21819299459457397
+            }
+          ],
+          "wrong_owner_zero_negative_equal": false,
+          "assessment": {
+            "cases": 6,
+            "exact_geometry_invariance": true,
+            "independent_accuracy": true,
+            "worst_rel_l2": 0.0,
+            "canonical_differs_from_stock_cases": 0
+          }
+        }
+      },
+      "generated": {
+        "exact": true,
+        "relative_l2": 0.0,
+        "wrong_owner_equal": false
+      }
+    }
+  ],
+  "scratch_run": "ie015-native-operator-custody-kQSNWwjT",
+  "physical_device": "0000:03:00.0",
+  "execution": "Sequential replay of the two rank-local shards, without a live TP collective",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "frame_sha256": {
+    "target-0.pt": "b55a9a0617057edb8713015f5088a62ff0e62014b8b595edf906e12406021f2f",
+    "target-1.pt": "22df78af53abf2fd8615d2847477e804b10f0514085e1262df0be22853bf1c95",
+    "width-three-0.pt": "3aa273578435ae4f4ca5e30fc305a81c6c6ec66361921ca3d61334f65edbf8e5",
+    "width-three-1.pt": "3a0fdd887fe64a75ad5bbd8219276fd0ce91cf8b3a3a8f0503c46f1a52e37b05"
+  },
+  "script_sha256": "e2d052863bc6e014601cdaaf2137fe58b651c303a75b8a1b1cb5804e8ee62576",
+  "recovery": {
+    "health_http": 200,
+    "receipt": "control-smoke-fpEWV3fm",
+    "smoke_sha256": "01b62e8c55eee618b91ff7f0871d4424f51d6d726f5ebd56a9734d1b6e7a5b68",
+    "checks": [
+      "models",
+      "chat",
+      "reasoning",
+      "tool",
+      "timing"
+    ]
+  }
+}

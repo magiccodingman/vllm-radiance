@@ -1,0 +1,82 @@
+{
+  "run": "ie026-qwen4-layer3-qsa-retry-gmGibLLc",
+  "control": "ie026-qwen4-layer3-qsa-capture-fHTAELzw",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "oracle_sha256": "eee6c56702875723aea288eb0a63e7cb8c85a190d3ae6c48a3fc8d00dee832c6",
+  "hook_sha256": "464f2c1bf9f240590442b99ac8592ece642474ac8919226e3c94cb5321ddc9f1",
+  "modes": {
+    "disabled": {
+      "mode": "disabled",
+      "ranks": {
+        "0": {
+          "layer3_outputs_exact": false,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        },
+        "1": {
+          "layer3_outputs_exact": false,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        }
+      },
+      "matches_previous_wire": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      },
+      "timestamp_placement_exact": true
+    },
+    "noop": {
+      "mode": "noop",
+      "ranks": {
+        "0": {
+          "layer3_outputs_exact": false,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        },
+        "1": {
+          "layer3_outputs_exact": false,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        }
+      },
+      "matches_previous_wire": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      },
+      "timestamp_placement_exact": true
+    },
+    "canonical": {
+      "mode": "canonical",
+      "ranks": {
+        "0": {
+          "layer3_outputs_exact": true,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        },
+        "1": {
+          "layer3_outputs_exact": true,
+          "layer7_input_equal": false,
+          "layer7_raw_q_equal": false,
+          "layer7_raw_k_equal": false
+        }
+      },
+      "matches_previous_wire": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      },
+      "timestamp_placement_exact": true
+    }
+  },
+  "scope": "Nine layer-3 rows on both ranks and both frozen placements after layer-1 PLE and layer-2 QKVZ causal substitutions. Measured natural wire and local Q/K parity. No general backend, verifier parity, new geometry, or performance result."
+}

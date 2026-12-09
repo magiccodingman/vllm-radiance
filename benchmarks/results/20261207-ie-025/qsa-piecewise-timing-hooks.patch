@@ -1,0 +1,84 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -870,7 +870,11 @@
+                          row=row, geometry=geometry)
+ 
+ 
+-def qwen4_exp_qsa_with_output(
++from vllm.compilation.breakable_cudagraph import eager_break_during_capture
++
++
++@eager_break_during_capture
++def _qwen4_exp_qsa_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     query: torch.Tensor,
+@@ -894,6 +898,18 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    query: torch.Tensor,
++    key: torch.Tensor,
++    value: torch.Tensor,
++    output: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_with_output_live(hidden_states, positions, query, key, value, output, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_with_output",
+     op_func=qwen4_exp_qsa_with_output,
+@@ -901,7 +917,8 @@
+ )
+ 
+ 
+-def qwen4_exp_qsa_prepare_with_output(
++@eager_break_during_capture
++def _qwen4_exp_qsa_prepare_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     qkv: torch.Tensor,
+@@ -926,6 +943,17 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_prepare_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    qkv: torch.Tensor,
++    output: torch.Tensor,
++    gate: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_prepare_with_output_live(hidden_states, positions, qkv, output, gate, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_prepare_with_output",
+     op_func=qwen4_exp_qsa_prepare_with_output,
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2241,9 +2241,9 @@
+             if self.use_pp or self.pcp_manager is not None or ubatch_state is not None:
+                 raise RuntimeError("unsupported graph projection trial layout")
+             self.radiance_graph_projection.refresh(input_batch, batch_desc.cg_mode)
+-        from qsa_prefill_owner_audit import observe as observe_qsa_prefill
++        from qsa_prefill_owner_audit import begin_timing, end_timing, observe as observe_qsa_prefill
+ 
+-        observe_qsa_prefill(input_batch, batch_desc.cg_mode)
++        qsa_timing = begin_timing(observe_qsa_prefill(input_batch, batch_desc.cg_mode))
+ 
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+@@ -2319,6 +2319,7 @@
+ 
+         if self.radiance_graph_projection is not None:
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
++        end_timing(qsa_timing)
+         self.kv_connector.finish_forward()
+ 
+         if self.is_last_pp_rank:

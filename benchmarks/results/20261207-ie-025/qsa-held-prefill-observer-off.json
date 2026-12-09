@@ -1,0 +1,44 @@
+[
+  {
+    "arm": "baseline",
+    "on_off_exact": true,
+    "off_equals_baseline": [
+      true,
+      true,
+      true
+    ],
+    "on_equals_baseline": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "arm": "swap",
+    "on_off_exact": true,
+    "off_equals_baseline": [
+      true,
+      true,
+      true
+    ],
+    "on_equals_baseline": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "arm": "later-peer",
+    "on_off_exact": true,
+    "off_equals_baseline": [
+      false,
+      false,
+      false
+    ],
+    "on_equals_baseline": [
+      false,
+      false,
+      false
+    ]
+  }
+]

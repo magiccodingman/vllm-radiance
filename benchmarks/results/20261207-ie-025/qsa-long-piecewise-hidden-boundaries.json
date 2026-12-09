@@ -1,0 +1,205 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "eager_run": "ie-025-qsa-piecewise-hidden-eager-EWUwDgD1",
+  "piecewise_run": "ie-025-qsa-piecewise-hidden-piecewise-FPIK8jsl",
+  "passive_verifier": "qsa-long-piecewise-first-verifier.json",
+  "checkpoint_config_sha256": "4854b584c25e9cad5e417a0660e1d4ba3734a8fb5febef7a33a89c6ff4e260dd",
+  "first_four_layer_types": [
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention"
+  ],
+  "trace_sha256": "c638e1add4794b0e4a094888c49cea87d21c7a72d33ed31ab91490ce4c944e21",
+  "scope": "Two authenticated request-tail rows per wave. Both ranks. Device copies and execution counters for stage values inside eager and PIECEWISE execution.",
+  "limits": "Layer-3 attention output is the first measured difference at the tails. Other rows, attention intermediates, prior cache state and kernel dispatch remain unlocalized.",
+  "frozen_verifier": true,
+  "ordered_boundaries": [
+    "embedding",
+    "layer0-post-ple",
+    "layer0-attention-input",
+    "layer0-attention-output",
+    "layer0-mlp-input",
+    "layer0-mlp-output",
+    "layer1-post-ple",
+    "layer1-attention-input",
+    "layer1-attention-output",
+    "layer1-mlp-input",
+    "layer1-mlp-output",
+    "layer2-post-ple",
+    "layer2-attention-input",
+    "layer2-attention-output",
+    "layer2-mlp-input",
+    "layer2-mlp-output",
+    "layer3-post-ple",
+    "layer3-attention-input",
+    "layer3-attention-output",
+    "layer3-mlp-input",
+    "layer3-mlp-output",
+    "final-carry"
+  ],
+  "ranks": {
+    "0": {
+      "baseline:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "baseline:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      }
+    },
+    "1": {
+      "baseline:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "baseline:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "swap:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:timestamp": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      },
+      "later-peer:key": {
+        "first_measured_change": "layer3-attention-output",
+        "changed": [
+          "layer3-attention-output",
+          "layer3-mlp-input",
+          "layer3-mlp-output",
+          "final-carry"
+        ],
+        "nonfinite": {
+          "eager": {},
+          "piecewise": {}
+        }
+      }
+    }
+  }
+}

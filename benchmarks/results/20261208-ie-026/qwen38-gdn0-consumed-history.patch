@@ -1,0 +1,62 @@
+--- a/ie026_gdn_boundary.py
++++ b/ie026_gdn_boundary.py
+@@ -57,3 +57,29 @@
+     with os.fdopen(fd,"a") as log:
+         print(json.dumps(dict(rank=rank,step=step,positions=frame["positions"],
+                               rows=frame["rows"],states=frame["states"])),file=log)
++
++
++def history(prefix, storage, mixed, weight, bias, slot, accepted, start, stop):
++    """Fingerprint exactly the convolution history consumed by the marked rows."""
++    frame = active(prefix)
++    if frame is None:
++        return
++    from spec_state_boundary import logical_convolution_window
++
++    if ("convolution_operands" in frame["rows"] or not 0 < slot < len(storage)
++            or not 0 < accepted <= 4 or not 0 <= start < stop <= len(mixed)
++            or not 0 < stop - start <= 4 or weight.shape[-1] != 4):
++        raise ValueError("unexpected focal convolution history geometry")
++    left, weights, biases = [], [], []
++    weight_digest = digest(weight)
++    bias_digest = None if bias is None else digest(bias)
++    for index in frame["indices"]:
++        if not start <= index < stop:
++            raise ValueError("focal row outside the admitted convolution partition")
++        window = logical_convolution_window(
++            storage[slot], mixed[start:index], 4, accepted - 1, dim_first=True,
++        )
++        left.append(digest(window))
++        weights.append(weight_digest)
++        biases.append(bias_digest)
++    frame["rows"]["convolution_operands"] = [left, weights, biases]
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1763,6 +1763,12 @@
+         conv_weights = self.conv1d.weight.view(
+             self.conv1d.weight.size(0), self.conv1d.weight.size(2)
+         )
++        from ie026_gdn_boundary import active as conv_active, history as conv_history
++        if conv_active(self.prefix) is not None:
++            if num_actual_tokens != 1:
++                raise ValueError("expected one serial convolution row")
++            conv_history(self.prefix, conv_state, mixed_qkv, conv_weights,
++                         self.conv1d.bias, int(non_spec_state_indices_tensor[0]), 1, 0, 1)
+         mixed_qkv_non_spec = causal_conv1d_update(
+             mixed_qkv,
+             conv_state,
+--- a/radiance_gdn_observed.py
++++ b/radiance_gdn_observed.py
+@@ -470,6 +470,12 @@
+                           sidx, cu, md, nseq, maxq, T, H, Hg)
+         from ie026_gdn_boundary import states as gdn_states, rows as gdn_rows
+         gdn_states(self.prefix,"r4d_verifier",conv_state,ssm_state,sidx[:nseq],md.num_accepted_tokens)
++        from ie026_gdn_boundary import active as conv_active, history as conv_history
++        if conv_active(self.prefix) is not None:
++            if nseq != 1:
++                raise ValueError("expected one verifier convolution partition")
++            conv_history(self.prefix, conv_state, mixed_qkv, conv_w, self.conv1d.bias,
++                         int(sidx[0, 0]), int(md.num_accepted_tokens[0]), int(cu[0]), int(cu[1]))
+         q, k, v = conv_update(mixed_qkv, conv_w, self.conv1d.bias, conv_state,
+                               (4 - 1) + (maxq - 1), sidx[:, 0][:nseq],
+                               md.num_accepted_tokens, cu, nseq, T, H, Hg, maxq)

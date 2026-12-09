@@ -1,0 +1,64 @@
+{
+  "run": "ie026-qwen38-layer-prefix-2RRSdZvG",
+  "image_id": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "layer0_type": "linear_attention",
+  "model_config_sha256": "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc",
+  "ranks": {
+    "0": {
+      "13": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": null,
+        "unequal_layer_count": 0,
+        "verification_rows": 1
+      },
+      "14": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": 0,
+        "unequal_layer_count": 64,
+        "verification_rows": 4
+      },
+      "26": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": 0,
+        "unequal_layer_count": 64,
+        "verification_rows": 4
+      }
+    },
+    "1": {
+      "13": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": null,
+        "unequal_layer_count": 0,
+        "verification_rows": 1
+      },
+      "14": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": 0,
+        "unequal_layer_count": 64,
+        "verification_rows": 4
+      },
+      "26": {
+        "embedding_exact": true,
+        "layer_count": 64,
+        "first_unequal_layer": 0,
+        "unequal_layer_count": 64,
+        "verification_rows": 4
+      }
+    }
+  },
+  "sha256": {
+    "run.sh": "268cc5f611de46c1dc0f24bbfcf2706d020dc6aba5d33214f1d1983e4661a678",
+    "assess_layers.py": "3e8a155a02aae63e4608f121e027153b39482478ece8075e66290f9c33004d24",
+    "target/gpu_model_runner.py": "84a7d96881e70d13ff47b4e769dbec033d7e382d2575855d78fb1619519e6937",
+    "target/ie026_native_layers.py": "a107fa7eccbb3d6be0ace9e519f1b5d8f9abb36f8a072dc7bc76a6c0e9fc635b",
+    "capture/control/layers-rank0.jsonl": "635eef8fc297a5527ded129a935974eb5353a10e4a71cff949d0ee97def617d0",
+    "capture/control/layers-rank1.jsonl": "86455f0bc41897e93d0018318dd94dc6c9049cf1761b848e1e3c192655be471a",
+    "capture/mtp/layers-rank0.jsonl": "2fe858be31a46ae3432673e55caa38c7f74badce6335b50857abd4cd11d6c647",
+    "capture/mtp/layers-rank1.jsonl": "69b9598cc08752936797429abd92ab1d7f94c7fcca73de4c4e8aa95e878c05ee"
+  }
+}

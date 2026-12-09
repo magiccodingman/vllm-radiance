@@ -1,0 +1,104 @@
+{
+  "block_pair": [
+    463,
+    2858
+  ],
+  "ranks": {
+    "0": {
+      "stock": {
+        "native_pair": [
+          4.017191410064697,
+          4.016181468963623
+        ],
+        "fp64_pair": [
+          4.017190830260388,
+          4.016181569972145
+        ],
+        "native_margin": -0.0010099411010742188,
+        "fp64_margin": -0.001009260288243219,
+        "fp64_boundary": [
+          463,
+          2398
+        ],
+        "fp64_membership_exact": true,
+        "native_only": [],
+        "fp64_reference_only": [],
+        "max_native_abs_error": 9.560126335017571e-07
+      },
+      "canonical": {
+        "native_pair": [
+          4.017191410064697,
+          4.017197132110596
+        ],
+        "fp64_pair": [
+          4.017190830260388,
+          4.017197140433863
+        ],
+        "native_margin": 5.7220458984375e-06,
+        "fp64_margin": 6.310173475299052e-06,
+        "fp64_boundary": [
+          2858,
+          463
+        ],
+        "fp64_membership_exact": true,
+        "native_only": [],
+        "fp64_reference_only": [],
+        "max_native_abs_error": 9.560126335017571e-07
+      }
+    },
+    "1": {
+      "stock": {
+        "native_pair": [
+          4.017191410064697,
+          4.016181468963623
+        ],
+        "fp64_pair": [
+          4.017190830260388,
+          4.016181569972145
+        ],
+        "native_margin": -0.0010099411010742188,
+        "fp64_margin": -0.001009260288243219,
+        "fp64_boundary": [
+          463,
+          2398
+        ],
+        "fp64_membership_exact": true,
+        "native_only": [],
+        "fp64_reference_only": [],
+        "max_native_abs_error": 9.560126335017571e-07
+      },
+      "canonical": {
+        "native_pair": [
+          4.017191410064697,
+          4.017197132110596
+        ],
+        "fp64_pair": [
+          4.017190830260388,
+          4.017197140433863
+        ],
+        "native_margin": 5.7220458984375e-06,
+        "fp64_margin": 6.310173475299052e-06,
+        "fp64_boundary": [
+          2858,
+          463
+        ],
+        "fp64_membership_exact": true,
+        "native_only": [],
+        "fp64_reference_only": [],
+        "max_native_abs_error": 9.560126335017571e-07
+      }
+    }
+  },
+  "baseline": "f5f844ff7bb84ed9856281fafe3bd567cd231f7b",
+  "runs": {
+    "stock": "ie-025-qsa-score-reference-stock-8wlhgg8b",
+    "canonical": "ie-025-qsa-score-reference-canonical-2uyrnk1_"
+  },
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "capture_patch_sha256": "18d9c123356e2badb7badc2e95c86f76f6e78734a196fcc938ef54f5982d852f",
+  "scope": "gfx1201 TP2, held-out later-peer row 12095, PIECEWISE. Same query; evaluate each arm's actual compressed keys.",
+  "methods": [
+    "CPU float64 matrix score over every visible block",
+    "Scalar math.fsum cross-check for the competing blocks"
+  ]
+}

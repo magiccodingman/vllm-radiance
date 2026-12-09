@@ -1,0 +1,31 @@
+{
+  "layer3_mlp": "exact full-row output on both ranks",
+  "layer4_attention": {
+    "raw_activation_retained": false,
+    "receipts": {
+      "0": {
+        "activation_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+        "exact_stock_sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86"
+      },
+      "1": {
+        "activation_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+        "exact_stock_sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86"
+      }
+    }
+  },
+  "held_out_key": {
+    "raw_activation_retained": false,
+    "receipts": {
+      "0": {
+        "activation_sha256": "49a2cefc1a32b4a08a1cdd263a5e02f940f66d87c12c4cb5d437f9fbd0c2ae11",
+        "exact_stock_sha256": "f0b750ca28fa18e3b230c264784ab31c93aa3bd19c50c789e3a19bfa355c09e5"
+      },
+      "1": {
+        "activation_sha256": "49a2cefc1a32b4a08a1cdd263a5e02f940f66d87c12c4cb5d437f9fbd0c2ae11",
+        "exact_stock_sha256": "f0b750ca28fa18e3b230c264784ab31c93aa3bd19c50c789e3a19bfa355c09e5"
+      }
+    }
+  },
+  "pre_gpu_gate": false,
+  "physical_lease_started": false
+}

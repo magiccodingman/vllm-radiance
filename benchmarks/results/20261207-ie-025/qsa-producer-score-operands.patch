@@ -1,0 +1,55 @@
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -1,6 +1,7 @@
+ """Capture logical selector inputs for the two sealed long-prefill tails."""
+ from hashlib import sha256
+ import json
++import os
+ 
+ from qsa_long_boundary_trace import LAST_ROWS
+ from qsa_prefill_owner_audit import ROOT
+@@ -39,13 +40,17 @@
+                                 visible[local:local + 1].long())),
+             valid_pages=(pages >= 0) & (pages < cache.size(0)),
+         )
++        if row == 1215 and size == 2853:
++            if q[row].numel() * q.element_size() > 65536:
++                raise ValueError("reference query exceeds the private bound")
++            values["query"] = q[row]
+         state = _STATE.setdefault(size, {})
+-        metadata = (backend, max_seq_len, table.size(1) * page_size)
++        metadata = (backend, max_seq_len, table.size(1) * page_size, str(cache.dtype))
+         if row not in state or (state[row][2] != metadata
+                                and not torch.cuda.is_current_stream_capturing()):
+             state[row] = ({name: torch.empty_like(value) for name, value in values.items()},
+                           torch.zeros((), dtype=torch.int32, device=q.device),
+-                          (backend, max_seq_len, table.size(1) * page_size))
++                          metadata)
+         buffers, hits, captured_metadata = state[row]
+         if metadata != captured_metadata or any(buffers[name].shape != value.shape for name, value in values.items()):
+             raise ValueError("long selector changed backend or score geometry under the same packed shape")
+@@ -68,7 +73,7 @@
+     for case, row in targets:
+         if row not in state or state[row][1].item() != 1:
+             raise ValueError("long selector observation did not execute exactly once")
+-        buffers, _, (backend, max_seq_len, table_capacity) = state[row]
++        buffers, _, (backend, max_seq_len, table_capacity, key_dtype) = state[row]
+         position, length, visible = buffers["geometry"].tolist()
+         if case == "timestamp-producer" and position != 12095:
+             raise ValueError("selector tap is outside the causal row")
+@@ -84,6 +89,15 @@
+                              key_groups=[sha256(key.tobytes()).hexdigest() for key in keys],
+                              score_groups=[sha256(score.tobytes()).hexdigest() for score in score_bytes])
+         if case == "timestamp-producer":
++            rank = torch.distributed.get_rank()
++            path = ROOT / f"qsa-producer-operands-rank{rank}.pt"
++            query = buffers["query"].detach().contiguous().cpu()
++            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
++            with os.fdopen(descriptor, "wb") as out:
++                torch.save(dict(query=query, key_bytes=torch.from_numpy(keys.copy()),
++                                scores=scores, key_dtype=key_dtype,
++                                position=position, length=length), out)
++            reports[case]["query_sha256"] = sha256(query.view(torch.uint8).numpy().tobytes()).hexdigest()
+             reports[case]["score_hex"] = [score.tobytes().hex() for score in score_bytes]
+     rank = torch.distributed.get_rank()
+     with (ROOT / f"qsa-long-selector-rank{rank}.jsonl").open("a") as out:

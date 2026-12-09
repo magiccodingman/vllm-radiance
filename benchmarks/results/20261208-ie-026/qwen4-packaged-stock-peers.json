@@ -1,0 +1,104 @@
+{
+  "run": "ie026-qwen4-package-stock-peers-xBfgKYvx",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "runtime": [
+    {
+      "mode": "FULL",
+      "unpadded": 1,
+      "padded": 1,
+      "padding": 0,
+      "iterations": 4
+    },
+    {
+      "mode": "FULL",
+      "unpadded": 2,
+      "padded": 2,
+      "padding": 0,
+      "iterations": 121
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 49,
+      "padded": 49,
+      "padding": 0,
+      "iterations": 1
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 50,
+      "padded": 50,
+      "padding": 0,
+      "iterations": 1
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 58,
+      "padded": 58,
+      "padding": 0,
+      "iterations": 1
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 59,
+      "padded": 59,
+      "padding": 0,
+      "iterations": 1
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 107,
+      "padded": 107,
+      "padding": 0,
+      "iterations": 2
+    }
+  ],
+  "cases": [
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0,
+      "eager_peer_repeat": false,
+      "full_peer_repeat": false,
+      "eager_vs_full_exact": false,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0,
+      "eager_peer_repeat": false,
+      "full_peer_repeat": false,
+      "eager_vs_full_exact": false,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": false,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0.6,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0.6,
+      "eager_peer_repeat": true,
+      "full_peer_repeat": true,
+      "eager_vs_full_exact": true,
+      "eager_peer_vs_isolated_ids": true,
+      "eager_peer_vs_isolated_scores": false,
+      "full_peer_vs_isolated_ids": true,
+      "full_peer_vs_isolated_scores": false
+    }
+  ],
+  "log_sha256": "afc1e7cd13ebac68b48fd111dbde98b9c5115bc4c69e9a4815ea7c3c202e7316",
+  "certified_projection_receipts": 0,
+  "peer_prefill_geometry_fixed": false
+}

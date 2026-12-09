@@ -1,0 +1,59 @@
+{
+  "run": "ie026-qwen4-qkvz-native-oMLrTqpR",
+  "source": "ie026-qwen4-layer2-qkvz-graph-vEkU6YBy",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "gpu_pci": "0000:03:00.0",
+  "physical_scope": "Both logical TP ranks replayed serially on the same physical R9700.",
+  "script_sha256": "e5eedda8ed8b5dc61f19ac153ee31ba5e7dcd858d4e0190585bac32e45e926c6",
+  "panels": {
+    "0": [
+      107,
+      108,
+      109,
+      236
+    ],
+    "1": [
+      108,
+      109,
+      111,
+      237
+    ]
+  },
+  "ranks": {
+    "0": {
+      "cells": {
+        "2718": {
+          "packed_differing_words": 0,
+          "single_vs_native": 4,
+          "reference_vs_native": 4,
+          "single_vs_reference": 0
+        },
+        "2725": {
+          "packed_differing_words": 0,
+          "single_vs_native": 3,
+          "reference_vs_native": 3,
+          "single_vs_reference": 0
+        }
+      },
+      "one_row_cross_placement_differences": 0
+    },
+    "1": {
+      "cells": {
+        "2718": {
+          "packed_differing_words": 0,
+          "single_vs_native": 4,
+          "reference_vs_native": 3,
+          "single_vs_reference": 1
+        },
+        "2725": {
+          "packed_differing_words": 0,
+          "single_vs_native": 3,
+          "reference_vs_native": 4,
+          "single_vs_reference": 1
+        }
+      },
+      "one_row_cross_placement_differences": 0
+    }
+  },
+  "scope": "Authenticated stock packed library replay over every captured focal output word. Native one-row comparisons and direct-rounding reference apply only to the listed eight rows. No live device symbol or production performance claim."
+}

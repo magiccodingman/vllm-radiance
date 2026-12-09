@@ -1,0 +1,160 @@
+[
+  {
+    "arms": [
+      {
+        "metadata": {
+          "columns": 3075,
+          "rows": 1418,
+          "scored_rows": 1418,
+          "column_stride": 3075,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "n": 3039,
+        "position": 12156,
+        "length": 12297,
+        "owner": 1,
+        "native_blocks_exact": true,
+        "native_expansion_exact": true,
+        "fp64_blocks_exact": true,
+        "fp64_set_delta": 0,
+        "fp64_max_abs": 1.1258537773173316e-06,
+        "kth_margin": 2.956390380859375e-05
+      },
+      {
+        "metadata": {
+          "columns": 3075,
+          "rows": 1418,
+          "scored_rows": 1418,
+          "column_stride": 3075,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": true,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "n": 3039,
+        "position": 12156,
+        "length": 12297,
+        "owner": 1,
+        "native_blocks_exact": true,
+        "native_expansion_exact": true,
+        "fp64_blocks_exact": true,
+        "fp64_set_delta": 0,
+        "fp64_max_abs": 1.1258537773173316e-06,
+        "kth_margin": 2.956390380859375e-05
+      }
+    ],
+    "query_changed_values": 0,
+    "fp64_selection_with_fixed_keys_exact": null,
+    "visible_shared": 3039,
+    "compressed_keys_changed_rows": 7,
+    "changed_key_coordinates": [
+      2766,
+      2768,
+      2809,
+      2915,
+      2923,
+      2994,
+      3010
+    ],
+    "scores_changed": 7,
+    "max_abs_score_delta": 0.00027179718017578125,
+    "blocks_order_exact": true,
+    "blocks_set_delta": 0,
+    "selected_tokens_order_exact": true,
+    "selected_tokens_set_delta": 0,
+    "boundary_score_changes": []
+  },
+  {
+    "arms": [
+      {
+        "metadata": {
+          "columns": 3075,
+          "rows": 1418,
+          "scored_rows": 1418,
+          "column_stride": 3075,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "n": 3039,
+        "position": 12156,
+        "length": 12297,
+        "owner": 1,
+        "native_blocks_exact": true,
+        "native_expansion_exact": true,
+        "fp64_blocks_exact": true,
+        "fp64_set_delta": 0,
+        "fp64_max_abs": 1.1258537773173316e-06,
+        "kth_margin": 2.956390380859375e-05
+      },
+      {
+        "metadata": {
+          "columns": 3075,
+          "rows": 1418,
+          "scored_rows": 1418,
+          "column_stride": 3075,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": true,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "n": 3039,
+        "position": 12156,
+        "length": 12297,
+        "owner": 1,
+        "native_blocks_exact": true,
+        "native_expansion_exact": true,
+        "fp64_blocks_exact": true,
+        "fp64_set_delta": 0,
+        "fp64_max_abs": 1.1258537773173316e-06,
+        "kth_margin": 2.956390380859375e-05
+      }
+    ],
+    "query_changed_values": 0,
+    "fp64_selection_with_fixed_keys_exact": null,
+    "visible_shared": 3039,
+    "compressed_keys_changed_rows": 7,
+    "changed_key_coordinates": [
+      2766,
+      2768,
+      2809,
+      2915,
+      2923,
+      2994,
+      3010
+    ],
+    "scores_changed": 7,
+    "max_abs_score_delta": 0.00027179718017578125,
+    "blocks_order_exact": true,
+    "blocks_set_delta": 0,
+    "selected_tokens_order_exact": true,
+    "selected_tokens_set_delta": 0,
+    "boundary_score_changes": []
+  }
+]

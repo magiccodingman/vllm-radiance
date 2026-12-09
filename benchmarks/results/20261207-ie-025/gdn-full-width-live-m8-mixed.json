@@ -1,0 +1,177 @@
+{
+  "serving_revision": "0db11913d3ac1f4f966177e83a36cb7128593bb9",
+  "assessor_revision": "1551b95",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Two complete four-token requests in one owner-proven M8 eager TP1 prefill, repeated stock and pinned projections at layers 12/16/20. Stock decode.",
+  "prompts_sha256": "44d2931ff765ef1ebd9ec24dc6ab540835ee85d8d64f73c9163eb7c3658a3462",
+  "ownership_sha256": {
+    "off-1": "fa7e6c220e017e6d5f46770b0ed116aa5d1bc90bcea3958597e588d5a2c4cdcc",
+    "on-1": "843e6586675fb6d76c0bda263804a924987a1ce9d0be6e177d45b4a81a676f09",
+    "off-2": "dd21947a3450c19c177dab9c132cc7f4c9ece0f838deb81d1ade1d40f4d69bbb",
+    "on-2": "a50963b5762dc287f220f2f38b9c79d62d72fdaea31810cd330a72090fb56e4d"
+  },
+  "projections": [
+    {
+      "layer": 12,
+      "rows": 8,
+      "changed_from_packed_stock": 16,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "7868b419ebdf4f31c029027e637e819beb8196160f518d961fd72d5019323136",
+      "stock_sha256": "630ee0b9741c6a87b64ac7b2d69f007966cf2b355c0d0c536188339b9ccc247a",
+      "output_sha256": "28730d70e7241b7a4284afe269f1042bbacf5255372a8d03d8a4399bc33e59f6",
+      "case": "on-1",
+      "applied": true,
+      "returned_sha256": "28730d70e7241b7a4284afe269f1042bbacf5255372a8d03d8a4399bc33e59f6"
+    },
+    {
+      "layer": 16,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "d1d1194cda431559fe80c8ad64fb8021bfd686faa558f15974c9d6e6f29a7b85",
+      "stock_sha256": "68d3b2c8df04be9b1f19802058969fa665e9abb7eafdf90bb37fd75f191e33bb",
+      "output_sha256": "0cb7d7acc155eea7e8a84233fafc47f2edce76af301a51b659728a11c869f472",
+      "case": "on-1",
+      "applied": true,
+      "returned_sha256": "0cb7d7acc155eea7e8a84233fafc47f2edce76af301a51b659728a11c869f472"
+    },
+    {
+      "layer": 20,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "2152cd8b4736842dd7a16bbe2fe383e4b3962f7bc5b1ccc9459475a2a1006baf",
+      "stock_sha256": "05a721f91a296ada06db7e68e46b98caf9d81d6bd63658b194532f6727e12228",
+      "output_sha256": "4339e02c986adeb4b8015d63b823b4eefb41193b59589c6a0865f67f1d1ddc3f",
+      "case": "on-1",
+      "applied": true,
+      "returned_sha256": "4339e02c986adeb4b8015d63b823b4eefb41193b59589c6a0865f67f1d1ddc3f"
+    },
+    {
+      "layer": 12,
+      "rows": 8,
+      "changed_from_packed_stock": 16,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "7868b419ebdf4f31c029027e637e819beb8196160f518d961fd72d5019323136",
+      "stock_sha256": "630ee0b9741c6a87b64ac7b2d69f007966cf2b355c0d0c536188339b9ccc247a",
+      "output_sha256": "28730d70e7241b7a4284afe269f1042bbacf5255372a8d03d8a4399bc33e59f6",
+      "case": "on-2",
+      "applied": true,
+      "returned_sha256": "28730d70e7241b7a4284afe269f1042bbacf5255372a8d03d8a4399bc33e59f6"
+    },
+    {
+      "layer": 16,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "d1d1194cda431559fe80c8ad64fb8021bfd686faa558f15974c9d6e6f29a7b85",
+      "stock_sha256": "68d3b2c8df04be9b1f19802058969fa665e9abb7eafdf90bb37fd75f191e33bb",
+      "output_sha256": "0cb7d7acc155eea7e8a84233fafc47f2edce76af301a51b659728a11c869f472",
+      "case": "on-2",
+      "applied": true,
+      "returned_sha256": "0cb7d7acc155eea7e8a84233fafc47f2edce76af301a51b659728a11c869f472"
+    },
+    {
+      "layer": 20,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "2152cd8b4736842dd7a16bbe2fe383e4b3962f7bc5b1ccc9459475a2a1006baf",
+      "stock_sha256": "05a721f91a296ada06db7e68e46b98caf9d81d6bd63658b194532f6727e12228",
+      "output_sha256": "4339e02c986adeb4b8015d63b823b4eefb41193b59589c6a0865f67f1d1ddc3f",
+      "case": "on-2",
+      "applied": true,
+      "returned_sha256": "4339e02c986adeb4b8015d63b823b4eefb41193b59589c6a0865f67f1d1ddc3f"
+    }
+  ],
+  "owners": {
+    "focal": {
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      }
+    },
+    "peer": {
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      }
+    }
+  }
+}

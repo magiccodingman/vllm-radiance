@@ -1,0 +1,744 @@
+{
+  "run": "ie-025-selective-gather-QHlBulpf",
+  "frozen_verifier_exact": true,
+  "cases": [
+    {
+      "rank": 0,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.03436100110411644,
+        "partitioned": 0.155581995844841,
+        "selective": 1.4919610023498535
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.7910209894180298,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.4823170006275177,
+          "gate_passed": true
+        }
+      },
+      "arm": "baseline",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.037310998886823654,
+        "partitioned": 0.14489199221134186,
+        "selective": 1.5028719902038574
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.7824509739875793,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.47666698694229126,
+          "gate_passed": true
+        }
+      },
+      "arm": "swap",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.043150998651981354,
+        "partitioned": 0.1539520025253296,
+        "selective": 1.5170619487762451
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.7921410202980042,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.4849669933319092,
+          "gate_passed": true
+        }
+      },
+      "arm": "later-peer",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.03240099921822548,
+        "partitioned": 0.15086199343204498,
+        "selective": 1.4801820516586304
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.7669309973716736,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.47631698846817017,
+          "gate_passed": true
+        }
+      },
+      "arm": "baseline",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.04108000174164772,
+        "partitioned": 0.15375199913978577,
+        "selective": 1.5193519592285156
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.7510010004043579,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.4687269926071167,
+          "gate_passed": true
+        }
+      },
+      "arm": "swap",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.028119999915361404,
+        "partitioned": 0.14158199727535248,
+        "selective": 1.4863920211791992
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "gather_alternatives": {
+        "128": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.774071991443634,
+          "gate_passed": true
+        },
+        "512": {
+          "exact": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_reverse": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_half": {
+            "query": 0,
+            "key": 0
+          },
+          "exact_to_narrow": {
+            "query": 0,
+            "key": 0
+          },
+          "uncertain": 932,
+          "warmed_ms": 0.48595699667930603,
+          "gate_passed": true
+        }
+      },
+      "arm": "later-peer",
+      "exact_to_candidate_baseline": true
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -8,7 +8,6 @@
+ OFFSETS = (0, 1, 31, 255, 511, 1023, 1422, 1423)
+ BUFFERS = {}
+ TARGET_OFFSETS = (622, 880, 1137)
+-FULL_INPUT = {}
+ FULL_STAGES = {}
+ CAP_BYTES = 128 * 1024**2
+ SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
+@@ -49,16 +48,19 @@
+ 
+ def gdn_tap(prefix, name, value):
+     packed = len(value)
+-    if ".layers.1." not in "." + prefix or packed not in FIRST:
++    if packed not in FIRST:
++        return
++    components = prefix.split(".")
++    if "layers" not in components:
++        return
++    layer = int(components[components.index("layers") + 1])
++    if layer not in (1, 2):
+         return
+     if name.endswith("-input"):
+         if value.shape != (packed, 2048) or value.dtype != torch.bfloat16:
+             raise ValueError("unexpected full GDN input descriptor")
+-        if packed not in FULL_INPUT:
+-            FULL_INPUT[packed] = value.new_empty((1424, 2048))
+-        first = FIRST[packed]
+-        FULL_INPUT[packed].copy_(value[first:first + 1424])
+-    tap(1, "gdn-" + name, value, packed)
++        record_span(packed, (layer, "gdn-span"), value)
++    tap(layer, "gdn-" + name, value, packed)
+ 
+ 
+ PLE_WEIGHT = None
+@@ -107,17 +109,15 @@
+             raise ValueError(f"producer observer requires one hit at {layer}/{site}")
+         host = value.detach().contiguous().cpu().view(torch.uint8).numpy()
+         rows[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
+-    if packed in FULL_INPUT:
+-        payload = FULL_INPUT[packed].detach().contiguous().cpu().view(torch.uint8).numpy()
+-        rows["1:gdn-full-input"] = [sha256(payload).hexdigest()]
+     spans = {}
+     for (size, (layer, site)), value in FULL_STAGES.items():
+         if size != packed:
+             continue
+         host = value.detach().contiguous().cpu().view(torch.uint8).numpy()
++        if site == "gdn-span":
++            rows[f"{layer}:gdn-full-input"] = [sha256(host).hexdigest()]
++            site = "gdn-input"
+         spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
+-    if packed in FULL_INPUT:
+-        spans["1:gdn-input"] = [sha256(row).hexdigest() for row in payload]
+     path = Path(f"/width-layer-captures/producer-spans-rank{rank}.jsonl")
+     with path.open("a") as stream:
+         print(json.dumps(dict(packed=packed, rank=rank, spans=spans)), file=stream)

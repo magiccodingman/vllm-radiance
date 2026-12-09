@@ -1,0 +1,19 @@
+{
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "substitution_run": "ie026-qwen4-hc-word-substitute-GaR264gH",
+  "computed_run": "ie026-qwen4-hc-word-exact-q6Kvq32J",
+  "mode": "PIECEWISE",
+  "physical_rows": 20,
+  "owned_rows": 1,
+  "position": 20,
+  "ranks": [
+    0,
+    1
+  ],
+  "exact_matches": {
+    "wires": 4,
+    "head_or_score_rows": 96,
+    "internal_boundaries": 48
+  },
+  "scope": "Single authenticated graph decode witness; intentional downstream replay of the existing one-word substitution."
+}

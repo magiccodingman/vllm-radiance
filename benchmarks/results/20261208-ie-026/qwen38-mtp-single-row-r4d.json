@@ -1,0 +1,104 @@
+{
+  "run": "ie026-qwen38-gdn-single-row-r4d-p9ilGtHQ",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "native_sha256": "c5ca8768bff9a0233f2deec1be994bcf85d77375d2c03a1622857ef992389cb4",
+  "stock_scalar_replay_words": 20480,
+  "candidate_words_equal_to_stock_verifier": 20480,
+  "candidate_words_different_from_stock_serial": 10767,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "rows": [
+    {
+      "rank": 0,
+      "position": 14,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2743,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 0,
+      "position": 14,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2686,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2657,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2681,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    }
+  ]
+}

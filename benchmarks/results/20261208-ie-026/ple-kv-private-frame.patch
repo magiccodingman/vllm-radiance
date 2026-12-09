@@ -1,0 +1,22 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -9,0 +10 @@
++KV_FRAMES = {}
+@@ -24,0 +26,5 @@
++    if site == "ple-inner-embedding":
++        assert value.shape == (packed, 2048)
++        if packed not in KV_FRAMES:
++            KV_FRAMES[packed] = value.new_empty(value.shape)
++        KV_FRAMES[packed].copy_(value)
+@@ -91,0 +98,11 @@
++    if packed not in KV_FRAMES or KV_FRAMES[packed].numel() * KV_FRAMES[packed].element_size() > 12 * 1024**2:
++        raise ValueError("unexpected packed PLE input capture")
++    from os import fdopen, open as open_fd, O_CREAT, O_EXCL, O_WRONLY
++
++    frame = {"packed": packed, "rank": rank, "physical": FIRST[packed],
++             "offsets": TARGET_OFFSETS, "embeddings": KV_FRAMES[packed].cpu(),
++             "key": stages[(1, "ple-inner-key")][0].cpu(),
++             "value": stages[(1, "ple-inner-value")][0].cpu()}
++    path = Path(f"/width-layer-captures/ple-kv-rank{rank}-m{packed}.pt")
++    with fdopen(open_fd(path, O_CREAT | O_EXCL | O_WRONLY, 0o600), "wb") as stream:
++        torch.save(frame, stream)

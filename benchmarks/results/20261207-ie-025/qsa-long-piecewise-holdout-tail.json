@@ -1,0 +1,1058 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "independent_seal_sha256": "a41aa2c78eec248051278cf8958901e4b4f172dddad5ac33456b7c3df88bd91f",
+  "stock_run": "ie-025-qsa-piecewise-tail-stock-NtboOo0Q",
+  "candidate_run": "ie-025-qsa-piecewise-tail-canonical-YwJ05Vhe",
+  "prior_holdout": "qsa-long-piecewise-owned-independent-holdout.json",
+  "observer_patch": "qsa-piecewise-independent-tail-hooks.patch",
+  "observer_source_sha256": "3ff004801173c93af1bb6d58b942742f8b9285bf51bd873e1aa97c089eea4982",
+  "scope": "Canonical K effect at the actual focal prompt-tail decision, position 12303. Competitive cutoff and device replay taps on the same held-out request pair.",
+  "limits": "Only request-tail sparse outputs are compared. The layer-11 ordering difference at the focal tail does not by itself explain the later final-carry and verifier changes.",
+  "wire": {
+    "rank_masks_match": true,
+    "waves": {
+      "baseline": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "swap": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "later-peer": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2853
+      }
+    }
+  },
+  "fidelity": {
+    "compared": [
+      [
+        "baseline:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12311",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12312",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12313",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12314",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12315",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "logits-rank0"
+      ]
+    ],
+    "mismatches": [
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "logits-rank0"
+      ]
+    ],
+    "missing": [],
+    "unmatched_history": [],
+    "preserves_target": false
+  },
+  "ranks": {
+    "0": {
+      "baseline": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.002445697784423828,
+        "canonical_margin": 0.002445697784423828,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      },
+      "swap": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.002445697784423828,
+        "canonical_margin": 0.002445697784423828,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      },
+      "later-peer": {
+        "changed_key_rows": 46,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "stock_margin": 0.00018739700317382812,
+        "canonical_margin": 0.00018739700317382812,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": false,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": false
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      }
+    },
+    "1": {
+      "baseline": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.002445697784423828,
+        "canonical_margin": 0.002445697784423828,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      },
+      "swap": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.002445697784423828,
+        "canonical_margin": 0.002445697784423828,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      },
+      "later-peer": {
+        "changed_key_rows": 46,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "stock_margin": 0.00018739700317382812,
+        "canonical_margin": 0.00018739700317382812,
+        "blocks_membership_exact": true,
+        "blocks_valid": [
+          512,
+          512
+        ],
+        "selected_membership_exact": true,
+        "selected_valid": [
+          2048,
+          2048
+        ],
+        "tail_attention_exact": {
+          "timestamp": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": false,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": false
+          },
+          "key": {
+            "qsa-main-qkv": true,
+            "qsa-index-raw-q": true,
+            "qsa-index-raw-k": true,
+            "qsa-index-prepared-q": true,
+            "qsa-main-slots": true,
+            "qsa-token-to-req": true,
+            "qsa-selected": true,
+            "qsa-main-query": true,
+            "qsa-sparse-output": true,
+            "qsa-projection-input": true,
+            "final-carry": true
+          }
+        }
+      }
+    }
+  }
+}

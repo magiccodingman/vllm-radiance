@@ -1,0 +1,187 @@
+{
+  "schedule_exact_vs_prior": {
+    "target": false,
+    "width3": false
+  },
+  "model_boundaries_by_rank": [
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        1,
+        "attention-output"
+      ]
+    },
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        1,
+        "attention-output"
+      ]
+    }
+  ],
+  "gdn_norm_replay_by_rank": [
+    [
+      {
+        "position": 25,
+        "effective_norm_exact": false,
+        "fixed_candidate": [
+          false,
+          true
+        ],
+        "substituted": [
+          false,
+          true
+        ],
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": false,
+          "norm-live-row": false,
+          "projection-operand": false,
+          "projection-rank-local": false
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": false,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "effective_norm_exact": false,
+        "fixed_candidate": [
+          false,
+          false
+        ],
+        "substituted": [
+          false,
+          false
+        ],
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": false,
+          "norm-live-row": false,
+          "projection-operand": false,
+          "projection-rank-local": false
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": true,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ]
+  ],
+  "focal_scheduler_frames": {
+    "target": [
+      {
+        "case": "short_csharp",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 18
+      },
+      {
+        "case": "language_neutral",
+        "before": 22,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 17
+      }
+    ],
+    "width3": [
+      {
+        "case": "language_neutral",
+        "before": 25,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 17
+      },
+      {
+        "case": "short_csharp",
+        "before": 22,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 18
+      }
+    ]
+  },
+  "frozen_focal": {
+    "new_target_vs_frozen_target": {
+      "position": 25,
+      "exact": [
+        false,
+        false,
+        false
+      ]
+    },
+    "new_verifier_vs_frozen_target": {
+      "position": 25,
+      "exact": [
+        true,
+        true,
+        true
+      ]
+    },
+    "new_verifier_vs_frozen_verifier": {
+      "position": 25,
+      "exact": [
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "peer_exact": 1,
+  "peer_compared": 23,
+  "qualification": "rejected as a paired causal comparison; target and verifier schedules did not match"
+}

@@ -1,0 +1,264 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -12,15 +12,20 @@
+ FULL_STAGES = {}
+ CAP_BYTES = 128 * 1024**2
+ SHARED = {}
+-RECURRENCE = {}
+-CONV = {}
+-QKVZ = {}
+-SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
+-            (0, "mlp-output"), (1, "post-ple"), (1, "attention-input")}
++SELECTED = {(layer, site) for layer in range(3,7)
++            for site in ("attention-input","attention-output","mlp-input","mlp-output")}
++SELECTED.add((7, "attention-input"))
+ 
+ 
+ def tap(layer, site, value, packed):
+-    if layer > 3 or packed not in FIRST or len(value) != packed:
++    if packed not in FIRST or len(value) != packed:
++        return
++    name = layer, site
++    if name in SELECTED:
++        if value.shape != (packed, 2048) or value.dtype != torch.bfloat16:
++            raise ValueError("unexpected full producer span input descriptor")
++        record_span(packed, name, value)
++    if layer > 3:
+         return
+     if value.dtype != torch.bfloat16 or value.numel() // packed > 8192:
+         raise ValueError("early producer shape exceeds the observer bound")
+@@ -30,8 +35,6 @@
+     if name not in stages:
+         stages[name] = (value.new_empty((len(offsets), *value.shape[1:])),
+                         value.new_zeros((), dtype=torch.int32))
+-    if name in SELECTED:
+-        record_span(packed, name, value)
+     dst, seen = stages[name]
+     first = FIRST[packed]
+     for i, offset in enumerate(offsets):
+@@ -89,202 +92,8 @@
+     if "layers" not in components:
+         return
+     layer = int(components[components.index("layers") + 1])
+-    if layer not in (1, 2):
+-        return
+-    if name.endswith("-input"):
+-        if value.shape != (packed, 2048) or value.dtype != torch.bfloat16:
+-            raise ValueError("unexpected full GDN input descriptor")
+-        record_span(packed, (layer, "gdn-span"), value)
+-    tap(layer, "gdn-" + name, value, packed)
+-
+-
+-def record_qkvz(linear, input_tensor, output_tensor):
+-    packed = len(input_tensor)
+-    expected = ((packed, 2048), (packed, 6144), (6144, 2048))
+-    if (tuple(tuple(x.shape) for x in (input_tensor, output_tensor, linear.weight)) != expected
+-            or any(x.dtype != torch.bfloat16 for x in (input_tensor, output_tensor, linear.weight))
+-            or linear.bias is not None or type(linear.quant_method).__name__ != "UnquantizedLinearMethod"
+-            or not input_tensor.is_contiguous() or not output_tensor.is_contiguous()):
+-        raise ValueError("unexpected loaded layer-2 QKVZ descriptor")
+-    signature = {
+-        "input_stride": list(input_tensor.stride()),
+-        "output_stride": list(output_tensor.stride()),
+-        "weight_stride": list(linear.weight.stride()),
+-        "method": type(linear.quant_method).__name__,
+-    }
+-    buffers = reserve_buffers("qkvz-packed", {"input": input_tensor}, {"input": (max(FIRST), 2048)})
+-    buffers["input"]["value"][:packed].copy_(input_tensor)
+-    buffers["input"]["placement"].fill_(packed)
+-    record_span(packed, (2, "projected-qkvz"), output_tensor)
+-    if packed not in QKVZ:
+-        QKVZ[packed] = (buffers["input"], linear.weight, signature,
+-                        input_tensor.new_zeros((), dtype=torch.int32))
+-    _, weight, descriptor, seen = QKVZ[packed]
+-    if weight is not linear.weight or descriptor != signature:
+-        raise ValueError("QKVZ projection identity changed")
+-    seen.add_(1)
+-
+-
+-def report_qkvz(packed, rank):
+-    if packed not in QKVZ:
+-        raise ValueError("no QKVZ producer observer registered for the focal geometry")
+-    data, weight, signature, seen = QKVZ[packed]
+-    if seen.item() != 1:
+-        raise ValueError("expected one observed QKVZ producer execution")
+-    hidden = read_owned(data, packed)[:packed].clone()
+-    output = read_owned(FULL_STAGES[packed, (2, "projected-qkvz")], packed)
+-    qkvz = output.contiguous().view(torch.uint8).numpy()
+-    host_weight = weight.detach().contiguous().cpu().view(torch.uint8).numpy()
+-    receipt = dict(packed=packed, rank=rank, descriptor=signature,
+-                   weight_sha256=sha256(host_weight).hexdigest(),
+-                   logical_input_sha256=sha256(hidden[FIRST[packed]:].view(torch.uint8).numpy()).hexdigest(),
+-                   parts={name:[sha256(row).hexdigest() for row in qkvz[:, start*2:stop*2]]
+-                          for name, start, stop in (("qkv", 0, 4096), ("z", 4096, 6144))})
+-    with Path(f"/width-layer-captures/qkvz-layer2-rank{rank}.jsonl").open("a") as stream:
+-        print(json.dumps(receipt),file=stream)
+-    raw = Path(f"/width-layer-captures/qkvz-private-rank{rank}-m{packed}.pt")
+-    import os
+-    with os.fdopen(os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+-        torch.save({"packed_input": hidden, "focal_stock": output}, stream)
+-
+-
+-def conv_before(packed, value, pool, offsets, slots, has_initial):
+-    if (value is None or offsets is None or slots is None or has_initial is None
+-            or value.shape[0] != packed or slots.ndim != 1
+-            or slots.shape != has_initial.shape or offsets.numel() != slots.numel() + 1):
+-        raise ValueError("unexpected native convolution metadata")
+-    first = FIRST[packed]
+-    match = ((offsets[:-1] == first) & (offsets[1:] == first + 1424)).to(torch.int32)
+-    row = match.argmax().reshape(1)
+-    slot = slots.index_select(0, row).to(torch.int64)
+-    selected = {
+-        "pre_conv": value[first:first + 1424],
+-        "offsets": offsets,
+-        "slots": slots,
+-        "has_initial": has_initial,
+-        "state": pool[:1],
+-    }
+-    buffers = reserve_buffers("layer2-conv", selected)
+-    for name, src in selected.items():
+-        dest = buffers[name]
+-        if name == "state":
+-            torch.index_select(pool, 0, slot.clamp(0, pool.shape[0] - 1), out=dest["value"])
+-        else:
+-            dest["value"].copy_(src)
+-        dest["placement"].fill_(packed)
+-    CONV[packed] = dict(buffers=buffers, slots=pool.shape[0])
+-
+-
+-def conv_after(packed, value, fused):
+-    captured = CONV[packed]
+-    captured["post_conv_fused_with_prep"] = fused
+-    if not fused:
+-        if value is None or value.shape[0] != packed:
+-            raise ValueError("unexpected materialized convolution output")
+-        record_span(packed, (2, "actual-post-conv"), value)
+-
+-
+-def report_conv(packed, rank):
+-    captured = CONV[packed]
+-    buffers = {name: read_owned(value, packed) for name, value in captured["buffers"].items()}
+-    offsets = buffers["offsets"].tolist()
+-    first = FIRST[packed]
+-    matching = [idx for idx in range(len(offsets) - 1)
+-                if offsets[idx] == first and offsets[idx + 1] == first + 1424]
+-    if len(matching) != 1:
+-        raise ValueError("native convolution rows do not bind to the focal request")
+-    focal = matching[0]
+-    slot = int(buffers["slots"][focal])
+-    if not (0 < slot < captured["slots"] and bool(buffers["has_initial"][focal])):
+-        raise ValueError("native convolution focal state is not initialized or in range")
+-    before = buffers["pre_conv"].view(torch.uint8).numpy()
+-    state = buffers["state"].view(torch.uint8).numpy()
+-    result = dict(packed=packed, rank=rank, focal=focal, logical_span=(first, first + 1424),
+-                  materialized_post_conv=not captured["post_conv_fused_with_prep"],
+-                  state_sha256=sha256(state).hexdigest(),
+-                  input_hashes=[sha256(row).hexdigest() for row in before],
+-                  observer_allocated_bytes=sum(item["bytes"] for item in SHARED.values()))
+-    with Path(f"/width-layer-captures/gdn-conv-rank{rank}.jsonl").open("a") as stream:
+-        print(json.dumps(result), file=stream)
+-
+-
+-def record_recurrence(prefix, path, metadata, q, k, v, g, beta, initial):
+-    packed = metadata.num_actual_tokens
+-    if ".layers.2." not in "." + prefix or packed not in FIRST:
+-        return
+-    first = FIRST[packed]
+-    row_count = 1424
+-    query_start = metadata.prefill_query_start_loc
+-    states = metadata.prefill_state_indices
+-    has_state = metadata.prefill_has_initial_state
+-    if metadata.num_decode_tokens or metadata.spec_sequence_masks is not None:
+-        raise ValueError("unexpected layer-2 prefill row route")
+-    if any(value is None for value in (query_start, states, has_state)):
+-        raise ValueError("missing layer-2 recurrent ownership metadata")
+-    selected = {}
+-    for name, value in (("q", q), ("k", k), ("v", v), ("g", g), ("beta", beta)):
+-        if value.ndim < 3 or value.shape[:2] != (1, packed):
+-            raise ValueError(f"unexpected recurrent input layout: {name}")
+-        selected[name] = value[0, first:first + row_count]
+-    if (initial.shape[0] != states.numel()
+-            or query_start.numel() != states.numel() + 1
+-            or not 0 < states.numel() <= packed):
+-        raise ValueError("inconsistent recurrent metadata dimensions")
+-    # Keep only the request-owned state. Validate the selector against the
+-    # captured boundaries on the host after the native call.
+-    matches = (query_start[:-1] == first) & (query_start[1:] == first + row_count)
+-    selector = matches.to(torch.int32).argmax().reshape(1)
+-    selected.update(initial=initial[:1], query_start=query_start, state_indices=states,
+-                    has_initial_state=has_state)
+-    signature = {name: (list(value.shape), list(value.stride()), str(value.dtype))
+-                 for name, value in selected.items()}
+-    current = RECURRENCE.get(packed)
+-    if current is None:
+-        current = dict(path=path, signature=signature,
+-                       values=reserve_buffers("recurrence", selected),
+-                       seen=q.new_zeros((), dtype=torch.int32))
+-        RECURRENCE[packed] = current
+-    if current["path"] != path or current["signature"] != signature:
+-        changed = sorted(name for name in signature
+-                         if current["signature"].get(name) != signature[name])
+-        raise ValueError(f"recurrence capture layout drift: {current['path']}->{path}, {changed}")
+-    for name, value in selected.items():
+-        item = current["values"][name]
+-        if name == "initial":
+-            torch.index_select(initial, 0, selector, out=item["value"])
+-        else:
+-            item["value"].copy_(value)
+-        item["placement"].fill_(packed)
+-    current["seen"].add_(1)
+-
+-
+-def report_recurrence(packed, rank):
+-    if packed not in RECURRENCE:
+-        raise ValueError("actual layer-2 recurrence did not reach an observed native branch")
+-    item = RECURRENCE[packed]
+-    if item["seen"].item() != 1:
+-        raise ValueError("expected exactly one layer-2 native recurrence capture")
+-    values = {name: read_owned(value, packed) for name, value in item["values"].items()}
+-    offsets = values["query_start"].tolist()
+-    first = FIRST[packed]
+-    matches = [idx for idx, start in enumerate(offsets[:-1])
+-               if start == first and offsets[idx + 1] == first + 1424]
+-    if len(matches) != 1:
+-        raise ValueError("layer-2 recurrence does not bind to the focal query span")
+-    focal = matches[0]
+-    hashes = {}
+-    for name in ("q", "k", "v", "g", "beta"):
+-        host = values[name].view(torch.uint8).numpy()
+-        hashes[name] = [sha256(row).hexdigest() for row in host]
+-    state = values["initial"][0].contiguous().view(torch.uint8).numpy()
+-    output = dict(packed=packed, rank=rank, path=item["path"],
+-                  query_offsets=offsets, focal_index=focal,
+-                  focal_state_slot=int(values["state_indices"][focal]),
+-                  has_initial_state=bool(values["has_initial_state"][focal]),
+-                  initial_state_sha256=sha256(state).hexdigest(), signature=item["signature"],
+-                  row_hashes=hashes)
+-    with Path(f"/width-layer-captures/gdn-recurrence-rank{rank}.jsonl").open("a") as stream:
+-        print(json.dumps(output), file=stream)
++    if layer in (1, 2):
++        tap(layer, "gdn-" + name, value, packed)
+ 
+ 
+ PLE_WEIGHT = None
+@@ -319,10 +128,6 @@
+ 
+ 
+ def reset(packed):
+-    if packed in QKVZ:
+-        QKVZ[packed][3].zero_()
+-    if packed in RECURRENCE:
+-        RECURRENCE[packed]["seen"].zero_()
+     for _, seen in BUFFERS.get(packed, {}).values():
+         seen.zero_()
+ 
+@@ -331,9 +136,6 @@
+     stages = BUFFERS[packed]
+     rank = torch.distributed.get_rank()
+     report_ple_weight(rank)
+-    report_recurrence(packed, rank)
+-    report_conv(packed, rank)
+-    report_qkvz(packed, rank)
+     rows = {}
+     for (layer, site), (value, seen) in stages.items():
+         if seen.item() != 1:

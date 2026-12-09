@@ -1,0 +1,113 @@
+{
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "RADIANCE_GDN_PATHS": "prefill",
+  "wire": {
+    "equals_frozen_native_mtp": false,
+    "equals_frozen_target_only": false,
+    "native_mtp_equal_tokens": 38,
+    "target_only_equal_tokens": 39,
+    "metric_delta": {
+      "vllm:spec_decode_num_drafts_total": 18,
+      "vllm:spec_decode_num_draft_tokens_total": 54,
+      "vllm:spec_decode_num_accepted_tokens_total": 32
+    },
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+  },
+  "matched": {
+    "0": [
+      {
+        "position": 13,
+        "verification_rows": 1,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": true
+      },
+      {
+        "position": 14,
+        "verification_rows": 4,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": false
+      },
+      {
+        "position": 26,
+        "verification_rows": 4,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": false
+      }
+    ],
+    "1": [
+      {
+        "position": 13,
+        "verification_rows": 1,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": true
+      },
+      {
+        "position": 14,
+        "verification_rows": 4,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": false
+      },
+      {
+        "position": 26,
+        "verification_rows": 4,
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "observed_r4d_state_paths": [],
+        "exact_raw_logits": false
+      }
+    ]
+  },
+  "observation": "R4D prefill log present on both ranks. No R4D-specific state probes fired in the captured decode rows."
+}

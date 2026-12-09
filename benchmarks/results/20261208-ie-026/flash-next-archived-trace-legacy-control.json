@@ -1,0 +1,50 @@
+{
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "runner": "V2",
+  "mounted_trace_runner": "legacy",
+  "archived": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "tagged": {
+    "fixture": "sequence-n9-continuous.json",
+    "equal": {
+      "token_ids": true,
+      "text": true,
+      "finish_reason": true,
+      "stop_reason": true,
+      "logprobs": true
+    },
+    "wire_passed": true
+  },
+  "admission_count": 0,
+  "queue_exceptions": 0
+}

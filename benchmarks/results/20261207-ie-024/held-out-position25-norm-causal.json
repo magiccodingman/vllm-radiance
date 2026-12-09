@@ -1,0 +1,183 @@
+{
+  "norm_intervention": {
+    "focal_logit_and_heads_exact": [
+      true,
+      true,
+      true
+    ],
+    "same_target_schedule": false,
+    "same_verifier_schedule": true,
+    "paired_target_matches_frozen": [
+      true,
+      true,
+      true
+    ],
+    "peer_exact": 23,
+    "peer_compared": 23
+  },
+  "focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    }
+  ],
+  "layer25_focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    }
+  ],
+  "model_boundaries_by_rank": [
+    {
+      "compared": 175,
+      "first_different": null
+    },
+    {
+      "compared": 175,
+      "first_different": null
+    }
+  ],
+  "gdn_norm_replay_by_rank": [
+    [
+      {
+        "position": 25,
+        "effective_norm_exact": true,
+        "substituted": [
+          false,
+          true
+        ],
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": true,
+          "norm-live-row": false,
+          "projection-operand": true,
+          "projection-rank-local": true
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": false,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "effective_norm_exact": true,
+        "substituted": [
+          false,
+          false
+        ],
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": true,
+          "norm-live-row": true,
+          "projection-operand": true,
+          "projection-rank-local": true
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": true,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ]
+  ],
+  "focal_scheduler_frames": {
+    "target": [
+      {
+        "case": "language_neutral",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 17
+      },
+      {
+        "case": "short_csharp",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 18
+      }
+    ],
+    "width3": [
+      {
+        "case": "language_neutral",
+        "before": 21,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 17
+      },
+      {
+        "case": "short_csharp",
+        "before": 22,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 18
+      }
+    ]
+  },
+  "exact_vs_frozen": 10,
+  "first_frozen_difference": {
+    "position": 27,
+    "exact": [
+      false,
+      false,
+      false
+    ]
+  }
+}

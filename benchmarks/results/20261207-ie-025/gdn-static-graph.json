@@ -1,0 +1,241 @@
+{
+  "run": "ie-025-gdn-static-replay-vitddORC",
+  "devices": [
+    {
+      "device": "renderD128",
+      "pci": "0000:03:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "one authentic row and controlled peers",
+      "reports": [
+        {
+          "rank": 0,
+          "isolated_stock_m1": {
+            "frozen_exact": false,
+            "differing_outputs": [
+              1833
+            ],
+            "isolated_sha256": "73d93427e4e48f6a2490507191e82f118289b33198fc44bf6e6b9a04bb77b8eb",
+            "frozen_sha256": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac"
+          },
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.19500300288200378,
+              "candidate_ms": 0.2563540041446686
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.059160999953746796,
+              "candidate_ms": 0.28504300117492676
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04420100152492523,
+              "candidate_ms": 0.3179340064525604
+            },
+            {
+              "size": 32,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.03418000042438507,
+              "candidate_ms": 0.6742879748344421
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "isolated_stock_m1": {
+            "frozen_exact": false,
+            "differing_outputs": [
+              824
+            ],
+            "isolated_sha256": "2b6c713022b4b031eb255b1783b485e71487f4be54e06d342cffebfd246fc446",
+            "frozen_sha256": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95"
+          },
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.03359999880194664,
+              "candidate_ms": 0.25337299704551697
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.03560100123286247,
+              "candidate_ms": 0.2826629877090454
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04335999861359596,
+              "candidate_ms": 0.3154439926147461
+            },
+            {
+              "size": 32,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.03328099846839905,
+              "candidate_ms": 0.6697980165481567
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "renderD129",
+      "pci": "0000:06:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "one authentic row and controlled peers",
+      "reports": [
+        {
+          "rank": 0,
+          "isolated_stock_m1": {
+            "frozen_exact": false,
+            "differing_outputs": [
+              1833
+            ],
+            "isolated_sha256": "73d93427e4e48f6a2490507191e82f118289b33198fc44bf6e6b9a04bb77b8eb",
+            "frozen_sha256": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac"
+          },
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.19400300085544586,
+              "candidate_ms": 0.2105329930782318
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.05912100151181221,
+              "candidate_ms": 0.23415300250053406
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04208099842071533,
+              "candidate_ms": 0.25813400745391846
+            },
+            {
+              "size": 32,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.029760999605059624,
+              "candidate_ms": 0.6679790019989014
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "isolated_stock_m1": {
+            "frozen_exact": false,
+            "differing_outputs": [
+              824
+            ],
+            "isolated_sha256": "2b6c713022b4b031eb255b1783b485e71487f4be54e06d342cffebfd246fc446",
+            "frozen_sha256": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95"
+          },
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.03436100110411644,
+              "candidate_ms": 0.20628300309181213
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.03576099872589111,
+              "candidate_ms": 0.23092299699783325
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04128099977970123,
+              "candidate_ms": 0.2563129961490631
+            },
+            {
+              "size": 32,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.038100000470876694,
+              "candidate_ms": 0.6314780116081238
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

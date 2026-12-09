@@ -1,0 +1,420 @@
+{
+  "observer_exact": false,
+  "position": 12305,
+  "arms": [
+    {
+      "rank": 0,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    },
+    {
+      "rank": 0,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    },
+    {
+      "rank": 0,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        },
+        "projected-qkvz": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        },
+        "projected-ba": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    },
+    {
+      "rank": 1,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    },
+    {
+      "rank": 1,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null,
+          "positions": []
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    },
+    {
+      "rank": 1,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        },
+        "projected-qkvz": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        },
+        "projected-ba": {
+          "different_rows": 5,
+          "first": 11428,
+          "positions": [
+            11428,
+            11431,
+            11463,
+            11585,
+            12200
+          ]
+        }
+      },
+      "boundary_trace": {
+        "position": 11304,
+        "compared": 68,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selected_qsa_layer": 15,
+      "selected_qsa_exact": {
+        "query": true,
+        "key-bytes": true,
+        "scores": true,
+        "blocks": true,
+        "selected": true
+      }
+    }
+  ]
+}

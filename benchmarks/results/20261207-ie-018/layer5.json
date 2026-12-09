@@ -1,0 +1,3104 @@
+{
+  "stock_fidelity": {
+    "solo-stock-trace": true,
+    "mixed-stock-trace": true
+  },
+  "candidate_repeatability": [
+    true,
+    true
+  ],
+  "timestamp_candidate_vs_stock_solo": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "timestamp_candidate_solo_vs_mixed": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "key_mixed_positions": {
+    "mixed-stock-trace": [
+      [
+        12296,
+        "f09091f08b4f64a09e7e61d630f6ca5f625e73dd091c9af6ae34f8169d4899f9",
+        "bc0d07cdf358ca1b90c73ac03a1f233cfc0e32a25c8d7b9254ce5b1ba39a2ec3",
+        "bc0d07cdf358ca1b90c73ac03a1f233cfc0e32a25c8d7b9254ce5b1ba39a2ec3"
+      ],
+      [
+        12297,
+        "e61f765ffed61a3a6836b79b444a35f25b323690aed4ed3dce118317b232a6f2",
+        "6fc105976b269c329cb1a51fb372ee19b9cdb963bac702ddb123f2afc9147b5e",
+        "6fc105976b269c329cb1a51fb372ee19b9cdb963bac702ddb123f2afc9147b5e"
+      ],
+      [
+        12298,
+        "8b19fba23f6f58ae8345a52a4821b362409973c9053d6f7f991c8216eea75b32",
+        "79736b0ecbd4b12e4294690f4712a6d183c82c234e18944cce72b617db237cc9",
+        "79736b0ecbd4b12e4294690f4712a6d183c82c234e18944cce72b617db237cc9"
+      ],
+      [
+        12299,
+        "ff0185aee757bd82a8009b85042fe557c64f98e5de2d96b787bb59e5dc010e86",
+        "7da4ceb9f8faf73ea11a8e3a04ad9c1c30b7303fe3851056c2901317b609564f",
+        "7da4ceb9f8faf73ea11a8e3a04ad9c1c30b7303fe3851056c2901317b609564f"
+      ],
+      [
+        12300,
+        "49c72f079589dbb5291506f05933a74417f8e0a4f364a29ff1420e2cf325382a",
+        "f73e12ec590f5d3773d6d6d854626d94fff608dc92b4d0209ade37115039f957",
+        "f73e12ec590f5d3773d6d6d854626d94fff608dc92b4d0209ade37115039f957"
+      ],
+      [
+        12301,
+        "d0d66d0c7000a5e6793026517314940088fe1a3659db21dca8c67343e411f3a7",
+        "fd8138af5270476cfde8b4d0b1e5c2344b20006baffdc4b2224059ed8afcbc60",
+        "fd8138af5270476cfde8b4d0b1e5c2344b20006baffdc4b2224059ed8afcbc60"
+      ]
+    ],
+    "mixed-candidate0-trace": [
+      [
+        12296,
+        "d576404d4dd167eb6b7c4bfd099d23177a584aaf109f69574b67b261c225579b",
+        "d2f24c35758e3e4142ea35498eecc998a38c570cab2107570bf7c6c68d4449e6",
+        "d2f24c35758e3e4142ea35498eecc998a38c570cab2107570bf7c6c68d4449e6"
+      ],
+      [
+        12297,
+        "05f3301c08419edf77ac48fbe494bbbda8e28ee382d51485c72e0a243a033166",
+        "91e7576b0dadd2d37c9f5a6b2b02e164d58add60ee2fe55a374137539bed8863",
+        "91e7576b0dadd2d37c9f5a6b2b02e164d58add60ee2fe55a374137539bed8863"
+      ],
+      [
+        12298,
+        "9d82363827662813457f50a9a25de76c20bd7db4db5e30c076646fb8cad6a879",
+        "863df94d9c47661d12f9bc8fabe7795b85fe2258e3b0521d9dfc1199b8b9ce33",
+        "863df94d9c47661d12f9bc8fabe7795b85fe2258e3b0521d9dfc1199b8b9ce33"
+      ],
+      [
+        12299,
+        "95b2ed9bc56d2990f5e51fa3811453db44688714ed40a39217e8d8e196d4d66f",
+        "20cfd068d9b9154615f18c3a689b3c6446aabeeb347dac501ad24914d1de34eb",
+        "20cfd068d9b9154615f18c3a689b3c6446aabeeb347dac501ad24914d1de34eb"
+      ],
+      [
+        12300,
+        "f8c2bb61fdffa75fe7c40f2d4d19b3a23731b34d5b6dd3c8f655b7a698ecf807",
+        "3cc4d90643bebe9a8590584ba28050db3a7bee052091ffb8d33e2b9455993ab8",
+        "3cc4d90643bebe9a8590584ba28050db3a7bee052091ffb8d33e2b9455993ab8"
+      ],
+      [
+        12301,
+        "a4b957cf99cb9eb2f074c50ced98d9250d06e969f052cc2474826cb6d87d7757",
+        "ba44b083e490a0022ee9a2833e9346d4cc6f6efddd3c66dc3541f919b5bdc0b0",
+        "ba44b083e490a0022ee9a2833e9346d4cc6f6efddd3c66dc3541f919b5bdc0b0"
+      ]
+    ]
+  },
+  "ranks": {
+    "0": {
+      "model": {
+        "matches": [
+          {
+            "stage": [
+              0,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "previous-block-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "previous-injection"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "pre-attention-mix"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "previous-block-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "previous-injection"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "pre-attention-mix"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "mlp-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              5,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              6,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "previous-block-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "previous-injection"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "pre-attention-mix"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "mlp-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "mlp-output"
+            ],
+            "exact": false
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": [],
+        "mixed_dispatch": {
+          "1418": 78
+        }
+      },
+      "layer5_gdn": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": true
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      },
+      "layer5_stock_vs_candidate_solo": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": true
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      },
+      "layer5_stock_vs_candidate_mixed": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": false
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      }
+    },
+    "1": {
+      "model": {
+        "matches": [
+          {
+            "stage": [
+              0,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              0,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "previous-block-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "previous-injection"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "pre-attention-mix"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              1,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "previous-block-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "previous-injection"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "pre-attention-mix"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "mlp-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              2,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              3,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "attention-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              4,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              5,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              5,
+              "mlp-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "attention-input"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              6,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              6,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              7,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              8,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              9,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              10,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              11,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              12,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              13,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              14,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              15,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              16,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              17,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              18,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              19,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              20,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              21,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              22,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              23,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              24,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              25,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              26,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              27,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              28,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              29,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              30,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              31,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              32,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              33,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              34,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "previous-block-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "previous-injection"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "pre-attention-mix"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "mlp-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              35,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              36,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              37,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              38,
+              "mlp-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "attention-input"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "attention-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              39,
+              "mlp-output"
+            ],
+            "exact": false
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": [],
+        "mixed_dispatch": {
+          "1418": 78
+        }
+      },
+      "layer5_gdn": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": true
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      },
+      "layer5_stock_vs_candidate_solo": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": true
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      },
+      "layer5_stock_vs_candidate_mixed": {
+        "matches": [
+          {
+            "stage": [
+              null,
+              "projected-qkvz"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "projected-ba"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-qkvz"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-ba"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "entry-convolution-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "entry-recurrent-state"
+            ],
+            "exact": true
+          },
+          {
+            "stage": [
+              null,
+              "post-convolution"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "recurrent-output"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "core-before-norm"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "gate-z"
+            ],
+            "exact": false
+          },
+          {
+            "stage": [
+              null,
+              "gated-norm"
+            ],
+            "exact": false
+          }
+        ],
+        "only_solo": [],
+        "only_mixed": []
+      }
+    }
+  }
+}

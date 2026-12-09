@@ -1,0 +1,279 @@
+{
+  "projection_input_class": {
+    "focal": "unmatched-operands",
+    "peer": "unmatched-operands"
+  },
+  "first_differences": {
+    "focal": {
+      "layer": 2,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    "peer": {
+      "layer": 2,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": false,
+      "peer_exact": false
+    }
+  },
+  "raw_and_wire": {
+    "cross_order": {
+      "focal": {
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "logits": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        },
+        "first_token_change": null,
+        "top_two_margins_at_change": null
+      },
+      "peer": {
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "logits": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        },
+        "first_token_change": null,
+        "top_two_margins_at_change": null
+      }
+    },
+    "same_order": {
+      "focal-first": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": false,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ],
+            "logits": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ]
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": false,
+            "text": false,
+            "logprobs": false,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ],
+            "logits": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ]
+          },
+          "first_token_change": 1,
+          "top_two_margins_at_change": [
+            0.1875,
+            0.875
+          ]
+        }
+      },
+      "focal-last": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": false,
+            "text": false,
+            "logprobs": false,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ],
+            "logits": [
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ]
+          },
+          "first_token_change": 0,
+          "top_two_margins_at_change": [
+            0.0,
+            0.9375
+          ]
+        }
+      }
+    }
+  },
+  "operations": {
+    "focal-first": {
+      "down": {
+        "input_sha256": "227657025e1bde858f8c67e6b2e065ee4296910408bd5d1b471eeb1a1f0b6849",
+        "stock_sha256": "20e5c149b6bab938f31675c4faebe531dd38ccdb296fbc2adb57b97aa89204de",
+        "weight_sha256": "b96534a530757e95b0902c1ee0d1b3548b1592256e790e6548dff93d6a8f615a",
+        "output_sha256": "923442f9914656b0816a7f4372e2761977bed818bdb8b0794229a2ee7bdc5a14",
+        "certified_words": 524288
+      },
+      "shared-gate": {
+        "input_sha256": "ad0bce15cbe9f96c1071ecae2acb1618d43bee79a160828023a30536e4a0d312",
+        "stock_sha256": "53011805aba6aa8fc39121dab85de71c92acff0e8fde0d376d95787f7c8732d2",
+        "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+        "output_sha256": "53011805aba6aa8fc39121dab85de71c92acff0e8fde0d376d95787f7c8732d2",
+        "certified_words": 256
+      },
+      "layer1-down": {
+        "input_sha256": "49e4d7d20f3e220e200059797f645cd1ee21587db3c01fb41efc3d61a0b963d1",
+        "weight_sha256": "3828f9030ee8b3d27e2bf2f3ca1d85c69acea62c14897ae6f88c0e27b3312347",
+        "stock_sha256": "5fd2559110d316804f6f4026579fdf5ba8403675bb175bb9b945e3de4d1f6ee8",
+        "output_sha256": "630191295ef2ad72346d33918d862000340bf5f76ea77436c323a842fafaaaa0",
+        "certified_words": 524288
+      }
+    },
+    "focal-last": {
+      "down": {
+        "input_sha256": "228e9c97a02c76bbd39446ab9b03362c481d1798e9928818d62639442d6cbb41",
+        "stock_sha256": "e83f4d522b390d74da5cb0b2e903f9faca450bcdefed3f65254f03a9e5674735",
+        "weight_sha256": "b96534a530757e95b0902c1ee0d1b3548b1592256e790e6548dff93d6a8f615a",
+        "output_sha256": "590b788186b4380fa277ee540d7608a2e056f5436d862c2e4c5aecbe4f9241d7",
+        "certified_words": 524288
+      },
+      "shared-gate": {
+        "input_sha256": "cef24f5b6ec819f66f4903e31dd013719797abb687eb3081752bdd471d1a0621",
+        "stock_sha256": "c612e27f125ed1cc79f9c09f487ab3bc52249d7871196b042e3ab9424b6e0e90",
+        "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+        "output_sha256": "04c017c8b32fe2aec366f9b69e408d76f52586518bdacba36d9195efbf6e3305",
+        "certified_words": 256
+      },
+      "layer1-down": {
+        "input_sha256": "1852c0cd6391e0c7a533807ca102ab0e20d0d93c2c7b26dc1105b2565ec7d33b",
+        "weight_sha256": "3828f9030ee8b3d27e2bf2f3ca1d85c69acea62c14897ae6f88c0e27b3312347",
+        "stock_sha256": "a5cfd12e652ef71332d2dc7d864952f8f60ed81733c9653d90774e1e9c615d1c",
+        "output_sha256": "956aedb2fec7d51b7880e023440ca624572d1058bf880faa96dc16b755a1733c",
+        "certified_words": 524288
+      }
+    }
+  },
+  "revision": "ef24bebf5e50a82d8c3164cbadeddef11d1a6ba5",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "eager TP1 M256, original layer-zero substitutions plus sealed layer-one down",
+  "control": "shared-family-layer1-heldout.json",
+  "endpoint_restored": true
+}

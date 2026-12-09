@@ -1,0 +1,116 @@
+{
+  "model": "qwen38-ie026",
+  "cache_block_tokens": 2048,
+  "prefill_budget": 8192,
+  "iteration_cutoff": 4096,
+  "cases": [
+    {
+      "cold": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "22443833fe6f36c4ed5bc03ecd72d1f51124380230175f92fcd5532df7e07354",
+        "text_sha256": "4b58880a00dc64f113897d630d6c1e4b2be8e86b74f2d9e4d78735a18d4b2040"
+      },
+      "primer": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 4097,
+        "finish_reason": "length",
+        "output_tokens": 1,
+        "token_sha256": "95bce61a71a78185f4b6f8f25fc6986108043727fe9d9c19dbe44b0081ef928a",
+        "text_sha256": "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
+      },
+      "resumed": {
+        "cached": 4096,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "22443833fe6f36c4ed5bc03ecd72d1f51124380230175f92fcd5532df7e07354",
+        "text_sha256": "4b58880a00dc64f113897d630d6c1e4b2be8e86b74f2d9e4d78735a18d4b2040"
+      },
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    },
+    {
+      "cold": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "6b2c8b2ce391b7ab547a9d799550b374925d98bca4c719d3b942cc9f1c22315d",
+        "text_sha256": "3b576e3c956ecd7a02de336a8febea41967b767ad797d7dc9c4108d6545adbb6"
+      },
+      "primer": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 4097,
+        "finish_reason": "length",
+        "output_tokens": 1,
+        "token_sha256": "f32052a16214ef21410ac61ae02a04d0401e41ba318f8c9523b872e61324e96d",
+        "text_sha256": "f230b8771697da4128c2f1796ced3cffce0f384f5c7379a6f4548ff3f208f0f7"
+      },
+      "resumed": {
+        "cached": 4096,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "6b2c8b2ce391b7ab547a9d799550b374925d98bca4c719d3b942cc9f1c22315d",
+        "text_sha256": "3b576e3c956ecd7a02de336a8febea41967b767ad797d7dc9c4108d6545adbb6"
+      },
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    },
+    {
+      "cold": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "f4d6d4abdfca699fe407b55273663625eb50696ccd2a1021494829896896bdef",
+        "text_sha256": "bc7eb546915b8040cffb86586403cca5078cce650339b82bbdc400748bfeb108"
+      },
+      "primer": {
+        "cached": 0,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 4097,
+        "finish_reason": "length",
+        "output_tokens": 1,
+        "token_sha256": "b3fb49b1592db1e5f5ed9a158ef647cc5d283731d005105cb1a925889491941f",
+        "text_sha256": "e3b3622b2b1aa40a7b10095bdc99ef62bef3496c9e8e707041c9d4887afb188f"
+      },
+      "resumed": {
+        "cached": 4096,
+        "cache_telemetry_present": true,
+        "prompt_tokens": 8203,
+        "finish_reason": "length",
+        "output_tokens": 32,
+        "token_sha256": "f4d6d4abdfca699fe407b55273663625eb50696ccd2a1021494829896896bdef",
+        "text_sha256": "bc7eb546915b8040cffb86586403cca5078cce650339b82bbdc400748bfeb108"
+      },
+      "multi_block_steps": 1,
+      "oversized_steps": 0,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "run": "ie026-qwen38-gdn-telemetry-IC4PnMM1",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "raw_result_sha256": "5352d50a5019af4ad1670dc8cbe808700b04f247cceb55c5720774c9384242f3",
+  "checkpoint_revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "launch_sha256": "546fd2de9c457d1255d2b2334a19403916f22281716956104680d09a57f59d48",
+  "gate_sha256": "45ce32e027470ee3212d364b419f5a596f40e63e4704c7f17b49896c1d9d1f0b",
+  "scope": "Eager TP2, FP8 device KV, aligned hybrid GDN prefix caching, no speculation. Not a throughput or graph parity measurement."
+}

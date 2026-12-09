@@ -1,0 +1,309 @@
+{
+  "baseline": "75ca813b7576bbccaf14e6ed1bfd40f17421704b",
+  "model": "AMD Quark MXFP4",
+  "hardware": "gfx1201 TP2",
+  "graph": "PIECEWISE",
+  "layer": 11,
+  "physical_row": 1215,
+  "packed_rows": 2853,
+  "stock_run": "ie-025-qsa-row-producer-stock-fixed-qHSS2GKw",
+  "canonical_run": "ie-025-qsa-row-producer-canonical-aux0y061",
+  "ranks": {
+    "0": {
+      "geom": {
+        "position": 12095,
+        "sequence_length": 12304,
+        "visible": 3024,
+        "columns": 3078,
+        "backend": "triton"
+      },
+      "changed_key_blocks": [
+        2786,
+        2814,
+        2826,
+        2858
+      ],
+      "changed_score_blocks": [
+        2786,
+        2814,
+        2826,
+        2858
+      ],
+      "score_examples": [
+        {
+          "block": 2786,
+          "stock": 3.0080204010009766,
+          "canonical": 3.0103707313537598
+        },
+        {
+          "block": 2814,
+          "stock": 3.0071730613708496,
+          "canonical": 3.008119821548462
+        },
+        {
+          "block": 2826,
+          "stock": 3.6981089115142822,
+          "canonical": 3.698000907897949
+        },
+        {
+          "block": 2858,
+          "stock": 4.016181468963623,
+          "canonical": 4.017197132110596
+        }
+      ],
+      "displaced_block_scores": [
+        {
+          "block": 463,
+          "stock": 4.017191410064697,
+          "canonical": 4.017191410064697
+        },
+        {
+          "block": 2858,
+          "stock": 4.016181468963623,
+          "canonical": 4.017197132110596
+        }
+      ],
+      "selected_count": [
+        2048,
+        2048
+      ],
+      "order_exact": false,
+      "membership_exact": false,
+      "stock_only": [
+        1852,
+        1853,
+        1854,
+        1855
+      ],
+      "canonical_only": [
+        11432,
+        11433,
+        11434,
+        11435
+      ],
+      "changed_boundaries": [
+        "final-carry",
+        "layer11-attention-output",
+        "layer11-mlp-input",
+        "layer11-mlp-output",
+        "layer12-post-ple",
+        "layer12-attention-input",
+        "layer12-attention-output",
+        "layer12-mlp-input",
+        "layer12-mlp-output",
+        "layer13-post-ple",
+        "layer13-attention-input",
+        "layer13-attention-output",
+        "layer13-mlp-input",
+        "layer13-mlp-output",
+        "layer14-post-ple",
+        "layer14-attention-input",
+        "layer14-attention-output",
+        "layer14-mlp-input",
+        "layer14-mlp-output",
+        "layer15-post-ple",
+        "layer15-attention-input",
+        "layer15-attention-output",
+        "layer15-mlp-input",
+        "layer15-mlp-output",
+        "layer16-post-ple",
+        "layer16-attention-input",
+        "layer16-attention-output",
+        "layer16-mlp-input",
+        "layer16-mlp-output",
+        "layer17-post-ple",
+        "layer17-attention-input",
+        "layer17-attention-output",
+        "layer17-mlp-input",
+        "layer17-mlp-output",
+        "layer18-post-ple",
+        "layer18-attention-input",
+        "layer18-attention-output",
+        "layer18-mlp-input",
+        "layer18-mlp-output",
+        "layer19-post-ple",
+        "layer19-attention-input",
+        "layer19-attention-output",
+        "layer19-mlp-input",
+        "layer19-mlp-output",
+        "layer23-post-ple",
+        "layer23-attention-input",
+        "layer23-attention-output",
+        "layer23-mlp-input",
+        "layer23-mlp-output",
+        "layer27-post-ple",
+        "layer27-attention-input",
+        "layer27-attention-output",
+        "layer27-mlp-input",
+        "layer27-mlp-output",
+        "layer31-post-ple",
+        "layer31-attention-input",
+        "layer31-attention-output",
+        "layer31-mlp-input",
+        "layer31-mlp-output",
+        "layer35-post-ple",
+        "layer35-attention-input",
+        "layer35-attention-output",
+        "layer35-mlp-input",
+        "layer35-mlp-output",
+        "layer39-post-ple",
+        "layer39-attention-input",
+        "layer39-attention-output",
+        "layer39-mlp-input",
+        "layer39-mlp-output",
+        "qsa-selected",
+        "qsa-sparse-output",
+        "qsa-projection-input"
+      ]
+    },
+    "1": {
+      "geom": {
+        "position": 12095,
+        "sequence_length": 12304,
+        "visible": 3024,
+        "columns": 3078,
+        "backend": "triton"
+      },
+      "changed_key_blocks": [
+        2786,
+        2814,
+        2826,
+        2858
+      ],
+      "changed_score_blocks": [
+        2786,
+        2814,
+        2826,
+        2858
+      ],
+      "score_examples": [
+        {
+          "block": 2786,
+          "stock": 3.0080204010009766,
+          "canonical": 3.0103707313537598
+        },
+        {
+          "block": 2814,
+          "stock": 3.0071730613708496,
+          "canonical": 3.008119821548462
+        },
+        {
+          "block": 2826,
+          "stock": 3.6981089115142822,
+          "canonical": 3.698000907897949
+        },
+        {
+          "block": 2858,
+          "stock": 4.016181468963623,
+          "canonical": 4.017197132110596
+        }
+      ],
+      "displaced_block_scores": [
+        {
+          "block": 463,
+          "stock": 4.017191410064697,
+          "canonical": 4.017191410064697
+        },
+        {
+          "block": 2858,
+          "stock": 4.016181468963623,
+          "canonical": 4.017197132110596
+        }
+      ],
+      "selected_count": [
+        2048,
+        2048
+      ],
+      "order_exact": false,
+      "membership_exact": false,
+      "stock_only": [
+        1852,
+        1853,
+        1854,
+        1855
+      ],
+      "canonical_only": [
+        11432,
+        11433,
+        11434,
+        11435
+      ],
+      "changed_boundaries": [
+        "final-carry",
+        "layer11-attention-output",
+        "layer11-mlp-input",
+        "layer11-mlp-output",
+        "layer12-post-ple",
+        "layer12-attention-input",
+        "layer12-attention-output",
+        "layer12-mlp-input",
+        "layer12-mlp-output",
+        "layer13-post-ple",
+        "layer13-attention-input",
+        "layer13-attention-output",
+        "layer13-mlp-input",
+        "layer13-mlp-output",
+        "layer14-post-ple",
+        "layer14-attention-input",
+        "layer14-attention-output",
+        "layer14-mlp-input",
+        "layer14-mlp-output",
+        "layer15-post-ple",
+        "layer15-attention-input",
+        "layer15-attention-output",
+        "layer15-mlp-input",
+        "layer15-mlp-output",
+        "layer16-post-ple",
+        "layer16-attention-input",
+        "layer16-attention-output",
+        "layer16-mlp-input",
+        "layer16-mlp-output",
+        "layer17-post-ple",
+        "layer17-attention-input",
+        "layer17-attention-output",
+        "layer17-mlp-input",
+        "layer17-mlp-output",
+        "layer18-post-ple",
+        "layer18-attention-input",
+        "layer18-attention-output",
+        "layer18-mlp-input",
+        "layer18-mlp-output",
+        "layer19-post-ple",
+        "layer19-attention-input",
+        "layer19-attention-output",
+        "layer19-mlp-input",
+        "layer19-mlp-output",
+        "layer23-post-ple",
+        "layer23-attention-input",
+        "layer23-attention-output",
+        "layer23-mlp-input",
+        "layer23-mlp-output",
+        "layer27-post-ple",
+        "layer27-attention-input",
+        "layer27-attention-output",
+        "layer27-mlp-input",
+        "layer27-mlp-output",
+        "layer31-post-ple",
+        "layer31-attention-input",
+        "layer31-attention-output",
+        "layer31-mlp-input",
+        "layer31-mlp-output",
+        "layer35-post-ple",
+        "layer35-attention-input",
+        "layer35-attention-output",
+        "layer35-mlp-input",
+        "layer35-mlp-output",
+        "layer39-post-ple",
+        "layer39-attention-input",
+        "layer39-attention-output",
+        "layer39-mlp-input",
+        "layer39-mlp-output",
+        "qsa-selected",
+        "qsa-sparse-output",
+        "qsa-projection-input"
+      ]
+    }
+  },
+  "observer_sha256": "86be4b04bc3c8c126f459d92ae92db93ae60a824aba000cb8b2df69db664c0c7",
+  "note": "One observer build failed with an undefined local before any valid trace; corrected fresh run. Both corrected arms reproduced full-span output, committed verifier, and greedy wire controls. Physical page allocation identities are not compared across restarts."
+}

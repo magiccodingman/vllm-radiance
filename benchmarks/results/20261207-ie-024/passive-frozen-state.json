@@ -1,0 +1,716 @@
+{
+  "solo": {
+    "verifier_vs_target": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      }
+    ],
+    "target_vs_frozen": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      }
+    ],
+    "verifier_vs_frozen": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      }
+    ],
+    "state_by_rank": [
+      [
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        }
+      ],
+      [
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        }
+      ]
+    ],
+    "model_boundaries_by_rank": [
+      {
+        "compared": 172,
+        "first_different": null
+      },
+      {
+        "compared": 172,
+        "first_different": null
+      }
+    ]
+  },
+  "mixed": {
+    "verifier_vs_target": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      }
+    ],
+    "target_vs_frozen": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      }
+    ],
+    "verifier_vs_frozen": [
+      {
+        "position": 12296,
+        "logit_exact": true,
+        "head_exact": [
+          true,
+          true
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      }
+    ],
+    "state_by_rank": [
+      [
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        }
+      ],
+      [
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer5-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-ba",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-conv-storage",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": false,
+          "conv_storage_only": true
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-qkvz",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        },
+        {
+          "position": 12297,
+          "boundary": "layer6-entry-recurrent-entry",
+          "captured": [
+            true,
+            true
+          ],
+          "equal_bytes": true,
+          "conv_storage_only": false
+        }
+      ]
+    ],
+    "model_boundaries_by_rank": [
+      {
+        "compared": 172,
+        "first_different": [
+          12297,
+          23,
+          "mlp-output"
+        ]
+      },
+      {
+        "compared": 172,
+        "first_different": [
+          12297,
+          23,
+          "mlp-output"
+        ]
+      }
+    ],
+    "key": [
+      {
+        "position": 12296,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12297,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12298,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12299,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12300,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      },
+      {
+        "position": 12301,
+        "logit_exact": false,
+        "head_exact": [
+          false,
+          false
+        ]
+      }
+    ]
+  }
+}

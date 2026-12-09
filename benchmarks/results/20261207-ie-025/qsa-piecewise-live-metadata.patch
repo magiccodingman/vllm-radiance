@@ -1,0 +1,122 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -888,7 +888,11 @@
+                          row=row, geometry=geometry)
+ 
+ 
+-def qwen4_exp_qsa_with_output(
++from vllm.compilation.breakable_cudagraph import eager_break_during_capture
++
++
++@eager_break_during_capture
++def _qwen4_exp_qsa_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     query: torch.Tensor,
+@@ -912,6 +916,18 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    query: torch.Tensor,
++    key: torch.Tensor,
++    value: torch.Tensor,
++    output: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_with_output_live(hidden_states, positions, query, key, value, output, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_with_output",
+     op_func=qwen4_exp_qsa_with_output,
+@@ -919,7 +935,8 @@
+ )
+ 
+ 
+-def qwen4_exp_qsa_prepare_with_output(
++@eager_break_during_capture
++def _qwen4_exp_qsa_prepare_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     qkv: torch.Tensor,
+@@ -944,6 +961,17 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_prepare_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    qkv: torch.Tensor,
++    output: torch.Tensor,
++    gate: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_prepare_with_output_live(hidden_states, positions, qkv, output, gate, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_prepare_with_output",
+     op_func=qwen4_exp_qsa_prepare_with_output,
+--- a/profile-qsa.py
++++ b/profile-qsa.py
+@@ -1165,7 +1165,7 @@
+ 
+             observe_long_selector(
+                 row_start, q, k_cache, page_table, token_to_req, query_positions,
+-                sequence_lengths, visible_blocks, logits,
++                sequence_lengths, visible_blocks, logits, max_seq_len,
+                 ("aiter-flydsl" if flydsl else "aiter") if use_aiter else "triton",
+             )
+         trace_row = context[2] if context is not None else -1
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -15,7 +15,7 @@
+             hits.zero_()
+ 
+ 
+-def observe(row_start, q, cache, table, token_to_req, positions, lengths, visible, scores, backend):
++def observe(row_start, q, cache, table, token_to_req, positions, lengths, visible, scores, max_seq_len, backend):
+     import torch
+ 
+     size, columns = q.size(0), scores.size(1)
+@@ -40,11 +40,14 @@
+             valid_pages=(pages >= 0) & (pages < cache.size(0)),
+         )
+         state = _STATE.setdefault(size, {})
+-        if row not in state:
++        metadata = (backend, max_seq_len, table.size(1) * page_size)
++        if row not in state or (state[row][2] != metadata
++                               and not torch.cuda.is_current_stream_capturing()):
+             state[row] = ({name: torch.empty_like(value) for name, value in values.items()},
+-                          torch.zeros((), dtype=torch.int32, device=q.device), backend)
+-        buffers, hits, captured_backend = state[row]
+-        if backend != captured_backend or any(buffers[name].shape != value.shape for name, value in values.items()):
++                          torch.zeros((), dtype=torch.int32, device=q.device),
++                          (backend, max_seq_len, table.size(1) * page_size))
++        buffers, hits, captured_metadata = state[row]
++        if metadata != captured_metadata or any(buffers[name].shape != value.shape for name, value in values.items()):
+             raise ValueError("long selector changed backend or score geometry under the same packed shape")
+         for name, value in values.items():
+             buffers[name].copy_(value)
+@@ -62,7 +65,7 @@
+     for case, row in zip(scope["logical"], LAST_ROWS[size], strict=True):
+         if row not in state or state[row][1].item() != 1:
+             raise ValueError("long selector observation did not execute exactly once")
+-        buffers, _, backend = state[row]
++        buffers, _, (backend, max_seq_len, table_capacity) = state[row]
+         position, length, visible = buffers["geometry"].tolist()
+         columns = buffers["scores"].numel()
+         count = max(0, min(visible, columns))
+@@ -70,7 +73,8 @@
+         scores = buffers["scores"][:count].contiguous().cpu()
+         score_bytes = scores.view(torch.uint8).reshape(count, scores.element_size()).numpy()
+         reports[case] = dict(position=position, sequence_length=length, visible=visible, columns=columns,
+-                             backend=backend, invalid_visible_pages=int((~buffers["valid_pages"][:count]).sum()),
++                             backend=backend, max_seq_len=max_seq_len, table_capacity=table_capacity,
++                             invalid_visible_pages=int((~buffers["valid_pages"][:count]).sum()),
+                              finite_visible_scores=int(scores.isfinite().sum()),
+                              key_groups=[sha256(key.tobytes()).hexdigest() for key in keys],
+                              score_groups=[sha256(score.tobytes()).hexdigest() for score in score_bytes])

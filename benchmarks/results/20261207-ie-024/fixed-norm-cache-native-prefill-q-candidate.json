@@ -1,0 +1,636 @@
+{
+  "observer_exact": false,
+  "position": 12305,
+  "arms": [
+    {
+      "rank": 0,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 94,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3078,
+          "rows": 2853,
+          "scored_rows": 2853,
+          "column_stride": 3078,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 94,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3078,
+          "rows": 2853,
+          "scored_rows": 2853,
+          "column_stride": 3078,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "candidate_vs_stock_baseline": {
+        "dispatched": true,
+        "raw": {
+          "input": true,
+          "raw-q": false,
+          "raw-k": true
+        },
+        "selector": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        },
+        "state": false,
+        "logits": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  ]
+}

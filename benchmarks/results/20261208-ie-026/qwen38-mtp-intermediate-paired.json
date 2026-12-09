@@ -1,0 +1,188 @@
+{
+  "original": "ie026-qwen38-intermediate-state-XLylZjLR",
+  "paired": "ie026-qwen38-intermediate-family-Evjo5uQf",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "verifier_window": [
+    {
+      "rank": 0,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "rank": 0,
+      "step": 2,
+      "position": 18,
+      "accepted_tokens": 3,
+      "recurrent_input_slot_offset": 2,
+      "convolution_history_start": 2,
+      "consumed_recurrent_exact": true,
+      "consumed_convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slots_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "rank": 0,
+      "step": 3,
+      "position": 22,
+      "accepted_tokens": 4,
+      "recurrent_input_slot_offset": 3,
+      "convolution_history_start": 3,
+      "consumed_recurrent_exact": true,
+      "consumed_convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slots_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "rank": 1,
+      "step": 2,
+      "position": 18,
+      "accepted_tokens": 3,
+      "recurrent_input_slot_offset": 2,
+      "convolution_history_start": 2,
+      "consumed_recurrent_exact": true,
+      "consumed_convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slots_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "position": 22,
+      "accepted_tokens": 4,
+      "recurrent_input_slot_offset": 3,
+      "convolution_history_start": 3,
+      "consumed_recurrent_exact": true,
+      "consumed_convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slots_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "guarded_runner_exit": 0,
+  "restored_endpoint_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "restored_endpoint_health_http": 200,
+  "lease_released": true
+}

@@ -1,0 +1,198 @@
+{
+  "run": "ie026-mhm-projection-family-8qquMqSH",
+  "image_id": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "mhm_source_manifest_sha256": "c50be0d0fa3e8f6ad4eeb45875e34b9ae47b11eeed1ef83339a374e6f897d8d9",
+  "stack_commit": "a9e4147935e7b9ca627a4fbbb0ebf15647dd95cc",
+  "sources": {
+    "target/launch.sh": "55b521286001a03713ecc04a5f4dacbf9a16e9b3f0a8375e0e192a9d7a6e499c",
+    "target/inputs.sha256": "8df05a14acd28511f858e2041ce0c6c64a733895ee5cb3196b8d58acbc5e5aff",
+    "screen_mhm_projection_family.py": "62a2a410e63909c3291172ae89152c9f55c7744d338379c7b13446b3c9b9fd8d",
+    "bf16_dual_wmma_prefill.py": "362363cc3603bc9dedc754e3c59ce201d67644beed3edb90a6b913d6283cf60a",
+    "bf16_integer_tiles.py": "cfa9ba25424d1fc8a9417bf4ff559b2cbc9de289d7fcdb727c52d07f778a97d6",
+    "invariant_bf16_screen.py": "6ee7d4546c29139f64226f3d506de30760d1077d7c03102d9302fb8ec4f7a91d",
+    "bf16_dot_reference.py": "bd1c1820613d6f9d041524a2afb6a4299137df7b11209050576f5d4f496178ca"
+  },
+  "method": "Nine CUDA event intervals after two warmups. Installed stock allocates its output; MHM modes reuse their output. Timing is isolated packed operation only.",
+  "ranks": {
+    "0": {
+      "gdn_qkvz": {
+        "reference_rows": 64,
+        "reference_words": 393216,
+        "focal_rows": 1424,
+        "stock_placement_different_words": 102,
+        "candidate_placement_different_words": {
+          "dual": 0,
+          "group2": 0
+        },
+        "cells": {
+          "2718": {
+            "stock_ms": 0.5601760149002075,
+            "stock_reference_different_words": 102,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.8041689991950989,
+                "reference_different_words": 90,
+                "native_different_words": 2101
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.783249020576477,
+                "reference_different_words": 41,
+                "native_different_words": 2112
+              }
+            }
+          },
+          "2725": {
+            "stock_ms": 0.5645859837532043,
+            "stock_reference_different_words": 110,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.7884079813957214,
+                "reference_different_words": 90,
+                "native_different_words": 2121
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.7832090258598328,
+                "reference_different_words": 41,
+                "native_different_words": 2122
+              }
+            }
+          }
+        }
+      },
+      "main_qkv": {
+        "reference_rows": 21,
+        "reference_words": 96768,
+        "focal_rows": 28,
+        "stock_placement_different_words": 18,
+        "candidate_placement_different_words": {
+          "dual": 0,
+          "group2": 0
+        },
+        "cells": {
+          "2718": {
+            "stock_ms": 0.44341498613357544,
+            "stock_reference_different_words": 14,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.6042869687080383,
+                "reference_different_words": 11,
+                "native_different_words": 22
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.599166989326477,
+                "reference_different_words": 8,
+                "native_different_words": 19
+              }
+            }
+          },
+          "2725": {
+            "stock_ms": 0.4182949960231781,
+            "stock_reference_different_words": 12,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.6074069738388062,
+                "reference_different_words": 11,
+                "native_different_words": 24
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.5970060229301453,
+                "reference_different_words": 8,
+                "native_different_words": 23
+              }
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "gdn_qkvz": {
+        "reference_rows": 50,
+        "reference_words": 307200,
+        "focal_rows": 1424,
+        "stock_placement_different_words": 64,
+        "candidate_placement_different_words": {
+          "dual": 0,
+          "group2": 0
+        },
+        "cells": {
+          "2718": {
+            "stock_ms": 0.5457760095596313,
+            "stock_reference_different_words": 80,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.8036900162696838,
+                "reference_different_words": 61,
+                "native_different_words": 2002
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.7946500182151794,
+                "reference_different_words": 22,
+                "native_different_words": 1968
+              }
+            }
+          },
+          "2725": {
+            "stock_ms": 0.5385169982910156,
+            "stock_reference_different_words": 83,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.7977690100669861,
+                "reference_different_words": 61,
+                "native_different_words": 1999
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.7727689743041992,
+                "reference_different_words": 22,
+                "native_different_words": 1965
+              }
+            }
+          }
+        }
+      },
+      "main_qkv": {
+        "reference_rows": 20,
+        "reference_words": 92160,
+        "focal_rows": 28,
+        "stock_placement_different_words": 24,
+        "candidate_placement_different_words": {
+          "dual": 0,
+          "group2": 0
+        },
+        "cells": {
+          "2718": {
+            "stock_ms": 0.42074498534202576,
+            "stock_reference_different_words": 21,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.5772870182991028,
+                "reference_different_words": 16,
+                "native_different_words": 23
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.5884469747543335,
+                "reference_different_words": 2,
+                "native_different_words": 23
+              }
+            }
+          },
+          "2725": {
+            "stock_ms": 0.4089750051498413,
+            "stock_reference_different_words": 20,
+            "modes": {
+              "dual": {
+                "preallocated_operation_ms": 0.6088870167732239,
+                "reference_different_words": 16,
+                "native_different_words": 21
+              },
+              "group2": {
+                "preallocated_operation_ms": 0.6120880246162415,
+                "reference_different_words": 2,
+                "native_different_words": 23
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

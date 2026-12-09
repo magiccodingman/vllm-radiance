@@ -1,0 +1,24 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -359,7 +359,14 @@
+-            if spans and not path.exists():
+-                weight_path = capture_dir / f"hc-gemm-weight-rank{rank}.pt"
+-                if not weight_path.exists():
+-                    torch.save(self.input_mix_weight_up.weight.detach().cpu(), weight_path)
+-                torch.save({"lowrank": lowrank.detach().cpu().contiguous(),
+-                            "gate": gate.detach().cpu().contiguous(),
+-                            "spans": spans}, path)
++            if spans and not path.exists() and label == "1-device-a-resume":
++                offset = lowrank.shape[0] - 1737
++                if offset in (0, 1) and spans == [(offset, lowrank.shape[0])]:
++                    weight_path = capture_dir / f"hc-gemm-weight-rank{rank}.pt"
++                    if not weight_path.exists():
++                        torch.save(self.input_mix_weight_up.weight.detach().cpu(), weight_path)
++                    torch.save({"lowrank": lowrank.detach().cpu().contiguous(),
++                                "gate": gate.detach().cpu().contiguous(),
++                                "spans": spans}, path)
++                    mixed = hc_gate_mix(xn, gate, self.hc_count)
++                    torch.save({"normalized": xn.detach().cpu().contiguous(),
++                                "mixed": mixed.detach().cpu().contiguous()},
++                               capture_dir / f"hc-native-{label}-rank{rank}-m{lowrank.shape[0]}.pt")
++                    return hidden_states, mixed, injection

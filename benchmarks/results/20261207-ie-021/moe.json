@@ -1,0 +1,69 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "exact": {
+        "mlp-input": true,
+        "moe-followon-fused-experts-output": false,
+        "moe-followon-router-input": true,
+        "moe-followon-router-logits": true,
+        "moe-followon-shared-down_proj": true,
+        "moe-followon-shared-expert-output": true,
+        "moe-followon-shared-expert_gate": true,
+        "moe-followon-shared-gate_up_proj": true
+      },
+      "solo_order": [
+        "mlp-input",
+        "moe-followon-shared-gate_up_proj",
+        "moe-followon-shared-down_proj",
+        "moe-followon-shared-expert_gate",
+        "moe-followon-shared-expert-output",
+        "moe-followon-router-input",
+        "moe-followon-router-logits",
+        "moe-followon-fused-experts-output"
+      ],
+      "mixed_order": [
+        "mlp-input",
+        "moe-followon-router-input",
+        "moe-followon-router-logits",
+        "moe-followon-shared-gate_up_proj",
+        "moe-followon-shared-down_proj",
+        "moe-followon-shared-expert_gate",
+        "moe-followon-shared-expert-output",
+        "moe-followon-fused-experts-output"
+      ]
+    },
+    "1": {
+      "exact": {
+        "mlp-input": true,
+        "moe-followon-fused-experts-output": false,
+        "moe-followon-router-input": true,
+        "moe-followon-router-logits": true,
+        "moe-followon-shared-down_proj": false,
+        "moe-followon-shared-expert-output": false,
+        "moe-followon-shared-expert_gate": true,
+        "moe-followon-shared-gate_up_proj": false
+      },
+      "solo_order": [
+        "mlp-input",
+        "moe-followon-shared-gate_up_proj",
+        "moe-followon-shared-down_proj",
+        "moe-followon-shared-expert_gate",
+        "moe-followon-shared-expert-output",
+        "moe-followon-router-input",
+        "moe-followon-router-logits",
+        "moe-followon-fused-experts-output"
+      ],
+      "mixed_order": [
+        "mlp-input",
+        "moe-followon-router-input",
+        "moe-followon-router-logits",
+        "moe-followon-shared-gate_up_proj",
+        "moe-followon-shared-down_proj",
+        "moe-followon-shared-expert_gate",
+        "moe-followon-shared-expert-output",
+        "moe-followon-fused-experts-output"
+      ]
+    }
+  }
+}

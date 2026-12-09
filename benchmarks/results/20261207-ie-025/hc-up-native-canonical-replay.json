@@ -1,0 +1,365 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "custody_receipt": "hc-up-native-capture.json",
+  "scope": "Offline native gate mix on original live normalized inputs. Replace the seven equal-input stock-disputed rows only; all other words retain their native output.",
+  "payload_sha256": {
+    "rank0-m1737.pt": "2c4fadc4b3a5b646f934d5103bd376339d719106a89bf9bb20602b8d05b9afd2",
+    "rank0-m1738.pt": "00b684685a7aa1b084f4575853f9eb45fec449e4c5b7e5ca0cb65138a55a34e1",
+    "rank1-m1737.pt": "51de2e6cb69b65803d6a1da3015b655feb4deeb5503ec20454a0b7aa7ca711ea",
+    "rank1-m1738.pt": "7136a6872d223e947aabdd64b1a9c2fa80735bd3339dfb76b384af9be039f9a1"
+  },
+  "devices": {
+    "renderD128": [
+      {
+        "rank": 0,
+        "focal_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "certificate": [
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          }
+        ],
+        "canonical_focal_placement": {
+          "words": 0,
+          "rows": 0,
+          "maximum_absolute": 0.0
+        },
+        "arms": [
+          {
+            "m": 1737,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 2,
+              "rows": 2,
+              "maximum_absolute": 0.00048828125
+            },
+            "expected_output_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+          },
+          {
+            "m": 1738,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 1,
+              "rows": 1,
+              "maximum_absolute": 6.103515625e-05
+            },
+            "expected_output_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "focal_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "certificate": [
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          }
+        ],
+        "canonical_focal_placement": {
+          "words": 0,
+          "rows": 0,
+          "maximum_absolute": 0.0
+        },
+        "arms": [
+          {
+            "m": 1737,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 2,
+              "rows": 2,
+              "maximum_absolute": 0.00048828125
+            },
+            "expected_output_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+          },
+          {
+            "m": 1738,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 1,
+              "rows": 1,
+              "maximum_absolute": 6.103515625e-05
+            },
+            "expected_output_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+          }
+        ]
+      }
+    ],
+    "renderD129": [
+      {
+        "rank": 0,
+        "focal_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "certificate": [
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          }
+        ],
+        "canonical_focal_placement": {
+          "words": 0,
+          "rows": 0,
+          "maximum_absolute": 0.0
+        },
+        "arms": [
+          {
+            "m": 1737,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 2,
+              "rows": 2,
+              "maximum_absolute": 0.00048828125
+            },
+            "expected_output_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+          },
+          {
+            "m": 1738,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 1,
+              "rows": 1,
+              "maximum_absolute": 6.103515625e-05
+            },
+            "expected_output_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "focal_rows": [
+          127,
+          639,
+          767,
+          895,
+          1023,
+          1151,
+          1535
+        ],
+        "certificate": [
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          },
+          {
+            "words": 14336,
+            "fp64_interval_certified": 14336,
+            "exact_rational_checks": 0,
+            "rational_coordinates": [],
+            "failed_coordinates": []
+          }
+        ],
+        "canonical_focal_placement": {
+          "words": 0,
+          "rows": 0,
+          "maximum_absolute": 0.0
+        },
+        "arms": [
+          {
+            "m": 1737,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 2,
+              "rows": 2,
+              "maximum_absolute": 0.00048828125
+            },
+            "expected_output_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+          },
+          {
+            "m": 1738,
+            "frozen_projection": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "frozen_mix": {
+              "words": 0,
+              "rows": 0,
+              "maximum_absolute": 0.0
+            },
+            "stock_to_canonical": {
+              "words": 1,
+              "rows": 1,
+              "maximum_absolute": 6.103515625e-05
+            },
+            "expected_output_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+          }
+        ]
+      }
+    ]
+  }
+}

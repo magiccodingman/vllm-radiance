@@ -1,0 +1,57 @@
+--- a/ie026_gdn_boundary.py
++++ b/ie026_gdn_boundary.py
+@@ -32,6 +32,13 @@
+             raise ValueError(f"incompatible focal layout at {site}")
+         result.append([digest(value[i]) for i in frame["indices"]])
+     frame["rows"][site]=result
++    if site == "convolution_split":
++        if "private_convolution_inputs" not in frame or len(values) != 3:
++            raise ValueError("convolution output lacks authenticated entry operands")
++        frame["private_convolution_outputs"] = [
++            tuple(value[index].detach().cpu().contiguous().reshape(-1) for value in values)
++            for index in frame["indices"]
++        ]
+ 
+ 
+ def states(prefix,site,conv,ssm,indices,accepted):
+@@ -52,6 +59,16 @@
+ 
+ 
+ def emit(frame,rank,step):
++    operands = frame.get("private_convolution_inputs")
++    outputs = frame.get("private_convolution_outputs")
++    if operands is not None or outputs is not None:
++        if len(operands or ()) != len(frame["positions"]) or len(outputs or ()) != len(frame["positions"]):
++            raise ValueError("incomplete private convolution replay frame")
++        for position, entry, qkv in zip(frame["positions"], operands, outputs, strict=True):
++            path = Path(f"/ie026-capture/conv-rank{rank}-pos{position}.pt")
++            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
++            with os.fdopen(os.open(path, flags, 0o600), "wb") as private:
++                torch.save(dict(rank=rank, position=position, entry=entry, qkv=qkv), private)
+     path=Path(f"/ie026-capture/gdn0-rank{rank}.jsonl")
+     fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_APPEND,0o600)
+     with os.fdopen(fd,"a") as log:
+@@ -73,6 +90,11 @@
+     left, weights, biases = [], [], []
+     weight_digest = digest(weight)
+     bias_digest = None if bias is None else digest(bias)
++    captures = []
++    if not 0 < mixed.shape[-1] <= 16384 or weight.shape[0] != mixed.shape[-1]:
++        raise ValueError("convolution channel span exceeds private capture bound")
++    packed_weight = weight.detach().cpu().contiguous()
++    packed_bias = None if bias is None else bias.detach().cpu().contiguous()
+     for index in frame["indices"]:
+         if not start <= index < stop:
+             raise ValueError("focal row outside the admitted convolution partition")
+@@ -82,4 +104,11 @@
+         left.append(digest(window))
+         weights.append(weight_digest)
+         biases.append(bias_digest)
++        captures.append(dict(current=mixed[index].detach().cpu().contiguous(),
++                             history=window.detach().cpu().contiguous(),
++                             weight=packed_weight, bias=packed_bias,
++                             storage_shape=tuple(storage.shape), storage_strides=tuple(storage.stride()),
++                             mixed_strides=tuple(mixed.stride()),
++                             accepted=accepted, verifier_offset=index-start))
+     frame["rows"]["convolution_operands"] = [left, weights, biases]
++    frame["private_convolution_inputs"] = captures

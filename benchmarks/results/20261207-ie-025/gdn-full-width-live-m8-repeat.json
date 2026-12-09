@@ -1,0 +1,122 @@
+{
+  "serving_revision": "947109acd22045df4f87972532be00c03a05ce46",
+  "assessor_revision": "0bf87a3cef3dbe64d9a11cd0acf197b272ed05bc",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "One synthetic 8-token TP1 prefill, ABAB repeats, sealed GDN layers 12/16/20. Complete emitted raw head inputs and driver logits. Within-mode raw and visible outputs exact; candidate-to-stock parity fails from the first emitted row.",
+  "prior_wire_receipt": "gdn-full-width-live-pinned.json",
+  "wire_sha256": [
+    "9f0798ec4fe9bca94d55c9eb4c257645c479dfe5dd5aeb6011d287f20160da3a",
+    "32a68ac67eb1a3f172563fdb6f1c34e038da04b52289e4c78a4f2e4c408cf752",
+    "9f0798ec4fe9bca94d55c9eb4c257645c479dfe5dd5aeb6011d287f20160da3a",
+    "32a68ac67eb1a3f172563fdb6f1c34e038da04b52289e4c78a4f2e4c408cf752"
+  ],
+  "runner_overlay_sha256": "861978e8816fd6812ccf832020cabaf40fca3d312622f5a7f6f060763c25bd22",
+  "raw_sha256": {
+    "head": "0028af8acedaf64a41002b40aef45a4ba5601e104d0f76e47744c6059230fb57",
+    "logits": "1c9ad9a082109f219cb08f2d3b3cc285c1837acff6652fef92024b74741debde"
+  },
+  "projections": [
+    {
+      "layer": 12,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "5aea0f28976ab55cfb53b99c4806ba04d0f69753a5e8b7bef739a98dc9146981",
+      "stock_sha256": "cc85e4e35d6c4a9d9ce836f48623836030451baa39502176c831ffb6578f4d59",
+      "output_sha256": "6b7e5e24224b18dbde37c2f4340c492434a87fdd3d5d3d7ce320dd3ed2ae783b"
+    },
+    {
+      "layer": 16,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "fb1f68300e12e08328a8e15d2065047c84ea49bd176dd220719514e042abf82a",
+      "stock_sha256": "7640db5765497da3f3a432bf00049030fad7cf460c6973c2137aeedd18592089",
+      "output_sha256": "ae14757acd27f466a792bb1543e7599676037d46473c6a9497c306f545df5cc2"
+    },
+    {
+      "layer": 20,
+      "rows": 8,
+      "changed_from_packed_stock": 14,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "c15578b4f2c07e86b76efefe124a20198f6b493da7b87ae4944f0cb378cfa17b",
+      "stock_sha256": "52db5b5efbe6b88298fbd58f8757a8c37a6246099e4944b44843d0caae14d3d0",
+      "output_sha256": "7af27dd82fb6be3f60a69a3c1f90ca80f6a9ca5387e86032b9d47cdefd75820d"
+    },
+    {
+      "layer": 12,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "5aea0f28976ab55cfb53b99c4806ba04d0f69753a5e8b7bef739a98dc9146981",
+      "stock_sha256": "cc85e4e35d6c4a9d9ce836f48623836030451baa39502176c831ffb6578f4d59",
+      "output_sha256": "6b7e5e24224b18dbde37c2f4340c492434a87fdd3d5d3d7ce320dd3ed2ae783b"
+    },
+    {
+      "layer": 16,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "fb1f68300e12e08328a8e15d2065047c84ea49bd176dd220719514e042abf82a",
+      "stock_sha256": "7640db5765497da3f3a432bf00049030fad7cf460c6973c2137aeedd18592089",
+      "output_sha256": "ae14757acd27f466a792bb1543e7599676037d46473c6a9497c306f545df5cc2"
+    },
+    {
+      "layer": 20,
+      "rows": 8,
+      "changed_from_packed_stock": 14,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "c15578b4f2c07e86b76efefe124a20198f6b493da7b87ae4944f0cb378cfa17b",
+      "stock_sha256": "52db5b5efbe6b88298fbd58f8757a8c37a6246099e4944b44843d0caae14d3d0",
+      "output_sha256": "7af27dd82fb6be3f60a69a3c1f90ca80f6a9ca5387e86032b9d47cdefd75820d"
+    }
+  ],
+  "raw": {
+    "head": {
+      "stock_repeat_exact": true,
+      "candidate_repeat_exact": true,
+      "changed_positions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    "logits": {
+      "stock_repeat_exact": true,
+      "candidate_repeat_exact": true,
+      "changed_positions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  },
+  "wire": {
+    "stock_repeat_exact": true,
+    "candidate_repeat_exact": true,
+    "stock_candidate_exact": false,
+    "stock_candidate_token_ids_exact": true
+  }
+}

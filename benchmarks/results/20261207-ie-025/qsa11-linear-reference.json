@@ -1,0 +1,402 @@
+{
+  "run": "ie-025-qsa11-reference-PriC1W40",
+  "frozen_verifier_exact": true,
+  "records": [
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 2029,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 2055,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 2029,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 2055,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 607,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 633,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "70db4021d5ecbe5fb0b8087e5f86bed87c71485885ea46f2ca9460dd8c865541",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 2029,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 2055,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 2029,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 2055,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "target": "key",
+      "exact_to_canonical_baseline": true,
+      "row": 607,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 0
+        }
+      },
+      "sha256": {
+        "weight": "2981e180eed2a971ac4693f51126a73ed2d6c62ae6a2ce870f5ea657a494d969",
+        "stock_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "stock_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_one": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+        "canonical_packed": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+      }
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "target": "query",
+      "exact_to_canonical_baseline": true,
+      "row": 633,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "metrics": {
+        "stock": {
+          "geometry_differences": 1,
+          "stock_target_differences": 0,
+          "target_vs_fp64_differences": 0,
+          "alternate_vs_fp64_differences": 1
+        },
+        "canonical": {
+          "geometry_differences": 0,
+          "stock_target_differences": 1,
+          "target_vs_fp64_differences": 1,
+          "alternate_vs_fp64_differences": 1
+        }
+      },
+      "sha256": {
+        "weight": "b35c1264bc81d843e56bb00c9013c34aa46938f12b478efd02531158c9b5dece",
+        "stock_one": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "stock_packed": "70db4021d5ecbe5fb0b8087e5f86bed87c71485885ea46f2ca9460dd8c865541",
+        "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989",
+        "canonical_one": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+        "canonical_packed": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681"
+      }
+    }
+  ]
+}

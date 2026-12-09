@@ -1,0 +1,7 @@
+--- a/ple_layer.py
++++ b/ple_layer.py
+@@ -823,0 +824,4 @@
++        if watch:
++            from ple_causal import replace_rows
++
++            replace_rows(embeddings, kv)

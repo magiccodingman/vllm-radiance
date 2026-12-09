@@ -1,0 +1,243 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "overlay_sha256": "cc224ef284485dcb2b427edce375dac5588aad7713cb27d294310f408592b665",
+  "overlay_parent_sha256": "ae365b0160f79861d5cc10800fdcfc9abd78db628a6ef39bdf38e47329ffa09c",
+  "prior_capture": "hc-up-native-capture.json",
+  "complementary_arm": "hc-up-causal-m1737.json",
+  "canonical_payload": "hc-up-native-canonical-replay.json",
+  "scope": "Historical Qwen4 FP8 TP2 eager replay; seven owner rows only at M1738. M1737 executes stock. Returned top logprobs are sparse API evidence. Recurrent-state effect remains unmeasured.",
+  "affected_request": {
+    "client_index": 1,
+    "first_changed_output_position_one_based": 4,
+    "stock_tokens": 12,
+    "candidate_tokens": 4,
+    "stock_finish": "length",
+    "candidate_finish": "stop"
+  },
+  "evidence": {
+    "markers": [
+      {
+        "rank": 0,
+        "m": 1738,
+        "indices": [
+          128,
+          640,
+          768,
+          896,
+          1024,
+          1152,
+          1536
+        ],
+        "mix_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+      },
+      {
+        "rank": 1,
+        "m": 1738,
+        "indices": [
+          128,
+          640,
+          768,
+          896,
+          1024,
+          1152,
+          1536
+        ],
+        "mix_sha256": "7a836a9b786279e8694b81c83e0c526864a354e251683f08bfdfc36361178145"
+      }
+    ],
+    "pairs": [
+      {
+        "repeat": 0,
+        "arm": "device-a",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      },
+      {
+        "repeat": 0,
+        "arm": "device-b",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "arm": "device-a",
+        "intervention": true,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 12,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": false,
+            "text_exact": false,
+            "finish_exact": false,
+            "cache_exact": true,
+            "returned_logprobs_exact": false,
+            "common_history_steps": 4,
+            "selected_max_delta": 0.3602534234523773,
+            "common_top_max_delta": 1.48445463180542,
+            "top_support_changed_positions": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "arm": "device-b",
+        "intervention": false,
+        "stock_peak": 2,
+        "candidate_peak": 2,
+        "clients": [
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 4,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          },
+          {
+            "ids_exact": true,
+            "text_exact": true,
+            "finish_exact": true,
+            "cache_exact": true,
+            "returned_logprobs_exact": true,
+            "common_history_steps": 4,
+            "selected_max_delta": 0.0,
+            "common_top_max_delta": 0.0,
+            "top_support_changed_positions": []
+          }
+        ]
+      }
+    ],
+    "traces": {
+      "0": {
+        "matched_coordinates": 30,
+        "stock_only": 0,
+        "candidate_only": 0,
+        "changes": [
+          {
+            "stage": "hc-output-mix",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-input",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-output",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          }
+        ]
+      },
+      "1": {
+        "matched_coordinates": 30,
+        "stock_only": 0,
+        "candidate_only": 0,
+        "changes": [
+          {
+            "stage": "hc-output-mix",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-input",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          },
+          {
+            "stage": "mlp-output",
+            "layer": 0,
+            "start": 10560,
+            "end": 12296,
+            "stock_events": 1,
+            "candidate_events": 1
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1004 @@
+{
+  "fidelity": {
+    "mixed-0": true,
+    "solo-0": true,
+    "solo-trace": true,
+    "mixed-trace": true,
+    "mixed-1": true,
+    "solo-1": true
+  },
+  "focal_receipts": {
+    "mixed-0": {
+      "position": 12298,
+      "logit": "bf1f0c51b1fbca96f49015c234a99cabf274cdf4b27091a7228518f5f2d5dea5",
+      "head": [
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658",
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ],
+          [
+            "key",
+            10880,
+            1417,
+            0
+          ]
+        ]
+      ]
+    },
+    "solo-0": {
+      "position": 12298,
+      "logit": "01cbc8cda9e1c82b013439598a2ad39c6813b3363f88d23985446ee86d959dd7",
+      "head": [
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c",
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ]
+        ]
+      ]
+    },
+    "solo-trace": {
+      "position": 12298,
+      "logit": "01cbc8cda9e1c82b013439598a2ad39c6813b3363f88d23985446ee86d959dd7",
+      "head": [
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c",
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ]
+        ]
+      ]
+    },
+    "mixed-trace": {
+      "position": 12298,
+      "logit": "bf1f0c51b1fbca96f49015c234a99cabf274cdf4b27091a7228518f5f2d5dea5",
+      "head": [
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658",
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ],
+          [
+            "key",
+            10880,
+            1417,
+            0
+          ]
+        ]
+      ]
+    },
+    "mixed-1": {
+      "position": 12298,
+      "logit": "bf1f0c51b1fbca96f49015c234a99cabf274cdf4b27091a7228518f5f2d5dea5",
+      "head": [
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658",
+        "58b57bd5856f447510904ee452f26c0502f4e994c3d70cb55118491396b0f658"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ],
+          [
+            "key",
+            10880,
+            1417,
+            0
+          ]
+        ]
+      ]
+    },
+    "solo-1": {
+      "position": 12298,
+      "logit": "01cbc8cda9e1c82b013439598a2ad39c6813b3363f88d23985446ee86d959dd7",
+      "head": [
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c",
+        "4b2beaffe05d488a9bd9022ccace90484ef1b4df04236756690c3da92d026e3c"
+      ],
+      "steps": [
+        [
+          [
+            "timestamp",
+            12298,
+            1,
+            0
+          ]
+        ]
+      ]
+    }
+  },
+  "ranks": {
+    "0": {
+      "dispatch": [
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        }
+      ],
+      "unmatched_boundaries": [
+        [],
+        []
+      ],
+      "measurements": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "a0196b508f8aed62fb4364c706520c969353522af35cd8b8f6a4f7f250a46ce8"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "a0196b508f8aed62fb4364c706520c969353522af35cd8b8f6a4f7f250a46ce8"
+          }
+        },
+        {
+          "boundary": "attention",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "attention",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "395642368894b50ad349f06f2a6083558ac6995805dc4eb3350e590cd18e3992"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "attention",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "395642368894b50ad349f06f2a6083558ac6995805dc4eb3350e590cd18e3992"
+          }
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "59cc5b2467269386f1f76e19f8d778c7f200d1d7859c421ac30106def8c3cf01"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "59cc5b2467269386f1f76e19f8d778c7f200d1d7859c421ac30106def8c3cf01"
+          }
+        },
+        {
+          "boundary": "normalize",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "normalize",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "normalize",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0"
+          }
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "down",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "down",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde"
+          }
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "silu",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1,
+            "strides": [
+              256,
+              1
+            ],
+            "sha256": "7fa8ac59512b719b155fdc8b8cbbd8e704f781c835f0ae6b86944cec249c2cd5"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "silu",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              256,
+              1
+            ],
+            "sha256": "922dd8f9fff535cf5cbd41ca7abe15c26fce623193aeaf71b1692b0296c82b86"
+          }
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "5845e912d0b0a61ad3e1ad1b5e8bd373e481505ce6d93a331cccdd6e7538d038"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "5e479c150ba710288d7855b02078e401f0951d6eabcff2d71a6dd1521527e412"
+          }
+        },
+        {
+          "boundary": "result-residual",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+          }
+        },
+        {
+          "boundary": "result-mlp-input",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-mlp-input",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "def40c0749ce20b7416dce7022b62473d0bf73a503e01032a04f4c43fd2c1eb4"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-mlp-input",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "8f67e0dcddb12a918e847f616e8f227b7bcfab531d58dc64fe67339038322665"
+          }
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "result-injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+          }
+        }
+      ]
+    },
+    "1": {
+      "dispatch": [
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        }
+      ],
+      "unmatched_boundaries": [
+        [],
+        []
+      ],
+      "measurements": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "a0196b508f8aed62fb4364c706520c969353522af35cd8b8f6a4f7f250a46ce8"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "a0196b508f8aed62fb4364c706520c969353522af35cd8b8f6a4f7f250a46ce8"
+          }
+        },
+        {
+          "boundary": "attention",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "attention",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "395642368894b50ad349f06f2a6083558ac6995805dc4eb3350e590cd18e3992"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "attention",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "395642368894b50ad349f06f2a6083558ac6995805dc4eb3350e590cd18e3992"
+          }
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "59cc5b2467269386f1f76e19f8d778c7f200d1d7859c421ac30106def8c3cf01"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "59cc5b2467269386f1f76e19f8d778c7f200d1d7859c421ac30106def8c3cf01"
+          }
+        },
+        {
+          "boundary": "normalize",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "normalize",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "normalize",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0"
+          }
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "down",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "down",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde"
+          }
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "silu",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1,
+            "strides": [
+              256,
+              1
+            ],
+            "sha256": "7fa8ac59512b719b155fdc8b8cbbd8e704f781c835f0ae6b86944cec249c2cd5"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "silu",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              256
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              256,
+              1
+            ],
+            "sha256": "922dd8f9fff535cf5cbd41ca7abe15c26fce623193aeaf71b1692b0296c82b86"
+          }
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "5845e912d0b0a61ad3e1ad1b5e8bd373e481505ce6d93a331cccdd6e7538d038"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "5e479c150ba710288d7855b02078e401f0951d6eabcff2d71a6dd1521527e412"
+          }
+        },
+        {
+          "boundary": "result-residual",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-residual",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              8192
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              8192,
+              1
+            ],
+            "sha256": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+          }
+        },
+        {
+          "boundary": "result-mlp-input",
+          "exact": false,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-mlp-input",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "def40c0749ce20b7416dce7022b62473d0bf73a503e01032a04f4c43fd2c1eb4"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-mlp-input",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              2048
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              2048,
+              1
+            ],
+            "sha256": "8f67e0dcddb12a918e847f616e8f227b7bcfab531d58dc64fe67339038322665"
+          }
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+          },
+          "mixed": {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "result-injection",
+            "dtype": "torch.bfloat16",
+            "row_shape": [
+              4
+            ],
+            "batch_rows": 1418,
+            "strides": [
+              272,
+              1
+            ],
+            "sha256": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+          }
+        }
+      ]
+    }
+  }
+}

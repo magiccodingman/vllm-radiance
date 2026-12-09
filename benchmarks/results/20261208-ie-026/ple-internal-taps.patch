@@ -1,0 +1,21 @@
+--- a/ple_layer.py
++++ b/ple_layer.py
+@@ -808,0 +809,4 @@
++        from early_producer_probe import tap
++
++        watch = ".layers.1." in "." + self.prefix
++        packed = input_ids.shape[0]
+@@ -812,0 +817,2 @@
++        if watch:
++            tap(1, "ple-inner-embedding", embeddings, packed)
+@@ -814,0 +821,3 @@
++        if watch:
++            tap(1, "ple-inner-key", key, packed)
++            tap(1, "ple-inner-value", value, packed)
+@@ -823,0 +833,3 @@
++        if watch:
++            tap(1, "ple-inner-gated", gated_output, packed)
++            tap(1, "ple-inner-conv-input", conv_input, packed)
+@@ -843,0 +856,2 @@
++        if watch:
++            tap(1, "ple-inner-after-conv", gated_output, packed)

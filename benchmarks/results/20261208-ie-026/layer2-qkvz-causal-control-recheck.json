@@ -1,0 +1,31 @@
+{
+  "run": "ie026-qwen4-layer2-qkvz-causal-Qg7yYuYG",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "original_result": "Strict no-op comparator rejected reallocated physical recurrent slots 43/61 versus 9/25.",
+  "wire_and_operand_recheck": {
+    "disabled": {
+      "mode": "disabled",
+      "control_passed": true,
+      "ranks": {},
+      "stock_wire_matches": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      }
+    },
+    "noop": {
+      "mode": "noop",
+      "control_passed": true,
+      "ranks": {},
+      "stock_wire_matches": {
+        "('baseline', 'key')": true,
+        "('baseline', 'timestamp')": true,
+        "('later-peer', 'key')": true,
+        "('later-peer', 'timestamp')": true
+      }
+    }
+  },
+  "recurring_slot_semantics": "The capture validates the actual slot against the request span. Compare initialized state bytes and native operands across runs, allowing each run to allocate a different positive physical slot.",
+  "canonical_run_attempted": false
+}

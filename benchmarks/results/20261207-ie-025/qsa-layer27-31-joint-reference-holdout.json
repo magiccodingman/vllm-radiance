@@ -1,0 +1,1057 @@
+{
+  "source": "532d3b1c5a0b931a1d09eb5e4306a3722a66809b",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Sequential guarded QSA chain, gfx1201 TP2, held-out PIECEWISE focal span",
+  "results": {
+    "27": {
+      "run": "ie-025-qsa27-apply-1vg2dhso",
+      "stock_next_layer": 31,
+      "stock_next_certificate_sha256": "4d2b7d4c7a797036730a22cb9208db8b5d79962f400ee5df4ba53237d8eb4f3b",
+      "seals": {
+        "qsa-layer27-owned-seal.json": "bebe62692cd5d5a9a83c9ef22803069be20ef3cec8ed9a17f9b396c8420f28ed",
+        "qsa-layer27-query-seal.json": "80161dde067346d915629215d4d890be14c5d348a133047411b5454b512235d6"
+      },
+      "evidence": {
+        "projection": {
+          "0": {
+            "baseline": {
+              "changed_key_rows": 37,
+              "changed_query_rows": 167
+            },
+            "swap": {
+              "changed_key_rows": 37,
+              "changed_query_rows": 167
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 141
+            }
+          },
+          "1": {
+            "baseline": {
+              "changed_key_rows": 37,
+              "changed_query_rows": 167
+            },
+            "swap": {
+              "changed_key_rows": 37,
+              "changed_query_rows": 167
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 141
+            }
+          }
+        },
+        "census": {
+          "spans": {
+            "0": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 6,
+                  "first": 11101,
+                  "positions": [
+                    11101,
+                    11255,
+                    11395,
+                    11536,
+                    11631,
+                    11921
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 1204,
+                  "first": 11094,
+                  "positions": [
+                    11094,
+                    11101,
+                    11102,
+                    11103,
+                    11104,
+                    11105,
+                    11106,
+                    11107,
+                    11108,
+                    11109,
+                    11110,
+                    11111,
+                    11112,
+                    11113,
+                    11114,
+                    11115,
+                    11116,
+                    11117,
+                    11118,
+                    11119,
+                    11120,
+                    11121,
+                    11122,
+                    11123,
+                    11124,
+                    11125,
+                    11126,
+                    11127,
+                    11128,
+                    11129,
+                    11130,
+                    11131
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa39-sparse-output": {
+                  "count": 1211,
+                  "first": 11092,
+                  "positions": [
+                    11092,
+                    11094,
+                    11095,
+                    11096,
+                    11097,
+                    11098,
+                    11099,
+                    11100,
+                    11101,
+                    11102,
+                    11103,
+                    11104,
+                    11105,
+                    11106,
+                    11107,
+                    11108,
+                    11109,
+                    11110,
+                    11111,
+                    11112,
+                    11113,
+                    11114,
+                    11115,
+                    11116,
+                    11117,
+                    11118,
+                    11119,
+                    11120,
+                    11121,
+                    11122,
+                    11123,
+                    11124
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            },
+            "1": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 6,
+                  "first": 11101,
+                  "positions": [
+                    11101,
+                    11255,
+                    11395,
+                    11536,
+                    11631,
+                    11921
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 1204,
+                  "first": 11094,
+                  "positions": [
+                    11094,
+                    11101,
+                    11102,
+                    11103,
+                    11104,
+                    11105,
+                    11106,
+                    11107,
+                    11108,
+                    11109,
+                    11110,
+                    11111,
+                    11112,
+                    11113,
+                    11114,
+                    11115,
+                    11116,
+                    11117,
+                    11118,
+                    11119,
+                    11120,
+                    11121,
+                    11122,
+                    11123,
+                    11124,
+                    11125,
+                    11126,
+                    11127,
+                    11128,
+                    11129,
+                    11130,
+                    11131
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa39-sparse-output": {
+                  "count": 1211,
+                  "first": 11092,
+                  "positions": [
+                    11092,
+                    11094,
+                    11095,
+                    11096,
+                    11097,
+                    11098,
+                    11099,
+                    11100,
+                    11101,
+                    11102,
+                    11103,
+                    11104,
+                    11105,
+                    11106,
+                    11107,
+                    11108,
+                    11109,
+                    11110,
+                    11111,
+                    11112,
+                    11113,
+                    11114,
+                    11115,
+                    11116,
+                    11117,
+                    11118,
+                    11119,
+                    11120,
+                    11121,
+                    11122,
+                    11123,
+                    11124
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            }
+          },
+          "first_changed_token": {
+            "swap": null,
+            "later-peer": null
+          },
+          "tail_boundaries": {
+            "0": {
+              "swap": null,
+              "later-peer": "layer32-attention-output"
+            },
+            "1": {
+              "swap": null,
+              "later-peer": "layer32-attention-output"
+            }
+          }
+        },
+        "placement": {
+          "fidelity": {
+            "swap": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            },
+            "later-peer": {
+              "compared": 24,
+              "mismatches": 24,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": false
+            }
+          },
+          "ranks": {
+            "0": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [
+                  "layer32-attention-output",
+                  "layer32-mlp-input",
+                  "layer32-mlp-output",
+                  "layer33-post-ple",
+                  "layer33-attention-input",
+                  "layer33-attention-output",
+                  "layer33-mlp-input",
+                  "layer33-mlp-output",
+                  "layer34-post-ple",
+                  "layer34-attention-input",
+                  "layer34-attention-output",
+                  "layer34-mlp-input",
+                  "layer34-mlp-output",
+                  "layer35-post-ple",
+                  "layer35-attention-input",
+                  "layer35-attention-output",
+                  "layer35-mlp-input",
+                  "layer35-mlp-output",
+                  "layer36-post-ple",
+                  "layer36-attention-input",
+                  "layer36-attention-output",
+                  "layer36-mlp-input",
+                  "layer36-mlp-output",
+                  "layer37-post-ple",
+                  "layer37-attention-input",
+                  "layer37-attention-output",
+                  "layer37-mlp-input",
+                  "layer37-mlp-output",
+                  "layer38-post-ple",
+                  "layer38-attention-input",
+                  "layer38-attention-output",
+                  "layer38-mlp-input",
+                  "layer38-mlp-output",
+                  "layer39-post-ple",
+                  "layer39-attention-input",
+                  "layer39-attention-output",
+                  "layer39-mlp-input",
+                  "layer39-mlp-output"
+                ],
+                "first_measured_boundary": "layer32-attention-output"
+              }
+            },
+            "1": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [
+                  "layer32-attention-output",
+                  "layer32-mlp-input",
+                  "layer32-mlp-output",
+                  "layer33-post-ple",
+                  "layer33-attention-input",
+                  "layer33-attention-output",
+                  "layer33-mlp-input",
+                  "layer33-mlp-output",
+                  "layer34-post-ple",
+                  "layer34-attention-input",
+                  "layer34-attention-output",
+                  "layer34-mlp-input",
+                  "layer34-mlp-output",
+                  "layer35-post-ple",
+                  "layer35-attention-input",
+                  "layer35-attention-output",
+                  "layer35-mlp-input",
+                  "layer35-mlp-output",
+                  "layer36-post-ple",
+                  "layer36-attention-input",
+                  "layer36-attention-output",
+                  "layer36-mlp-input",
+                  "layer36-mlp-output",
+                  "layer37-post-ple",
+                  "layer37-attention-input",
+                  "layer37-attention-output",
+                  "layer37-mlp-input",
+                  "layer37-mlp-output",
+                  "layer38-post-ple",
+                  "layer38-attention-input",
+                  "layer38-attention-output",
+                  "layer38-mlp-input",
+                  "layer38-mlp-output",
+                  "layer39-post-ple",
+                  "layer39-attention-input",
+                  "layer39-attention-output",
+                  "layer39-mlp-input",
+                  "layer39-mlp-output"
+                ],
+                "first_measured_boundary": "layer32-attention-output"
+              }
+            }
+          },
+          "wire_exact": {
+            "swap": true,
+            "later-peer": true
+          }
+        }
+      }
+    },
+    "31": {
+      "run": "ie-025-qsa31-apply-ckkeur9c",
+      "stock_next_layer": 35,
+      "stock_next_certificate_sha256": "c0722261b0b68d04f774cd7bc30dc1fa7145bc47de2b118fc331e9aa26f45d97",
+      "seals": {
+        "qsa-layer31-owned-seal.json": "062e3a20ee816c2d616fb23e988ab4c036db9e21c6f909d36a11e745ffb2c7b8",
+        "qsa-layer31-query-seal.json": "74689e2de7b84af6cd80886c7280bd034d919988dde510326eb9f1b66719891a"
+      },
+      "evidence": {
+        "projection": {
+          "0": {
+            "baseline": {
+              "changed_key_rows": 50,
+              "changed_query_rows": 168
+            },
+            "swap": {
+              "changed_key_rows": 50,
+              "changed_query_rows": 168
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 171
+            }
+          },
+          "1": {
+            "baseline": {
+              "changed_key_rows": 50,
+              "changed_query_rows": 168
+            },
+            "swap": {
+              "changed_key_rows": 50,
+              "changed_query_rows": 168
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 171
+            }
+          }
+        },
+        "census": {
+          "spans": {
+            "0": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 5,
+                  "first": 10929,
+                  "positions": [
+                    10929,
+                    11146,
+                    11854,
+                    11888,
+                    12279
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 1375,
+                  "first": 10929,
+                  "positions": [
+                    10929,
+                    10930,
+                    10931,
+                    10932,
+                    10933,
+                    10934,
+                    10935,
+                    10936,
+                    10937,
+                    10938,
+                    10939,
+                    10940,
+                    10941,
+                    10942,
+                    10943,
+                    10944,
+                    10945,
+                    10946,
+                    10947,
+                    10948,
+                    10949,
+                    10950,
+                    10951,
+                    10952,
+                    10953,
+                    10954,
+                    10955,
+                    10956,
+                    10957,
+                    10958,
+                    10959,
+                    10960
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            },
+            "1": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 5,
+                  "first": 10929,
+                  "positions": [
+                    10929,
+                    11146,
+                    11854,
+                    11888,
+                    12279
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 1375,
+                  "first": 10929,
+                  "positions": [
+                    10929,
+                    10930,
+                    10931,
+                    10932,
+                    10933,
+                    10934,
+                    10935,
+                    10936,
+                    10937,
+                    10938,
+                    10939,
+                    10940,
+                    10941,
+                    10942,
+                    10943,
+                    10944,
+                    10945,
+                    10946,
+                    10947,
+                    10948,
+                    10949,
+                    10950,
+                    10951,
+                    10952,
+                    10953,
+                    10954,
+                    10955,
+                    10956,
+                    10957,
+                    10958,
+                    10959,
+                    10960
+                  ],
+                  "positions_truncated": true
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            }
+          },
+          "first_changed_token": {
+            "swap": null,
+            "later-peer": null
+          },
+          "tail_boundaries": {
+            "0": {
+              "swap": null,
+              "later-peer": "layer36-attention-output"
+            },
+            "1": {
+              "swap": null,
+              "later-peer": "layer36-attention-output"
+            }
+          }
+        },
+        "placement": {
+          "fidelity": {
+            "swap": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            },
+            "later-peer": {
+              "compared": 24,
+              "mismatches": 24,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": false
+            }
+          },
+          "ranks": {
+            "0": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [
+                  "layer36-attention-output",
+                  "layer36-mlp-input",
+                  "layer36-mlp-output",
+                  "layer37-post-ple",
+                  "layer37-attention-input",
+                  "layer37-attention-output",
+                  "layer37-mlp-input",
+                  "layer37-mlp-output",
+                  "layer38-post-ple",
+                  "layer38-attention-input",
+                  "layer38-attention-output",
+                  "layer38-mlp-input",
+                  "layer38-mlp-output",
+                  "layer39-post-ple",
+                  "layer39-attention-input",
+                  "layer39-attention-output",
+                  "layer39-mlp-input",
+                  "layer39-mlp-output"
+                ],
+                "first_measured_boundary": "layer36-attention-output"
+              }
+            },
+            "1": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [
+                  "layer36-attention-output",
+                  "layer36-mlp-input",
+                  "layer36-mlp-output",
+                  "layer37-post-ple",
+                  "layer37-attention-input",
+                  "layer37-attention-output",
+                  "layer37-mlp-input",
+                  "layer37-mlp-output",
+                  "layer38-post-ple",
+                  "layer38-attention-input",
+                  "layer38-attention-output",
+                  "layer38-mlp-input",
+                  "layer38-mlp-output",
+                  "layer39-post-ple",
+                  "layer39-attention-input",
+                  "layer39-attention-output",
+                  "layer39-mlp-input",
+                  "layer39-mlp-output"
+                ],
+                "first_measured_boundary": "layer36-attention-output"
+              }
+            }
+          },
+          "wire_exact": {
+            "swap": true,
+            "later-peer": true
+          }
+        }
+      }
+    }
+  }
+}

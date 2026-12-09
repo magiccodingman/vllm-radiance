@@ -1,0 +1,270 @@
+{
+  "serving_revision": "83ec06998b6a6bfc61074b2cb008d375901eb367",
+  "assessor_revision": "a3a54230fb180a51a5b43d8001b3ad558ca98207",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Two different eight-token prefixes from the retained natural QSA pair, isolated eager TP1, three pinned GDN sites, alternating stock and candidate twice per prefix. No graph, cache restore or serving performance measurements.",
+  "prompts_sha256": "ddc5986dfa02992ab3ef0798d8163a1296a57243ccc3475e8576435c13af893d",
+  "provenance": "qsa-natural-tp2-stock-k.json",
+  "results": {
+    "focal": {
+      "projections": [
+        {
+          "layer": 12,
+          "rows": 8,
+          "changed_from_packed_stock": 16,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "c9c990a33f9dee80e7f8512879f404d2da461216168c33bf79cf646a19e20e29",
+          "stock_sha256": "50d28af675c29c84d84ab133f6493a9f9272440ad50fdf5c28af582e0e9e1bdf",
+          "output_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98",
+          "case": "focal-on-1",
+          "applied": true,
+          "returned_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98"
+        },
+        {
+          "layer": 16,
+          "rows": 8,
+          "changed_from_packed_stock": 6,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "591bb8fcd528fa1480a225b2f2c9ce3a187b863f03e08e9b76459a8d75342139",
+          "stock_sha256": "c717011bd41a27a3f80c9552ae730dc3f7f873b89dd165e2abdfb3d84ff0c08c",
+          "output_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b",
+          "case": "focal-on-1",
+          "applied": true,
+          "returned_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b"
+        },
+        {
+          "layer": 20,
+          "rows": 8,
+          "changed_from_packed_stock": 8,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "4b3e95838a2b43248aa47a3d4ddab518d1ddbc8a75a26c69ba2e8c2195513c49",
+          "stock_sha256": "7ae9ca3745dbdc0be7ef7ed79b864b6ffd58ceb5595bab8c6eded88a55a453d6",
+          "output_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7",
+          "case": "focal-on-1",
+          "applied": true,
+          "returned_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7"
+        },
+        {
+          "layer": 12,
+          "rows": 8,
+          "changed_from_packed_stock": 16,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "c9c990a33f9dee80e7f8512879f404d2da461216168c33bf79cf646a19e20e29",
+          "stock_sha256": "50d28af675c29c84d84ab133f6493a9f9272440ad50fdf5c28af582e0e9e1bdf",
+          "output_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98",
+          "case": "focal-on-2",
+          "applied": true,
+          "returned_sha256": "0c8220ae03dd1cb2cfb86b7a5df435e915be8260e52100fa20c7a03e1e433b98"
+        },
+        {
+          "layer": 16,
+          "rows": 8,
+          "changed_from_packed_stock": 6,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "591bb8fcd528fa1480a225b2f2c9ce3a187b863f03e08e9b76459a8d75342139",
+          "stock_sha256": "c717011bd41a27a3f80c9552ae730dc3f7f873b89dd165e2abdfb3d84ff0c08c",
+          "output_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b",
+          "case": "focal-on-2",
+          "applied": true,
+          "returned_sha256": "4b877c1fbd442c0a8cccd1f10e7395cf6c11de73c87fa9b0d4fe7502f9e3bf2b"
+        },
+        {
+          "layer": 20,
+          "rows": 8,
+          "changed_from_packed_stock": 8,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "4b3e95838a2b43248aa47a3d4ddab518d1ddbc8a75a26c69ba2e8c2195513c49",
+          "stock_sha256": "7ae9ca3745dbdc0be7ef7ed79b864b6ffd58ceb5595bab8c6eded88a55a453d6",
+          "output_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7",
+          "case": "focal-on-2",
+          "applied": true,
+          "returned_sha256": "a4e3c24e2db93f65ed15164105b2b35de7ae87d4ab2a28dd99132eb31f96f7f7"
+        }
+      ],
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      },
+      "wire_sha256": {
+        "off-1": "3665635260f4d461ad571a2a17850f18c08702385ac2de2ad71c355ff9191983",
+        "on-1": "b1f3b2c0bf88915d657feadd21af76ef7db0238057e8399123d99bb84794a609",
+        "off-2": "3665635260f4d461ad571a2a17850f18c08702385ac2de2ad71c355ff9191983",
+        "on-2": "b1f3b2c0bf88915d657feadd21af76ef7db0238057e8399123d99bb84794a609"
+      }
+    },
+    "peer": {
+      "projections": [
+        {
+          "layer": 12,
+          "rows": 8,
+          "changed_from_packed_stock": 9,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "8e1d4669468fbcc57fa15d0d4a28ca0a4351cd327ee89efc12c4368fc84cfc4e",
+          "stock_sha256": "40096200c1d84078b942eb49b03fdeaa11607dd2218f15c39ea16372079f2b4d",
+          "output_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2",
+          "case": "peer-on-1",
+          "applied": true,
+          "returned_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2"
+        },
+        {
+          "layer": 16,
+          "rows": 8,
+          "changed_from_packed_stock": 16,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "6f2463676c51cb23a42be74cfcade2990fc7eec878d97f894fafe0c01c9c36b9",
+          "stock_sha256": "a2b86591e15c7572613351eeeb64ef38c416cd0b154ea30a8e30b6627bd40518",
+          "output_sha256": "5ab0a6542904b28e2a72ce7abcb5545b7c492c067c45fc6a826880e93e5a6813",
+          "case": "peer-on-1",
+          "applied": true,
+          "returned_sha256": "5ab0a6542904b28e2a72ce7abcb5545b7c492c067c45fc6a826880e93e5a6813"
+        },
+        {
+          "layer": 20,
+          "rows": 8,
+          "changed_from_packed_stock": 11,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "bd5e63da07b2ffe4dbc4831ea0a3be1ab0e821080d07b9a7cfbcb8fd092adab9",
+          "stock_sha256": "a517ab011dd15c3a3a7a92f56d7e3a29abeffb56593390482cf0d76c7ffc45e8",
+          "output_sha256": "4e7efa1cad95ac202af22e06273553c10f4560b2b99ce79e53cd4b97dabe9797",
+          "case": "peer-on-1",
+          "applied": true,
+          "returned_sha256": "4e7efa1cad95ac202af22e06273553c10f4560b2b99ce79e53cd4b97dabe9797"
+        },
+        {
+          "layer": 12,
+          "rows": 8,
+          "changed_from_packed_stock": 9,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "8e1d4669468fbcc57fa15d0d4a28ca0a4351cd327ee89efc12c4368fc84cfc4e",
+          "stock_sha256": "40096200c1d84078b942eb49b03fdeaa11607dd2218f15c39ea16372079f2b4d",
+          "output_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2",
+          "case": "peer-on-2",
+          "applied": true,
+          "returned_sha256": "977ad3a88a706975e43801f8db594aabd34cb10c4e33501f71181f51ee6004f2"
+        },
+        {
+          "layer": 16,
+          "rows": 8,
+          "changed_from_packed_stock": 16,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "6f2463676c51cb23a42be74cfcade2990fc7eec878d97f894fafe0c01c9c36b9",
+          "stock_sha256": "a2b86591e15c7572613351eeeb64ef38c416cd0b154ea30a8e30b6627bd40518",
+          "output_sha256": "5ab0a6542904b28e2a72ce7abcb5545b7c492c067c45fc6a826880e93e5a6813",
+          "case": "peer-on-2",
+          "applied": true,
+          "returned_sha256": "5ab0a6542904b28e2a72ce7abcb5545b7c492c067c45fc6a826880e93e5a6813"
+        },
+        {
+          "layer": 20,
+          "rows": 8,
+          "changed_from_packed_stock": 11,
+          "algorithm": 107373,
+          "version": 100401,
+          "workspace": 0,
+          "input_sha256": "bd5e63da07b2ffe4dbc4831ea0a3be1ab0e821080d07b9a7cfbcb8fd092adab9",
+          "stock_sha256": "a517ab011dd15c3a3a7a92f56d7e3a29abeffb56593390482cf0d76c7ffc45e8",
+          "output_sha256": "4e7efa1cad95ac202af22e06273553c10f4560b2b99ce79e53cd4b97dabe9797",
+          "case": "peer-on-2",
+          "applied": true,
+          "returned_sha256": "4e7efa1cad95ac202af22e06273553c10f4560b2b99ce79e53cd4b97dabe9797"
+        }
+      ],
+      "raw": {
+        "head": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "logits": {
+          "stock_repeat_exact": true,
+          "candidate_repeat_exact": true,
+          "changed_positions": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      },
+      "wire": {
+        "stock_repeat_exact": true,
+        "candidate_repeat_exact": true,
+        "stock_candidate_exact": false,
+        "stock_candidate_token_ids_exact": true
+      },
+      "wire_sha256": {
+        "off-1": "f6cfaf85b6e5df8dc057559e0b46bfa7803094c689479f906bfa9016307d8e08",
+        "on-1": "c6e7e8baf90e0a9ef972f160c9d81426db2c6590d2ce0b36086c6ca92467be21",
+        "off-2": "f6cfaf85b6e5df8dc057559e0b46bfa7803094c689479f906bfa9016307d8e08",
+        "on-2": "c6e7e8baf90e0a9ef972f160c9d81426db2c6590d2ce0b36086c6ca92467be21"
+      }
+    }
+  }
+}

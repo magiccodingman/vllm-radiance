@@ -1,0 +1,63 @@
+{
+  "run": "ie026-flash-next-v2-archived-trace-c0OEnW8J",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "runner": "V2",
+  "archived": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "admissions": [
+    {
+      "rank": 0,
+      "label": "flashnext-focal-step-1-tokens-65"
+    },
+    {
+      "rank": 0,
+      "label": "flashnext-focal-step-2-tokens-1"
+    },
+    {
+      "rank": 1,
+      "label": "flashnext-focal-step-1-tokens-65"
+    },
+    {
+      "rank": 1,
+      "label": "flashnext-focal-step-2-tokens-1"
+    }
+  ],
+  "tagged_wire": "HTTP response timed out at 120 seconds; parity unverified",
+  "trace_files": 0,
+  "target_oom_killed": false,
+  "source_sha256": {
+    "server.log": "495fe0ab650f9ab6b060f6034579e34060b6ed1ac20da3baa8bdbfa74368ead4",
+    "flash-next-wires.jsonl": "3d401dcc8740c93aae175ba872c8630329722754782dbf59fe6e90e7ec92dfd9"
+  },
+  "disposition": "Admission proved; profiling fidelity gate failed. No fresh fault replay under this trace configuration."
+}

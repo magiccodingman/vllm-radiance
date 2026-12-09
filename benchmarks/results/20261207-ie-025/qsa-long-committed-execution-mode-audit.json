@@ -1,0 +1,217 @@
+{
+  "verified_at": "83699dd144bda36e0f38f89cd72d8baa757e8eff",
+  "evidence": [
+    "qsa-long-natural-committed-verifier.json",
+    "qsa-long-sampled-committed-verifier.json"
+  ],
+  "correction": "Earlier scope labels described the waves as eager throughout. The intervention runs in the owned eager prefill hook. Both ranks observed FULL for every subsequent committed decode decision in both matched pairs.",
+  "limits": "This reuses retained ownership and verifier receipts. It does not qualify canonical K within captured prefill, graph-versus-eager A/B, or KV offload.",
+  "runs": {
+    "greedy-canonical": {
+      "rank_frame_equality": true,
+      "frames": 10,
+      "cases": {
+        "baseline:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "baseline:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "later-peer:key": {
+          "first_decision": 12308,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        },
+        "later-peer:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        }
+      },
+      "frame_geometry": [
+        {
+          "mode": "FULL",
+          "rows": 4,
+          "frames": 1
+        },
+        {
+          "mode": "FULL",
+          "rows": 8,
+          "frames": 9
+        }
+      ]
+    },
+    "greedy-stock": {
+      "rank_frame_equality": true,
+      "frames": 10,
+      "cases": {
+        "baseline:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "baseline:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "later-peer:key": {
+          "first_decision": 12308,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        },
+        "later-peer:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        }
+      },
+      "frame_geometry": [
+        {
+          "mode": "FULL",
+          "rows": 4,
+          "frames": 1
+        },
+        {
+          "mode": "FULL",
+          "rows": 8,
+          "frames": 9
+        }
+      ]
+    },
+    "sampled-canonical": {
+      "rank_frame_equality": true,
+      "frames": 9,
+      "cases": {
+        "baseline:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "baseline:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "later-peer:key": {
+          "first_decision": 12308,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        },
+        "later-peer:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        }
+      },
+      "frame_geometry": [
+        {
+          "mode": "FULL",
+          "rows": 8,
+          "frames": 9
+        }
+      ]
+    },
+    "sampled-stock": {
+      "rank_frame_equality": true,
+      "frames": 9,
+      "cases": {
+        "baseline:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "baseline:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "swap:key": {
+          "first_decision": 12301,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 4
+        },
+        "later-peer:key": {
+          "first_decision": 12308,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        },
+        "later-peer:timestamp": {
+          "first_decision": 12303,
+          "first_decision_in_decode_trace": false,
+          "full_decode_decisions": 7,
+          "extra_decode_positions": 5
+        }
+      },
+      "frame_geometry": [
+        {
+          "mode": "FULL",
+          "rows": 8,
+          "frames": 9
+        }
+      ]
+    }
+  }
+}

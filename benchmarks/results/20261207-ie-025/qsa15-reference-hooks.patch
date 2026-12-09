@@ -1,0 +1,287 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -29,10 +29,11 @@
+                  "prepared-beta", "recurrent-output", "qsa15-sparse-output", "qsa15-output")
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
+-RESIDUAL_POSITIONS = (11479, 11756)
+-RESIDUAL_ROWS = {2846: (2021, 2298), 2853: (599, 876)}
++RESIDUAL_POSITIONS = (11456, 11622, 11666)
++RESIDUAL_ROWS = {2846: (1998, 2164, 2208), 2853: (576, 742, 786)}
+ PRODUCER_ROWS = {2846: 2688, 2853: 1266}
+ QSA7_BOUNDARIES = tuple("qsa7-" + site.removeprefix("qsa-") for site in QSA_BOUNDARIES) + ("qsa7-output",)
++QSA15_BOUNDARIES = tuple("qsa15-" + site.removeprefix("qsa-") for site in QSA_BOUNDARIES)
+ _BUFFERS = {}
+ _SPANS = {}
+ 
+@@ -83,12 +84,12 @@
+         span_tap(site, value)
+         if site == "qsa-output":
+             return
+-    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *PROPAGATION_TAPS, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)) or value.ndim < 1
++    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *QSA15_BOUNDARIES, *PROPAGATION_TAPS, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)) or value.ndim < 1
+             or value.numel() // size > 32768):
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+     if site not in stages:
+-        stages[site] = (value.new_empty((5, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
++        stages[site] = (value.new_empty((3 + len(RESIDUAL_POSITIONS), *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
+     buffer, hits = stages[site]
+     for output, input_row in enumerate((*LAST_ROWS[size], PRODUCER_ROWS[size], *RESIDUAL_ROWS[size])):
+         buffer[output].copy_(value[input_row])
+@@ -107,12 +108,12 @@
+     evidence = {}
+     producer = {}
+     residual = {position: {} for position in RESIDUAL_POSITIONS}
+-    for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)):
++    for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *QSA15_BOUNDARIES, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)):
+         if site not in stages:
+             continue
+         values, hits = stages[site]
+         count = hits.item()
+-        if site in (*QSA_BOUNDARIES, *QSA7_BOUNDARIES) and count == 0:
++        if site in (*QSA_BOUNDARIES, *QSA7_BOUNDARIES, *QSA15_BOUNDARIES) and count == 0:
+             continue
+         if count != 1:
+             raise ValueError(f"long-prefill boundary did not run exactly once: {site}")
+@@ -129,17 +130,17 @@
+         for position, picked in zip(RESIDUAL_POSITIONS, host[3:], strict=True):
+             picked = picked.reshape(-1).contiguous()
+             item = dict(sha256=sha256(picked.view(torch.uint8).numpy().tobytes()).hexdigest())
+-            if site == "qsa-selected":
++            if site == "qsa15-selected":
+                 item["selected"] = picked.tolist()
+             residual[position][site] = item
+     rank = torch.distributed.get_rank()
+-    with (ROOT / f"qsa11-residual-rank{rank}.jsonl").open("a") as out:
++    with (ROOT / f"qsa15-residual-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, positions_by_focus=RESIDUAL_POSITIONS,
+                               physical=RESIDUAL_ROWS[scope["size"]], residual=residual)), file=out)
+     with (ROOT / f"qsa-producer-12146-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, position=12146, physical=PRODUCER_ROWS[scope["size"]],
+                               boundaries=producer)), file=out)
+-    evidence = {site: value for site, value in evidence.items() if site not in QSA7_BOUNDARIES}
++    evidence = {site: value for site, value in evidence.items() if site not in (*QSA7_BOUNDARIES, *QSA15_BOUNDARIES)}
+     if PROPAGATION:
+         save_spans(scope, rank)
+     save_gdn_states(scope, rank)
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -12,7 +12,7 @@
+ 
+ def reset(scope):
+     if scope is not None:
+-        for layer in (7, 11):
++        for layer in (7, 11, 15):
+             for _, hits, _ in _STATE.get((layer, scope["size"]), {}).values():
+                 hits.zero_()
+ 
+@@ -28,7 +28,7 @@
+         raise ValueError("long selector columns exceed the bounded cache witness")
+     logical = torch.arange(columns, dtype=torch.long, device=q.device)
+     page_column, offsets = logical // page_size, logical % page_size
+-    for row in (PRODUCER_ROWS[size],) if layer == 7 else (*LAST_ROWS[size], *RESIDUAL_ROWS[size]):
++    for row in (PRODUCER_ROWS[size],) if layer == 7 else RESIDUAL_ROWS[size] if layer == 15 else LAST_ROWS[size]:
+         if not row_start <= row < row_start + scores.size(0):
+             continue
+         local = row - row_start
+@@ -41,7 +41,7 @@
+                                 visible[local:local + 1].long())),
+             valid_pages=(pages >= 0) & (pages < cache.size(0)),
+         )
+-        if layer == 7 or row in RESIDUAL_ROWS[size]:
++        if layer in (7, 15):
+             if q[row].numel() * q.element_size() > 65536:
+                 raise ValueError("selector query exceeds the private allocation bound")
+             values["query"] = q[row]
+@@ -118,18 +118,18 @@
+     import torch
+ 
+     size = scope["size"]
+-    state = _STATE[(11, size)]
++    state = _STATE[(15, size)]
+     reports = {}
+     for expected, row in zip(RESIDUAL_POSITIONS, RESIDUAL_ROWS[size], strict=True):
+         buffers, hits, (backend, max_seq_len, capacity, dtype) = state[row]
+         position, length, visible = buffers["geometry"].tolist()
+         if (hits.item() != 1 or position != expected or visible != (expected + 1) // 4
+                 or not buffers["valid_pages"][:visible].all().item()):
+-            raise ValueError("layer-11 residual selector ownership or cache failed")
++            raise ValueError("layer-15 residual selector ownership or cache failed")
+         private = dict(query=buffers["query"].detach().contiguous().cpu(),
+                        key_bytes=buffers["key_bytes"][:visible].detach().contiguous().cpu(),
+                        scores=buffers["scores"][:visible].detach().contiguous().cpu())
+-        path = ROOT / f"qsa11-residual-{scope['owner']}-{position}-rank{rank}.pt"
++        path = ROOT / f"qsa15-residual-{scope['owner']}-{position}-rank{rank}.pt"
+         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+         with os.fdopen(fd, "wb") as out:
+             torch.save(dict(private, key_dtype=dtype), out)
+@@ -137,5 +137,5 @@
+                   for name, value in private.items()}
+         reports[position] = dict(position=position, length=length, visible=visible, backend=backend,
+                                  max_seq_len=max_seq_len, capacity=capacity, hashes=hashes)
+-    with (ROOT / f"qsa11-residual-selector-rank{rank}.jsonl").open("a") as out:
++    with (ROOT / f"qsa15-residual-selector-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, reports=reports)), file=out)
+--- a/qsa.py
++++ b/qsa.py
+@@ -753,10 +753,10 @@
+         _ie015_qsa_boundary(self, "selected", selected)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id in (7, 11):
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-slots", main_metadata.slot_mapping)
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-token-to-req", indexer_metadata.token_to_req)
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-selected", selected)
++        if self.indexer.layer_id in (7, 11, 15):
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-main-slots", main_metadata.slot_mapping)
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-token-to-req", indexer_metadata.token_to_req)
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-selected", selected)
+         if selected.shape != (
+             num_tokens,
+             self.indexer.output_width,
+@@ -783,8 +783,8 @@
+             gate[num_tokens:].zero_()
+         assert query is not None
+         _ie015_qsa_boundary(self, "query", query)
+-        if self.indexer.layer_id in (7, 11):
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-query", query)
++        if self.indexer.layer_id in (7, 11, 15):
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-main-query", query)
+         impl.forward(
+             self,
+             query,
+@@ -802,8 +802,8 @@
+         qkv, _ = self.qkv_proj(hidden_states)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id in (7, 11):
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-qkv", qkv)
++        if self.indexer.layer_id in (7, 11, 15):
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-main-qkv", qkv)
+         num_tokens = hidden_states.shape[0]
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+         _ie015_qsa_boundary(self, "qkv", qkv)
+@@ -833,16 +833,16 @@
+             flat_output = flat_output * torch.sigmoid(gate.view(num_tokens, -1))
+             _ie015_qsa_boundary(self, "sparse-output", attn_output)
+             _ie015_qsa_boundary(self, "projection-input", flat_output)
+-            if self.indexer.layer_id in (7, 11):
+-                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
+-                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
++            if self.indexer.layer_id in (7, 11, 15):
++                long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-sparse-output", attn_output)
++                long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-projection-input", flat_output)
+             if self.indexer.layer_id == 15:
+                 from qsa_long_boundary_trace import tap_gdn_span
+             
+                 tap_gdn_span("qsa15-sparse-output", attn_output)
+             output, _ = self.o_proj(flat_output)
+             if self.indexer.layer_id in (7, 11):
+-                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
++                long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-output", output)
+             if self.indexer.layer_id == 15:
+                 from qsa_long_boundary_trace import tap_gdn_span
+             
+@@ -879,16 +879,16 @@
+             flat_output = flat_output * torch.sigmoid(gate)
+         _ie015_qsa_boundary(self, "sparse-output", attn_output)
+         _ie015_qsa_boundary(self, "projection-input", flat_output)
+-        if self.indexer.layer_id in (7, 11):
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
++        if self.indexer.layer_id in (7, 11, 15):
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-sparse-output", attn_output)
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-projection-input", flat_output)
+         if self.indexer.layer_id == 15:
+             from qsa_long_boundary_trace import tap_gdn_span
+         
+             tap_gdn_span("qsa15-sparse-output", attn_output)
+         output, _ = self.o_proj(flat_output)
+         if self.indexer.layer_id in (7, 11):
+-            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
++            long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-output", output)
+         if self.indexer.layer_id == 15:
+             from qsa_long_boundary_trace import tap_gdn_span
+         
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -219,7 +219,7 @@
+             from qsa_k_causal import substitute_selector_span
+ 
+             raw_q, raw_k = substitute_selector_span(self, hidden_states, raw_q, raw_k)
+-        if self.layer_id in (7, 11):
++        if self.layer_id in (7, 11, 15):
+             from qsa_piecewise_owned_key import substitute as substitute_live_key
+ 
+             raw_q, raw_k = substitute_live_key(self, hidden_states, raw_q, raw_k)
+@@ -426,7 +426,7 @@
+             has_prefill=metadata.num_prefills > 0,
+             trace_selector=self.layer_id == 35,
+             trace_prefill_selector=self.layer_id == selector_layer(),
+-            trace_long_selector=self.layer_id if self.layer_id in (7, 11) else None,
++            trace_long_selector=self.layer_id if self.layer_id in (7, 11, 15) else None,
+         )
+ 
+     def forward(
+@@ -478,9 +478,9 @@
+                 record_projection(self, hidden_states, raw_keys)
+             from qsa_long_boundary_trace import tap as long_tap
+ 
+-            if self.layer_id in (7, 11):
+-                long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-raw-q", projected_q)
+-                long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-raw-k", raw_keys)
++            if self.layer_id in (7, 11, 15):
++                long_tap(f"{'qsa' if self.layer_id == 11 else f'qsa{self.layer_id}'}-index-raw-q", projected_q)
++                long_tap(f"{'qsa' if self.layer_id == 11 else f'qsa{self.layer_id}'}-index-raw-k", raw_keys)
+             q, main_outputs = self._fused_prepare(
+                 projected_q,
+                 raw_keys,
+@@ -500,8 +500,8 @@
+                 raw_metadata,
+                 compressed_metadata,
+             )
+-        if attn.use_fused_qsa_prepare and self.layer_id in (7, 11):
+-            long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-prepared-q", q)
++        if attn.use_fused_qsa_prepare and self.layer_id in (7, 11, 15):
++            long_tap(f"{'qsa' if self.layer_id == 11 else f'qsa{self.layer_id}'}-index-prepared-q", q)
+         if self.skip_topk:
+             if out is None:
+                 raise RuntimeError("QSA top-k reuse requires an output buffer")
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -35,6 +35,7 @@
+             if routes != {7: "apply"}:
+                 raise ValueError("coupled QSA trial requires the sealed layer-7 candidate")
+             routes[11] = _COUPLED_MODE
++            routes[15] = "calibrate"
+         _SCOPE = dict(receipt, calls=set(), routes=routes, native=native[0] if native else None)
+ 
+ 
+@@ -73,7 +74,7 @@
+ 
+         refs, rationals = [], 0
+         for rows in hidden[focal].detach().cpu().split(512):
+-            exact, proof = certify_fp64_bf16_projection(rows, weight[512:].detach().cpu())
++            exact, proof = certify_fp64_bf16_projection(rows, (weight if layer_id == 15 else weight[512:]).detach().cpu())
+             if proof["failed_coordinates"]:
+                 raise ValueError("held-out independent reference failed")
+             rationals += len(proof["rational_coordinates"])
+@@ -83,7 +84,8 @@
+         with (ROOT / f"qsa-piecewise-key-reference-rank{rank}.jsonl").open("a") as out:
+             print(json.dumps(dict(owner=_SCOPE["owner"], layer=layer_id, packed=packed, first_row=first,
+                                   rows=measured, weight=digest(weight), rational_words=rationals,
+-                                  focal_k_reference=digest(reference))), file=out)
++                                  focal_k_reference=digest(reference[:, 512:] if layer_id == 15 else reference),
++                                  **({"focal_q_reference": digest(reference[:, :512])} if layer_id == 15 else {}))), file=out)
+         return raw_q, raw_k
+     seal = json.loads(Path(__file__).with_name(f"qsa-layer{layer_id}-owned-seal.json").read_text())
+     expected = seal["ranks"][str(rank)][str(packed)]
+@@ -172,6 +174,6 @@
+     if not 0 <= offset < _SCOPE["owned"] or positions.shape != (_SCOPE["packed"],):
+         raise ValueError("unexpected PIECEWISE cutoff observer geometry")
+     row = _SCOPE["physical"] + offset
+-    if int(positions[row]) != position or _SCOPE["calls"] != set(_SCOPE["routes"]):
++    if int(positions[row]) != position or _SCOPE["calls"] != {layer for layer in _SCOPE["routes"] if layer <= 11}:
+         raise ValueError("live selector does not own the expected cutoff row")
+     return SelectorReceipt(11 in _SCOPE["calls"] and _SCOPE["routes"][11] == "apply"), _SCOPE["native"], row, None

@@ -1,0 +1,29 @@
+{
+  "off_run": "ie026-canonical-baseline-stock-pU1ciOb3",
+  "on_run": "ie026-canonical-operand-observer-3QRpliTC",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "off_manifest_sha256": "4df27a910854c06d7087d1208311b55c4ce05d1144502e4560c21cdcbbb69436",
+  "stock_baseline_wire": {
+    "key": {
+      "case": "key",
+      "prompt_sha256": "9c582c2c839486a0c4cbb7b007a329895dbd4c2ba004d276e706dffda40a57e7",
+      "token_sha256": "d1810323abf2cf33a8a6ac833c592cb56689dca24fd6cdfdf177b2b9fda2a1fd",
+      "text_sha256": "25c50ca32e8b674f254bc8243808f9c766d80da1e68da86aa8f98a9fe7cc0897",
+      "committed": 8,
+      "cached": 10880,
+      "finish": "length"
+    },
+    "timestamp": {
+      "case": "timestamp",
+      "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+      "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+      "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+      "committed": 8,
+      "cached": 10880,
+      "finish": "length"
+    }
+  },
+  "observer_off_wire_exact": true,
+  "scope": "Matched packed prefill, same stock arithmetic and same paired scheduler, no full-logit comparison",
+  "next": "Trace layer 3 QSA input, Q and K before the established layer-7 difference."
+}

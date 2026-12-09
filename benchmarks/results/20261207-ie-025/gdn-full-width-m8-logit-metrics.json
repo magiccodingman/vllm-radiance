@@ -1,0 +1,341 @@
+{
+  "serving_revision": "f44255921fc24e1efde637c7b0c1e3939781fc2c",
+  "assessor_revision": "30f1fe0",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "One held-out eight-token eager TP1 prompt with eight generated tokens. Native BF16 full-vocabulary logits, compared in FP64 for same-history packed stock, serial-stock substitution and direct BF16 substitution. KL uses natural logs.",
+  "frozen_trials": [
+    "gdn-full-width-live-m8-holdout.json",
+    "gdn-full-width-live-m8-reference-choice.json"
+  ],
+  "raw_journal_sha256": "cc77bbea7f0a227396cca18418245e5a59e62cdec06dd91213bd8f190753cd98",
+  "positions": [
+    {
+      "position": 7,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 239246,
+          "max_abs_logit_delta": 0.71875,
+          "rms_logit_delta": 0.14417742204044387,
+          "kl_from_first": 0.007354575501413574,
+          "chosen_logprob_delta": -0.04188325062842324,
+          "same_top_token": true,
+          "top_margin_first": 2.125,
+          "top_margin_second": 1.875
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 240323,
+          "max_abs_logit_delta": 0.875,
+          "rms_logit_delta": 0.16488617784993947,
+          "kl_from_first": 0.012999618107468481,
+          "chosen_logprob_delta": -0.05925448779965237,
+          "same_top_token": true,
+          "top_margin_first": 2.125,
+          "top_margin_second": 2.0
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 234382,
+          "max_abs_logit_delta": 0.46875,
+          "rms_logit_delta": 0.09371936149730603,
+          "kl_from_first": 0.004515731291465701,
+          "chosen_logprob_delta": -0.017371237171229126,
+          "same_top_token": true,
+          "top_margin_first": 1.875,
+          "top_margin_second": 2.0
+        }
+      }
+    },
+    {
+      "position": 8,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 242303,
+          "max_abs_logit_delta": 1.0625,
+          "rms_logit_delta": 0.16110172742248752,
+          "kl_from_first": 0.0016428530523527455,
+          "chosen_logprob_delta": 0.009054420098038918,
+          "same_top_token": true,
+          "top_margin_first": 0.125,
+          "top_margin_second": 0.125
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 243664,
+          "max_abs_logit_delta": 1.26171875,
+          "rms_logit_delta": 0.2028430637057536,
+          "kl_from_first": 0.002265690814270435,
+          "chosen_logprob_delta": 0.006447119479737751,
+          "same_top_token": true,
+          "top_margin_first": 0.125,
+          "top_margin_second": 0.125
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 241537,
+          "max_abs_logit_delta": 0.859375,
+          "rms_logit_delta": 0.1366782069665412,
+          "kl_from_first": 0.0008208277596469484,
+          "chosen_logprob_delta": -0.002607300618301167,
+          "same_top_token": true,
+          "top_margin_first": 0.125,
+          "top_margin_second": 0.125
+        }
+      }
+    },
+    {
+      "position": 9,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 237074,
+          "max_abs_logit_delta": 0.453125,
+          "rms_logit_delta": 0.08360393812756413,
+          "kl_from_first": 0.002579947786374291,
+          "chosen_logprob_delta": -0.03536335622553466,
+          "same_top_token": true,
+          "top_margin_first": 0.875,
+          "top_margin_second": 0.75
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 239770,
+          "max_abs_logit_delta": 0.53125,
+          "rms_logit_delta": 0.10416397913886039,
+          "kl_from_first": 0.0030399628840154357,
+          "chosen_logprob_delta": -0.05365300858596811,
+          "same_top_token": true,
+          "top_margin_first": 0.875,
+          "top_margin_second": 0.75
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 235361,
+          "max_abs_logit_delta": 0.44140625,
+          "rms_logit_delta": 0.06714622611732332,
+          "kl_from_first": 0.0012508758035155436,
+          "chosen_logprob_delta": -0.01828965236043345,
+          "same_top_token": true,
+          "top_margin_first": 0.75,
+          "top_margin_second": 0.75
+        }
+      }
+    },
+    {
+      "position": 10,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 242011,
+          "max_abs_logit_delta": 1.03125,
+          "rms_logit_delta": 0.1642253566611471,
+          "kl_from_first": 0.008738839287309683,
+          "chosen_logprob_delta": -0.05781876301248445,
+          "same_top_token": true,
+          "top_margin_first": 2.0,
+          "top_margin_second": 1.625
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 240366,
+          "max_abs_logit_delta": 0.689453125,
+          "rms_logit_delta": 0.13147136699893647,
+          "kl_from_first": 0.004985165479874004,
+          "chosen_logprob_delta": -0.03470144590863811,
+          "same_top_token": true,
+          "top_margin_first": 2.0,
+          "top_margin_second": 1.75
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 237804,
+          "max_abs_logit_delta": 0.953125,
+          "rms_logit_delta": 0.0984139297175181,
+          "kl_from_first": 0.001470975272196812,
+          "chosen_logprob_delta": 0.023117317103846347,
+          "same_top_token": true,
+          "top_margin_first": 1.625,
+          "top_margin_second": 1.75
+        }
+      }
+    },
+    {
+      "position": 11,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 237418,
+          "max_abs_logit_delta": 0.4375,
+          "rms_logit_delta": 0.08463523091688234,
+          "kl_from_first": 0.0023160605866001907,
+          "chosen_logprob_delta": 0.014338133923271101,
+          "same_top_token": true,
+          "top_margin_first": 0.75,
+          "top_margin_second": 0.75
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 238418,
+          "max_abs_logit_delta": 0.59375,
+          "rms_logit_delta": 0.09751795121247683,
+          "kl_from_first": 0.001649721338539479,
+          "chosen_logprob_delta": 0.015212467462458079,
+          "same_top_token": true,
+          "top_margin_first": 0.75,
+          "top_margin_second": 0.75
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 238582,
+          "max_abs_logit_delta": 0.59375,
+          "rms_logit_delta": 0.09768978239479274,
+          "kl_from_first": 0.0023297102638607944,
+          "chosen_logprob_delta": 0.0008743335391869778,
+          "same_top_token": true,
+          "top_margin_first": 0.75,
+          "top_margin_second": 0.75
+        }
+      }
+    },
+    {
+      "position": 12,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 242774,
+          "max_abs_logit_delta": 0.78125,
+          "rms_logit_delta": 0.15000871774696942,
+          "kl_from_first": 0.008177083438699325,
+          "chosen_logprob_delta": -0.08755720155118141,
+          "same_top_token": true,
+          "top_margin_first": 1.5,
+          "top_margin_second": 1.25
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 241209,
+          "max_abs_logit_delta": 0.8125,
+          "rms_logit_delta": 0.12156317564482573,
+          "kl_from_first": 0.003344995458675053,
+          "chosen_logprob_delta": -0.03377459044809328,
+          "same_top_token": true,
+          "top_margin_first": 1.5,
+          "top_margin_second": 1.375
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 240802,
+          "max_abs_logit_delta": 0.6875,
+          "rms_logit_delta": 0.11264497226408429,
+          "kl_from_first": 0.003033581571227486,
+          "chosen_logprob_delta": 0.05378261110308813,
+          "same_top_token": true,
+          "top_margin_first": 1.25,
+          "top_margin_second": 1.375
+        }
+      }
+    },
+    {
+      "position": 13,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 238483,
+          "max_abs_logit_delta": 0.419921875,
+          "rms_logit_delta": 0.09136997242187893,
+          "kl_from_first": 0.003674576065546813,
+          "chosen_logprob_delta": 0.02310228019782201,
+          "same_top_token": true,
+          "top_margin_first": 0.0,
+          "top_margin_second": 0.0
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 233715,
+          "max_abs_logit_delta": 0.375,
+          "rms_logit_delta": 0.0652867975911407,
+          "kl_from_first": 0.002897872323468001,
+          "chosen_logprob_delta": 0.11426275616982551,
+          "same_top_token": true,
+          "top_margin_first": 0.0,
+          "top_margin_second": 0.125
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 233535,
+          "max_abs_logit_delta": 0.34375,
+          "rms_logit_delta": 0.06193148682634878,
+          "kl_from_first": 0.002226747687101531,
+          "chosen_logprob_delta": 0.0911604759720035,
+          "same_top_token": true,
+          "top_margin_first": 0.0,
+          "top_margin_second": 0.125
+        }
+      }
+    },
+    {
+      "position": 14,
+      "comparisons": {
+        "stock_to_serial": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 239186,
+          "max_abs_logit_delta": 1.0712890625,
+          "rms_logit_delta": 0.10312926466109039,
+          "kl_from_first": 0.0006374876245685291,
+          "chosen_logprob_delta": -0.005528547613042889,
+          "same_top_token": true,
+          "top_margin_first": 4.625,
+          "top_margin_second": 4.625
+        },
+        "stock_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 240381,
+          "max_abs_logit_delta": 1.0625,
+          "rms_logit_delta": 0.11564551114827107,
+          "kl_from_first": 0.0002673957983582016,
+          "chosen_logprob_delta": 0.0017399865198903797,
+          "same_top_token": true,
+          "top_margin_first": 4.625,
+          "top_margin_second": 4.75
+        },
+        "serial_to_direct": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 229683,
+          "max_abs_logit_delta": 0.34375,
+          "rms_logit_delta": 0.05390667943966297,
+          "kl_from_first": 0.0006975684342743285,
+          "chosen_logprob_delta": 0.007268534132933269,
+          "same_top_token": true,
+          "top_margin_first": 4.625,
+          "top_margin_second": 4.75
+        }
+      }
+    }
+  ]
+}

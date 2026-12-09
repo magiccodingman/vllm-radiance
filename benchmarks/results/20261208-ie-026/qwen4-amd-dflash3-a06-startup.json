@@ -1,0 +1,113 @@
+{
+  "assignment": "IE-026-A06",
+  "run": "ie026-a06-amd-dflash3-xNUyEGO9",
+  "assessed_head": "6adb496834d0a19fd6201295853c0191711d70cb",
+  "source_revision": "1da3531257976be8fbb64c5b18c9347950de6e70",
+  "image": "sha256:d50c18ac23115ecfdd02f5f9568a1a2be4d0147cb6038a5356c21c4ea8025638",
+  "model_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "drafter_revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+  "gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "command": [
+    "/model",
+    "--served-model-name=qwen4-amd-mxfp4-smoke",
+    "--trust-remote-code",
+    "--tokenizer-mode=qwen4",
+    "--language-model-only",
+    "--compilation-config={\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"backend\":\"eager\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,4,8]}",
+    "--tensor-parallel-size=2",
+    "--cpu-offload-gb=0",
+    "--speculative-config={\"method\":\"dflash\",\"model\":\"/models/qwen4-dflash2\",\"num_speculative_tokens\":3,\"draft_tensor_parallel_size\":2,\"quantization\":\"fp8\",\"attention_backend\":\"TRITON_ATTN\"}",
+    "--engram-config={\"cpu_offload\":true,\"disk_offload\":true,\"disk_offload_reader\":\"io_uring\",\"disk_offload_threads\":16,\"disk_offload_queue_depth\":16}",
+    "--kv-cache-dtype=fp8",
+    "--kv-cache-memory-bytes=1073741824",
+    "--max-model-len=8192",
+    "--max-num-seqs=2",
+    "--max-num-batched-tokens=2048",
+    "--reasoning-effort-map={\"minimal\":\"low\",\"medium\":\"low\",\"max\":\"xhigh\"}",
+    "--enable-prompt-tokens-details",
+    "--custom-histogram-buckets={\"iteration_tokens\":[4351,6144]}",
+    "--reasoning-parser=qwen4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser=qwen4"
+  ],
+  "sha256": {
+    "target/candidate.env": "9aa213ff61e8d487244be1686ee79dc9f309481343d21cadb19d7291b9320394",
+    "target/compose.yml": "09e9fd2e35ea1dae7bc3be9cbdfcac8d3433203ad6f92c4d1d6a132ffd2e3f05",
+    "rendered-private.json": "3a508c896167a3b20edf421148cd8be0ebc56297e02896411dc35219a7be752d",
+    "run.sh": "cff21788a963a786469fe7b2dba4e9da2e6c0eeeaf851be0f41c436d52b59970",
+    "server.log": "7d1035e5667bac7fc85e4787f9c28ce8249366a02ee8803bb273f66a8ee0417b"
+  },
+  "observed_startup": [
+    "DFlash2 architecture resolved",
+    "FP8 KV configured",
+    "disk Engram io_uring resolved with 16 threads and queue depth 16",
+    "native Quark MXFP4 W4A16 backend selected for all 40 target expert layers"
+  ],
+  "startup_failure": {
+    "phase": "engine initialization before HTTP readiness",
+    "worker_error": "Dynamo torch.* op returned non-Tensor",
+    "operator": "_C_cuda_utils.get_max_shared_memory_per_block_device_attribute",
+    "path": [
+      "AMD GDN in_proj_qkvz",
+      "invariant_qkvz",
+      "linear_batch_invariant"
+    ],
+    "container_exit": 1,
+    "oom_killed": false,
+    "gpu_fault_log_match": false
+  },
+  "gates": {
+    "startup": "fail",
+    "matched_target_only_and_dflash2": "not_run",
+    "deterministic_and_sampled": "not_run",
+    "actual_verifier_and_graph_replay": "not_run",
+    "device_cache_integrity": "not_run",
+    "structured_tool_reasoning_streaming": "not_run",
+    "betterbench": "not_run",
+    "capacity_performance": "not_run"
+  },
+  "measured_performance": null,
+  "historical": {
+    "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+    "image_source_revision": "0763a39b875dc427ac16cd122369eec31b2a45a8",
+    "evidence_revision": "56105666e70270f85fa6386c382aeff3356f918d",
+    "input_tokens": [
+      2048,
+      7168
+    ],
+    "output_tokens": 128,
+    "concurrency": [
+      1,
+      2
+    ],
+    "median_request_decode_tps": [
+      157.02788280090948,
+      115.95671388507786
+    ],
+    "aggregate_output_tps": [
+      113.06057773546044,
+      75.05513238169362
+    ],
+    "median_ttft_seconds": [
+      0.32346305699957156,
+      2.1733212569993157
+    ],
+    "greedy": "12/12 exact against historical target-only",
+    "sampled_tool": "separate historical functional gate failed"
+  },
+  "restored": {
+    "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "health_http": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "verdict": "blocked at startup; not ready; no unsafe repeat"
+}

@@ -1,0 +1,34 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2249,7 +2249,9 @@
+             self.radiance_graph_projection.refresh(input_batch, batch_desc.cg_mode)
+         from qsa_prefill_owner_audit import observe as observe_qsa_prefill
+ 
+-        observe_qsa_prefill(input_batch, batch_desc.cg_mode)
++        from qsa_piecewise_owned_key import begin as begin_owned_key, finish as finish_owned_key
++
++        begin_owned_key(observe_qsa_prefill(input_batch, batch_desc.cg_mode))
+ 
+         from qsa_long_boundary_trace import begin, finish
+ 
+@@ -2332,6 +2334,7 @@
+ 
+         if self.radiance_graph_projection is not None:
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
++        finish_owned_key()
+         self.kv_connector.finish_forward()
+         finish(long_prefill)
+         finish_selector(long_prefill)
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -219,6 +219,10 @@
+             from qsa_k_causal import substitute_selector_span
+ 
+             raw_q, raw_k = substitute_selector_span(self, hidden_states, raw_q, raw_k)
++        if self.layer_id == 11:
++            from qsa_piecewise_owned_key import substitute as substitute_live_key
++
++            raw_q, raw_k = substitute_live_key(self, hidden_states, raw_q, raw_k)
+         return raw_q, raw_k
+ 
+     def project_qk(

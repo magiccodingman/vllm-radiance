@@ -1,0 +1,117 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -12,6 +12,7 @@
+ CAP_BYTES = 128 * 1024**2
+ SHARED = {}
+ RECURRENCE = {}
++CONV = {}
+ SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
+             (0, "mlp-output"), (1, "post-ple"), (1, "attention-input")}
+ 
+@@ -94,6 +95,66 @@
+     tap(layer, "gdn-" + name, value, packed)
+ 
+ 
++def conv_before(packed, value, pool, offsets, slots, has_initial):
++    if (value is None or offsets is None or slots is None or has_initial is None
++            or value.shape[0] != packed or slots.ndim != 1
++            or slots.shape != has_initial.shape or offsets.numel() != slots.numel() + 1):
++        raise ValueError("unexpected native convolution metadata")
++    first = FIRST[packed]
++    match = ((offsets[:-1] == first) & (offsets[1:] == first + 1424)).to(torch.int32)
++    row = match.argmax().reshape(1)
++    slot = slots.index_select(0, row).to(torch.int64)
++    selected = {
++        "pre_conv": value[first:first + 1424],
++        "offsets": offsets,
++        "slots": slots,
++        "has_initial": has_initial,
++        "state": pool[:1],
++    }
++    buffers = reserve_buffers("layer2-conv", selected)
++    for name, src in selected.items():
++        dest = buffers[name]
++        if name == "state":
++            torch.index_select(pool, 0, slot.clamp(0, pool.shape[0] - 1), out=dest["value"])
++        else:
++            dest["value"].copy_(src)
++        dest["placement"].fill_(packed)
++    CONV[packed] = dict(buffers=buffers, slots=pool.shape[0])
++
++
++def conv_after(packed, value, fused):
++    captured = CONV[packed]
++    captured["post_conv_fused_with_prep"] = fused
++    if not fused:
++        if value is None or value.shape[0] != packed:
++            raise ValueError("unexpected materialized convolution output")
++        record_span(packed, (2, "actual-post-conv"), value)
++
++
++def report_conv(packed, rank):
++    captured = CONV[packed]
++    buffers = {name: read_owned(value, packed) for name, value in captured["buffers"].items()}
++    offsets = buffers["offsets"].tolist()
++    first = FIRST[packed]
++    matching = [idx for idx in range(len(offsets) - 1)
++                if offsets[idx] == first and offsets[idx + 1] == first + 1424]
++    if len(matching) != 1:
++        raise ValueError("native convolution rows do not bind to the focal request")
++    focal = matching[0]
++    slot = int(buffers["slots"][focal])
++    if not (0 < slot < captured["slots"] and bool(buffers["has_initial"][focal])):
++        raise ValueError("native convolution focal state is not initialized or in range")
++    before = buffers["pre_conv"].view(torch.uint8).numpy()
++    state = buffers["state"].view(torch.uint8).numpy()
++    result = dict(packed=packed, rank=rank, focal=focal, logical_span=(first, first + 1424),
++                  materialized_post_conv=not captured["post_conv_fused_with_prep"],
++                  state_sha256=sha256(state).hexdigest(),
++                  input_hashes=[sha256(row).hexdigest() for row in before],
++                  observer_allocated_bytes=sum(item["bytes"] for item in SHARED.values()))
++    with Path(f"/width-layer-captures/gdn-conv-rank{rank}.jsonl").open("a") as stream:
++        print(json.dumps(result), file=stream)
++
++
+ def record_recurrence(prefix, path, metadata, q, k, v, g, beta, initial):
+     packed = metadata.num_actual_tokens
+     if ".layers.2." not in "." + prefix or packed not in FIRST:
+@@ -216,6 +277,7 @@
+     rank = torch.distributed.get_rank()
+     report_ple_weight(rank)
+     report_recurrence(packed, rank)
++    report_conv(packed, rank)
+     rows = {}
+     for (layer, site), (value, seen) in stages.items():
+         if seen.item() != 1:
+--- a/gdn.py
++++ b/gdn.py
+@@ -2292,6 +2292,18 @@
+                 validate_data=False,
+             )
+ 
++        trace_conv = False
++        if ".layers.2." in "." + self.prefix:
++            from vllm.radiance_qsa_backend import observes_recurrence
++            trace_conv = observes_recurrence(num_actual_tokens)
++        if trace_conv:
++            from early_producer_probe import conv_before
++            conv_before(
++                num_actual_tokens, mixed_qkv_non_spec, conv_state,
++                non_spec_query_start_loc, non_spec_state_indices_tensor,
++                has_initial_state,
++            )
++
+         # 1.2: Process the remaining part
+         conv_input_non_spec = mixed_qkv_non_spec
+         prefill_post_conv = None
+@@ -2383,6 +2395,10 @@
+         else:
+             mixed_qkv_non_spec = None
+ 
++        if trace_conv:
++            from early_producer_probe import conv_after
++            conv_after(num_actual_tokens, mixed_qkv_non_spec, prefill_post_conv is not None)
++
+         if mixed_qkv_non_spec is not None:
+             from early_producer_probe import gdn_tap
+             gdn_tap(self.prefix, "post-conv", mixed_qkv_non_spec)

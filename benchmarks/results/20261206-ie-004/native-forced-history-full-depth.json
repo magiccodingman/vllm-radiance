@@ -1,0 +1,128 @@
+{
+  "layer": {
+    "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+    "ranks": [
+      {
+        "rank": 0,
+        "status_counts": {
+          "exact_digest": 1512
+        },
+        "first_observed_difference_by_position": []
+      },
+      {
+        "rank": 1,
+        "status_counts": {
+          "exact_digest": 1512
+        },
+        "first_observed_difference_by_position": []
+      }
+    ]
+  },
+  "logit": {
+    "arms": {
+      "target": {
+        "forced_output_tokens": 8,
+        "off_on_exact": true,
+        "native_rows_per_request": [
+          1
+        ],
+        "trace_sha256": "6788f501dc7e239458845afb6a8668a900ea6e15264a02a456357aeee015c8b0",
+        "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+        "request_seconds": [
+          3.077493663993664,
+          4.001534462993732
+        ]
+      },
+      "width-three": {
+        "forced_output_tokens": 8,
+        "off_on_exact": true,
+        "native_rows_per_request": [
+          1,
+          4
+        ],
+        "trace_sha256": "1cd2e5681798edb1f2f7c2e55f5bae668198520ae43ffb20ac3173d1807259de",
+        "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+        "request_seconds": [
+          2.7172128060046816,
+          3.5111142289970303
+        ]
+      }
+    },
+    "comparison": {
+      "schema": "urn:qwen:portable-diagnostic:v1/comparison",
+      "left_sha256": "6788f501dc7e239458845afb6a8668a900ea6e15264a02a456357aeee015c8b0",
+      "right_sha256": "1cd2e5681798edb1f2f7c2e55f5bae668198520ae43ffb20ac3173d1807259de",
+      "observations": 8,
+      "equal_observed_boundaries": false,
+      "differing_boundaries": 7,
+      "first_difference": {
+        "position": 12288,
+        "layer": 0,
+        "name": "post-reduction-logits",
+        "kind": "tensor"
+      },
+      "claim": "finite_declared_boundary_comparison",
+      "finite_values_verified": false,
+      "numerical_difference_is_automatically_a_bug": false,
+      "sampling_distribution_verified": false,
+      "formal_equivalence_proven": false,
+      "sha256": "73e1686a6556069197bcf46136ace15c23437548e35ca4cf5839098fd8f9b974"
+    }
+  },
+  "head_input": [
+    {
+      "rank": 0,
+      "matched": 8
+    },
+    {
+      "rank": 1,
+      "matched": 8
+    }
+  ],
+  "manifests": {
+    "target": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/check_qwen4_hostkv_repeatability.py",
+      "99fa18bdac476bc3b7367ab0077b0d777c0fba2968d9c85c28ba53c8cef65838  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/image-id.txt",
+      "9d1586c3bd1e295cc95658438a8460a8ee23e1e70a1c1c0b092b082f0fa4eb91  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/model-path.txt",
+      "d78fa47de04b5623fdb2a36141f2b9546003410dd564e0b5e109927a6f6eeef8  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/model.py",
+      "ae298e4da3e593100282a6d2d923ff5a26694c1a9d15d60da532af6fb1d76f5b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qwen_gdn_linear_attn.py",
+      "e99fdcab388646ce50e5124ad7225b58d30ddb55e207c133cd1154e0aa012166  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qwen_r9700_lab/__init__.py",
+      "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qwen_r9700_lab/diagnostic_contract.py",
+      "530eae297991237454e5358792369c9c5b801bfff21e864b178596c1b0e12731  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qwen_r9700_lab/forced_history.py",
+      "2786bfbdce74b44b4ea8430f21f20151b777f5b159594fa10b06597b662e0640  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/qwen_r9700_lab/qwen4_forced_worker.py",
+      "7507b9de83d272b92b4f37225f160deaeace6ce85dd7711a37879062e6aa5f71  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/target/scheduler.py"
+    ],
+    "width-three": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/check_qwen4_hostkv_repeatability.py",
+      "99fa18bdac476bc3b7367ab0077b0d777c0fba2968d9c85c28ba53c8cef65838  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/image-id.txt",
+      "9db1010f5c62026fe2f47a37ad28a8973536824df528382594f7db32bcf5ee53  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/model-path.txt",
+      "d78fa47de04b5623fdb2a36141f2b9546003410dd564e0b5e109927a6f6eeef8  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/model.py",
+      "ae298e4da3e593100282a6d2d923ff5a26694c1a9d15d60da532af6fb1d76f5b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qwen_gdn_linear_attn.py",
+      "e99fdcab388646ce50e5124ad7225b58d30ddb55e207c133cd1154e0aa012166  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qwen_r9700_lab/__init__.py",
+      "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qwen_r9700_lab/diagnostic_contract.py",
+      "530eae297991237454e5358792369c9c5b801bfff21e864b178596c1b0e12731  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qwen_r9700_lab/forced_history.py",
+      "2786bfbdce74b44b4ea8430f21f20151b777f5b159594fa10b06597b662e0640  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/qwen_r9700_lab/qwen4_forced_worker.py",
+      "0039025ab0c971ff487167b92fc425be1bf222cfa3ccafdaa6a9d0a90403cbaf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie004-forced-full-depth-RLYlo5XV/width-three/scheduler.py"
+    ]
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "revision": "3346d639876f24b4aadfe5d61e7525f63b8d27b4",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "layer0_controls_and_downstream_exact": true,
+  "layers": {
+    "1": {
+      "shared": {
+        "observations": [
+          {
+            "stage": "input",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "gate-up",
+            "shape": [
+              256,
+              1024
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "activation",
+            "shape": [
+              256,
+              512
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-gate",
+            "shape": [
+              256,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "gated-output",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "first_differences": {
+          "focal": "down",
+          "peer": "down"
+        }
+      },
+      "moe": {
+        "method": "QuarkOCP_MX_MoEMethod",
+        "modular": false,
+        "observations": [
+          {
+            "stage": "expert-input",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "router-logits",
+            "layout": {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                256,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": true,
+            "peer_exact": true
+          }
+        ]
+      },
+      "fixture_sha256": {
+        "qsa-pair-focal-first-layer1-shared-activation.pt": "46fc81baf4e2fc499e305a13cfaf3870b79e111189d1dd4ddf39e6f36919c5af",
+        "qsa-pair-focal-first-layer1-shared-down.pt": "ec3df729af5318d3b419c6aca34c639fe927f80b7a9824e23ced4c8b0042a1f7",
+        "qsa-pair-focal-first-layer1-shared-gate-up.pt": "9b287dc298d52cb8764adfb12fd0ee6ed94ba16c4f16807b0ee7af43eb678489",
+        "qsa-pair-focal-first-layer1-shared-gated-output.pt": "d7af1be3d4ab4da9693fa804459bd34d72d69058721e46caec50ffbf015191e6",
+        "qsa-pair-focal-first-layer1-shared-input.pt": "f55b976e983bb8b50e82692b8c1ec58671b149772efd67c6238cb91cd01a488e",
+        "qsa-pair-focal-first-layer1-shared-shared-gate.pt": "2c46cfe4267f9f4832e29016846948acb7724892c85cdc4916119e40020ab0e0",
+        "qsa-pair-focal-last-layer1-shared-activation.pt": "07a9b5dc19732d875ab96a13837214d0a89893e37c053774ec4aced3caa3c37f",
+        "qsa-pair-focal-last-layer1-shared-down.pt": "ac40e482891843a05aa6b6a7431aebf99fb78a05d0c04786e168de363ed438ea",
+        "qsa-pair-focal-last-layer1-shared-gate-up.pt": "61d8665fb27bac85002be635da9a9be672620fa3550940b469803efc4efd0c55",
+        "qsa-pair-focal-last-layer1-shared-gated-output.pt": "6b68ea955b47b99bf9045a3216efa6dcc7d6676e385690a4d6bb553050a0f8a5",
+        "qsa-pair-focal-last-layer1-shared-input.pt": "2c3480e02657f7282b3ba5c8dcff4ca17fedd8e96931cc0a43351643e69824c5",
+        "qsa-pair-focal-last-layer1-shared-shared-gate.pt": "c2d97df3e59c61fcd7a2b1982b9da9afec3d7fb9d6a0d97bbd5583515145e6fb"
+      }
+    },
+    "5": {
+      "shared": {
+        "observations": [
+          {
+            "stage": "input",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-up",
+            "shape": [
+              256,
+              1024
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "activation",
+            "shape": [
+              256,
+              512
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-gate",
+            "shape": [
+              256,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gated-output",
+            "shape": [
+              256,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "gate_up_method": "UnquantizedLinearMethod",
+            "down_method": "UnquantizedLinearMethod",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "first_differences": {
+          "focal": "input",
+          "peer": "input"
+        }
+      },
+      "moe": {
+        "method": "QuarkOCP_MX_MoEMethod",
+        "modular": false,
+        "observations": [
+          {
+            "stage": "expert-input",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "router-logits",
+            "layout": {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                256,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-output",
+            "layout": {
+              "shape": [
+                256,
+                2048
+              ],
+              "dtype": "torch.bfloat16",
+              "strides": [
+                2048,
+                1
+              ]
+            },
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ]
+      },
+      "fixture_sha256": {
+        "qsa-pair-focal-first-layer5-shared-activation.pt": "d37f684126c70fe8421cac126b6cf06f8d89f9e71db57808d9d9a1cb4abe1e27",
+        "qsa-pair-focal-first-layer5-shared-down.pt": "df719c7a40d423e609fcb8dd6f2dd52162dd12c5ef0f81a701587a142fc8a497",
+        "qsa-pair-focal-first-layer5-shared-gate-up.pt": "6b7d7f065dd23dcd0d32a05aeaa1a744cea546c8479bfb52e938a4add6210b54",
+        "qsa-pair-focal-first-layer5-shared-gated-output.pt": "c05062c0562682d85fdc8a1430d784b834108a8957dd1bbaffe08af1a8044612",
+        "qsa-pair-focal-first-layer5-shared-input.pt": "d1c8065eb221860739c4c838756b666fb08a8bec83739d915aa27866e6815617",
+        "qsa-pair-focal-first-layer5-shared-shared-gate.pt": "4f3a29ef1d701beef8322bb5b37a44de178010d2aaebcc45ed3685e1e29ca427",
+        "qsa-pair-focal-last-layer5-shared-activation.pt": "07418097744f7c2a61c1a87f92d8ecdc4411a7ceb619b49ce54f4984ba79eabf",
+        "qsa-pair-focal-last-layer5-shared-down.pt": "9dd82a9827a78546a6dcce971e26057f9ae2c6d211e4dbce6752b78b8ef59f1d",
+        "qsa-pair-focal-last-layer5-shared-gate-up.pt": "368c2ff125e35549547b769807139fd39864d1c0c541a073013acea70fec11cf",
+        "qsa-pair-focal-last-layer5-shared-gated-output.pt": "1b548257ebfe82595e07ad5a48ebb61429fc731363d8851c73686c36fdba7316",
+        "qsa-pair-focal-last-layer5-shared-input.pt": "f610adedfd45fe534664b7f72ba4f9b46f938c25920051d4aa6df2526ed0388c",
+        "qsa-pair-focal-last-layer5-shared-shared-gate.pt": "a7fd7fc97df23d941abe1b370b35a5c1c70582e8a22788fa80e746aa713c1b08"
+      }
+    }
+  }
+}

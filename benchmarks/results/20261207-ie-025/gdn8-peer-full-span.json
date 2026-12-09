@@ -1,0 +1,875 @@
+{
+  "source": "228c9969cfeec04359ff520c932a409daace9f48",
+  "run": "ie-025-gdn8-full-span-zmnr2opv",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "ranks": {
+    "0": {
+      "swap": {
+        "spans": {
+          "recurrent-output": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "conv-input": {
+            "shape": [
+              1424,
+              4096
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-q": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-k": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-v": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-g": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-beta": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 0,
+            "differing_positions": []
+          }
+        },
+        "components": {
+          "state": {
+            "conv-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": false
+            },
+            "conv-width-band": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            },
+            "recurrent-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            }
+          },
+          "boundaries": {
+            "attention-input": "exact",
+            "projected-qkvz": "exact",
+            "projected-ba": "exact",
+            "post-convolution": "exact",
+            "prepared-q": "exact",
+            "prepared-k": "exact",
+            "prepared-v": "exact",
+            "prepared-g": "exact",
+            "prepared-beta": "exact",
+            "recurrent-output": "exact",
+            "core-before-norm": "exact",
+            "gate-z": "exact",
+            "gated-norm": "exact",
+            "attention-output": "exact"
+          },
+          "unobserved": []
+        }
+      },
+      "later-peer": {
+        "spans": {
+          "recurrent-output": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 158,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149,
+              12150,
+              12151,
+              12152,
+              12153,
+              12154,
+              12155,
+              12156,
+              12157,
+              12158,
+              12159,
+              12160,
+              12161,
+              12162,
+              12163,
+              12164,
+              12165,
+              12166,
+              12167,
+              12168,
+              12169,
+              12170,
+              12171,
+              12172,
+              12173,
+              12174,
+              12175,
+              12176,
+              12177,
+              12178,
+              12179,
+              12180,
+              12181,
+              12182,
+              12183,
+              12184,
+              12185,
+              12186,
+              12187,
+              12188,
+              12189,
+              12190,
+              12191,
+              12192,
+              12193,
+              12194,
+              12195,
+              12196,
+              12197,
+              12198,
+              12199,
+              12200,
+              12201,
+              12202,
+              12203,
+              12204,
+              12205,
+              12206,
+              12207,
+              12208,
+              12209,
+              12210,
+              12211,
+              12212,
+              12213,
+              12214,
+              12215,
+              12216,
+              12217,
+              12218,
+              12219,
+              12220,
+              12221,
+              12222,
+              12223,
+              12224,
+              12225,
+              12226,
+              12227,
+              12228,
+              12229,
+              12230,
+              12231,
+              12232,
+              12233,
+              12234,
+              12235,
+              12236,
+              12237,
+              12238,
+              12239,
+              12240,
+              12241,
+              12242,
+              12243,
+              12244,
+              12245,
+              12246,
+              12247,
+              12248,
+              12249,
+              12250,
+              12251,
+              12252,
+              12253,
+              12254,
+              12255,
+              12256,
+              12257,
+              12258,
+              12259,
+              12260,
+              12261,
+              12262,
+              12263,
+              12264,
+              12265,
+              12266,
+              12267,
+              12268,
+              12269,
+              12270,
+              12271,
+              12272,
+              12273,
+              12274,
+              12275,
+              12276,
+              12277,
+              12278,
+              12279,
+              12280,
+              12281,
+              12282,
+              12283,
+              12284,
+              12285,
+              12286,
+              12287,
+              12288,
+              12289,
+              12290,
+              12291,
+              12292,
+              12293,
+              12294,
+              12295,
+              12296,
+              12297,
+              12298,
+              12299,
+              12300,
+              12301,
+              12302,
+              12303
+            ]
+          },
+          "conv-input": {
+            "shape": [
+              1424,
+              4096
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          },
+          "prepared-q": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-k": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-v": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-g": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          },
+          "prepared-beta": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          }
+        },
+        "components": {
+          "state": {
+            "conv-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": false
+            },
+            "conv-width-band": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            },
+            "recurrent-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            }
+          },
+          "boundaries": {
+            "attention-input": "exact",
+            "projected-qkvz": "exact",
+            "projected-ba": "exact",
+            "post-convolution": "exact",
+            "prepared-q": "exact",
+            "prepared-k": "exact",
+            "prepared-v": "exact",
+            "prepared-g": "exact",
+            "prepared-beta": "exact",
+            "recurrent-output": "differs",
+            "core-before-norm": "differs",
+            "gate-z": "exact",
+            "gated-norm": "differs",
+            "attention-output": "differs"
+          },
+          "unobserved": []
+        }
+      }
+    },
+    "1": {
+      "swap": {
+        "spans": {
+          "recurrent-output": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "conv-input": {
+            "shape": [
+              1424,
+              4096
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-q": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-k": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-v": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-g": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 0,
+            "differing_positions": []
+          },
+          "prepared-beta": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 0,
+            "differing_positions": []
+          }
+        },
+        "components": {
+          "state": {
+            "conv-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": false
+            },
+            "conv-width-band": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            },
+            "recurrent-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            }
+          },
+          "boundaries": {
+            "attention-input": "exact",
+            "projected-qkvz": "exact",
+            "projected-ba": "exact",
+            "post-convolution": "exact",
+            "prepared-q": "exact",
+            "prepared-k": "exact",
+            "prepared-v": "exact",
+            "prepared-g": "exact",
+            "prepared-beta": "exact",
+            "recurrent-output": "exact",
+            "core-before-norm": "exact",
+            "gate-z": "exact",
+            "gated-norm": "exact",
+            "attention-output": "exact"
+          },
+          "unobserved": []
+        }
+      },
+      "later-peer": {
+        "spans": {
+          "recurrent-output": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 158,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149,
+              12150,
+              12151,
+              12152,
+              12153,
+              12154,
+              12155,
+              12156,
+              12157,
+              12158,
+              12159,
+              12160,
+              12161,
+              12162,
+              12163,
+              12164,
+              12165,
+              12166,
+              12167,
+              12168,
+              12169,
+              12170,
+              12171,
+              12172,
+              12173,
+              12174,
+              12175,
+              12176,
+              12177,
+              12178,
+              12179,
+              12180,
+              12181,
+              12182,
+              12183,
+              12184,
+              12185,
+              12186,
+              12187,
+              12188,
+              12189,
+              12190,
+              12191,
+              12192,
+              12193,
+              12194,
+              12195,
+              12196,
+              12197,
+              12198,
+              12199,
+              12200,
+              12201,
+              12202,
+              12203,
+              12204,
+              12205,
+              12206,
+              12207,
+              12208,
+              12209,
+              12210,
+              12211,
+              12212,
+              12213,
+              12214,
+              12215,
+              12216,
+              12217,
+              12218,
+              12219,
+              12220,
+              12221,
+              12222,
+              12223,
+              12224,
+              12225,
+              12226,
+              12227,
+              12228,
+              12229,
+              12230,
+              12231,
+              12232,
+              12233,
+              12234,
+              12235,
+              12236,
+              12237,
+              12238,
+              12239,
+              12240,
+              12241,
+              12242,
+              12243,
+              12244,
+              12245,
+              12246,
+              12247,
+              12248,
+              12249,
+              12250,
+              12251,
+              12252,
+              12253,
+              12254,
+              12255,
+              12256,
+              12257,
+              12258,
+              12259,
+              12260,
+              12261,
+              12262,
+              12263,
+              12264,
+              12265,
+              12266,
+              12267,
+              12268,
+              12269,
+              12270,
+              12271,
+              12272,
+              12273,
+              12274,
+              12275,
+              12276,
+              12277,
+              12278,
+              12279,
+              12280,
+              12281,
+              12282,
+              12283,
+              12284,
+              12285,
+              12286,
+              12287,
+              12288,
+              12289,
+              12290,
+              12291,
+              12292,
+              12293,
+              12294,
+              12295,
+              12296,
+              12297,
+              12298,
+              12299,
+              12300,
+              12301,
+              12302,
+              12303
+            ]
+          },
+          "conv-input": {
+            "shape": [
+              1424,
+              4096
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          },
+          "prepared-q": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-k": {
+            "shape": [
+              1424,
+              8,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-v": {
+            "shape": [
+              1424,
+              16,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "differing_rows": 4,
+            "differing_positions": [
+              12146,
+              12147,
+              12148,
+              12149
+            ]
+          },
+          "prepared-g": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          },
+          "prepared-beta": {
+            "shape": [
+              1424,
+              16
+            ],
+            "dtype": "torch.float32",
+            "differing_rows": 1,
+            "differing_positions": [
+              12146
+            ]
+          }
+        },
+        "components": {
+          "state": {
+            "conv-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": false
+            },
+            "conv-width-band": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            },
+            "recurrent-entry": {
+              "initial_pair": [
+                true,
+                true
+              ],
+              "chunk_tokens": [
+                1424,
+                1424
+              ],
+              "hash_exact": true
+            }
+          },
+          "boundaries": {
+            "attention-input": "exact",
+            "projected-qkvz": "exact",
+            "projected-ba": "exact",
+            "post-convolution": "exact",
+            "prepared-q": "exact",
+            "prepared-k": "exact",
+            "prepared-v": "exact",
+            "prepared-g": "exact",
+            "prepared-beta": "exact",
+            "recurrent-output": "differs",
+            "core-before-norm": "differs",
+            "gate-z": "exact",
+            "gated-norm": "differs",
+            "attention-output": "differs"
+          },
+          "unobserved": []
+        }
+      }
+    }
+  },
+  "probe_sha256": "f1669d2264d8cc59e206d5928af5a2c6d8bcdf13c23cdb3b49f82832e67ff04a",
+  "scope": "Layer 8 GDN, 1,424 focal rows, logical 10880\u201312303, dual gfx1201, canonical K, three PIECEWISE placements",
+  "qualification": "Frozen verifier, cutoff and previously measured span and boundary evidence reproduced.",
+  "state_scope": "The width-sized leading band is exact. Whole slot differs. This receipt does not fingerprint actual convolution device loads."
+}

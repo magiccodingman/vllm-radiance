@@ -1,0 +1,158 @@
+{
+  "position": 12305,
+  "graph_mode": "FULL",
+  "physical_rows": 8,
+  "device_cached_tokens": 10880,
+  "arms": [
+    {
+      "label": "baseline",
+      "rows": [
+        [
+          "key",
+          0,
+          12302
+        ],
+        [
+          "key",
+          1,
+          12303
+        ],
+        [
+          "key",
+          2,
+          12304
+        ],
+        [
+          "key",
+          3,
+          12305
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "timestamp_equal_to_baseline": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "swap",
+      "rows": [
+        [
+          "timestamp",
+          0,
+          12304
+        ],
+        [
+          "timestamp",
+          1,
+          12305
+        ],
+        [
+          "timestamp",
+          2,
+          12306
+        ],
+        [
+          "timestamp",
+          3,
+          12307
+        ],
+        [
+          "key",
+          4,
+          12302
+        ],
+        [
+          "key",
+          5,
+          12303
+        ],
+        [
+          "key",
+          6,
+          12304
+        ],
+        [
+          "key",
+          7,
+          12305
+        ]
+      ],
+      "timestamp_equal_to_baseline": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "later-peer",
+      "rows": [
+        [
+          "key",
+          0,
+          12309
+        ],
+        [
+          "key",
+          1,
+          12310
+        ],
+        [
+          "key",
+          2,
+          12311
+        ],
+        [
+          "key",
+          3,
+          12312
+        ],
+        [
+          "timestamp",
+          4,
+          12304
+        ],
+        [
+          "timestamp",
+          5,
+          12305
+        ],
+        [
+          "timestamp",
+          6,
+          12306
+        ],
+        [
+          "timestamp",
+          7,
+          12307
+        ]
+      ],
+      "timestamp_equal_to_baseline": [
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}

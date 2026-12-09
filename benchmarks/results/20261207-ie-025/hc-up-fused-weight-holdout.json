@@ -1,0 +1,309 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-1-device-a-resume-rank0-m1737.pt": "39026f8e140b8e6a983077c1068aaab1d5cd612640679d90ab454e996c9613f3",
+    "hc-gemm-1-device-a-resume-rank0-m1738.pt": "33fed65a993b57c3d7b62f73e4865eec32b7f8782ba65a3c160c605d48e83e0c",
+    "hc-gemm-1-device-a-resume-rank1-m1737.pt": "b0bd402690a32bef5382c84950250a95735fc891e329733ee635a12fb7642550",
+    "hc-gemm-1-device-a-resume-rank1-m1738.pt": "e28b98fcee36be986de610eb1925fa77b67cdee979d94c598f2437eb20bc88d8"
+  },
+  "checkpoint_weight": {
+    "key": "model.language_model.layers.4.attn_hyper_connection.input_mix_weight_up.weight",
+    "shard": "model-00033-of-00033.safetensors",
+    "index_sha256": "2b2c439ee21216b63d9fb49fe214c37f527077f4b40454a34c6e87ced12c0d28",
+    "raw_sha256": "215add4e8457993dbfb7815bf012d03ee819569a3225f267acaa3f513dd87787"
+  },
+  "source": "Staged official Qwen4 FP8 checkpoint. The named BF16 tensor was read directly from the indexed safetensors span into a bounded 4194304-byte sidecar, with no shard copy. The raw digest is checked inside the replay.",
+  "scope": "Independent layer-4 attention HC-up weights paired with retained layer-1 operands. This engineered operation-level cross pairing does not represent live layer-4 activations.",
+  "candidate": "Fused M64 K16 exact interval and compact fallback. Stock fidelity validated separately with the original captured weight. Timed stock uses the held-out weight.",
+  "prior_attempt": "Runner sent the host output path as the checkpoint argument. Custody setup failed before candidate replay; corrected container path and restored/rechecked endpoint before rerun.",
+  "devices": {
+    "renderD128": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+              "candidate_ms": 10.56502914428711,
+              "selected_words": 444362,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12234099954366684
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+              "candidate_ms": 10.594488143920898,
+              "selected_words": 444606,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12030100077390671
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+              "candidate_ms": 10.670808792114258,
+              "selected_words": 444362,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.11931099742650986
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+              "candidate_ms": 10.644068717956543,
+              "selected_words": 444606,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.1216609999537468
+            }
+          ]
+        }
+      ]
+    },
+    "renderD129": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+              "candidate_ms": 10.644972801208496,
+              "selected_words": 444362,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12242099642753601
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+              "candidate_ms": 10.585741996765137,
+              "selected_words": 444606,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12095099687576294
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "ce59b4d113678b39d3d38f02818cc398a2ec6e82bf84bc208a3e3a876c7db6f2",
+              "candidate_ms": 10.686694145202637,
+              "selected_words": 444362,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12111099809408188
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "04cc19fe39b8a2c852c0b50aad849e35ae9e43c8f3e97dcc1b0e163e8cdf8133",
+              "candidate_ms": 10.705634117126465,
+              "selected_words": 444606,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12106099724769592
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

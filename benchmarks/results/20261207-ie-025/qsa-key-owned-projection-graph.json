@@ -1,0 +1,545 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest_sha256": "3206ef6eea6d8c7f19304cea8d02ce94d57b3b582c971044f0720597c015f3e9",
+  "checkpoint_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "reference_control": "qsa-key-projection-graph.json",
+  "run": "ie-025-qsa-key-owned-i3C5zPwg",
+  "scope": "Matched isolated layer-19 packed graph. Full stock packed GEMM in the graph, exact K on a persistent per-row device mask, and stock Q for every row.",
+  "limits": "Host updates the diagnostic mask. No live scheduler ownership, layer-11 capture, graph overhead timing or production activation.",
+  "devices": {
+    "renderD128": {
+      "layer": 19,
+      "k_tiles": 512,
+      "qk_tiles": 102,
+      "rows": [
+        {
+          "rank": 0,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1422,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 51
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 41
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            }
+          },
+          "stock_qk_ms": 0.11452099680900574,
+          "exact_qk_ms": 9.790966033935547,
+          "exact_k_ms": 1.9694149494171143
+        },
+        {
+          "rank": 0,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1429,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 57
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 32
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            }
+          },
+          "stock_qk_ms": 0.11796099692583084,
+          "exact_qk_ms": 9.810545921325684,
+          "exact_k_ms": 1.975885033607483
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1422,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 51
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 41
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            }
+          },
+          "stock_qk_ms": 0.11699999868869781,
+          "exact_qk_ms": 9.775766372680664,
+          "exact_k_ms": 1.9740149974822998
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1429,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 57
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 32
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            }
+          },
+          "stock_qk_ms": 0.11770100146532059,
+          "exact_qk_ms": 9.826994895935059,
+          "exact_k_ms": 1.9723149538040161
+        }
+      ]
+    },
+    "renderD129": {
+      "layer": 19,
+      "k_tiles": 512,
+      "qk_tiles": 102,
+      "rows": [
+        {
+          "rank": 0,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1422,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 51
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 41
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            }
+          },
+          "stock_qk_ms": 0.11553099751472473,
+          "exact_qk_ms": 9.822278022766113,
+          "exact_k_ms": 1.9696179628372192
+        },
+        {
+          "rank": 0,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1429,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 57
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 32
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            }
+          },
+          "stock_qk_ms": 0.10849099606275558,
+          "exact_qk_ms": 9.811267852783203,
+          "exact_k_ms": 1.9668070077896118
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1422,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 51
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 41
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 43
+            }
+          },
+          "stock_qk_ms": 0.1132109984755516,
+          "exact_qk_ms": 9.785848617553711,
+          "exact_k_ms": 1.9691879749298096
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "ownership": {
+            "owned": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            },
+            "all_stock": {
+              "owned_rows": 0,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 0
+            },
+            "peer_to_owner": {
+              "owned_rows": 1429,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 57
+            },
+            "reversed": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 32
+            },
+            "restored": {
+              "owned_rows": 1424,
+              "stock_q_exact": true,
+              "peer_k_exact": true,
+              "owned_k_exact": true,
+              "stock_differing_owned_words": 39
+            }
+          },
+          "stock_qk_ms": 0.11426100134849548,
+          "exact_qk_ms": 9.833819389343262,
+          "exact_k_ms": 1.9610979557037354
+        }
+      ]
+    }
+  }
+}

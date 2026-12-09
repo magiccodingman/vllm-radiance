@@ -1,0 +1,879 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "prior_case": "qsa-long-piecewise-owned-cutoff.json",
+  "stock_run": "ie-025-qsa-piecewise-independent-stock-8I6t60Io",
+  "candidate_run": "ie-025-qsa-piecewise-independent-canonical-vEpRPBRl",
+  "independent_seal_sha256": "a41aa2c78eec248051278cf8958901e4b4f172dddad5ac33456b7c3df88bd91f",
+  "independent_seal": {
+    "layer": 11,
+    "span": 1424,
+    "weight": "c608e13b49f850c383e96bb150ecdcb2866124a7d180d208a9f2ce826932d991",
+    "ranks": {
+      "0": {
+        "2846": {
+          "first_row": 1422,
+          "rows": {
+            "input": "5eb641c97c6190f86c459df8cf3b8c7313f270586d2b553a948b823ede0a8555",
+            "raw-q": "7265ca55243a409a48ad1cb6e18621aad007ad891d2c4b3e87ced93edb056d04",
+            "raw-k": "3dec09b7cf2d20b5e0e7ce109959aac052a8f33a2021009ed1c3a6ff8cb9d873"
+          },
+          "focal_k_reference": "67707cc478215515d1200b011afd750d909abaab760666fd2d33bf94d1c23b14",
+          "rational_words": 0
+        },
+        "2853": {
+          "first_row": 0,
+          "rows": {
+            "input": "b130f078a833d588a661fc2c8cc69c6fed8d04601166b9771ded99ccbb96dc74",
+            "raw-q": "fd2307d2aa53dc130c0f71f167dd31aad8138a8f2b83fbed62480bdb7467ea42",
+            "raw-k": "f577d29e3ded73fb3a37778c1a8f4aa7aef4e9c17fa54b15991171f7d0a57af8"
+          },
+          "focal_k_reference": "af4d07ea54ebb3d5a0ae4728bee1b4e9e699c5362ecd69f0eb9ae2483a12e934",
+          "rational_words": 0
+        }
+      },
+      "1": {
+        "2846": {
+          "first_row": 1422,
+          "rows": {
+            "input": "5eb641c97c6190f86c459df8cf3b8c7313f270586d2b553a948b823ede0a8555",
+            "raw-q": "7265ca55243a409a48ad1cb6e18621aad007ad891d2c4b3e87ced93edb056d04",
+            "raw-k": "3dec09b7cf2d20b5e0e7ce109959aac052a8f33a2021009ed1c3a6ff8cb9d873"
+          },
+          "focal_k_reference": "67707cc478215515d1200b011afd750d909abaab760666fd2d33bf94d1c23b14",
+          "rational_words": 0
+        },
+        "2853": {
+          "first_row": 0,
+          "rows": {
+            "input": "b130f078a833d588a661fc2c8cc69c6fed8d04601166b9771ded99ccbb96dc74",
+            "raw-q": "fd2307d2aa53dc130c0f71f167dd31aad8138a8f2b83fbed62480bdb7467ea42",
+            "raw-k": "f577d29e3ded73fb3a37778c1a8f4aa7aef4e9c17fa54b15991171f7d0a57af8"
+          },
+          "focal_k_reference": "af4d07ea54ebb3d5a0ae4728bee1b4e9e699c5362ecd69f0eb9ae2483a12e934",
+          "rational_words": 0
+        }
+      }
+    }
+  },
+  "scope": "Additional 32-token uncached prompt replacement at logical offset 11040, same cache anchor, prompt lengths and packed placement panel. Stock CPU-certified K and exact GPU owned substitution in separate corrected PIECEWISE sessions.",
+  "limits": "Canonical K arithmetic and the measured competitive cutoff hold. Exact downstream stock parity fails for one placement with the alternate focal prefix. No broad stock parity or quality conclusion.",
+  "wire": {
+    "rank_masks_match": true,
+    "waves": {
+      "baseline": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "swap": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "later-peer": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2853
+      }
+    }
+  },
+  "fidelity": {
+    "compared": [
+      [
+        "baseline:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12311",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12312",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12313",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12314",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12315",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "logits-rank0"
+      ]
+    ],
+    "mismatches": [
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "logits-rank0"
+      ]
+    ],
+    "missing": [],
+    "unmatched_history": [],
+    "preserves_target": false
+  },
+  "ranks": {
+    "0": {
+      "baseline": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      },
+      "swap": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      },
+      "later-peer": {
+        "changed_key_rows": 46,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      }
+    },
+    "1": {
+      "baseline": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      },
+      "swap": {
+        "changed_key_rows": 43,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      },
+      "later-peer": {
+        "changed_key_rows": 46,
+        "exact": {
+          "query": true,
+          "key-bytes": false,
+          "scores": false,
+          "blocks": true,
+          "selected": true
+        },
+        "stock_margin": 0.0021610260009765625,
+        "canonical_margin": 0.0021610260009765625
+      }
+    }
+  }
+}

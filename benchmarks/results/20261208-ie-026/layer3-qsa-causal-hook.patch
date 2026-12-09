@@ -1,0 +1,21 @@
+--- a/observer_backend.py
++++ b/observer_backend.py
+@@ -115,16 +115,7 @@
+                                   span=focal.stop - focal.start, rows=measured,
+                                   weight=digest(weight))), file=stream)
+     if layer == "3":
+-        # This callback already runs on the eager graph boundary. Keep raw
+-        # operands private and bound the CPU snapshots before any transfer.
+-        wanted = dict(hidden=hidden, raw_q=raw_q[focal], raw_k=raw_k[focal])
+-        size = sum(tensor.numel() * tensor.element_size() for tensor in wanted.values())
+-        if size > 16 * 1024**2:
+-            raise ValueError("layer-3 QSA snapshot exceeds the 16 MiB budget")
+-        snapshot = {name: tensor.detach().cpu().contiguous() for name, tensor in wanted.items()}
+-        rank = torch.distributed.get_rank()
+-        path = Path(f"/width-layer-captures/qsa-private-panel-rank{rank}-m{packed}.pt")
+-        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+-            torch.save(snapshot, stream)
++        from qsa3_causal import apply_reference
++        apply_reference(focal, packed, rank, measured, digest(weight), hidden, raw_q, raw_k)
+     calls.add(layer)
+     return raw_q, raw_k

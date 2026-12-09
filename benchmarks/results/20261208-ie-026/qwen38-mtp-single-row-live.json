@@ -1,0 +1,230 @@
+{
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "ranks": {
+    "0": {
+      "14": {
+        "control": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        }
+      },
+      "26": {
+        "control": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 14,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": false,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": false,
+          "observed_history_rows": 14,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": false,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        }
+      }
+    },
+    "1": {
+      "14": {
+        "control": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        }
+      },
+      "26": {
+        "control": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 14,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": false,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "full_logits_exact": false,
+          "observed_history_exact": false,
+          "observed_history_rows": 14,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": false,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          }
+        }
+      }
+    }
+  },
+  "run": "ie026-qwen38-single-row-live-6BNjPMW4",
+  "wire": {
+    "archive": {
+      "control": {
+        "first_difference": 13,
+        "token_agreement": 37,
+        "wire_exact": false
+      },
+      "mtp": {
+        "first_difference": 28,
+        "token_agreement": 38,
+        "wire_exact": false
+      }
+    },
+    "candidate_sha256": "b38ddf3f968985111bf3e2b8fde14b84b807645e39cba99647919907bdc2db26",
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41"
+  }
+}

@@ -64,7 +64,63 @@ def decode(packed, scales, values):
 DEFAULT_ROWS = (1, 8, 64, 256, 2048, 4096)
 
 
-def check_width(intermediate, row_counts, timing_repeats):
+def check_placement(activation, router, forward, baseline):
+    """Keep logical rows fixed while changing placement, peers and graph inputs."""
+    rows = len(activation)
+    permutation = torch.arange(rows - 1, -1, -1, device=activation.device)
+    permuted = forward(activation[permutation], router[permutation])[permutation]
+    focus = rows // 2
+    isolated = forward(activation[focus:focus + 1], router[focus:focus + 1])
+    changed_x = activation[permutation].contiguous()
+    changed_router = router[permutation].contiguous()
+    changed_expected = forward(changed_x, changed_router)
+    static_x, static_router = activation.clone(), router.clone()
+    current = torch.cuda.current_stream()
+    warm = torch.cuda.Stream()
+    warm.wait_stream(current)
+    with torch.cuda.stream(warm):
+        for _ in range(3):
+            forward(static_x, static_router)
+    current.wait_stream(warm)
+    graph = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):
+        output = forward(static_x, static_router)
+
+    def count(a, b):
+        return int((a.contiguous().view(torch.int16) != b.contiguous().view(torch.int16)).sum())
+
+    graph.replay()
+    initial = count(output, baseline)
+    static_x.copy_(changed_x)
+    static_router.copy_(changed_router)
+    graph.replay()
+    changed = count(output, changed_expected)
+    static_x.copy_(activation)
+    static_router.copy_(router)
+    graph.replay()
+    return dict(reversed_words=count(permuted, baseline),
+                isolated_focal_words=count(isolated, baseline[focus:focus + 1]),
+                changed_input_control=count(changed_expected, baseline) > 0,
+                graph_words=dict(initial=initial, changed=changed, restored=count(output, baseline)))
+
+
+def prepare_native_experts(packed, scales):
+    layer = torch.nn.Module()
+    names = ("w13_weight", "w2_weight", "w13_weight_scale", "w2_weight_scale")
+    # The installed converter reuses parameter storage for the swizzled layout.
+    # Keep the reference bytes in independent storage.
+    for name, tensor in zip(names, (*packed, *scales), strict=True):
+        layer.register_parameter(name, torch.nn.Parameter(tensor.clone(), requires_grad=False))
+
+    backend = Mxfp4MoeBackend.AITER_TRITON_MXFP4_BF16
+    w1, w2, s1, s2, _, _ = convert_weight_to_mxfp4_moe_kernel_format(
+        backend, layer, *(getattr(layer, name) for name in names), activation=MoEActivation.SILU,
+    )
+    config = make_mxfp4_moe_quant_config(backend, s1, s2, layer=layer)
+    return w1, w2, config
+
+
+def check_width(intermediate, row_counts, timing_repeats, *, placement=False):
     device = "cuda"
     experts, hidden, top_k = 256, 2048, 8
     packed = [
@@ -78,18 +134,7 @@ def check_width(intermediate, row_counts, timing_repeats):
                       dtype=torch.uint8, device=device)
         for weight in packed
     ]
-    layer = torch.nn.Module()
-    names = ("w13_weight", "w2_weight", "w13_weight_scale", "w2_weight_scale")
-    # The installed converter reuses parameter storage for the swizzled layout.
-    # Keep the reference bytes in independent storage.
-    for name, tensor in zip(names, (*packed, *scales), strict=True):
-        layer.register_parameter(name, torch.nn.Parameter(tensor.clone(), requires_grad=False))
-
-    backend = Mxfp4MoeBackend.AITER_TRITON_MXFP4_BF16
-    w1, w2, s1, s2, _, _ = convert_weight_to_mxfp4_moe_kernel_format(
-        backend, layer, *(getattr(layer, name) for name in names), activation=MoEActivation.SILU,
-    )
-    config = make_mxfp4_moe_quant_config(backend, s1, s2, layer=layer)
+    w1, w2, config = prepare_native_experts(packed, scales)
     lut = torch.tensor([0, .5, 1, 1.5, 2, 3, 4, 6], device=device)
     lut = torch.cat((lut, -lut))
     evidence = []
@@ -106,17 +151,23 @@ def check_width(intermediate, row_counts, timing_repeats):
             gate, up = F.linear(activation[row].float(), first).chunk(2, dim=-1)
             output = F.linear(F.silu(gate) * up, second)
             reference.index_add_(0, row, output * probabilities[row, slot, None])
-        def forward():
+        def forward(x=activation, scores=router):
             return aiter_triton_kernel_w4a16_moe_forward(
-                activation, w1, w2, router, top_k, True,
+                x, w1, w2, scores, top_k, True,
                 activation=MoEActivation.SILU, quant_config=config,
                 global_num_experts=experts,
             )
 
-        actual = forward().float()
-        relative_error = float((actual - reference).norm() / reference.norm())
+        actual = forward()
+        relative_error = float((actual.float() - reference).norm() / reference.norm())
         case = {"rows": rows, "intermediate_per_rank": intermediate,
                 "relative_error": relative_error, "passed": relative_error < 0.015}
+        if placement and rows > 1:
+            replay = check_placement(activation, router, forward, actual)
+            case["placement"] = replay
+            case["passed"] &= (replay["changed_input_control"] and not replay["reversed_words"]
+                               and not replay["isolated_focal_words"] and not any(replay["graph_words"].values()))
+
         if timing_repeats:
             for _ in range(3):
                 forward()
@@ -141,6 +192,7 @@ def main():
     parser.add_argument("--rows", type=int, choices=DEFAULT_ROWS, nargs="+", default=DEFAULT_ROWS)
     parser.add_argument("--rank-widths", type=int, choices=(256, 512), nargs="+", default=(256, 512))
     parser.add_argument("--timing-repeats", type=int, default=0)
+    parser.add_argument("--placement", action="store_true")
     args = parser.parse_args()
     if args.timing_repeats < 0:
         parser.error("--timing-repeats must be nonnegative")
@@ -160,7 +212,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     cases = [
         case for width in args.rank_widths
-        for case in check_width(width, args.rows, args.timing_repeats)
+        for case in check_width(width, args.rows, args.timing_repeats, placement=args.placement)
     ]
     passed = all(case["passed"] for case in cases)
     with args.output.open("x") as output:

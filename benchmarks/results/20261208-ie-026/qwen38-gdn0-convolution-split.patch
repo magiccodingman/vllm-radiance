@@ -1,0 +1,15 @@
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1773,6 +1773,12 @@
+             validate_data=False,
+         )
+         gdn_rows(self.prefix,"convolution",mixed_qkv_non_spec)
++        from ie026_gdn_boundary import active as gdn_active
++        if gdn_active(self.prefix) is not None:
++            q_width = self.key_dim // self.tp_size
++            v_width = self.value_dim // self.tp_size
++            q, k, v = mixed_qkv_non_spec.split((q_width, q_width, v_width), dim=-1)
++            gdn_rows(self.prefix, "convolution_split", q, k, v)
+         out_buf = core_attn_out[:num_actual_tokens].unsqueeze(1)
+         fused_recurrent_gated_delta_rule_packed_decode(
+             mixed_qkv=mixed_qkv_non_spec,

@@ -1,0 +1,20 @@
+--- a/observer_backend.py
++++ b/observer_backend.py
+@@ -67 +67 @@
+-        if calls != set(bundle["sites"]):
++        if calls != set(bundle["sites"]) | {"3"}:
+@@ -69 +69 @@
+-        _LOG.info("canonical QSA used for %d rows at %d sites", focal.stop - focal.start, len(calls))
++        _LOG.info("QSA operand observer covered %d rows at %d sites", focal.stop - focal.start, len(calls))
+@@ -77 +77 @@
+-    if scope is None or layer not in scope[0]["sites"]:
++    if scope is None or layer != "3" and layer not in scope[0]["sites"]:
+@@ -99 +99 @@
+-    if layer == "7":
++    if layer in {"3", "7"}:
+@@ -103 +103 @@
+-        path = Path(f"/width-layer-captures/layer7-operands-rank{rank}.jsonl")
++        path = Path(f"/width-layer-captures/layer{layer}-operands-rank{rank}.jsonl")
+@@ -105 +105 @@
+-            print(json.dumps(dict(layer=7, rank=rank, packed=packed, first=focal.start,
++            print(json.dumps(dict(layer=int(layer), rank=rank, packed=packed, first=focal.start,

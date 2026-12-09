@@ -1,0 +1,212 @@
+{
+  "observer_exact": true,
+  "verifier": {
+    "position": 12305,
+    "graph_mode": "FULL",
+    "physical_rows": 8,
+    "device_cached_tokens": 10880,
+    "arms": [
+      {
+        "label": "baseline",
+        "rows": [
+          [
+            "key",
+            0,
+            12302
+          ],
+          [
+            "key",
+            1,
+            12303
+          ],
+          [
+            "key",
+            2,
+            12304
+          ],
+          [
+            "key",
+            3,
+            12305
+          ],
+          [
+            "timestamp",
+            4,
+            12304
+          ],
+          [
+            "timestamp",
+            5,
+            12305
+          ],
+          [
+            "timestamp",
+            6,
+            12306
+          ],
+          [
+            "timestamp",
+            7,
+            12307
+          ]
+        ],
+        "timestamp_equal_to_baseline": [
+          true,
+          true,
+          true
+        ],
+        "timestamp_fingerprints": [
+          "397ae100c6fb7c3dd6a6ea29f565932c93312087be812be0919b2acf24b6dd5b",
+          "09e37f33330d990241b31cb13e9e95d4d5aae4e9fc12be0a5735cb30b6e0e79f",
+          "09e37f33330d990241b31cb13e9e95d4d5aae4e9fc12be0a5735cb30b6e0e79f"
+        ]
+      },
+      {
+        "label": "swap",
+        "rows": [
+          [
+            "timestamp",
+            0,
+            12304
+          ],
+          [
+            "timestamp",
+            1,
+            12305
+          ],
+          [
+            "timestamp",
+            2,
+            12306
+          ],
+          [
+            "timestamp",
+            3,
+            12307
+          ],
+          [
+            "key",
+            4,
+            12302
+          ],
+          [
+            "key",
+            5,
+            12303
+          ],
+          [
+            "key",
+            6,
+            12304
+          ],
+          [
+            "key",
+            7,
+            12305
+          ]
+        ],
+        "timestamp_equal_to_baseline": [
+          true,
+          true,
+          true
+        ],
+        "timestamp_fingerprints": [
+          "397ae100c6fb7c3dd6a6ea29f565932c93312087be812be0919b2acf24b6dd5b",
+          "09e37f33330d990241b31cb13e9e95d4d5aae4e9fc12be0a5735cb30b6e0e79f",
+          "09e37f33330d990241b31cb13e9e95d4d5aae4e9fc12be0a5735cb30b6e0e79f"
+        ]
+      },
+      {
+        "label": "later-peer",
+        "rows": [
+          [
+            "key",
+            0,
+            12309
+          ],
+          [
+            "key",
+            1,
+            12310
+          ],
+          [
+            "key",
+            2,
+            12311
+          ],
+          [
+            "key",
+            3,
+            12312
+          ],
+          [
+            "timestamp",
+            4,
+            12304
+          ],
+          [
+            "timestamp",
+            5,
+            12305
+          ],
+          [
+            "timestamp",
+            6,
+            12306
+          ],
+          [
+            "timestamp",
+            7,
+            12307
+          ]
+        ],
+        "timestamp_equal_to_baseline": [
+          false,
+          false,
+          false
+        ],
+        "timestamp_fingerprints": [
+          "1f3eab610c12189fd1ed49d9c07fbee756942a59cd71fa2c00c4bcf465e742e0",
+          "1e5e049122bdc0999474de5e65dd321dbf3e1bfb5c5324dbbb11a925c5712986",
+          "1e5e049122bdc0999474de5e65dd321dbf3e1bfb5c5324dbbb11a925c5712986"
+        ]
+      }
+    ]
+  },
+  "retained_fixtures": [
+    {
+      "rank": 0,
+      "rows": 2846,
+      "filename": "qsa-private-panel-rank0-m2846.pt",
+      "mode": "0600",
+      "nbytes": 13481953,
+      "sha256": "dbfb66c8eb6167a35c206bf4f8f8d6c28787116a2da99a4fa5330ba6869b5576"
+    },
+    {
+      "rank": 0,
+      "rows": 2853,
+      "filename": "qsa-private-panel-rank0-m2853.pt",
+      "mode": "0600",
+      "nbytes": 13510625,
+      "sha256": "cc398c49318470600ed567820f223086ac5d4e8f332637bd7e5e40d8faebe6df"
+    },
+    {
+      "rank": 1,
+      "rows": 2846,
+      "filename": "qsa-private-panel-rank1-m2846.pt",
+      "mode": "0600",
+      "nbytes": 13481953,
+      "sha256": "dbfb66c8eb6167a35c206bf4f8f8d6c28787116a2da99a4fa5330ba6869b5576"
+    },
+    {
+      "rank": 1,
+      "rows": 2853,
+      "filename": "qsa-private-panel-rank1-m2853.pt",
+      "mode": "0600",
+      "nbytes": 13510625,
+      "sha256": "cc398c49318470600ed567820f223086ac5d4e8f332637bd7e5e40d8faebe6df"
+    }
+  ],
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "manifest_sha256": "2b1331d99c06c5f9cf7f6d5f20f10a10b2b4749b6fc2cf41d60a821d1dd1d6da"
+}

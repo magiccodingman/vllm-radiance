@@ -1,0 +1,29 @@
+--- a/bf16_certified_digit_pipeline.py
++++ b/bf16_certified_digit_pipeline.py
+@@ -42,7 +42,9 @@
+     tl.store(digits + 2 * rows * k + pos, (coarse >> 14) * sign)
+     entry = row * 6
+     tl.store(metadata + entry, scale)
+-    tl.store(metadata + entry + 1, tl.sum(coarse, axis=0))
++    # Store the unsigned coarse L1 as raw bits in the packed int32 record.
++    coarse_l1 = tl.sum(coarse.to(tl.uint32), axis=0)
++    tl.store(metadata + entry + 1, coarse_l1.to(tl.int32))
+     tl.store(metadata + entry + 2, tl.max(coarse, axis=0))
+     tl.store(metadata + entry + 3, tl.sum(tail, axis=0))
+     tl.store(metadata + entry + 4, tl.max(tail, axis=0))
+--- a/bf16_digit_epilogue.py
++++ b/bf16_digit_epilogue.py
+@@ -11,11 +11,11 @@
+     a = (pos // n) * 6
+     b = (pos % n) * 6
+     base = tl.load(am + a, mask, 0) + tl.load(bm + b, mask, 0) - 8
+-    a1 = tl.load(am + a + 1, mask, 0).to(tl.int64)
++    a1 = tl.load(am + a + 1, mask, 0).to(tl.uint32).to(tl.int64)
+     ai = tl.load(am + a + 2, mask, 0).to(tl.int64)
+     ar1 = tl.load(am + a + 3, mask, 0).to(tl.int64)
+     ari = tl.load(am + a + 4, mask, 0).to(tl.int64)
+-    b1 = tl.load(bm + b + 1, mask, 0).to(tl.int64)
++    b1 = tl.load(bm + b + 1, mask, 0).to(tl.uint32).to(tl.int64)
+     bi = tl.load(bm + b + 2, mask, 0).to(tl.int64)
+     br1 = tl.load(bm + b + 3, mask, 0).to(tl.int64)
+     bri = tl.load(bm + b + 4, mask, 0).to(tl.int64)

@@ -1,0 +1,40 @@
+{
+  "scope": {
+    "layer": 19,
+    "rows": 128,
+    "weight": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa"
+  },
+  "capture_stock_sha256": "a1170ebfaea0647437254a875a56fe8aa95b76ab877c45e6bae22f0133357404",
+  "reference_sha256": "5b35b2e24e0cc355bd0eb6323acbcd899946540bc90b36f5bfcfcb4d58d67274",
+  "independent": {
+    "words": 81920,
+    "fp64_interval_certified": 81920,
+    "exact_rational_checks": 0,
+    "rational_coordinates": [],
+    "failed_coordinates": []
+  },
+  "observations": [
+    {
+      "packed": 2846,
+      "start": 1422,
+      "input_sha256": "b0f644b94f245eb8969b0ba1858d9f0e60f7e16d56f147e967cbc66289d64fcf",
+      "stock_sha256": "0e600990e585e6100632794e8d3813cba331ca2088fc3adcf496e26d7278a6e4",
+      "differences_from_reference": 9
+    },
+    {
+      "packed": 2853,
+      "start": 0,
+      "input_sha256": "b0f644b94f245eb8969b0ba1858d9f0e60f7e16d56f147e967cbc66289d64fcf",
+      "stock_sha256": "082007f4573f70ff7cfa31f0ecbf155a1874f18ef032de01346726805940a209",
+      "differences_from_reference": 13
+    }
+  ],
+  "revision": "75d77abff5880aa759788dde9cbfbe9b15cb51e6",
+  "capture_receipt": "qsa-fresh-request-capture.json",
+  "stock_class": "stock-inconsistent",
+  "pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "placement_scope": "offline repacking of real eager TP1 requests with controlled peers"
+}

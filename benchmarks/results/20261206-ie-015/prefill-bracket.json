@@ -1,0 +1,352 @@
+{
+  "target": {
+    "off-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ]
+    },
+    "on-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "on-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "off-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ]
+    }
+  },
+  "width-three": {
+    "off-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ]
+    },
+    "on-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "on-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "off-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ]
+    }
+  },
+  "fidelity_verified_cross_mode_comparisons": [
+    {
+      "target": "on-0",
+      "width_three": "on-0",
+      "ranks": [
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        },
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-0",
+      "width_three": "on-1",
+      "ranks": [
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        },
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-1",
+      "width_three": "on-0",
+      "ranks": [
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        },
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-1",
+      "width_three": "on-1",
+      "ranks": [
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        },
+        {
+          "compared_boundaries": 24,
+          "first_observed_difference": null
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    }
+  ]
+}

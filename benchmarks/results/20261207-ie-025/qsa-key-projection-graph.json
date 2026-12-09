@@ -1,0 +1,248 @@
+{
+  "revision": "856e11a04121c17fc1507481f9698d469784c5a9",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest_sha256": "3206ef6eea6d8c7f19304cea8d02ce94d57b3b582c971044f0720597c015f3e9",
+  "checkpoint_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "scope": "Layer 19, packed authenticated M2846/M2853, K2048 with 128 K or 640 packed output channels, both retained ranks on both physical gfx1201s.",
+  "limits": "Isolated eager timings and isolated operation graph correctness. No graph latency, selector ownership masking, live capture, or layer-11 transfer measured.",
+  "devices": {
+    "renderD128": {
+      "layer": 19,
+      "k_tiles": 512,
+      "qk_tiles": 102,
+      "rows": [
+        {
+          "rank": 0,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11674100160598755,
+          "exact_qk_ms": 9.780878067016602,
+          "exact_k_ms": 1.9626950025558472
+        },
+        {
+          "rank": 0,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11584100127220154,
+          "exact_qk_ms": 9.838507652282715,
+          "exact_k_ms": 1.9740359783172607
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.1089010015130043,
+          "exact_qk_ms": 9.763978004455566,
+          "exact_k_ms": 1.967034935951233
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11507999897003174,
+          "exact_qk_ms": 9.83459758758545,
+          "exact_k_ms": 1.9707560539245605
+        }
+      ]
+    },
+    "renderD129": {
+      "layer": 19,
+      "k_tiles": 512,
+      "qk_tiles": 102,
+      "rows": [
+        {
+          "rank": 0,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11323100328445435,
+          "exact_qk_ms": 9.827400207519531,
+          "exact_k_ms": 1.973397970199585
+        },
+        {
+          "rank": 0,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11425100266933441,
+          "exact_qk_ms": 9.861200332641602,
+          "exact_k_ms": 1.9736779928207397
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2846,
+          "reference_sha256": "9701f76835e9347cf97997e8ba4db6a751693469e8291a94b0da4120d19d33cb",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11002100259065628,
+          "exact_qk_ms": 9.808520317077637,
+          "exact_k_ms": 1.9759379625320435
+        },
+        {
+          "rank": 1,
+          "packed_rows": 2853,
+          "reference_sha256": "a263a3cea173654429d369701ab85be7206f613dc50d60b334a1952f7d0bbcdc",
+          "graph": {
+            "initial": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "changed": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            },
+            "restored": {
+              "executions": 1,
+              "input_exact": true,
+              "recorded_output_exact": true,
+              "output_exact": true
+            }
+          },
+          "stock_qk_ms": 0.11743099987506866,
+          "exact_qk_ms": 9.887420654296875,
+          "exact_k_ms": 1.9720380306243896
+        }
+      ]
+    }
+  }
+}

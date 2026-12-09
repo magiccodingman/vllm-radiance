@@ -1,0 +1,25 @@
+{
+  "run": "ie026-post-reboot-recovery-K3XxmevL",
+  "boot_id": "0c92ab9d-24c3-472a-95ad-bda1e753214a",
+  "previous_boot_events": {
+    "qwen38_target_exit_utc": "2026-12-09T09:04:54.529552861Z",
+    "qwen4_engine_init_utc": "2026-12-09T09:05:05Z",
+    "amdgpu_reset_utc": "2026-12-09T09:06:05Z",
+    "amdgpu_pci": "0000:03:00.0",
+    "attribution": "unknown"
+  },
+  "physical_gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "restored_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "health_http_status": 200,
+  "standard_smoke_passed": true,
+  "stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_free": true
+}

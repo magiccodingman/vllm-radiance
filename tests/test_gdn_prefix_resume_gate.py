@@ -11,7 +11,7 @@ import check_gdn_prefix_resume_live as gate
 
 class GDNGateTests(unittest.TestCase):
     def run_case(self, *, cached=32, primer_size=33, steps=1, oversized=0,
-                 resumed_ids=(3, 4), base_url="http://unused"):
+                 resumed_ids=(3, 4), base_url="http://unused", cutoff=None, telemetry=True):
         block = 16
         budget = 64
         prompt = list(range(75))
@@ -29,16 +29,18 @@ class GDNGateTests(unittest.TestCase):
                 "choices": [{"token_ids": ids, "text": "same", "finish_reason": "length"}],
                 "usage": {
                     "prompt_tokens": (75, primer_size, 75)[index],
-                    "prompt_tokens_details": {"cached_tokens": (0, 0, cached)[index]},
+                    "prompt_tokens_details": ({"cached_tokens": (0, 0, cached)[index]}
+                                              if telemetry else None),
                 },
             }
 
-        before = {31: 4, budget: 5, float("inf"): 5}
-        after = {31: 6, budget: 7 + steps, float("inf"): 7 + steps + oversized}
+        bucket = 31 if cutoff is None else cutoff
+        before = {bucket: 4, budget: 5, float("inf"): 5}
+        after = {bucket: 6, budget: 7 + steps, float("inf"): 7 + steps + oversized}
         with patch.object(gate, "request_json", side_effect=request), patch.object(
             gate, "iteration_buckets", side_effect=[before, after]
         ):
-            result = gate.run_case(base_url, "test", "fixture", block, budget)
+            result = gate.run_case(base_url, "test", "fixture", block, budget, cutoff)
         self.assertEqual(requests[1]["prompt"], prompt[:33])
         self.assertEqual(requests[2]["prompt"], prompt)
         self.assertEqual(requests[1]["cache_salt"], requests[2]["cache_salt"])
@@ -63,6 +65,19 @@ class GDNGateTests(unittest.TestCase):
 
     def test_accepts_openai_base_url(self):
         self.assertTrue(self.run_case(base_url="http://unused/v1/")["passed"])
+
+    def test_accepts_stronger_installed_cutoff(self):
+        self.assertTrue(self.run_case(cutoff=32)["passed"])
+
+    def test_rejects_histogram_cutoff_that_cannot_prove_geometry(self):
+        for cutoff in (30, 43):
+            with self.subTest(cutoff=cutoff), self.assertRaisesRegex(ValueError, "multi-block"):
+                self.run_case(cutoff=cutoff)
+
+    def test_diagnoses_missing_cache_telemetry(self):
+        result = self.run_case(telemetry=False)
+        self.assertFalse(result["resumed"]["cache_telemetry_present"])
+        self.assertFalse(result["passed"])
 
     def test_rejects_false_positive_evidence(self):
         for case in (

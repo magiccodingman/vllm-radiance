@@ -1,0 +1,496 @@
+{
+  "checkpoint": "AMD Quark MXFP4 3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "capture_manifests": {
+    "target": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/active",
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/captures/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/check_qwen4_hostkv_repeatability.py",
+      "a12b5f84b167f697f057d8a0dc360fb45f602a3d4bc429fcb15c28941b15ca6c  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/image-id.txt",
+      "c7ee46bbd1e167586d10ab07ef7ce17c4871f4c485813430628488e24cfefb96  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/model-path.txt",
+      "bef44c41d0e2a9a9cb19f8a19caa657c35b80d7badc3f88d12e4b166f998ad49  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/model.py",
+      "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/qwen_gdn_linear_attn.py",
+      "7507b9de83d272b92b4f37225f160deaeace6ce85dd7711a37879062e6aa5f71  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/target/scheduler.py"
+    ],
+    "width-three": [
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/active",
+      "c5095a2f11d33ddd67a2eab0c484890b0fa896ad799dcf0a46d00853e918fd1a  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/captures/active",
+      "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/check_qwen4_host_kv_retention.py",
+      "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/check_qwen4_hostkv_repeatability.py",
+      "a12b5f84b167f697f057d8a0dc360fb45f602a3d4bc429fcb15c28941b15ca6c  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/hyperconnection.py",
+      "4885038d018a814d25b74d55f5c80f26fdab505b9204d15876730f1b41fa4f8b  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/image-id.txt",
+      "f97ff231f03d800e2392bcdd9acd547f3449212f16ad5f5290f81a58dbb918c3  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/launch.sh",
+      "15dc5683e1262affe329fea9dd519c5cf1cbbe40f3acf3e36f768e7824a0503e  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/model-path.txt",
+      "bef44c41d0e2a9a9cb19f8a19caa657c35b80d7badc3f88d12e4b166f998ad49  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/model.py",
+      "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/model_runner.py",
+      "598b9ab2b12b5aa88030b322b2c6e91ac12ab4f89b9ae754951116e62bfe9022  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/ple_layer.py",
+      "d388862d1ecff0f01c5e65942b49882a42e69b00f338061636cf5edbcaf5099f  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/qsa-indexer.py",
+      "a3a08057cbd3215eb06abd82344d52f29f735d255bd0d3047f4f90b1b059f1fc  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/qsa.py",
+      "e869f5ac268a00247a299e1f09f9425dc844941a0f69846df14ba3583b982ccf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/qwen_gdn_linear_attn.py",
+      "0039025ab0c971ff487167b92fc425be1bf222cfa3ccafdaa6a9d0a90403cbaf  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/run.sh",
+      "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/run_qwen4_hostkv_repeatability.py",
+      "9e14bf82a28f36e3d3b446b4ff8b0512316d8138df181cc35717d5622e7dfa10  /nvme/lexar-1/workspace/scratch/qwen4-qualification/qwen4-phase2-9hTy70hW/ie-003-amd-hc-capture-n97dvWvR/width-three/scheduler.py"
+    ]
+  },
+  "fidelity": {
+    "target": {
+      "waves": [
+        {
+          "wave": [
+            "device-a",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-a",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-b",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-b",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-a",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": false,
+              "text": false,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": false,
+              "text": false,
+              "finish": false,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-a",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": false,
+              "text": false,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": false,
+              "text": false,
+              "finish": false,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-b",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": false,
+              "text": false,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": false,
+              "text": false,
+              "finish": false,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-b",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        }
+      ],
+      "raw_files": {
+        "0": [
+          "a-0-m1418.pt",
+          "b-0-m1418.pt",
+          "weight.pt"
+        ],
+        "1": [
+          "a-0-m1418.pt",
+          "b-0-m1418.pt",
+          "weight.pt"
+        ]
+      }
+    },
+    "width-three": {
+      "waves": [
+        {
+          "wave": [
+            "device-a",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-a",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-b",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "device-b",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-a",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-a",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-b",
+            0
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        },
+        {
+          "wave": [
+            "host-b",
+            1
+          ],
+          "changed_controls": [],
+          "outputs": [
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            },
+            {
+              "ids": true,
+              "text": true,
+              "finish": true,
+              "cached": true
+            }
+          ]
+        }
+      ],
+      "raw_files": {
+        "0": [
+          "a-0-m8.pt",
+          "b-0-m8.pt",
+          "weight.pt"
+        ],
+        "1": [
+          "a-0-m8.pt",
+          "b-0-m8.pt",
+          "weight.pt"
+        ]
+      }
+    }
+  },
+  "replay": [
+    {
+      "frame_sha256": [
+        "d8921bcd39f528e5af6cbfd961919bd74472ef06b1ff1fb23eb94279faed9329",
+        "18a283159ed502bfcf9bcab1ae0668ada97ca399da790001a5c26040bc374b97"
+      ],
+      "operator": "hc-down-merged",
+      "rows": [
+        1418,
+        8
+      ],
+      "stock_capture_left": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "stock_capture_right": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "original_targets_equal": true,
+      "reference_target_injected": true,
+      "stock_geometry": {
+        "exact": false,
+        "different_elements": 1,
+        "maximum_absolute": 0.03125
+      },
+      "invariant_geometry": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "single_row_positive_control": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "elapsed_seconds": 1.6691300109960139,
+      "torch_peak_allocated_bytes": 118633984
+    },
+    {
+      "frame_sha256": [
+        "3110272337a66243de48748d049e247073edf19caa0b70d6c8877c0ae14a27e9",
+        "d8443297b5af41127c807bdd4283ec5c58cbfa8304e0f321a2f1f0e29da5ddb8"
+      ],
+      "operator": "hc-down-merged",
+      "rows": [
+        1418,
+        8
+      ],
+      "stock_capture_left": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "stock_capture_right": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "original_targets_equal": true,
+      "reference_target_injected": true,
+      "stock_geometry": {
+        "exact": false,
+        "different_elements": 1,
+        "maximum_absolute": 0.03125
+      },
+      "invariant_geometry": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "single_row_positive_control": {
+        "exact": true,
+        "different_elements": 0,
+        "maximum_absolute": 0.0
+      },
+      "elapsed_seconds": 1.6069375349907205,
+      "torch_peak_allocated_bytes": 118633984
+    }
+  ]
+}

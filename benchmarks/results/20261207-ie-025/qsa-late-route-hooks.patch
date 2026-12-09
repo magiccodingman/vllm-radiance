@@ -1,0 +1,73 @@
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -219,7 +219,7 @@
+             from qsa_k_causal import substitute_selector_span
+ 
+             raw_q, raw_k = substitute_selector_span(self, hidden_states, raw_q, raw_k)
+-        if self.layer_id in (7, 11, 15, 19):
++        if self.layer_id in (7, 11, 15, 19, 23, 27, 31, 35, 39):
+             from qsa_piecewise_owned_key import substitute as substitute_live_key
+ 
+             raw_q, raw_k = substitute_live_key(self, hidden_states, raw_q, raw_k)
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -11,6 +11,19 @@
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
+ _LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
++_LATE_ROUTE_SPEC = os.getenv("RADIANCE_QSA_LATE_ROUTES", "")
++_LATE_LAYERS = (23, 27, 31, 35, 39)
++_LATE_ROUTES = {}
++if _LATE_ROUTE_SPEC:
++    for number, mode in (item.split(":") for item in _LATE_ROUTE_SPEC.split(",")):
++        layer = int(number)
++        if layer in _LATE_ROUTES or mode not in ("apply", "calibrate"):
++            raise ValueError("invalid late QSA route")
++        _LATE_ROUTES[layer] = mode
++    if (tuple(_LATE_ROUTES) != _LATE_LAYERS[:len(_LATE_ROUTES)]
++            or any(mode != "apply" for mode in tuple(_LATE_ROUTES.values())[:-1])):
++        raise ValueError("late QSA route requires a contiguous chain of sealed predecessors")
++_JOINT_LAYERS = (15, 19, *_LATE_LAYERS)
+ _LAYER19_MODE = os.getenv("RADIANCE_QSA19_JOINT_MODE", "")
+ _LAYER15_APPLY = os.getenv("RADIANCE_QSA15_JOINT") == "1"
+ _QUERY_MODE = os.getenv("RADIANCE_QSA11_QUERY_MODE", "")
+@@ -42,6 +55,10 @@
+                 if _LAYER19_MODE not in ("calibrate", "apply") or routes[15] != "apply":
+                     raise ValueError("layer-19 trial requires the sealed layer-15 route")
+                 routes[19] = _LAYER19_MODE
++            if _LATE_ROUTES:
++                if routes.get(19) != "apply":
++                    raise ValueError("late QSA route requires the sealed layer-19 route")
++                routes.update(_LATE_ROUTES)
+         _SCOPE = dict(receipt, calls=set(), routes=routes, native=native[0] if native else None)
+ 
+ 
+@@ -80,7 +97,7 @@
+ 
+         refs, rationals = [], 0
+         for rows in hidden[focal].detach().cpu().split(512):
+-            exact, proof = certify_fp64_bf16_projection(rows, (weight if layer_id in (15, 19) else weight[512:]).detach().cpu())
++            exact, proof = certify_fp64_bf16_projection(rows, (weight if layer_id in _JOINT_LAYERS else weight[512:]).detach().cpu())
+             if proof["failed_coordinates"]:
+                 raise ValueError("held-out independent reference failed")
+             rationals += len(proof["rational_coordinates"])
+@@ -90,8 +107,8 @@
+         with (ROOT / f"qsa-piecewise-key-reference-rank{rank}.jsonl").open("a") as out:
+             print(json.dumps(dict(owner=_SCOPE["owner"], layer=layer_id, packed=packed, first_row=first,
+                                   rows=measured, weight=digest(weight), rational_words=rationals,
+-                                  focal_k_reference=digest(reference[:, 512:] if layer_id in (15, 19) else reference),
+-                                  **({"focal_q_reference": digest(reference[:, :512])} if layer_id in (15, 19) else {}))), file=out)
++                                  focal_k_reference=digest(reference[:, 512:] if layer_id in _JOINT_LAYERS else reference),
++                                  **({"focal_q_reference": digest(reference[:, :512])} if layer_id in _JOINT_LAYERS else {}))), file=out)
+         return raw_q, raw_k
+     seal = json.loads(Path(__file__).with_name(f"qsa-layer{layer_id}-owned-seal.json").read_text())
+     expected = seal["ranks"][str(rank)][str(packed)]
+@@ -100,7 +117,7 @@
+         raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
+     query_mode = _QUERY_MODE if layer_id == 11 else ""
+-    joint = query_mode == "apply" or layer_id in (15, 19)
++    joint = query_mode == "apply" or layer_id in _JOINT_LAYERS
+     if query_mode == "calibrate":
+         from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
+ 

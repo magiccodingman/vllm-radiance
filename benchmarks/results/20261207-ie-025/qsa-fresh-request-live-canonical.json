@@ -1,0 +1,27 @@
+{
+  "revision": "7430045085cb3c7cd5ab801851336bd884ae9242",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "one eager TP1 prefill intervention; subsequent decode used stock; no graph or pack intervention",
+  "stock_response_sha256": "0657a067bfb0584ab6a563532e07322ab50eeca594f48a988b8236e77bb7de98",
+  "candidate_response_sha256": "0657a067bfb0584ab6a563532e07322ab50eeca594f48a988b8236e77bb7de98",
+  "exact_visible_response": true,
+  "usage": {
+    "prompt_tokens": 128,
+    "total_tokens": 136,
+    "completion_tokens": 8,
+    "completion_tokens_details": null
+  },
+  "operation": {
+    "layer": 19,
+    "rows": 128,
+    "verified": {
+      "input": "b0f644b94f245eb8969b0ba1858d9f0e60f7e16d56f147e967cbc66289d64fcf",
+      "weight": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa",
+      "stock": "a1170ebfaea0647437254a875a56fe8aa95b76ab877c45e6bae22f0133357404",
+      "canonical": "5b35b2e24e0cc355bd0eb6323acbcd899946540bc90b36f5bfcfcb4d58d67274"
+    },
+    "changed_q": 6,
+    "changed_k": 3
+  },
+  "first_attempt": "container name mismatch in launcher readiness check; restored original endpoint before retry"
+}

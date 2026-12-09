@@ -1,0 +1,69 @@
+{
+  "run": "ie026-qwen38-attention-family-GkFUzS4l",
+  "reference": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "launch_sha256": "b68e1da8c44c1b22de1f31cdec84d2686f5a94c07f4170def22db7084eecd032",
+  "observer_sha256": "c3eb1057b0d2b0d4eb014f576f521912ff442a879f6ccb530bf01758f9317fc8",
+  "stop": "Target-only unmarked response differed from the frozen stock response; guarded runner did not start the MTP arm.",
+  "interpretation": "The current run is inadmissible for cross-arm attribution. The two newly instrumented layers are not the first decoder output differences against the frozen target-only run.",
+  "results": [
+    {
+      "rank": 0,
+      "focal_without_new_observer_exact": true,
+      "observed_layers": [
+        7,
+        11
+      ],
+      "unequal_decoder_layers": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "capture_sha256": {
+        "gdn0-rank0.jsonl": "78ffbb04f683658925b225cba564508dda18f199ef0fb14cc233ca723dfe28b6",
+        "layers-rank0.jsonl": "42ec1aea3be95088bb1924243912e6431318cb0a568c207e0fca73130662e5c7"
+      }
+    },
+    {
+      "rank": 1,
+      "focal_without_new_observer_exact": true,
+      "observed_layers": [
+        7,
+        11
+      ],
+      "unequal_decoder_layers": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "capture_sha256": {
+        "gdn0-rank1.jsonl": "83ab7ebdce970fb77c7245fa2fcf801ca0a796c52279099ff5caa3ac5eb54f30",
+        "layers-rank1.jsonl": "f14c986dc7dd138230ec81c396e8b4cf1d977a2024806556c85eef299d3b3dcb"
+      }
+    }
+  ],
+  "restoration": {
+    "guarded_runner_exit": 1,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

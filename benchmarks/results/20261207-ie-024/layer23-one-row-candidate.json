@@ -1,0 +1,219 @@
+{
+  "position": 12297,
+  "geometry": [
+    {
+      "total_rows": 4,
+      "owners": 1,
+      "focal_rows": 4,
+      "draft_rows": 3
+    },
+    {
+      "total_rows": 8,
+      "owners": 2,
+      "focal_rows": 4,
+      "draft_rows": 3
+    }
+  ],
+  "logits": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "stages_by_rank": [
+    {
+      "moe-followon-fused-experts-output": false,
+      "moe-followon-routed-input-local": true,
+      "moe-followon-routed-output-local": true,
+      "moe-followon-router-input": true,
+      "moe-followon-router-logits": true,
+      "moe-followon-shared-down_proj": false,
+      "moe-followon-shared-expert-output": false,
+      "moe-followon-shared-expert_gate": true,
+      "moe-followon-shared-gate-up-effective": false,
+      "moe-followon-shared-gate_up_proj": false
+    },
+    {
+      "moe-followon-fused-experts-output": false,
+      "moe-followon-routed-input-local": true,
+      "moe-followon-routed-output-local": true,
+      "moe-followon-router-input": true,
+      "moe-followon-router-logits": true,
+      "moe-followon-shared-down_proj": true,
+      "moe-followon-shared-expert-output": true,
+      "moe-followon-shared-expert_gate": true,
+      "moe-followon-shared-gate-up-effective": true,
+      "moe-followon-shared-gate_up_proj": true
+    }
+  ],
+  "candidate_vs_solo": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "candidate_key_vs_stock": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    }
+  ],
+  "candidate_stages_vs_solo_by_rank": [
+    {
+      "moe-followon-fused-experts-output": true,
+      "moe-followon-routed-input-local": true,
+      "moe-followon-routed-output-local": true,
+      "moe-followon-router-input": true,
+      "moe-followon-router-logits": true,
+      "moe-followon-shared-down_proj": true,
+      "moe-followon-shared-expert-output": true,
+      "moe-followon-shared-expert_gate": true,
+      "moe-followon-shared-gate-up-effective": true,
+      "moe-followon-shared-gate_up_proj": false
+    },
+    {
+      "moe-followon-fused-experts-output": true,
+      "moe-followon-routed-input-local": true,
+      "moe-followon-routed-output-local": true,
+      "moe-followon-router-input": true,
+      "moe-followon-router-logits": true,
+      "moe-followon-shared-down_proj": true,
+      "moe-followon-shared-expert-output": true,
+      "moe-followon-shared-expert_gate": true,
+      "moe-followon-shared-gate-up-effective": true,
+      "moe-followon-shared-gate_up_proj": true
+    }
+  ]
+}

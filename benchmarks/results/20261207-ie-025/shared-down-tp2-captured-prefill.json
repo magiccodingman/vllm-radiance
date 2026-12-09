@@ -1,0 +1,170 @@
+{
+  "implementation": "d8cfa8b371460ad1d8c525f97eed2080d624925a",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "warmup_commit": "02ebf09",
+  "cold_failure_commit": "f799401",
+  "worksheet_sha256": "15878d2a793acb5b88558a0ff76e6889c76a13bc3d00f515ccbc771441e7321a",
+  "frozen_eager": "shared-down-tp2-family-causal.json",
+  "checks": {
+    "coverage": {
+      "focal-first": {
+        "0": {
+          "focal": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          },
+          "peer": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          }
+        },
+        "1": {
+          "focal": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          },
+          "peer": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          }
+        }
+      },
+      "focal-last": {
+        "0": {
+          "focal": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          },
+          "peer": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          }
+        },
+        "1": {
+          "focal": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          },
+          "peer": {
+            "piecewise_prefill_tokens": 128,
+            "full_decode_tokens": 7
+          }
+        }
+      }
+    },
+    "eager_vs_full": {
+      "focal-first": {
+        "focal": {
+          "usage_exact": true,
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "changed_raw_positions": {
+            "gdn-natural-head-rank0": [],
+            "gdn-natural-head-rank1": [],
+            "gdn-natural-logits-rank0": []
+          }
+        },
+        "peer": {
+          "usage_exact": true,
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "changed_raw_positions": {
+            "gdn-natural-head-rank0": [],
+            "gdn-natural-head-rank1": [],
+            "gdn-natural-logits-rank0": []
+          }
+        }
+      },
+      "focal-last": {
+        "focal": {
+          "usage_exact": true,
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "changed_raw_positions": {
+            "gdn-natural-head-rank0": [],
+            "gdn-natural-head-rank1": [],
+            "gdn-natural-logits-rank0": []
+          }
+        },
+        "peer": {
+          "usage_exact": true,
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "changed_raw_positions": {
+            "gdn-natural-head-rank0": [],
+            "gdn-natural-head-rank1": [],
+            "gdn-natural-logits-rank0": []
+          }
+        }
+      }
+    }
+  },
+  "certified": {
+    "focal-first": {
+      "0": {
+        "layers": 40,
+        "matches_frozen_inputs": 40,
+        "matches_frozen_weights": 40,
+        "matches_frozen_outputs": 40,
+        "receipt_sha256": "8d443ccd81d42715ab63d09b1bfda647c66dc48945b660984b39682b5ee32c53"
+      },
+      "1": {
+        "layers": 40,
+        "matches_frozen_inputs": 40,
+        "matches_frozen_weights": 40,
+        "matches_frozen_outputs": 40,
+        "receipt_sha256": "d86456ad9f601dcacba64538f3538784ae74b7717a735211cec1234b98f33e42"
+      }
+    },
+    "focal-last": {
+      "0": {
+        "layers": 40,
+        "matches_frozen_inputs": 40,
+        "matches_frozen_weights": 40,
+        "matches_frozen_outputs": 40,
+        "receipt_sha256": "2e4ea4be02d1809f27956084bcd5d89f5fa9a4848a4f083c5b85aaecde75d714"
+      },
+      "1": {
+        "layers": 40,
+        "matches_frozen_inputs": 40,
+        "matches_frozen_weights": 40,
+        "matches_frozen_outputs": 40,
+        "receipt_sha256": "da0df9a1a9f055b7b0ebdbc805c7ea24a0c31ea9095ef01a8596279fb857a71b"
+      }
+    }
+  },
+  "cross_order": {
+    "focal": {
+      "raw_exact": {
+        "head-rank0": 8,
+        "head-rank1": 8,
+        "logits-rank0": 8
+      },
+      "wire_exact": true
+    },
+    "peer": {
+      "raw_exact": {
+        "head-rank0": 8,
+        "head-rank1": 8,
+        "logits-rank0": 8
+      },
+      "wire_exact": true
+    }
+  }
+}

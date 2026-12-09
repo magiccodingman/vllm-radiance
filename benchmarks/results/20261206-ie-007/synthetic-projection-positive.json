@@ -1,0 +1,67 @@
+{
+  "seed_scan": [
+    {
+      "seed": 18,
+      "geometry_differences": 0,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 0
+    },
+    {
+      "seed": 19,
+      "geometry_differences": 0,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 0
+    },
+    {
+      "seed": 20,
+      "geometry_differences": 1,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 1
+    }
+  ],
+  "positive": {
+    "backend": "vllm-rocm",
+    "seed": 20,
+    "shape": [
+      8,
+      2048,
+      2048
+    ],
+    "baseline_rows": 2,
+    "dtype": "bf16",
+    "native_gpu_events": {
+      "2": [
+        "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 4, 16, 8, 2, 2>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]"
+      ],
+      "8": [
+        "void swmmacGemmRegular<__hip_bfloat16, 8, false, 4, true, 16, 1, 32, 4, 32>(int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*) [clone .kd]"
+      ]
+    },
+    "torch": "2.14.0+rocm10.1.0",
+    "hip": "7.16.26385",
+    "device": "AMD Radeon AI PRO R9700",
+    "evidence": {
+      "stock": {
+        "geometry_differences": 1,
+        "stock_target_differences": 0,
+        "target_vs_fp64_differences": 0,
+        "alternate_vs_fp64_differences": 1
+      },
+      "identity_control": {
+        "geometry_differences": 0,
+        "stock_target_differences": 0,
+        "target_vs_fp64_differences": 0,
+        "alternate_vs_fp64_differences": 0
+      },
+      "wrong_value_control": {
+        "geometry_differences": 1,
+        "stock_target_differences": 0,
+        "target_vs_fp64_differences": 0,
+        "alternate_vs_fp64_differences": 1
+      }
+    }
+  }
+}

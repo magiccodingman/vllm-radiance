@@ -1,0 +1,133 @@
+{
+  "serving_revision": "947109acd22045df4f87972532be00c03a05ce46",
+  "assessor_revision": "cf87212",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "contract_sha256": "141c2e57c7e0b5cc10f6272e0b64d8328fed8c8daf26061234bec8c659ef2ee0",
+  "scope": "Eager TP1, sequential synthetic requests, M4 and M8 prefill only at layers 12/16/20, stock decode and visible top-5 logprobs. Every changed live projection matched separately computed serial stock.",
+  "projections": [
+    {
+      "layer": 12,
+      "rows": 4,
+      "changed_from_packed_stock": 6,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "b7049b6dd1f6f2db7c474090d05e14a2e98a98a1819975065b18f9b2f95f97b7",
+      "stock_sha256": "a90d4664c5f6784ca3090577ad436fa0f34b560df40e9d4377d7e03bc40cc2e0",
+      "output_sha256": "246cf13459f0cc3b4faca93929ec060f378f293eb54a5e4ce03fde9922a70054"
+    },
+    {
+      "layer": 16,
+      "rows": 4,
+      "changed_from_packed_stock": 7,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "184b2c571c63f4de8aa9f1430cbdbf371fc8f60cf04d78f2ee8fc47ab2801d9c",
+      "stock_sha256": "cbdf3d0b246cc600b7dacae03757c5c48d2b3e134e14ba165f9015f787f2b38d",
+      "output_sha256": "b456714e720d7a253141f67be9eb8c5d5cfcd19d2c5c312781c201b1f92e0c1f"
+    },
+    {
+      "layer": 20,
+      "rows": 4,
+      "changed_from_packed_stock": 5,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "44c3550144348e468c7616d07ccf171cf8a247af2b84c4e3451484adb319479d",
+      "stock_sha256": "9d37501d1419ec92b56c6b4709df700dffc1f612a3bf4d6470de91a079dd0f0d",
+      "output_sha256": "305d56411dfd265685b77eceafdcd1bc5ba3f359d82d839ec76471abd9bc0c35"
+    },
+    {
+      "layer": 12,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "5aea0f28976ab55cfb53b99c4806ba04d0f69753a5e8b7bef739a98dc9146981",
+      "stock_sha256": "cc85e4e35d6c4a9d9ce836f48623836030451baa39502176c831ffb6578f4d59",
+      "output_sha256": "6b7e5e24224b18dbde37c2f4340c492434a87fdd3d5d3d7ce320dd3ed2ae783b"
+    },
+    {
+      "layer": 16,
+      "rows": 8,
+      "changed_from_packed_stock": 12,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "fb1f68300e12e08328a8e15d2065047c84ea49bd176dd220719514e042abf82a",
+      "stock_sha256": "7640db5765497da3f3a432bf00049030fad7cf460c6973c2137aeedd18592089",
+      "output_sha256": "ae14757acd27f466a792bb1543e7599676037d46473c6a9497c306f545df5cc2"
+    },
+    {
+      "layer": 20,
+      "rows": 8,
+      "changed_from_packed_stock": 14,
+      "algorithm": 107373,
+      "version": 100401,
+      "workspace": 0,
+      "input_sha256": "c15578b4f2c07e86b76efefe124a20198f6b493da7b87ae4944f0cb378cfa17b",
+      "stock_sha256": "52db5b5efbe6b88298fbd58f8757a8c37a6246099e4944b44843d0caae14d3d0",
+      "output_sha256": "7af27dd82fb6be3f60a69a3c1f90ca80f6a9ca5387e86032b9d47cdefd75820d"
+    }
+  ],
+  "responses": {
+    "4": {
+      "exact": {
+        "token_ids": true,
+        "text": true,
+        "logprobs": true,
+        "finish_reason": true
+      },
+      "usage_exact": true,
+      "wire_sha256": [
+        "41ae49864aaff963ea6b9621ec6467032708ccb938c4367b59ca6c8a9f2ad577",
+        "41ae49864aaff963ea6b9621ec6467032708ccb938c4367b59ca6c8a9f2ad577"
+      ]
+    },
+    "8": {
+      "exact": {
+        "token_ids": true,
+        "text": true,
+        "logprobs": false,
+        "finish_reason": true
+      },
+      "usage_exact": true,
+      "wire_sha256": [
+        "9f0798ec4fe9bca94d55c9eb4c257645c479dfe5dd5aeb6011d287f20160da3a",
+        "32a68ac67eb1a3f172563fdb6f1c34e038da04b52289e4c78a4f2e4c408cf752"
+      ]
+    }
+  },
+  "logprob_deltas": {
+    "4": {
+      "chosen_logprob_changed_positions": [],
+      "top_logprob_changed_positions": [],
+      "maximum_chosen_logprob_delta": 0.0
+    },
+    "8": {
+      "chosen_logprob_changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "top_logprob_changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "maximum_chosen_logprob_delta": 0.38110995292663574
+    }
+  }
+}

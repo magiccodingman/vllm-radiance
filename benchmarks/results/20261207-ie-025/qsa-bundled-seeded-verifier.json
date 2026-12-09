@@ -1,0 +1,114 @@
+{
+  "source": "784a9795435a0c2c0ec364f16907eb10309db118",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "bundle_sha256": "4da9b11685178c2774b1d462a17643ccdd66a84ac94a46ae2ca66b74958602ed",
+  "greedy_control": "ie-025-qsa-bundle-ag5ejdjz",
+  "runs": [
+    {
+      "run": "ie-025-qsa-bundle-seeded-cncm6r6p",
+      "evidence": {
+        "seed": 731,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "sampled_differs_from_greedy": {
+          "baseline:key": false,
+          "baseline:timestamp": true,
+          "swap:timestamp": true,
+          "swap:key": false,
+          "later-peer:key": false,
+          "later-peer:timestamp": true
+        },
+        "focal_first_token_difference": {
+          "swap": null,
+          "later-peer": null
+        },
+        "fidelity": {
+          "timestamp:swap": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "timestamp:later-peer": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "key:swap": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "ie-025-qsa-bundle-seeded2-1lp6535c",
+      "evidence": {
+        "seed": 11903,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "sampled_differs_from_greedy": {
+          "baseline:key": true,
+          "baseline:timestamp": true,
+          "swap:timestamp": true,
+          "swap:key": true,
+          "later-peer:key": false,
+          "later-peer:timestamp": true
+        },
+        "focal_first_token_difference": {
+          "swap": null,
+          "later-peer": null
+        },
+        "fidelity": {
+          "timestamp:swap": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "timestamp:later-peer": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "key:swap": {
+            "exact_wire": true,
+            "verifier": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Two fixed seeds, device-only cache, dual gfx1201 TP2 PIECEWISE, the same sealed held-out prompt and placement panel",
+  "qualification": "Per-seed matched-history verifier and greedy-to-sampled negative control. No stochastic distribution or additional-history claim."
+}

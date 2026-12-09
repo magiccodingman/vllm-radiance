@@ -1,0 +1,23 @@
+{
+  "run": "ie026-eager-smoke-YEhwljrS",
+  "graph_control": "ie026-no-dflash-smoke-W2zcRcuo",
+  "launch_sha256": "198a9e430a5f8709e97df1b273c0b62777d5abf8a7e4ca5348370063e81e6488",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "changed_flag": "--enforce-eager",
+  "passed": [
+    "health",
+    "models",
+    "chat",
+    "reasoning",
+    "tools",
+    "streaming"
+  ],
+  "streaming": {
+    "done": true,
+    "chunks": 12,
+    "content_chunks": 10,
+    "finish_events": 1
+  },
+  "scope": "Non-speculative TP2 pinned base. Graph control failed before readiness; eager control passed. This does not distinguish FULL graph from PIECEWISE graph or their interaction.",
+  "next_control": "PIECEWISE-only on the same non-speculative base; preserve the exact smoke request and engine settings."
+}

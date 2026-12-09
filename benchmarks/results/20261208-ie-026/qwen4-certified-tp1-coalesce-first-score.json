@@ -1,0 +1,53 @@
+{
+  "run": "ie026-qwen4-tp1-coalesce-logits-lMfpegnv",
+  "image": "sha256:48d45ed6b5343263e68b0109d1f62c2119398c5e764614283f696c6cc9606155",
+  "tp_size": 1,
+  "frozen_wire_exact": true,
+  "repeated_scores_exact": true,
+  "position": 36,
+  "arms": {
+    "stock": {
+      "top_ids": [
+        220,
+        198
+      ],
+      "top_values": [
+        20.0,
+        19.875
+      ],
+      "top_margin": 0.125,
+      "top_ties": 1,
+      "head_sha256": [
+        "6a99f7c6ec12be699312bcc9b118f2f864f1d53e5a3d873dce95dfa11a2e2fab"
+      ]
+    },
+    "cert": {
+      "top_ids": [
+        198,
+        220
+      ],
+      "top_values": [
+        20.25,
+        19.125
+      ],
+      "top_margin": 1.125,
+      "top_ties": 1,
+      "head_sha256": [
+        "0400992fcfcf64a241ef654177528d859461b9f9590db15949162762a99c16e5"
+      ]
+    }
+  },
+  "stock_against_certified": {
+    "exact": false,
+    "common_finite": 248320,
+    "max_abs_delta": 2.1875
+  },
+  "probe_sha256": "97aefb431943578bf2932b7cabacb2f05628ca4996f497f79f61ad0232dfb4b2",
+  "guarded_runner_exit": 0,
+  "restored_endpoint_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

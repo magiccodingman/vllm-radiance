@@ -1,0 +1,8 @@
+--- a/observer_backend.py
++++ b/observer_backend.py
+@@ -62,0 +63,3 @@
++    from early_producer_probe import reset, report
++
++    reset(batch.num_tokens)
+@@ -68,0 +72 @@
++        report(batch.num_tokens)

@@ -1,0 +1,15 @@
+--- a/radiance_gdn.py
++++ b/radiance_gdn.py
+@@ -468,9 +468,12 @@
+         if CHECK:
+             _check_decode(self, mixed_qkv, a, b, conv_w, A_log, dt_bias, conv_state, ssm_state,
+                           sidx, cu, md, nseq, maxq, T, H, Hg)
++        from ie026_gdn_boundary import states as gdn_states, rows as gdn_rows
++        gdn_states(self.prefix,"r4d_verifier",conv_state,ssm_state,sidx[:nseq],md.num_accepted_tokens)
+         q, k, v = conv_update(mixed_qkv, conv_w, self.conv1d.bias, conv_state,
+                               (4 - 1) + (maxq - 1), sidx[:, 0][:nseq],
+                               md.num_accepted_tokens, cu, nseq, T, H, Hg, maxq)
++        gdn_rows(self.prefix,"convolution_split",q,k,v)
+         _first("decode")
+         o = core_attn_out[:T].view(T, H, HEAD_V)
+         # Fold the layer's gated RMS norm into this kernel when z is visible: the workgroup owns

@@ -1,0 +1,229 @@
+{
+  "index_sha256": "2b2c439ee21216b63d9fb49fe214c37f527077f4b40454a34c6e87ced12c0d28",
+  "cases": {
+    "model.language_model.layers.4.mlp.experts.0.gate_proj": {
+      "weight_shape": [
+        512,
+        2048
+      ],
+      "scale_shape": [
+        4,
+        16
+      ],
+      "weight_sample_sha256": "6f71d992ba065d28acf10696676aa1096d1a2491220fa8a92522405832670e52",
+      "scale_digest": "df99a6ac3e0aace8f944a8e60a42dd8c743a713d68ce3fc34a2dbe00bebc45c6",
+      "scale": {
+        "count": 64,
+        "powers_of_two": 0,
+        "max_significand_bits": 8
+      },
+      "weight_rows": 33,
+      "activation_rows": 8,
+      "counts": [
+        {
+          "k_partial": 16,
+          "trials": 33792,
+          "l1_linf_admitted": 31855,
+          "abs_product_admitted": 32861,
+          "median_bound_bits": 20.0
+        },
+        {
+          "k_partial": 32,
+          "trials": 16896,
+          "l1_linf_admitted": 12086,
+          "abs_product_admitted": 14437,
+          "median_bound_bits": 23.0
+        },
+        {
+          "k_partial": 64,
+          "trials": 8448,
+          "l1_linf_admitted": 2072,
+          "abs_product_admitted": 4200,
+          "median_bound_bits": 26.0
+        },
+        {
+          "k_partial": 128,
+          "trials": 4224,
+          "l1_linf_admitted": 22,
+          "abs_product_admitted": 322,
+          "median_bound_bits": 29.0
+        }
+      ],
+      "independent_rational_checks": 4,
+      "bf16_words": [
+        48974,
+        49068,
+        16227,
+        48797
+      ]
+    },
+    "model.language_model.layers.4.mlp.experts.137.up_proj": {
+      "weight_shape": [
+        512,
+        2048
+      ],
+      "scale_shape": [
+        4,
+        16
+      ],
+      "weight_sample_sha256": "1edda92b1813e19c80e3b691fa2d45f3ff5eec283e73057c75bcb463ce3d7036",
+      "scale_digest": "5e1c4a0ca9bdff792d6608941a12fa14964810b7b8c85a53ca23c511f643abaa",
+      "scale": {
+        "count": 64,
+        "powers_of_two": 0,
+        "max_significand_bits": 8
+      },
+      "weight_rows": 33,
+      "activation_rows": 8,
+      "counts": [
+        {
+          "k_partial": 16,
+          "trials": 33792,
+          "l1_linf_admitted": 31888,
+          "abs_product_admitted": 32891,
+          "median_bound_bits": 20.0
+        },
+        {
+          "k_partial": 32,
+          "trials": 16896,
+          "l1_linf_admitted": 12300,
+          "abs_product_admitted": 14498,
+          "median_bound_bits": 23.0
+        },
+        {
+          "k_partial": 64,
+          "trials": 8448,
+          "l1_linf_admitted": 2270,
+          "abs_product_admitted": 4355,
+          "median_bound_bits": 26.0
+        },
+        {
+          "k_partial": 128,
+          "trials": 4224,
+          "l1_linf_admitted": 43,
+          "abs_product_admitted": 371,
+          "median_bound_bits": 29.0
+        }
+      ],
+      "independent_rational_checks": 4,
+      "bf16_words": [
+        48757,
+        49164,
+        48795,
+        16071
+      ]
+    },
+    "model.language_model.layers.11.mlp.experts.64.down_proj": {
+      "weight_shape": [
+        2048,
+        512
+      ],
+      "scale_shape": [
+        16,
+        4
+      ],
+      "weight_sample_sha256": "5ea7eeb882edc7f4364a1d5e6e84f2aa07cad56de276bbcc5bdbd7e6125ef7b4",
+      "scale_digest": "d145501ae2ddec090c3527ab5d2e4a5761f6358eaeb5267775ca3169bee3e9c5",
+      "scale": {
+        "count": 64,
+        "powers_of_two": 0,
+        "max_significand_bits": 8
+      },
+      "weight_rows": 33,
+      "activation_rows": 8,
+      "counts": [
+        {
+          "k_partial": 16,
+          "trials": 8448,
+          "l1_linf_admitted": 7989,
+          "abs_product_admitted": 8233,
+          "median_bound_bits": 19.0
+        },
+        {
+          "k_partial": 32,
+          "trials": 4224,
+          "l1_linf_admitted": 3108,
+          "abs_product_admitted": 3630,
+          "median_bound_bits": 23.0
+        },
+        {
+          "k_partial": 64,
+          "trials": 2112,
+          "l1_linf_admitted": 679,
+          "abs_product_admitted": 1147,
+          "median_bound_bits": 26.0
+        },
+        {
+          "k_partial": 128,
+          "trials": 1056,
+          "l1_linf_admitted": 28,
+          "abs_product_admitted": 129,
+          "median_bound_bits": 29.0
+        }
+      ],
+      "independent_rational_checks": 4,
+      "bf16_words": [
+        15770,
+        49048,
+        16327,
+        48517
+      ]
+    },
+    "mtp.layers.0.mlp.experts.0.down_proj": {
+      "weight_shape": [
+        2048,
+        512
+      ],
+      "scale_shape": [
+        16,
+        4
+      ],
+      "weight_sample_sha256": "03ed6adb24bfebd213b6f66edca91fc45b55d8b145a021b7c39419efab40c242",
+      "scale_digest": "d6208dc79aeddf58ff151e5514c79979b862e07d4eb525fe875fc25517a3f253",
+      "scale": {
+        "count": 64,
+        "powers_of_two": 1,
+        "max_significand_bits": 8
+      },
+      "weight_rows": 33,
+      "activation_rows": 8,
+      "counts": [
+        {
+          "k_partial": 16,
+          "trials": 8448,
+          "l1_linf_admitted": 7965,
+          "abs_product_admitted": 8213,
+          "median_bound_bits": 19.0
+        },
+        {
+          "k_partial": 32,
+          "trials": 4224,
+          "l1_linf_admitted": 3131,
+          "abs_product_admitted": 3645,
+          "median_bound_bits": 23.0
+        },
+        {
+          "k_partial": 64,
+          "trials": 2112,
+          "l1_linf_admitted": 682,
+          "abs_product_admitted": 1152,
+          "median_bound_bits": 26.0
+        },
+        {
+          "k_partial": 128,
+          "trials": 1056,
+          "l1_linf_admitted": 15,
+          "abs_product_admitted": 120,
+          "median_bound_bits": 29.0
+        }
+      ],
+      "independent_rational_checks": 4,
+      "bf16_words": [
+        15850,
+        48806,
+        16001,
+        48816
+      ]
+    }
+  }
+}

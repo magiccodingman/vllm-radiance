@@ -1,0 +1,147 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -19,6 +19,10 @@
+ PROPAGATION_TAPS = tuple(f"layer{layer}-{stage}" for layer in PROPAGATION_LAYERS
+                         for stage in ("post-ple", "attention-input", "attention-output",
+                                       "mlp-input", "mlp-output"))
++GDN_TAPS = ("projected-qkvz", "projected-ba", "post-convolution", "prepared-q",
++            "prepared-k", "prepared-v", "prepared-g", "prepared-beta",
++            "recurrent-output", "core-before-norm", "gate-z", "gated-norm")
++GDN_STATES = {}
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
+ _BUFFERS = {}
+@@ -45,6 +49,8 @@
+         buffer.zero_()
+         hits.zero_()
+     logical = ("timestamp", "key") if owner[1] == 0 else ("key", "timestamp")
++    for _, hits, _, _ in GDN_STATES.get(size, {}).values():
++        hits.zero_()
+     return dict(owner=next(iter(plan)), mode=mode.name, size=size, logical=logical,
+                 positions=[positions[row] for row in LAST_ROWS[size]])
+ 
+@@ -57,7 +63,7 @@
+         span_tap(site, value)
+         if site == "qsa-output":
+             return
+-    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *PROPAGATION_TAPS) or value.ndim < 1
++    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *PROPAGATION_TAPS, *("gdn8-" + s for s in GDN_TAPS)) or value.ndim < 1
+             or value.numel() // size > 32768):
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+@@ -79,7 +85,7 @@
+     if not set(expected).issubset(stages):
+         raise ValueError(f"long-prefill trace did not reach all sites: {sorted(stages)}")
+     evidence = {}
+-    for site in (*expected, *QSA_BOUNDARIES):
++    for site in (*expected, *QSA_BOUNDARIES, *("gdn8-" + s for s in GDN_TAPS)):
+         if site not in stages:
+             continue
+         values, hits = stages[site]
+@@ -97,6 +103,7 @@
+     rank = torch.distributed.get_rank()
+     if PROPAGATION:
+         save_spans(scope, rank)
++    save_gdn_states(scope, rank)
+     with (ROOT / f"qsa-long-hidden-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, boundaries=evidence)), file=out)
+ 
+@@ -136,3 +143,46 @@
+         receipts[site] = dict(zip(scope["logical"], (by_row[:split], by_row[split:]), strict=True))
+     with (ROOT / f"qsa-long-span-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, spans=receipts)), file=out)
++
++
++def tap_gdn_state(stage, rows, pool, slots, starts, initial):
++    if rows not in LAST_ROWS or slots.shape != (2,) or starts.shape != (3,) or initial.shape != (2,):
++        return
++    import torch
++
++    footprint = 2 * pool[0].numel() * pool.element_size()
++    allocated = sum(buf.numel() * buf.element_size() for group in GDN_STATES.values()
++                    for buf, _, _, _ in group.values())
++    group = GDN_STATES.setdefault(rows, {})
++    if stage not in group:
++        if allocated + footprint > 16 * 1024**2:
++            raise ValueError("GDN state snapshots exceed the bounded allocation")
++        group[stage] = (pool.new_empty((2, *pool.shape[1:])),
++                        torch.zeros((), dtype=torch.int32, device=pool.device),
++                        torch.empty_like(starts), torch.empty_like(initial))
++    state, hits, offsets, masks = group[stage]
++    if state.shape != (2, *pool.shape[1:]) or state.dtype != pool.dtype:
++        raise ValueError("GDN state geometry changed")
++    torch.index_select(pool, 0, slots.reshape(-1).long(), out=state)
++    offsets.copy_(starts)
++    masks.copy_(initial)
++    hits.add_(1)
++
++
++def save_gdn_states(scope, rank):
++    import torch
++
++    evidence = {}
++    for stage, (buffer, hits, offsets, masks) in GDN_STATES.get(scope["size"], {}).items():
++        if hits.item() != 1:
++            raise ValueError("GDN state probe did not execute exactly once")
++        starts = offsets.tolist()
++        if [end - 1 for end in starts[1:]] != list(LAST_ROWS[scope["size"]]):
++            raise ValueError("GDN state order differs from authenticated scheduler segments")
++        state = buffer.detach().cpu().contiguous().view(torch.uint8)
++        evidence[stage] = dict(starts=starts, initial=masks.tolist(), hashes={
++            case: sha256(row.numpy().tobytes()).hexdigest()
++            for case, row in zip(scope["logical"], state, strict=True)
++        })
++    with (ROOT / f"qsa-gdn8-state-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, state=evidence)), file=out)
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1584,6 +1584,11 @@
+                     accepted_count=accepted_count, slot=slot, sha256=digest)), file=log)
+ 
+     def _radiance_gdn_component(self, stage, value, indices=None):
++        if ".layers.8." in self.prefix and value is not None and indices is None:
++            from qsa_long_boundary_trace import tap, GDN_TAPS
++
++            if stage in GDN_TAPS:
++                tap("gdn8-" + stage, value)
+         if getattr(self, "radiance_graph_gdn_buffers", None) is not None:
+             from graph_layer_receipt import capture_gdn
+             capture_gdn(self, stage, value, indices)
+@@ -1821,6 +1826,7 @@
+                 norm_before_gate=self.norm.norm_before_gate,
+                 activation=self.norm.activation,
+             )
++            self._radiance_gdn_component("gated-norm", out_proj_input)
+             output, _ = self.out_proj(out_proj_input)
+             return output
+ 
+@@ -2423,6 +2429,12 @@
+             )
+ 
+         # 1.2: Process the remaining part
++        if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
++                and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
++            from qsa_long_boundary_trace import tap_gdn_state
++
++            tap_gdn_state("conv-entry", num_actual_tokens, conv_state, non_spec_state_indices_tensor,
++                          non_spec_query_start_loc, has_initial_state)
+         conv_input_non_spec = mixed_qkv_non_spec
+         prefill_post_conv = None
+         if (
+@@ -2717,6 +2729,16 @@
+             prefill_has_initial_state = attn_metadata.prefill_has_initial_state
+             assert prefill_state_indices is not None
+             assert prefill_has_initial_state is not None
++            if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
++                    and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
++                from qsa_long_boundary_trace import tap, tap_gdn_state
++
++                tap_gdn_state("recurrent-entry", num_actual_tokens, ssm_state, prefill_state_indices,
++                              attn_metadata.prefill_query_start_loc, prefill_has_initial_state)
++                for site, value in (("q", query_non_spec), ("k", key_non_spec), ("v", value_non_spec),
++                                    ("g", g_non_spec), ("beta", beta_non_spec)):
++                    row_value = value.squeeze(0) if value.shape[0] == 1 else value
++                    tap("gdn8-prepared-" + site, row_value)
+             self._radiance_gdn_prefill_state(
+                 ssm_state, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                 prefill_has_initial_state, non_spec_token_indx,

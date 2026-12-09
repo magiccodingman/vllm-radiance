@@ -1,0 +1,439 @@
+{
+  "previous_causal_assessment_exact": true,
+  "ranks": {
+    "0": {
+      "noop_exact": 10,
+      "dispatch": {
+        "solo-trace": [
+          {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1,
+            "max_tokens": 0
+          },
+          {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-trace": [
+          {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-noop-trace": [
+          {
+            "label": "mixed-noop-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-noop-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-oracle-trace": [
+          {
+            "label": "mixed-oracle-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-oracle-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 0,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ]
+      },
+      "solo_vs_oracle": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9",
+          "mixed": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+        },
+        {
+          "boundary": "preceding-layer-output",
+          "exact": true,
+          "solo": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089",
+          "mixed": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089"
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc",
+          "mixed": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+        },
+        {
+          "boundary": "normalize",
+          "exact": true,
+          "solo": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "mixed": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2"
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+          "mixed": "abf4820867e0a0ff2f3bbf241b972dee90dec05e2f45991656fa789a1af0d32d"
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": "f0f548c5ff394f2fad63a442e86f83e492ef64f55cb486cf3fa03b3691c3e063",
+          "mixed": "746b5553e5f55fea5eb489424830faea2ace512d65609c52505fd31cca924df4"
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": "72455e2d9adea868a292ed9544801a39d9806f5332d92483613c15c21593d730",
+          "mixed": "05036912e350853484b4e8bed16cd7abd198ef6250b66ad4394151a7fdeb7e32"
+        },
+        {
+          "boundary": "result-residual",
+          "exact": true,
+          "solo": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e",
+          "mixed": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e"
+        },
+        {
+          "boundary": "result-attention-input",
+          "exact": false,
+          "solo": "d20c84413036fcf3865c6d85a44284f5a7b813b1a5ceb58fe8d29a0fcd92e9c9",
+          "mixed": "af6ca758cee58387a0a0f313d82c7c466b44d1de7850512c7354fdc3ef6b6170"
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "mixed": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98"
+        }
+      ],
+      "solo_vs_original_mixed": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9",
+          "mixed": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+        },
+        {
+          "boundary": "preceding-layer-output",
+          "exact": false,
+          "solo": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089",
+          "mixed": "1e79a7eda0648facabb7ef86d221ffc7b6bc2be8aabf176ee1c59343d4216f20"
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc",
+          "mixed": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+        },
+        {
+          "boundary": "normalize",
+          "exact": false,
+          "solo": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "mixed": "0a248329b0632db4cec97daeaef23bd340cee97468deb4b2d8dbe32e5decb9e0"
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+          "mixed": "79304908a1e5e742b534fa5e88c68d82c2e66f145d6a1ba29234c0407ed124e8"
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": "f0f548c5ff394f2fad63a442e86f83e492ef64f55cb486cf3fa03b3691c3e063",
+          "mixed": "b6517446e2b837d98cd662dba8e749ec1d07613ad661aa05b54d956bb28ae96d"
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": "72455e2d9adea868a292ed9544801a39d9806f5332d92483613c15c21593d730",
+          "mixed": "8804825886fdc0e7c62dd7f4a885a52f7a54835cc851084a39b5d43c601ae505"
+        },
+        {
+          "boundary": "result-residual",
+          "exact": false,
+          "solo": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e",
+          "mixed": "c0afd03ad464baed39a120b87d72b626f9d67255e298a2e0e4c1f6ecdefcea92"
+        },
+        {
+          "boundary": "result-attention-input",
+          "exact": false,
+          "solo": "d20c84413036fcf3865c6d85a44284f5a7b813b1a5ceb58fe8d29a0fcd92e9c9",
+          "mixed": "01afb558d924afee0e3e126c7164e0bfdeb18dd41fc9d9f22ddc604a380708c2"
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "mixed": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98"
+        }
+      ]
+    },
+    "1": {
+      "noop_exact": 10,
+      "dispatch": {
+        "solo-trace": [
+          {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1,
+            "max_tokens": 0
+          },
+          {
+            "label": "solo-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-trace": [
+          {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-noop-trace": [
+          {
+            "label": "mixed-noop-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-noop-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ],
+        "mixed-oracle-trace": [
+          {
+            "label": "mixed-oracle-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "dispatch",
+            "route": "regular",
+            "rows": 1418,
+            "max_tokens": 0
+          },
+          {
+            "label": "mixed-oracle-trace",
+            "row": 0,
+            "position": 12298,
+            "token": 20178,
+            "rank": 1,
+            "boundary": "up-dispatch",
+            "route": "batch-invariant"
+          }
+        ]
+      },
+      "solo_vs_oracle": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9",
+          "mixed": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+        },
+        {
+          "boundary": "preceding-layer-output",
+          "exact": true,
+          "solo": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089",
+          "mixed": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089"
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc",
+          "mixed": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+        },
+        {
+          "boundary": "normalize",
+          "exact": true,
+          "solo": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "mixed": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2"
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+          "mixed": "abf4820867e0a0ff2f3bbf241b972dee90dec05e2f45991656fa789a1af0d32d"
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": "f0f548c5ff394f2fad63a442e86f83e492ef64f55cb486cf3fa03b3691c3e063",
+          "mixed": "746b5553e5f55fea5eb489424830faea2ace512d65609c52505fd31cca924df4"
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": "72455e2d9adea868a292ed9544801a39d9806f5332d92483613c15c21593d730",
+          "mixed": "05036912e350853484b4e8bed16cd7abd198ef6250b66ad4394151a7fdeb7e32"
+        },
+        {
+          "boundary": "result-residual",
+          "exact": true,
+          "solo": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e",
+          "mixed": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e"
+        },
+        {
+          "boundary": "result-attention-input",
+          "exact": false,
+          "solo": "d20c84413036fcf3865c6d85a44284f5a7b813b1a5ceb58fe8d29a0fcd92e9c9",
+          "mixed": "af6ca758cee58387a0a0f313d82c7c466b44d1de7850512c7354fdc3ef6b6170"
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "mixed": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98"
+        }
+      ],
+      "solo_vs_original_mixed": [
+        {
+          "boundary": "residual",
+          "exact": true,
+          "solo": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9",
+          "mixed": "cd4ae81e46a25f10b69b86eff743345654c8f6f83fa2750e438a91aa883b9bc9"
+        },
+        {
+          "boundary": "preceding-layer-output",
+          "exact": false,
+          "solo": "8ec464b8de23129dd6840ac7f79e33048b9fb97b52513e2aeeb62b1d1c85d089",
+          "mixed": "1e79a7eda0648facabb7ef86d221ffc7b6bc2be8aabf176ee1c59343d4216f20"
+        },
+        {
+          "boundary": "injection",
+          "exact": true,
+          "solo": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc",
+          "mixed": "52d630dc72db6cb2964cf315fd403c7dc91f227a1994755cdbd5e7f7046661bc"
+        },
+        {
+          "boundary": "normalize",
+          "exact": false,
+          "solo": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "mixed": "0a248329b0632db4cec97daeaef23bd340cee97468deb4b2d8dbe32e5decb9e0"
+        },
+        {
+          "boundary": "down",
+          "exact": false,
+          "solo": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+          "mixed": "79304908a1e5e742b534fa5e88c68d82c2e66f145d6a1ba29234c0407ed124e8"
+        },
+        {
+          "boundary": "silu",
+          "exact": false,
+          "solo": "f0f548c5ff394f2fad63a442e86f83e492ef64f55cb486cf3fa03b3691c3e063",
+          "mixed": "b6517446e2b837d98cd662dba8e749ec1d07613ad661aa05b54d956bb28ae96d"
+        },
+        {
+          "boundary": "up",
+          "exact": false,
+          "solo": "72455e2d9adea868a292ed9544801a39d9806f5332d92483613c15c21593d730",
+          "mixed": "8804825886fdc0e7c62dd7f4a885a52f7a54835cc851084a39b5d43c601ae505"
+        },
+        {
+          "boundary": "result-residual",
+          "exact": false,
+          "solo": "499658dc7ef1ee0556f4d5bd725f826494254311526bfa009a38f6a5347eec3e",
+          "mixed": "c0afd03ad464baed39a120b87d72b626f9d67255e298a2e0e4c1f6ecdefcea92"
+        },
+        {
+          "boundary": "result-attention-input",
+          "exact": false,
+          "solo": "d20c84413036fcf3865c6d85a44284f5a7b813b1a5ceb58fe8d29a0fcd92e9c9",
+          "mixed": "01afb558d924afee0e3e126c7164e0bfdeb18dd41fc9d9f22ddc604a380708c2"
+        },
+        {
+          "boundary": "result-injection",
+          "exact": true,
+          "solo": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "mixed": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98"
+        }
+      ]
+    }
+  }
+}

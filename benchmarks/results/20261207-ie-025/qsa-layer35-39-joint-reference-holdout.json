@@ -1,0 +1,721 @@
+{
+  "source": "255ba5765ec32193fd0d72785b2974d6a89634f5",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Scoped conditional QSA chain, dual gfx1201 TP2, long prefill PIECEWISE, same held-out focal history and three placements, width three",
+  "results": {
+    "35": {
+      "run": "ie-025-qsa35-apply-ilkr48yj",
+      "seals": {
+        "qsa-layer35-owned-seal.json": "99c5e7cd8b540d29eecc59d70e757f7cf15d7cd2efbe1a970865ca72a116d04f",
+        "qsa-layer35-query-seal.json": "4f36e4f47bbf925657aee79e2e4f8c89ab2876fdac8b1428280123f16519fe46"
+      },
+      "evidence": {
+        "projection": {
+          "0": {
+            "baseline": {
+              "changed_key_rows": 57,
+              "changed_query_rows": 183
+            },
+            "swap": {
+              "changed_key_rows": 57,
+              "changed_query_rows": 183
+            },
+            "later-peer": {
+              "changed_key_rows": 51,
+              "changed_query_rows": 194
+            }
+          },
+          "1": {
+            "baseline": {
+              "changed_key_rows": 57,
+              "changed_query_rows": 183
+            },
+            "swap": {
+              "changed_key_rows": 57,
+              "changed_query_rows": 183
+            },
+            "later-peer": {
+              "changed_key_rows": 51,
+              "changed_query_rows": 194
+            }
+          }
+        },
+        "census": {
+          "spans": {
+            "0": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 2,
+                  "first": 11480,
+                  "positions": [
+                    11480,
+                    12128
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            },
+            "1": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 2,
+                  "first": 11480,
+                  "positions": [
+                    11480,
+                    12128
+                  ],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            }
+          },
+          "first_changed_token": {
+            "swap": null,
+            "later-peer": null
+          },
+          "tail_boundaries": {
+            "0": {
+              "swap": null,
+              "later-peer": null
+            },
+            "1": {
+              "swap": null,
+              "later-peer": null
+            }
+          }
+        },
+        "placement": {
+          "fidelity": {
+            "swap": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            },
+            "later-peer": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "ranks": {
+            "0": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              }
+            },
+            "1": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              }
+            }
+          },
+          "wire_exact": {
+            "swap": true,
+            "later-peer": true
+          }
+        }
+      }
+    },
+    "39": {
+      "run": "ie-025-qsa39-apply-zawrsfxz",
+      "seals": {
+        "qsa-layer39-owned-seal.json": "8e0f8dba4d398ddd5705aa1c23cd2f1cc31871869e30a04a40d74ea1f50ad9cd",
+        "qsa-layer39-query-seal.json": "9a95ae2e57cfd7cc63f397e7dad4ae7fe2f6ec3bed58dc02169a8f3e38825f7e"
+      },
+      "evidence": {
+        "projection": {
+          "0": {
+            "baseline": {
+              "changed_key_rows": 49,
+              "changed_query_rows": 126
+            },
+            "swap": {
+              "changed_key_rows": 49,
+              "changed_query_rows": 126
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 128
+            }
+          },
+          "1": {
+            "baseline": {
+              "changed_key_rows": 49,
+              "changed_query_rows": 126
+            },
+            "swap": {
+              "changed_key_rows": 49,
+              "changed_query_rows": 126
+            },
+            "later-peer": {
+              "changed_key_rows": 46,
+              "changed_query_rows": 128
+            }
+          }
+        },
+        "census": {
+          "spans": {
+            "0": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            },
+            "1": {
+              "swap": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              },
+              "later-peer": {
+                "qsa19-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa23-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa27-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa31-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa35-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa39-sparse-output": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-input": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-q": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                },
+                "qsa19-index-raw-k": {
+                  "count": 0,
+                  "first": null,
+                  "positions": [],
+                  "positions_truncated": false
+                }
+              }
+            }
+          },
+          "first_changed_token": {
+            "swap": null,
+            "later-peer": null
+          },
+          "tail_boundaries": {
+            "0": {
+              "swap": null,
+              "later-peer": null
+            },
+            "1": {
+              "swap": null,
+              "later-peer": null
+            }
+          }
+        },
+        "placement": {
+          "fidelity": {
+            "swap": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            },
+            "later-peer": {
+              "compared": 24,
+              "mismatches": 0,
+              "missing": 0,
+              "unmatched_history": 0,
+              "preserves_target": true
+            }
+          },
+          "ranks": {
+            "0": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              }
+            },
+            "1": {
+              "swap": {
+                "packed": 2846,
+                "baseline_packed": 2846,
+                "focal_request_index": 1,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              },
+              "later-peer": {
+                "packed": 2853,
+                "baseline_packed": 2846,
+                "focal_request_index": 0,
+                "baseline_request_index": 1,
+                "differing_key_blocks": 0,
+                "differing_score_blocks": 0,
+                "changed_boundaries": [],
+                "first_measured_boundary": null
+              }
+            }
+          },
+          "wire_exact": {
+            "swap": true,
+            "later-peer": true
+          }
+        }
+      }
+    }
+  },
+  "stock_layer39_certificate_sha256": "495274127caf6a4b8cf503857dc2165175abc5ae0f25755cf61121304dbe1a8d",
+  "qualification": "Measured focal placement parity only. The fixture, descriptor, references and exact expected stock inconsistencies remain scoped."
+}

@@ -2,7 +2,7 @@
 
 Status: **V030_CORE_QUALIFIED_WITH_OPTIONAL_SPECULATIVE_LIMITATIONS**.
 
-The subsequent [full publication pass](V030_PUBLICATION_20260922.md) is complete:
+The subsequent [full publication pass](research/vllm-0.30/V030_PUBLICATION_20260922.md) is complete:
 non-spec/MTP K4/DFlash2 K5/K7 weighted TPS is 53.9/135.6/172.3/186.7. All standard
 performance requests succeeded. Non-spec and both DFlash lanes passed 30/30
 sampled tool checks; MTP failed one (29/30). All speculative lanes remain only
@@ -297,7 +297,7 @@ image `sha256:83a9dc02a8f8e75aabe81366d36ebaa2e35fcbe181cacf8e8e0a4cef4ebccbcc`,
 original `unless-stopped` policy preserved. It was never replaced by a candidate.
 MR !37 remains Draft/open/unmerged; its historical freeze note is retained.
 No tiered-v2/device-pool work has begun. The next phase is the separate
-[continuation plan](V030_FLASH_NEXT_CONTINUATION_PLAN.md), only after review/merge.
+[continuation plan](research/vllm-0.30/V030_FLASH_NEXT_CONTINUATION_PLAN.md), only after review/merge.
 
 Compact machine-readable evidence is in
 [`benchmarks/results/20260922-v030-platform.json`](../benchmarks/results/20260922-v030-platform.json).

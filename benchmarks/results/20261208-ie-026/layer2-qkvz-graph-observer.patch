@@ -1,0 +1,135 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -1,4 +1,5 @@
+ from hashlib import sha256
++from math import prod
+ import json
+ from pathlib import Path
+ 
+@@ -13,6 +14,7 @@
+ SHARED = {}
+ RECURRENCE = {}
+ CONV = {}
++QKVZ = {}
+ SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
+             (0, "mlp-output"), (1, "post-ple"), (1, "attention-input")}
+ 
+@@ -37,16 +39,17 @@
+     seen.add_(1)
+ 
+ 
+-def reserve_buffers(group, descriptors):
++def reserve_buffers(group, descriptors, shapes=None):
+     # Only the two sequential placements share storage. Each capture records
+     # its placement on the device so reports reject a buffer overwritten by
+     # another placement, including a warmup or an unexpected graph replay.
++    shapes = shapes or {name: tuple(value.shape) for name, value in descriptors.items()}
+     keys = {
+-        name: (group, name, value.device, value.dtype, tuple(value.shape))
++        name: (group, name, value.device, value.dtype, shapes[name])
+         for name, value in descriptors.items()
+     }
+     allocated = sum(data["bytes"] for data in SHARED.values())
+-    required = sum(value.numel() * value.element_size() + 4
++    required = sum(prod(shapes[name]) * value.element_size() + 4
+                    for name, value in descriptors.items() if keys[name] not in SHARED)
+     if required + allocated > CAP_BYTES:
+         raise ValueError(
+@@ -55,9 +58,9 @@
+     for name, value in descriptors.items():
+         key = keys[name]
+         if key not in SHARED:
+-            SHARED[key] = dict(value=value.new_empty(value.shape),
++            SHARED[key] = dict(value=value.new_empty(shapes[name]),
+                                placement=value.new_zeros((), dtype=torch.int32),
+-                               bytes=value.numel() * value.element_size() + 4)
++                               bytes=prod(shapes[name]) * value.element_size() + 4)
+     return {name: SHARED[key] for name, key in keys.items()}
+ 
+ 
+@@ -95,6 +98,56 @@
+     tap(layer, "gdn-" + name, value, packed)
+ 
+ 
++def record_qkvz(linear, input_tensor, output_tensor):
++    packed = len(input_tensor)
++    expected = ((packed, 2048), (packed, 6144), (6144, 2048))
++    if (tuple(tuple(x.shape) for x in (input_tensor, output_tensor, linear.weight)) != expected
++            or any(x.dtype != torch.bfloat16 for x in (input_tensor, output_tensor, linear.weight))
++            or linear.bias is not None or type(linear.quant_method).__name__ != "UnquantizedLinearMethod"
++            or not input_tensor.is_contiguous() or not output_tensor.is_contiguous()):
++        raise ValueError("unexpected loaded layer-2 QKVZ descriptor")
++    signature = {
++        "input_stride": list(input_tensor.stride()),
++        "output_stride": list(output_tensor.stride()),
++        "weight_stride": list(linear.weight.stride()),
++        "method": type(linear.quant_method).__name__,
++    }
++    buffers = reserve_buffers("qkvz-packed", {"input": input_tensor}, {"input": (max(FIRST), 2048)})
++    buffers["input"]["value"][:packed].copy_(input_tensor)
++    buffers["input"]["placement"].fill_(packed)
++    record_span(packed, (2, "projected-qkvz"), output_tensor)
++    if packed not in QKVZ:
++        QKVZ[packed] = (buffers["input"], linear.weight, signature,
++                        input_tensor.new_zeros((), dtype=torch.int32))
++    _, weight, descriptor, seen = QKVZ[packed]
++    if weight is not linear.weight or descriptor != signature:
++        raise ValueError("QKVZ projection identity changed")
++    seen.add_(1)
++
++
++def report_qkvz(packed, rank):
++    if packed not in QKVZ:
++        raise ValueError("no QKVZ producer observer registered for the focal geometry")
++    data, weight, signature, seen = QKVZ[packed]
++    if seen.item() != 1:
++        raise ValueError("expected one observed QKVZ producer execution")
++    hidden = read_owned(data, packed)[:packed].clone()
++    output = read_owned(FULL_STAGES[packed, (2, "projected-qkvz")], packed)
++    qkvz = output.contiguous().view(torch.uint8).numpy()
++    host_weight = weight.detach().contiguous().cpu().view(torch.uint8).numpy()
++    receipt = dict(packed=packed, rank=rank, descriptor=signature,
++                   weight_sha256=sha256(host_weight).hexdigest(),
++                   logical_input_sha256=sha256(hidden[FIRST[packed]:].view(torch.uint8).numpy()).hexdigest(),
++                   parts={name:[sha256(row).hexdigest() for row in qkvz[:, start*2:stop*2]]
++                          for name, start, stop in (("qkv", 0, 4096), ("z", 4096, 6144))})
++    with Path(f"/width-layer-captures/qkvz-layer2-rank{rank}.jsonl").open("a") as stream:
++        print(json.dumps(receipt),file=stream)
++    raw = Path(f"/width-layer-captures/qkvz-private-rank{rank}-m{packed}.pt")
++    import os
++    with os.fdopen(os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
++        torch.save({"packed_input": hidden, "focal_stock": output}, stream)
++
++
+ def conv_before(packed, value, pool, offsets, slots, has_initial):
+     if (value is None or offsets is None or slots is None or has_initial is None
+             or value.shape[0] != packed or slots.ndim != 1
+@@ -266,6 +319,8 @@
+ 
+ 
+ def reset(packed):
++    if packed in QKVZ:
++        QKVZ[packed][3].zero_()
+     if packed in RECURRENCE:
+         RECURRENCE[packed]["seen"].zero_()
+     for _, seen in BUFFERS.get(packed, {}).values():
+@@ -278,6 +333,7 @@
+     report_ple_weight(rank)
+     report_recurrence(packed, rank)
+     report_conv(packed, rank)
++    report_qkvz(packed, rank)
+     rows = {}
+     for (layer, site), (value, seen) in stages.items():
+         if seen.item() != 1:
+--- a/gdn.py
++++ b/gdn.py
+@@ -1536,6 +1536,9 @@
+             gdn_tap(self.prefix, "hip-input", hidden_states)
+             gdn_tap(self.prefix, "qkvz", projected_states_qkvz)
+             gdn_tap(self.prefix, "ba", projected_states_ba)
++            if ".layers.2." in "." + self.prefix and num_tokens in (2718, 2725):
++                from early_producer_probe import record_qkvz
++                record_qkvz(self.in_proj_qkvz, hidden_states, projected_states_qkvz)
+             core_attn_out = torch.empty(
+                 (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
+                 dtype=hidden_states.dtype,

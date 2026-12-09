@@ -1,0 +1,176 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -29,6 +29,8 @@
+                  "prepared-beta", "recurrent-output")
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
++PRODUCER_ROWS = {2846: 2688, 2853: 1266}
++QSA7_BOUNDARIES = tuple("qsa7-" + site.removeprefix("qsa-") for site in QSA_BOUNDARIES) + ("qsa7-output",)
+ _BUFFERS = {}
+ _SPANS = {}
+ 
+@@ -57,6 +59,10 @@
+         hits.zero_()
+     for _, hits in GDN_FULL.get(size, {}).values():
+         hits.zero_()
++    producer = PRODUCER_ROWS[size]
++    focal = logical.index("timestamp")
++    if not starts[focal] <= producer < starts[focal+1] or positions[producer] != 12146:
++        raise ValueError("producer row does not match logical position and owner")
+     return dict(owner=next(iter(plan)), mode=mode.name, size=size, logical=logical,
+                 positions=[positions[row] for row in LAST_ROWS[size]])
+ 
+@@ -69,14 +75,14 @@
+         span_tap(site, value)
+         if site == "qsa-output":
+             return
+-    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *PROPAGATION_TAPS, *("gdn8-" + s for s in GDN_TAPS)) or value.ndim < 1
++    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *PROPAGATION_TAPS, *("gdn8-" + s for s in GDN_TAPS)) or value.ndim < 1
+             or value.numel() // size > 32768):
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+     if site not in stages:
+-        stages[site] = (value.new_empty((2, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
++        stages[site] = (value.new_empty((3, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
+     buffer, hits = stages[site]
+-    for output, input_row in enumerate(LAST_ROWS[size]):
++    for output, input_row in enumerate((*LAST_ROWS[size], PRODUCER_ROWS[size])):
+         buffer[output].copy_(value[input_row])
+     hits.add_(1)
+ 
+@@ -91,12 +97,13 @@
+     if not set(expected).issubset(stages):
+         raise ValueError(f"long-prefill trace did not reach all sites: {sorted(stages)}")
+     evidence = {}
+-    for site in (*expected, *QSA_BOUNDARIES, *("gdn8-" + s for s in GDN_TAPS)):
++    producer = {}
++    for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *("gdn8-" + s for s in GDN_TAPS)):
+         if site not in stages:
+             continue
+         values, hits = stages[site]
+         count = hits.item()
+-        if site in QSA_BOUNDARIES and count == 0:
++        if site in (*QSA_BOUNDARIES, *QSA7_BOUNDARIES) and count == 0:
+             continue
+         if count != 1:
+             raise ValueError(f"long-prefill boundary did not run exactly once: {site}")
+@@ -104,9 +111,17 @@
+         evidence[site] = {
+             case: dict(sha256=sha256(row.reshape(-1).contiguous().view(torch.uint8).numpy().tobytes()).hexdigest(),
+                        nonfinite=int((~row.float().isfinite()).sum()))
+-            for case, row in zip(scope["logical"], host, strict=True)
++            for case, row in zip(scope["logical"], host[:2], strict=True)
+         }
++        focal = host[2].reshape(-1).contiguous()
++        producer[site] = dict(sha256=sha256(focal.view(torch.uint8).numpy().tobytes()).hexdigest())
++        if site == "qsa7-selected":
++            producer[site]["selected"] = focal.tolist()
+     rank = torch.distributed.get_rank()
++    with (ROOT / f"qsa-producer-12146-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, position=12146, physical=PRODUCER_ROWS[scope["size"]],
++                              boundaries=producer)), file=out)
++    evidence = {site: value for site, value in evidence.items() if site not in QSA7_BOUNDARIES}
+     if PROPAGATION:
+         save_spans(scope, rank)
+     save_gdn_states(scope, rank)
+--- a/qsa.py
++++ b/qsa.py
+@@ -753,10 +753,10 @@
+         _ie015_qsa_boundary(self, "selected", selected)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id == 11:
+-            long_tap("qsa-main-slots", main_metadata.slot_mapping)
+-            long_tap("qsa-token-to-req", indexer_metadata.token_to_req)
+-            long_tap("qsa-selected", selected)
++        if self.indexer.layer_id in (7, 11):
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-slots", main_metadata.slot_mapping)
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-token-to-req", indexer_metadata.token_to_req)
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-selected", selected)
+         if selected.shape != (
+             num_tokens,
+             self.indexer.output_width,
+@@ -783,8 +783,8 @@
+             gate[num_tokens:].zero_()
+         assert query is not None
+         _ie015_qsa_boundary(self, "query", query)
+-        if self.indexer.layer_id == 11:
+-            long_tap("qsa-main-query", query)
++        if self.indexer.layer_id in (7, 11):
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-query", query)
+         impl.forward(
+             self,
+             query,
+@@ -802,8 +802,8 @@
+         qkv, _ = self.qkv_proj(hidden_states)
+         from qsa_long_boundary_trace import tap as long_tap
+ 
+-        if self.indexer.layer_id == 11:
+-            long_tap("qsa-main-qkv", qkv)
++        if self.indexer.layer_id in (7, 11):
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-main-qkv", qkv)
+         num_tokens = hidden_states.shape[0]
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+         _ie015_qsa_boundary(self, "qkv", qkv)
+@@ -833,12 +833,12 @@
+             flat_output = flat_output * torch.sigmoid(gate.view(num_tokens, -1))
+             _ie015_qsa_boundary(self, "sparse-output", attn_output)
+             _ie015_qsa_boundary(self, "projection-input", flat_output)
+-            if self.indexer.layer_id == 11:
+-                long_tap("qsa-sparse-output", attn_output)
+-                long_tap("qsa-projection-input", flat_output)
++            if self.indexer.layer_id in (7, 11):
++                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
++                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
+             output, _ = self.o_proj(flat_output)
+-            if self.indexer.layer_id == 11:
+-                long_tap("qsa-output", output)
++            if self.indexer.layer_id in (7, 11):
++                long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
+             return output
+ 
+         q, k, v, gate = self._project_qkv_gate(qkv, positions)
+@@ -871,12 +871,12 @@
+             flat_output = flat_output * torch.sigmoid(gate)
+         _ie015_qsa_boundary(self, "sparse-output", attn_output)
+         _ie015_qsa_boundary(self, "projection-input", flat_output)
+-        if self.indexer.layer_id == 11:
+-            long_tap("qsa-sparse-output", attn_output)
+-            long_tap("qsa-projection-input", flat_output)
++        if self.indexer.layer_id in (7, 11):
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
+         output, _ = self.o_proj(flat_output)
+-        if self.indexer.layer_id == 11:
+-            long_tap("qsa-output", output)
++        if self.indexer.layer_id in (7, 11):
++            long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
+         return output
+ 
+ 
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -474,9 +474,9 @@
+             projected_q, raw_keys = self.project(hidden_states)
+             from qsa_long_boundary_trace import tap as long_tap
+ 
+-            if self.layer_id == 11:
+-                long_tap("qsa-index-raw-q", projected_q)
+-                long_tap("qsa-index-raw-k", raw_keys)
++            if self.layer_id in (7, 11):
++                long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-raw-q", projected_q)
++                long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-raw-k", raw_keys)
+             q, main_outputs = self._fused_prepare(
+                 projected_q,
+                 raw_keys,
+@@ -496,8 +496,8 @@
+                 raw_metadata,
+                 compressed_metadata,
+             )
+-        if attn.use_fused_qsa_prepare and self.layer_id == 11:
+-            long_tap("qsa-index-prepared-q", q)
++        if attn.use_fused_qsa_prepare and self.layer_id in (7, 11):
++            long_tap(f"{self.layer_id == 7 and 'qsa7' or 'qsa'}-index-prepared-q", q)
+         if self.skip_topk:
+             if out is None:
+                 raise RuntimeError("QSA top-k reuse requires an output buffer")

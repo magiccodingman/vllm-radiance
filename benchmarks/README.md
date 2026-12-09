@@ -1,5 +1,7 @@
 # Radiance benchmark lab
 
+For correctness investigations, start with the [numerical diagnostics index](../docs/diagnostics/README.md).
+
 ## Optional numerical research
 
 [Conformance support](conformance/README.md) and [D7 arithmetic research](d7-repair/README.md)
@@ -11,7 +13,7 @@ for GDN correctness, TP2/DFlash-7 serving checks, capacity and measured prefill 
 
 ## Current v0.30 publication
 
-The [2026-09-22 report](../docs/V030_PUBLICATION_20260922.md) supersedes the
+The [2026-09-22 report](../docs/research/vllm-0.30/V030_PUBLICATION_20260922.md) supersedes the
 bounded platform-sanity measurements for performance, without overwriting them.
 Raw results, manifests, category tables, telemetry and qualification failures are
 in [results/20260922-v030-publication](results/20260922-v030-publication/).

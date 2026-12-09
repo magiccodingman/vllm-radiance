@@ -1,0 +1,286 @@
+{
+  "focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    }
+  ],
+  "layer25_focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    }
+  ],
+  "schedule_exact_vs_prior": {
+    "target": true,
+    "width3": true
+  },
+  "model_boundaries_by_rank": [
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        25,
+        "attention-output"
+      ]
+    },
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        25,
+        "attention-output"
+      ]
+    }
+  ],
+  "gdn_layer25_components_by_rank": [
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": false
+      }
+    ]
+  ],
+  "gdn_norm_replay_by_rank": [
+    [
+      {
+        "position": 25,
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": true,
+          "norm-live-row": false,
+          "projection-operand": false,
+          "projection-rank-local": false
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": false,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "compared": {
+          "norm-weight": true,
+          "norm-single-row": true,
+          "norm-live-row": true,
+          "projection-operand": true,
+          "projection-rank-local": true
+        },
+        "target_live_matches_single": true,
+        "verifier_live_matches_single": true,
+        "rank_local_projection": [
+          {
+            "shape": [
+              2,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          },
+          {
+            "shape": [
+              8,
+              2048
+            ],
+            "strides": [
+              2048,
+              1
+            ],
+            "backend": "UnquantizedLinearMethod",
+            "reduce_results": true
+          }
+        ]
+      }
+    ]
+  ],
+  "focal_scheduler_frames": {
+    "target": [
+      {
+        "case": "short_csharp",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 18
+      },
+      {
+        "case": "language_neutral",
+        "before": 24,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 17
+      }
+    ],
+    "width3": [
+      {
+        "case": "language_neutral",
+        "before": 21,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 17
+      },
+      {
+        "case": "short_csharp",
+        "before": 22,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 18
+      }
+    ]
+  },
+  "exact_vs_prior": {
+    "short_csharp": 32,
+    "language_neutral": 23
+  },
+  "first_frozen_difference": {
+    "position": 25,
+    "exact": [
+      false,
+      false,
+      false
+    ]
+  }
+}

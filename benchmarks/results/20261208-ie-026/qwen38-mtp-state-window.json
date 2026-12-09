@@ -1,0 +1,175 @@
+{
+  "run": "ie026-qwen38-attention-family-mtp-EgxGLbgG",
+  "reference": "ie026-qwen38-paged-substitution-yI5vXIs3",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "observations": [
+    {
+      "rank": 0,
+      "position": 14,
+      "step": 1,
+      "accepted_tokens": 1,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": false,
+      "recurrent_slot_equality": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "step": 4,
+      "accepted_tokens": 4,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "step": 1,
+      "accepted_tokens": 1,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": false,
+      "recurrent_slot_equality": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "recurrent_entry_exact": true
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "step": 4,
+      "accepted_tokens": 4,
+      "observed_rows_exact": true,
+      "convolution_operands_exact": true,
+      "whole_convolution_slot_exact": true,
+      "recurrent_slot_equality": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recurrent_entry_exact": true
+    }
+  ],
+  "verifier_window": [
+    {
+      "rank": 0,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observed_trace_steps": 18,
+      "all_retained_records_exact": true,
+      "state_interval": [
+        {
+          "step": 1,
+          "positions": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 2,
+          "positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 3,
+          "positions": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        },
+        {
+          "step": 4,
+          "positions": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "hidden_exact": true,
+          "logits_exact": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/ie026_native_layers.py
++++ b/ie026_native_layers.py
+@@ -9,7 +9,7 @@
+ 
+ from ie026_native_trace import REQUEST, digest
+ 
+-FOCAL={13,14,26}
++FOCAL={13,14,18,22,26}
+ LAYER=re.compile(r"(?:^|\.)layers\.(\d+)$")
+ 
+ 

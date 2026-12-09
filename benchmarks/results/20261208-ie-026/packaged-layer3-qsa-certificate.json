@@ -1,0 +1,107 @@
+{
+  "layer": 3,
+  "rank_summaries": {
+    "0": {
+      "differing_rows": 9,
+      "stock_vs_reference": {
+        "2718": 155,
+        "2725": 154
+      },
+      "raw_q_changed_words": 8,
+      "raw_k_changed_words": 1,
+      "full_reference_sha256": "04aec644a9f6932d3bc626dd7840694d03b8164b62428f3034df28c4c0b1979e",
+      "affected_reference_sha256": "d4090a67b1f3e45a2161782de49daf49e8b228e0642a091734aae3ab7818e4f1",
+      "certified_words": 911359,
+      "rational_checks": 1
+    },
+    "1": {
+      "differing_rows": 9,
+      "stock_vs_reference": {
+        "2718": 155,
+        "2725": 154
+      },
+      "raw_q_changed_words": 8,
+      "raw_k_changed_words": 1,
+      "full_reference_sha256": "04aec644a9f6932d3bc626dd7840694d03b8164b62428f3034df28c4c0b1979e",
+      "affected_reference_sha256": "d4090a67b1f3e45a2161782de49daf49e8b228e0642a091734aae3ab7818e4f1",
+      "certified_words": 911359,
+      "rational_checks": 1
+    }
+  },
+  "manifest": {
+    "layer": 3,
+    "span": 1424,
+    "ranks": {
+      "0": {
+        "2718": {
+          "first_row": 1294,
+          "rows": {
+            "input": "ae48ec05d8aab7f95ea6f88fa9714c563b138daf0185e181a1d9a5bb71142c0e",
+            "raw-q": "3e85359ba4b2ff559c0a5c8bd8c593e1fb81ba459384878aa7af4b8604837b43",
+            "raw-k": "905ac6d60976ef72c4714b6315ee87a58b3bf7ee4810952f9a9200755e0bb294"
+          }
+        },
+        "2725": {
+          "first_row": 1301,
+          "rows": {
+            "input": "ae48ec05d8aab7f95ea6f88fa9714c563b138daf0185e181a1d9a5bb71142c0e",
+            "raw-q": "153d627d57797b8b5f917a6ba170abe2b1c8e3b5250d76449d61aa9fb322da4b",
+            "raw-k": "515beda9585a9caf7d697f8d0f5f1a90b92bb0f958f83bdb29f3c0d14641ee08"
+          }
+        }
+      },
+      "1": {
+        "2718": {
+          "first_row": 1294,
+          "rows": {
+            "input": "ae48ec05d8aab7f95ea6f88fa9714c563b138daf0185e181a1d9a5bb71142c0e",
+            "raw-q": "3e85359ba4b2ff559c0a5c8bd8c593e1fb81ba459384878aa7af4b8604837b43",
+            "raw-k": "905ac6d60976ef72c4714b6315ee87a58b3bf7ee4810952f9a9200755e0bb294"
+          }
+        },
+        "2725": {
+          "first_row": 1301,
+          "rows": {
+            "input": "ae48ec05d8aab7f95ea6f88fa9714c563b138daf0185e181a1d9a5bb71142c0e",
+            "raw-q": "153d627d57797b8b5f917a6ba170abe2b1c8e3b5250d76449d61aa9fb322da4b",
+            "raw-k": "515beda9585a9caf7d697f8d0f5f1a90b92bb0f958f83bdb29f3c0d14641ee08"
+          }
+        }
+      }
+    },
+    "private_fixtures": [
+      {
+        "rank": 0,
+        "packed": 2718,
+        "file_sha256": "cd9ee21c26b1112d6f974705d42a3b81759054352eb73bc7ff61b17431364bf4",
+        "size": 12957665
+      },
+      {
+        "rank": 0,
+        "packed": 2725,
+        "file_sha256": "fd77bea91f60dc4c2f9284f3af4f967951c674377b460ac337a26e85662fc917",
+        "size": 12986337
+      },
+      {
+        "rank": 1,
+        "packed": 2718,
+        "file_sha256": "cd9ee21c26b1112d6f974705d42a3b81759054352eb73bc7ff61b17431364bf4",
+        "size": 12957665
+      },
+      {
+        "rank": 1,
+        "packed": 2725,
+        "file_sha256": "fd77bea91f60dc4c2f9284f3af4f967951c674377b460ac337a26e85662fc917",
+        "size": 12986337
+      }
+    ],
+    "weight": "8dd87ae538bf1fe0cae21a2a53cfef155436868853ce03aad2205ed75dc6f827"
+  },
+  "run": "ie026-qwen4-layer3-qsa-capture-fHTAELzw",
+  "control": "ie026-qwen4-layer2-qkvz-causal-retry-uw7QfM8y",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "observer_fidelity": true,
+  "native_bundle_covers_layer3": false,
+  "script_sha256": "2188d54ed76bebfac90548ffa7adf014db71c8560735de21e53a88163f88bfe5",
+  "scope": "Both ranks and two frozen placements after PLE and QKVZ causal substitution. Direct BF16 rounding on 1424 focal rows, not a serving intervention or independent history."
+}

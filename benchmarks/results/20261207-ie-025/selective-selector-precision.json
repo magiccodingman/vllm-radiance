@@ -1,0 +1,480 @@
+{
+  "run": "ie-025-selective-precision-wm1pbGRQ",
+  "frozen_verifier_exact": true,
+  "cases": [
+    {
+      "rank": 0,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.032189998775720596,
+        "partitioned": 0.16147199273109436,
+        "selective": 1.529101014137268
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "baseline",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.03321100026369095,
+        "partitioned": 0.14931200444698334,
+        "selective": 1.4769010543823242
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "swap",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.035130999982357025,
+        "partitioned": 0.15187199413776398,
+        "selective": 1.487022042274475
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "later-peer",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.030690999701619148,
+        "partitioned": 0.15162299573421478,
+        "selective": 1.4505410194396973
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "baseline",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2846,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.03256100043654442,
+        "partitioned": 0.1459520012140274,
+        "selective": 1.4672720432281494
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "swap",
+      "exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "geometry": [
+        2853,
+        2048
+      ],
+      "positions": [
+        10880,
+        10888,
+        10889,
+        10907,
+        10911,
+        10912,
+        10983,
+        11005,
+        11108,
+        11109,
+        11196,
+        11230,
+        11231,
+        11337,
+        11341,
+        11366,
+        11444,
+        11486,
+        11487,
+        11488,
+        11512,
+        11513,
+        11514,
+        11700,
+        11828,
+        11831,
+        11956,
+        11959,
+        11975,
+        11976,
+        11977,
+        12303
+      ],
+      "partition_only": {
+        "query": 1,
+        "key": 0
+      },
+      "selective": {
+        "query": 0,
+        "key": 0
+      },
+      "reversed": {
+        "query": 0,
+        "key": 0
+      },
+      "half": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_reverse": {
+        "query": 0,
+        "key": 0
+      },
+      "exact_half": {
+        "query": 0,
+        "key": 0
+      },
+      "uncertain": [
+        932,
+        932,
+        461
+      ],
+      "timings_ms": {
+        "stock": 0.029820000752806664,
+        "partitioned": 0.14031200110912323,
+        "selective": 1.446491003036499
+      },
+      "candidate_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "reference_sha256": "6a6eb091df57b57ce210b4a098a7552c446c442d758f840b5a8aa2badd2322cc",
+      "arm": "later-peer",
+      "exact_to_candidate_baseline": true
+    }
+  ]
+}

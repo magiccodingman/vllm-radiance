@@ -1,0 +1,219 @@
+{
+  "revision": "f955d8cf57b585b880e02565387ff7d2086218a8",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "geometry": "M256 N2048 K512, both live TP1 owner orders",
+  "devices": {
+    "0000:03:00.0": {
+      "raw_receipt_sha256": "2d10d57d663e321d083ecd37775c705ac21e99fe55b2b7ac76664bc2c382c680",
+      "policies": {
+        "stock": {
+          "fp64_mismatches": [
+            146,
+            164
+          ],
+          "order_mismatches": 166,
+          "operation_ms": [
+            0.0407399982213974,
+            0.03207999840378761
+          ]
+        },
+        "batch-invariant": {
+          "fp64_mismatches": [
+            165,
+            165
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.038860999047756195,
+            0.039159998297691345
+          ]
+        },
+        "fp32": {
+          "fp64_mismatches": [
+            139,
+            139
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.13714100420475006,
+            0.1270509958267212
+          ]
+        },
+        "direct-fp64": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.8713880181312561,
+            0.8549379706382751
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-16": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            1.2490019798278809,
+            1.2532219886779785
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-64": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            1.5826740264892578,
+            1.5851550102233887
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-128": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            2.190700054168701,
+            2.2044599056243896
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        }
+      }
+    },
+    "0000:06:00.0": {
+      "raw_receipt_sha256": "2c42ba3d894f98d8ebb611da751f26d2c4571f6d083afaebdbcd08bfebfe95bd",
+      "policies": {
+        "stock": {
+          "fp64_mismatches": [
+            146,
+            164
+          ],
+          "order_mismatches": 166,
+          "operation_ms": [
+            0.040630001574754715,
+            0.032200999557971954
+          ]
+        },
+        "batch-invariant": {
+          "fp64_mismatches": [
+            165,
+            165
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.04598100110888481,
+            0.04016000032424927
+          ]
+        },
+        "fp32": {
+          "fp64_mismatches": [
+            166,
+            166
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.2474530041217804,
+            0.24587200582027435
+          ]
+        },
+        "direct-fp64": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            0.9101489782333374,
+            0.8655489683151245
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-16": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            1.2367030382156372,
+            1.2574529647827148
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-64": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            1.585036039352417,
+            1.5836570262908936
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        },
+        "selective-width-128": {
+          "fp64_mismatches": [
+            0,
+            0
+          ],
+          "order_mismatches": 0,
+          "operation_ms": [
+            2.192723035812378,
+            2.202131986618042
+          ],
+          "graph": {
+            "initial_exact": true,
+            "changed_exact": true,
+            "changed_eager_exact": true,
+            "restored_exact": true
+          }
+        }
+      }
+    }
+  }
+}

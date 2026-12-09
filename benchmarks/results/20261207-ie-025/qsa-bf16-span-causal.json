@@ -1,0 +1,1901 @@
+{
+  "run": "ie-025-bf16-span-causal-Tde0qggR",
+  "layer": 11,
+  "evidence": [
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "projection_changed": {
+        "query": [
+          10885,
+          10888,
+          10897,
+          10907,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10942,
+          10969,
+          11013,
+          11016,
+          11067,
+          11069,
+          11113,
+          11116,
+          11117,
+          11118,
+          11126,
+          11130,
+          11135,
+          11138,
+          11141,
+          11153,
+          11167,
+          11182,
+          11185,
+          11221,
+          11222,
+          11233,
+          11239,
+          11249,
+          11272,
+          11292,
+          11294,
+          11295,
+          11299,
+          11306,
+          11309,
+          11313,
+          11332,
+          11335,
+          11383,
+          11384,
+          11393,
+          11396,
+          11397,
+          11484,
+          11493,
+          11495,
+          11502,
+          11506,
+          11507,
+          11513,
+          11516,
+          11518,
+          11522,
+          11540,
+          11545,
+          11567,
+          11588,
+          11598,
+          11626,
+          11634,
+          11636,
+          11641,
+          11672,
+          11676,
+          11680,
+          11706,
+          11720,
+          11724,
+          11745,
+          11748,
+          11752,
+          11772,
+          11789,
+          11809,
+          11818,
+          11836,
+          11842,
+          11845,
+          11864,
+          11888,
+          11897,
+          11911,
+          11913,
+          11915,
+          11933,
+          11947,
+          11957,
+          11965,
+          11974,
+          11984,
+          11993,
+          11996,
+          12029,
+          12034,
+          12035,
+          12042,
+          12058,
+          12083,
+          12099,
+          12115,
+          12116,
+          12122,
+          12127,
+          12164,
+          12180,
+          12185,
+          12192,
+          12209,
+          12214,
+          12218,
+          12223,
+          12251,
+          12255,
+          12257,
+          12274,
+          12277,
+          12280,
+          12281
+        ],
+        "key": [
+          10983,
+          10997,
+          11005,
+          11037,
+          11039,
+          11069,
+          11087,
+          11108,
+          11110,
+          11140,
+          11196,
+          11230,
+          11241,
+          11254,
+          11288,
+          11337,
+          11487,
+          11498,
+          11504,
+          11518,
+          11537,
+          11546,
+          11570,
+          11586,
+          11630,
+          11656,
+          11672,
+          11673,
+          11684,
+          11698,
+          11720,
+          11724,
+          11726,
+          11753,
+          11763,
+          11786,
+          11798,
+          11828,
+          11848,
+          11897,
+          11977,
+          12049,
+          12221,
+          12231,
+          12259,
+          12262,
+          12264,
+          12283
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "key-bytes",
+        "scores"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": true,
+      "verifier_exact_to_same_prior": false
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "projection_changed": {
+        "query": [
+          10885,
+          10888,
+          10897,
+          10907,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10942,
+          10969,
+          11013,
+          11016,
+          11067,
+          11069,
+          11113,
+          11116,
+          11117,
+          11118,
+          11126,
+          11130,
+          11135,
+          11138,
+          11141,
+          11153,
+          11167,
+          11182,
+          11185,
+          11221,
+          11222,
+          11233,
+          11239,
+          11249,
+          11272,
+          11292,
+          11294,
+          11295,
+          11299,
+          11306,
+          11309,
+          11313,
+          11332,
+          11335,
+          11383,
+          11384,
+          11393,
+          11396,
+          11397,
+          11484,
+          11493,
+          11495,
+          11502,
+          11506,
+          11507,
+          11513,
+          11516,
+          11518,
+          11522,
+          11540,
+          11545,
+          11567,
+          11588,
+          11598,
+          11626,
+          11634,
+          11636,
+          11641,
+          11672,
+          11676,
+          11680,
+          11706,
+          11720,
+          11724,
+          11745,
+          11748,
+          11752,
+          11772,
+          11789,
+          11809,
+          11818,
+          11836,
+          11842,
+          11845,
+          11864,
+          11888,
+          11897,
+          11911,
+          11913,
+          11915,
+          11933,
+          11947,
+          11957,
+          11965,
+          11974,
+          11984,
+          11993,
+          11996,
+          12029,
+          12034,
+          12035,
+          12042,
+          12058,
+          12083,
+          12099,
+          12115,
+          12116,
+          12122,
+          12127,
+          12164,
+          12180,
+          12185,
+          12192,
+          12209,
+          12214,
+          12218,
+          12223,
+          12251,
+          12255,
+          12257,
+          12274,
+          12277,
+          12280,
+          12281
+        ],
+        "key": [
+          10983,
+          10997,
+          11005,
+          11037,
+          11039,
+          11069,
+          11087,
+          11108,
+          11110,
+          11140,
+          11196,
+          11230,
+          11241,
+          11254,
+          11288,
+          11337,
+          11487,
+          11498,
+          11504,
+          11518,
+          11537,
+          11546,
+          11570,
+          11586,
+          11630,
+          11656,
+          11672,
+          11673,
+          11684,
+          11698,
+          11720,
+          11724,
+          11726,
+          11753,
+          11763,
+          11786,
+          11798,
+          11828,
+          11848,
+          11897,
+          11977,
+          12049,
+          12221,
+          12231,
+          12259,
+          12262,
+          12264,
+          12283
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "key-bytes",
+        "scores"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": true,
+      "verifier_exact_to_same_prior": false
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "projection_changed": {
+        "query": [
+          10885,
+          10898,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10945,
+          10948,
+          10984,
+          10990,
+          10996,
+          10999,
+          11013,
+          11050,
+          11051,
+          11062,
+          11067,
+          11098,
+          11107,
+          11116,
+          11126,
+          11130,
+          11131,
+          11132,
+          11138,
+          11139,
+          11141,
+          11153,
+          11158,
+          11165,
+          11189,
+          11197,
+          11214,
+          11218,
+          11228,
+          11272,
+          11278,
+          11295,
+          11309,
+          11318,
+          11322,
+          11327,
+          11330,
+          11335,
+          11349,
+          11355,
+          11365,
+          11376,
+          11377,
+          11383,
+          11393,
+          11427,
+          11445,
+          11453,
+          11456,
+          11460,
+          11461,
+          11462,
+          11493,
+          11495,
+          11502,
+          11507,
+          11513,
+          11516,
+          11518,
+          11536,
+          11538,
+          11540,
+          11545,
+          11557,
+          11567,
+          11578,
+          11579,
+          11586,
+          11588,
+          11612,
+          11626,
+          11636,
+          11647,
+          11676,
+          11680,
+          11701,
+          11730,
+          11739,
+          11745,
+          11757,
+          11763,
+          11770,
+          11776,
+          11789,
+          11812,
+          11818,
+          11824,
+          11828,
+          11836,
+          11842,
+          11850,
+          11885,
+          11887,
+          11888,
+          11896,
+          11915,
+          11917,
+          11954,
+          11964,
+          11974,
+          11976,
+          11984,
+          11987,
+          12008,
+          12034,
+          12053,
+          12058,
+          12066,
+          12084,
+          12092,
+          12127,
+          12147,
+          12161,
+          12166,
+          12185,
+          12209,
+          12214,
+          12219,
+          12223,
+          12224,
+          12255,
+          12257,
+          12281
+        ],
+        "key": [
+          10911,
+          10983,
+          10997,
+          11005,
+          11028,
+          11037,
+          11088,
+          11230,
+          11241,
+          11254,
+          11341,
+          11347,
+          11366,
+          11444,
+          11498,
+          11512,
+          11518,
+          11537,
+          11546,
+          11585,
+          11586,
+          11601,
+          11630,
+          11645,
+          11656,
+          11673,
+          11684,
+          11720,
+          11724,
+          11753,
+          11763,
+          11786,
+          11811,
+          11828,
+          11831,
+          11893,
+          11957,
+          12074,
+          12081,
+          12105,
+          12186,
+          12231,
+          12254,
+          12259,
+          12264,
+          12302
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": false,
+      "verifier_exact_to_same_prior": false
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "projection_changed": {
+        "query": [
+          10885,
+          10888,
+          10897,
+          10907,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10942,
+          10969,
+          11013,
+          11016,
+          11067,
+          11069,
+          11113,
+          11116,
+          11117,
+          11118,
+          11126,
+          11130,
+          11135,
+          11138,
+          11141,
+          11153,
+          11167,
+          11182,
+          11185,
+          11221,
+          11222,
+          11233,
+          11239,
+          11249,
+          11272,
+          11292,
+          11294,
+          11295,
+          11299,
+          11306,
+          11309,
+          11313,
+          11332,
+          11335,
+          11383,
+          11384,
+          11393,
+          11396,
+          11397,
+          11484,
+          11493,
+          11495,
+          11502,
+          11506,
+          11507,
+          11513,
+          11516,
+          11518,
+          11522,
+          11540,
+          11545,
+          11567,
+          11588,
+          11598,
+          11626,
+          11634,
+          11636,
+          11641,
+          11672,
+          11676,
+          11680,
+          11706,
+          11720,
+          11724,
+          11745,
+          11748,
+          11752,
+          11772,
+          11789,
+          11809,
+          11818,
+          11836,
+          11842,
+          11845,
+          11864,
+          11888,
+          11897,
+          11911,
+          11913,
+          11915,
+          11933,
+          11947,
+          11957,
+          11965,
+          11974,
+          11984,
+          11993,
+          11996,
+          12029,
+          12034,
+          12035,
+          12042,
+          12058,
+          12083,
+          12099,
+          12115,
+          12116,
+          12122,
+          12127,
+          12164,
+          12180,
+          12185,
+          12192,
+          12209,
+          12214,
+          12218,
+          12223,
+          12251,
+          12255,
+          12257,
+          12274,
+          12277,
+          12280,
+          12281
+        ],
+        "key": [
+          10983,
+          10997,
+          11005,
+          11037,
+          11039,
+          11069,
+          11087,
+          11108,
+          11110,
+          11140,
+          11196,
+          11230,
+          11241,
+          11254,
+          11288,
+          11337,
+          11487,
+          11498,
+          11504,
+          11518,
+          11537,
+          11546,
+          11570,
+          11586,
+          11630,
+          11656,
+          11672,
+          11673,
+          11684,
+          11698,
+          11720,
+          11724,
+          11726,
+          11753,
+          11763,
+          11786,
+          11798,
+          11828,
+          11848,
+          11897,
+          11977,
+          12049,
+          12221,
+          12231,
+          12259,
+          12262,
+          12264,
+          12283
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "key-bytes",
+        "scores"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": true,
+      "verifier_exact_to_same_prior": false
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "projection_changed": {
+        "query": [
+          10885,
+          10888,
+          10897,
+          10907,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10942,
+          10969,
+          11013,
+          11016,
+          11067,
+          11069,
+          11113,
+          11116,
+          11117,
+          11118,
+          11126,
+          11130,
+          11135,
+          11138,
+          11141,
+          11153,
+          11167,
+          11182,
+          11185,
+          11221,
+          11222,
+          11233,
+          11239,
+          11249,
+          11272,
+          11292,
+          11294,
+          11295,
+          11299,
+          11306,
+          11309,
+          11313,
+          11332,
+          11335,
+          11383,
+          11384,
+          11393,
+          11396,
+          11397,
+          11484,
+          11493,
+          11495,
+          11502,
+          11506,
+          11507,
+          11513,
+          11516,
+          11518,
+          11522,
+          11540,
+          11545,
+          11567,
+          11588,
+          11598,
+          11626,
+          11634,
+          11636,
+          11641,
+          11672,
+          11676,
+          11680,
+          11706,
+          11720,
+          11724,
+          11745,
+          11748,
+          11752,
+          11772,
+          11789,
+          11809,
+          11818,
+          11836,
+          11842,
+          11845,
+          11864,
+          11888,
+          11897,
+          11911,
+          11913,
+          11915,
+          11933,
+          11947,
+          11957,
+          11965,
+          11974,
+          11984,
+          11993,
+          11996,
+          12029,
+          12034,
+          12035,
+          12042,
+          12058,
+          12083,
+          12099,
+          12115,
+          12116,
+          12122,
+          12127,
+          12164,
+          12180,
+          12185,
+          12192,
+          12209,
+          12214,
+          12218,
+          12223,
+          12251,
+          12255,
+          12257,
+          12274,
+          12277,
+          12280,
+          12281
+        ],
+        "key": [
+          10983,
+          10997,
+          11005,
+          11037,
+          11039,
+          11069,
+          11087,
+          11108,
+          11110,
+          11140,
+          11196,
+          11230,
+          11241,
+          11254,
+          11288,
+          11337,
+          11487,
+          11498,
+          11504,
+          11518,
+          11537,
+          11546,
+          11570,
+          11586,
+          11630,
+          11656,
+          11672,
+          11673,
+          11684,
+          11698,
+          11720,
+          11724,
+          11726,
+          11753,
+          11763,
+          11786,
+          11798,
+          11828,
+          11848,
+          11897,
+          11977,
+          12049,
+          12221,
+          12231,
+          12259,
+          12262,
+          12264,
+          12283
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "key-bytes",
+        "scores"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": true,
+      "verifier_exact_to_same_prior": false
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "projection_changed": {
+        "query": [
+          10885,
+          10898,
+          10909,
+          10911,
+          10915,
+          10922,
+          10941,
+          10945,
+          10948,
+          10984,
+          10990,
+          10996,
+          10999,
+          11013,
+          11050,
+          11051,
+          11062,
+          11067,
+          11098,
+          11107,
+          11116,
+          11126,
+          11130,
+          11131,
+          11132,
+          11138,
+          11139,
+          11141,
+          11153,
+          11158,
+          11165,
+          11189,
+          11197,
+          11214,
+          11218,
+          11228,
+          11272,
+          11278,
+          11295,
+          11309,
+          11318,
+          11322,
+          11327,
+          11330,
+          11335,
+          11349,
+          11355,
+          11365,
+          11376,
+          11377,
+          11383,
+          11393,
+          11427,
+          11445,
+          11453,
+          11456,
+          11460,
+          11461,
+          11462,
+          11493,
+          11495,
+          11502,
+          11507,
+          11513,
+          11516,
+          11518,
+          11536,
+          11538,
+          11540,
+          11545,
+          11557,
+          11567,
+          11578,
+          11579,
+          11586,
+          11588,
+          11612,
+          11626,
+          11636,
+          11647,
+          11676,
+          11680,
+          11701,
+          11730,
+          11739,
+          11745,
+          11757,
+          11763,
+          11770,
+          11776,
+          11789,
+          11812,
+          11818,
+          11824,
+          11828,
+          11836,
+          11842,
+          11850,
+          11885,
+          11887,
+          11888,
+          11896,
+          11915,
+          11917,
+          11954,
+          11964,
+          11974,
+          11976,
+          11984,
+          11987,
+          12008,
+          12034,
+          12053,
+          12058,
+          12066,
+          12084,
+          12092,
+          12127,
+          12147,
+          12161,
+          12166,
+          12185,
+          12209,
+          12214,
+          12219,
+          12223,
+          12224,
+          12255,
+          12257,
+          12281
+        ],
+        "key": [
+          10911,
+          10983,
+          10997,
+          11005,
+          11028,
+          11037,
+          11088,
+          11230,
+          11241,
+          11254,
+          11341,
+          11347,
+          11366,
+          11444,
+          11498,
+          11512,
+          11518,
+          11537,
+          11546,
+          11585,
+          11586,
+          11601,
+          11630,
+          11645,
+          11656,
+          11673,
+          11684,
+          11720,
+          11724,
+          11753,
+          11763,
+          11786,
+          11811,
+          11828,
+          11831,
+          11893,
+          11957,
+          12074,
+          12081,
+          12105,
+          12186,
+          12231,
+          12254,
+          12259,
+          12264,
+          12302
+        ]
+      },
+      "selector_difference": [],
+      "visible_group_difference": [],
+      "selector_changed_from_prior": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "prefill_layer12_different_positions": {
+        "attention-input": [],
+        "projected-qkvz": [],
+        "projected-ba": []
+      },
+      "verifier_exact_to_trial_baseline": false,
+      "verifier_exact_to_same_prior": false
+    }
+  ],
+  "verifier": {
+    "position": 12305,
+    "observer_exact": false,
+    "ranks": [
+      {
+        "rank": 0,
+        "arm": "swap",
+        "comparisons": 80,
+        "first_difference": null,
+        "differences": [],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 0,
+        "arm": "later-peer",
+        "comparisons": 80,
+        "first_difference": [
+          16,
+          "attention-output"
+        ],
+        "differences": [
+          [
+            16,
+            "attention-output"
+          ],
+          [
+            16,
+            "mlp-output"
+          ],
+          [
+            17,
+            "attention-output"
+          ],
+          [
+            17,
+            "mlp-output"
+          ],
+          [
+            18,
+            "attention-output"
+          ],
+          [
+            18,
+            "mlp-output"
+          ],
+          [
+            19,
+            "attention-output"
+          ],
+          [
+            19,
+            "mlp-output"
+          ],
+          [
+            20,
+            "attention-output"
+          ],
+          [
+            20,
+            "mlp-output"
+          ],
+          [
+            21,
+            "attention-output"
+          ],
+          [
+            21,
+            "mlp-output"
+          ],
+          [
+            22,
+            "attention-output"
+          ],
+          [
+            22,
+            "mlp-output"
+          ],
+          [
+            23,
+            "attention-output"
+          ],
+          [
+            23,
+            "mlp-output"
+          ],
+          [
+            24,
+            "attention-output"
+          ],
+          [
+            24,
+            "mlp-output"
+          ],
+          [
+            25,
+            "attention-output"
+          ],
+          [
+            25,
+            "mlp-output"
+          ],
+          [
+            26,
+            "attention-output"
+          ],
+          [
+            26,
+            "mlp-output"
+          ],
+          [
+            27,
+            "attention-output"
+          ],
+          [
+            27,
+            "mlp-output"
+          ],
+          [
+            28,
+            "attention-output"
+          ],
+          [
+            28,
+            "mlp-output"
+          ],
+          [
+            29,
+            "attention-output"
+          ],
+          [
+            29,
+            "mlp-output"
+          ],
+          [
+            30,
+            "attention-output"
+          ],
+          [
+            30,
+            "mlp-output"
+          ],
+          [
+            31,
+            "attention-output"
+          ],
+          [
+            31,
+            "mlp-output"
+          ],
+          [
+            32,
+            "attention-output"
+          ],
+          [
+            32,
+            "mlp-output"
+          ],
+          [
+            33,
+            "attention-output"
+          ],
+          [
+            33,
+            "mlp-output"
+          ],
+          [
+            34,
+            "attention-output"
+          ],
+          [
+            34,
+            "mlp-output"
+          ],
+          [
+            35,
+            "attention-output"
+          ],
+          [
+            35,
+            "mlp-output"
+          ],
+          [
+            36,
+            "attention-output"
+          ],
+          [
+            36,
+            "mlp-output"
+          ],
+          [
+            37,
+            "attention-output"
+          ],
+          [
+            37,
+            "mlp-output"
+          ],
+          [
+            38,
+            "attention-output"
+          ],
+          [
+            38,
+            "mlp-output"
+          ],
+          [
+            39,
+            "attention-output"
+          ],
+          [
+            39,
+            "mlp-output"
+          ]
+        ],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 1,
+        "arm": "swap",
+        "comparisons": 80,
+        "first_difference": null,
+        "differences": [],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 1,
+        "arm": "later-peer",
+        "comparisons": 80,
+        "first_difference": [
+          16,
+          "attention-output"
+        ],
+        "differences": [
+          [
+            16,
+            "attention-output"
+          ],
+          [
+            16,
+            "mlp-output"
+          ],
+          [
+            17,
+            "attention-output"
+          ],
+          [
+            17,
+            "mlp-output"
+          ],
+          [
+            18,
+            "attention-output"
+          ],
+          [
+            18,
+            "mlp-output"
+          ],
+          [
+            19,
+            "attention-output"
+          ],
+          [
+            19,
+            "mlp-output"
+          ],
+          [
+            20,
+            "attention-output"
+          ],
+          [
+            20,
+            "mlp-output"
+          ],
+          [
+            21,
+            "attention-output"
+          ],
+          [
+            21,
+            "mlp-output"
+          ],
+          [
+            22,
+            "attention-output"
+          ],
+          [
+            22,
+            "mlp-output"
+          ],
+          [
+            23,
+            "attention-output"
+          ],
+          [
+            23,
+            "mlp-output"
+          ],
+          [
+            24,
+            "attention-output"
+          ],
+          [
+            24,
+            "mlp-output"
+          ],
+          [
+            25,
+            "attention-output"
+          ],
+          [
+            25,
+            "mlp-output"
+          ],
+          [
+            26,
+            "attention-output"
+          ],
+          [
+            26,
+            "mlp-output"
+          ],
+          [
+            27,
+            "attention-output"
+          ],
+          [
+            27,
+            "mlp-output"
+          ],
+          [
+            28,
+            "attention-output"
+          ],
+          [
+            28,
+            "mlp-output"
+          ],
+          [
+            29,
+            "attention-output"
+          ],
+          [
+            29,
+            "mlp-output"
+          ],
+          [
+            30,
+            "attention-output"
+          ],
+          [
+            30,
+            "mlp-output"
+          ],
+          [
+            31,
+            "attention-output"
+          ],
+          [
+            31,
+            "mlp-output"
+          ],
+          [
+            32,
+            "attention-output"
+          ],
+          [
+            32,
+            "mlp-output"
+          ],
+          [
+            33,
+            "attention-output"
+          ],
+          [
+            33,
+            "mlp-output"
+          ],
+          [
+            34,
+            "attention-output"
+          ],
+          [
+            34,
+            "mlp-output"
+          ],
+          [
+            35,
+            "attention-output"
+          ],
+          [
+            35,
+            "mlp-output"
+          ],
+          [
+            36,
+            "attention-output"
+          ],
+          [
+            36,
+            "mlp-output"
+          ],
+          [
+            37,
+            "attention-output"
+          ],
+          [
+            37,
+            "mlp-output"
+          ],
+          [
+            38,
+            "attention-output"
+          ],
+          [
+            38,
+            "mlp-output"
+          ],
+          [
+            39,
+            "attention-output"
+          ],
+          [
+            39,
+            "mlp-output"
+          ]
+        ],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      }
+    ],
+    "candidate_logits_exact_to_stock_baseline": {
+      "baseline": [
+        false,
+        false,
+        false
+      ],
+      "swap": [
+        false,
+        false,
+        false
+      ],
+      "later-peer": [
+        false,
+        false,
+        false
+      ]
+    }
+  }
+}

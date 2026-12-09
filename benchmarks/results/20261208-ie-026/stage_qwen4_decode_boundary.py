@@ -1,0 +1,123 @@
+"""Stage the bounded Qwen4 decode observer against the verified packaged sources."""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+
+HC_SHA256 = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
+MODEL_SHA256 = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
+
+
+def replace_once(text, source, target):
+    if text.count(source) != 1:
+        raise ValueError(f"expected one observer site: {source!r}")
+    return text.replace(source, target, 1)
+
+
+def stage(model, runner):
+    if sha256(model.encode()).hexdigest() != MODEL_SHA256:
+        raise ValueError("Qwen4 model source differs from the packaged witness")
+    model = replace_once(model, "        attn_hc = self.attn_hyper_connection\n",
+                         """        from ie026_qwen4_decode_boundary import observe
+
+        observe(self.layer_idx, "entry", hidden_states, positions, self.use_hc_sequence_parallel)
+        attn_hc = self.attn_hyper_connection
+""")
+    model = replace_once(model, '        if aux_taps is not None:\n',
+                         '''        observe(self.layer_idx, "attention-input", block_input, positions, self.use_hc_sequence_parallel)
+        if aux_taps is not None:
+''')
+    model = replace_once(model, '        mlp_hc = self.mlp_hyper_connection\n',
+                         '''        observe(self.layer_idx, "attention-output", attn_out, positions, self.use_hc_sequence_parallel)
+        mlp_hc = self.mlp_hyper_connection
+''')
+    model = replace_once(model, "        hidden_states, block_input, injection = mlp_hc.combine_and_mix(\n",
+                         """        observe(self.layer_idx, "mlp-hc-residual", hidden_states, positions, self.use_hc_sequence_parallel)
+        observe(self.layer_idx, "mlp-hc-injection", injection, positions, self.use_hc_sequence_parallel)
+        hidden_states, block_input, injection = mlp_hc.combine_and_mix(
+""")
+    model = replace_once(model, "        if self.use_sequence_parallel:\n            # MoE consumes local tokens",
+                         """        observe(self.layer_idx, "mlp-input", block_input, positions, self.use_hc_sequence_parallel)
+        if self.use_sequence_parallel:
+            # MoE consumes local tokens""")
+    model = replace_once(model, "        return hidden_states, mlp_out, injection\n",
+                         '''        observe(self.layer_idx, "mlp-output", mlp_out, positions, self.use_hc_sequence_parallel)
+        return hidden_states, mlp_out, injection
+''')
+    runner = replace_once(runner, "        with (projection_scope(input_batch, batch_desc.cg_mode.name),",
+                          """        from ie026_qwen4_decode_boundary import before_forward, after_forward
+
+        witness = before_forward(input_batch, batch_desc.cg_mode.name)
+        with (projection_scope(input_batch, batch_desc.cg_mode.name),""")
+    runner = replace_once(runner, "            log_layer_backends(self.model, self.vllm_config.model_config)\n",
+                          """            from ie026_qwen4_decode_boundary import init_word_control
+
+            init_word_control(self.device)
+            log_layer_backends(self.model, self.vllm_config.model_config)
+""")
+    runner = replace_once(runner, "        self.kv_connector.finish_forward()\n",
+                          """        after_forward(witness)
+        self.kv_connector.finish_forward()
+""")
+    return model, runner
+
+
+def stage_hc(model, hc):
+    if sha256(hc.encode()).hexdigest() != HC_SHA256:
+        raise ValueError("HyperConnection source differs from the packaged witness")
+    model = replace_once(model, '        mlp_hc = self.mlp_hyper_connection\n',
+                         """        mlp_hc = self.mlp_hyper_connection
+        if self.layer_idx == 0:
+            mlp_hc.ie026_decode_positions = positions
+""")
+    i = hc.index("    def combine_and_mix(")
+    j = hc.index("    def combine(", i)
+    body = hc[i:j]
+    body = replace_once(body, "        if (\n",
+                        """        from ie026_qwen4_decode_boundary import apply_word_control, observe
+
+        observed_positions = getattr(self, "ie026_decode_positions", None)
+        if (
+""")
+    body = replace_once(body, "            return torch.ops.vllm.qwen4_exp_hc_two_stage_combine_and_mix(\n",
+                        """            if observed_positions is not None:
+                raise ValueError("HC internal observer requires the decomposed route")
+            return torch.ops.vllm.qwen4_exp_hc_two_stage_combine_and_mix(
+""")
+    for anchor, stages in (
+        ("        if self.use_combine:\n", (("hc-combined", "hidden_states"), ("hc-normalized", "xn"))),
+        ("        lowrank = hc_silu", (("hc-down", "lowrank"),)),
+        ("        if _RADIANCE_QWEN4_INVARIANT_KV", (("hc-silu", "lowrank"),)),
+        ("        block_input = hc_gate_mix", (("hc-up", "gate"),)),
+    ):
+        prefix = "        if observed_positions is not None:\n"
+        for name, value in stages:
+            prefix += f'            observe(0, "{name}", {value}, observed_positions, False)\n'
+        if stages[0][0] == "hc-down":
+            prefix += "            apply_word_control(xn, lowrank)\n"
+        body = replace_once(body, anchor, prefix + anchor)
+    return model, hc[:i] + body + hc[j:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("runner", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--hc-source", type=Path)
+    args = parser.parse_args()
+    model, runner = stage(args.model.read_text(), args.runner.read_text())
+    if args.hc_source:
+        model, hc = stage_hc(model, args.hc_source.read_text())
+        compile(hc, str(args.hc_source), "exec")
+        with (args.output / "hyperconnection.py").open("x") as out:
+            out.write(hc)
+    compile(model, str(args.model), "exec")
+    compile(runner, str(args.runner), "exec")
+    with (args.output / "model.py").open("x") as out:
+        out.write(model)
+    with (args.output / "model_runner.py").open("x") as out:
+        out.write(runner)
+
+
+if __name__ == "__main__":
+    main()

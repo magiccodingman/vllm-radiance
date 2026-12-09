@@ -1,0 +1,546 @@
+{
+  "source_revision": "6845d46101f0d587f8711e9a5fd4726077f30f23",
+  "assessor_revision": "e4e1b9516621b46e0584dfccad19b1e22dff0a22",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "observer_fidelity": true,
+  "raw_streams": [
+    "gdn-natural-head-rank0",
+    "gdn-natural-head-rank1",
+    "gdn-natural-logits-rank0"
+  ],
+  "same_order": {
+    "focal-first": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      }
+    },
+    "focal-last": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      }
+    }
+  },
+  "cross_order": {
+    "stock": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-head-rank1": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-logits-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": false,
+          "text": false,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-head-rank1": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-logits-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        }
+      }
+    },
+    "active": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-head-rank1": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-logits-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": false,
+          "text": false,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "raw": {
+          "gdn-natural-head-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-head-rank1": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "gdn-natural-logits-rank0": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        }
+      }
+    }
+  },
+  "earliest": {
+    "0": {
+      "boundaries": 160,
+      "first": {
+        "focal": {
+          "layer": 0,
+          "stage": "mlp-output",
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "focal_exact": false,
+          "peer_exact": false
+        },
+        "peer": {
+          "layer": 0,
+          "stage": "mlp-output",
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "focal_exact": false,
+          "peer_exact": false
+        }
+      },
+      "early_moe": {
+        "0": [
+          {
+            "stage": "gate-input",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down-input",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-stock",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-before-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-before-combine",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-after-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "local-combined",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "final",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "1": [
+          {
+            "stage": "gate-input",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down-input",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-before-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-before-combine",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-after-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "local-combined",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "final",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ]
+      }
+    },
+    "1": {
+      "boundaries": 160,
+      "first": {
+        "focal": {
+          "layer": 0,
+          "stage": "mlp-output",
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "focal_exact": false,
+          "peer_exact": false
+        },
+        "peer": {
+          "layer": 0,
+          "stage": "mlp-output",
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "focal_exact": false,
+          "peer_exact": false
+        }
+      },
+      "early_moe": {
+        "0": [
+          {
+            "stage": "gate-input",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down-input",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "down-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-stock",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-before-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-before-combine",
+            "focal_exact": true,
+            "peer_exact": true
+          },
+          {
+            "stage": "shared-after-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "local-combined",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "final",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ],
+        "1": [
+          {
+            "stage": "gate-input",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down-input",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "down-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "gate-stock",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-before-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "routed-before-combine",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "shared-after-reduce",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "local-combined",
+            "focal_exact": false,
+            "peer_exact": false
+          },
+          {
+            "stage": "final",
+            "focal_exact": false,
+            "peer_exact": false
+          }
+        ]
+      }
+    }
+  },
+  "layer0_rank_local_reference": {
+    "0": {
+      "weight_sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+      "stock_placement_differences": 84,
+      "orders": {
+        "focal-first": {
+          "input_sha256": "df5674a8f6c9c2ff9a58fe55e8145d631da98e1110fb4a6800553af334b79f98",
+          "stock_sha256": "8d13a66ea0d7007a1d9edb9738184ca0a49a06a3e5183c898ecc05888158d5ce",
+          "reference_sha256": "c3097eb409080e972288ca6100904aca594a3f2833f7a8184b0bddd56cc39eff",
+          "stock_reference_differences": 73,
+          "fixture_sha256": {
+            "down-input": "12cfe2d9d3bf74f9081c1490b9f825cbb8328191eeaab2cccc4a73794bdb95ef",
+            "down-stock": "d9e85a2dd75e153a8be48e9aebd4022f6baed13d0efe0e263d16fddb8983a524"
+          }
+        },
+        "focal-last": {
+          "input_sha256": "b6676dde51d436ba4add2a7c062cd1f9633f5331d078d3a6e860d59eae85700d",
+          "stock_sha256": "0fecf146b2110c18f17fbac56f9c5bae11303b7039497bbe4379c85009306307",
+          "reference_sha256": "a182de2bedb7bc6f23eb6202c42bf4b7ed29ff0d3d53b29a032f8be6c64b4e76",
+          "stock_reference_differences": 62,
+          "fixture_sha256": {
+            "down-input": "221790cd4276417e9d3f8f423ace486b62f6fa6cf83883ba4d968aed8911d535",
+            "down-stock": "7633b7341f0fefd2d4c1e6acf77cf3e3bc68a7ce02348af772f177736ad6e1a9"
+          }
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+      "stock_placement_differences": 70,
+      "orders": {
+        "focal-first": {
+          "input_sha256": "920867e4f4577a0c7e24af5fb4ea63584a0283f71fc90a18abaa2aa2abd103f1",
+          "stock_sha256": "29a7d58e32378f81c7add80aade7e7215c75409bd8c6f5a450b180ba064df491",
+          "reference_sha256": "faabb7423dd3515e1240f603095a5a5c6145986e3f6001faecde88d7cf84f144",
+          "stock_reference_differences": 73,
+          "fixture_sha256": {
+            "down-input": "f14aaefa95c9d5b0728ded494be2c06df08e0d5e6e58e3ceee646847395624ea",
+            "down-stock": "0918817dbbb6da9e0886b0f291ea16a96d361453d8de15fdc9001e151930f3da"
+          }
+        },
+        "focal-last": {
+          "input_sha256": "a369ae3b480f69ebe445ac8cb9e244e82fddbb6acf9f82aacf308d6ecddac130",
+          "stock_sha256": "80baa085688aa45d5f62ef23fb41665866e292a593ce3816c9a523efd262aba0",
+          "reference_sha256": "f9e579b98de790eb1987392f95958a7de0cfd2d5e8d004eee4e04ae2e8a15788",
+          "stock_reference_differences": 64,
+          "fixture_sha256": {
+            "down-input": "a37013d0f98a56b183829d5b2b287a37868992bf3d47e1cc3b718315c3b29efe",
+            "down-stock": "3fa6cd4c75c04440721056bbcf53b359dc79f2c70ff1affb9da4157cff09c210"
+          }
+        }
+      }
+    }
+  },
+  "control": "shared-down-tp2-serving-trace.json"
+}

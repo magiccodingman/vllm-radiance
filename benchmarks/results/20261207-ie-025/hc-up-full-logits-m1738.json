@@ -1,0 +1,195 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "observer_runner_sha256": "6d1f89c667aad6a9031c246dac5f4e2f5b72209e36e72cfb6d4869977f263370",
+  "stock_receipt": "hc-up-full-logits-stock.json",
+  "intervention_receipt": "hc-up-causal-m1738.json",
+  "complementary_receipt": "hc-up-full-logits-m1737.json",
+  "scope": "Historical Qwen4 FP8 TP2 eager, M1738 only. Pre-mask full-vocabulary scores at identical emitted prefixes, including the first disagreement.",
+  "primer_state_controls": {
+    "scope": "Layer 4 before intervention, stock and both instrumented arms",
+    "comparisons": {
+      "rank0-checkpoint": {
+        "matched_records": 2,
+        "excluded_physical_fields": [
+          "slot"
+        ]
+      },
+      "rank0-kernel": {
+        "matched_records": 2,
+        "excluded_physical_fields": []
+      },
+      "rank0-prior-chunk": {
+        "matched_records": 4,
+        "excluded_physical_fields": [
+          "destination_slots"
+        ]
+      },
+      "rank1-checkpoint": {
+        "matched_records": 2,
+        "excluded_physical_fields": [
+          "slot"
+        ]
+      },
+      "rank1-kernel": {
+        "matched_records": 2,
+        "excluded_physical_fields": []
+      },
+      "rank1-prior-chunk": {
+        "matched_records": 4,
+        "excluded_physical_fields": [
+          "destination_slots"
+        ]
+      }
+    }
+  },
+  "evidence": {
+    "capture_preserved_prior_intervention": true,
+    "matched_history": [
+      {
+        "client": 0,
+        "offset": 0,
+        "stock_sha256": "e19bb2bf512a3b29f2ac3dff578e9d4b26dab229a6de081b04c6c0db74bc5c70",
+        "candidate_sha256": "e19bb2bf512a3b29f2ac3dff578e9d4b26dab229a6de081b04c6c0db74bc5c70",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 1.375,
+          "top_margin_second": 1.375
+        }
+      },
+      {
+        "client": 0,
+        "offset": 1,
+        "stock_sha256": "71a22dcbaad5eb6da6063e4061ab07712ef9c2b0bffedae1170db15fdad27ff7",
+        "candidate_sha256": "71a22dcbaad5eb6da6063e4061ab07712ef9c2b0bffedae1170db15fdad27ff7",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 3.5625,
+          "top_margin_second": 3.5625
+        }
+      },
+      {
+        "client": 0,
+        "offset": 2,
+        "stock_sha256": "1abb4b469f724c807f980bda364df74a3b32c49006542fc0d5cea6af24e43470",
+        "candidate_sha256": "1abb4b469f724c807f980bda364df74a3b32c49006542fc0d5cea6af24e43470",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 1.875,
+          "top_margin_second": 1.875
+        }
+      },
+      {
+        "client": 0,
+        "offset": 3,
+        "stock_sha256": "4b76267a0a19c3a53299663f8425523fd4716939e9bbbedf918a4a904a21c206",
+        "candidate_sha256": "4b76267a0a19c3a53299663f8425523fd4716939e9bbbedf918a4a904a21c206",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 0,
+          "max_abs_logit_delta": 0.0,
+          "rms_logit_delta": 0.0,
+          "kl_from_first": 0.0,
+          "chosen_logprob_delta": 0.0,
+          "same_top_token": true,
+          "top_margin_first": 0.75,
+          "top_margin_second": 0.75
+        }
+      },
+      {
+        "client": 1,
+        "offset": 0,
+        "stock_sha256": "6c7fef62f06e04ea9f509b5b52d5eb78ea6cebcec58ffec0685ccdce506ab305",
+        "candidate_sha256": "4307eb77860524ee64693d668884af95b58009056a1e4963f31efaff4d41d031",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 246578,
+          "max_abs_logit_delta": 3.68359375,
+          "rms_logit_delta": 0.5876164870590576,
+          "kl_from_first": 0.09887169960890461,
+          "chosen_logprob_delta": -0.3602530213816202,
+          "same_top_token": true,
+          "top_margin_first": 0.875,
+          "top_margin_second": 0.0
+        }
+      },
+      {
+        "client": 1,
+        "offset": 1,
+        "stock_sha256": "d086513d9bee75e141596380e5706f3c1a0ce48c7f662be7b11ecf9e938643c0",
+        "candidate_sha256": "6a415bbf68be51fd1abc355d4429c757491c17b660912afa2da411fd61c1db9e",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 247242,
+          "max_abs_logit_delta": 4.71484375,
+          "rms_logit_delta": 0.8421587969545828,
+          "kl_from_first": 0.001983560188458784,
+          "chosen_logprob_delta": -0.0015125432937281857,
+          "same_top_token": true,
+          "top_margin_first": 7.0,
+          "top_margin_second": 7.6875
+        }
+      },
+      {
+        "client": 1,
+        "offset": 2,
+        "stock_sha256": "4a93a9a82e88a5b4eca2349d56820cc18c5cc8e04ec23e76ee3a4fe0627ef302",
+        "candidate_sha256": "b9a6598ffb1a64f8757ab35fd5a26b69c29e1901f35ff503358c93c66412cac2",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 247049,
+          "max_abs_logit_delta": 3.24609375,
+          "rms_logit_delta": 0.6346645201723352,
+          "kl_from_first": 0.09139249188612857,
+          "chosen_logprob_delta": -0.2030459367580839,
+          "same_top_token": true,
+          "top_margin_first": 2.5,
+          "top_margin_second": 1.625
+        }
+      },
+      {
+        "client": 1,
+        "offset": 3,
+        "stock_sha256": "f1f967af4d6e56414dcd92f35c74fba747a4e436b32364ecbb1bfed314e073b1",
+        "candidate_sha256": "a5b8d1587ed1a651665b81c787d9592aeb0e9e1ea28edf54a572b0bd488741ae",
+        "metrics": {
+          "vocabulary_size": 248320,
+          "finite_tokens": 248320,
+          "changed_values": 247285,
+          "max_abs_logit_delta": 4.197265625,
+          "rms_logit_delta": 0.8049492234281013,
+          "kl_from_first": 0.168954346352043,
+          "chosen_logprob_delta": -0.434516831416186,
+          "same_top_token": false,
+          "top_margin_first": 0.0,
+          "top_margin_second": 0.875
+        }
+      }
+    ],
+    "excluded": []
+  }
+}

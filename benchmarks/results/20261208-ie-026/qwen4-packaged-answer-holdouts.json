@@ -1,0 +1,216 @@
+{
+  "run": "ie026-qwen4-package-answer-holdouts-kHzzAmC5",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "guarded_events": {
+    "0": 32,
+    "1": 32
+  },
+  "results": {
+    "csharp-checked": {
+      "stock": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 187.69880750915036
+      },
+      "cert": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 766.7164115118794
+      }
+    },
+    "csharp-coalesce": {
+      "stock": {
+        "exact_answers": 0,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 216.21913547278382
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 940.8119335130323
+      }
+    },
+    "csharp-dictionary": {
+      "stock": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 341.3965049840044
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 374.8507355048787
+      }
+    },
+    "idempotent-event": {
+      "stock": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 406.76488302415237
+      },
+      "cert": {
+        "exact_answers": 2,
+        "repeat_wire_exact": true,
+        "median_wall_ms": 929.3461704801302
+      }
+    }
+  },
+  "requests": [
+    {
+      "task": "csharp-checked",
+      "arm": "stock",
+      "tag": 700,
+      "prompt_tokens": 36,
+      "wall_ms": 138.32540198927745,
+      "exact_answer": false,
+      "wire_sha256": "89dd372f12f2fd3745a0b0b22be37cc43f87cb2b9e54a569655f23ea60af3626"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "cert",
+      "tag": 701,
+      "prompt_tokens": 36,
+      "wall_ms": 1320.0778419850394,
+      "exact_answer": false,
+      "wire_sha256": "b97d68976372f6242b3daab887aa834333541e7053723b07edacc5f2d7dcbd2d"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "cert",
+      "tag": 702,
+      "prompt_tokens": 36,
+      "wall_ms": 213.35498103871942,
+      "exact_answer": false,
+      "wire_sha256": "b97d68976372f6242b3daab887aa834333541e7053723b07edacc5f2d7dcbd2d"
+    },
+    {
+      "task": "csharp-checked",
+      "arm": "stock",
+      "tag": 703,
+      "prompt_tokens": 36,
+      "wall_ms": 237.07221302902326,
+      "exact_answer": false,
+      "wire_sha256": "89dd372f12f2fd3745a0b0b22be37cc43f87cb2b9e54a569655f23ea60af3626"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "stock",
+      "tag": 704,
+      "prompt_tokens": 37,
+      "wall_ms": 215.7173989689909,
+      "exact_answer": false,
+      "wire_sha256": "ba910244f0d47a5331b1a655c86485434e4089d6ebf7134054e3de4edda4bf93"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "cert",
+      "tag": 705,
+      "prompt_tokens": 37,
+      "wall_ms": 1468.890200019814,
+      "exact_answer": true,
+      "wire_sha256": "e211f37b61a6157f1bd82ff4c5eb3e3f36676f65e3c88d68d96bd59e5e307d70"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "cert",
+      "tag": 706,
+      "prompt_tokens": 37,
+      "wall_ms": 412.73366700625047,
+      "exact_answer": true,
+      "wire_sha256": "e211f37b61a6157f1bd82ff4c5eb3e3f36676f65e3c88d68d96bd59e5e307d70"
+    },
+    {
+      "task": "csharp-coalesce",
+      "arm": "stock",
+      "tag": 707,
+      "prompt_tokens": 37,
+      "wall_ms": 216.72087197657675,
+      "exact_answer": false,
+      "wire_sha256": "ba910244f0d47a5331b1a655c86485434e4089d6ebf7134054e3de4edda4bf93"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "stock",
+      "tag": 708,
+      "prompt_tokens": 49,
+      "wall_ms": 341.08953998656943,
+      "exact_answer": true,
+      "wire_sha256": "347bad83ba128c9cd2608408d0530380ee4277703b87576898df01832b817443"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "cert",
+      "tag": 709,
+      "prompt_tokens": 49,
+      "wall_ms": 382.60965899098665,
+      "exact_answer": true,
+      "wire_sha256": "708046628d682ae250725568e26ef41b7dfc0ff0d3bacbc417d8d6fac26a4b75"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "cert",
+      "tag": 710,
+      "prompt_tokens": 49,
+      "wall_ms": 367.0918120187707,
+      "exact_answer": true,
+      "wire_sha256": "708046628d682ae250725568e26ef41b7dfc0ff0d3bacbc417d8d6fac26a4b75"
+    },
+    {
+      "task": "csharp-dictionary",
+      "arm": "stock",
+      "tag": 711,
+      "prompt_tokens": 49,
+      "wall_ms": 341.7034699814394,
+      "exact_answer": true,
+      "wire_sha256": "347bad83ba128c9cd2608408d0530380ee4277703b87576898df01832b817443"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "stock",
+      "tag": 712,
+      "prompt_tokens": 50,
+      "wall_ms": 407.75874600512907,
+      "exact_answer": true,
+      "wire_sha256": "800a1f1ce8e5f87b96476437b6650be0da45e7800e8d89db9733b23db3e713e5"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "cert",
+      "tag": 713,
+      "prompt_tokens": 50,
+      "wall_ms": 1441.4550630026497,
+      "exact_answer": true,
+      "wire_sha256": "e82787b7bc6f467c6a6cf83d067a18b57c5d8d9325024e09c31f878bfe5e880c"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "cert",
+      "tag": 714,
+      "prompt_tokens": 50,
+      "wall_ms": 417.2372779576108,
+      "exact_answer": true,
+      "wire_sha256": "e82787b7bc6f467c6a6cf83d067a18b57c5d8d9325024e09c31f878bfe5e880c"
+    },
+    {
+      "task": "idempotent-event",
+      "arm": "stock",
+      "tag": 715,
+      "prompt_tokens": 50,
+      "wall_ms": 405.77102004317567,
+      "exact_answer": true,
+      "wire_sha256": "800a1f1ce8e5f87b96476437b6650be0da45e7800e8d89db9733b23db3e713e5"
+    }
+  ],
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

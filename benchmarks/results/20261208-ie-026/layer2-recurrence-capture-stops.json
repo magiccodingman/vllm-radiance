@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "run": "ie026-qwen4-layer2-state-O3Po7pjJ",
+      "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+      "observer_sha256": "7e7eeaa77b46786b5e4e3e552636423d6b742e9519aa6985e440787ff62a96b9",
+      "stop": "the compact state batch exceeded the observer's eight-row cap",
+      "qualifying_operand_capture": false,
+      "wrapper_exit": 1
+    },
+    {
+      "run": "ie026-qwen4-layer2-focal-state-R78IYSpo",
+      "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+      "observer_sha256": "0813ba5dfa9bafafe0d1c0443c8428da4162f02aff90e080a79d28f23d725f9f",
+      "stop": "combined producer and recurrence buffers exceeded the existing 128 MiB observer cap during initialization",
+      "qualifying_operand_capture": false
+    },
+    {
+      "run": "ie026-qwen4-layer2-shared-state-fwHezljp",
+      "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+      "observer_sha256": "30e43f5186ea444e56e4f0d5ae53caaac81e71a858c3b5e737ebe4f724e38ecf",
+      "stop": "Shared scratch passed startup. The first authenticated request was rejected when its capture descriptor differed from the previously registered geometry-only descriptor.",
+      "qualifying_operand_capture": false
+    }
+  ],
+  "interpretation": "The allocation and descriptor admission stops do not qualify or falsify numerical recurrence parity.",
+  "followup": "Scope capture to the live authenticated focal request so warmup and unrelated work cannot register a recurrence descriptor. Preserve the same shared memory cap and upstream fidelity check."
+}

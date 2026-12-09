@@ -1,0 +1,24 @@
+{
+  "vllm": "0.35.0.dev0+g683f0b06219e.rocm100",
+  "torch": "2.13.0+rocm10.0.0",
+  "hip": "7.15.26333",
+  "device": "gfx1201",
+  "compiled_arches": "gfx1010 gfx1011 gfx1012 gfx1030 gfx1031 gfx1032 gfx1033 gfx1034 gfx1035 gfx1036 gfx1100 gfx1101 gfx1102 gfx1103 gfx1200 gfx1201 gfx1150 gfx1151 gfx1152 gfx1153 gfx908 gfx90a gfx942 gfx950 gfx1250",
+  "cases": [
+    {
+      "path": "torch-library",
+      "rows": 2,
+      "expected_exact": true
+    },
+    {
+      "path": "vllm-skinny",
+      "rows": 2,
+      "error": "CUDA error: device kernel image is invalid"
+    },
+    {
+      "path": "vllm-skinny",
+      "rows": 8,
+      "error": "CUDA error: device kernel image is invalid"
+    }
+  ]
+}

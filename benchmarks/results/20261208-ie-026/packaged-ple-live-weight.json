@@ -1,0 +1,45 @@
+{
+  "run": "ie026-ple-loaded-weight-xxEoER9L",
+  "control": "ie026-ple-internal-j3ozd5OF",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "f68561778c55967ba5b490f60112fb3549adce4d5c147e899976a135fe613899",
+  "checkpoint_weight": {
+    "merged": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b",
+    "parts": {
+      "key": "6c536364f11760f0606ec23ac17c3fe58a4097525e2d93d7e13db127de9c5ac1",
+      "value": "e2b3a6604a5a1de502ee7daa8da2cddd9b432586f7d18a54ce8dae3acc9d9644"
+    }
+  },
+  "loaded_ranks": [
+    {
+      "rank": 0,
+      "method": "UnquantizedLinearMethod",
+      "dtype": "torch.bfloat16",
+      "shape": [
+        10240,
+        2048
+      ],
+      "strides": [
+        2048,
+        1
+      ],
+      "sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b"
+    },
+    {
+      "rank": 1,
+      "method": "UnquantizedLinearMethod",
+      "dtype": "torch.bfloat16",
+      "shape": [
+        10240,
+        2048
+      ],
+      "strides": [
+        2048,
+        1
+      ],
+      "sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b"
+    }
+  ],
+  "wire_and_producer_fingerprints_preserved": true,
+  "interpretation": "Loaded weights exactly match the checkpoint-derived merged replay weights on both ranks. Native kernel evidence remains from offline replay only."
+}

@@ -1,0 +1,125 @@
+import pytest
+
+from qwen_r9700_lab.diagnostic_contract import DiagnosticError, digest
+from qwen_r9700_lab.forced_history import ForcedHistory
+
+
+def test_serial_and_batched_verification_align_to_one_history():
+    h = ForcedHistory((2, 3), (4, 5, 6))
+    assert h.sha256 == digest({"prefix": (2, 3), "forced_suffix": (4, 5, 6)})
+    assert h.decisions([1, 2, 3], [3, 4, 5], 10) == [4, 5, 6]
+    assert [h.decision(p, t, 10) for p, t in ((1, 3), (2, 4), (3, 5))] == [4, 5, 6]
+
+
+@pytest.mark.parametrize(("positions", "ids"), [
+    ([1, 2], [3]),
+    ([1, 1], [3, 3]),
+    ([1, 3], [3, 5]),
+    ([1, 2], [3, 9]),
+    ([4], [6]),
+])
+def test_missing_ambiguous_or_divergent_rows_fail_closed(positions, ids):
+    with pytest.raises(DiagnosticError):
+        ForcedHistory((2, 3), (4, 5, 6)).decisions(positions, ids, 10)
+
+
+def test_out_of_vocabulary_decision_fails_closed():
+    with pytest.raises(DiagnosticError):
+        ForcedHistory((2, 3), (10,)).decision(1, 3, 10)
+
+
+def test_native_sampler_mask_preserves_unrelated_requests():
+    torch = pytest.importorskip("torch")
+    from qwen_r9700_lab.forced_history import force_sampler_logits
+
+    logits = torch.ones((4, 10))
+    selected = force_sampler_logits(
+        logits, [1, 2, 3, 4], [3, 4, 5, 6],
+        [("forced", 0, 3), ("other", 3, 4)],
+        {"forced": ForcedHistory((2, 3), (4, 5, 6))},
+    )
+    assert selected == 3
+    assert logits[:3].argmax(dim=1).tolist() == [4, 5, 6]
+    assert torch.isneginf(logits[:3]).sum() == 27
+    assert torch.equal(logits[3], torch.ones(10))
+
+
+def test_aligned_rows_validate_before_mutating():
+    torch = pytest.importorskip("torch")
+    from qwen_r9700_lab.forced_history import force_sampler_logits
+
+    logits = torch.ones((2, 10))
+    h = ForcedHistory((2, 3), (4, 5))
+    with pytest.raises(DiagnosticError):
+        force_sampler_logits(logits, [1, 2], [3, 9], [("a", 0, 1), ("b", 1, 2)], {"a": h, "b": h})
+    assert torch.equal(logits, torch.ones_like(logits))
+
+
+def test_forced_draft_starts_after_last_confirmed_native_commit():
+    from qwen_r9700_lab.forced_history import forced_draft_row
+
+    history = ForcedHistory((2, 3), (4, 5, 6, 7, 8))
+    assert forced_draft_row(history, 1, 3, [4], 3, 10) == [5, 6, 7]
+    assert forced_draft_row(history, 2, 4, [5, 6, 7], 3, 10) == [8, -1, -1]
+    assert forced_draft_row(history, 5, 7, [8], 3, 10) == [-1, -1, -1]
+    assert forced_draft_row(history, 0, 2, [], 3, 10) == [-1, -1, -1]
+
+
+def test_rejected_or_wrong_commit_cannot_advance_history():
+    from qwen_r9700_lab.forced_history import forced_draft_row
+
+    with pytest.raises(DiagnosticError, match="did not commit"):
+        forced_draft_row(ForcedHistory((2, 3), (4, 5, 6)), 1, 3, [4, 6], 2, 10)
+
+
+def test_native_draft_bridge_replaces_only_the_forced_requests():
+    torch = pytest.importorskip("torch")
+    from qwen_r9700_lab.qwen4_forced_worker import NativeRows, replace_native_drafts
+
+    rows = NativeRows(("a", "b"), (0, 3, 4), (1, 2, 3, 1), (3, 4, 5, 3))
+    drafts = torch.full((2, 3), 9)
+    sampled = torch.tensor([[4, 5, 6], [7, -1, -1]])
+    count = replace_native_drafts(
+        drafts, rows, {"a": ForcedHistory((2, 3), (4, 5, 6, 7, 8))},
+        sampled, [3, 1], 10,
+    )
+    assert count == 1
+    assert drafts.tolist() == [[7, 8, -1], [9, 9, 9]]
+
+
+def test_native_request_id_uses_completion_index_and_engine_suffix():
+    from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key
+
+    assert diagnostic_request_key("cmpl-ie004-0123456789abcdef-0-abcdef34") == "0123456789abcdef"
+    assert diagnostic_request_key("cmpl-normal-0-abcdef34") is None
+    with pytest.raises(DiagnosticError):
+        diagnostic_request_key("cmpl-ie004-0123456789abcdef-1-abcdef34")
+
+
+def test_native_trace_rejects_missing_and_ambiguous_committed_rows():
+    from qwen_r9700_lab.qwen4_forced_worker import native_logit_observations
+
+    h = ForcedHistory((2, 3), (4, 5, 6))
+    rows = [
+        {"history_sha256": h.sha256, "position": p, "consumed": t, "sha256": "a" * 64}
+        for p, t in ((1, 3), (2, 4), (3, 5))
+    ]
+    assert [row.position for row in native_logit_observations(rows, h, 2)] == [1, 2]
+    with pytest.raises(DiagnosticError, match="incomplete"):
+        native_logit_observations(rows[:1], h, 2)
+    with pytest.raises(DiagnosticError, match="multiple"):
+        native_logit_observations([rows[0], *rows], h, 2)
+
+
+def test_chunked_prefill_placeholder_logits_are_not_forced():
+    torch = pytest.importorskip("torch")
+    from qwen_r9700_lab.qwen4_forced_worker import NativeRows, apply_native_history
+
+    h = ForcedHistory((2, 3, 4, 5), (6, 7, 8))
+    logits = torch.ones((1, 10))
+    assert apply_native_history(logits, NativeRows(("a",), (0, 1), (1,), (3,)), {"a": h}) == 0
+    assert torch.equal(logits, torch.ones_like(logits))
+    with pytest.raises(DiagnosticError, match="prefill"):
+        apply_native_history(logits, NativeRows(("a",), (0, 1), (1,), (9,)), {"a": h})
+    assert apply_native_history(logits, NativeRows(("a",), (0, 1), (3,), (5,)), {"a": h}) == 1
+    assert logits.argmax().item() == 6

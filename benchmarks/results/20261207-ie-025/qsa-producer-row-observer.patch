@@ -1,0 +1,69 @@
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -26,7 +26,7 @@
+         raise ValueError("long selector columns exceed the bounded cache witness")
+     logical = torch.arange(columns, dtype=torch.long, device=q.device)
+     page_column, offsets = logical // page_size, logical % page_size
+-    for row in LAST_ROWS[size]:
++    for row in (*LAST_ROWS[size], 1215) if size == 2853 else LAST_ROWS[size]:
+         if not row_start <= row < row_start + scores.size(0):
+             continue
+         local = row - row_start
+@@ -62,11 +62,16 @@
+     size = scope["size"]
+     state = _STATE.get(size, {})
+     reports = {}
+-    for case, row in zip(scope["logical"], LAST_ROWS[size], strict=True):
++    targets = list(zip(scope["logical"], LAST_ROWS[size], strict=True))
++    if size == 2853 and scope["logical"][0] == "timestamp" and scope["positions"] == [12303, 12308]:
++        targets.append(("timestamp-producer", 1215))
++    for case, row in targets:
+         if row not in state or state[row][1].item() != 1:
+             raise ValueError("long selector observation did not execute exactly once")
+         buffers, _, (backend, max_seq_len, table_capacity) = state[row]
+         position, length, visible = buffers["geometry"].tolist()
++        if case == "timestamp-producer" and position != 12095:
++            raise ValueError("selector tap is outside the causal row")
+         columns = buffers["scores"].numel()
+         count = max(0, min(visible, columns))
+         keys = buffers["key_bytes"][:count].contiguous().cpu().numpy()
+@@ -78,6 +83,8 @@
+                              finite_visible_scores=int(scores.isfinite().sum()),
+                              key_groups=[sha256(key.tobytes()).hexdigest() for key in keys],
+                              score_groups=[sha256(score.tobytes()).hexdigest() for score in score_bytes])
++        if case == "timestamp-producer":
++            reports[case]["score_hex"] = [score.tobytes().hex() for score in score_bytes]
+     rank = torch.distributed.get_rank()
+     with (ROOT / f"qsa-long-selector-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, selectors=reports)), file=out)
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -62,9 +62,10 @@
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+     if site not in stages:
+-        stages[site] = (value.new_empty((2, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
++        stages[site] = (value.new_empty((3 if size == 2853 else 2, *value.shape[1:])), value.new_zeros((), dtype=__import__("torch").int32))
+     buffer, hits = stages[site]
+-    for output, input_row in enumerate(LAST_ROWS[size]):
++    rows = (*LAST_ROWS[size], 1215) if size == 2853 else LAST_ROWS[size]
++    for output, input_row in enumerate(rows):
+         buffer[output].copy_(value[input_row])
+     hits.add_(1)
+ 
+@@ -92,8 +93,14 @@
+         evidence[site] = {
+             case: dict(sha256=sha256(row.reshape(-1).contiguous().view(torch.uint8).numpy().tobytes()).hexdigest(),
+                        nonfinite=int((~row.float().isfinite()).sum()))
+-            for case, row in zip(scope["logical"], host, strict=True)
++            for case, row in zip(scope["logical"], host[:2], strict=True)
+         }
++        if scope["size"] == 2853 and scope["logical"][0] == "timestamp" and scope["positions"] == [12303, 12308]:
++            row = host[2].reshape(-1).contiguous()
++            item = dict(sha256=sha256(row.view(torch.uint8).numpy().tobytes()).hexdigest())
++            if site in {"qsa-selected", "qsa-token-to-req"}:
++                item["indices"] = row.tolist()
++            evidence[site]["timestamp-producer"] = item
+     rank = torch.distributed.get_rank()
+     if PROPAGATION:
+         save_spans(scope, rank)

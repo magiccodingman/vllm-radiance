@@ -1,0 +1,456 @@
+# IE-026 review ledger
+
+This ledger tracks evidence and open qualification gates for draft
+[!106](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/106).
+The original assignment and its amendments govern acceptance. The
+[model qualification matrix](MODEL_QUALIFICATION.md) describes the
+full measured scope and exact pinned images.
+
+| Workstream | Verified evidence | Open review gates |
+| --- | --- | --- |
+| A. Numerical assurance | [Indexed guide](README.md), [known issues](../known-issues/README.md) and [CPU/GPU regression tiers](REGRESSION_SUITE.md). The clean system-Python PR plan passed all 30 registered CPU entries at `9c8e69314484f509d7f9dcf0b6dc88ed4511956d`, also verified by [CI 17718](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/17718). | Check final-head CI and reproduction from clean checkouts. Hardware gates remain separate. |
+| B. Packaged backend | [Certified isolated TP2 FULL holdouts](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-holdouts.json), [matched request cost](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-cost.json), and [marker bypass after a stock device-cache hit](../../benchmarks/results/20261208-ie-026/qwen4-packaged-cached-marker.json). The qualified diagnostic profile uses eager, exclusive certified prefill and stock single-row FULL decode. | [TP1 exact tile and FULL-decode parity](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-full.json) now passes the short greedy panel. The [TP1 natural FULL panel](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-natural-full.json) adds isolated greedy and fixed-seed parity against eager. Active peer ownership, marked speculative verification and certified cache producers still require additional evidence. Stock TP1 portability, stock MTP dispatch and stock cache restoration are separate cells. No broad model-quality or production adoption decision. |
+| C. Cross-generation | [Qwen3.8 prefix resume](../../benchmarks/results/20261208-ie-026/qwen38-gdn-prefix-resume.json) and [combined live layer-zero parity](../../benchmarks/results/20261208-ie-026/qwen38-mtp-combined-r4d-live.json). [Flash-Next archived replay](../../benchmarks/results/20261208-ie-026/flash-next-tiered-live-replay.json) matched three retained requests. | [Qwen3.8 marked-position family intervention](../../benchmarks/results/20261208-ie-026/qwen38-mtp-r4d-family-live.json) leaves full MTP logits different. [Flash-Next fresh selective tracing](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json) hit two queue exceptions before any recorded trace admission. The separate [nonfaulting V2 archived control](../../benchmarks/results/20261208-ie-026/flash-next-archived-trace-v2-control.json) recorded two admissions per rank before its tagged response timed out. The [archived host prefill attempt](../../benchmarks/results/20261208-ie-026/flash-next-archived-host-trace-stop.json) also hit its event gate. The [first-decode attempt](../../benchmarks/results/20261208-ie-026/flash-next-first-decode-trace-stop.json) captured both ranks but timed out before the tagged wire could be verified. The original endpoint passed health and streaming smoke. The [legacy CPU observer](../../benchmarks/results/20261208-ie-026/flash-next-legacy-cpu-fidelity.json) reproduced the archived tagged wire, including logprobs, and captured both ranks. This establishes selective host observation for one decode step. Fresh fault attribution requires an observer covering the actual failing phase, with device-kernel identity still open. |
+| D. Performance and backlog | [Performance catalog](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md) and [workspace summary](https://docs.google.com/document/d/1sj9ZhGzlPpHPDoR_vdJz0XL-K89SsAY4gQk3fBEhYCY/edit) contain R-P53–R-P56, including isolated owned-row cost and integrated stock and certified FULL-decode comparisons. [Phase II dependencies and resume order](../maintenance/QWEN4_PHASE_II_BACKLOG.md) remain available. | Reconcile the final measured results with the catalog. Broader capacity and host/NVMe KV qualification remain paused. |
+| A04. Preservation | [Manifest and audit](MHM_RESEARCH_PRESERVATION.md) map 146 artifacts to the pinned MHM-001–005 corpus. The local verifier and the registered PR check pass. | Final-head manifest and ancestry verification plus a reviewable primary-branch integration order. Preservation remains independent of runtime adoption. |
+
+The local evidence-link audit resolved 213 relative links across the
+numerical assurance folder and documentation index. The CPU PR
+profile ran all 32 registered entries at
+`fde9598936e55c3baf3d3b298bcad27abe731281`, including the new
+attention evidence and certified admission cases.
+
+A verified cell covers only the named image, descriptors, geometry,
+and reference. Record failures, admission limitations, and untested
+cells explicitly in the management handoff.
+
+## Qwen3.8 full-attention discriminator
+
+The marked position-14 family replay authenticated the focal token, two
+observed history rows, recurrent entry, and the GDN operand checks on
+both ranks. After the intervention, decoder layers 0–2 matched MTP,
+and layer 3 was the first unequal decoder output. Full logits still
+differed. This locates the next boundary for the same witness.
+
+Reuse the existing native decoder observer for layer-3 attention.
+Require exact attention entry and authenticated KV positions and
+history before comparing projections or attention outputs. Compare
+Q/K/V, then attention core and output projection in execution order.
+Retain the unchanged stock and exact unmarked-wire controls. A KV
+history mismatch calls for tracing cache construction before testing
+a projection candidate. A same-input local mismatch warrants isolated
+operation replay across measured geometries before another serving
+intervention. Confirm any resulting hypothesis with an independent
+held-out witness before promoting a shared numerical policy.
+
+The [logical FP8 K/V receipt](../../benchmarks/results/20261208-ie-026/qwen38-mtp-layer3-logical-kv.json)
+checks all 15 consumed cache positions and both scales per rank. They
+are exact in the two arms, as are the focal Q/K/V input and frozen
+response controls. The core mismatch persists. The measured worker
+geometry is one query row for target-only and four for MTP. The pinned
+source routes query lengths above one through prefix attention and
+filters them out of paged decode. Prefix attention with explicit K/V
+reads the current chunk directly, while paged decode uses cache bytes.
+Matching stored bytes therefore leaves both current-chunk precision
+and kernel arithmetic as candidates. Isolate the cache-backed prefix
+variant with the same query, cache and masking before assigning cause.
+The [prefix shadow receipt](../../benchmarks/results/20261208-ie-026/qwen38-mtp-layer3-prefix-shadow.json)
+reproduced stock explicit-K/V MTP exactly. Cache-backed prefix changed
+1,838 and 2,226 output words on ranks 0 and 1 but still differed
+from target-only. The [single-row paged replay](../../benchmarks/results/20261208-ie-026/qwen38-mtp-layer3-paged-shadow.json)
+used the same MTP focal query and logical FP8 cache and exactly
+reproduced target-only on both ranks. Against independent FP64
+attention over the decoded FP8 cache, paged and cache-backed prefix
+both had relative L2 error around 0.17–0.18%, while explicit-K/V MTP
+had 1.08–2.13%. The FP64 reference represents the cache-backed
+contract, so these values quantify deviation from that contract.
+They do not compare two independent high-precision references for
+the explicit and cached inputs. Both runs restored the original
+endpoint. Device kernel tracing, performance cost, held-outs, and
+downstream substitution effects remain open.
+
+## Packaged Qwen4 review boundaries
+
+| Profile or comparison | Evidence and review interpretation |
+| --- | --- |
+| TP2 PIECEWISE, certified prefill | The installed first-prefill hooks reproduced their previously mounted responses on three controlled shapes, with exact output checks and receipts from both ranks. This supports descriptor-scoped research use. |
+| TP2 eager, certified prefill and canonical QSA | The short paired natural panel repeated within each arm. Cross-arm greedy and sampled differences remain measured. The panel supports neither behavioral equivalence nor a speed claim. |
+| TP1 eager and stock one-row FULL decode with checked certified prefill | The [matched TP1 panel](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-full.json) authenticated both unsharded projections and verified both output tiles per site against the independent exact route. All four responses matched the same arithmetic arm under eager. Native telemetry verified 28 one-row FULL iterations. This is short isolated greedy parity, with no raw-logit or sampling claim. |
+| TP1 eager, stock | Short natural and sampled repeats passed. The TP2 manifest was inactive, so this is stock portability only. |
+| TP2 eager, stock device prefix | Three 8,715-token prompts reproduced continuation IDs, text and stop behavior after a 4,352-token hit. Certified and canonical routes were inactive. |
+| Stock FULL decode and peer placement | [One-row telemetry](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-full-telemetry.json) attests eager parity. [Fixed two-row scheduling](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-fixed-peers.json) passes repeated and cross-mode wire checks but does not restore isolated scores. [Variable admission](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-peers.json) fails greedy repeatability in both modes. Review stock graph deployment separately from the opt-in numerical backend. |
+| TP2 FULL decode following certified prefill | [Installed derivative holdouts](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-holdouts.json) matched all 16 corresponding eager responses, including recorded score fields. Both ranks recorded 32 certification events. Runtime telemetry observed 16 eager prefill iterations and 58 unpadded single-row FULL decode iterations. Fixed answer checks scored 3/4 certified and 2/4 stock in both graph modes. The requests were isolated and target-only. |
+| Marked speculative verification | The installed certified scope rejects grouped nonzero-position batches. The natural and objective answer panels used target-only execution. Native MTP or DFlash verification with the certified markers requires a new explicit ownership/geometry contract and separate paired verifier evidence. |
+| TP2 cross-mode logits | Controlled first logits matched within each arithmetic arm. Decode-side inputs and some logits drifted. Token agreement on individual prompts is insufficient for graph parity. |
+| Active peers, grouped FULL verification, and certified cache hits | Certified prefill is exclusive and limited to contiguous, unpadded positions starting at zero. The separate opt-in FULL bypass covers only a single unpadded nonzero-position decode row using stock arithmetic. Active peers, grouped FULL verification and cached suffixes still require separate contract evidence. Host and NVMe restoration remain in paused Phase II. |
+
+For the next live packaged comparison, keep the installed image and
+arithmetic flags pinned. Prefer a paired stock/certified test that
+demonstrates actual descriptor admission in the chosen scheduling
+geometry. Report admission failure or fallback as a separate result.
+Compare against the same-arithmetic uninstrumented receipt before
+attributing output or latency differences to the candidate.
+
+## Qwen3.8 focal attention causality
+
+The [paged-row substitution](../../benchmarks/results/20261208-ie-026/qwen38-mtp-layer3-paged-substitution.json)
+verified the original attention operands, cache history and paged
+output on both ranks before replacing the single focal row in stock
+MTP. The unmarked MTP wire remained exact. Original stock MTP had
+47 of 48 token IDs in agreement with the archived original target-only
+response. The intervention had 48 of 48. The 38-of-48 count in the
+earlier family receipt compares that distinct GDN-only intervention
+against the original MTP arm and cannot be used as this baseline.
+
+Before the attention intervention the first unmatched decoder layer
+against the GDN-adjusted target-only trace was 3. With the substituted
+row it moved to 7 on both ranks. Full logits, hidden state and reported
+scores remain different, so this measures causality for one request
+and leaves the family and serving gates open. Use the full-attention
+layer inventory to check whether the residual repeats the same
+geometry dependence before pursuing another layer-specific repair.
+
+## Marked single-row device-cache continuation
+
+The [installed derivative probe](../../benchmarks/results/20261208-ie-026/qwen4-packaged-cached-marker.json)
+observed 4,352 device-cached prompt tokens and one remaining prompt
+token in each of six eager TP2 continuation requests. For all three
+fixtures the marked and unmarked cache-hit responses matched token IDs,
+text, finish reason and returned logprobs, with no certified projection
+events. Cold and cache-hit responses matched token IDs, text and finish
+reason, while logprobs differed in every fixture. This qualifies the
+marker bypass at this geometry and preserves the stock cold-versus-hit
+discrepancy. The primer took stock arithmetic throughout. Certified
+cache population and grouped marked suffix execution remain unqualified.
+
+
+## Qwen3.8 attention family review stop
+
+The [guarded two-arm replay](../../benchmarks/results/20261208-ie-026/qwen38-attention-family-fidelity-stop.json)
+stopped before MTP because the unmarked target-only response failed the
+frozen wire comparison. Both ranks retained exact layer-3 focal
+records. The new observations at layers 7 and 11 exist only on the
+target-only arm. Its decoder history matched the earlier run through
+layer 54 and differed at layers 55–63 on both ranks. The seven
+supporting mounted runtime files and installed image matched the
+previous target-only arm. These facts establish drift across runs and
+leave its cause open. They provide no evidence for changing attention
+arithmetic at layers 7 or 11.
+
+The guarded runner restored the original experimental service. The
+next control uses the original observer, keeps the archived wire
+unchanged as the acceptance reference, and captures unmarked response
+comparisons before and after the marked request. Report token and
+score disagreements independently. Do not interpret a changed
+cross-run reference as a successful intervention.
+
+The [original-observer control](../../benchmarks/results/20261208-ie-026/qwen38-original-observer-fidelity.json)
+reproduced the original marked wire exactly. Unmarked requests before
+and after it both matched the archived stock tokens and score fields.
+The marked diagnostic wire retains its historical difference from
+stock. This restores the archived comparator for the original observer
+under this request order. It does not attribute the failed family
+replay to the extra hooks because setup order and cross-process state
+also differed. A within-process toggle should distinguish the added
+observer from those confounders before another two-arm replay.
+
+The [same-process probe toggle](../../benchmarks/results/20261208-ie-026/qwen38-observer-toggle-fidelity.json)
+passed all four marked requests in off/on/on/off order, with actual
+admission verified on both ranks. Both unmarked stock controls were
+exact. Within each rank, focal state and decoder hashes were invariant
+across the four marked requests. The enabled target-only capture also
+matched the archived target-only focal state and all decoder
+fingerprints, after accounting for distinct observer step indices.
+These results qualify the passive observer for this target-only
+comparison. The original cross-process drift remains unexplained.
+
+The next experiment loads only the MTP arm. It requires exact frozen
+stock before and after the marked request, preserves the prior
+focal layer-3 intervention, and compares the passive layers 7 and 11
+against the verified target-only capture. Use the original archived
+target-only capture for the downstream logits gate and the toggle run
+only for the separately authenticated attention observations.
+
+The [MTP-only replay](../../benchmarks/results/20261208-ie-026/qwen38-attention-family-mtp-state-stop.json)
+matched both frozen response arms and the complete focal decoder
+fingerprints. The stricter attention-family gate rejected the replay
+because both ranks differed in the raw pre-update convolution slot and
+recurrent slot payloads in columns 1–3. The observer hashes contents
+of these slots, so the difference cannot be explained by slot IDs
+alone.
+
+The pinned Python binding observes the whole convolution slot before
+the update. Its separate logical operand observer computes the
+consumed window using the accepted-token offset, and those operand
+fingerprints stayed exact. The captured accepted-token count was one.
+The historical GDN state locator selects recurrent entry at
+`accepted - 1`, and recurrent column zero also stayed exact. Before
+using this distinction to interpret the operation-family witness,
+verify the native R4D state-read and state-write schedule, including
+read-before-write ordering and slot ownership. Keep raw-state drift as
+a separate observed result. Equal decoder outputs do not certify
+unconsumed state or its later reuse.
+
+The source audit fetched libr4d revision
+`e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7` by exact Git object.
+In `r4d_gdn_recurrent_update_k128_v128_bf16_fp32state.hip`
+(blob `2a2abacb37b7e4de43d44cc5188eb4b816b0ef30`), the kernel loads
+only the recurrent input at `sidx[accepted - 1]` before writing each
+computed step to its scheduled output slot. The convolution kernel in
+`r4d_gdn_conv_w4_h128_bf16.hip`
+(blob `a624b43b291de3dcf10de15cb805e7e931fc079a`) loads three history
+columns beginning at `accepted - 1` before rewriting the slot.
+At accepted count one this selects recurrent row zero and convolution
+columns zero through two. The archived and fresh operand witnesses
+match for the observed consumed state.
+
+The stopped diagnostic container retained the `r4d.so` binary with
+SHA-256 `b83307c803fb628c715d0031ec512efb5e638a798c7a669f87cf657e9e44696d`.
+The retained image does not expose the checked-out R4D source or a
+source revision label. The binary digest identifies the captured
+runtime artifact and does not prove its build lineage. The live
+full-state gate and the separate later-reuse question remain open.
+
+The [v0.28 clean-source handoff](../V028_UPGRADE.md#reproducibility)
+records the retained diagnostic image digest and the same libr4d
+revision. It also records a byte-identical R4D library in the preceding
+v0.28 benchmark image. This supplies archived build provenance
+alongside the stopped-container binary digest. No independent
+bit-for-bit rebuild was performed.
+
+The [post-reboot recovery](../../benchmarks/results/20261208-ie-026/ai-deploy-post-reboot-recovery.json)
+restored the original experimental Qwen4 image and passed health,
+inference and streaming on both physical R9700s. The previous boot's
+logs put the AMDGPU reset after the diagnostic container exited and
+after the original Qwen4 engine began initialization. This orders the
+events without identifying a faulting kernel. The lease was released.
+
+The [two-step state audit](../../benchmarks/results/20261208-ie-026/qwen38-mtp-state-progression.json)
+reports the exact recurrent entry, logical convolution operands, and
+whole physical slots separately. At position 14 the whole-slot
+discrepancy remains. At position 26, the next retained verifier
+observation, the entire captured convolution slot and all four
+recurrent slots were exact on both ranks. This demonstrates later
+agreement at one sampled step. The intermediate reuse history was
+not captured, and the strict position-14 gate was not changed.
+
+## Flash-Next prefill observer budget
+
+The [legacy CPU prefill control](../../benchmarks/results/20261208-ie-026/flash-next-archived-legacy-prefill-stop.json)
+matched all three untagged archived wires. At tagged step zero, rank
+zero returned 298,273 CPU operator events, exceeding the 16,384-event
+bound and failing the tagged request before a paired trace was sealed.
+This identifies an instrumentation limit on the known archived input.
+It supplies no evidence about a device kernel or the fresh fault.
+
+The pinned V2 worker already branches explicitly between
+`run_fullgraph`, `run_pw_graph`, and direct `model(**model_inputs)`.
+A fixed-size phase receipt at this boundary can report which path the
+tagged request entered, with the exact unpadded shape and graph mode.
+It should preserve the paired wire gate and leave device-kernel
+attribution separate. Whole-prefill operator collection is unsuitable
+at the existing event bound. Preserve the validated legacy CPU
+first-decode trace for that narrower use.
+
+The [bounded prefill path receipt](../../benchmarks/results/20261208-ie-026/flash-next-archived-prefill-path.json)
+passed. Both ranks recorded V2 host forward entry and return in eager
+mode at 65 unpadded rows with no microbatching. The three unmarked
+wires and tagged wire remained exact. The original Qwen4 experimental
+image passed recovery and streaming, and the lease was free. This
+establishes selective host instrumentation on one archived prefill
+geometry. It does not identify the device kernel or authorize a blind
+repeat of the fresh fault. Keep those review gates separate.
+
+## Exact eager-to-FULL raw-score parity at isolated TP2
+
+The [pre-sampler panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-certified-full-logits.json)
+compared 20- and 21-token prompts with eight output positions per
+arithmetic arm. All 32 within-contract eager/FULL positions matched
+the full rank-zero pre-sampler vocab vector, both TP ranks' head
+inputs and emitted token IDs. Probe-off and probe-on response bytes
+were exact. Native telemetry observed four eager prefills and 28
+unpadded one-row FULL decode iterations. The serving smoke and answer
+holdouts remain separate measurements.
+
+Stock and certified FULL agreed on all 16 emitted tokens in the
+matched-history panel. Their raw logits differed at all 16 positions.
+That preserves the distinction between graph-mode equivalence within
+one arithmetic contract and the numerical change introduced by
+certification. Earlier PIECEWISE comparisons used another prefill
+execution geometry and retain their reported differences.
+
+The FULL lane used the installed derivative with a pinned private
+diagnostic overlay for the pre-sampler capture. The eager lane used
+its recorded archived image. Reproduce the overlay with the
+[staging utility](../../benchmarks/results/20261208-ie-026/stage_qwen4_full_logit_probe.py)
+and require the [guarded assessor](../../benchmarks/results/20261208-ie-026/assess_qwen4_prefill_logit_probe.py)
+with `--full-decode`. Private tensor bytes remain in the original
+ai-deploy evidence directory.
+
+### TP1 candidate geometry
+
+The [checkpoint-header audit](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-checkpoint-geometry.json)
+found unsplit BF16 output widths of 9,216 for main QKV and 12,288 for
+GDN QKVZ, both with K=2,048. Both exceed the prepared certificate's
+6,144-column limit. The CPU descriptor accepts two output-axis tiles
+of 4,608 or 6,144 columns, respectively. Output-axis tiling can retain
+the complete reduction for each output, provided the loaded TP1
+layout and weights are authenticated and the output is reassembled
+in the exact runtime order. This is a candidate geometry, with no
+TP1 runtime, graph, exact-oracle, sparse-capacity or memory result yet.
+
+The [TP1 packed manifest and build receipt](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-build-and-weights.json)
+recovers all four known TP2 weight hashes before deriving the two
+unsplit TP1 hashes. The [TP1 eager receipt](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-live-exact.json)
+then verifies both loaded TP1 projection weights and the independent
+exact oracle over both tiles at 49 and 58 rows. One of two greedy
+responses differed across stock and certified arithmetic. The
+device-wide post-panel snapshot was 23,689 MB, with no peak
+measurement. The original endpoint passed recovery and the lease
+was released. Keep graph replay, quality, and sustained serving cost
+separate from this operation-level exactness result.
+
+The [TP1 objective-answer panel](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-answer-holdouts.json)
+returned exact repeat wires in every arm. Stock scored three of four
+distinct cases and certified scored two of four. The C# null-coalescing
+case changed from exact to non-exact under certification. In the
+qualified TP2 holdout panel the same case changed in the reverse
+direction. Both modes missed the same checked-conversion case on both
+TP sizes. The TP1 runtime receipts verify 32 installed projection
+events, 16 eager prefills and 58 one-row FULL decode iterations.
+This identifies a task-level difference under the two arithmetic
+contracts and measured TP profiles. It does not isolate a TP-specific
+operation or establish a population-level quality difference.
+
+The paired first-score investigation reproduced all 16 frozen FULL
+responses per profile and returned exact repeated pre-sampler vectors
+within each arithmetic arm. At position 36, the [TP1 capture](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp1-coalesce-first-score.json)
+moved the leading token from 220 to 198, while the [TP2 capture](../../benchmarks/results/20261208-ie-026/qwen4-certified-tp2-coalesce-first-score.json)
+moved it from 198 to 220. On both profiles the 220 lead was 0.125 and
+the 198 lead was 1.125. The within-profile maximum absolute differences
+across 248,320 finite TP2 scores and the corresponding TP1 scores
+were 2.9501953125 and 2.1875 respectively. Both captures independently
+show differences at the language-model head input. The checkpoint was
+shared, but the packaged profiles and execution geometry differed, so
+these observations cannot identify TP count as the cause. Neither
+the fixed case nor its first-token ordering establishes overall quality.
+
+The [Qwen3.8 verifier window audit](../../benchmarks/results/20261208-ie-026/qwen38-mtp-state-window.json)
+compares the entire retained scheduled verifier trace against the
+same frozen MTP intervention. All 18 records per rank match exactly,
+including the hidden and full-logit fingerprints at intermediate
+steps 2 and 3 between state observations at steps 1 and 4. The
+observed slot differences did not change verifier outputs between
+these two MTP captures. This comparison still leaves the exact
+target-only versus MTP logit discrepancy and the unobserved
+intermediate state payloads open. The strict full-state check remains
+in force.
+
+The [expanded Qwen3.8 MTP capture](../../benchmarks/results/20261208-ie-026/qwen38-mtp-intermediate-state.json)
+preserved the frozen marked and unmarked responses, both original
+state checkpoints, and all 18 verifier records per rank. Both ranks
+observed three accepted tokens at step 2 (position 18) and four at
+step 3 (position 22). The pinned source maps these counts to recurrent
+slot offsets and convolution history start columns two and three.
+The extra state payloads belong to the original intervention arm.
+Direct comparison to the separate attention-family observer requires
+that arm's own expanded capture and the same frozen controls.
+
+The [matched intermediate comparison](../../benchmarks/results/20261208-ie-026/qwen38-mtp-intermediate-paired.json)
+authenticated each expanded arm against its own frozen responses,
+state checkpoints, and all 18 verifier records per rank. Both arms
+then agreed at the two previously unobserved steps. The consumed
+recurrent entries, logical convolution inputs, all four backing
+recurrent slots, and whole convolution backing slot matched on both
+ranks at positions 18 and 22. The whole-slot mismatch at position 14
+is still present in the frozen references, but it was absent by the
+next observed verifier step in this case. The sequence leaves no
+observed verifier-output effect attributable to that slot discrepancy.
+It neither relaxes the strict state gate nor clears target-only
+versus MTP parity. For that separate failure, the next discriminator
+is a read-only layer-7 cache and kernel comparison with matched
+inputs, using the established layer-3 shadow replay as the template.
+
+The [layer-7 logical-cache comparison](../../benchmarks/results/20261208-ie-026/qwen38-layer7-logical-kv.json)
+preserved the frozen target-only and MTP responses and their decoder
+and state evidence. Both ranks have identical QKV and attention-core
+input fingerprints for position 14 and identical FP8 key/value bytes
+and scales across all 15 causal cache entries. Target-only dispatched
+one query row over sequence length 15, while MTP dispatched four
+rows over sequence length 18, with the focal row at index zero.
+The core outputs differ before the output projection. This reproduces
+the layer-3 signature at a second full-attention layer and rules out
+different stored causal K/V bytes as the source of the measured
+layer-7 difference. Actual device dispatch and the precision of
+the effective attention operands were not directly observed here.
+Test an unmodified-output shadow replay at layer 7 before proposing a
+shared intervention. Keep the existing layer-3 substitution and verify
+that all prior witnesses still match.
+
+The [layer-7 read-only replay](../../benchmarks/results/20261208-ie-026/qwen38-layer7-prefix-shadow.json)
+reproduced the full stock MTP attention output using explicit K/V.
+Replaying the prefix with cache-backed K/V changed 2,436 and 1,742
+words in the focal row on ranks 0 and 1, but remained different from
+target-only. The one-row paged replay matched target-only exactly
+on both ranks. Against independent FP64 attention over the decoded
+cache, relative L2 error was 1.7173% / 1.4098% for stock MTP,
+0.1711% / 0.1662% for cache-backed prefix, and 0.1746% / 0.1680%
+for paged replay. The FP64 comparison is to the cache-backed
+contract, so the larger explicit-path error does not establish
+its accuracy against a separate explicit-input reference.
+The read-only probe preserved both frozen wire arms and all prior
+captures. This is evidence of the same family at two layers.
+A guarded combined intervention should verify downstream logits and
+locate any remaining family sites before a shared dispatch change.
+
+The [guarded two-layer intervention](../../benchmarks/results/20261208-ie-026/qwen38-mtp-combined-attention-layer3-layer7.json)
+replaced only the sealed focal row at layers 3 and 7. Both ranks
+exactly matched the target-only decoder through layer 10. The first
+unequal layer advanced from 7 to 11. Focal top-token IDs matched
+target-only, while the hidden state, full logits and top scores still
+differed. The 48-token response matched 38 target-only tokens
+(47 in the prior one-layer intervention), with the first differing
+token at output index 13. The unmarked MTP control remained exact.
+This is causal evidence for the local layer-7 result and a negative
+full-serving result. Do not add another isolated serving fix.
+A shared descriptor-scoped attention investigation should compare
+multiple full-attention layers and held-out histories in one pass,
+preserving distinct reference and efficiency gates.
+
+The pinned v0.28 diagnostic image's installed ROCm path supplies a
+shared explanation to test. The attn backend passes the live K/V
+operands and cache to `chunked_prefill_paged_decode`. At
+`max_query_len > 1`, the wrapper calls `context_attention_fwd`
+with the explicit operands and skips decode for these grouped rows.
+One-row decode uses the paged cache path. The installed source for
+the Triton fallback assigns one program group per logical sequence
+and reads its query bounds, cache block table and causal length.
+The matching source hashes are
+`1b6ee62a95c94542c345cdc676bec6e8a653bf703f2fbce96af7bf2319d08ce7`
+for `backends/rocm_attn.py` and
+`973db848a790b2e8d99e728b2fc4f44b501bbe58c62747244ddff04cfcf11a85`
+for `ops/chunked_prefill_paged_decode.py`, extracted read-only
+from the retained container of image
+`sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf`.
+
+The experimental read-only shadow groups the four verifier queries
+as four logical one-row sequences with lengths 15–18, using the
+same physical FP8 pages. It compares a batched paged call against four
+independent one-row calls at both already observed layers. This
+tests whether a shared operation can preserve the one-row numerical
+contract without per-token serving launches. No candidate output
+replaces the original in this comparison. Device timing, higher
+concurrency, other descriptors and held-out histories need separate
+qualification.
+
+The [batched paged shadow receipt](../../benchmarks/results/20261208-ie-026/qwen38-batched-paged-shadow.json)
+matched all 16 rank/layer/query comparisons byte-for-byte. The single
+paged call per layer matched four isolated paged calls on both ranks
+at layers 3 and 7. Each query attended only its causal prefix of the
+same cache, using lengths 15 through 18. Focal rows also matched the
+previous target-only-equivalent paged replay, and the frozen wire,
+decoder, state and shadow evidence all passed. This supports testing
+one shared verifier descriptor instead of further layer-specific
+substitutions. It measures neither kernel latency nor serving speed,
+and it leaves varied histories, cache layouts, concurrency and
+end-to-end verifier correctness open.

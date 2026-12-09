@@ -1,0 +1,147 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "eager_run": "ie-025-qsa-piecewise-cost-eager-an7XsqKB",
+  "piecewise_run": "ie-025-qsa-piecewise-cost-piecewise-9LgO1aCo",
+  "correctness_control": "qsa-long-piecewise-live-metadata-repair.json",
+  "normalized_launch_sha256": "19f89771759e0e3c5e5b7cbdf975b10338f79f43ce7d55205dc3bf327ed49033",
+  "timing_patch": "qsa-piecewise-timing-hooks.patch",
+  "scope": "Two measured repetitions after one warmup of each two-client wave, fixed long prefix and exact peer arrangements. Same live-QSA eager boundary in both configurations. CUDA events bracket matched model forward. Wall duration is per already-primed pair, including decode and request overhead.",
+  "limits": "Sequential single-host sessions. No intrinsic QSA boundary cost, TTFT distribution, cross-model qualification, or production throughput claims.",
+  "warmup_repeat": 0,
+  "compared": {
+    "baseline": [
+      {
+        "repeat": 1,
+        "eager": {
+          "rank_forward_ms": [
+            680.9688720703125,
+            680.9635620117188
+          ],
+          "max_rank_forward_ms": 680.9688720703125,
+          "paired_wall_seconds": 0.9186376010184176
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            578.918212890625,
+            578.9050903320312
+          ],
+          "max_rank_forward_ms": 578.918212890625,
+          "paired_wall_seconds": 0.8474438700068276
+        }
+      },
+      {
+        "repeat": 2,
+        "eager": {
+          "rank_forward_ms": [
+            683.7369995117188,
+            683.724365234375
+          ],
+          "max_rank_forward_ms": 683.7369995117188,
+          "paired_wall_seconds": 0.9265742870047688
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            578.4611206054688,
+            578.418701171875
+          ],
+          "max_rank_forward_ms": 578.4611206054688,
+          "paired_wall_seconds": 0.849690428993199
+        }
+      }
+    ],
+    "later-peer": [
+      {
+        "repeat": 1,
+        "eager": {
+          "rank_forward_ms": [
+            683.3566284179688,
+            683.4954223632812
+          ],
+          "max_rank_forward_ms": 683.4954223632812,
+          "paired_wall_seconds": 0.9643914779881015
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            577.7418212890625,
+            577.7423095703125
+          ],
+          "max_rank_forward_ms": 577.7423095703125,
+          "paired_wall_seconds": 0.9480390819953755
+        }
+      },
+      {
+        "repeat": 2,
+        "eager": {
+          "rank_forward_ms": [
+            681.6407470703125,
+            681.6719970703125
+          ],
+          "max_rank_forward_ms": 681.6719970703125,
+          "paired_wall_seconds": 0.964529595017666
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            579.1083984375,
+            579.1241455078125
+          ],
+          "max_rank_forward_ms": 579.1241455078125,
+          "paired_wall_seconds": 0.9484273550042417
+        }
+      }
+    ],
+    "swap": [
+      {
+        "repeat": 1,
+        "eager": {
+          "rank_forward_ms": [
+            697.4780883789062,
+            697.4744262695312
+          ],
+          "max_rank_forward_ms": 697.4780883789062,
+          "paired_wall_seconds": 0.948677131003933
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            577.9465942382812,
+            577.933349609375
+          ],
+          "max_rank_forward_ms": 577.9465942382812,
+          "paired_wall_seconds": 0.8501765610126313
+        }
+      },
+      {
+        "repeat": 2,
+        "eager": {
+          "rank_forward_ms": [
+            686.6002197265625,
+            686.7138671875
+          ],
+          "max_rank_forward_ms": 686.7138671875,
+          "paired_wall_seconds": 0.9129685919906478
+        },
+        "piecewise": {
+          "rank_forward_ms": [
+            580.9619140625,
+            580.9507446289062
+          ],
+          "max_rank_forward_ms": 580.9619140625,
+          "paired_wall_seconds": 0.8506624020228628
+        }
+      }
+    ]
+  },
+  "median_paired": {
+    "max_rank_forward_ms": {
+      "baseline": 0.8480838593553829,
+      "later-peer": 0.8474201392441448,
+      "swap": 0.8373130926720909
+    },
+    "paired_wall_seconds": {
+      "baseline": 0.9197621397598259,
+      "later-peer": 0.9831747112213586,
+      "swap": 0.9139624487457765
+    }
+  }
+}

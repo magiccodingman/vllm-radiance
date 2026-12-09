@@ -1,0 +1,109 @@
+{
+  "implementation": "eae557a0720fd863ca27b2c60b6ddbb84a8218cd",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "hc_overlay_sha256": "f3826695c0062015a0853fd3e7fcd225e35288d4db7a950e29a6db1382b4e1d1",
+  "prior": "stock-piecewise-hc-boundary.json",
+  "ranks": {
+    "rank0": {
+      "replay_rows": {
+        "hc1-mix-input": [
+          "7c356ca674cc178cf051fdee231ab6e8ee5bd9c16770f0ab79d6657f25708206",
+          "bc25e09178b5eb82bb1d4840728ec7f7438b674d921fe3dad743f01ba6fffe73"
+        ],
+        "hc1-mix-norm": [
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3",
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3"
+        ],
+        "hc1-mix-injection": [
+          "33eb73f10c3754459c7cc90bb18ee393f23e9c5f4cdcad54b0cd6272efc755c2",
+          "33eb73f10c3754459c7cc90bb18ee393f23e9c5f4cdcad54b0cd6272efc755c2"
+        ],
+        "hc1-mix-down": [
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f",
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f"
+        ],
+        "hc1-mix-silu": [
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f",
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f"
+        ],
+        "hc1-mix-up": [
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3",
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3"
+        ],
+        "hc1-mix-output": [
+          "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+        ]
+      },
+      "same_rows": {
+        "hc1-mix-input": false,
+        "hc1-mix-norm": true,
+        "hc1-mix-injection": true,
+        "hc1-mix-down": true,
+        "hc1-mix-silu": true,
+        "hc1-mix-up": true,
+        "hc1-mix-output": true
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    },
+    "rank1": {
+      "replay_rows": {
+        "hc1-mix-input": [
+          "7c356ca674cc178cf051fdee231ab6e8ee5bd9c16770f0ab79d6657f25708206",
+          "bc25e09178b5eb82bb1d4840728ec7f7438b674d921fe3dad743f01ba6fffe73"
+        ],
+        "hc1-mix-norm": [
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3",
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3"
+        ],
+        "hc1-mix-injection": [
+          "33eb73f10c3754459c7cc90bb18ee393f23e9c5f4cdcad54b0cd6272efc755c2",
+          "33eb73f10c3754459c7cc90bb18ee393f23e9c5f4cdcad54b0cd6272efc755c2"
+        ],
+        "hc1-mix-down": [
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f",
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f"
+        ],
+        "hc1-mix-silu": [
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f",
+          "fc165e040c42fc5aa9a99ac70e903512a8fe0dde1c386ddc9469174db043d38f"
+        ],
+        "hc1-mix-up": [
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3",
+          "4920e1f3d7b1ea9929bdf186a352e3e1cf0ddfc443d96173de33f28fe6e151c3"
+        ],
+        "hc1-mix-output": [
+          "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00",
+          "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+        ]
+      },
+      "same_rows": {
+        "hc1-mix-input": false,
+        "hc1-mix-norm": true,
+        "hc1-mix-injection": true,
+        "hc1-mix-down": true,
+        "hc1-mix-silu": true,
+        "hc1-mix-up": true,
+        "hc1-mix-output": true
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    }
+  },
+  "wire": {
+    "finish_reason": "length",
+    "first_token_id": 775,
+    "completion_tokens": 96
+  }
+}

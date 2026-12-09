@@ -1,0 +1,133 @@
+# Regression suite
+
+| Tier | What to run | Evidence |
+| --- | --- | --- |
+| Pull request | `python tools/radiance.py test pr` | Bundle authentication, owner and geometry admission, installer source drift, historical parser and KV contracts. |
+| Diagnostic development | `uv run --project benchmarks/conformance --locked --group dev pytest benchmarks/conformance/tests` | Shared evidence classification, causal attribution, ownership, state layouts and negative controls. |
+| Native investigation | `python tools/radiance.py test qwen4-numerical-diagnostics --dry-run` | Lists custody-bound GPU checks and prerequisites. Use the pinned image, authenticated frames, expected stock result and exact runtime ABI for each gate. |
+| Upgrade or release planning | `python tools/radiance.py qualify upgrade` and `python tools/radiance.py qualify release` | Review all applicable CPU, package and hardware gates against the changed stack. Run the hardware gates under the approved qualification window. |
+
+When upgrading ROCm, compiler, kernels or model architecture, resolve the
+applicable rows in the [model qualification matrix](MODEL_QUALIFICATION.md).
+Choose reference and experimental arms before collecting evidence. Re-run
+both the historical negative witness and a known-good control when the
+runtime path still applies. State when archived fixtures cannot be loaded
+by the new ABI. Record the exact commit, installed image, checkpoint and
+worker hashes, GPU PCI IDs, command and observed dispatch in each
+qualification receipt.
+
+The QSA bundle and installer tests run on ordinary PR checks.
+A green installer test establishes source and wiring integrity. It does
+not cover runtime GPU startup or observer fidelity. GPU gates should
+retain the original failing requests, matched controls, and a held-out
+case. Keep raw private fixtures out of Git. Publish only digests and
+sanitized aggregate evidence.
+
+## Live hybrid prefix resume
+
+Run `gdn-prefix-resume-live` against an isolated server with chunked
+prefill, hybrid prefix caching, and request-level cached-token reporting.
+On vLLM 0.28, set `--enable-prompt-tokens-details` at server startup.
+Verify the actual cache-block width before selecting the prompt geometry.
+A server-wide cache-hit percentage cannot authenticate the three
+per-request counts. The gate requires zero cached tokens for the cold
+request and primer, and exactly two cached blocks for the resumed request.
+
+By default the gate needs iteration histogram buckets at
+`2 * cache_block_tokens - 1` and the prefill budget. Older images with
+a fixed histogram can use an installed bucket up to
+`2 * cache_block_tokens + 10` through `--iteration-cutoff`. This makes
+the minimum observed multi-block prefill step stricter. It does not
+change the generated-token comparison or the required prefix size.
+
+For the archived Qwen3.8 FP8 TP2 v0.28 image, the guarded profile used
+eager execution, max model length 9216, cache block width 2048, aligned
+Mamba cache, and a prefill budget of 8192:
+
+```sh
+python benchmarks/bin/check_gdn_prefix_resume_live.py \
+  --base-url http://127.0.0.1:18746 --model qwen38-ie026 \
+  --cache-block-tokens 2048 --prefill-budget 8192 --iteration-cutoff 4096 \
+  --output "$RUN_ROOT/gdn-prefix-resume.json"
+```
+
+Use a fresh output directory for each run. Inspect the per-request
+telemetry marker, cache counts, histogram deltas, and output agreement
+before recording a pass or classifying a failure.
+
+
+## Native MTP first-divergence analysis
+
+Use matched target-only and MTP runs on the same checkpoint and image.
+Pin cache geometry and disable legacy dynamic draft before comparing
+native MTP. Preserve two runs per case in each mode. The analyzer reads
+`control.private.json` and `mtp.private.json` in the guarded capture
+directory and emits fixture hashes, repeatability, divergence indices,
+and score statistics without publishing tokens or response text.
+
+```sh
+python benchmarks/conformance/native/stock_order/assess_mtp_token_wire.py "$RUN_ROOT"
+```
+
+The [matched Qwen3.8 receipt](../../benchmarks/results/20261208-ie-026/qwen38-mtp-first-divergence.json)
+shows why the repeatability and cross-mode checks are distinct. The
+registered `mtp-token-wire-cpu` test exercises the report contract on
+synthetic data. A live mismatch still requires internal verifier
+localization before proposing a repair.
+
+For the layer-zero GDN study, preserve the original verifier and layer
+receipts alongside the new capture. Apply the trace overlays from
+`benchmarks/results/20261208-ie-026` only to the pinned diagnostic
+image. The added convolution hook splits the original packed serial
+output into Q, K and V views without modifying the operands. In the
+MTP arm, the observer records the three outputs already produced by
+R4D. Both arms must match their own frozen token and log-probability
+wire before comparing layer or operation fingerprints.
+
+```sh
+python benchmarks/results/20261208-ie-026/assess_qwen38_gdn0.py \
+  "$ORIGINAL_TRACE_ROOT" "$CONVOLUTION_TRACE_ROOT" --require-convolution-split
+```
+
+The analyzer checks the original layer witness and requires all three
+convolution outputs at both matched verifier positions on both ranks.
+If a Q/K/V digest differs, compare the logical convolution history
+before the differing row. If all three match and the core still
+differs, compare the recurrence's selected predecessor state and
+arithmetic. Packed serial and verifier state allocations have different
+shapes. A comparison of whole physical slots cannot establish that
+their logical histories are equal.
+
+## Unsigned certificate width
+
+Run `mhm-certified-unsigned-l1-native` in the guarded gfx1201
+diagnostic image with one independently verified physical R9700.
+Set `RADIANCE_MHM_NATIVE` and `RADIANCE_MHM_SRC` to the read-only
+`benchmarks/conformance/native` and `benchmarks/conformance/src`
+directories of the exact MHM-005 measured revision documented in
+[MHM005_TRANSFER.md](MHM005_TRANSFER.md). The certificate must defer
+all 64 ambiguous cells in each orientation and match the independent
+BF16 oracle. Preserve the original signed-radius false-admission word
+as the negative control. This gate is separate from live rank and
+whole-model parity.
+
+### Isolated serial and verifier recurrence
+
+Use `stage_qwen38_recurrent_capture.py` only with the recorded
+single-row convolution overlay, and replay the private position-14
+capture with `replay_qwen38_recurrent.py` from the same evidence
+directory. Its default control must reproduce both the live serial
+output and next state exactly before comparing widths. Authenticate the
+selected entry state and prove output identity to the frozen verifier
+before using independent rounded and unrounded beta references to
+explain the result. The `--unrounded` mode is only for the pinned
+single-expression diagnostic and retains all residual discrepancies in
+the returned evidence. See [the known issue](../known-issues/GDN-RECURRENCE-BETA-001.md).
+
+
+The `qwen4-natural-graph-gate-cpu` PR check reuses the retained TP1
+eager and FULL receipts. It checks image and rank custody, exact
+native prefill geometry, unpadded decode steps, and visibility of
+returned-logprob differences even when the token IDs match. To
+exercise actual graph dispatch, run the matched hardware panel in
+[model qualification](MODEL_QUALIFICATION.md).

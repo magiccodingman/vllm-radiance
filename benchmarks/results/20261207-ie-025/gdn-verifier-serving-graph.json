@@ -1,0 +1,186 @@
+{
+  "frozen_exact": true,
+  "frozen_focal_exact": true,
+  "comparisons": [
+    {
+      "arm": "baseline",
+      "case": "key",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "timestamp",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "arm": "swap",
+      "case": "timestamp",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "arm": "swap",
+      "case": "key",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        },
+        {
+          "compared": 9,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "arm": "later-peer",
+      "case": "key",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 5,
+          "changed": []
+        },
+        {
+          "compared": 5,
+          "changed": []
+        },
+        {
+          "compared": 5,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "arm": "later-peer",
+      "case": "timestamp",
+      "request_exact": true,
+      "streams": [
+        {
+          "compared": 5,
+          "changed": []
+        },
+        {
+          "compared": 5,
+          "changed": []
+        },
+        {
+          "compared": 5,
+          "changed": []
+        }
+      ]
+    }
+  ],
+  "dispatch": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        },
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        },
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        },
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        },
+        {
+          "batch": 8,
+          "graph_mode": "FULL",
+          "sites": [
+            12,
+            16,
+            20
+          ]
+        }
+      ]
+    }
+  ]
+}

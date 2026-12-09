@@ -1,0 +1,153 @@
+"""Replay the installed causal convolution kernels on private verified operands."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from assess_qwen38_conv_arithmetic import digest, load, round_finite_bf16
+
+
+def bounded_storage(shape, strides, *, dtype, device):
+    if len(shape) != len(strides) or any(n < 1 for n in shape) or any(x < 1 for x in strides):
+        raise ValueError("invalid compact replay layout")
+    span = 1
+    for stride, count in sorted(zip(strides, shape, strict=True)):
+        if count > 1 and stride < span:
+            raise ValueError("compact replay layout would alias logical elements")
+        span += (count - 1) * stride
+    if span * torch.empty((), dtype=dtype).element_size() > 16 * 1024**2:
+        raise ValueError("compact replay allocation exceeds 16 MiB")
+    return torch.empty_strided(shape, strides, dtype=dtype, device=device).zero_()
+
+
+def place_history(state_window, projs, history, current, offset):
+    """Materialize only those predecessor values still consumed by the focal row."""
+    if not 0 <= offset < len(projs) or offset > history.shape[1]:
+        raise ValueError("focal replay offset outside the recorded convolution window")
+    keep = history.shape[1] - offset
+    state_window[:, offset:].copy_(history[:, :keep])
+    projs[:offset].copy_(history[:, keep:].T)
+    projs[offset].copy_(current)
+
+
+def replay(entry, expected_parts, mode, *, activation="silu", separate_output=False,
+           single_row_r4d=False, capture_state=False):
+    from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
+
+    device = torch.device("cuda", torch.cuda.current_device())
+    current, history = entry["current"], entry["history"]
+    weight = entry["weight"].to(device)
+    bias = entry["bias"]
+    if bias is not None:
+        bias = bias.to(device)
+    _, channels, depth = entry["storage_shape"]
+    accepted = entry["accepted"]
+    if mode == "control" and (depth != 3 or accepted != 1):
+        raise ValueError("serial replay requires the checked width-four layout")
+    if mode == "mtp" and (depth != 6 or not 1 <= accepted <= 4):
+        raise ValueError("verifier replay requires a checked width-four partition")
+    state = bounded_storage((2, channels, depth), entry["storage_strides"],
+                            dtype=history.dtype, device=device)
+    m = 1 if mode == "control" else 4
+    projs = bounded_storage((m, channels), entry["mixed_strides"],
+                            dtype=current.dtype, device=device)
+    offset = entry["verifier_offset"]
+    place_history(state[1, :, accepted-1:accepted+2], projs, history, current, offset)
+    slots = torch.tensor([1], dtype=torch.int32, device=device)
+    if mode == "control" and not single_row_r4d:
+        target = bounded_storage(projs.shape, projs.stride(), dtype=projs.dtype,
+                                 device=device) if separate_output else None
+        result = causal_conv1d_update(projs, state, weight, bias, activation,
+                                      conv_state_indices=slots, validate_data=False, out=target)[0]
+    else:
+        from radiance_gdn import conv_update
+
+        head = 128
+        q, k, v = expected_parts
+        if q.numel() != k.numel() or q.numel() % head or v.numel() % head:
+            raise ValueError("unsupported split head geometry")
+        selected = torch.tensor([accepted], dtype=torch.int32, device=device)
+        starts = torch.tensor([0, m], dtype=torch.int32, device=device)
+        actual = conv_update(projs, weight, bias, state, depth, slots, selected,
+                             starts, 1, m, v.numel() // head, q.numel() // head, m)
+        result = torch.cat([part[offset].reshape(-1) for part in actual])
+    result = result.detach().cpu().contiguous()
+    if capture_state:
+        return result, state[1].detach().cpu().contiguous()
+    return result
+
+
+def serial_controls(entry, parts, expected):
+    separated = replay(entry, parts, "control", separate_output=True)
+    linear = replay(entry, parts, "control", activation=None, separate_output=True)
+    window = torch.cat((entry["history"], entry["current"][:, None]), dim=-1).double().numpy()
+    bias = 0.0 if entry["bias"] is None else entry["bias"].double().numpy()
+    wide = bias + np.sum(window * entry["weight"].double().numpy(), axis=1)
+    rounded_linear = round_finite_bf16(wide)
+    from_native_linear = linear.double().numpy()
+
+    def different(a, b):
+        return int((a.view(torch.int16) != b.view(torch.int16)).sum())
+
+    return {
+        "separate_output_vs_captured": different(separated, expected),
+        "no_activation_vs_rounded_fp64_sum": different(linear, rounded_linear),
+        "silu_from_rounded_native_sum_vs_captured": different(
+            round_finite_bf16(from_native_linear / (1 + np.exp(-from_native_linear))), expected,
+        ),
+    }
+
+
+def single_row_experiment(root, entry, parts, rank, pos):
+    _, verifier = load(root, "mtp", rank, pos)
+    stock, stock_state = replay(entry, parts, "control", capture_state=True)
+    candidate, candidate_state = replay(
+        entry, parts, "control", single_row_r4d=True, capture_state=True,
+    )
+    logical_next = torch.cat((entry["history"][:, 1:], entry["current"][:, None]), dim=-1)
+    return {
+        "candidate_vs_verifier_different": int((candidate.view(torch.int16) != verifier.view(torch.int16)).sum()),
+        "candidate_vs_stock_different": int((candidate.view(torch.int16) != stock.view(torch.int16)).sum()),
+        "stock_state_equals_logical_next": digest(stock_state) == digest(logical_next),
+        "candidate_state_equals_stock": digest(candidate_state) == digest(stock_state),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_root", type=Path)
+    parser.add_argument("--serial-controls", action="store_true")
+    parser.add_argument("--single-row-r4d", action="store_true")
+    args = parser.parse_args()
+    output = []
+    for rank in (0, 1):
+        torch.cuda.set_device(rank)
+        if torch.cuda.get_device_properties(rank).gcnArchName.split(":")[0] != "gfx1201":
+            raise ValueError("native convolution replay requires gfx1201")
+        for pos in (14, 26):
+            for mode in ("control", "mtp"):
+                entry, expected = load(args.run_root, mode, rank, pos)
+                path = args.run_root / "capture" / mode / f"conv-rank{rank}-pos{pos}.pt"
+                parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
+                actual = replay(entry, parts, mode)
+                row = dict(rank=rank, position=pos, mode=mode,
+                           cells=actual.numel(), exact=digest(actual) == digest(expected),
+                           different_words=int((actual.view(torch.int16)
+                                                != expected.view(torch.int16)).sum()))
+                if args.serial_controls and mode == "control":
+                    if not row["exact"]:
+                        raise ValueError("cannot compare controls against an inexact native replay")
+                    row["serial_controls"] = serial_controls(entry, parts, expected)
+                if args.single_row_r4d and mode == "control":
+                    if not row["exact"]:
+                        raise ValueError("single-row experiment requires an exact serial replay")
+                    row["single_row_r4d"] = single_row_experiment(args.run_root, entry, parts, rank, pos)
+                output.append(row)
+    print(json.dumps(output, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,58 @@
+{
+  "run": "ie026-flash-next-tiered-1knXHnYL",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "model_checkpoint_revision": "972a926e3fd756ff4e53cd6904e42a1a2b294e9e",
+  "gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "platform": "gfx1201",
+  "container_memory_gib": 44,
+  "container_memory_plus_swap_gib": 44,
+  "cpu_limit": 4,
+  "graph_profile": "PIECEWISE capture size 1",
+  "config_sha256": {
+    "target/launch.sh": "029a14930b6b50e06d4d9e91692d740297cebc893a56804a23d6433dc9bdf4ed",
+    "target/arguments.json": "586653722e9b064d6f804d8c5525c1bcf7b9dadbdc508d017c396fd2673d8a8d",
+    "target/env": "0827c3389a7f430b0e9d1ed5bcf4ec926813ae0094302e62e0626c5a93f0fe93",
+    "gate/replay.py": "489a9370949f72ca564f6e225c29575266b96711a1e7df3070a93d1ec80df74d"
+  },
+  "fixtures_sha256": {
+    "sequence-0-512.json": "ab23e1ffb19fb3182155187c777abb75cdd595107bb143b4850bd6cedc6f0b9b",
+    "sequence-1-json.json": "5e1baa80dc3cf0dee6f66b101bd53a6438fea8045dba124277f9d31d4b521715",
+    "sequence-n9-continuous.json": "a25b6cabcc06ed77c6e007a9f4324cffa1edfab51721221e97eb77b9668d908f"
+  },
+  "wire": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "scope": "Three preserved requests on the retained tiered runtime. No fresh holdout, live operand comparison, speculative verifier, TP1 or serving throughput qualification."
+}

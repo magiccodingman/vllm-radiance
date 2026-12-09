@@ -1,0 +1,86 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "full_input_differing_offsets": [],
+      "sampled_differing_offsets": {
+        "hip-input": [],
+        "qkvz": [],
+        "ba": [],
+        "post-conv": [],
+        "core": [
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "gate-z": [],
+        "normalized": [
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "attention-output": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ]
+      }
+    },
+    "1": {
+      "full_input_differing_offsets": [],
+      "sampled_differing_offsets": {
+        "hip-input": [],
+        "qkvz": [],
+        "ba": [],
+        "post-conv": [],
+        "core": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "gate-z": [],
+        "normalized": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ],
+        "attention-output": [
+          255,
+          511,
+          1023,
+          1422,
+          1423
+        ]
+      }
+    }
+  },
+  "run": "ie026-qwen4-layer2-gdn-urFWXqKX",
+  "reference": "ie026-ple-causal-bounded-i5NXXPbd",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "packed_rows": [
+    2718,
+    2725
+  ],
+  "focal_span_rows": 1424,
+  "sampled_offsets": [
+    0,
+    1,
+    31,
+    255,
+    511,
+    1023,
+    1422,
+    1423
+  ],
+  "observer_sha256": "193fe9a8dcd221503dbe7b66c2a18837c5540e2daef86ce3fca2049dde92c92f",
+  "assessor_sha256": "05a08c93bfde4eb4509a79afd52a6a1f2d5ca8058dd03b1031a738169fa5e10a",
+  "scope": "Layer-1 three-row PLE intervention active in both placements. Preserve all measured prior digests, fixed focal owner, and selected wire fields. Key peer scheduler IDs are fresh by design. Projections, convolution and recurrence are sampled; full intermediate operands and reference initial state are not yet authenticated."
+}

@@ -1,5 +1,7 @@
 # vllm-radiance
 
+[Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
+
 [![Docker Hub](https://img.shields.io/docker/v/magiccodingman/vllm-radiance?sort=semver&label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
 [![Docker Pulls](https://img.shields.io/docker/pulls/magiccodingman/vllm-radiance?logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
 
@@ -168,7 +170,7 @@ not enable `RADIANCE_NORMQUANT_FUSION` or `RADIANCE_FP8_STREAM` in production;
 see the [RX4 continuation report](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/MXFP4_RX4_CONTINUATION.md).
 The subsequent safe-kernel selection, FP8-KV calibration work, and complete
 RX5 negative results are recorded in the
-[RX5 continuation report](docs/MXFP4_RX5_FP8KV_CONTINUATION.md).
+[RX5 continuation report](docs/research/rdna4-mxfp4/MXFP4_RX5_FP8KV_CONTINUATION.md).
 
 ### Qwen3.5-35B-A3B Quark MXFP4
 
@@ -357,7 +359,7 @@ Standard cold-prefill throughput (prompt tokens / TTFT):
 | DFlash2 K7 — experimental | 4,044.1 | 4,456.5 | 4,280.8 |
 
 Actual median prompt lengths were **1,556 / 3,023.5 / 5,226**, not exact 2K/4K/7K.
-See the [publication report](docs/V030_PUBLICATION_20260922.md) for every mode's category
+See the [publication report](docs/research/vllm-0.30/V030_PUBLICATION_20260922.md) for every mode's category
 table, acceptance, per-request concurrency TPS, caveats and immutable artifacts.
 These are current platform results; older source/profile results are historical
 context, not an isolated “v0.30 improved by X%” experiment.
@@ -426,7 +428,7 @@ and an earlier mismatched combination caused sustained TP hangs.
 - [Stable vLLM v0.28 upgrade and qualification](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/V028_UPGRADE.md)
 - [Radiance 0.9.3 / libr4d 0.5.0 qualification](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/RADIANCE_093_R4D050_MXFP4.md)
 - [MXFP4/W4A8 implementation and validation](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/MXFP4_W4A8_R9700.md)
-- [RX4 MXFP4 continuation and qualification](docs/MXFP4_RX4_CONTINUATION.md)
+- [RX4 MXFP4 continuation and qualification](docs/research/rdna4-mxfp4/MXFP4_RX4_CONTINUATION.md)
 - [Compose capacity and prefix-cache qualification](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/COMPOSE_CAPACITY.md)
 - [DFlash2 optimization and correctness investigation](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/DFLASH2_OPTIMIZATION.md)
 - [XGrammar speculative-decoding backport](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/XGRAMMAR_SPECULATIVE_BACKPORT.md)

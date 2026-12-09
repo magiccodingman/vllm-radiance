@@ -1,0 +1,88 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "source_sha256": "afbb5305052c57b09d48f31b83274eef8c20879e0ffe26900b92a0cad15fa3f3",
+  "prior_capture": "hc-up-native-capture.json",
+  "canonical_payload": "hc-up-native-canonical-replay.json",
+  "completed_control_pairs": 2,
+  "exact_control_ids_returned_logprobs_and_cache": true,
+  "admitted": [
+    {
+      "rank": 0,
+      "m": 1737,
+      "indices": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "mix_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+    },
+    {
+      "rank": 1,
+      "m": 1737,
+      "indices": [
+        127,
+        639,
+        767,
+        895,
+        1023,
+        1151,
+        1535
+      ],
+      "mix_sha256": "633d06858f773ad165ad5a24bf64135bc4d2fd74f0e8cb39f15c5a4703126531"
+    }
+  ],
+  "disposition": "M1737 admitted on both ranks and matched independently qualified native mix. M1738 failed closed at full-operand custody. The failed pair returned HTTP 500 and has no scored downstream request output.",
+  "known_limit": "M1737 and M1738 were consecutive chunks of one probe wave. The first intervention can alter later history. The guard did not identify which M1738 operand changed, so the cause remains unverified.",
+  "scoped_trace": {
+    "0": {
+      "matched_coordinates": 24,
+      "changed": [
+        {
+          "stage": "hc-output-mix",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        },
+        {
+          "stage": "mlp-input",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        },
+        {
+          "stage": "mlp-output",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        }
+      ]
+    },
+    "1": {
+      "matched_coordinates": 24,
+      "changed": [
+        {
+          "stage": "hc-output-mix",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        },
+        {
+          "stage": "mlp-input",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        },
+        {
+          "stage": "mlp-output",
+          "layer": 0,
+          "start": 10560,
+          "end": 12296
+        }
+      ]
+    }
+  }
+}

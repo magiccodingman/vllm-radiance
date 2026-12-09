@@ -1,0 +1,67 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "run": "ie-025-qsa-scheduler-mask-2VM5Kg9T",
+  "passive_control": "qsa-long-competitive-k-span-natural.json",
+  "runner_hook_sha256": "cc4ad6dd66c85999983bab3921a3e34f446ab1c89bf637d1f15c3836312bba91",
+  "observer_sha256": "4d4c3ce82ad2fab5456e6b06a8f26eac8692f7fd5b2e6c7f292624a093041358",
+  "scope": "Real scheduler request ids, query starts and device positions before the runner call, measured in NONE prefill on the retained natural TP2 layer-11 fixture.",
+  "limits": "Mask observer only. The live intervention still uses the previously qualified eager K path. No PIECEWISE QSA replay or production changes.",
+  "frozen_wire": true,
+  "frozen_selector": true,
+  "ranks": {
+    "0": [
+      {
+        "arm": "baseline",
+        "packed": 2846,
+        "physical": 1422,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      },
+      {
+        "arm": "swap",
+        "packed": 2846,
+        "physical": 1422,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      },
+      {
+        "arm": "later-peer",
+        "packed": 2853,
+        "physical": 0,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      }
+    ],
+    "1": [
+      {
+        "arm": "baseline",
+        "packed": 2846,
+        "physical": 1422,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      },
+      {
+        "arm": "swap",
+        "packed": 2846,
+        "physical": 1422,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      },
+      {
+        "arm": "later-peer",
+        "packed": 2853,
+        "physical": 0,
+        "owned": 1424,
+        "mode": "NONE",
+        "slots": 2
+      }
+    ]
+  }
+}
