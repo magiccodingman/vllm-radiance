@@ -1,0 +1,268 @@
+{
+  "run": "ie026-a11-qsa-sparse-inputs-D3vT63q6",
+  "observer_revision": "faa5ee73",
+  "fingerprinters": {
+    "sparse-rank-0-step-000.json": "b7168e9861ace0d50d9182954f0ef350aa750af89d12d479cdb8c86fecad5367",
+    "sparse-rank-0-step-001.json": "316a871256871c0c8b23debedc38b1a336f2c5afc957c801611b7c21329b3ea7",
+    "sparse-rank-0-step-002.json": "bc0c5e8cbea5292d781416e0591c20e0972a7a243f5a038a78ac63ce056b08b3",
+    "sparse-rank-0-step-003.json": "f92d1c9d4e56bea8a075f92e37cdba6531a659d524b1c51ca77d73321f1792d6",
+    "sparse-rank-0-step-004.json": "7a976362e4edc3fa0df73f5d29f47859cd2c316703eff42691cbe87876c38588",
+    "sparse-rank-0-step-005.json": "be43dc21cb31e19feb2f58ab3c992ee4921f01d8eaf0a5f76760f78b89a6e8dc",
+    "sparse-rank-1-step-000.json": "1f1a4586e251a0cafea99f9376d42ca5fa7ccda98c09cf585a90ad54b60c8145",
+    "sparse-rank-1-step-001.json": "bc9f4db50053f3dabfaf26d31f93bedf272a7255f4615cda7b27dbabbed7aa73",
+    "sparse-rank-1-step-002.json": "380ea715d7b97fdf690bab34cb6e2bb4f1e61d128a846ac89580f5caaa4aa42e",
+    "sparse-rank-1-step-003.json": "3c13a2b8a3bee6e708553c98154ad8939c45daf20ad8647c6b3e78e5f62f5f77",
+    "sparse-rank-1-step-004.json": "7b8caf5b8464c584acab42c0ab99f31cbc6b88b98949c04d2ca562b0968222a2",
+    "sparse-rank-1-step-005.json": "1350e7cf4fcef9284a30e2e99beae35db06aacab28d1128c0e59195f38e25212"
+  },
+  "pairs": [
+    {
+      "rank": 0,
+      "rows": 2056,
+      "repeats": [
+        0,
+        1
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2055": []
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2056,
+      "repeats": [
+        0,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2055": [
+          "ordered_indices"
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2056,
+      "repeats": [
+        1,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [],
+        "2055": [
+          "ordered_indices"
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2164,
+      "repeats": [
+        0,
+        1
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "ordered_indices",
+          "output"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2164,
+      "repeats": [
+        0,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "k",
+          "membership",
+          "ordered_indices",
+          "output",
+          "v"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2164,
+      "repeats": [
+        1,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "k",
+          "membership",
+          "ordered_indices",
+          "output",
+          "v"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2056,
+      "repeats": [
+        0,
+        1
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [],
+        "2055": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2056,
+      "repeats": [
+        0,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2055": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2056,
+      "repeats": [
+        1,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2055": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2164,
+      "repeats": [
+        0,
+        1
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "ordered_indices",
+          "output"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2164,
+      "repeats": [
+        0,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "ordered_indices",
+          "output"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2164,
+      "repeats": [
+        1,
+        2
+      ],
+      "changed": {
+        "2050": [],
+        "2051": [
+          "ordered_indices",
+          "output"
+        ],
+        "2064": [
+          "ordered_indices",
+          "output"
+        ],
+        "2163": [
+          "ordered_indices",
+          "output"
+        ]
+      }
+    }
+  ],
+  "wire_sha256": "372b58d1323fc57c3043337c4e1dcb96c1203902f46cea685c3039a7055106cb"
+}
