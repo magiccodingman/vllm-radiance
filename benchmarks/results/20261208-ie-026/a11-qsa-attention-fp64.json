@@ -1,4 +1,15 @@
 {
+  "cleanup": {
+    "health_http": 200,
+    "lease_released": true,
+    "restored_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "runner_exit": 0,
+    "stream_chunks_content_finish": [
+      4,
+      2,
+      1
+    ]
+  },
   "interpretation": "Isolated A/B/A reproduces the prior order sensitivity; both permutations have nearly identical error against the independent FP64 reference. This does not establish a preferred production ordering or whole-model parity.",
   "matched_control": "ie026-a11-qsa-order-replay-GYLz8JtU",
   "observer_revision": "ae2a25cd",
@@ -73,5 +84,18 @@
     }
   ],
   "run": "ie026-a11-qsa-order-fp64-yLW6GiEz",
-  "scope": "Single layer-3 focal row at 2056 tokens, paged grouped-query attention, two verified permutations"
+  "scope": "Single layer-3 focal row at 2056 tokens, paged grouped-query attention, two verified permutations",
+  "wire_receipt": {
+    "exact_token_pairs": 60,
+    "exact_top_pairs_by_length": {
+      "2016": 15,
+      "2056": 0,
+      "2164": 0,
+      "64": 15
+    },
+    "interpretation": "Both observer states retained the known long-row score variability. The response comparison does not isolate observer-induced drift at long lengths.",
+    "pairs_per_length": 15,
+    "sha256": "5ae15246e6c6c6aa9a58bfd09f43b53fb987a34c9d41ee5495c5a1b143caea01",
+    "total_pairs": 60
+  }
 }
