@@ -1,0 +1,59 @@
+{
+  "run": "ie026-a11-grouped-observer-eDVPfMxe",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "wire": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "paired": {
+    "logprob_compared": 12,
+    "logprob_differences": [],
+    "records_by_rank": {
+      "0": 32,
+      "1": 32
+    }
+  },
+  "observation": {
+    "rank_pairs_exact": 32,
+    "distinct_pseudonymous_owners": 2,
+    "graph": "FULL",
+    "real_rows": 4,
+    "padded_rows": 4,
+    "query_starts": [
+      0,
+      4
+    ],
+    "logit_offsets": [
+      0,
+      4
+    ],
+    "proposed_drafts": 3,
+    "frame_bundle_sha256": [
+      "9a6ba40e511d6ee40a0c7b759f6ab43836677800079a97359ed8b48bfbb84a68",
+      "5fdf8df9dac242f7827bb002d8b887e48ffa326649c2298d7d0fe3a793c2cdd9"
+    ]
+  },
+  "private_evidence_sha256": {
+    "off.jsonl": "0e7bb3f0bc395b53841131c2ea05888f5eabf372e7ea38f177716d42bcf6334d",
+    "on.jsonl": "54313abe106d8c0e77ca269d3fa7d879d8a8c8124391c060a173f62ae7fc1af2",
+    "model_runner.py": "3811bcdd83caa4e820c0924c880f5358c033eed488256b7a6e98bcf5c97e2bab",
+    "radiance_grouped_observer.py": "eab2a1f1be35a7d3b0524949b3795ff673f5b6dabfd4a2313f98f69103191a4f"
+  },
+  "restoration": {
+    "exit": 0,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "health": 200,
+    "lease_released": true
+  },
+  "limitations": [
+    "Single active request per recorded iteration, not mixed peers.",
+    "Host schedule and logits offsets only. Actual state indices, bytes and producer lineage unobserved.",
+    "No grouped admission or production acceptance."
+  ]
+}
