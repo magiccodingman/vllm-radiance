@@ -8,6 +8,7 @@ from pathlib import Path
 _COUNT = 0
 _LIMIT = 8
 _LENGTHS = {2016, 2056}
+_CUTOFF_ROWS = {(2056, 19): 2054, (2164, 7): 2055, (2164, 3): 2064}
 
 
 def observe(prefix, prefill, q, cache, table, owners, positions, lengths,
@@ -15,15 +16,24 @@ def observe(prefix, prefill, q, cache, table, owners, positions, lengths,
     global _COUNT
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     rows = q.shape[0]
-    if (not root or not prefill or ".layers.3." not in prefix or rows not in _LENGTHS
-            or row_end != rows or _COUNT >= _LIMIT
-            or not (Path(root) / "qsa-focal-enabled").is_file()):
+    if not root or not prefill or row_end != rows:
+        return
+    folder = Path(root)
+    if (folder / "qsa-cutoff-enabled").is_file():
+        row = next((position for (length, layer), position in _CUTOFF_ROWS.items()
+                    if rows == length and f".layers.{layer}." in prefix), None)
+        limit = 12
+    elif (folder / "qsa-focal-enabled").is_file() and rows in _LENGTHS and ".layers.3." in prefix:
+        row = rows - 1
+        limit = _LIMIT
+    else:
+        return
+    if row is None or row < row_start or _COUNT >= limit:
         return
 
     import torch
     import torch.distributed as dist
 
-    row = rows - 1
     local = row - row_start
     request = int(owners[row].item())
     position = int(positions[row].item())
@@ -55,7 +65,7 @@ def observe(prefix, prefill, q, cache, table, owners, positions, lengths,
         "score_sha256": digest(scores), "selected_indices": indices,
         "scores": scores.tolist(),
     }
-    with (Path(root) / f"qsa-rank-{rank}-step-{_COUNT:03}.json").open("x") as f:
+    with (folder / f"qsa-rank-{rank}-step-{_COUNT:03}.json").open("x") as f:
         json.dump(record, f, sort_keys=True)
         f.write("\n")
     _COUNT += 1
