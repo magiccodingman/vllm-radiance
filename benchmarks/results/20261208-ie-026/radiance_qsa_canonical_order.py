@@ -11,15 +11,16 @@ _COUNT = 0
 
 
 def canonicalize(prefix, prefill, rows, max_seq_len, table, owners, positions,
-                 visible, blocks, row_start, row_end, budget, ratio):
+                 visible, blocks, row_start, row_end, budget, ratio, logits=None):
     global _COUNT
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not root or not prefill or rows not in _LENGTHS:
         return
     root = Path(root)
     mutate = (root / "qsa-canonical-enabled").is_file()
+    tie_break = (root / "qsa-tie-break-enabled").is_file()
     observe_membership = (root / "qsa-membership-enabled").is_file()
-    if not mutate and not observe_membership:
+    if not mutate and not observe_membership and not tie_break:
         return
     import torch
     import torch.distributed as dist
@@ -44,12 +45,35 @@ def canonicalize(prefix, prefill, rows, max_seq_len, table, owners, positions,
         raise ValueError("stock QSA selection contains an invalid index")
     if bool(torch.any(ordered[:, 1:] == ordered[:, :-1]).item()):
         raise ValueError("stock QSA selection contains duplicate indices")
+    if tie_break:
+        if not mutate or logits is None or logits.shape[0] != rows:
+            raise ValueError("tie policy requires the matched canonical prefill trial")
+        scores = logits[first_competitive:]
+        columns = torch.arange(scores.shape[1], device=scores.device)
+        valid = columns[None, :] < visible[first_competitive:, None]
+        if bool(torch.any(valid & ~torch.isfinite(scores)).item()):
+            raise ValueError("tie trial requires finite visible scores")
+        # Stable score sorting matches the existing invariant-KV tie rule.
+        # Ascending logical IDs then give the same attention order as the sort-only control.
+        ranked = torch.argsort(scores.masked_fill(~valid, float("-inf")), dim=1,
+                               descending=True, stable=True)
+        canonical = torch.sort(ranked[:, :selected.shape[1]], dim=1).values
+        if not torch.equal(scores.gather(1, canonical).sort(dim=1).values,
+                           scores.gather(1, ordered.long()).sort(dim=1).values):
+            raise ValueError("tie policy would alter the stock-selected score multiset")
+    else:
+        canonical = ordered
     if _COUNT >= _LIMIT:
         raise ValueError("canonical QSA evidence exceeded the run limit")
     rank = dist.get_rank()
     record = {"rank": rank, "layer": prefix, "rows": rows, "first_competitive": first_competitive,
               "canonical_rows": rows - first_competitive,
-              "order": "ascending_logical_index" if mutate else "stock"}
+              "order": "ascending_logical_index" if mutate else "stock",
+              "score_ties": "ascending_logical_index" if tie_break else "stock"}
+    if tie_break:
+        record["membership_changed_rows"] = (
+            (canonical != ordered).any(dim=1).nonzero().flatten() + first_competitive
+        ).tolist()
     if observe_membership:
         # Both tensors are bounded by the authenticated competitive tail, at most 113 × 512.
         stock_rows = selected.detach().cpu().contiguous().numpy()
@@ -57,7 +81,7 @@ def canonicalize(prefix, prefill, rows, max_seq_len, table, owners, positions,
         record["stock_order_sha256"] = [hashlib.sha256(row.tobytes()).hexdigest() for row in stock_rows]
         record["membership_sha256"] = [hashlib.sha256(row.tobytes()).hexdigest() for row in sorted_rows]
     if mutate:
-        selected.copy_(ordered)
+        selected.copy_(canonical)
     with (root / f"canonical-rank-{rank}-event-{_COUNT:03}.json").open("x") as f:
         json.dump(record, f, sort_keys=True)
         f.write("\n")

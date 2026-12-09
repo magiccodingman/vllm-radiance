@@ -13,7 +13,7 @@ HOOK = """        from .radiance_qsa_canonical_order import canonicalize
         canonicalize(
             observer_prefix, has_prefill, rows, max_seq_len, page_table,
             token_to_req, query_positions, visible_blocks, blocks, row_start,
-            row_end, token_topk, compress_ratio,
+            row_end, token_topk, compress_ratio, logits,
         )
 """
 
