@@ -49,3 +49,32 @@ Capture producer identity and a block generation or equivalent
 lifetime proof before interpreting a matching physical slot as matching
 state. The CPU row checks do not admit grouped execution or establish
 state lineage.
+
+## Prefix and recurrent-state evidence
+
+The pinned AMD image's `mamba_hybrid.py` carries both its current
+Mamba state index and accepted-token count on the GPU. The fixed-width
+host row observer deliberately leaves those values unobserved. Its
+computed token count is the worker's CPU metadata and does not attest
+which state bytes the kernel consumed. The source SHA-256 is
+`babc5c8932d5579811c9e48b6dbfeff698ea4ea2a1e006c9d8da3d81ac413393`.
+
+Use a separate bounded state observation after the wire toggle passes.
+On each rank, capture the grouped request's resolved recurrent and
+convolution source block, accepted-token offset and copy destination
+before the first dependent forward. Match the producer's block
+generation and arithmetic policy from the allocation/cache side and
+check the consumer's actual indices using a private observation
+buffer. Prefix reuse across different requests is legitimate only if
+the observed prefix identity and producer policy match. Reusing a
+physical block after its generation changes is a stale-state negative.
+Keep rank, cache group and model/image binding in the evidence key.
+
+The pinned allocator `block_pool.py` has SHA-256
+`fd651362e8fb255b977970c403b211127fac89bddf06ddf86de7a4f92cc05b10`.
+Its lookup uses a prefix hash with a cache-group suffix. This lookup
+does not itself certify the producer arithmetic. Compare misses,
+hits across equivalent histories, and a reused physical block with a
+different generation. A live GPU observation must be tested for wire
+fidelity again if it introduces synchronization. Keep grouped
+certification closed until both producer and consumer are proven.
