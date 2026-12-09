@@ -24,3 +24,28 @@ The [A08 inventory](IE026_A08_INTEGRATION.md) gives the current admission
 limits. Four grouped verifier rows remain unsupported by the existing
 certificate. Archive compatibility, independent arithmetic, speculative
 parity and task quality have separate acceptance gates.
+
+## First observation boundary
+
+In AMD stock image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`,
+the installed `vllm/v1/worker/gpu/model_runner.py` has SHA-256
+`b5bde6b2a7f3db9bc9be6b8406907bd5c95d092d9a585c62cdb61c58fcf15a57`.
+Its `prepare_inputs` emits worker-order request IDs and CPU query
+offsets. The logits gather takes a suffix of each query span, using
+draft counts plus the model's bonus-token count. Record proposed
+and admitted drafts separately. The padded tail sits outside those
+spans. Use the [row validator](../../benchmarks/conformance/src/qwen_r9700_lab/verifier_row_ownership.py)
+to reject a foreign owner, padded row or prompt-only row before
+interpreting a capture.
+
+`prepare_attn` derives per-group slot mappings from request indices,
+query offsets and positions. It does not identify the arithmetic that
+produced the selected states. Trace the cache-manager allocation and
+reuse plus the Mamba block copy path independently. The installed
+`vllm/v1/worker/mamba_utils.py` has SHA-256
+`5817fa9505704a781dc487b1cf13626898519c1abc4ff4c1737932a939ff17c2`.
+Capture producer identity and a block generation or equivalent
+lifetime proof before interpreting a matching physical slot as matching
+state. The CPU row checks do not admit grouped execution or establish
+state lineage.
