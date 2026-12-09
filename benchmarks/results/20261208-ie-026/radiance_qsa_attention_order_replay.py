@@ -10,6 +10,26 @@ _ROWS = 2056
 _RATIO = 4
 _BLOCKS = 512
 _RAN = False
+_PASSIVE_COUNT = 0
+_PASSIVE_ROWS = {2056: (2050, 2051, 2055), 2164: (2050, 2051, 2064, 2163)}
+
+
+def sha(tensor):
+    import torch
+
+    return hashlib.sha256(tensor.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
+
+
+def resolve_pages(block_table, selected, page_size, pages):
+    import torch
+
+    if not selected or min(selected) < 0 or max(selected) // page_size >= block_table.numel():
+        raise ValueError("reference token outside owner page table")
+    logical = torch.tensor(sorted(selected), dtype=torch.long, device=block_table.device)
+    physical = block_table.index_select(0, logical // page_size).long()
+    if bool(((physical < 0) | (physical >= pages)).any()):
+        raise ValueError("reference token maps to an invalid physical page")
+    return physical, logical % page_size
 
 
 def focal_attention_fp64(query, keys, values, block_table, selected):
@@ -20,15 +40,9 @@ def focal_attention_fp64(query, keys, values, block_table, selected):
     pages, page_size, kv_heads, _ = keys.shape
     if not selected or len(set(selected)) != len(selected) or heads % kv_heads:
         raise ValueError("invalid grouped-query reference geometry")
-    if min(selected) < 0 or max(selected) // page_size >= block_table.numel():
-        raise ValueError("reference token outside owner page table")
     if (2 * len(selected) * dim + heads * (dim + len(selected))) * 8 > 16 * 1024**2:
         raise ValueError("reference working tensors exceed focal scratch limit")
-    logical = torch.tensor(sorted(selected), dtype=torch.long, device=block_table.device)
-    physical = block_table.index_select(0, logical // page_size).long()
-    if bool(((physical < 0) | (physical >= pages)).any()):
-        raise ValueError("reference token maps to an invalid physical page")
-    offset = logical % page_size
+    physical, offset = resolve_pages(block_table, selected, page_size, pages)
     groups = query.detach().to(device="cpu", dtype=torch.float64).reshape(kv_heads, -1, dim)
     outputs = []
     for head, group in enumerate(groups):
@@ -45,9 +59,42 @@ def focal_attention_fp64(query, keys, values, block_table, selected):
     return result
 
 
+def observe_sparse_inputs(q, k, v, indices, block_table, owners, stock, root):
+    global _PASSIVE_COUNT
+    import torch
+    import torch.distributed as dist
+
+    rows = q.shape[0]
+    if torch.cuda.is_current_stream_capturing() or block_table.shape[0] != 1 or _PASSIVE_COUNT >= 6:
+        raise ValueError("sparse witness requires six isolated eager single-owner prefills")
+    pages, page_size, heads, dim = k.shape
+    record = {"rank": dist.get_rank(), "rows": rows, "positions": {}}
+    for position in _PASSIVE_ROWS[rows]:
+        selected = [item for item in indices[position].tolist() if item >= 0]
+        if (int(owners[position].item()) != 0 or len(set(selected)) != len(selected)
+                or len(selected) * heads * dim * (k.element_size() + v.element_size()) > 16 * 1024**2):
+            raise ValueError("sparse witness selection or scratch bound rejected")
+        physical, offset = resolve_pages(block_table[0], selected, page_size, pages)
+        record["positions"][str(position)] = {
+            "q_sha256": sha(q[position]),
+            "ordered_indices_sha256": sha(indices[position]),
+            "membership_sha256": hashlib.sha256(json.dumps(sorted(selected)).encode()).hexdigest(),
+            "k_sha256": sha(k.view(torch.uint8)[physical, offset]),
+            "v_sha256": sha(v.view(torch.uint8)[physical, offset]),
+            "output_sha256": sha(stock[position]),
+        }
+    with (root / f"sparse-rank-{record['rank']}-step-{_PASSIVE_COUNT:03}.json").open("x") as out:
+        json.dump(record, out, sort_keys=True)
+        out.write("\n")
+    _PASSIVE_COUNT += 1
+
+
 def replay(layer, operation, q, k, v, indices, block_table, owners, stock):
     global _RAN
     path = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (path and q.shape[0] in _PASSIVE_ROWS and getattr(layer, "layer_name", None) == _LAYER
+            and (Path(path) / "qsa-sparse-inputs-enabled").is_file()):
+        observe_sparse_inputs(q, k, v, indices, block_table, owners, stock, Path(path))
     if (_RAN or not path or q.shape[0] != _ROWS or getattr(layer, "layer_name", None) != _LAYER
             or not (Path(path) / "qsa-order-replay-enabled").is_file()):
         return
@@ -86,9 +133,6 @@ def replay(layer, operation, q, k, v, indices, block_table, owners, stock):
         operation(q, k, v, variant, block_table, owners, out)
         snapshots.append(out[-1].detach().cpu().clone())
     first, second, repeated = snapshots
-
-    def sha(tensor):
-        return hashlib.sha256(tensor.contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
 
     left_words = first.contiguous().view(torch.int16)
     right_words = second.contiguous().view(torch.int16)
