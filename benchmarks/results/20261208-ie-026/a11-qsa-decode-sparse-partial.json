@@ -1,0 +1,11 @@
+{
+  "run": "ie026-a11-qsa-decode-sparse-xTrYLa3z",
+  "source": "a830bc01",
+  "fidelity_sha256": "05721d64c0e4bd987249c5ba518a6d78c8d47dfba1d49f6aea0ab322b63f5f04",
+  "capture_gate": {"expected": 24, "observed": 20, "passed": false},
+  "records_per_rank_by_position": {"2056": 2, "2057": 2, "2164": 3, "2165": 3},
+  "complete_2164_prompt_cells": {"pairs": 12, "order_and_output_changed": 11, "order_only_changed": 1},
+  "partial_2056_prompt_cells": {"pairs": 4, "order_and_output_changed": 4},
+  "q_selected_kv_and_membership_changes": 0,
+  "interpretation": "Captured decode samples link sparse output changes to selection order with identical Q, selected logical K/V and membership fingerprints. The 2,056-prompt cells are incomplete and the overall witness gate remains failed."
+}
