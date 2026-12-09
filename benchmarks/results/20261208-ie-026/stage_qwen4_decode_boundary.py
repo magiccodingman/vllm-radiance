@@ -13,11 +13,11 @@ def replace_once(text, source, target):
     return text.replace(source, target, 1)
 
 
-def stage(model, runner):
+def stage_model(model, observer="ie026_qwen4_decode_boundary"):
     if sha256(model.encode()).hexdigest() != MODEL_SHA256:
         raise ValueError("Qwen4 model source differs from the packaged witness")
     model = replace_once(model, "        attn_hc = self.attn_hyper_connection\n",
-                         """        from ie026_qwen4_decode_boundary import observe
+                         f"""        from {observer} import observe
 
         observe(self.layer_idx, "entry", hidden_states, positions, self.use_hc_sequence_parallel)
         attn_hc = self.attn_hyper_connection
@@ -43,6 +43,11 @@ def stage(model, runner):
                          '''        observe(self.layer_idx, "mlp-output", mlp_out, positions, self.use_hc_sequence_parallel)
         return hidden_states, mlp_out, injection
 ''')
+    return model
+
+
+def stage(model, runner):
+    model = stage_model(model)
     runner = replace_once(runner, "        with (projection_scope(input_batch, batch_desc.cg_mode.name),",
                           """        from ie026_qwen4_decode_boundary import before_forward, after_forward
 
