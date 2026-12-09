@@ -12,6 +12,39 @@ _BLOCKS = 512
 _RAN = False
 
 
+def focal_attention_fp64(query, keys, values, block_table, selected):
+    """Evaluate one GQA row in ascending logical order with FP64 CPU math."""
+    import torch
+
+    heads, dim = query.shape
+    pages, page_size, kv_heads, _ = keys.shape
+    if not selected or len(set(selected)) != len(selected) or heads % kv_heads:
+        raise ValueError("invalid grouped-query reference geometry")
+    if min(selected) < 0 or max(selected) // page_size >= block_table.numel():
+        raise ValueError("reference token outside owner page table")
+    if (2 * len(selected) * dim + heads * (dim + len(selected))) * 8 > 16 * 1024**2:
+        raise ValueError("reference working tensors exceed focal scratch limit")
+    logical = torch.tensor(sorted(selected), dtype=torch.long, device=block_table.device)
+    physical = block_table.index_select(0, logical // page_size).long()
+    if bool(((physical < 0) | (physical >= pages)).any()):
+        raise ValueError("reference token maps to an invalid physical page")
+    offset = logical % page_size
+    groups = query.detach().to(device="cpu", dtype=torch.float64).reshape(kv_heads, -1, dim)
+    outputs = []
+    for head, group in enumerate(groups):
+        # Index bytes for FP8, whose advanced indexing support varies by device.
+        key = keys.view(torch.uint8)[physical, offset, head].contiguous().view(keys.dtype)
+        value = values.view(torch.uint8)[physical, offset, head].contiguous().view(values.dtype)
+        key = key.to(device="cpu", dtype=torch.float64)
+        value = value.to(device="cpu", dtype=torch.float64)
+        probabilities = torch.softmax((group @ key.T) * dim**-0.5, dim=-1)
+        outputs.append(probabilities @ value)
+    result = torch.cat(outputs)
+    if not bool(torch.isfinite(result).all()):
+        raise ValueError("nonfinite focal attention reference")
+    return result
+
+
 def replay(layer, operation, q, k, v, indices, block_table, owners, stock):
     global _RAN
     path = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
@@ -67,6 +100,20 @@ def replay(layer, operation, q, k, v, indices, block_table, owners, stock):
         "max_abs_delta": float((first.float() - second.float()).abs().max().item()),
         "first_order_repeats_exactly": sha(first) == sha(repeated),
     }
+    if (root / "qsa-order-fp64-enabled").is_file():
+        if int(owners[-1].item()) != 0:
+            raise ValueError("FP64 reference requires focal ownership by the sole request")
+        reference = focal_attention_fp64(q[-1], k, v, block_table[0], expanded[0])
+        rounded = reference.to(dtype=stock.dtype).contiguous().view(torch.int16)
+        record["fp64_reference_sha256"] = sha(reference)
+        record["fp64_error"] = {
+            label: {
+                "max_abs": float((sample.double() - reference).abs().max()),
+                "l2": float(torch.linalg.vector_norm(sample.double() - reference)),
+                "different_rounded_words": int((sample.contiguous().view(torch.int16) != rounded).sum()),
+            }
+            for label, sample in (("first", first), ("second", second), ("stock", stock[-1].detach().cpu()))
+        }
     with (root / f"order-replay-rank-{rank}.json").open("x") as f:
         json.dump(record, f, sort_keys=True)
         f.write("\n")
