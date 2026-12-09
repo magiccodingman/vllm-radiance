@@ -1,0 +1,12 @@
+{
+  "run": "ie026-a11-qsa-target-only-y4Y08RML",
+  "matched_dflash_run": "ie026-a11-qsa-full-boundary-XDTj337e",
+  "configuration_delta": "Removed --speculative-config only after normalizing unique run paths; both TP2 enforce-eager with canonical prefill selector",
+  "fidelity_sha256": "556559187667062abd24d0ce921c8cadff72ff550b0d96f77cc458fc3a767469",
+  "within_target_exact_top_pairs_by_length": {"64": 15, "2016": 15, "2056": 0, "2164": 0},
+  "target_exact_token_pairs": 60,
+  "target_cross_arm_max_selected_delta": {"64": 0, "2016": 0, "2056": 0.0033748745918273926, "2164": 0.001735782134346664},
+  "target_vs_dflash_off_arm_exact_top_pairs_by_length": {"64": 0, "2016": 9, "2056": 0, "2164": 0},
+  "target_vs_dflash_off_arm_exact_token_pairs": 36,
+  "interpretation": "The long-prompt score drift persists in target-only decode, beginning at generated token two or three. DFlash2 is not necessary for this particular repeatability failure. The short 64-token-context cross-mode drift is distinct from the within-mode long-context witness."
+}
