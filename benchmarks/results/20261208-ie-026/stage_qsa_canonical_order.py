@@ -17,11 +17,17 @@ HOOK = """        from .radiance_qsa_canonical_order import canonicalize
         )
 """
 FLAG_ANCHOR = 'from os import getenv as _radiance_getenv\n'
-GRAPH_FLAG = '_RADIANCE_QSA_DEVICE_ORDER = _radiance_getenv("RADIANCE_QSA_RESEARCH_DEVICE_ORDER") == "1"\n'
+GRAPH_FLAG = """_RADIANCE_QSA_DEVICE_ORDER = _radiance_getenv("RADIANCE_QSA_RESEARCH_DEVICE_ORDER") == "1"
+_RADIANCE_QSA_GROUPED_PREFILL = _radiance_getenv("RADIANCE_QSA_RESEARCH_GROUPED_PREFILL") == "1"
+"""
 DEVICE_HOOK = """        if _RADIANCE_QSA_DEVICE_ORDER and not has_prefill and (token_topk, compress_ratio) == (2048, 4):
             from .radiance_qsa_canonical_order import ordered_competitive_blocks
 
             blocks.copy_(ordered_competitive_blocks(blocks, visible_blocks))
+        if _RADIANCE_QSA_GROUPED_PREFILL and has_prefill and (token_topk, compress_ratio) == (2048, 4):
+            from .radiance_qsa_canonical_order import canonical_competitive_prefill
+
+            blocks.copy_(canonical_competitive_prefill(blocks, visible_blocks, logits))
 """
 
 

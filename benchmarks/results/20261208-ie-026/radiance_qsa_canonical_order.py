@@ -21,6 +21,25 @@ def ordered_competitive_blocks(blocks, visible):
     return torch.where(visible[:, None] > blocks.shape[1], ordered, blocks)
 
 
+def canonical_competitive_prefill(blocks, visible, scores):
+    """Use exact score ranking, then logical order, on competitive rows."""
+    import torch
+
+    if (blocks.ndim != 2 or visible.shape != (blocks.shape[0],)
+            or scores.ndim != 2 or scores.shape[0] != blocks.shape[0]):
+        raise ValueError("QSA prefill tensors have incompatible row geometry")
+    if scores.shape[1] <= blocks.shape[1]:
+        return blocks
+    columns = torch.arange(scores.shape[1], device=scores.device)
+    valid = columns[None, :] < visible[:, None]
+    # Stable descending rank uses increasing block ID at a score tie.
+    # Visible columns form a prefix, so they also win valid -inf ties.
+    ranked = torch.argsort(scores.masked_fill(~valid, float("-inf")), dim=-1,
+                           descending=True, stable=True)
+    selected = torch.sort(ranked[:, :blocks.shape[1]], dim=-1).values.to(blocks.dtype)
+    return torch.where(visible[:, None] > blocks.shape[1], selected, blocks)
+
+
 def canonicalize_decode(root, prefix, table, owners, positions, visible, blocks, budget, ratio):
     """Fix the sparse traversal order while retaining the stock M1 block set."""
     global _DECODE_EVENTS
