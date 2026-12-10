@@ -5,6 +5,7 @@ from pathlib import Path
 
 HC_SHA256 = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
 MODEL_SHA256 = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
+GDN_SHA256 = "29b9a8059499896afac61d805905fa3c2527ae0d786a06ec293301c94631c59d"
 
 
 def replace_once(text, source, target):
@@ -64,6 +65,34 @@ def stage(model, runner):
         self.kv_connector.finish_forward()
 """)
     return model, runner
+
+
+def stage_gdn(gdn):
+    if sha256(gdn.encode()).hexdigest() != GDN_SHA256:
+        raise ValueError("GDN model source differs from the packaged witness")
+    from_probe = "from ie026_qwen4_prefill_boundary import gdn_tap"
+    for anchor, observations in (
+        ("        core_attn_out = self.norm(core_attn_out, z)\n",
+         (("core", "core_attn_out"), ("gate-z", "z"))),
+        ("            projected_states_qkvz = projected_states_qkvz.view(num_tokens, -1)\n",
+         (("input", "hidden_states"), ("qkvz", "projected_states_qkvz"), ("ba", "projected_states_ba"))),
+        ("        use_fused_gdn_spec_decode = (\n",
+         (("input", "hidden_states"), ("qkvz", "mixed_qkvz"), ("ba", "ba"))),
+        ("        query_spec, key_spec, value_spec = self.rearrange_mixed_qkv(mixed_qkv_spec)\n",
+         ()),
+    ):
+        indent = anchor[:len(anchor) - len(anchor.lstrip())]
+        calls = [f"{indent}{from_probe}\n"]
+        calls.extend(f'{indent}gdn_tap(self.prefix, "{name}", {value})\n' for name, value in observations)
+        if not observations:
+            calls.append(f'{indent}if mixed_qkv_non_spec is not None:\n')
+            calls.append(f'{indent}    gdn_tap(self.prefix, "post-conv", mixed_qkv_non_spec)\n')
+        gdn = replace_once(gdn, anchor, "".join(calls) + anchor)
+    output_projection = "        output, _ = self.out_proj(core_attn_out.flatten(-2))\n"
+    norm = "        core_attn_out = self.norm(core_attn_out, z)\n"
+    gdn = replace_once(gdn, norm + output_projection,
+                       norm + '        gdn_tap(self.prefix, "normalized", core_attn_out)\n' + output_projection)
+    return gdn
 
 
 def stage_hc(model, hc):

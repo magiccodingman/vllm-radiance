@@ -15,10 +15,12 @@ _count = 0
 _decode_count = 0
 DECODE_POSITIONS = (2056, 2057, 2164, 2165)
 MIXED_ROWS = (2164, 2168, 2292)
+_gdn_scope = None
+_gdn_count = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
-    global _count
+    global _count, _gdn_scope
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not root:
         return
@@ -59,6 +61,11 @@ def observe(layer, stage, value, positions, sequence_parallel):
     logical = positions.reshape(-1, rows).index_select(1, index)
     if not bool((logical == logical_index[None, :]).all().item()):
         raise ValueError("prefill boundary rows differ from expected logical positions")
+    if mixed and layer == 0:
+        if stage == "attention-input":
+            _gdn_scope = root, rows, coordinates, index
+        elif stage == "attention-output":
+            _gdn_scope = None
     raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
     hashes = {str(pos): hashlib.sha256(row.tobytes()).hexdigest() for pos, row in zip(coordinates, raw, strict=True)}
     rank = torch.distributed.get_rank()
@@ -74,6 +81,29 @@ def observe(layer, stage, value, positions, sequence_parallel):
         json.dump(record, out, sort_keys=True)
         out.write("\n")
     _count += 1
+
+
+def gdn_tap(prefix, stage, value):
+    """Fingerprint GDN tensors sharing the authenticated focal packing."""
+    global _gdn_count
+    if _gdn_scope is None or ".layers.0." not in "." + prefix:
+        return
+    import torch
+
+    root, rows, coordinates, index = _gdn_scope
+    if not (root / "qsa-mixed-gdn-enabled").is_file() or value.shape[0] != rows:
+        return
+    if value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024 or _gdn_count >= 72:
+        raise ValueError("GDN focal stage exceeds its scratch or event bound")
+    raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
+    rank = torch.distributed.get_rank()
+    report = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+              "row_shape": list(value.shape[1:]),
+              "row_sha256": {str(pos): hashlib.sha256(row.tobytes()).hexdigest()
+                             for pos, row in zip(coordinates, raw, strict=True)}}
+    with (root / f"mixed-gdn-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(report, sort_keys=True), file=out)
+    _gdn_count += 1
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
