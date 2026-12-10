@@ -58,12 +58,46 @@ def assess(low, high):
     return report
 
 
+def assess_grouped(solo, grouped):
+    arms = {}
+    fingerprints = {}
+    for label, folder, roles in (
+        ("solo", solo, {"focal"}),
+        ("grouped", grouped, {"focal", "peer"}),
+    ):
+        arms[label] = []
+        for sample in range(SAMPLES):
+            data = (folder / f"{sample}.json").read_bytes()
+            payload = json.loads(data)
+            if set(payload) != roles:
+                raise ValueError(f"unexpected request roles in {label} sample {sample}")
+            for role, row in payload.items():
+                if len(row["prompt_token_ids"]) != (2164 if role == "focal" else 128):
+                    raise ValueError(f"unexpected prompt extent for {label} {role}")
+                if len(row["token_ids"]) != OUTPUT_TOKENS:
+                    raise ValueError(f"unexpected output extent for {label} {role}")
+            arms[label].append(payload)
+            fingerprints[f"{label}/{sample}"] = hashlib.sha256(data).hexdigest()
+    focal_solo = [sample["focal"] for sample in arms["solo"]]
+    focal_grouped = [sample["focal"] for sample in arms["grouped"]]
+    peer = [sample["peer"] for sample in arms["grouped"]]
+    return {
+        "within_solo_focal": comparisons(combinations(focal_solo, 2)),
+        "within_grouped_focal": comparisons(combinations(focal_grouped, 2)),
+        "within_grouped_peer": comparisons(combinations(peer, 2)),
+        "solo_vs_grouped_focal": comparisons(product(focal_solo, focal_grouped)),
+        "wire_sha256": fingerprints,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("budget_2048", type=Path)
     parser.add_argument("budget_4096", type=Path)
+    parser.add_argument("--grouped", action="store_true", help="Compare solo and grouped request captures")
     args = parser.parse_args()
-    print(json.dumps(assess(args.budget_2048, args.budget_4096), indent=2))
+    method = assess_grouped if args.grouped else assess
+    print(json.dumps(method(args.budget_2048, args.budget_4096), indent=2))
 
 
 if __name__ == "__main__":

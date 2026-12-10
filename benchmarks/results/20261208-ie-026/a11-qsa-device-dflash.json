@@ -7,5 +7,6 @@
   "against_target_only": {"total_pairs": 36, "exact_tokens": 36, "exact_top_scores": 27, "only_nonexact_prompt_length": 64, "max_selected_logprob_delta": 0.0000006780028343200684},
   "runtime_graph": {"mode": "FULL", "unpadded_tokens": 4, "padded_tokens": 4, "observed_steps": 102},
   "speculative_metrics_window_totals": {"drafted": 276, "accepted": 258},
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
   "interpretation": "Exact same-mode output repeatability and FULL decode graph dispatch coexist in this panel. Server graph and speculation counts are aggregate windows, not per-request projection admissions. Grouped parity, wide geometry, sampled quality and performance remain open."
 }
