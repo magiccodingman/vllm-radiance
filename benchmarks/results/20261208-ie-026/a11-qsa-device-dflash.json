@@ -1,0 +1,11 @@
+{
+  "run": "ie026-a11-qsa-device-dflash-4svOkvwq",
+  "source": "582529a9",
+  "fidelity_sha256": "8174e4813a991006a2f06e2556d1727b0f079bd4bca35608d593bebe73e99f09",
+  "scope": "TP2 DFlash2 width three with canonical prefill and device-only decode ordering; 64, 2016, 2056 and 2164 prompt tokens; solo fresh requests",
+  "exact_within_mode_token_and_top_score_pairs": 60,
+  "against_target_only": {"total_pairs": 36, "exact_tokens": 36, "exact_top_scores": 27, "only_nonexact_prompt_length": 64, "max_selected_logprob_delta": 0.0000006780028343200684},
+  "runtime_graph": {"mode": "FULL", "unpadded_tokens": 4, "padded_tokens": 4, "observed_steps": 102},
+  "speculative_metrics_window_totals": {"drafted": 276, "accepted": 258},
+  "interpretation": "Exact same-mode output repeatability and FULL decode graph dispatch coexist in this panel. Server graph and speculation counts are aggregate windows, not per-request projection admissions. Grouped parity, wide geometry, sampled quality and performance remain open."
+}
