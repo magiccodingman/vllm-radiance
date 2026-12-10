@@ -25,32 +25,51 @@ def observe(layer, stage, value, positions, sequence_parallel):
     if positions.shape[-1] == 1 and (root / "qsa-decode-boundary-enabled").is_file():
         observe_decode(root, layer, stage, value, positions, sequence_parallel)
         return
+    mixed = (root / "qsa-mixed-boundary-enabled").is_file()
     full = (root / "qsa-full-boundary-enabled").is_file()
-    if layer not in range(40 if full else 4) or not (full or (root / "qsa-early-boundary-enabled").is_file()):
+    if layer not in range(40 if full or mixed else 4) or not (
+        full or mixed or (root / "qsa-early-boundary-enabled").is_file()
+    ):
         return
     rows = positions.shape[-1]
-    if rows not in POSITIONS:
+    if rows not in ((2164, 2168) if mixed else POSITIONS):
         return
 
     import torch
 
-    coordinates = POSITIONS[rows]
+    coordinates = POSITIONS[2164 if mixed else rows]
     if (sequence_parallel or torch.cuda.is_current_stream_capturing()
             or value.shape[0] != rows or positions.ndim not in (1, 2)
             or value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024
-            or _count >= (_LIMIT * 10 if full else _LIMIT)):
+            or _count >= (_LIMIT * 10 if full or mixed else _LIMIT)):
         raise ValueError("invalid or oversized Qwen4 prefill boundary witness")
-    index = torch.tensor(coordinates, device=value.device)
+    logical_index = torch.tensor(coordinates, device=value.device)
+    index = logical_index
+    if mixed:
+        text_positions = positions.reshape(-1, rows)
+        ends = (text_positions[0] == 2163).nonzero().flatten().tolist()
+        if len(ends) != 1 or ends[0] < 2163:
+            raise ValueError("the mixed trace does not have one complete focal prefill")
+        start = ends[0] - 2163
+        expected = torch.arange(2164, device=value.device)
+        if not bool((text_positions[:, start:start + 2164] == expected).all().item()):
+            raise ValueError("the mixed trace lost the contiguous focal history")
+        index = index + start
     logical = positions.reshape(-1, rows).index_select(1, index)
-    if not bool((logical == index[None, :]).all().item()):
+    if not bool((logical == logical_index[None, :]).all().item()):
         raise ValueError("prefill boundary rows differ from expected logical positions")
     raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
     hashes = {str(pos): hashlib.sha256(row.tobytes()).hexdigest() for pos, row in zip(coordinates, raw, strict=True)}
     rank = torch.distributed.get_rank()
     record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]), "row_sha256": hashes}
-    path = root / (f"full-boundary-rank-{rank}.jsonl" if full else f"early-rank-{rank}-event-{_count:03}.json")
-    with path.open("a" if full else "x") as out:
+    if mixed:
+        path = root / f"mixed-boundary-rank-{rank}.jsonl"
+    elif full:
+        path = root / f"full-boundary-rank-{rank}.jsonl"
+    else:
+        path = root / f"early-rank-{rank}-event-{_count:03}.json"
+    with path.open("a" if full or mixed else "x") as out:
         json.dump(record, out, sort_keys=True)
         out.write("\n")
     _count += 1
