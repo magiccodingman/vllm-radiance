@@ -39,18 +39,22 @@ def assess_decode(directory):
     return results
 
 
-def assess(directory, full=False):
+def assess(directory, full=False, mixed=False):
+    full = full or mixed
     order = [(layer, stage) for layer in range(40 if full else 4) for stage in STAGES]
+    coordinates_by_length = {2164: POSITIONS[2164], 2168: POSITIONS[2164]} if mixed else POSITIONS
     results = []
     for rank in (0, 1):
         if full:
-            path = directory / f"full-boundary-rank-{rank}.jsonl"
+            label = "mixed" if mixed else "full"
+            path = directory / f"{label}-boundary-rank-{rank}.jsonl"
             captures = [json.loads(line) for line in path.read_text().splitlines()]
         else:
             captures = [json.loads(path.read_text()) for path in sorted(directory.glob(f"early-rank-{rank}-event-*.json"))]
         if len(captures) != 6 * len(order):
             raise ValueError(f"incomplete rank {rank} prefill captures")
-        for length, coordinates in POSITIONS.items():
+        repeats_by_length = {}
+        for length, coordinates in coordinates_by_length.items():
             records = [capture for capture in captures if capture["rows"] == length]
             if len(records) != 3 * len(order):
                 raise ValueError(f"incomplete rank {rank} length {length} captures")
@@ -61,8 +65,16 @@ def assess(directory, full=False):
                     for event in repeat
                 ):
                     raise ValueError(f"invalid rank {rank} length {length} stage sequence")
-            for i, j in itertools.combinations(range(3), 2):
-                paired = list(zip(repeats[i], repeats[j], strict=True))
+            repeats_by_length[length] = repeats
+        geometries = itertools.combinations_with_replacement(coordinates_by_length, 2) if mixed else (
+            (length, length) for length in coordinates_by_length
+        )
+        for length, other in geometries:
+            coordinates = coordinates_by_length[length]
+            pairs = (itertools.combinations(range(3), 2) if length == other
+                     else itertools.product(range(3), repeat=2))
+            for i, j in pairs:
+                paired = list(zip(repeats_by_length[length][i], repeats_by_length[other][j], strict=True))
                 if any(a["dtype"] != b["dtype"] or a["row_shape"] != b["row_shape"] for a, b in paired):
                     raise ValueError("matched prefill descriptors differ")
                 first = {}
@@ -71,7 +83,10 @@ def assess(directory, full=False):
                         ({"layer": a["layer"], "stage": a["stage"]} for a, b in paired
                          if a["row_sha256"][position] != b["row_sha256"][position]), None
                     )
-                results.append({"rank": rank, "rows": length, "repeats": [i, j], "first_difference": first})
+                result = {"rank": rank, "rows": length, "repeats": [i, j], "first_difference": first}
+                if mixed:
+                    result["other_rows"] = other
+                results.append(result)
     return results
 
 
@@ -81,6 +96,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--decode", action="store_true")
+    mode.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
-    results = assess_decode(args.observations) if args.decode else assess(args.observations, args.full)
+    results = assess_decode(args.observations) if args.decode else assess(args.observations, args.full, args.mixed)
     print(json.dumps(results, indent=2))
