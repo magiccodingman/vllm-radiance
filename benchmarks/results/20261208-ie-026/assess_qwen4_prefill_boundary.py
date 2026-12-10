@@ -5,7 +5,7 @@ import itertools
 import json
 from pathlib import Path
 
-from ie026_qwen4_prefill_boundary import DECODE_POSITIONS, POSITIONS
+from ie026_qwen4_prefill_boundary import DECODE_POSITIONS, MIXED_ROWS, POSITIONS
 
 
 STAGES = ("entry", "attention-input", "attention-output", "mlp-hc-residual",
@@ -42,7 +42,7 @@ def assess_decode(directory):
 def assess(directory, full=False, mixed=False):
     full = full or mixed
     order = [(layer, stage) for layer in range(40 if full else 4) for stage in STAGES]
-    coordinates_by_length = {2164: POSITIONS[2164], 2168: POSITIONS[2164]} if mixed else POSITIONS
+    coordinates_by_length = {rows: POSITIONS[2164] for rows in MIXED_ROWS} if mixed else POSITIONS
     results = []
     for rank in (0, 1):
         if full:
@@ -53,10 +53,12 @@ def assess(directory, full=False, mixed=False):
             captures = [json.loads(path.read_text()) for path in sorted(directory.glob(f"early-rank-{rank}-event-*.json"))]
         if len(captures) != 6 * len(order):
             raise ValueError(f"incomplete rank {rank} prefill captures")
+        if any(event["rows"] not in coordinates_by_length for event in captures):
+            raise ValueError(f"unexpected rank {rank} prefill geometry")
         repeats_by_length = {}
         for length, coordinates in coordinates_by_length.items():
             records = [capture for capture in captures if capture["rows"] == length]
-            if len(records) != 3 * len(order):
+            if len(records) % len(order) or ((not mixed or length == MIXED_ROWS[0]) and len(records) != 3 * len(order)):
                 raise ValueError(f"incomplete rank {rank} length {length} captures")
             repeats = [records[i:i + len(order)] for i in range(0, len(records), len(order))]
             for repeat in repeats:
@@ -65,14 +67,17 @@ def assess(directory, full=False, mixed=False):
                     for event in repeat
                 ):
                     raise ValueError(f"invalid rank {rank} length {length} stage sequence")
-            repeats_by_length[length] = repeats
-        geometries = itertools.combinations_with_replacement(coordinates_by_length, 2) if mixed else (
+            if repeats:
+                repeats_by_length[length] = repeats
+        geometries = itertools.combinations_with_replacement(repeats_by_length, 2) if mixed else (
             (length, length) for length in coordinates_by_length
         )
         for length, other in geometries:
             coordinates = coordinates_by_length[length]
-            pairs = (itertools.combinations(range(3), 2) if length == other
-                     else itertools.product(range(3), repeat=2))
+            left_repeats = range(len(repeats_by_length[length]))
+            right_repeats = range(len(repeats_by_length[other]))
+            pairs = (itertools.combinations(left_repeats, 2) if length == other
+                     else itertools.product(left_repeats, right_repeats))
             for i, j in pairs:
                 paired = list(zip(repeats_by_length[length][i], repeats_by_length[other][j], strict=True))
                 if any(a["dtype"] != b["dtype"] or a["row_shape"] != b["row_shape"] for a, b in paired):

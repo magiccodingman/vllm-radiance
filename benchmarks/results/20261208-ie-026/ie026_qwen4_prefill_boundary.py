@@ -14,6 +14,7 @@ _LIMIT = 168  # Four layers, seven taps, six requests per rank.
 _count = 0
 _decode_count = 0
 DECODE_POSITIONS = (2056, 2057, 2164, 2165)
+MIXED_ROWS = (2164, 2168, 2292)
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -32,7 +33,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
     ):
         return
     rows = positions.shape[-1]
-    if rows not in ((2164, 2168) if mixed else POSITIONS):
+    if rows not in (MIXED_ROWS if mixed else POSITIONS):
         return
 
     import torch
