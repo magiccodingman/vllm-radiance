@@ -376,3 +376,24 @@ def stage_layer1_attention_intervention(hc):
                 intervene_hc_up("layer1-attention", lowrank, gate, history_positions,
                                 weight=self.input_mix_weight_up.weight)
 """)
+
+
+
+def stage_layer1_mlp_mix(model, hc):
+    """Observe the next MLP scope while retaining the layer-zero correction."""
+    old = "            mlp_history_positions=positions if self.layer_idx == 0 else None,\n"
+    model = replace_once(model, old,
+                         "            mlp_history_positions=positions if self.layer_idx in (0, 1) else None,\n"
+                         "            mlp_history_layer=self.layer_idx,\n")
+    hc = replace_once(hc, "*, mlp_history_positions=None,", "*, mlp_history_positions=None, mlp_history_layer=0,")
+    for stage, value in (("fused-route", "hidden_states"), ("combined", "hidden_states"),
+                         ("normalized", "xn"), ("down", "lowrank"), ("silu", "lowrank"),
+                         ("up", "gate"), ("output", "block_input")):
+        old = f'observe_mlp_mix_history("{stage}", {value}, mlp_history_positions)'
+        hc = replace_once(hc, old, old[:-1] + ", layer=mlp_history_layer)")
+    old = """            intervene_hc_up("mlp", lowrank, gate, mlp_history_positions,
+                            weight=self.input_mix_weight_up.weight)
+"""
+    hc = replace_once(hc, old, "            if mlp_history_layer == 0:\n" +
+                      "".join("    " + line for line in old.splitlines(keepends=True)))
+    return model, hc

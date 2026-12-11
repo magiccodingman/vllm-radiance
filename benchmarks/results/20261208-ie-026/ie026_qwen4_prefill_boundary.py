@@ -25,6 +25,7 @@ _mix_interventions = {"attention": 0, "mlp": 0, "layer1-attention": 0}
 _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
+_layer1_mlp_mix_count = 0
 _moe_history_count = 0
 
 
@@ -392,31 +393,35 @@ def observe_ple_bridge(stage, value, positions, sequence_parallel):
     _ple_count += 1
 
 
-def observe_mlp_mix_history(stage, value, positions):
+def observe_mlp_mix_history(stage, value, positions, *, layer=0):
     """Fingerprint layer-zero's MLP combine-and-mix without rerouting."""
-    global _mlp_mix_count
+    global _mlp_mix_count, _layer1_mlp_mix_count
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not directory:
         return
     root = Path(directory)
     rows = positions.shape[-1]
-    if rows not in MIXED_ROWS or not (root / "qsa-layer0-mlp-mix-enabled").is_file():
+    if rows not in MIXED_ROWS or not (root / f"qsa-layer{layer}-mlp-mix-enabled").is_file():
         return
     import torch
 
-    if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows or _mlp_mix_count >= 36:
+    count = _mlp_mix_count if layer == 0 else _layer1_mlp_mix_count
+    if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows or count >= 36:
         raise ValueError("invalid layer-zero MLP mix witness")
     start = focal_prefill_start(positions, rows)
     rank = torch.distributed.get_rank()
-    record = {"layer": 0, "rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+    record = {"layer": layer, "rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
               "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
-    if stage in ("silu", "up") and (root / "qsa-layer0-mlp-mix-replay-enabled").is_file():
+    if stage in ("silu", "up") and (root / f"qsa-layer{layer}-mlp-mix-replay-enabled").is_file():
         record["replay"] = retain_mix_replay(root, f"hc-{stage}", value, rows, start, rank,
-                                             event=_mlp_mix_count, prefix="mlp-mix")
-    with (root / f"layer0-mlp-mix-rank-{rank}.jsonl").open("a") as out:
+                                             event=count, prefix="mlp-mix" if layer == 0 else "layer1-mlp-mix")
+    with (root / f"layer{layer}-mlp-mix-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
-    _mlp_mix_count += 1
+    if layer == 0:
+        _mlp_mix_count += 1
+    else:
+        _layer1_mlp_mix_count += 1
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
