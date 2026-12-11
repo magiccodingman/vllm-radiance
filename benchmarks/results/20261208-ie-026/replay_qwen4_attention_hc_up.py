@@ -8,23 +8,29 @@ from pathlib import Path
 from replay_qwen4_hc_projection import digest
 
 
-WEIGHT_KEY = "model.language_model.layers.0.attn_hyper_connection.input_mix_weight_up.weight"
+WEIGHT_PREFIX = "model.language_model.layers.0"
+SITES = {
+    "attention": ("attention-mix", "mix", "attn_hyper_connection", "hc-"),
+    "mlp": ("layer0-mlp-mix", "mlp-mix", "mlp_hyper_connection", ""),
+}
 GEOMETRIES = (2164, 2168, 2292)
 
 
-def frames(root, rank):
+def frames(root, rank, site="attention"):
     groups = []
     pending = None
-    receipt = root / f"attention-mix-rank-{rank}.jsonl"
+    stem, prefix, _, stage_prefix = SITES[site]
+    receipt = root / f"{stem}-rank-{rank}.jsonl"
     if receipt.stat().st_size > 256 * 1024:
         raise ValueError("attention HC replay metadata exceeds bound")
     for line in receipt.read_text().splitlines():
         row = json.loads(line)
         stage = row["stage"]
-        if stage not in ("hc-silu", "hc-up"):
+        if stage not in (f"{stage_prefix}silu", f"{stage_prefix}up"):
             continue
+        stage = "hc-" + stage.removeprefix(stage_prefix)
         rows = row["rows"]
-        if row["rank"] != rank or row["layer"] != 0 or rows not in GEOMETRIES:
+        if row["rank"] != rank or row.get("layer", 0) != 0 or rows not in GEOMETRIES:
             raise ValueError("attention HC replay rank, layer, or geometry mismatch")
         part = row["replay"]
         start = part["focal_start"]
@@ -33,7 +39,7 @@ def frames(root, rank):
         extent = rows if stage == "hc-silu" else 128
         if (not 0 <= start <= rows - 2164 or row["dtype"] != "torch.bfloat16"
                 or part["shape"] != [extent, width] or row["row_shape"] != [width]
-                or filename != Path(filename).name or not filename.startswith(f"mix-rank{rank}-")
+                or filename != Path(filename).name or not filename.startswith(f"{prefix}-rank{rank}-")
                 or not filename.endswith(f"-{stage}.raw")):
             raise ValueError("invalid attention HC replay descriptor")
         path = root / filename
@@ -65,13 +71,14 @@ def frames(root, rank):
     return groups
 
 
-def load_weight(model):
+def load_weight(model, site="attention"):
     import torch
     from safetensors import safe_open
 
     index = json.loads((model / "model.safetensors.index.json").read_bytes())["weight_map"]
-    with safe_open(model / index[WEIGHT_KEY], framework="pt", device="cpu") as source:
-        weight = source.get_tensor(WEIGHT_KEY)
+    key = f"{WEIGHT_PREFIX}.{SITES[site][2]}.input_mix_weight_up.weight"
+    with safe_open(model / index[key], framework="pt", device="cpu") as source:
+        weight = source.get_tensor(key)
     if weight.shape != (8192, 256) or weight.dtype != torch.bfloat16 or not weight.is_contiguous():
         raise ValueError("unexpected attention HC-up checkpoint descriptor")
     return weight
@@ -240,6 +247,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--site", choices=SITES, default="attention")
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int)
     parser.add_argument("--exact-reference", action="store_true")
@@ -258,7 +266,7 @@ def main():
         parser.error("--intervention-plan requires --exact-reference")
     if args.exact_reference and (args.model is None or args.device is not None):
         parser.error("--exact-reference requires --model and executes on CPU")
-    groups = frames(args.capture, args.rank)
+    groups = frames(args.capture, args.rank, args.site)
     report = {"rank": args.rank, "geometry": [group[:2] for group in groups]}
     if args.device is not None:
         if args.model is None:
@@ -267,12 +275,13 @@ def main():
         from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
         torch.cuda.set_device(args.device)
-        weight = load_weight(args.model)
+        weight = load_weight(args.model, args.site)
         frozen = None
         if args.verify_full_history:
-            path = args.capture / f"attention-mix-rank-{args.rank}.jsonl"
+            stem, _, _, stage_prefix = SITES[args.site]
+            path = args.capture / f"{stem}-rank-{args.rank}.jsonl"
             frozen = [row["history"] for row in map(json.loads, path.read_text().splitlines())
-                      if row["stage"] == "hc-up"]
+                      if row["stage"] == f"{stage_prefix}up"]
             if len(frozen) != len(groups):
                 raise ValueError("full HC-up history set differs from captured executions")
         plan = [] if args.full_intervention_plan else None
@@ -283,7 +292,7 @@ def main():
         if plan is not None:
             report["full_intervention_plan"] = plan
     if args.exact_reference:
-        weight = load_weight(args.model)
+        weight = load_weight(args.model, args.site)
         plan = [] if args.intervention_plan else None
         report.update(weight_sha256=digest(weight),
                       exact_reference=exact_adjudication(groups, weight, plan=plan))

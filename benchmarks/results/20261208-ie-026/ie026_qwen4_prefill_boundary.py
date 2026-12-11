@@ -172,13 +172,14 @@ def observe_mix_history(stage, value, positions):
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, mix_history_span(root))}
     if stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
-        record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank)
+        record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank,
+                                             event=_mix_count)
     with (Path(root) / f"attention-mix-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _mix_count += 1
 
 
-def retain_mix_replay(root, stage, value, rows, start, rank):
+def retain_mix_replay(root, stage, value, rows, start, rank, *, event, prefix="mix"):
     """Retain only the packed inputs and first two focal output blocks."""
     import torch
 
@@ -190,7 +191,7 @@ def retain_mix_replay(root, stage, value, rows, start, rank):
     if selected.numel() * selected.element_size() > 2 * 1024**2:
         raise ValueError("attention HC replay exceeds the per-operand bound")
     data = selected.detach().view(torch.uint8).cpu().numpy().tobytes()
-    basename = f"mix-rank{rank}-event{_mix_count:02}-{stage}.raw"
+    basename = f"{prefix}-rank{rank}-event{event:02}-{stage}.raw"
     path = root / basename
     with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
         out.write(data)
@@ -328,6 +329,9 @@ def observe_mlp_mix_history(stage, value, positions):
     record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
               "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    if stage in ("silu", "up") and (root / "qsa-layer0-mlp-mix-replay-enabled").is_file():
+        record["replay"] = retain_mix_replay(root, f"hc-{stage}", value, rows, start, rank,
+                                             event=_mlp_mix_count, prefix="mlp-mix")
     with (root / f"layer0-mlp-mix-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _mlp_mix_count += 1
