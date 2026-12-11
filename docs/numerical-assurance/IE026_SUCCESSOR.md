@@ -115,3 +115,24 @@ compressed columns exceed the budget. Use a repeated same-operand
 score/selection capture at a sealed focus row to determine whether
 that is where differences originate. These thresholds and dispatch
 observations are test leads. They do not establish a QSA cause.
+
+## A12 concurrent DFlash2 causal checkpoint
+
+[IE-026-A12](https://docs.google.com/document/d/1qAxa5jAPGFs_roaV_8vkcqmVVdXpdMc1fw_yqytyI4o/edit)
+restores the concurrent Qwen4 investigation as the first hardware
+priority. [R54](https://docs.google.com/document/d/1W1osey7li-6a_xp-qG-nhvp0c452AWT1ljNavgEoNlo/edit)
+records the guarded run, restoration and limiting results. The
+[HC-up issue history](../known-issues/HC-UP-PLACEMENT-001.md) ties the
+live first differing operation to the existing operation family and
+independent integer BF16 oracle.
+
+The [prior causal comparison](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-full-causal.json)
+isolates the layer-zero drift through logical position 2048 for two
+M2292 mixed repetitions on both devices. The mixed M2168 cohort was
+absent, and the strict geometry gate stopped. Returned logprobs and
+later states still differed even where generated IDs agreed. The next
+comparison seals the entire 2,164-token focal prompt rather than
+extrapolating the truncated result across its final 115 positions.
+The targeted observer and arithmetic are diagnostic mounts, so the
+receipt cannot qualify installed package dispatch or the concurrent
+production configuration.
