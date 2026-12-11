@@ -258,37 +258,79 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
     span = mix_history_span(root) if full else 128
     if full and plan["span"] != span:
         raise ValueError("invalid HC-up intervention span")
-    focal = gate[start:start + span]
-    for value, key in ((lowrank, "input_sha256"), (focal, "gate_sha256")):
-        if mix_digest(value) != plan[key]:
-            raise ValueError(f"HC-up intervention witness mismatch: {key}")
-    updates = plan["updates"]
-    valid_count = 0 < len(updates) <= 2048 if full else len(updates) == 23
-    if not valid_count or len({(row, col) for row, col, _, _ in updates}) != len(updates):
-        raise ValueError("unexpected HC-up intervention extent")
-    for row, col, before, after in updates:
-        if not (0 <= row < span and 0 <= col < 8192 and 0 <= before <= 65535
-                and 0 <= after <= 65535 and before != after):
-            raise ValueError("invalid HC-up intervention word")
-    row_ids, col_ids, before, after = zip(*updates, strict=True)
-    index = (torch.tensor(row_ids, device=gate.device), torch.tensor(col_ids, device=gate.device))
-    word_view = focal.view(torch.int16)
-    actual = word_view[index].cpu().tolist()
-    if [word & 65535 for word in actual] != list(before):
-        raise ValueError("HC-up intervention site differs from frozen stock")
-    signed = [word if word < 32768 else word - 65536 for word in after]
-    word_view[index] = torch.tensor(signed, dtype=torch.int16, device=gate.device)
-    if word_view[index].cpu().tolist() != signed:
-        raise ValueError("HC-up intervention failed word readback")
-    actual_digest = mix_digest(focal) if full else None
-    if full and actual_digest != plan["expected_gate_sha256"]:
-        raise ValueError("HC-up intervention digest differs from exact plan")
+    actual_digest = apply_sealed_projection(lowrank, gate, plan, start, span, full=full)
     _mix_interventions[site] += 1
     with (root / f"{prefix}-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start,
                           "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"],
                           "canonical_gate_sha256": actual_digest}),
               file=out)
+
+def apply_sealed_projection(operand, output, plan, start, span, *, full):
+    """Verify attested operands, replace exact words, and read them back."""
+    import torch
+
+    focal = output[start:start + span]
+    for value, key in ((operand, "input_sha256"), (focal, "gate_sha256")):
+        if mix_digest(value) != plan[key]:
+            raise ValueError(f"projection intervention witness mismatch: {key}")
+    updates = plan["updates"]
+    valid_count = 0 < len(updates) <= 2048 if full else len(updates) == 23
+    if not valid_count or len({(row, col) for row, col, _, _ in updates}) != len(updates):
+        raise ValueError("unexpected projection intervention extent")
+    for row, col, before, after in updates:
+        if not (0 <= row < span and 0 <= col < output.shape[1] and 0 <= before <= 65535
+                and 0 <= after <= 65535 and before != after):
+            raise ValueError("invalid projection intervention word")
+    row_ids, col_ids, before, after = zip(*updates, strict=True)
+    index = (torch.tensor(row_ids, device=output.device), torch.tensor(col_ids, device=output.device))
+    word_view = focal.view(torch.int16)
+    actual = word_view[index].cpu().tolist()
+    if [word & 65535 for word in actual] != list(before):
+        raise ValueError("projection intervention site differs from frozen stock")
+    signed = [word if word < 32768 else word - 65536 for word in after]
+    word_view[index] = torch.tensor(signed, dtype=torch.int16, device=output.device)
+    if word_view[index].cpu().tolist() != signed:
+        raise ValueError("projection intervention failed word readback")
+    actual_digest = mix_digest(focal) if full else None
+    if full and actual_digest != plan["expected_gate_sha256"]:
+        raise ValueError("projection intervention digest differs from exact plan")
+    return actual_digest
+
+
+MOE_PROJECTION_SHAPES = {"router": (256, 2048), "shared-down_proj": (2048, 256),
+                         "shared-gate": (1, 2048)}
+
+
+def intervene_moe_projection(root, stage, module, operand, output, rank, rows, start):
+    import torch
+
+    path = root / f"moe-projection-plan-rank-{rank}.json"
+    if path.stat().st_size > 128 * 1024:
+        raise ValueError("oversized MoE projection plan")
+    receipt = json.loads(path.read_bytes())
+    site, = (item for item in receipt["sites"] if item["site"] == stage)
+    plans = site["full_intervention_plan"]
+    selected = [plan for plan in plans if plan["rows"] == rows]
+    if receipt["rank"] != rank or {plan["rows"] for plan in plans} != {2164, 2292}:
+        raise ValueError("invalid MoE projection plan scope")
+    if rows == 2168 and not selected:
+        return
+    plan, = selected
+    n, k = MOE_PROJECTION_SHAPES[stage]
+    weight = module.weight
+    if (weight.shape != (n, k) or operand.shape != (rows, k) or output.shape != (rows, n)
+            or any(value.dtype != torch.bfloat16 for value in (weight, operand, output))
+            or mix_digest(weight) != site["weight_sha256"]
+            or plan["start"] != start or plan["span"] != FOCAL_PROMPT_SPAN):
+        raise ValueError("MoE projection descriptor or weight differs from the sealed plan")
+    actual = apply_sealed_projection(operand, output, plan, start, FOCAL_PROMPT_SPAN, full=True)
+    with (root / f"moe-projection-intervention-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps({"rank": rank, "rows": rows, "start": start, "stage": stage,
+                          "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
+                          "stock_output_sha256": plan["gate_sha256"], "canonical_output_sha256": actual}),
+              file=out)
+
 
 def mix_digest(value):
     """Hash CPU transfers in at most 64-row chunks."""
@@ -402,6 +444,9 @@ def moe_history_trace(block, positions):
         case = _moe_history_count
         _moe_history_count += 1
         capture = (root / "qsa-layer0-moe-operands-enabled").is_file()
+        intervene = (root / "qsa-layer0-moe-projection-intervene-enabled").is_file()
+        if capture and intervene:
+            raise ValueError("MoE operand capture and substitution require separate runs")
         start = focal_prefill_start(positions, rows)
         rank = torch.distributed.get_rank()
         path = root / f"layer0-moe-rank-{rank}.jsonl"
@@ -424,9 +469,11 @@ def moe_history_trace(block, positions):
 
         def hook(stage):
             def observe(module, args, kwargs, output):
-                if capture and stage in ("router", "shared-down_proj", "shared-gate"):
+                linear = output[0] if isinstance(output, tuple) else output
+                if (capture or intervene) and stage in MOE_PROJECTION_SHAPES:
                     inputs = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
                     operand, = inputs
+                if capture and stage in MOE_PROJECTION_SHAPES:
                     tap(stage + "-input", operand, operand=stage != "shared-gate")
                     weight = module.weight
                     if case == 0:
@@ -435,7 +482,9 @@ def moe_history_trace(block, positions):
                             print(json.dumps({"rank": rank, "stage": stage, "dtype": str(weight.dtype),
                                               "shape": list(weight.shape), "stride": list(weight.stride()),
                                               "sha256": mix_digest(weight)}, sort_keys=True), file=out)
-                tap(stage, output[0] if isinstance(output, tuple) else output)
+                tap(stage, linear)
+                if intervene and stage in MOE_PROJECTION_SHAPES:
+                    intervene_moe_projection(root, stage, module, operand, linear, rank, rows, start)
             return observe
 
         handles = [block.gate.register_forward_hook(hook("router"), with_kwargs=True)]
