@@ -221,3 +221,19 @@ The complete geometry gate stopped, leaving the observed M2292 result
 as bounded causal evidence. Remaining investigation should cover the
 focal tail through position 2163 before attributing later differences
 to a new operation family.
+
+The [complete prompt pair](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-prompt-causal.json)
+used a [sealed 2,164-position plan](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-prompt-plan.json).
+Ninety additional disputed words were in the tail beyond the earlier
+span. The matched M2292 arms again converged to the canonical gate and
+matched layer-zero GDN input over the entire prompt. All sampled
+layer-zero differences cleared on both devices. At position 2048 the
+first remaining difference was layer 1 attention input. At the other
+five sampled positions it was layer 1 attention output. Both focal
+outputs retained their token IDs, while 29 selected scores still
+differed versus canonical solo. The maximum observed difference was
+0.0009542. Peer responses remained exact to stock. This isolates
+residual layer 1 behavior within the matched pair. M2168 remains
+absent and the strict full-panel gate still stops. Layer 1 materializes
+the pending residual, applies PLE, and then mixes the attention input,
+so those are distinct boundaries for the next passive observer.
