@@ -41,7 +41,7 @@ def matches_frozen(out, start, history):
                for block in history)
 
 
-def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0):
+def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0, inventory=False):
     import torch
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
@@ -74,14 +74,30 @@ def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0):
                 output = call(batch, device_weight, None)
                 routes[name] = matches_frozen(output, start, frozen)
                 if exact_plan and name == "rocm-unquantized":
-                    if not routes[name]:
+                    if routes[name]:
+                        arms.append((source["rows"], start, cpu_batch, output[start:start + 2164].clone()))
+                    elif not inventory:
                         raise ValueError(f"{site} exact plan requires full frozen stock output")
-                    arms.append((source["rows"], start, cpu_batch, output[start:start + 2164].clone()))
             cases.append({"sample": sample, "rows": source["rows"], "focal_start": start,
                           "stock_routes_matching": routes})
         result = {"site": site, "weight_sha256": receipt["sha256"], "weight_layout": layout,
                   "cases": cases}
-        if exact_plan:
+        if inventory and len(arms) != len(MATCHED):
+            result["plan_status"] = "stock-replay-mismatch"
+        elif inventory:
+            baseline = arms[0][3].view(torch.int16)
+            differences = torch.zeros_like(baseline, dtype=torch.bool)
+            for _, _, _, output in arms:
+                differences |= output.view(torch.int16) != baseline
+            count = int(differences.count_nonzero())
+            result["disputed_coordinates"] = count
+            if count == 0:
+                result["plan_status"] = "stock-invariant"
+            elif count > 2048:
+                result["plan_status"] = "exceeds-coordinate-bound"
+            else:
+                result["plan_status"] = "within-coordinate-bound"
+        if exact_plan and (not inventory or result["plan_status"] == "within-coordinate-bound"):
             from replay_qwen4_attention_hc_up import make_full_plan
 
             result["full_intervention_plan"] = make_full_plan(arms, weight, matched_pair=True)
@@ -97,6 +113,9 @@ if __name__ == "__main__":
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
     parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--inventory", action="store_true")
     args = parser.parse_args()
+    if args.inventory and not args.exact_plan:
+        parser.error("--inventory requires --exact-plan")
     print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.device,
-                            exact_plan=args.exact_plan, layer=args.layer), indent=2))
+                            exact_plan=args.exact_plan, layer=args.layer, inventory=args.inventory), indent=2))
