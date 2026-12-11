@@ -138,3 +138,15 @@ inputs under both observed routes and compare against the independent
 recurrence reference. If an operand changes earlier, trace that producer
 before changing the recurrent kernel. Require the wrong-owner and
 stale-state negative controls before treating a replay as causal.
+
+The [A12 layer-two matched replay](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-matched-replay.json)
+recovered full frozen stock outputs with authenticated checkpoint shards
+and identical logical focal inputs under M2164 and M2292. There were
+2,198 different QKVZ words on rank zero and 2,090 on rank one. On the
+123 disputed words independently adjudicated per rank, exact rounding
+favored solo/mixed/neither by 65/56/2 on rank zero and 55/60/8 on rank
+one. Neither stock geometry is an independent reference. Both exceed
+the existing sparse intervention coordinate limit. The next diagnostic
+uses the installed exact staged certificate in bounded 512-row tiles;
+the full correction must also pass exchange-of-peers, state and serving
+checks before any admission change.
