@@ -22,6 +22,7 @@ _mix_count = 0
 _mix_interventions = {"attention": 0, "mlp": 0}
 _ple_count = 0
 _mlp_mix_count = 0
+_moe_history_count = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -382,6 +383,7 @@ def moe_history_trace(block, positions):
 
     @contextmanager
     def trace():
+        global _moe_history_count
         directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
         if not directory or positions is None:
             yield lambda stage, value: None
@@ -395,23 +397,39 @@ def moe_history_trace(block, positions):
 
         if block.is_sequence_parallel or torch.cuda.is_current_stream_capturing():
             raise ValueError("native MoE trace requires unsharded eager execution")
+        if _moe_history_count >= 6:
+            raise ValueError("native MoE witness exceeds its event bound")
+        case = _moe_history_count
+        _moe_history_count += 1
+        capture = (root / "qsa-layer0-moe-operands-enabled").is_file()
         start = focal_prefill_start(positions, rows)
         rank = torch.distributed.get_rank()
         path = root / f"layer0-moe-rank-{rank}.jsonl"
         seen = set()
 
-        def tap(stage, value):
-            if stage in seen or len(seen) >= 10 or value.shape[0] != rows:
+        def tap(stage, value, *, operand=False):
+            if stage in seen or len(seen) >= 14 or value.shape[0] != rows:
                 raise ValueError("invalid MoE trace event or row geometry")
             seen.add(stage)
             record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
                       "row_shape": list(value.shape[1:]),
                       "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+            if operand:
+                record["operand"] = retain_moe_operand(root, value, rank, case, stage)
             with path.open("a") as out:
                 print(json.dumps(record, sort_keys=True), file=out)
 
         def hook(stage):
             def observe(module, args, output):
+                if capture and stage in ("router", "shared-down_proj", "shared-gate"):
+                    tap(stage + "-input", args[0], operand=stage != "shared-gate")
+                    weight = module.weight
+                    if case == 0:
+                        key = root / f"layer0-moe-weight-{stage}-rank-{rank}.json"
+                        with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+                            print(json.dumps({"rank": rank, "stage": stage, "dtype": str(weight.dtype),
+                                              "shape": list(weight.shape), "stride": list(weight.stride()),
+                                              "sha256": mix_digest(weight)}, sort_keys=True), file=out)
                 tap(stage, output[0] if isinstance(output, tuple) else output)
             return observe
 
@@ -429,3 +447,20 @@ def moe_history_trace(block, positions):
                 handle.remove()
 
     return trace()
+
+
+
+def retain_moe_operand(root, value, rank, case, stage):
+    """Write bounded BF16 packed operands in small transfers to private scratch."""
+    import torch
+
+    if value.ndim != 2 or value.dtype != torch.bfloat16 or value.numel() * 2 > 10 * 1024**2:
+        raise ValueError("unsupported packed MoE operand")
+    name = f"moe-rank{rank}-case{case}-{stage}.raw"
+    digest = hashlib.sha256()
+    with os.fdopen(os.open(root / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
+        for start in range(0, value.shape[0], 64):
+            raw = value[start:start + 64].detach().contiguous().view(torch.uint8).cpu().numpy()
+            digest.update(raw.tobytes())
+            out.write(raw)
+    return {"file": name, "sha256": digest.hexdigest(), "shape": list(value.shape)}
