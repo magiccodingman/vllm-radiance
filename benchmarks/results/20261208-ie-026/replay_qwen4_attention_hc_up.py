@@ -8,10 +8,11 @@ from pathlib import Path
 from replay_qwen4_hc_projection import digest
 
 
-WEIGHT_PREFIX = "model.language_model.layers.0"
+WEIGHT_PREFIX = "model.language_model.layers"
 SITES = {
-    "attention": ("attention-mix", "mix", "attn_hyper_connection", "hc-"),
-    "mlp": ("layer0-mlp-mix", "mlp-mix", "mlp_hyper_connection", ""),
+    "attention": ("attention-mix", "mix", "attn_hyper_connection", "hc-", 0),
+    "layer1-attention": ("layer1-attention-mix", "layer1-mix", "attn_hyper_connection", "hc-", 1),
+    "mlp": ("layer0-mlp-mix", "mlp-mix", "mlp_hyper_connection", "", 0),
 }
 GEOMETRIES = (2164, 2168, 2292)
 
@@ -19,7 +20,7 @@ GEOMETRIES = (2164, 2168, 2292)
 def frames(root, rank, site="attention"):
     groups = []
     pending = None
-    stem, prefix, _, stage_prefix = SITES[site]
+    stem, prefix, _, stage_prefix, layer = SITES[site]
     receipt = root / f"{stem}-rank-{rank}.jsonl"
     if receipt.stat().st_size > 256 * 1024:
         raise ValueError("attention HC replay metadata exceeds bound")
@@ -30,7 +31,7 @@ def frames(root, rank, site="attention"):
             continue
         stage = "hc-" + stage.removeprefix(stage_prefix)
         rows = row["rows"]
-        if row["rank"] != rank or row["layer"] != 0 or rows not in GEOMETRIES:
+        if row["rank"] != rank or row["layer"] != layer or rows not in GEOMETRIES:
             raise ValueError("attention HC replay rank, layer, or geometry mismatch")
         part = row["replay"]
         start = part["focal_start"]
@@ -76,7 +77,8 @@ def load_weight(model, site="attention"):
     from safetensors import safe_open
 
     index = json.loads((model / "model.safetensors.index.json").read_bytes())["weight_map"]
-    key = f"{WEIGHT_PREFIX}.{SITES[site][2]}.input_mix_weight_up.weight"
+    _, _, module, _, layer = SITES[site]
+    key = f"{WEIGHT_PREFIX}.{layer}.{module}.input_mix_weight_up.weight"
     with safe_open(model / index[key], framework="pt", device="cpu") as source:
         weight = source.get_tensor(key)
     if weight.shape != (8192, 256) or weight.dtype != torch.bfloat16 or not weight.is_contiguous():
@@ -287,7 +289,7 @@ def main():
         weight = load_weight(args.model, args.site)
         frozen = None
         if args.verify_full_history:
-            stem, _, _, stage_prefix = SITES[args.site]
+            stem, _, _, stage_prefix, _ = SITES[args.site]
             path = args.capture / f"{stem}-rank-{args.rank}.jsonl"
             frozen = [row["history"] for row in map(json.loads, path.read_text().splitlines())
                       if row["stage"] == f"{stage_prefix}up"]

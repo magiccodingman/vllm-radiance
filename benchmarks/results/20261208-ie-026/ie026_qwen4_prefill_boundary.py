@@ -176,9 +176,12 @@ def observe_mix_history(stage, value, positions, *, layer=0):
     record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, mix_history_span(root))}
-    if layer == 0 and stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
+    replay_marker = ("qsa-attention-mix-replay-enabled" if layer == 0
+                     else "qsa-layer1-attention-mix-replay-enabled")
+    if stage in ("hc-silu", "hc-up") and (Path(root) / replay_marker).is_file():
+        prefix = "mix" if layer == 0 else "layer1-mix"
         record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank,
-                                             event=_mix_count)
+                                             event=count, prefix=prefix)
     label = "attention-mix" if layer == 0 else "layer1-attention-mix"
     with (Path(root) / f"{label}-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
