@@ -387,3 +387,16 @@ which stock words disagree with the declared arithmetic. A subsequent
 joint correction can test the effect on expert selection, routed
 outputs and collective reduction. These are isolated plans and do
 not authorize a runtime contract change.
+
+The [live three-site intervention](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-joint.json)
+produced exact layer-zero MLP outputs across the complete focal prompt
+on both ranks and M2292 repeats. It retained the prior joint HC-up
+inputs and verified actual checkpoint weights, frozen outputs and
+canonical readbacks at all three MoE sites. Greedy tokens and peer
+responses matched. Focal logprobs still differed from joint solo on
+31 of 32 selected scores, with a maximum absolute delta of 0.0006072.
+M2168 stayed outside the canonical comparison. Layer-one residual
+combination now matches in all blocks, but the first independently
+different boundary is PLE output, in 33 of 34 blocks. The next
+isolated probe distinguishes lookup, projection, gate and convolution
+under the same frozen correction plan.
