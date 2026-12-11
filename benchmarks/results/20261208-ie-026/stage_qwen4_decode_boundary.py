@@ -132,6 +132,38 @@ def stage_hc(model, hc):
     return model, hc[:i] + body + hc[j:]
 
 
+
+def stage_attention_mix_history(model, hc):
+    """Add observation only to layer-zero attention's decomposed mix."""
+    if sha256(hc.encode()).hexdigest() != HC_SHA256:
+        raise ValueError("HyperConnection source differs from the packaged witness")
+    mix_call = "            hidden_states, block_input, injection = attn_hc.mix(hidden_states)\n"
+    model = replace_once(model, mix_call, """            if self.layer_idx == 0:
+                hidden_states, block_input, injection = attn_hc.mix(
+                    hidden_states, history_positions=positions)
+            else:
+                hidden_states, block_input, injection = attn_hc.mix(hidden_states)
+""")
+    start = hc.index("    def mix(")
+    stop = hc.index("    def combine_and_mix(", start)
+    body = replace_once(
+        hc[start:stop], "        self, hidden_states: torch.Tensor\n",
+        "        self, hidden_states: torch.Tensor, *, history_positions=None\n",
+    )
+    for anchor, stage, tensor in (
+        ("        if self.use_combine:\n", "hc-normalized", "xn"),
+        ("        lowrank = hc_silu", "hc-down", "lowrank"),
+        ("        if _RADIANCE_QWEN4_INVARIANT_KV:", "hc-silu", "lowrank"),
+        ("        block_input = hc_gate_mix", "hc-up", "gate"),
+    ):
+        body = replace_once(body, anchor, (
+            "        if history_positions is not None:\n"
+            "            from ie026_qwen4_prefill_boundary import observe_mix_history\n"
+            f'            observe_mix_history("{stage}", {tensor}, history_positions)\n'
+            + anchor
+        ))
+    return model, hc[:start] + body + hc[stop:]
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)

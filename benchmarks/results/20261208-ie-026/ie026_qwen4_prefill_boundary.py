@@ -17,6 +17,7 @@ DECODE_POSITIONS = (2056, 2057, 2164, 2165)
 MIXED_ROWS = (2164, 2168, 2292)
 _gdn_scope = None
 _gdn_count = 0
+_mix_count = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -49,14 +50,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
     logical_index = torch.tensor(coordinates, device=value.device)
     index = logical_index
     if mixed:
-        text_positions = positions.reshape(-1, rows)
-        ends = (text_positions[0] == 2163).nonzero().flatten().tolist()
-        if len(ends) != 1 or ends[0] < 2163:
-            raise ValueError("the mixed trace does not have one complete focal prefill")
-        start = ends[0] - 2163
-        expected = torch.arange(2164, device=value.device)
-        if not bool((text_positions[:, start:start + 2164] == expected).all().item()):
-            raise ValueError("the mixed trace lost the contiguous focal history")
+        start = focal_prefill_start(positions, rows)
         index = index + start
     logical = positions.reshape(-1, rows).index_select(1, index)
     if not bool((logical == logical_index[None, :]).all().item()):
@@ -126,6 +120,45 @@ def history_fingerprints(value, start, span):
         blocks.append({"start": offset, "stop": stop,
                        "sha256": hashlib.sha256(raw.tobytes()).hexdigest()})
     return blocks
+
+
+def focal_prefill_start(positions, rows):
+    import torch
+
+    text_positions = positions.reshape(-1, rows)
+    ends = (text_positions[0] == 2163).nonzero().flatten().tolist()
+    if len(ends) != 1 or ends[0] < 2163:
+        raise ValueError("mixed trace lacks the unique focal endpoint")
+    start = ends[0] - 2163
+    expected = torch.arange(2164, device=positions.device)
+    if not bool((text_positions[:, start:start + 2164] == expected).all().item()):
+        raise ValueError("mixed trace lacks the complete focal prefill")
+    return start
+
+
+def observe_mix_history(stage, value, positions):
+    """Record internal attention-mix boundaries separately from outer taps."""
+    global _mix_count
+    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not root or not (Path(root) / "qsa-attention-mix-history-enabled").is_file():
+        return
+    rows = positions.shape[-1]
+    if rows not in MIXED_ROWS:
+        return
+    import torch
+
+    if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows:
+        raise ValueError("attention-mix history requires unpadded eager rows")
+    if _mix_count >= 24:
+        raise ValueError("attention-mix witness exceeds its event bound")
+    start = focal_prefill_start(positions, rows)
+    rank = torch.distributed.get_rank()
+    record = {"layer": 0, "stage": stage, "rows": rows, "rank": rank,
+              "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
+              "history": history_fingerprints(value, start, 2049)}
+    with (Path(root) / f"attention-mix-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+    _mix_count += 1
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
