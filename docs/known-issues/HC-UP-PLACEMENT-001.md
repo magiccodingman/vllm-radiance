@@ -313,3 +313,13 @@ a second live attention HC-up occurrence. It uses the same bounded
 capture and replay machinery as the layer-zero attention and MLP
 sites. The full geometry and concurrent serving gates still require
 their own evidence.
+
+The [layer-one checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer1-attention-hc-plan.json)
+reproduced all frozen output blocks and independently rounded 1,466
+disputed words for each rank at the distinct layer-one attention
+weight. Live capture and isolated replay ran sequentially in one
+guarded lease: the model worker stopped and both GPUs were verified
+idle before the replay container launched. The prior endpoint was
+restored once after the complete receipt. The two-geometry plan
+changes 766 solo and 751 mixed words to reach one canonical digest.
+The strict outer gate still lacks its M2168 observation.
