@@ -21,7 +21,14 @@ _gdn_count = 0
 _layer1_gdn_count = 0
 _mix_count = 0
 _layer1_mix_count = 0
-_mix_interventions = {"attention": 0, "mlp": 0, "layer1-attention": 0, "layer1-mlp": 0}
+HC_UP_SITES = {
+    "attention": ("qsa-attention-mix-full-intervene-enabled", "hc-up"),
+    "mlp": ("qsa-mlp-mix-full-intervene-enabled", "hc-up-mlp"),
+    "layer1-attention": ("qsa-layer1-attention-mix-intervene-enabled", "hc-up-layer1"),
+    "layer1-mlp": ("qsa-layer1-mlp-mix-intervene-enabled", "hc-up-layer1-mlp"),
+    "layer2-attention": ("qsa-layer2-attention-combine-intervene-enabled", "hc-up-layer2-attention"),
+}
+_mix_interventions = dict.fromkeys(HC_UP_SITES, 0)
 _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
@@ -273,12 +280,7 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
     if not directory:
         return
     root = Path(directory)
-    marker, prefix = {
-        "attention": ("qsa-attention-mix-full-intervene-enabled", "hc-up"),
-        "mlp": ("qsa-mlp-mix-full-intervene-enabled", "hc-up-mlp"),
-        "layer1-attention": ("qsa-layer1-attention-mix-intervene-enabled", "hc-up-layer1"),
-        "layer1-mlp": ("qsa-layer1-mlp-mix-intervene-enabled", "hc-up-layer1-mlp"),
-    }[site]
+    marker, prefix = HC_UP_SITES[site]
     full = (root / marker).is_file()
     if site != "attention" and not full:
         return
