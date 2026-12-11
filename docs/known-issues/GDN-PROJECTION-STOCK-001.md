@@ -150,3 +150,16 @@ the existing sparse intervention coordinate limit. The next diagnostic
 uses the installed exact staged certificate in bounded 512-row tiles;
 the full correction must also pass exchange-of-peers, state and serving
 checks before any admission change.
+
+The [certified tiled result](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-certified-tiled.json)
+matched the complete focal output across the two authentic packed
+geometries and matched all 187 independent sampled words per arm.
+The [layer-two live readback](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-joint.json)
+then applied the sealed result to only the 2,164 focal rows. The
+convolution, recurrent core, gate, normalization, and final attention
+output matched bit-for-bit on both ranks in both M2292 repeats.
+This establishes a local producer cause for the prior GDN drift.
+It leaves cache restore, natural grouped verification and serving
+performance as separate gates. The first sampled downstream mismatch
+moved to the layer-two MLP input. The focal logprobs still differ, even
+though greedy tokens and peer responses match.
