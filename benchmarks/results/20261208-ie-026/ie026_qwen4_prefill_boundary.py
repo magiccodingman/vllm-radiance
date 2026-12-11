@@ -294,7 +294,9 @@ def observe_mix_history(stage, value, positions, *, layer=0):
 def observe_attention_family(stage, value, positions, *, layer, site="attention"):
     """Hash bounded attention or MLP combine stages without changing dispatch."""
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not directory or layer not in (2, 3) or site not in ("attention", "mlp") or value is None:
+    if not directory or layer not in (2, 3) or site not in ("attention", "mlp", "qsa") or value is None:
+        return
+    if site == "qsa" and layer != 3:
         return
     root = Path(directory)
     rows = positions.shape[-1]
@@ -311,7 +313,8 @@ def observe_attention_family(stage, value, positions, *, layer, site="attention"
     path = root / f"{site}-family-layer{layer}-rank-{rank}.jsonl"
     if path.exists() and path.stat().st_size >= 512 * 1024:
         raise ValueError("attention family trace exceeds receipt bound")
-    if ((layer == 2 or site == "attention") and stage in ("combine-silu", "combine-up")
+    if (site != "qsa" and (layer == 2 or site == "attention")
+            and stage in ("combine-silu", "combine-up")
             and (root / f"qsa-layer{layer}-{site}-combine-replay-enabled").is_file()):
         with path.open() as history:
             count = sum(1 for _ in history)
