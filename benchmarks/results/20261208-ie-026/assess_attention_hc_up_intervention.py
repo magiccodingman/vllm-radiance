@@ -1100,12 +1100,14 @@ def assess_layer2_gdn_family(frozen, current, *, intervened=False):
     return {"scope": "layer-two GDN M2164/M2292", "intervened": intervened, "ranks": ranks, "wire": wire}
 
 
-def assess_layer2_mlp_family(frozen, current):
+def assess_layer2_mlp_family(frozen, current, *, intervened=False):
     """Localize the next layer-two difference after certified GDN output parity."""
+    from assess_grouped_wire import comparisons
+
     matched = (0, 1, 2, 4, 5)
     for sample in matched:
         leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
-        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+        if not intervened and (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
             raise ValueError("layer-two MLP observer changed a frozen response")
     ranks = []
     for rank in (0, 1):
@@ -1128,10 +1130,33 @@ def assess_layer2_mlp_family(frozen, current):
                 pending = []
         if pending or len(grouped) != 6:
             raise ValueError("incomplete layer-two MoE trace receipts")
+        stock_mix = read_lines(frozen, "mlp-family-layer2" + stem) if intervened else mix
+        if intervened:
+            receipt = json.loads((current / "observations" / f"hc-up-layer2-mlp-plan-rank-{rank}.json").read_text())
+            plans = {p["rows"]: p for p in receipt["full_intervention_plan"]}
+            events = read_lines(current, "hc-up-layer2-mlp-intervention" + stem)
+            sizes = tuple(mix[offset]["rows"] for offset in range(0, len(mix), len(stages)))
+            if (receipt["rank"] != rank or set(plans) != {2164, 2292}
+                    or len({p["expected_gate_sha256"] for p in plans.values()}) != 1
+                    or sizes[:3] != (2164,) * 3 or sizes[4:] != (2292, 2292)
+                    or tuple(e["rows"] for e in events) != tuple(size for size in sizes if size != 2168)):
+                raise ValueError("incomplete layer-two MLP certified readbacks")
+            for event in events:
+                plan = plans[event["rows"]]
+                if event != {"rank": rank, "rows": plan["rows"], "start": plan["start"],
+                             "updated_words": len(plan["updates"]),
+                             "stock_gate_sha256": plan["gate_sha256"],
+                             "canonical_gate_sha256": plan["expected_gate_sha256"]}:
+                    raise ValueError("layer-two MLP readback differs from sealed plan")
         observations = []
         for sample in matched:
             offset = sample * 280
-            if prior[offset:offset + 280] != decoder[offset:offset + 280]:
+            frozen_decoder = prior[offset:offset + 280]
+            trial_decoder = decoder[offset:offset + 280]
+            cutoff = next(i for i, row in enumerate(frozen_decoder)
+                          if (row["layer"], row["stage"]) == (2, "mlp-input"))
+            if (frozen_decoder[:cutoff] != trial_decoder[:cutoff]
+                    or (not intervened and frozen_decoder != trial_decoder)):
                 raise ValueError("layer-two MLP tracing changed frozen decoder fingerprints")
             at = sample * len(stages)
             arm = mix[at:at + len(stages)]
@@ -1139,6 +1164,8 @@ def assess_layer2_mlp_family(frozen, current):
             if (tuple(r["stage"] for r in arm) != stages
                     or any((r["rank"], r["rows"], r["layer"]) != (rank, rows, 2) for r in arm)):
                 raise ValueError("invalid layer-two MLP family stage sequence")
+            if stock_mix[at:at + 6] != arm[:6]:
+                raise ValueError("layer-two MLP stock gate or its producers differ")
             branches = grouped[sample]
             if (any((r["rank"], r["rows"]) != (rank, rows) for r in branches)
                     or [r["stage"] for r in branches] != [r["stage"] for r in grouped[0]]):
@@ -1147,6 +1174,8 @@ def assess_layer2_mlp_family(frozen, current):
                        for a, b in zip(mix[:len(stages)], arm, strict=True)}
             if changes["entry"]:
                 raise ValueError("layer-two attention output lost exact parity")
+            if intervened:
+                changes.pop("combine-up")  # This pre-readback tap remains stock.
             branch_changes = {a["stage"]: compare_history(a, b, span=2164)
                               for a, b in zip(grouped[0], branches, strict=True)}
             if branch_changes["final-output"] != changes["mlp-output"]:
@@ -1156,7 +1185,16 @@ def assess_layer2_mlp_family(frozen, current):
                                  "moe_changes": branch_changes,
                                  "moe_inputs_match": not changes["combine-output"]})
         ranks.append({"rank": rank, "observations": observations})
-    return {"scope": "layer-two MLP and MoE after exact GDN output", "ranks": ranks}
+    wire = []
+    if intervened:
+        solo = json.loads((current / "solo" / "0.json").read_text())["focal"]
+        for sample in (1, 2):
+            left, right = [json.loads((path / "grouped" / f"{sample}.json").read_text())
+                           for path in (frozen, current)]
+            wire.append({"sample": sample, "peer": comparisons([(left["peer"], right["peer"])])[0],
+                         "solo_vs_mixed": comparisons([(solo, right["focal"])])[0]})
+    return {"scope": "layer-two MLP and MoE after exact GDN output", "intervened": intervened,
+            "ranks": ranks, "wire": wire}
 
 
 def main():
@@ -1178,6 +1216,7 @@ def main():
     mode.add_argument("--layer2-gdn-family", action="store_true")
     mode.add_argument("--layer2-qkvz-joint", action="store_true")
     mode.add_argument("--layer2-mlp-family", action="store_true")
+    mode.add_argument("--layer2-mlp-joint", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -1187,8 +1226,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
-    if args.layer2_mlp_family:
-        print(json.dumps(assess_layer2_mlp_family(args.stock, args.candidate), indent=2))
+    if args.layer2_mlp_family or args.layer2_mlp_joint:
+        print(json.dumps(assess_layer2_mlp_family(args.stock, args.candidate,
+                                               intervened=args.layer2_mlp_joint), indent=2))
         return
     if args.layer2_gdn_family or args.layer2_qkvz_joint:
         print(json.dumps(assess_layer2_gdn_family(args.stock, args.candidate,
