@@ -262,7 +262,7 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
     _mix_interventions[site] += 1
     with (root / f"{prefix}-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start,
-                          "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"],
+                          "updated_words": len(plan["updates"]), "stock_gate_sha256": plan["gate_sha256"],
                           "canonical_gate_sha256": actual_digest}),
               file=out)
 
