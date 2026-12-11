@@ -398,3 +398,14 @@ The separate installed batch-invariant projection screen uses authentic
 layer-one MLP and layer-two attention weights and operands to test
 whether a whole-operation implementation can replace per-witness
 substitution under a separately evaluated numerical contract.
+
+The [installed batch-invariant GEMM screen](../../benchmarks/results/20261208-ie-026/a12-hcup-installed-invariant-screen.json)
+reproduced the frozen stock projections first, then checked the
+installed persistent GEMM on the same checkpoint weights and packed
+operands. It was repeatable across M2164/M2292 and packed-row reversal.
+The direct-rounding checks still failed at 845 of 1,499 disputed
+coordinates on the layer-one MLP and 733 of 1,269 at the layer-two
+attention combine, on both ranks and geometries. The 64 fixed held-out
+coordinates per site matched. This demonstrates why an invariance-only
+check cannot qualify an implementation under the direct-rounded BF16
+contract. The screen skipped timing after the numerical gate failed.
