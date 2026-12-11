@@ -237,3 +237,14 @@ residual layer 1 behavior within the matched pair. M2168 remains
 absent and the strict full-panel gate still stops. Layer 1 materializes
 the pending residual, applies PLE, and then mixes the attention input,
 so those are distinct boundaries for the next passive observer.
+
+The [layer-one bridge trace](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-bridge.json)
+preserved the exact matched canonical responses and sampled
+fingerprints. In both M2292 repetitions and ranks, the separate layer-one
+entry tensor and pending injection matched canonical solo throughout
+the prompt. The pending layer-zero MLP output differed in all 34
+64-row blocks, beginning at [0,64). These producer differences predate
+residual combination and PLE. The earlier sampled layer-zero parity
+through six positions remains valid and did not cover the full MLP
+output history. Use complete layer-zero GDN and MLP producer history
+before attributing a fresh defect to PLE or to layer-one arithmetic.
