@@ -27,13 +27,13 @@ def groups(root, rank):
     return result
 
 
-def verify_operand(root, rank, sample, record):
+def verify_operand(root, rank, sample, record, *, prefix="moe", name=None):
     operand = record["operand"]
-    stage = record["stage"]
+    stage = record["stage"] if name is None else name
     rows = record["rows"]
     width, = record["row_shape"]
     start = record["focal_start"]
-    expected_name = f"moe-rank{rank}-case{sample}-{stage}.raw"
+    expected_name = f"{prefix}-rank{rank}-case{sample}-{stage}.raw"
     if (operand["file"] != expected_name or operand["shape"] != [rows, width]
             or not 0 <= start <= rows - 2164 or rows * width * 2 > 10 * 1024**2
             or record["dtype"] != "torch.bfloat16"):
