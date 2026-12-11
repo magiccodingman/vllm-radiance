@@ -65,7 +65,7 @@ def assess(frozen, current, *, layer=0):
     for rank in (0, 1):
         prior, observed = groups(frozen, rank, layer=layer), groups(current, rank, layer=layer)
         samples = []
-        prefix = "moe" if layer == 0 else "layer1-moe"
+        prefix = "moe" if layer == 0 else f"layer{layer}-moe"
         for sample in MATCHED:
             old, new = prior[sample], observed[sample]
             if any(new[stage] != item for stage, item in old.items()):
@@ -93,6 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("current", type=Path)
-    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     print(json.dumps(assess(args.frozen, args.current, layer=args.layer), indent=2))

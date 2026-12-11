@@ -593,7 +593,7 @@ def moe_history_trace(block, positions, *, layer=0):
             raise ValueError("native MoE witness exceeds its event bound")
         case = _moe_history_count[layer]
         _moe_history_count[layer] += 1
-        capture = layer in (0, 1) and (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
+        capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
         intervene = layer in (0, 1) and (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
@@ -611,7 +611,7 @@ def moe_history_trace(block, positions, *, layer=0):
                       "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
             if operand:
                 record["operand"] = retain_packed_bf16(root, value, rank, case, stage,
-                                                       prefix="moe" if layer == 0 else "layer1-moe")
+                                                       prefix="moe" if layer == 0 else f"layer{layer}-moe")
                 record["focal_start"] = start
             elif capture and stage == "shared-gate-input":
                 record["packed_sha256"] = mix_digest(value)

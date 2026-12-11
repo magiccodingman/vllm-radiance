@@ -59,7 +59,7 @@ def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0, invento
             group = records[sample]
             source_name = "shared-down_proj-input" if site == "shared-down_proj" else "router-input"
             source = group[source_name]
-            operand = verify_operand(root, rank, sample, source, prefix="moe" if layer == 0 else "layer1-moe")
+            operand = verify_operand(root, rank, sample, source, prefix="moe" if layer == 0 else f"layer{layer}-moe")
             if site == "shared-gate" and group["shared-gate-input"]["packed_sha256"] != operand["sha256"]:
                 raise ValueError("shared scalar input differs from the retained router input")
             src = root / "observations" / source["operand"]["file"]
@@ -112,7 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--inventory", action="store_true")
     args = parser.parse_args()
     if args.inventory and not args.exact_plan:
