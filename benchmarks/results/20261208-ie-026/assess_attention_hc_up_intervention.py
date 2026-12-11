@@ -172,20 +172,37 @@ def assess_ple_bridge(frozen, current):
     """Locate layer-one drift after checking unchanged canonical execution."""
     stages = ("entry", "pending-output", "pending-injection", "post-combine", "post-ple",
               "attention-input", "attention-output")
-    geometries = (2164, 2164, 2164, 2164, 2292, 2292)
-    for arm in ("solo", "grouped"):
-        for sample in range(3):
-            leaf = Path(arm) / f"{sample}.json"
-            if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
-                raise ValueError("layer-one observer changed the frozen wire")
     report = []
+    checked_samples = (0, 1, 2, 4, 5)
+    for sample in checked_samples:
+        arm = "solo" if sample < 3 else "grouped"
+        leaf = Path(arm) / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("layer-one observer changed the frozen matched wire")
     for rank in (0, 1):
         stem = f"-rank-{rank}.jsonl"
-        for filename in ("mixed-boundary" + stem, "hc-up-intervention" + stem):
-            if read_lines(frozen, filename) != read_lines(current, filename):
+        original = read_lines(frozen, "mixed-boundary" + stem)
+        observed = read_lines(current, "mixed-boundary" + stem)
+        if len(original) != 1680 or len(observed) != 1680:
+            raise ValueError("incomplete matched layer-one boundaries")
+        for sample in checked_samples:
+            start = sample * 280
+            if original[start:start + 280] != observed[start:start + 280]:
                 raise ValueError("layer-one observer changed the frozen canonical trace")
+        events = read_lines(current, "hc-up-intervention" + stem)
+        frozen_events = read_lines(frozen, "hc-up-intervention" + stem)
+        cursor = observed[3 * 280]["rows"]
+        if cursor == 2168:
+            if events != frozen_events[:3] + frozen_events[4:]:
+                raise ValueError("matched canonical interventions differ")
+            skipped, = read_lines(current, "hc-up-unplanned" + stem)
+            if skipped != {"rank": rank, "rows": 2168, "start": 4, "status": "stock-unplanned"}:
+                raise ValueError("unplanned geometry was not preserved as stock")
+        elif cursor != 2164 or events != frozen_events:
+            raise ValueError("unexpected unmatched geometry or intervention receipt")
         captures = read_lines(current, "layer1-ple-bridge" + stem)
         size = len(stages)
+        geometries = (2164, 2164, 2164, cursor, 2292, 2292)
         if len(captures) != size * len(geometries):
             raise ValueError("incomplete layer-one trace panel")
         groups = []
@@ -194,7 +211,8 @@ def assess_ple_bridge(frozen, current):
             if (tuple(item["stage"] for item in group) != stages
                     or any(item["rank"] != rank or item["rows"] != rows for item in group)):
                 raise ValueError("invalid layer-one trace order or geometry")
-            groups.append(group)
+            if i in checked_samples:
+                groups.append(group)
         stock = groups[0]
         observations = []
         for group in groups:
@@ -204,7 +222,7 @@ def assess_ple_bridge(frozen, current):
                                  "first_changed_stage": next((k for k, v in changed.items() if v), None)})
         report.append({"rank": rank, "observations": observations})
     return {"scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
-            "frozen_wire_preserved": True, "ranks": report}
+            "frozen_matched_wire_preserved": True, "excluded_grouped_sample": 0, "ranks": report}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

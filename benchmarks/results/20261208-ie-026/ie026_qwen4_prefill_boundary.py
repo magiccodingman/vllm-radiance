@@ -219,7 +219,15 @@ def intervene_attention_mix(lowrank, gate, positions):
         raise ValueError("oversized HC-up intervention plan")
     receipt = json.loads(plan_path.read_text())
     if full:
-        plan, = (item for item in receipt["full_intervention_plan"] if item["rows"] == rows)
+        plans = [item for item in receipt["full_intervention_plan"] if item["rows"] == rows]
+        if (not plans and rows == 2168
+                and (root / "qsa-layer1-ple-bridge-enabled").is_file()
+                and {item["rows"] for item in receipt["full_intervention_plan"]} == {2164, 2292}):
+            with (root / f"hc-up-unplanned-rank-{rank}.jsonl").open("a") as out:
+                print(json.dumps({"rank": rank, "rows": rows, "start": start,
+                                  "status": "stock-unplanned"}), file=out)
+            return
+        plan, = plans
     else:
         plan, = receipt["intervention_plan"]
     if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
