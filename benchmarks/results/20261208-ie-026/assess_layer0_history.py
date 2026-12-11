@@ -8,8 +8,11 @@ from pathlib import Path
 from assess_layer2_recurrence_state import compare_history
 
 
-def assess_rank(path, rank):
-    stages = ("entry", "attention-input")
+OUTER_STAGES = ("entry", "attention-input")
+MIX_STAGES = ("hc-normalized", "hc-down", "hc-silu", "hc-up")
+
+
+def assess_rank(path, rank, stages=OUTER_STAGES):
     geometries = (2164, 2168, 2292)
     records = {(rows, stage): [] for rows in geometries for stage in stages}
     for line in path.read_text().splitlines():
@@ -20,7 +23,8 @@ def assess_rank(path, rank):
             records[row["rows"], row["stage"]].append(row)
     counts = {rows: len(records[rows, stages[0]]) for rows in geometries}
     if (counts[2164] < 3 or sum(counts.values()) != 6
-            or any(len(records[rows, stages[1]]) != count for rows, count in counts.items())):
+            or any(len(records[rows, stage]) != count
+                   for rows, count in counts.items() for stage in stages)):
         raise ValueError(f"incomplete layer-0 witness set: {counts}")
     result = {"solo_count": 3, "mixed_witnesses_by_geometry": {}}
     for rows in geometries:
@@ -44,9 +48,12 @@ def assess_rank(path, rank):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
+    parser.add_argument("--attention-mix", action="store_true")
     args = parser.parse_args()
+    stages = MIX_STAGES if args.attention_mix else OUTER_STAGES
+    prefix = "attention-mix" if args.attention_mix else "mixed-boundary"
     report = {
-        rank: assess_rank(args.observations / f"mixed-boundary-rank-{rank}.jsonl", rank)
+        rank: assess_rank(args.observations / f"{prefix}-rank-{rank}.jsonl", rank, stages)
         for rank in (0, 1)
     }
     print(json.dumps(report, indent=2))
