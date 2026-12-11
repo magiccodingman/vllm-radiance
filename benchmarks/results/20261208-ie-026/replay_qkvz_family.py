@@ -222,7 +222,8 @@ def screen_certified_tiled(inputs, weight, exact_panel):
     planned_bytes = sum(desc.workspace_bytes(rows) for rows, desc in descriptors.items())
     if planned_bytes > 256 * 1024**2:
         raise ValueError("bounded QKVZ candidate exceeds pre-allocation workspace")
-    plans = {rows: PreparedProjection(desc, weight, rows) for rows, desc in descriptors.items()}
+    certified_weight = weight.contiguous()
+    plans = {rows: PreparedProjection(desc, certified_weight, rows) for rows, desc in descriptors.items()}
     full = {}
     comparisons = {}
     for rows, (cpu, offset) in inputs.items():
