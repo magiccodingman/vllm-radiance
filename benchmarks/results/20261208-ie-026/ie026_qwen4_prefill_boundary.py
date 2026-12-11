@@ -325,6 +325,44 @@ def observe_attention_family(stage, value, positions, *, layer, site="attention"
         print(json.dumps(record, sort_keys=True), file=out)
 
 
+def retain_layer3_qsa_replay(operand, output, weight, positions):
+    """Retain one private, bounded stock QKV witness per rank and geometry."""
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in (2164, 2292) or not (root / "qsa-layer3-packed-replay-enabled").is_file():
+        return
+
+    import torch
+
+    rank = torch.distributed.get_rank()
+    stem = f"layer3-qkv-rank{rank}-m{rows}"
+    manifest = root / f"{stem}.json"
+    if manifest.exists():
+        return
+    start = focal_prefill_start(positions, rows)
+    if (rank not in (0, 1) or start != rows - 2164
+            or torch.cuda.is_current_stream_capturing()
+            or any(t.dtype != torch.bfloat16 for t in (operand, output, weight))
+            or operand.shape != (rows, 2048) or output.shape != (rows, 4608)
+            or weight.shape != (4608, 2048)):
+        raise ValueError("invalid layer-three packed QKV descriptor")
+    receipt = {"rank": rank, "rows": rows, "focal_start": start,
+               "weight_sha256": mix_digest(weight), "weight_strides": list(weight.stride())}
+    for name, tensor in (("operand", operand), ("output", output[start:start + 64])):
+        data = tensor.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
+        if len(data) > 10 * 1024**2:
+            raise ValueError("layer-three QKV payload exceeds the capture bound")
+        path = root / f"{stem}-{name}.raw"
+        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as stream:
+            stream.write(data)
+        receipt[name] = {"sha256": hashlib.sha256(data).hexdigest(), "shape": list(tensor.shape)}
+    with os.fdopen(os.open(manifest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as stream:
+        json.dump(receipt, stream)
+
+
 def retain_mix_replay(root, stage, value, rows, start, rank, *, event, prefix="mix"):
     """Retain only the packed inputs and first two focal output blocks."""
     import torch

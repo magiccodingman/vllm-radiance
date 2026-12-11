@@ -17,7 +17,12 @@ def instrument(source):
 
         observe_qsa("input", hidden_states)
 '''
-    body = observations + body.replace(anchor, anchor + '        observe_qsa("raw-qkv", qkv)\n', 1)
+    capture = '''        observe_qsa("raw-qkv", qkv)
+        if ".layers.3." in self.layer_name:
+            from ie026_qwen4_prefill_boundary import retain_layer3_qsa_replay
+            retain_layer3_qsa_replay(hidden_states, qkv, self.qkv_proj.weight, positions)
+'''
+    body = observations + body.replace(anchor, anchor + capture, 1)
     anchor = "        num_tokens = hidden_states.shape[0]\n"
     body = body.replace(anchor, '        observe_qsa("effective-qkv", qkv)\n' + anchor, 1)
     anchor = "        q, k, v, gate = self._project_qkv_gate(qkv, positions)\n"
