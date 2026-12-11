@@ -423,6 +423,9 @@ def assess_moe_branches(frozen, current, *, layer=0):
                 pending = []
         if pending or len(groups) != 6:
             raise ValueError("incomplete MoE branch observations")
+        mlp_history = read_lines(current, "mlp-family-layer2" + stem) if layer == 2 else None
+        if mlp_history is not None and len(mlp_history) != 48:
+            raise ValueError("incomplete layer-two MLP histories for MoE custody")
         observations = []
         for sample in matched:
             group = groups[sample]
@@ -433,14 +436,24 @@ def assess_moe_branches(frozen, current, *, layer=0):
                 raise ValueError("MoE tracing observed different module coverage")
             changes = {a["stage"]: compare_history(a, b, span=2164)
                        for a, b in zip(groups[0], group, strict=True)}
-            output_index, = (i for i, row in enumerate(after[:280])
-                             if row["layer"] == layer and row["stage"] == "mlp-output")
-            if layer != 0:
-                input_index, = (i for i, row in enumerate(after[:280])
-                                if row["layer"] == layer and row["stage"] == "mlp-input")
-                if compare_history(after[input_index], after[sample * 280 + input_index], span=2164):
-                    raise ValueError("MoE inputs differ at the certified layer")
-            boundary = compare_history(after[output_index], after[sample * 280 + output_index], span=2164)
+            if mlp_history is not None:
+                first_input, last_input = mlp_history[6], mlp_history[sample * 8 + 6]
+                first_output, last_output = mlp_history[7], mlp_history[sample * 8 + 7]
+                if (first_input["stage"] != "combine-output" or last_input["stage"] != "combine-output"
+                        or first_output["stage"] != "mlp-output" or last_output["stage"] != "mlp-output"):
+                    raise ValueError("layer-two MLP histories identify the wrong stages")
+                if compare_history(first_input, last_input, span=2164):
+                    raise ValueError("layer-two MoE inputs differ")
+            else:
+                output_index, = (i for i, row in enumerate(after[:280])
+                                 if row["layer"] == layer and row["stage"] == "mlp-output")
+                first_output, last_output = after[output_index], after[sample * 280 + output_index]
+                if layer == 1:
+                    input_index, = (i for i, row in enumerate(after[:280])
+                                    if row["layer"] == layer and row["stage"] == "mlp-input")
+                    if compare_history(after[input_index], after[sample * 280 + input_index], span=2164):
+                        raise ValueError("layer-one MoE inputs differ")
+            boundary = compare_history(first_output, last_output, span=2164)
             if changes["final-output"] != boundary:
                 raise ValueError("MoE final output disagrees with the decoder boundary")
             observations.append({"sample": sample, "rows": rows, "changed_blocks": changes,
