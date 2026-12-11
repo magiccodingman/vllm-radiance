@@ -187,37 +187,48 @@ def intervene_attention_mix(lowrank, gate, positions):
     """Apply the exact-word diagnostic only to the sealed M2292 witness."""
     global _mix_interventions
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not directory or positions.shape[-1] != 2292:
+    if not directory:
         return
     root = Path(directory)
-    if not (root / "qsa-attention-mix-intervene-enabled").is_file():
+    full = (root / "qsa-attention-mix-full-intervene-enabled").is_file()
+    rows = positions.shape[-1]
+    if full:
+        if rows not in MIXED_ROWS:
+            return
+    elif rows != 2292 or not (root / "qsa-attention-mix-intervene-enabled").is_file():
         return
     import torch
 
-    rows = 2292
     start = focal_prefill_start(positions, rows)
     rank = torch.distributed.get_rank()
-    if (_mix_interventions >= 2 or torch.cuda.is_current_stream_capturing()
+    limit = 6 if full else 2
+    if (_mix_interventions >= limit or torch.cuda.is_current_stream_capturing()
             or lowrank.shape != (rows, 256) or gate.shape != (rows, 8192)
             or lowrank.dtype != torch.bfloat16 or gate.dtype != torch.bfloat16):
         raise ValueError("invalid HC-up intervention descriptor or event count")
     plan_path = root / f"hc-up-plan-rank-{rank}.json"
-    if plan_path.stat().st_size > 16 * 1024:
+    if plan_path.stat().st_size > (128 if full else 16) * 1024:
         raise ValueError("oversized HC-up intervention plan")
     receipt = json.loads(plan_path.read_text())
-    plan, = receipt["intervention_plan"]
+    if full:
+        plan, = (item for item in receipt["full_intervention_plan"] if item["rows"] == rows)
+    else:
+        plan, = receipt["intervention_plan"]
     if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
         raise ValueError("HC-up intervention ownership mismatch")
-    focal = gate[start:start + 128]
+    span = 2049 if full else 128
+    if full and plan["span"] != span:
+        raise ValueError("invalid HC-up intervention span")
+    focal = gate[start:start + span]
     for value, key in ((lowrank, "input_sha256"), (focal, "gate_sha256")):
-        raw = value.detach().contiguous().view(torch.uint8).cpu().numpy()
-        if hashlib.sha256(raw.tobytes()).hexdigest() != plan[key]:
+        if mix_digest(value) != plan[key]:
             raise ValueError(f"HC-up intervention witness mismatch: {key}")
     updates = plan["updates"]
-    if len(updates) != 23 or len({(row, col) for row, col, _, _ in updates}) != 23:
+    valid_count = 0 < len(updates) <= 2048 if full else len(updates) == 23
+    if not valid_count or len({(row, col) for row, col, _, _ in updates}) != len(updates):
         raise ValueError("unexpected HC-up intervention extent")
     for row, col, before, after in updates:
-        if not (0 <= row < 128 and 0 <= col < 8192 and 0 <= before <= 65535
+        if not (0 <= row < span and 0 <= col < 8192 and 0 <= before <= 65535
                 and 0 <= after <= 65535 and before != after):
             raise ValueError("invalid HC-up intervention word")
     row_ids, col_ids, before, after = zip(*updates, strict=True)
@@ -228,11 +239,28 @@ def intervene_attention_mix(lowrank, gate, positions):
         raise ValueError("HC-up intervention site differs from frozen stock")
     signed = [word if word < 32768 else word - 65536 for word in after]
     word_view[index] = torch.tensor(signed, dtype=torch.int16, device=gate.device)
+    if word_view[index].cpu().tolist() != signed:
+        raise ValueError("HC-up intervention failed word readback")
+    actual_digest = mix_digest(focal) if full else None
+    if full and actual_digest != plan["expected_gate_sha256"]:
+        raise ValueError("HC-up intervention digest differs from exact plan")
     _mix_interventions += 1
     with (root / f"hc-up-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start,
-                          "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"]}),
+                          "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"],
+                          "canonical_gate_sha256": actual_digest}),
               file=out)
+
+def mix_digest(value):
+    """Hash CPU transfers in at most 64-row chunks."""
+    import torch
+
+    digest = hashlib.sha256()
+    for offset in range(0, value.shape[0], 64):
+        raw = value[offset:offset + 64].detach().contiguous().view(torch.uint8).cpu().numpy()
+        digest.update(raw.tobytes())
+    return digest.hexdigest()
+
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     """Hash the exact M1 decode row at the first two post-prefill positions."""
