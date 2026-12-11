@@ -18,6 +18,7 @@ MIXED_ROWS = (2164, 2168, 2292)
 FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = dict.fromkeys((0, 1, 2), 0)
+_layer2_gdn_operand_case = 0
 _mix_count = 0
 _layer1_mix_count = 0
 HC_UP_SITES = {
@@ -105,8 +106,9 @@ def observe(layer, stage, value, positions, sequence_parallel):
     _count += 1
 
 
-def gdn_tap(prefix, stage, value):
+def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
+    global _layer2_gdn_operand_case
     if _gdn_scope is None:
         return
     root, rows, coordinates, index, start, layer = _gdn_scope
@@ -130,6 +132,24 @@ def gdn_tap(prefix, stage, value):
         root / "qsa-gdn-history-enabled"
     ).is_file():
         report["history"] = history_fingerprints(value, start, mix_history_span(root))
+    if layer == 2 and (root / "qsa-layer2-gdn-qkvz-operands-enabled").is_file():
+        if stage == "input":
+            if _layer2_gdn_operand_case >= 6 or value.shape != (rows, 2048):
+                raise ValueError("unexpected layer-two GDN packed operand layout")
+            report["operand"] = retain_packed_bf16(root, value, rank, _layer2_gdn_operand_case,
+                                                   stage, prefix="layer2-gdn")
+            report["focal_start"] = start
+            _layer2_gdn_operand_case += 1
+        if stage == "qkvz" and _layer2_gdn_operand_case == 1:
+            if (weight is None or weight.shape != (6144, 2048) or weight.dtype != torch.bfloat16
+                    or value.shape != (rows, 6144)):
+                raise ValueError("unexpected sealed GDN QKVZ descriptor")
+            descriptor = {"rank": rank, "layer": layer, "stage": stage,
+                          "shape": list(weight.shape), "stride": list(weight.stride()),
+                          "dtype": str(weight.dtype), "sha256": mix_digest(weight)}
+            key = root / f"layer2-gdn-weight-qkvz-rank-{rank}.json"
+            with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+                print(json.dumps(descriptor, sort_keys=True), file=out)
     label = "mixed-gdn" if layer == 0 else f"layer{layer}-mixed-gdn"
     with (root / f"{label}-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(report, sort_keys=True), file=out)
@@ -533,7 +553,7 @@ def moe_history_trace(block, positions, *, layer=0):
                       "row_shape": list(value.shape[1:]),
                       "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
             if operand:
-                record["operand"] = retain_moe_operand(root, value, rank, case, stage,
+                record["operand"] = retain_packed_bf16(root, value, rank, case, stage,
                                                        prefix="moe" if layer == 0 else "layer1-moe")
                 record["focal_start"] = start
             elif capture and stage == "shared-gate-input":
@@ -580,7 +600,7 @@ def moe_history_trace(block, positions, *, layer=0):
 
 
 
-def retain_moe_operand(root, value, rank, case, stage, *, prefix="moe"):
+def retain_packed_bf16(root, value, rank, case, stage, *, prefix="moe"):
     """Write bounded BF16 packed operands in small transfers to private scratch."""
     import torch
 
@@ -618,7 +638,7 @@ def observe_ple_operation(stage, value, positions, sequence_parallel, *, weight=
               "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
     if (root / "qsa-layer1-ple-operands-enabled").is_file():
         if stage == "dequantized":
-            record["operand"] = retain_moe_operand(root, value, rank, _ple_internal_count // 7,
+            record["operand"] = retain_packed_bf16(root, value, rank, _ple_internal_count // 7,
                                                     "kv-input", prefix="ple")
             record["focal_start"] = start
         if stage == "kv-projection" and _ple_internal_count < 7:
