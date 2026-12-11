@@ -636,6 +636,43 @@ def assess_ple_joint(frozen, current):
                      "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
     return {"scope": "Sealed PLE projection on matched corrected M2164/M2292", "ranks": results, "wire": wire}
 
+
+def assess_layer1_attention_mix(frozen, current):
+    """Locate layer-one HC drift on the immutable joint PLE witness."""
+    matched = (0, 1, 2, 4, 5)
+    stages = ("hc-normalized", "hc-down", "hc-silu", "hc-up")
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("layer-one HC tracing changed a frozen matched response")
+    report = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old = read_lines(frozen, "layer1-ple-bridge" + stem)
+        new = read_lines(current, "layer1-ple-bridge" + stem)
+        records = read_lines(current, "layer1-attention-mix" + stem)
+        if len(old) != 42 or len(new) != 42 or len(records) != 24:
+            raise ValueError("incomplete layer-one HC observations")
+        observations = []
+        for sample in matched:
+            first = sample * 7
+            if new[first:first + 7] != old[first:first + 7]:
+                raise ValueError("layer-one HC observer altered the frozen bridge")
+            begin = sample * len(stages)
+            group = records[begin:begin + len(stages)]
+            rows = 2164 if sample < 3 else 2292
+            if tuple(x["stage"] for x in group) != stages or any(
+                (x["rank"], x["layer"], x["rows"]) != (rank, 1, rows) for x in group
+            ):
+                raise ValueError("layer-one HC tap has incorrect rank, layer, or geometry")
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(records[:len(stages)], group, strict=True)}
+            observations.append({"sample": sample, "rows": rows, "changed_blocks": changes,
+                                 "first_difference": next((k for k, v in changes.items() if v), None)})
+        report.append({"rank": rank, "observations": observations})
+    return {"scope": "layer-one attention HC after the joint layer-zero and PLE corrections",
+            "matched_wire_preserved": True, "ranks": report}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -651,8 +688,12 @@ def main():
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
+    mode.add_argument("--layer1-attention-mix", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer1_attention_mix:
+        print(json.dumps(assess_layer1_attention_mix(args.stock, args.candidate), indent=2))
+        return
     if args.ple_joint:
         print(json.dumps(assess_ple_joint(args.stock, args.candidate), indent=2))
         return
