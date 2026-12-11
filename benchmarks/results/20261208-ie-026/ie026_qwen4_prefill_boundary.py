@@ -33,7 +33,7 @@ _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
 _layer1_mlp_mix_count = 0
-_moe_history_count = {0: 0, 1: 0}
+_moe_history_count = dict.fromkeys((0, 1, 2), 0)
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -289,14 +289,14 @@ def observe_mix_history(stage, value, positions, *, layer=0):
         _layer1_mix_count += 1
 
 
-def observe_attention_family(stage, value, positions, *, layer):
-    """Hash the bounded layer-two/three pre-attention path without changing dispatch."""
+def observe_attention_family(stage, value, positions, *, layer, site="attention"):
+    """Hash bounded attention or MLP combine stages without changing dispatch."""
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not directory or layer not in (2, 3) or value is None:
+    if not directory or layer not in (2, 3) or site not in ("attention", "mlp") or value is None:
         return
     root = Path(directory)
     rows = positions.shape[-1]
-    if rows not in MIXED_ROWS or not (root / "qsa-attention-family-enabled").is_file():
+    if rows not in MIXED_ROWS or not (root / f"qsa-{site}-family-enabled").is_file():
         return
     import torch
 
@@ -306,10 +306,10 @@ def observe_attention_family(stage, value, positions, *, layer):
     start = focal_prefill_start(positions, rows)
     record = {"layer": layer, "rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
               "row_shape": list(value.shape[1:]), "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
-    path = root / f"attention-family-layer{layer}-rank-{rank}.jsonl"
+    path = root / f"{site}-family-layer{layer}-rank-{rank}.jsonl"
     if path.exists() and path.stat().st_size >= 512 * 1024:
         raise ValueError("attention family trace exceeds receipt bound")
-    if (layer == 2 and stage in ("combine-silu", "combine-up")
+    if (site == "attention" and layer == 2 and stage in ("combine-silu", "combine-up")
             and (root / "qsa-layer2-attention-combine-replay-enabled").is_file()):
         with path.open() as history:
             count = sum(1 for _ in history)
@@ -510,9 +510,9 @@ def observe_ple_bridge(stage, value, positions, sequence_parallel):
     _ple_count += 1
 
 
-def observe_mlp_mix_history(stage, value, positions, *, layer=0):
+def observe_mlp_mix_history(stage, value, positions, *, layer=0, site="attention"):
     if layer in (2, 3):
-        observe_attention_family("combine-" + stage, value, positions, layer=layer)
+        observe_attention_family("combine-" + stage, value, positions, layer=layer, site=site)
         return
     """Fingerprint layer-zero's MLP combine-and-mix without rerouting."""
     global _mlp_mix_count, _layer1_mlp_mix_count
@@ -592,8 +592,8 @@ def moe_history_trace(block, positions, *, layer=0):
             raise ValueError("native MoE witness exceeds its event bound")
         case = _moe_history_count[layer]
         _moe_history_count[layer] += 1
-        capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
-        intervene = (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
+        capture = layer in (0, 1) and (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
+        intervene = layer in (0, 1) and (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
         start = focal_prefill_start(positions, rows)
