@@ -20,7 +20,7 @@ _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
 _layer1_mix_count = 0
-_mix_interventions = {"attention": 0, "mlp": 0}
+_mix_interventions = {"attention": 0, "mlp": 0, "layer1-attention": 0}
 _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
@@ -222,11 +222,13 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
     if not directory:
         return
     root = Path(directory)
-    marker = ("qsa-attention-mix-full-intervene-enabled" if site == "attention"
-              else "qsa-mlp-mix-full-intervene-enabled")
-    prefix = "hc-up" if site == "attention" else "hc-up-mlp"
+    marker, prefix = {
+        "attention": ("qsa-attention-mix-full-intervene-enabled", "hc-up"),
+        "mlp": ("qsa-mlp-mix-full-intervene-enabled", "hc-up-mlp"),
+        "layer1-attention": ("qsa-layer1-attention-mix-intervene-enabled", "hc-up-layer1"),
+    }[site]
     full = (root / marker).is_file()
-    if site == "mlp" and not full:
+    if site != "attention" and not full:
         return
     rows = positions.shape[-1]
     if full:
@@ -259,11 +261,11 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
         plan, = plans
     else:
         plan, = receipt["intervention_plan"]
-    if site == "mlp" and (
+    if site != "attention" and (
         weight is None or weight.shape != (8192, 256) or weight.dtype != torch.bfloat16
         or mix_digest(weight) != receipt["weight_sha256"]
     ):
-        raise ValueError("MLP HC-up intervention weight differs from the sealed checkpoint")
+        raise ValueError("HC-up intervention weight differs from the sealed checkpoint")
     if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
         raise ValueError("HC-up intervention ownership mismatch")
     span = mix_history_span(root) if full else 128

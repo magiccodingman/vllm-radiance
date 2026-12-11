@@ -363,3 +363,16 @@ def stage_layer1_attention_mix(model, hc):
     old = "            intervene_attention_mix(lowrank, gate, history_positions)\n"
     hc = replace_once(hc, old, "            if history_layer == 0:\n    " + old)
     return model, hc
+
+
+
+def stage_layer1_attention_intervention(hc):
+    """Apply a distinct checkpoint plan through the same HC-up diagnostic."""
+    anchor = """            if history_layer == 0:
+                intervene_attention_mix(lowrank, gate, history_positions)
+"""
+    return replace_once(hc, anchor, anchor + """            elif history_layer == 1:
+                from ie026_qwen4_prefill_boundary import intervene_hc_up
+                intervene_hc_up("layer1-attention", lowrank, gate, history_positions,
+                                weight=self.input_mix_weight_up.weight)
+""")
