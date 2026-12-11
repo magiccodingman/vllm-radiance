@@ -10,6 +10,22 @@ from assess_layer2_gdn_boundary import capture, compare, wire
 OPERANDS = ("q", "k", "v", "g", "beta")
 
 
+def compare_history(left, right, span=2049):
+    """Compare stock fingerprints only after validating complete span coverage."""
+    if (left["stage"], left["dtype"], left["row_shape"]) != (
+        right["stage"], right["dtype"], right["row_shape"]
+    ):
+        raise ValueError("causal history descriptors differ")
+    expected = [(start, min(start + 64, span)) for start in range(0, span, 64)]
+    for record in (left, right):
+        actual = [(block["start"], block["stop"]) for block in record["history"]]
+        if not expected or actual != expected:
+            raise ValueError("incomplete causal history")
+    return [(a["start"], a["stop"])
+            for a, b in zip(left["history"], right["history"], strict=True)
+            if a["sha256"] != b["sha256"]]
+
+
 def admit_fresh_state(receipt, *, owner_start, owner_span):
     """Validate the mapped owner span and the state consumed by native prefill."""
     offsets = receipt["query_offsets"]
