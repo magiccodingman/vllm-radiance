@@ -63,7 +63,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
         raise ValueError("prefill boundary rows differ from expected logical positions")
     if mixed and layer == 0:
         if stage == "attention-input":
-            _gdn_scope = root, rows, coordinates, index
+            _gdn_scope = root, rows, coordinates, index, start
         elif stage == "attention-output":
             _gdn_scope = None
     raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
@@ -90,7 +90,7 @@ def gdn_tap(prefix, stage, value):
         return
     import torch
 
-    root, rows, coordinates, index = _gdn_scope
+    root, rows, coordinates, index, start = _gdn_scope
     if not (root / "qsa-mixed-gdn-enabled").is_file() or value.shape[0] != rows:
         return
     if value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024 or _gdn_count >= 72:
@@ -101,9 +101,24 @@ def gdn_tap(prefix, stage, value):
               "row_shape": list(value.shape[1:]),
               "row_sha256": {str(pos): hashlib.sha256(row.tobytes()).hexdigest()
                              for pos, row in zip(coordinates, raw, strict=True)}}
+    if stage in ("input", "qkvz", "ba", "post-conv") and (root / "qsa-gdn-history-enabled").is_file():
+        report["history"] = history_fingerprints(value, start, 2049)
     with (root / f"mixed-gdn-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(report, sort_keys=True), file=out)
     _gdn_count += 1
+
+
+def history_fingerprints(value, start, span):
+    """Hash bounded, contiguous logical row spans without retaining operands."""
+    import torch
+
+    if (start < 0 or span <= 0 or start + span > value.shape[0]
+            or value[0].numel() * value.element_size() * span > 32 * 1024**2):
+        raise ValueError("GDN history exceeds its authenticated span or scratch bound")
+    raw = value[start:start + span].detach().contiguous().view(torch.uint8).cpu().numpy()
+    return [{"start": offset, "stop": min(offset + 64, span),
+             "sha256": hashlib.sha256(raw[offset:offset + 64].tobytes()).hexdigest()}
+            for offset in range(0, span, 64)]
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
