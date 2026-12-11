@@ -112,13 +112,47 @@ def replay(groups, weight, gemm, device):
     return observations
 
 
+
+def exact_adjudication(groups, weight):
+    """Check all disputed words against direct integer-product BF16 rounding."""
+    from collections import Counter
+    import torch
+    from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
+
+    def words(raw, width):
+        return torch.frombuffer(bytearray(raw), dtype=torch.uint16).reshape(-1, width)
+
+    _, start, raw, output = groups[0]
+    lhs = words(raw, 256)[start:start + 128]
+    solo = words(output, 8192)
+    rhs = weight.view(torch.uint16)
+    report = []
+    for rows, start, raw, output in groups[3:]:
+        changed_lhs = words(raw, 256)[start:start + 128]
+        if not torch.equal(lhs, changed_lhs):
+            raise ValueError("exact reference requires identical focal operands")
+        mixed = words(output, 8192)
+        changed = (solo != mixed).nonzero().tolist()
+        counts = Counter()
+        for row, col in changed:
+            expected = exact_dot_bf16(lhs[row].tolist(), rhs[col].tolist())
+            category = ("solo" if int(solo[row, col]) == expected
+                        else "mixed" if int(mixed[row, col]) == expected else "neither")
+            counts[category] += 1
+        report.append(dict(rows=rows, focal_start=start, differing_words=len(changed),
+                           exact_reference_agreement=dict(counts)))
+    return report
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int)
+    parser.add_argument("--exact-reference", action="store_true")
     args = parser.parse_args()
+    if args.exact_reference and (args.model is None or args.device is not None):
+        parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank)
     report = {"rank": args.rank, "geometry": [group[:2] for group in groups]}
     if args.device is not None:
@@ -132,6 +166,10 @@ def main():
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
                                           f"cuda:{args.device}"))
+    if args.exact_reference:
+        weight = load_weight(args.model)
+        report.update(weight_sha256=digest(weight),
+                      exact_reference=exact_adjudication(groups, weight))
     print(json.dumps(report, indent=2))
 
 
