@@ -416,6 +416,9 @@ def moe_history_trace(block, positions):
                       "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
             if operand:
                 record["operand"] = retain_moe_operand(root, value, rank, case, stage)
+                record["focal_start"] = start
+            elif capture and stage == "shared-gate-input":
+                record["packed_sha256"] = mix_digest(value)
             with path.open("a") as out:
                 print(json.dumps(record, sort_keys=True), file=out)
 
