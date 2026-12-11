@@ -21,6 +21,7 @@ _gdn_count = 0
 _mix_count = 0
 _mix_interventions = 0
 _ple_count = 0
+_mlp_mix_count = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -306,6 +307,30 @@ def observe_ple_bridge(stage, value, positions, sequence_parallel):
     with (root / f"layer1-ple-bridge-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _ple_count += 1
+
+
+def observe_mlp_mix_history(stage, value, positions):
+    """Fingerprint layer-zero's MLP combine-and-mix without rerouting."""
+    global _mlp_mix_count
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in MIXED_ROWS or not (root / "qsa-layer0-mlp-mix-enabled").is_file():
+        return
+    import torch
+
+    if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows or _mlp_mix_count >= 36:
+        raise ValueError("invalid layer-zero MLP mix witness")
+    start = focal_prefill_start(positions, rows)
+    rank = torch.distributed.get_rank()
+    record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+              "row_shape": list(value.shape[1:]),
+              "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    with (root / f"layer0-mlp-mix-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+    _mlp_mix_count += 1
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):

@@ -195,6 +195,40 @@ def stage_layer1_ple_bridge(model):
         model = replace_once(model, anchor, stage + anchor)
     return model
 
+
+def stage_layer0_mlp_mix(model, hc):
+    """Add passive taps to the actual layer-zero MLP HyperConnection route."""
+    anchor = """        hidden_states, block_input, injection = mlp_hc.combine_and_mix(
+            hidden_states, attn_out, injection
+        )
+"""
+    model = replace_once(model, anchor, """        hidden_states, block_input, injection = mlp_hc.combine_and_mix(
+            hidden_states, attn_out, injection,
+            mlp_history_positions=positions if self.layer_idx == 0 else None,
+        )
+""")
+    start = hc.index("    def combine_and_mix(")
+    stop = hc.index("    def combine(", start)
+    body = replace_once(hc[start:stop], "        prev_injection: torch.Tensor,\n",
+                        "        prev_injection: torch.Tensor,\n        *, mlp_history_positions=None,\n")
+    for anchor, indent, stages in (
+        ("            return torch.ops.vllm.qwen4_exp_hc_two_stage_combine_and_mix(\n", 12,
+         (("fused-route", "hidden_states"),)),
+        ("        if self.use_combine:\n", 8,
+         (("combined", "hidden_states"), ("normalized", "xn"))),
+        ("        lowrank = hc_silu", 8, (("down", "lowrank"),)),
+        ("        if _RADIANCE_QWEN4_INVARIANT_KV:", 8, (("silu", "lowrank"),)),
+        ("        block_input = hc_gate_mix", 8, (("up", "gate"),)),
+        ("        return hidden_states, block_input, injection\n", 8, (("output", "block_input"),)),
+    ):
+        space = " " * indent
+        taps = f"{space}if mlp_history_positions is not None:\n"
+        taps += f"{space}    from ie026_qwen4_prefill_boundary import observe_mlp_mix_history\n"
+        for name, value in stages:
+            taps += f'{space}    observe_mlp_mix_history("{name}", {value}, mlp_history_positions)\n'
+        body = replace_once(body, anchor, taps + anchor)
+    return model, hc[:start] + body + hc[stop:]
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)

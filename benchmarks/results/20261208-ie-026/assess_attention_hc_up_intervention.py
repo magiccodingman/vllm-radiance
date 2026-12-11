@@ -273,6 +273,38 @@ def assess_layer0_producers(frozen, current):
         results.append({"rank": rank, "observations": observations})
     return {"scope": bridge["scope"], "frozen_matched_wire_preserved": True, "ranks": results}
 
+
+def assess_layer0_mlp_mix(frozen, current):
+    """Split the MLP mix delta into its executed operation boundaries."""
+    producers = assess_layer0_producers(frozen, current)
+    stages = ("combined", "normalized", "down", "silu", "up", "output")
+    results = []
+    for rank in producers["ranks"]:
+        records = read_lines(current, f"layer0-mlp-mix-rank-{rank['rank']}.jsonl")
+        if len(records) == 6 and all(item["stage"] == "fused-route" for item in records):
+            results.append({"rank": rank["rank"], "route": "fused",
+                            "observed_geometries": [item["rows"] for item in records]})
+            continue
+        if len(records) != 6 * len(stages):
+            raise ValueError("missing or mixed layer-zero MLP mix route receipts")
+        observations = []
+        for row in rank["observations"]:
+            sample = row["sample"]
+            rows = row["rows"]
+            size = len(stages)
+            group = records[sample * size:(sample + 1) * size]
+            if (tuple(item["stage"] for item in group) != stages
+                    or any(item["rows"] != rows or item["rank"] != rank["rank"] for item in group)):
+                raise ValueError("invalid layer-zero MLP mix geometry")
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(records[:size], group, strict=True)}
+            if changes["output"] != row["outer_changes"]["mlp-input"]:
+                raise ValueError("MLP mix output does not match model boundary")
+            observations.append({"sample": sample, "rows": rows, "changed_blocks": changes,
+                                 "first_difference": next((k for k, v in changes.items() if v), None)})
+        results.append({"rank": rank["rank"], "route": "decomposed", "observations": observations})
+    return {"scope": producers["scope"], "frozen_matched_wire_preserved": True, "ranks": results}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -282,8 +314,12 @@ def main():
     mode.add_argument("--matched-m2292", action="store_true")
     mode.add_argument("--ple-bridge", action="store_true")
     mode.add_argument("--layer0-producers", action="store_true")
+    mode.add_argument("--layer0-mlp-mix", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer0_mlp_mix:
+        print(json.dumps(assess_layer0_mlp_mix(args.stock, args.candidate), indent=2))
+        return
     if args.layer0_producers:
         print(json.dumps(assess_layer0_producers(args.stock, args.candidate), indent=2))
         return
