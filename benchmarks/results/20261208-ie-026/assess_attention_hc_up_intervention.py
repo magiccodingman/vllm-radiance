@@ -529,6 +529,48 @@ def assess_moe_joint(frozen, current):
     return {"scope": "Three exact MoE projections on matched joint HC-up input",
             "ranks": ranks, "wire": wire}
 
+
+def assess_ple_operations(frozen, current):
+    """Locate PLE drift only after preserving the matched joint correction."""
+    stages = ("token-ids", "lookup", "dequantized", "kv-projection", "gate",
+              "conv-input", "conv-residual-output")
+    matched = (0, 1, 2, 4, 5)
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("PLE operation trace changed a matched frozen response")
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old = read_lines(frozen, "layer1-ple-bridge" + stem)
+        new = read_lines(current, "layer1-ple-bridge" + stem)
+        internals = read_lines(current, "layer1-ple-internal" + stem)
+        size = len(stages)
+        if any(len(table) != 6 * size for table in (old, new, internals)):
+            raise ValueError("incomplete PLE trace")
+        baseline = internals[:size]
+        observations = []
+        for sample in matched:
+            start = sample * size
+            bridge = new[start:start + size]
+            group = internals[start:start + size]
+            rows = 2164 if sample < 3 else 2292
+            if bridge != old[start:start + size]:
+                raise ValueError("PLE tracing changed frozen bridge fingerprints")
+            if (tuple(item["stage"] for item in group) != stages
+                    or any(item["rank"] != rank or item["rows"] != rows for item in group)):
+                raise ValueError("PLE operation trace has wrong geometry or order")
+            changed = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(baseline, group, strict=True)}
+            post_ple = next(item for item in bridge if item["stage"] == "post-ple")
+            if group[-1]["history"] != post_ple["history"]:
+                raise ValueError("PLE terminal output differs from the model observation")
+            observations.append({"sample": sample, "rows": rows, "changed_blocks": changed,
+                                 "first_difference": next((k for k, v in changed.items() if v), None)})
+        ranks.append({"rank": rank, "observations": observations})
+    return {"scope": "matched M2164/M2292 after both HC-up and all three MoE corrections",
+            "matched_wire_preserved": True, "ranks": ranks}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -542,8 +584,12 @@ def main():
     mode.add_argument("--joint-layer0", action="store_true")
     mode.add_argument("--moe-branches", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
+    mode.add_argument("--ple-operations", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.ple_operations:
+        print(json.dumps(assess_ple_operations(args.stock, args.candidate), indent=2))
+        return
     if args.moe_joint:
         print(json.dumps(assess_moe_joint(args.stock, args.candidate), indent=2))
         return
