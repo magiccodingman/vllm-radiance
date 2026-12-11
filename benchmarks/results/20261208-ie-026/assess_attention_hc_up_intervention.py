@@ -313,6 +313,88 @@ def assess_layer0_mlp_mix(frozen, current):
         results.append({"rank": rank["rank"], "route": "decomposed", "observations": observations})
     return {"scope": producers["scope"], "frozen_matched_wire_preserved": True, "ranks": results}
 
+
+def assess_joint_layer0(frozen, current):
+    """Measure a second sealed correction against the attention-only control."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    stages = ("combined", "normalized", "down", "silu", "up", "output")
+    report = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old_outer = read_lines(frozen, "mixed-boundary" + stem)
+        new_outer = read_lines(current, "mixed-boundary" + stem)
+        old_taps = read_lines(frozen, "layer0-mlp-mix" + stem)
+        new_taps = read_lines(current, "layer0-mlp-mix" + stem)
+        if any(len(table) != expected for table, expected in (
+            (old_outer, 1680), (new_outer, 1680), (old_taps, 36), (new_taps, 36)
+        )):
+            raise ValueError("incomplete joint HC-up trace")
+        receipt = json.loads((current / "observations" / f"hc-up-mlp-plan-rank-{rank}.json").read_text())
+        plans = {plan["rows"]: plan for plan in receipt["full_intervention_plan"]}
+        if receipt["rank"] != rank or set(plans) != {2164, 2292}:
+            raise ValueError("unexpected joint HC-up plan scope")
+        admissions = read_lines(current, "hc-up-mlp-intervention" + stem)
+        expected = (2164, 2164, 2164, 2292, 2292)
+        if new_outer[3 * 280]["rows"] == 2164:
+            expected = (2164, 2164, 2164, 2164, 2292, 2292)
+        else:
+            skipped, = read_lines(current, "hc-up-mlp-unplanned" + stem)
+            if skipped != {"rank": rank, "rows": 2168, "start": 4, "status": "stock-unplanned"}:
+                raise ValueError("unexpected unplanned MLP HC-up receipt")
+        if tuple(event["rows"] for event in admissions) != expected:
+            raise ValueError("unexpected joint HC-up admissions")
+        for event in admissions:
+            plan = plans[event["rows"]]
+            if (event["rank"] != rank or event["start"] != plan["start"]
+                    or event["updated_words"] != len(plan["updates"])
+                    or event["stock_gate_sha256"] != plan["gate_sha256"]
+                    or event["canonical_gate_sha256"] != plan["expected_gate_sha256"]):
+                raise ValueError("joint HC-up intervention changed the sealed plan")
+        if len({event["canonical_gate_sha256"] for event in admissions}) != 1:
+            raise ValueError("MLP canonical HC-up outputs differ across geometries")
+
+        observations = []
+        for index in matched:
+            start = index * 280
+            ref = old_outer[start:start + 280]
+            trial = new_outer[start:start + 280]
+            # Up to, but excluding, the corrected MLP input.
+            if ref[:5] != trial[:5]:
+                raise ValueError("joint intervention changed the frozen upstream trace")
+            size = len(stages)
+            old_mix = old_taps[index * size:(index + 1) * size]
+            new_mix = new_taps[index * size:(index + 1) * size]
+            if (tuple(tap["stage"] for tap in new_mix) != stages
+                    or any({k: v for k, v in a.items() if k != "replay"} != b
+                           for a, b in zip(old_mix[:-1], new_mix[:-1], strict=True))):
+                raise ValueError("joint intervention changed a frozen MLP operand or stock gate")
+            mlp_input = compare_history(new_outer[5], trial[5], span=2164)
+            mlp_output = compare_history(new_outer[6], trial[6], span=2164)
+            observations.append({
+                "sample": index, "rows": trial[0]["rows"],
+                "mlp_input_drift_vs_joint_solo": mlp_input,
+                "mlp_output_drift_vs_joint_solo": mlp_output,
+                "first_sampled_difference_by_position": {
+                    pos: next(((a["layer"], a["stage"])
+                               for a, b in zip(new_outer[:280], trial, strict=True)
+                               if a["row_sha256"][pos] != b["row_sha256"][pos]), None)
+                    for pos in trial[0]["row_sha256"]
+                },
+            })
+        report.append({"rank": rank, "observations": observations})
+    base = json.loads((current / "solo" / "0.json").read_bytes())["focal"]
+    wire = []
+    for i in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{i}.json").read_text())
+                    for root in (frozen, current)]
+        wire.append({"sample": i,
+                     "attention_only_vs_joint": {role: comparisons([(old[role], new[role])])[0]
+                                                 for role in old},
+                     "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "joint diagnostic on the matched M2164/M2292 pair", "ranks": report, "wire": wire}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -323,8 +405,12 @@ def main():
     mode.add_argument("--ple-bridge", action="store_true")
     mode.add_argument("--layer0-producers", action="store_true")
     mode.add_argument("--layer0-mlp-mix", action="store_true")
+    mode.add_argument("--joint-layer0", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.joint_layer0:
+        print(json.dumps(assess_joint_layer0(args.stock, args.candidate), indent=2))
+        return
     if args.layer0_mlp_mix:
         print(json.dumps(assess_layer0_mlp_mix(args.stock, args.candidate), indent=2))
         return
