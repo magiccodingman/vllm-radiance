@@ -571,6 +571,71 @@ def assess_ple_operations(frozen, current):
     return {"scope": "matched M2164/M2292 after both HC-up and all three MoE corrections",
             "matched_wire_preserved": True, "ranks": ranks}
 
+
+def assess_ple_joint(frozen, current):
+    """Measure live PLE substitution with the complete layer-zero corrections."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    results = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        before = read_lines(frozen, "layer1-ple-internal" + stem)
+        after = read_lines(current, "layer1-ple-internal" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        if len(before) != 42 or len(after) != 42 or len(decoder) != 1680:
+            raise ValueError("incomplete PLE intervention observations")
+        receipt = json.loads((current / "observations" / f"ple-kv-plan-rank-{rank}.json").read_text())
+        plans = {p["rows"]: p for p in receipt["full_intervention_plan"]}
+        if receipt["rank"] != rank or set(plans) != {2164, 2292}:
+            raise ValueError("unexpected PLE plan scope")
+        events = read_lines(current, "ple-kv-intervention" + stem)
+        geometries = tuple(after[i * 7]["rows"] for i in range(6))
+        if geometries not in ((2164, 2164, 2164, 2164, 2292, 2292),
+                               (2164, 2164, 2164, 2168, 2292, 2292)):
+            raise ValueError("unexpected PLE intervention cohort")
+        if tuple(event["rows"] for event in events) != tuple(rows for rows in geometries if rows != 2168):
+            raise ValueError("unexpected PLE intervention admissions")
+        for event in events:
+            plan = plans[event["rows"]]
+            expected = {"rank": rank, "rows": plan["rows"], "start": plan["start"],
+                        "updated_words": len(plan["updates"]), "stock_output_sha256": plan["gate_sha256"],
+                        "canonical_output_sha256": plan["expected_gate_sha256"]}
+            if event != expected:
+                raise ValueError("PLE intervention differs from its sealed plan")
+        if len({event["canonical_output_sha256"] for event in events}) != 1:
+            raise ValueError("PLE canonical outputs differ across retained geometries")
+
+        observations = []
+        for sample in matched:
+            offset = sample * 7
+            original = [{k: v for k, v in item.items() if k not in {"operand", "focal_start"}}
+                        for item in before[offset:offset + 4]]
+            if original != after[offset:offset + 4]:
+                raise ValueError("PLE intervention changed original upstream or stock projection receipts")
+            downstream = {a["stage"]: compare_history(a, b, span=2164)
+                          for a, b in zip(after[4:7], after[offset + 4:offset + 7], strict=True)}
+            base = decoder[:280]
+            trial = decoder[sample * 280:(sample + 1) * 280]
+            observations.append({"sample": sample, "rows": geometries[sample],
+                                 "ple_downstream_changes": downstream,
+                                 "first_sampled_difference_by_position": {
+                                     pos: next(((a["layer"], a["stage"])
+                                                for a, b in zip(base, trial, strict=True)
+                                                if a["row_sha256"][pos] != b["row_sha256"][pos]), None)
+                                     for pos in base[0]["row_sha256"]}})
+        results.append({"rank": rank, "observations": observations})
+
+    base = json.loads((current / "solo" / "0.json").read_bytes())["focal"]
+    wire = []
+    for i in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{i}.json").read_text())
+                    for root in (frozen, current)]
+        wire.append({"sample": i,
+                     "prior_vs_joint": {role: comparisons([(old[role], new[role])])[0] for role in old},
+                     "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "Sealed PLE projection on matched corrected M2164/M2292", "ranks": results, "wire": wire}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -585,8 +650,12 @@ def main():
     mode.add_argument("--moe-branches", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
+    mode.add_argument("--ple-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.ple_joint:
+        print(json.dumps(assess_ple_joint(args.stock, args.candidate), indent=2))
+        return
     if args.ple_operations:
         print(json.dumps(assess_ple_operations(args.stock, args.candidate), indent=2))
         return
