@@ -310,13 +310,13 @@ def observe_attention_family(stage, value, positions, *, layer, site="attention"
     path = root / f"{site}-family-layer{layer}-rank-{rank}.jsonl"
     if path.exists() and path.stat().st_size >= 512 * 1024:
         raise ValueError("attention family trace exceeds receipt bound")
-    if (layer == 2 and stage in ("combine-silu", "combine-up")
-            and (root / f"qsa-layer2-{site}-combine-replay-enabled").is_file()):
+    if ((layer == 2 or site == "attention") and stage in ("combine-silu", "combine-up")
+            and (root / f"qsa-layer{layer}-{site}-combine-replay-enabled").is_file()):
         with path.open() as history:
             count = sum(1 for _ in history)
         record["replay"] = retain_mix_replay(root, "hc-" + stage.removeprefix("combine-"),
                                              value, rows, start, rank, event=count,
-                                             prefix=f"layer2-{site}-combine")
+                                             prefix=f"layer{layer}-{site}-combine")
     with path.open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
 
