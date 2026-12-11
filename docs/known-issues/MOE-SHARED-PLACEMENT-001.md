@@ -351,3 +351,17 @@ shared-down sites per rank. Both head streams and the emitted logits
 differed at all 27 comparable positions. Five later rows were excluded
 after their emitted histories diverged. The audit preserved the
 previous operand, reduction and output assessments.
+
+## Concurrent Qwen4 TP2 under exact joint HyperConnection input
+
+The [joint-input branch trace](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-branches.json)
+preserved both matched M2292 responses and all matched decoder boundary
+receipts. Compared with joint M2164 solo, both ranks saw router-logit
+drift in 21 of 34 blocks, shared down-projection drift in 34, and
+shared scalar-gate drift in two. The fused shared gate/up output was
+exact throughout. Both shared and complete expert returns differed.
+This shows a router discrepancy alongside the shared-path changes.
+It does not establish the shared activation bytes, route choices,
+routed-only result, or collective order. Verify those inputs and
+checkpoint shards before interpreting a repair. The full geometry
+gate still stops when M2168 does not schedule.
