@@ -10,6 +10,22 @@ from assess_layer2_gdn_boundary import capture, compare, wire
 OPERANDS = ("q", "k", "v", "g", "beta")
 
 
+def admit_fresh_state(receipt, *, owner_start, owner_span):
+    """Validate the mapped owner span and the state consumed by native prefill."""
+    offsets = receipt["query_offsets"]
+    focal = receipt["focal_index"]
+    if (owner_start < 0 or owner_span <= 0 or len(offsets) < 2 or offsets[0] != 0
+            or offsets[-1] != receipt["packed"] or not 0 <= focal < len(offsets) - 1
+            or any(left > right for left, right in zip(offsets, offsets[1:]))):
+        raise ValueError("invalid native recurrence query bounds")
+    bounds = (offsets[focal], offsets[focal + 1])
+    if bounds != (owner_start, owner_start + owner_span):
+        raise ValueError("native recurrence span differs from the verified owner")
+    if receipt["has_initial_state"] is not False or receipt["effective_initial_nonzero"] != 0:
+        raise ValueError("fresh recurrence consumed prior state")
+    return bounds
+
+
 def compare_operands(left, right, span):
     """Find the first changed logical row in each complete recurrent operand."""
     if type(span) is not int or span <= 0:
