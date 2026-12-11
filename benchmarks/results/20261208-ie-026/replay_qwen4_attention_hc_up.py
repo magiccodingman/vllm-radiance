@@ -13,6 +13,8 @@ SITES = {
     "attention": ("attention-mix", "mix", "attn_hyper_connection", "hc-", 0),
     "layer1-attention": ("layer1-attention-mix", "layer1-mix", "attn_hyper_connection", "hc-", 1),
     "layer1-mlp": ("layer1-mlp-mix", "layer1-mlp-mix", "mlp_hyper_connection", "", 1),
+    "layer2-attention": ("attention-family-layer2", "layer2-attention-combine",
+                         "attn_hyper_connection", "combine-", 2),
     "mlp": ("layer0-mlp-mix", "mlp-mix", "mlp_hyper_connection", "", 0),
 }
 GEOMETRIES = (2164, 2168, 2292)
