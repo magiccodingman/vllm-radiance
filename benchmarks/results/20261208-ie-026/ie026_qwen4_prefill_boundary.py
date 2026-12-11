@@ -20,6 +20,7 @@ _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
 _mix_interventions = 0
+_ple_count = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -267,6 +268,31 @@ def mix_digest(value):
         raw = value[offset:offset + 64].detach().contiguous().view(torch.uint8).cpu().numpy()
         digest.update(raw.tobytes())
     return digest.hexdigest()
+
+
+def observe_ple_bridge(stage, value, positions, sequence_parallel):
+    """Fingerprint the residual, PLE, and attention bridge after layer zero."""
+    global _ple_count
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in MIXED_ROWS or not (root / "qsa-layer1-ple-bridge-enabled").is_file():
+        return
+    import torch
+
+    if (sequence_parallel or torch.cuda.is_current_stream_capturing() or value is None
+            or value.shape[0] != rows or _ple_count >= 42):
+        raise ValueError("invalid layer-one PLE bridge witness")
+    start = focal_prefill_start(positions, rows)
+    rank = torch.distributed.get_rank()
+    record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+              "row_shape": list(value.shape[1:]),
+              "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    with (root / f"layer1-ple-bridge-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+    _ple_count += 1
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):

@@ -170,6 +170,31 @@ def stage_attention_mix_history(model, hc):
         ))
     return model, hc[:start] + body + hc[stop:]
 
+
+def stage_layer1_ple_bridge(model):
+    """Trace the executed layer-one bridge without changing its routing."""
+    for anchor, taps in (
+        ("        attn_hc = self.attn_hyper_connection\n",
+         (("entry", "hidden_states"), ("pending-output", "prev_block_output"),
+          ("pending-injection", "prev_injection"))),
+        ("            if input_ids is None or query_start_loc is None or ngram_context is None:\n",
+         (("post-combine", "hidden_states"),)),
+        ("        # Fuse a pending combine with this HC module's mix when possible.\n",
+         (("post-ple", "hidden_states"),)),
+        ('        observe(self.layer_idx, "attention-input", block_input, positions, self.use_hc_sequence_parallel)\n',
+         (("attention-input", "block_input"),)),
+        ('        observe(self.layer_idx, "attention-output", attn_out, positions, self.use_hc_sequence_parallel)\n',
+         (("attention-output", "attn_out"),)),
+    ):
+        indent = anchor[:len(anchor) - len(anchor.lstrip())]
+        stage = f"{indent}if self.layer_idx == 1:\n"
+        stage += f"{indent}    from ie026_qwen4_prefill_boundary import observe_ple_bridge\n"
+        for name, value in taps:
+            stage += (f'{indent}    observe_ple_bridge("{name}", {value}, positions, '
+                      "self.use_hc_sequence_parallel)\n")
+        model = replace_once(model, anchor, stage + anchor)
+    return model
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
