@@ -302,3 +302,14 @@ differs at those six positions. A source-checked probe extends the
 existing normalization/down/SiLU/up witness to this site, with all
 layer-zero interventions retained. The full prompt evidence is more
 specific than the sampled boundary and should guide the next test.
+
+The [layer-one attention HC trace](../../benchmarks/results/20261208-ie-026/a12-layer1-attention-hc-mix.json)
+preserved the matched post-PLE wires and bridge fingerprints. At both
+ranks and both M2292 repetitions, normalization, down projection, and
+SiLU matched the M2164 solo input history through the complete prompt.
+HC-up output differed in all 34 blocks. This is an independent
+K256/N8192 checkpoint-weight site under the accumulated corrections and
+a second live attention HC-up occurrence. It uses the same bounded
+capture and replay machinery as the layer-zero attention and MLP
+sites. The full geometry and concurrent serving gates still require
+their own evidence.
