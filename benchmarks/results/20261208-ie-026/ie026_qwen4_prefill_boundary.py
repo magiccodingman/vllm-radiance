@@ -374,3 +374,58 @@ def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     with (root / f"decode-boundary-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _decode_count += 1
+
+
+def moe_history_trace(block, positions):
+    """Observe native router and shared-expert modules when they execute."""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def trace():
+        directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+        if not directory or positions is None:
+            yield lambda stage, value: None
+            return
+        root = Path(directory)
+        rows = positions.shape[-1]
+        if rows not in MIXED_ROWS or not (root / "qsa-layer0-moe-history-enabled").is_file():
+            yield lambda stage, value: None
+            return
+        import torch
+
+        if block.is_sequence_parallel or torch.cuda.is_current_stream_capturing():
+            raise ValueError("native MoE trace requires unsharded eager execution")
+        start = focal_prefill_start(positions, rows)
+        rank = torch.distributed.get_rank()
+        path = root / f"layer0-moe-rank-{rank}.jsonl"
+        seen = set()
+
+        def tap(stage, value):
+            if stage in seen or len(seen) >= 10 or value.shape[0] != rows:
+                raise ValueError("invalid MoE trace event or row geometry")
+            seen.add(stage)
+            record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+                      "row_shape": list(value.shape[1:]),
+                      "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+            with path.open("a") as out:
+                print(json.dumps(record, sort_keys=True), file=out)
+
+        def hook(stage):
+            def observe(module, args, output):
+                tap(stage, output[0] if isinstance(output, tuple) else output)
+            return observe
+
+        handles = [block.gate.register_forward_hook(hook("router"))]
+        try:
+            if block.shared_expert is not None:
+                for attr in ("gate_up_proj", "down_proj"):
+                    module = getattr(block.shared_expert, attr)
+                    handles.append(module.register_forward_hook(hook("shared-" + attr)))
+                handles.append(block.shared_expert.register_forward_hook(hook("shared-output")))
+                handles.append(block.shared_expert_gate.register_forward_hook(hook("shared-gate")))
+            yield tap
+        finally:
+            for handle in handles:
+                handle.remove()
+
+    return trace()

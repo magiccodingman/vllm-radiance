@@ -262,3 +262,33 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def stage_layer0_moe_history(model, qwen3_next):
+    """Instrument the shared Qwen3Next forward only for the tagged Qwen4 call."""
+    if sha256(qwen3_next.encode()).hexdigest() != "102c7dbd87cb1216b5668db141a9197d46f1c14a2ee57c6570d755bb09d6bc36":
+        raise ValueError("MoE observer source differs from the installed image")
+    model = replace_once(model, "            mlp_out = self.mlp(block_input)\n",
+                         """            if self.layer_idx == 0:
+                mlp_out = self.mlp(block_input, moe_history_positions=positions)
+            else:
+                mlp_out = self.mlp(block_input)
+""")
+    start = qwen3_next.index("class Qwen3NextSparseMoeBlock")
+    stop = qwen3_next.index("\nclass ", start + 1)
+    body = qwen3_next[start:stop]
+    body = replace_once(body, "        already_sequence_parallel: bool = False,\n",
+                        "        already_sequence_parallel: bool = False,\n"
+                        "        *, moe_history_positions=None,\n")
+    begin = body.index("        replicated_shared_output = (")
+    end = body.index("        if self.is_sequence_parallel and not already_sequence_parallel:", begin)
+    old = body[begin:end]
+    new = "        from ie026_qwen4_prefill_boundary import moe_history_trace\n"
+    new += "        with moe_history_trace(self, moe_history_positions) as tap:\n"
+    old = replace_once(old, "        if replicated_shared_output is not None:\n",
+                       '        tap("experts-output", final_hidden_states)\n'
+                       "        if replicated_shared_output is not None:\n")
+    new += "".join("    " + line if line.strip() else line for line in old.splitlines(keepends=True))
+    new += '            tap("final-output", final_hidden_states)\n\n'
+    body = body[:begin] + new + body[end:]
+    return model, qwen3_next[:start] + body + qwen3_next[stop:]
