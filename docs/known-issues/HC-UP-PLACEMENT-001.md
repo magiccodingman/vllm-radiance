@@ -279,3 +279,14 @@ different checkpoint weights, despite sharing the BF16 K256/N8192
 descriptor. The joint diagnostic hashes the actual MLP weight before
 admission and uses the same stock-operand, per-word readback, and
 canonical-output checks at both sites.
+
+The [joint attention and MLP substitution](../../benchmarks/results/20261208-ie-026/a12-layer0-joint-hcup.json)
+restored exact layer-zero MLP inputs across all 2,164 focal tokens in
+both matched M2292 repetitions on both ranks. The MLP output still
+differed in all 34 history blocks, and the joint mixed arm differed from
+joint solo on all 32 selected logprobs (maximum absolute delta
+0.001274). Greedy generated tokens matched and peer wires stayed exact
+against the attention-only control. Treat the two HC-up sites as
+established contributors to upstream input drift. The remaining MoE
+output calls for an independent router, shared and routed expert
+diagnostic under the exact joint input.
