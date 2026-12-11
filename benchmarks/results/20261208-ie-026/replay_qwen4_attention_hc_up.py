@@ -113,7 +113,7 @@ def replay(groups, weight, gemm, device):
 
 
 
-def exact_adjudication(groups, weight):
+def exact_adjudication(groups, weight, *, plan=None):
     """Check all disputed words against direct integer-product BF16 rounding."""
     from collections import Counter
     import torch
@@ -134,13 +134,21 @@ def exact_adjudication(groups, weight):
         mixed = words(output, 8192)
         changed = (solo != mixed).nonzero().tolist()
         counts = Counter()
+        updates = []
         for row, col in changed:
             expected = exact_dot_bf16(lhs[row].tolist(), rhs[col].tolist())
             category = ("solo" if int(solo[row, col]) == expected
                         else "mixed" if int(mixed[row, col]) == expected else "neither")
             counts[category] += 1
+            if int(mixed[row, col]) != expected:
+                updates.append([row, col, int(mixed[row, col]), expected])
         report.append(dict(rows=rows, focal_start=start, differing_words=len(changed),
                            exact_reference_agreement=dict(counts)))
+        if plan is not None and rows == 2292:
+            proposal = {"rows": rows, "start": start, "input_sha256": sha256(raw).hexdigest(),
+                        "gate_sha256": sha256(output).hexdigest(), "updates": updates}
+            if proposal not in plan:
+                plan.append(proposal)
     return report
 
 def main():
@@ -150,7 +158,10 @@ def main():
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int)
     parser.add_argument("--exact-reference", action="store_true")
+    parser.add_argument("--intervention-plan", action="store_true")
     args = parser.parse_args()
+    if args.intervention_plan and not args.exact_reference:
+        parser.error("--intervention-plan requires --exact-reference")
     if args.exact_reference and (args.model is None or args.device is not None):
         parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank)
@@ -168,8 +179,11 @@ def main():
                                           f"cuda:{args.device}"))
     if args.exact_reference:
         weight = load_weight(args.model)
+        plan = [] if args.intervention_plan else None
         report.update(weight_sha256=digest(weight),
-                      exact_reference=exact_adjudication(groups, weight))
+                      exact_reference=exact_adjudication(groups, weight, plan=plan))
+        if args.intervention_plan:
+            report["intervention_plan"] = plan
     print(json.dumps(report, indent=2))
 
 

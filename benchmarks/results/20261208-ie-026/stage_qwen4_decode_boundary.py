@@ -156,11 +156,17 @@ def stage_attention_mix_history(model, hc):
         ("        if _RADIANCE_QWEN4_INVARIANT_KV:", "hc-silu", "lowrank"),
         ("        block_input = hc_gate_mix", "hc-up", "gate"),
     ):
+        intervention = ""
+        if stage == "hc-up":
+            intervention = (
+                "            from ie026_qwen4_prefill_boundary import intervene_attention_mix\n"
+                "            intervene_attention_mix(lowrank, gate, history_positions)\n"
+            )
         body = replace_once(body, anchor, (
             "        if history_positions is not None:\n"
             "            from ie026_qwen4_prefill_boundary import observe_mix_history\n"
             f'            observe_mix_history("{stage}", {tensor}, history_positions)\n'
-            + anchor
+            + intervention + anchor
         ))
     return model, hc[:start] + body + hc[stop:]
 

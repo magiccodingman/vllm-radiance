@@ -18,6 +18,7 @@ MIXED_ROWS = (2164, 2168, 2292)
 _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
+_mix_interventions = 0
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -181,6 +182,57 @@ def retain_mix_replay(root, stage, value, rows, start, rank):
         out.write(data)
     return {"file": basename, "sha256": hashlib.sha256(data).hexdigest(),
             "focal_start": start, "shape": list(selected.shape)}
+
+def intervene_attention_mix(lowrank, gate, positions):
+    """Apply the exact-word diagnostic only to the sealed M2292 witness."""
+    global _mix_interventions
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory or positions.shape[-1] != 2292:
+        return
+    root = Path(directory)
+    if not (root / "qsa-attention-mix-intervene-enabled").is_file():
+        return
+    import torch
+
+    rows = 2292
+    start = focal_prefill_start(positions, rows)
+    rank = torch.distributed.get_rank()
+    if (_mix_interventions >= 2 or torch.cuda.is_current_stream_capturing()
+            or lowrank.shape != (rows, 256) or gate.shape != (rows, 8192)
+            or lowrank.dtype != torch.bfloat16 or gate.dtype != torch.bfloat16):
+        raise ValueError("invalid HC-up intervention descriptor or event count")
+    plan_path = root / f"hc-up-plan-rank-{rank}.json"
+    if plan_path.stat().st_size > 16 * 1024:
+        raise ValueError("oversized HC-up intervention plan")
+    receipt = json.loads(plan_path.read_text())
+    plan, = receipt["intervention_plan"]
+    if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
+        raise ValueError("HC-up intervention ownership mismatch")
+    focal = gate[start:start + 128]
+    for value, key in ((lowrank, "input_sha256"), (focal, "gate_sha256")):
+        raw = value.detach().contiguous().view(torch.uint8).cpu().numpy()
+        if hashlib.sha256(raw.tobytes()).hexdigest() != plan[key]:
+            raise ValueError(f"HC-up intervention witness mismatch: {key}")
+    updates = plan["updates"]
+    if len(updates) != 23 or len({(row, col) for row, col, _, _ in updates}) != 23:
+        raise ValueError("unexpected HC-up intervention extent")
+    for row, col, before, after in updates:
+        if not (0 <= row < 128 and 0 <= col < 8192 and 0 <= before <= 65535
+                and 0 <= after <= 65535 and before != after):
+            raise ValueError("invalid HC-up intervention word")
+    row_ids, col_ids, before, after = zip(*updates, strict=True)
+    index = (torch.tensor(row_ids, device=gate.device), torch.tensor(col_ids, device=gate.device))
+    word_view = focal.view(torch.int16)
+    actual = word_view[index].cpu().tolist()
+    if [word & 65535 for word in actual] != list(before):
+        raise ValueError("HC-up intervention site differs from frozen stock")
+    signed = [word if word < 32768 else word - 65536 for word in after]
+    word_view[index] = torch.tensor(signed, dtype=torch.int16, device=gate.device)
+    _mix_interventions += 1
+    with (root / f"hc-up-intervention-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps({"rank": rank, "rows": rows, "start": start,
+                          "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"]}),
+              file=out)
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     """Hash the exact M1 decode row at the first two post-prefill positions."""
