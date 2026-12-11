@@ -69,6 +69,17 @@ timed in isolation, with warmed samples of 2.42–2.81 ms and 32.64 MiB of
 prepared workspace per rank. The screen did not include matched stock
 timing or full-span exact comparison.
 
+The [full-span packed screen](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-full-certified.json)
+later reproduced all stock history hashes and checked all 2,164 focal
+rows in both placements and on both ranks against the independent exact
+route. Every focal output word agreed across placements. Warm isolated
+certified projection took 2.45–2.71 ms versus 0.371–0.405 ms for matched
+stock. This comparison includes tile launches and output copies and
+excludes the one-time packed-input preparation. The certified operator
+is a viable numerical reference for this witness, with a substantial
+isolated cost. Downstream parity and serving performance require live
+qualification.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
