@@ -156,3 +156,23 @@ full-logit observations. The M1737 audit carries three history-diverged
 positions explicitly. Missing or unmatched evidence cannot yield a
 passing result, while an observed mismatch is sufficient to disprove
 preservation within its scope.
+
+## Mixed-prefill DFlash2 witness
+
+The [IE-026 attention-mix trace](../../benchmarks/results/20261208-ie-026/a12-attention-mix-history.json)
+observed layer-zero attention at M2164 solo and M2168/M2292 with an
+active peer. Both ranks had byte-identical causal histories at layer
+entry, normalized HC input, HC-down output, and SiLU output through
+position 2048. The first changed 64-row block at HC-up was [64,128)
+for M2168 and [0,64) for M2292. Both geometries had the same first
+changed block at the GDN input. The instrumented wire matched the
+earlier capture exactly, including the solo-versus-mixed logprob
+differences. Generated tokens matched for these short responses.
+
+This extends the observed failure family to a different layer, geometry
+and serving workload. The next discriminator is checkpoint-backed
+isolated replay of the affected stock words at the observed full
+geometries, with identical focal operands and the actual packed peer
+layout. Separately measure downstream effects before considering an
+experimental reference. The first differing kernel and accumulation
+order remain unverified for this witness.
