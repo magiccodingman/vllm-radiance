@@ -483,6 +483,17 @@ def assess_moe_joint(frozen, current):
         if len(records) != len(expected) * len(sites):
             raise ValueError("unexpected MoE projection admissions")
 
+        bridge = read_lines(current, "layer1-ple-bridge" + stem)
+        bridge_stages = ("entry", "pending-output", "pending-injection", "post-combine", "post-ple",
+                         "attention-input", "attention-output")
+        size = len(bridge_stages)
+        if len(bridge) != 6 * size:
+            raise ValueError("incomplete PLE bridge after joint MoE")
+        for sample, rows in enumerate(geometries):
+            group = bridge[sample * size:(sample + 1) * size]
+            if (tuple(item["stage"] for item in group) != bridge_stages
+                    or any(item["rank"] != rank or item["rows"] != rows for item in group)):
+                raise ValueError("PLE bridge witness does not match joint geometry")
         observations = []
         for sample in matched:
             offset = sample * 280
@@ -491,9 +502,14 @@ def assess_moe_joint(frozen, current):
             if left[:6] != right[:6]:
                 raise ValueError("joint MoE substitution changed a frozen upstream boundary")
             changes = compare_history(after[6], right[6], span=2164)
+            group = bridge[sample * size:(sample + 1) * size]
+            ple_changes = {a["stage"]: compare_history(a, b, span=2164)
+                           for a, b in zip(bridge[:size], group, strict=True)}
             observations.append({
                 "sample": sample, "rows": geometries[sample],
                 "mlp_output_drift_vs_solo": changes,
+                "ple_bridge_changed_blocks": ple_changes,
+                "first_ple_bridge_difference": next((k for k, v in ple_changes.items() if v), None),
                 "first_sampled_difference_by_position": {
                     pos: next(((a["layer"], a["stage"])
                                for a, b in zip(after[:280], right, strict=True)
