@@ -1,0 +1,76 @@
+{
+  "capture": "ie026-a12-layer0-mlp-capture-jAIDD65P",
+  "scope": "Original packed M2164/M2292 Qwen4 AMD MXFP4 TP2, layer-zero MLP-side HC-up, under the existing attention-only exact intervention. Each live stock projection block over the complete focal span reproduced in isolated replay.",
+  "capture_gate": {
+    "exit": 1,
+    "reason": "M2168 did not schedule",
+    "matched_wire_exact": true,
+    "capture_fidelity_sha256": "c079fe3fcf004b15896a755b91500520cd63ceb28f06b0416ceac781b404cf34",
+    "assessor_sha256": "94b79cba3acce725a3c4e31856ed1afe02468bd527ec600d7009cb2e82d94e89"
+  },
+  "replay_revision": "128698e2",
+  "joint_weight_guard_revision": "28d2f272",
+  "independent_plan": {
+    "sha256": "98edd07db0dbc457ee7c79d7256f34168a599be69926d48702e8ef2001c597ab",
+    "ranks": [
+      {
+        "rank": 0,
+        "weight_sha256": "303321f576361935302801ab9fdc34035db5151a2cb3b46fcbeed0b779563c9c",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "a8bb85cccc053caf395d45b59f93e48fba4a553d4673340ef0cb8cc89031c8a7",
+            "gate_sha256": "e39bf514eeee929b21583a87a887eaed2a5d253800daa94e653ce57168f35385",
+            "disputed_coordinates": 1461,
+            "expected_gate_sha256": "c9db4ee600deb07a73e7c6a0fffa5e1516731b3b4028d84dba7356b92cc2552b",
+            "updated": 765
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "e28293c59d36c8df49c4b9755c1781fabc6b6dc4d85e3bcb622c54f86a5840f9",
+            "gate_sha256": "80599d97cad33e4e1f0e955ca84d61d09d0dc06e53061da12183ac088cbdfbb4",
+            "disputed_coordinates": 1461,
+            "expected_gate_sha256": "c9db4ee600deb07a73e7c6a0fffa5e1516731b3b4028d84dba7356b92cc2552b",
+            "updated": 763
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "weight_sha256": "303321f576361935302801ab9fdc34035db5151a2cb3b46fcbeed0b779563c9c",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "a8bb85cccc053caf395d45b59f93e48fba4a553d4673340ef0cb8cc89031c8a7",
+            "gate_sha256": "e39bf514eeee929b21583a87a887eaed2a5d253800daa94e653ce57168f35385",
+            "disputed_coordinates": 1461,
+            "expected_gate_sha256": "c9db4ee600deb07a73e7c6a0fffa5e1516731b3b4028d84dba7356b92cc2552b",
+            "updated": 765
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "e28293c59d36c8df49c4b9755c1781fabc6b6dc4d85e3bcb622c54f86a5840f9",
+            "gate_sha256": "80599d97cad33e4e1f0e955ca84d61d09d0dc06e53061da12183ac088cbdfbb4",
+            "disputed_coordinates": 1461,
+            "expected_gate_sha256": "c9db4ee600deb07a73e7c6a0fffa5e1516731b3b4028d84dba7356b92cc2552b",
+            "updated": 763
+          }
+        ]
+      }
+    ]
+  },
+  "restoration": {
+    "capture_stream_done": true,
+    "isolated_plan_exit": 0,
+    "isolated_plan_stream_done": true,
+    "health_and_lease_verified_before_joint_run": true
+  }
+}

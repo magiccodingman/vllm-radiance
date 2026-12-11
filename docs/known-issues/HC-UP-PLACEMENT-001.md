@@ -269,3 +269,13 @@ stayed exact against the prior run. Extend the same checkpoint-backed
 HC-up replay and independent arithmetic reference to the MLP weight,
 then test both interventions together. This result favors a shared
 operation-family policy and leaves integrated correctness open.
+
+The [MLP checkpoint plan](../../benchmarks/results/20261208-ie-026/a12-layer0-mlp-hcup-plan.json)
+reproduced each frozen MLP gate block over the complete focal prompt.
+Its independent exact oracle identified 1,461 disputed coordinates.
+The plan changes 765 stock words at M2164 and 763 at M2292 to reach
+one gate digest on both ranks. The attention and MLP plans have
+different checkpoint weights, despite sharing the BF16 K256/N8192
+descriptor. The joint diagnostic hashes the actual MLP weight before
+admission and uses the same stock-operand, per-word readback, and
+canonical-output checks at both sites.
