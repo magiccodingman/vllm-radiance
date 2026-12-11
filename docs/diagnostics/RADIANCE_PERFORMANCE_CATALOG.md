@@ -959,3 +959,34 @@ prefill measurement before inferring a TTFT or serving cost. Reproduce
 with `replay_qwen4_attention_hc_up.py CAPTURE --model CHECKPOINT --site SITE
 --rank RANK --device DEVICE --verify-full-history --full-intervention-plan
 --matched-pair --screen-partitioned-exact` in the pinned image.
+
+## R-P63 · Certified main QKV at full packed prefill geometry
+
+The [paired operator screen](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-full-certified.json)
+at driver revision `d3cbaf4a` uses the installed STAGED backend on the
+authentic rank-local K2048/N4608 projection inputs. The two gfx1201
+ranks independently matched every focal output word against the
+independent exact route over 2,164 rows in both M2164 and M2292.
+Native stock replay reproduced all live stock output hashes.
+
+| Operator | Warm GPU-event range across cells |
+| --- | ---: |
+| Stock packed projection | 0.371–0.405 ms |
+| Certified 128-row tiles | 2.45–2.71 ms |
+
+Each cell recorded three samples per implementation. The ranges use
+the final two samples. The certified path padded the packed input to a
+128-row multiple and allocated 32.64 MiB of prepared workspace per
+rank. Timing included tile launches and copying the result. It excluded
+the initial input padding and plan construction. The receipt retains
+first-use measurements separately. The test used image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`;
+the measured cost is for one isolated operation.
+
+Reproduce with `replay_layer3_packed_qkv.py CAPTURE CHECKPOINT --rank RANK
+--native --screen-certified` inside the guarded diagnostic lease. This
+extends the Matrix Hail Mary backend to the live captured packed inputs
+and is separate from its synthetic timing panel. The later
+[live intervention](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-live.json)
+verified attention parity on the matched witness. Integrated serving
+score parity and timing remain separate gates.
