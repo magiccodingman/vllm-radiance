@@ -10,6 +10,23 @@ from assess_layer2_gdn_boundary import capture, compare, wire
 OPERANDS = ("q", "k", "v", "g", "beta")
 
 
+def compare_operands(left, right, span):
+    """Find the first changed logical row in each complete recurrent operand."""
+    if type(span) is not int or span <= 0:
+        raise ValueError("invalid focal operand span")
+    differences = {}
+    for name in OPERANDS:
+        shape_l, stride_l, dtype_l = left["signature"][name]
+        shape_r, stride_r, dtype_r = right["signature"][name]
+        hashes_l, hashes_r = left["row_hashes"][name], right["row_hashes"][name]
+        if shape_l != shape_r or dtype_l != dtype_r or len(hashes_l) != span or len(hashes_r) != span:
+            raise ValueError(f"invalid focal operand shape, dtype or length: {name}")
+        offsets = [i for i, (a, b) in enumerate(zip(hashes_l, hashes_r, strict=True)) if a != b]
+        differences[name] = dict(differing_rows=len(offsets), first_offsets=offsets[:16],
+                                 strides=[stride_l, stride_r], dtype=dtype_l)
+    return differences
+
+
 def assess_rank(baseline, observed, rank):
     prior = compare(baseline, observed, rank)
     left, right = capture(observed, "gdn-recurrence", rank)
@@ -30,19 +47,10 @@ def assess_rank(baseline, observed, rank):
             {"query_start": start, "query_stop": end, "query_offsets": row["query_offsets"],
              "slot": row["focal_state_slot"], "state_sha256": row["initial_state_sha256"]}
         )
-    differences = {}
-    for name in OPERANDS:
-        shape_l, stride_l, dtype_l = left["signature"][name]
-        shape_r, stride_r, dtype_r = right["signature"][name]
-        hashes_l, hashes_r = left["row_hashes"][name], right["row_hashes"][name]
-        if shape_l != shape_r or dtype_l != dtype_r or len(hashes_l) != 1424 or len(hashes_r) != 1424:
-            raise ValueError(f"invalid focal operand shape, dtype or length: {name}")
-        offsets = [i for i, (a, b) in enumerate(zip(hashes_l, hashes_r, strict=True)) if a != b]
-        differences[name] = dict(differing_rows=len(offsets), first_offsets=offsets[:16],
-                                 strides=[stride_l, stride_r], dtype=dtype_l)
     return dict(path=left["path"], state=state,
                 initial_state_exact=state[0]["state_sha256"] == state[1]["state_sha256"],
-                operands=differences, earlier_stage_differences=prior["sampled_differing_offsets"])
+                operands=compare_operands(left, right, 1424),
+                earlier_stage_differences=prior["sampled_differing_offsets"])
 
 
 def main():
