@@ -119,8 +119,10 @@ def assess_matched_m2292(stock, candidate, *, span=2049):
         right = read_lines(candidate, "mixed-boundary" + stem)
         if len(left) != 1680 or len(right) != 1680:
             raise ValueError("incomplete scoped candidate boundary history")
-        expected_stock = [2164, 2164, 2164, 2168, 2292, 2292]
         expected_candidate = [2164, 2164, 2164, 2164, 2292, 2292]
+        expected_stock = expected_candidate if span == 2164 else [2164, 2164, 2164, 2168, 2292, 2292]
+        if [item["rows"] for item in events] != expected_candidate:
+            raise ValueError("scoped intervention events did not tile the expected cohort")
         for records, expected in ((left, expected_stock), (right, expected_candidate)):
             for i, rows in enumerate(expected):
                 if any(item["rows"] != rows for item in records[i * 280:(i + 1) * 280]):
