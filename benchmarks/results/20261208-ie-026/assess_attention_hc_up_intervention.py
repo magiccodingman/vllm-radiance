@@ -756,6 +756,50 @@ def assess_layer1_hc_joint(frozen, current):
                      "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
     return {"scope": "sealed layer-one HC-up and bounded GDN observations", "ranks": results, "wire": wire}
 
+
+def assess_layer1_mlp_mix(frozen, current):
+    """Read full MLP and layer-two histories after verifying observer fidelity."""
+    matched = (0, 1, 2, 4, 5)
+    stages = ("combined", "normalized", "down", "silu", "up", "output")
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("layer-one MLP observer changed a frozen matched wire")
+    report = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old = read_lines(frozen, "mixed-boundary" + stem)
+        new = read_lines(current, "mixed-boundary" + stem)
+        mix = read_lines(current, "layer1-mlp-mix" + stem)
+        if (len(old), len(new), len(mix)) != (1680, 1680, 36):
+            raise ValueError("incomplete layer-one MLP observer receipts")
+        observed = []
+        for sample in matched:
+            offset = sample * 280
+            prior = old[offset:offset + 280]
+            trial = new[offset:offset + 280]
+            if prior != [{k: row[k] for k in previous}
+                         for previous, row in zip(prior, trial, strict=True)]:
+                raise ValueError("layer-one MLP observer changed frozen decoder fingerprints")
+            rows = 2164 if sample < 3 else 2292
+            index = sample * len(stages)
+            scope = mix[index:index + len(stages)]
+            if (tuple(x["stage"] for x in scope) != stages
+                    or any((x["rank"], x["layer"], x["rows"]) != (rank, 1, rows) for x in scope)):
+                raise ValueError("unexpected MLP mix geometry or operation coverage")
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(mix[:len(stages)], scope, strict=True)}
+            downstream = {f"{a['layer']}:{a['stage']}": compare_history(a, b, span=2164)
+                          for a, b in zip(new[:280], trial, strict=True)
+                          if a["layer"] in (1, 2) and "history" in a}
+            if changes["output"] != downstream["1:mlp-input"]:
+                raise ValueError("MLP mix output change disagrees with decoder input")
+            observed.append({"sample": sample, "rows": rows, "mix_changes": changes,
+                             "downstream_changes": downstream,
+                             "first_difference": next((k for k, v in changes.items() if v), None)})
+        report.append({"rank": rank, "observations": observed})
+    return {"scope": "layer-one MLP with all prior exact substitutions", "ranks": report}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -773,8 +817,12 @@ def main():
     mode.add_argument("--ple-joint", action="store_true")
     mode.add_argument("--layer1-attention-mix", action="store_true")
     mode.add_argument("--layer1-hc-joint", action="store_true")
+    mode.add_argument("--layer1-mlp-mix", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer1_mlp_mix:
+        print(json.dumps(assess_layer1_mlp_mix(args.stock, args.candidate), indent=2))
+        return
     if args.layer1_hc_joint:
         print(json.dumps(assess_layer1_hc_joint(args.stock, args.candidate), indent=2))
         return
