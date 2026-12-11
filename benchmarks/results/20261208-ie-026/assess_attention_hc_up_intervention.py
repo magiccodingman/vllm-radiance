@@ -1197,6 +1197,72 @@ def assess_layer2_mlp_family(frozen, current, *, intervened=False):
             "ranks": ranks, "wire": wire}
 
 
+def assess_layer2_moe_joint(frozen, current):
+    """Assess the combined correction with exact upstream MLP inputs."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        receipt = json.loads((current / "observations" / f"layer2-moe-projection-plan-rank-{rank}.json").read_text())
+        sites = {item["site"]: item for item in receipt["sites"]}
+        events = read_lines(current, "layer2-moe-projection-intervention" + stem)
+        prior = read_lines(frozen, "mixed-boundary" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        mix = read_lines(current, "mlp-family-layer2" + stem)
+        stock_mix = read_lines(frozen, "mlp-family-layer2" + stem)
+        attention = read_lines(current, "attention-family-layer3" + stem)
+        geometries = tuple(decoder[i]["rows"] for i in range(0, len(decoder), 280))
+        expected = tuple(rows for rows in geometries if rows != 2168)
+        if (receipt["rank"] != rank or set(sites) != {"router", "shared-down_proj"}
+                or len(prior) != 1680 or len(decoder) != 1680 or len(mix) != 48 or len(stock_mix) != 48
+                or len(attention) % 6 or not attention or geometries[:3] != (2164,) * 3
+                or geometries[3] not in (2164, 2168, 2292) or geometries[4:] != (2292, 2292)
+                or len(events) != len(sites) * len(expected)):
+            raise ValueError("unexpected layer-two MoE cohort or correction scope")
+        for name, site in sites.items():
+            plans = {plan["rows"]: plan for plan in site["full_intervention_plan"]}
+            observed = [event for event in events if event["stage"] == name]
+            if (set(plans) != {2164, 2292} or tuple(e["rows"] for e in observed) != expected
+                    or len({p["expected_gate_sha256"] for p in plans.values()}) != 1):
+                raise ValueError("layer-two MoE plan or readback geometry differs")
+            for event in observed:
+                plan = plans[event["rows"]]
+                if event != {"rank": rank, "rows": plan["rows"], "start": plan["start"], "stage": name,
+                             "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
+                             "stock_output_sha256": plan["gate_sha256"],
+                             "canonical_output_sha256": plan["expected_gate_sha256"]}:
+                    raise ValueError("layer-two MoE readback differs from sealed projection")
+        width = len(attention) // 6
+        observations = []
+        for sample in matched:
+            offset = sample * 280
+            cutoff = next(i for i, event in enumerate(decoder[offset:offset + 280])
+                          if (event["layer"], event["stage"]) == (2, "mlp-output"))
+            if prior[offset:offset + cutoff] != decoder[offset:offset + cutoff]:
+                raise ValueError("layer-two MoE changed its upstream decoder")
+            at = sample * 8
+            if mix[at:at + 7] != stock_mix[at:at + 7] or compare_history(mix[6], mix[at + 6], span=2164):
+                raise ValueError("layer-two MoE input lost exact parity")
+            attn = attention[sample * width:(sample + 1) * width]
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(attention[:width], attn, strict=True)}
+            observations.append({"sample": sample, "rows": geometries[sample],
+                                 "mlp_output_changes": compare_history(mix[7], mix[at + 7], span=2164),
+                                 "layer3_changes": changes})
+        ranks.append({"rank": rank, "observations": observations})
+    solo = json.loads((current / "solo" / "0.json").read_text())["focal"]
+    wire = []
+    for sample in (1, 2):
+        left, right = [json.loads((path / "grouped" / f"{sample}.json").read_text())
+                       for path in (frozen, current)]
+        wire.append({"sample": sample, "peer": comparisons([(left["peer"], right["peer"])])[0],
+                     "solo_vs_mixed": comparisons([(solo, right["focal"])])[0]})
+    return {"scope": "sealed layer-two MoE router and shared down, matched M2164/M2292",
+            "ranks": ranks, "wire": wire}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -1217,6 +1283,7 @@ def main():
     mode.add_argument("--layer2-qkvz-joint", action="store_true")
     mode.add_argument("--layer2-mlp-family", action="store_true")
     mode.add_argument("--layer2-mlp-joint", action="store_true")
+    mode.add_argument("--layer2-moe-joint", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -1226,6 +1293,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer2_moe_joint:
+        print(json.dumps(assess_layer2_moe_joint(args.stock, args.candidate), indent=2))
+        return
     if args.layer2_mlp_family or args.layer2_mlp_joint:
         print(json.dumps(assess_layer2_mlp_family(args.stock, args.candidate,
                                                intervened=args.layer2_mlp_joint), indent=2))
