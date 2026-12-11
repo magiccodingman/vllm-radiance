@@ -173,6 +173,9 @@ def mix_history_span(root):
 
 def observe_mix_history(stage, value, positions, *, layer=0):
     """Record internal attention-mix boundaries separately from outer taps."""
+    if layer in (2, 3):
+        observe_attention_family(stage, value, positions, layer=layer)
+        return
     global _mix_count, _layer1_mix_count
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     marker = {0: "qsa-attention-mix-history-enabled", 1: "qsa-layer1-attention-mix-enabled"}[layer]
@@ -206,6 +209,30 @@ def observe_mix_history(stage, value, positions, *, layer=0):
         _mix_count += 1
     else:
         _layer1_mix_count += 1
+
+
+def observe_attention_family(stage, value, positions, *, layer):
+    """Hash the bounded layer-two/three pre-attention path without changing dispatch."""
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory or layer not in (2, 3) or value is None:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in MIXED_ROWS or not (root / "qsa-attention-family-enabled").is_file():
+        return
+    import torch
+
+    if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows:
+        raise ValueError("attention family trace requires packed eager rows")
+    rank = torch.distributed.get_rank()
+    start = focal_prefill_start(positions, rows)
+    record = {"layer": layer, "rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+              "row_shape": list(value.shape[1:]), "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    path = root / f"attention-family-layer{layer}-rank-{rank}.jsonl"
+    if path.exists() and path.stat().st_size >= 512 * 1024:
+        raise ValueError("attention family trace exceeds receipt bound")
+    with path.open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
 
 
 def retain_mix_replay(root, stage, value, rows, start, rank, *, event, prefix="mix"):
@@ -404,6 +431,9 @@ def observe_ple_bridge(stage, value, positions, sequence_parallel):
 
 
 def observe_mlp_mix_history(stage, value, positions, *, layer=0):
+    if layer in (2, 3):
+        observe_attention_family("combine-" + stage, value, positions, layer=layer)
+        return
     """Fingerprint layer-zero's MLP combine-and-mix without rerouting."""
     global _mlp_mix_count, _layer1_mlp_mix_count
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
