@@ -258,3 +258,14 @@ HyperConnection combine-and-mix, in 33 of 34 blocks. The resulting MLP
 output differed in all 34. This places the first remaining producer
 difference before expert execution for the measured pair. A scheduled
 M2168 request stayed on stock and was excluded from this diagnostic.
+
+The [native MLP mix trace](../../benchmarks/results/20261208-ie-026/a12-layer0-mlp-mix.json)
+identified a second layer-zero HC-up site under the retained
+attention-mix substitution. The native decomposed route returned exact
+combined, normalized, down-projection and SiLU histories for the full
+prompt. The MLP up projection diverged in all 34 blocks and the
+following gate mix in 33. The matched group and solo wire evidence
+stayed exact against the prior run. Extend the same checkpoint-backed
+HC-up replay and independent arithmetic reference to the MLP weight,
+then test both interventions together. This result favors a shared
+operation-family policy and leaves integrated correctness open.
