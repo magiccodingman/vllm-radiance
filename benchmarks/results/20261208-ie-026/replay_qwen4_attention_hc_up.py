@@ -253,7 +253,7 @@ def exact_adjudication(groups, weight, *, plan=None):
                 plan.append(proposal)
     return report
 
-def screen_batch_invariant(groups, weight, device, stock, invariant, plans):
+def screen_batch_invariant(groups, weight, device, stock, invariant, plans, *, certified=False):
     """Screen a whole projection on authentic inputs without substituting in serving."""
     import torch
     from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
@@ -270,6 +270,10 @@ def screen_batch_invariant(groups, weight, device, stock, invariant, plans):
     held_out = [(i * 31, (i * 127 + 17) % 8192) for i in range(64)]
     held_out = [coord for coord in held_out if coord not in coords]
 
+    if certified:
+        from qwen_r9700_lab.linear_policy_evidence import validate_bf16_certificate_range
+
+        validate_bf16_certificate_range(weight)
     device_weight = weight.to(device)
     frozen = {}
     outputs = {}
@@ -281,6 +285,8 @@ def screen_batch_invariant(groups, weight, device, stock, invariant, plans):
         if sha256(raw).hexdigest() != plan["input_sha256"] or start != plan["start"]:
             raise ValueError("candidate screen packed operands differ from sealed plan")
         batch = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(rows, 256)
+        if certified and rows not in frozen:
+            validate_bf16_certificate_range(batch)
         packed = batch.to(device)
         target = invariant(packed, device_weight)
         if target.shape != (rows, 8192) or target.dtype != torch.bfloat16:
@@ -337,6 +343,22 @@ def screen_batch_invariant(groups, weight, device, stock, invariant, plans):
             "exact_sample_and_invariance_passed": eligible, "isolated_eager_gpu_event_ms": timings}
 
 
+def partitioned_hc_up(weight, device):
+    """Reuse the already screened K16/N64 exact interval backend."""
+    from functools import partial
+    from bf16_partials_device import fused_partition_center
+    from qsa_exact_operation_panel import build_partitioned_exact_projection
+    from selective_fp64_device import reround_compact, round_interval
+
+    project, _, rows = build_partitioned_exact_projection(
+        weight.to(device), width=16, interval_round=round_interval, max_tile_rows=64,
+        masked_recompute=partial(reround_compact, hc_up_wide=True),
+        fused_center=partial(fused_partition_center, hc_up_wide=True, output_tile=64))
+    if rows != 64:
+        raise ValueError("partitioned HC-up changed the screened scratch geometry")
+    return lambda batch, _: project(batch)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
@@ -349,10 +371,13 @@ def main():
     parser.add_argument("--verify-full-history", action="store_true")
     parser.add_argument("--full-intervention-plan", action="store_true")
     parser.add_argument("--matched-pair", action="store_true")
-    parser.add_argument("--screen-batch-invariant", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--screen-batch-invariant", action="store_true")
+    variants.add_argument("--screen-partitioned-exact", action="store_true")
     args = parser.parse_args()
-    if args.screen_batch_invariant and not (args.full_intervention_plan and args.matched_pair):
-        parser.error("--screen-batch-invariant requires sealed matched full intervention plans")
+    if ((args.screen_batch_invariant or args.screen_partitioned_exact)
+            and not (args.full_intervention_plan and args.matched_pair)):
+        parser.error("projection screens require sealed matched full intervention plans")
     if args.matched_pair and not args.full_intervention_plan:
         parser.error("--matched-pair requires --full-intervention-plan")
     if args.full_intervention_plan and not args.verify_full_history:
@@ -399,6 +424,11 @@ def main():
 
             report["batch_invariant_screen"] = screen_batch_invariant(
                 groups, weight, f"cuda:{args.device}", rocm_unquantized_gemm_impl, linear_batch_invariant, plan)
+        if args.screen_partitioned_exact:
+            device = f"cuda:{args.device}"
+            report["partitioned_exact_screen"] = screen_batch_invariant(
+                groups, weight, device, rocm_unquantized_gemm_impl, partitioned_hc_up(weight, device),
+                plan, certified=True)
     if args.exact_reference:
         weight = load_weight(args.model, args.site)
         plan = [] if args.intervention_plan else None
