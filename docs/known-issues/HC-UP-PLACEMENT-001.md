@@ -196,3 +196,14 @@ The frozen solo and M2168 controls also stayed exact. This negative
 result limits causal attribution to the observed output differences.
 It leaves other focal rows, full logits, and independently differing
 later operations untested.
+
+The [full causal-span stock replay](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-full-history.json)
+then recovered each live HC-up block fingerprint through position 2048
+at the original packed geometries. Relative to solo, M2168 has 54
+disputed words across 16 blocks and M2292 has 1,424 across 32 blocks.
+Every block with a live layer-zero attention-input difference also has
+an HC-up difference. This makes a full-span, descriptor-scoped
+intervention a stronger discriminator than repeating the first-128-row
+case. Preserve both stock receipts and compare full downstream values
+at matched reference inputs before attributing all remaining drift to
+HC-up.
