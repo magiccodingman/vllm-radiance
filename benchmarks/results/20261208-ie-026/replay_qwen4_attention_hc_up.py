@@ -251,6 +251,90 @@ def exact_adjudication(groups, weight, *, plan=None):
                 plan.append(proposal)
     return report
 
+def screen_batch_invariant(groups, weight, device, stock, invariant, plans):
+    """Screen a whole projection on authentic inputs without substituting in serving."""
+    import torch
+    from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
+
+    accepted = {plan["rows"]: plan for plan in plans}
+    if set(accepted) != {2164, 2292}:
+        raise ValueError("candidate screen requires both frozen matched geometry plans")
+
+    coords = {}
+    for plan in plans:
+        for row, col, _, exact in plan["updates"]:
+            if coords.setdefault((row, col), exact) != exact:
+                raise ValueError("candidate screen received conflicting exact words")
+    held_out = [(i * 31, (i * 127 + 17) % 8192) for i in range(64)]
+    held_out = [coord for coord in held_out if coord not in coords]
+
+    device_weight = weight.to(device)
+    frozen = {}
+    outputs = {}
+    comparisons = []
+    for rows, start, raw, _ in groups:
+        if rows not in accepted:
+            continue
+        plan = accepted[rows]
+        if sha256(raw).hexdigest() != plan["input_sha256"] or start != plan["start"]:
+            raise ValueError("candidate screen packed operands differ from sealed plan")
+        batch = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(rows, 256)
+        packed = batch.to(device)
+        target = invariant(packed, device_weight)
+        if target.shape != (rows, 8192) or target.dtype != torch.bfloat16:
+            raise ValueError("candidate projection changed its BF16 output descriptor")
+        span = plan["span"]
+        result = target[start:start + span].contiguous()
+        if rows in outputs and not torch.equal(result.view(torch.int16), outputs[rows].view(torch.int16)):
+            raise ValueError("batch-invariant candidate failed within-geometry repeatability")
+        if rows not in outputs:
+            flipped = invariant(packed.flip((0,)), device_weight).flip((0,))
+            permutation_equal = torch.equal(target.view(torch.int16), flipped.view(torch.int16))
+            ref_input = batch[start:start + span].view(torch.uint16)
+            rhs = weight.view(torch.uint16)
+            for row, col in held_out:
+                exact = exact_dot_bf16(ref_input[row].tolist(), rhs[col].tolist())
+                if coords.setdefault((row, col), exact) != exact:
+                    raise ValueError("held-out input exact reference changed")
+            all_coords = list(coords)
+            row_ids, col_ids = torch.tensor(all_coords, device=device).unbind(1)
+            expected = torch.tensor(list(coords.values()), dtype=torch.int32, device=device)
+            stored = result.view(torch.int16)[row_ids, col_ids].to(torch.int32) & 65535
+            errors = (stored != expected).cpu().tolist()
+            comparisons.append({"rows": rows, "permutation_equal": permutation_equal,
+                                "checked_words": len(errors), "exact_word_mismatches": sum(errors),
+                                "held_out_words": len(held_out),
+                                "held_out_mismatches": sum(errors[-len(held_out):]) if held_out else 0})
+            outputs[rows] = result
+            frozen[rows] = packed
+
+    if set(outputs) != set(accepted):
+        raise ValueError("candidate screen lacks verified stock operands")
+    cross_shape = torch.equal(outputs[2164].view(torch.int16), outputs[2292].view(torch.int16))
+    eligible = cross_shape and all(o["permutation_equal"] and not o["exact_word_mismatches"] for o in comparisons)
+    timings = {}
+    if eligible:
+        for rows, batch in frozen.items():
+            calls = {"stock": lambda: stock(batch, device_weight, None),
+                     "candidate": lambda: invariant(batch, device_weight)}
+            samples = {name: [] for name in calls}
+            for _ in range(3):
+                for call in calls.values():
+                    call()
+            for iteration in range(8):
+                order = tuple(calls) if iteration % 2 == 0 else tuple(reversed(calls))
+                for name in order:
+                    first, last = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                    first.record()
+                    calls[name]()
+                    last.record()
+                    last.synchronize()
+                    samples[name].append(first.elapsed_time(last))
+            timings[rows] = samples
+    return {"matched_focal_output_exact": cross_shape, "comparisons": comparisons,
+            "exact_sample_and_invariance_passed": eligible, "isolated_eager_gpu_event_ms": timings}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
@@ -263,7 +347,10 @@ def main():
     parser.add_argument("--verify-full-history", action="store_true")
     parser.add_argument("--full-intervention-plan", action="store_true")
     parser.add_argument("--matched-pair", action="store_true")
+    parser.add_argument("--screen-batch-invariant", action="store_true")
     args = parser.parse_args()
+    if args.screen_batch_invariant and not (args.full_intervention_plan and args.matched_pair):
+        parser.error("--screen-batch-invariant requires sealed matched full intervention plans")
     if args.matched_pair and not args.full_intervention_plan:
         parser.error("--matched-pair requires --full-intervention-plan")
     if args.full_intervention_plan and not args.verify_full_history:
@@ -281,7 +368,7 @@ def main():
         if rows != [{"rank": args.rank, "rows": 2168, "start": groups[3][1],
                      "status": "stock-unplanned"}]:
             raise ValueError("M2168 was not sealed as an unplanned stock observation")
-    report = {"rank": args.rank, "geometry": [group[:2] for group in groups]}
+    report = {"rank": args.rank, "site": args.site, "geometry": [group[:2] for group in groups]}
     if args.device is not None:
         if args.model is None:
             parser.error("--model is required for replay")
@@ -305,6 +392,11 @@ def main():
                                           full_plan=plan, matched_pair=args.matched_pair))
         if plan is not None:
             report["full_intervention_plan"] = plan
+        if args.screen_batch_invariant:
+            from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
+
+            report["batch_invariant_screen"] = screen_batch_invariant(
+                groups, weight, f"cuda:{args.device}", rocm_unquantized_gemm_impl, linear_batch_invariant, plan)
     if args.exact_reference:
         weight = load_weight(args.model, args.site)
         plan = [] if args.intervention_plan else None
