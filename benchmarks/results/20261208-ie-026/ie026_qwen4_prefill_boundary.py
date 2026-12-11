@@ -505,13 +505,13 @@ def moe_history_trace(block, positions):
 
 
 
-def retain_moe_operand(root, value, rank, case, stage):
+def retain_moe_operand(root, value, rank, case, stage, *, prefix="moe"):
     """Write bounded BF16 packed operands in small transfers to private scratch."""
     import torch
 
     if value.ndim != 2 or value.dtype != torch.bfloat16 or value.numel() * 2 > 10 * 1024**2:
         raise ValueError("unsupported packed MoE operand")
-    name = f"moe-rank{rank}-case{case}-{stage}.raw"
+    name = f"{prefix}-rank{rank}-case{case}-{stage}.raw"
     digest = hashlib.sha256()
     with os.fdopen(os.open(root / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
         for start in range(0, value.shape[0], 64):
@@ -521,7 +521,7 @@ def retain_moe_operand(root, value, rank, case, stage):
     return {"file": name, "sha256": digest.hexdigest(), "shape": list(value.shape)}
 
 
-def observe_ple_operation(stage, value, positions, sequence_parallel):
+def observe_ple_operation(stage, value, positions, sequence_parallel, *, weight=None):
     """Distinguish Engram lookup, PLE projection, gate and convolution drift."""
     global _ple_internal_count
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
@@ -541,6 +541,19 @@ def observe_ple_operation(stage, value, positions, sequence_parallel):
     record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
               "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    if (root / "qsa-layer1-ple-operands-enabled").is_file():
+        if stage == "dequantized":
+            record["operand"] = retain_moe_operand(root, value, rank, _ple_internal_count // 7,
+                                                    "kv-input", prefix="ple")
+            record["focal_start"] = start
+        if stage == "kv-projection" and _ple_internal_count < 7:
+            if weight is None or weight.dtype != torch.bfloat16 or weight.shape != (10240, 2048):
+                raise ValueError("unexpected loaded PLE projection descriptor")
+            key = root / f"ple-kv-weight-rank-{rank}.json"
+            with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+                print(json.dumps({"rank": rank, "shape": list(weight.shape), "dtype": str(weight.dtype),
+                                  "stride": list(weight.stride()), "sha256": mix_digest(weight)}),
+                      file=out)
     with (root / f"layer1-ple-internal-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _ple_internal_count += 1

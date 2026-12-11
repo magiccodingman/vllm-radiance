@@ -327,7 +327,8 @@ def stage_layer1_ple_operations(model, ple):
         taps = "        if ple_history_positions is not None:\n"
         taps += "            from ie026_qwen4_prefill_boundary import observe_ple_operation\n"
         for stage, value in stages:
+            weight = ", weight=self.kv_proj.weight" if stage == "kv-projection" else ""
             taps += (f'            observe_ple_operation("{stage}", {value}, ple_history_positions, '
-                     "self.use_sequence_parallel)\n")
+                     f"self.use_sequence_parallel{weight})\n")
         body = replace_once(body, anchor, taps + anchor)
     return model, ple[:start] + body + ple[stop:]
