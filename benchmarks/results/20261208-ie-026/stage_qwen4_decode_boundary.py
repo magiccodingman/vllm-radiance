@@ -342,3 +342,24 @@ def stage_layer1_ple_intervention(ple):
         "            from ie026_qwen4_prefill_boundary import intervene_ple_projection\n"
         "            intervene_ple_projection(embeddings, kv, self.kv_proj.weight, ple_history_positions)\n"
     ))
+
+
+
+def stage_layer1_attention_mix(model, hc):
+    """Reuse the attention-mix probe without applying layer-zero interventions."""
+    old = """            if self.layer_idx == 0:
+                hidden_states, block_input, injection = attn_hc.mix(
+                    hidden_states, history_positions=positions)
+"""
+    model = replace_once(model, old, """            if self.layer_idx in (0, 1):
+                hidden_states, block_input, injection = attn_hc.mix(
+                    hidden_states, history_positions=positions, history_layer=self.layer_idx)
+""")
+    hc = replace_once(hc, "*, history_positions=None", "*, history_positions=None, history_layer=0")
+    for stage, operand in (("hc-normalized", "xn"), ("hc-down", "lowrank"),
+                           ("hc-silu", "lowrank"), ("hc-up", "gate")):
+        old = f'observe_mix_history("{stage}", {operand}, history_positions)'
+        hc = replace_once(hc, old, old[:-1] + ", layer=history_layer)")
+    old = "            intervene_attention_mix(lowrank, gate, history_positions)\n"
+    hc = replace_once(hc, old, "            if history_layer == 0:\n    " + old)
+    return model, hc

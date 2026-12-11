@@ -19,6 +19,7 @@ FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
+_layer1_mix_count = 0
 _mix_interventions = {"attention": 0, "mlp": 0}
 _ple_count = 0
 _ple_internal_count = 0
@@ -153,11 +154,12 @@ def mix_history_span(root):
     return 2049
 
 
-def observe_mix_history(stage, value, positions):
+def observe_mix_history(stage, value, positions, *, layer=0):
     """Record internal attention-mix boundaries separately from outer taps."""
-    global _mix_count
+    global _mix_count, _layer1_mix_count
     root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not root or not (Path(root) / "qsa-attention-mix-history-enabled").is_file():
+    marker = {0: "qsa-attention-mix-history-enabled", 1: "qsa-layer1-attention-mix-enabled"}[layer]
+    if not root or not (Path(root) / marker).is_file():
         return
     rows = positions.shape[-1]
     if rows not in MIXED_ROWS:
@@ -166,19 +168,24 @@ def observe_mix_history(stage, value, positions):
 
     if torch.cuda.is_current_stream_capturing() or value.shape[0] != rows:
         raise ValueError("attention-mix history requires unpadded eager rows")
-    if _mix_count >= 24:
+    count = _mix_count if layer == 0 else _layer1_mix_count
+    if count >= 24:
         raise ValueError("attention-mix witness exceeds its event bound")
     start = focal_prefill_start(positions, rows)
     rank = torch.distributed.get_rank()
-    record = {"layer": 0, "stage": stage, "rows": rows, "rank": rank,
+    record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, mix_history_span(root))}
-    if stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
+    if layer == 0 and stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
         record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank,
                                              event=_mix_count)
-    with (Path(root) / f"attention-mix-rank-{rank}.jsonl").open("a") as out:
+    label = "attention-mix" if layer == 0 else "layer1-attention-mix"
+    with (Path(root) / f"{label}-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
-    _mix_count += 1
+    if layer == 0:
+        _mix_count += 1
+    else:
+        _layer1_mix_count += 1
 
 
 def retain_mix_replay(root, stage, value, rows, start, rank, *, event, prefix="mix"):
