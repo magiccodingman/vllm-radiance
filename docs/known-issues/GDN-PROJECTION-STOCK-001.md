@@ -112,3 +112,29 @@ request-owned, valid, and initialized before reading it. Compare the
 logical span and exact state bytes across runs. A valid physical slot
 number can change without changing its contents. The [no-op recheck](../../benchmarks/results/20261208-ie-026/layer2-qkvz-causal-control-recheck.json)
 documents the false rejection and retained byte comparison.
+
+## Qwen4 layer-0 mixed-prefill discriminator
+
+The [R52 follow-up receipt](../../benchmarks/results/20261208-ie-026/a11-qsa-mixed-gdn-pause.json)
+compares a fresh 2,164-token focal request alone and in a mixed step.
+Position 2,048 is the earliest sampled row with matching layer-0
+attention input and a different attention output on both ranks. At
+position 2,064 the input already differs. Equality at a single row
+does not establish equality of its causal history.
+
+Before replaying the recurrent core, bind the full focal owner span
+using the runner's request IDs and query starts. Record the actual GDN
+route and bind its post-gather sequence offsets back to that owner.
+Compare Q, K, V, g and beta for all positions through 2,048, together
+with the initial-state flag and the effective state the kernel consumes.
+A fresh row must be proven fresh through metadata and the effective
+initial state. Physical slot IDs may differ between otherwise matched
+runs. The existing layer-2 probe expects cached initial state, so reuse
+its operand comparison while retaining a separate fresh-state admission
+check. Preserve the response and admit mixed shapes separately.
+
+If the complete operands and initial state are exact, replay the same
+inputs under both observed routes and compare against the independent
+recurrence reference. If an operand changes earlier, trace that producer
+before changing the recurrent kernel. Require the wrong-owner and
+stale-state negative controls before treating a replay as causal.
