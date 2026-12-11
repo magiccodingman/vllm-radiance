@@ -77,7 +77,7 @@ def load_weight(model):
     return weight
 
 
-def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=None):
+def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=None, matched_pair=False):
     import torch
 
     device_weight = weight.to(device)
@@ -141,16 +141,20 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
 
         observations.append(receipt)
     if full_plan is not None:
-        full_plan.extend(make_full_plan(full_arms, weight))
+        full_plan.extend(make_full_plan(full_arms, weight, matched_pair=matched_pair))
     return observations
 
 
 
-def make_full_plan(arms, weight):
+def make_full_plan(arms, weight, *, matched_pair=False):
     """Canonicalize only disputed words across the three frozen stock geometries."""
     import torch
     from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
 
+    expected = (2164, 2164, 2164, 2164, 2292, 2292) if matched_pair else (
+        2164, 2164, 2164, 2168, 2292, 2292)
+    if tuple(arm[0] for arm in arms) != expected:
+        raise ValueError("full HC-up plan does not match the declared stock cohort")
     _, base_start, base_batch, reference = arms[0]
     span = reference.shape[0]
     focal = base_batch[base_start:base_start + span].view(torch.uint16)
@@ -173,6 +177,8 @@ def make_full_plan(arms, weight):
     for rows, start, batch, history in arms:
         words = history.view(torch.int16)
         before = [word & 65535 for word in words[row_ids, col_ids].cpu().tolist()]
+        if rows == 2164 and start != 0:
+            raise ValueError("unexpected focal start for M2164")
         proposal = {"rows": rows, "start": start, "span": span, "input_sha256": digest(batch),
                     "gate_sha256": digest(history), "disputed_coordinates": len(coords),
                     "updates": [[row, col, old, new]
@@ -187,7 +193,7 @@ def make_full_plan(arms, weight):
         if rows in plans and proposal != plans[rows]:
             raise ValueError(f"full HC-up plan changed across M={rows} repetitions")
         plans[rows] = proposal
-    if set(plans) != set(GEOMETRIES):
+    if set(plans) != set(expected):
         raise ValueError("full HC-up plan lacks a frozen stock geometry")
     return list(plans.values())
 
@@ -240,7 +246,10 @@ def main():
     parser.add_argument("--intervention-plan", action="store_true")
     parser.add_argument("--verify-full-history", action="store_true")
     parser.add_argument("--full-intervention-plan", action="store_true")
+    parser.add_argument("--matched-pair", action="store_true")
     args = parser.parse_args()
+    if args.matched_pair and not args.full_intervention_plan:
+        parser.error("--matched-pair requires --full-intervention-plan")
     if args.full_intervention_plan and not args.verify_full_history:
         parser.error("--full-intervention-plan requires --verify-full-history")
     if args.verify_full_history and args.device is None:
@@ -270,7 +279,7 @@ def main():
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
                                           f"cuda:{args.device}", frozen_histories=frozen,
-                                          full_plan=plan))
+                                          full_plan=plan, matched_pair=args.matched_pair))
         if plan is not None:
             report["full_intervention_plan"] = plan
     if args.exact_reference:
