@@ -800,6 +800,52 @@ def assess_layer1_mlp_mix(frozen, current):
         report.append({"rank": rank, "observations": observed})
     return {"scope": "layer-one MLP with all prior exact substitutions", "ranks": report}
 
+def assess_layer1_mlp_joint(frozen, current):
+    """Verify the sealed MLP gate, then compare downstream full-prompt histories."""
+    matched = (0, 1, 2, 4, 5)
+    results = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        mix = read_lines(current, "layer1-mlp-mix" + stem)
+        stock = read_lines(frozen, "layer1-mlp-mix" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        events = read_lines(current, "hc-up-layer1-mlp-intervention" + stem)
+        receipt = json.loads((current / "observations" / f"hc-up-layer1-mlp-plan-rank-{rank}.json").read_text())
+        plans = {plan["rows"]: plan for plan in receipt["full_intervention_plan"]}
+        if (receipt["rank"] != rank or set(plans) != {2164, 2292}
+                or len({p["expected_gate_sha256"] for p in plans.values()}) != 1
+                or (len(mix), len(stock), len(decoder), len(events)) != (36, 36, 1680, 5)):
+            raise ValueError("incomplete or inconsistent sealed MLP receipts")
+        observations = []
+        for sample, event in zip(matched, events, strict=True):
+            rows = 2164 if sample < 3 else 2292
+            plan = plans[rows]
+            if event != {"rank": rank, "rows": rows, "start": plan["start"],
+                         "updated_words": len(plan["updates"]),
+                         "stock_gate_sha256": plan["gate_sha256"],
+                         "canonical_gate_sha256": plan["expected_gate_sha256"]}:
+                raise ValueError("unexpected MLP projection readback")
+            start = sample * 6
+            before = [{k: v for k, v in row.items() if k != "replay"} for row in stock[start:start + 5]]
+            if before != mix[start:start + 5]:
+                raise ValueError("MLP intervention changed frozen upstream operations")
+            earlier = decoder[:280]
+            trial = decoder[sample * 280:(sample + 1) * 280]
+            downstream = {f"{a['layer']}:{a['stage']}": compare_history(a, b, span=2164)
+                          for a, b in zip(earlier, trial, strict=True) if a["layer"] in (1, 2) and "history" in a}
+            observations.append({"sample": sample, "rows": rows, "downstream_changes": downstream})
+        results.append({"rank": rank, "observations": observations})
+    base = json.loads((current / "solo" / "0.json").read_text())["focal"]
+    wire = []
+    for sample in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{sample}.json").read_text())
+                    for root in (frozen, current)]
+        wire.append({"sample": sample,
+                     "prior_vs_joint": {role: comparisons([(old[role], new[role])])[0] for role in old},
+                     "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "sealed layer-one MLP, matched M2164/M2292", "ranks": results, "wire": wire}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -818,8 +864,12 @@ def main():
     mode.add_argument("--layer1-attention-mix", action="store_true")
     mode.add_argument("--layer1-hc-joint", action="store_true")
     mode.add_argument("--layer1-mlp-mix", action="store_true")
+    mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer1_mlp_joint:
+        print(json.dumps(assess_layer1_mlp_joint(args.stock, args.candidate), indent=2))
+        return
     if args.layer1_mlp_mix:
         print(json.dumps(assess_layer1_mlp_mix(args.stock, args.candidate), indent=2))
         return
