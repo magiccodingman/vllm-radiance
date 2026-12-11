@@ -103,13 +103,14 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
         focal = batch[start:start + 128]
         if reference_input is None:
             reference_input, reference_gate = focal, expected
-        if digest(focal) != digest(reference_input):
+        unplanned = matched_pair and index == 3 and rows == 2168
+        if not unplanned and digest(focal) != digest(reference_input):
             raise ValueError("matched focal HC-up inputs differ")
         differences = (actual.view(torch.int16) != reference_gate.view(torch.int16)).nonzero()
         if index < 3 and len(differences):
             raise ValueError("solo stock HC-up failed repeatability")
         witnesses = []
-        for row, col in differences[:16].tolist():
+        for row, col in ([] if unplanned else differences[:16].tolist()):
             fp64 = torch.dot(focal[row].double(), weight[col].double())
             witnesses.append({
                 "row": row, "column": col,
@@ -143,7 +144,7 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
                 if count > 0:
                     changed.append({"start": first, "stop": stop, "differing_words": count})
             receipt["full_history_changed_blocks"] = changed
-            if full_plan is not None:
+            if full_plan is not None and not unplanned:
                 full_arms.append((rows, start, batch, history.clone()))
 
         observations.append(receipt)
@@ -160,7 +161,9 @@ def make_full_plan(arms, weight, *, matched_pair=False):
 
     expected = (2164, 2164, 2164, 2164, 2292, 2292) if matched_pair else (
         2164, 2164, 2164, 2168, 2292, 2292)
-    if tuple(arm[0] for arm in arms) != expected:
+    actual = tuple(arm[0] for arm in arms)
+    valid = (expected, (2164, 2164, 2164, 2292, 2292)) if matched_pair else (expected,)
+    if actual not in valid:
         raise ValueError("full HC-up plan does not match the declared stock cohort")
     _, base_start, base_batch, reference = arms[0]
     span = reference.shape[0]
@@ -267,6 +270,12 @@ def main():
     if args.exact_reference and (args.model is None or args.device is not None):
         parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank, args.site)
+    if args.matched_pair and groups[3][0] == 2168:
+        leaf = args.capture / f"hc-up-unplanned-rank-{args.rank}.jsonl"
+        rows = [json.loads(line) for line in leaf.read_text().splitlines()]
+        if rows != [{"rank": args.rank, "rows": 2168, "start": groups[3][1],
+                     "status": "stock-unplanned"}]:
+            raise ValueError("M2168 was not sealed as an unplanned stock observation")
     report = {"rank": args.rank, "geometry": [group[:2] for group in groups]}
     if args.device is not None:
         if args.model is None:
