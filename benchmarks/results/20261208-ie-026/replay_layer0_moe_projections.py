@@ -41,7 +41,7 @@ def matches_frozen(out, start, history):
                for block in history)
 
 
-def replay(root, checkpoint, rank, device):
+def replay(root, checkpoint, rank, device, *, exact_plan=False):
     import torch
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
@@ -54,6 +54,7 @@ def replay(root, checkpoint, rank, device):
         weight, layout = load_weight(checkpoint, receipt, site, rank)
         device_weight = weight.to(device=f"cuda:{device}")
         cases = []
+        arms = []
         for sample in MATCHED:
             group = records[sample]
             source_name = "shared-down_proj-input" if site == "shared-down_proj" else "router-input"
@@ -63,7 +64,8 @@ def replay(root, checkpoint, rank, device):
                 raise ValueError("shared scalar input differs from the retained router input")
             src = root / "observations" / source["operand"]["file"]
             batch = torch.frombuffer(bytearray(src.read_bytes()), dtype=torch.bfloat16)
-            batch = batch.reshape(*operand["shape"]).to(f"cuda:{device}")
+            cpu_batch = batch.reshape(*operand["shape"])
+            batch = cpu_batch.to(f"cuda:{device}")
             start = operand["focal_start"]
             frozen = group[site]["history"]
             routes = {}
@@ -71,10 +73,19 @@ def replay(root, checkpoint, rank, device):
                                ("aten-linear", torch.nn.functional.linear)):
                 output = call(batch, device_weight, None)
                 routes[name] = matches_frozen(output, start, frozen)
+                if exact_plan and name == "rocm-unquantized":
+                    if not routes[name]:
+                        raise ValueError(f"{site} exact plan requires full frozen stock output")
+                    arms.append((source["rows"], start, cpu_batch, output[start:start + 2164].clone()))
             cases.append({"sample": sample, "rows": source["rows"], "focal_start": start,
                           "stock_routes_matching": routes})
-        report.append({"site": site, "weight_sha256": receipt["sha256"], "weight_layout": layout,
-                       "cases": cases})
+        result = {"site": site, "weight_sha256": receipt["sha256"], "weight_layout": layout,
+                  "cases": cases}
+        if exact_plan:
+            from replay_qwen4_attention_hc_up import make_full_plan
+
+            result["full_intervention_plan"] = make_full_plan(arms, weight, matched_pair=True)
+        report.append(result)
     return {"rank": rank, "sites": report}
 
 
@@ -84,5 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
+    parser.add_argument("--exact-plan", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.device), indent=2))
+    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.device,
+                            exact_plan=args.exact_plan), indent=2))
