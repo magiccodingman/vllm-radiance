@@ -119,6 +119,84 @@ def replay(checkpoint, captures, rank, profile, layer, native):
                 stock_differing_rows=differing_rows,reference_panel_offsets=panels,cells=cells)
 
 
+def replay_matched_focal(checkpoint, captures, rank):
+    """Replay A12 packed QKVZ, independently check a stratified disputed panel."""
+    from verify_layer0_moe_operands import MATCHED, verify_operand
+    from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
+    from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
+
+    root = captures / "observations"
+    receipt_path = root / f"layer2-gdn-weight-qkvz-rank-{rank}.json"
+    if receipt_path.is_symlink() or receipt_path.stat().st_mode & 0o077 or receipt_path.stat().st_size > 8192:
+        raise ValueError("QKVZ weight receipt has invalid custody")
+    receipt = json.loads(receipt_path.read_bytes())
+    weight_cpu = checkpoint_weight(checkpoint, rank, layer=2)
+    if (receipt["rank"] != rank or receipt["layer"] != 2 or receipt["stage"] != "qkvz"
+            or receipt["dtype"] != "torch.bfloat16" or receipt["shape"] != list(weight_cpu.shape)
+            or receipt["sha256"] != sha(weight_cpu)
+            or receipt["stride"] not in ([2048, 1], [1, 6144])):
+        raise ValueError("QKVZ loaded checkpoint does not match the bounded receipt")
+    groups = []
+    path = root / f"layer2-mixed-gdn-rank-{rank}.jsonl"
+    if path.stat().st_size > 512 * 1024:
+        raise ValueError("oversized QKVZ history receipt")
+    for event in map(json.loads, path.read_text().splitlines()):
+        if event["stage"] == "input":
+            groups.append({})
+        if event["stage"] in ("input", "qkvz"):
+            if not groups or event["stage"] in groups[-1] or event["rank"] != rank:
+                raise ValueError("QKVZ trace event order or owner changed")
+            groups[-1][event["stage"]] = event
+    if len(groups) != 6:
+        raise ValueError("missing matched QKVZ executions")
+    torch.cuda.set_device(rank)
+    weight = torch.empty_strided(weight_cpu.shape, receipt["stride"], device="cuda", dtype=torch.bfloat16)
+    weight.copy_(weight_cpu)
+    baseline = focal_input = None
+    masks = {}
+    reports = []
+    expected_blocks = [(start, min(start + 64, 2164)) for start in range(0, 2164, 64)]
+    for sample in MATCHED:
+        input_record, stock = (groups[sample][stage] for stage in ("input", "qkvz"))
+        verified = verify_operand(captures, rank, sample, input_record, prefix="layer2-gdn")
+        rows = 2164 if sample < 3 else 2292
+        start = verified["focal_start"]
+        if (verified["shape"] != [rows, 2048] or stock["rows"] != rows
+                or stock["dtype"] != "torch.bfloat16" or stock["row_shape"] != [6144]
+                or [(b["start"], b["stop"]) for b in stock["history"]] != expected_blocks):
+            raise ValueError("QKVZ replay geometry or output coverage differs")
+        source = root / input_record["operand"]["file"]
+        cpu = torch.frombuffer(bytearray(source.read_bytes()), dtype=torch.bfloat16).reshape(rows, 2048)
+        inputs = cpu[start:start + 2164].view(torch.uint16)
+        output = rocm_unquantized_gemm_impl(cpu.cuda(), weight, None)[start:start + 2164].cpu().contiguous()
+        for block in stock["history"]:
+            if sha(output[block["start"]:block["stop"]]) != block["sha256"]:
+                raise ValueError(f"QKVZ checkpoint replay differs from frozen stock at sample {sample}")
+        words = output.view(torch.int16)
+        if baseline is None:
+            baseline, focal_input = words, inputs
+        elif not torch.equal(inputs, focal_input):
+            raise ValueError("matched QKVZ logical inputs differ")
+        if rows in masks and not torch.equal(masks[rows], words):
+            raise ValueError("QKVZ output fails within-geometry repeatability")
+        masks[rows] = words
+        reports.append({"sample": sample, "rows": rows, "focal_start": start, "exact_stock_replay": True})
+    mixed = masks[2292]
+    coordinates = (baseline != mixed).nonzero()
+    count = len(coordinates)
+    if not count:
+        raise ValueError("QKVZ replay did not reproduce the observed stock divergence")
+    rhs = weight_cpu.view(torch.uint16)
+    agreements = {"solo": 0, "mixed": 0, "neither": 0}
+    for row, col in coordinates[::max(1, (count + 127) // 128)].tolist():
+        exact = exact_dot_bf16(focal_input[row].tolist(), rhs[col].tolist())
+        key = "solo" if int(baseline[row, col]) & 65535 == exact else (
+            "mixed" if int(mixed[row, col]) & 65535 == exact else "neither")
+        agreements[key] += 1
+    return {"layer": 2, "rank": rank, "weight_sha256": receipt["sha256"], "observations": reports,
+            "disputed_coordinates": count, "independent_disputed_panel": agreements}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
@@ -126,9 +204,16 @@ def main():
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--layer", type=int, choices=(2,4), default=2)
     parser.add_argument("--native", action="store_true")
+    parser.add_argument("--matched-focal", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(4)
-    result = {rank: replay(args.checkpoint, args.captures, rank, args.profile, args.layer, args.native) for rank in (0, 1)}
+    if args.matched_focal:
+        if args.layer != 2 or args.profile or not args.native:
+            parser.error("--matched-focal requires --native and layer two with no profiler")
+        result = {rank: replay_matched_focal(args.checkpoint, args.captures, rank) for rank in (0, 1)}
+    else:
+        result = {rank: replay(args.checkpoint, args.captures, rank, args.profile, args.layer, args.native)
+                  for rank in (0, 1)}
     print(json.dumps(result, indent=2))
 
 
