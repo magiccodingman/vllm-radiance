@@ -168,7 +168,7 @@ def assess_matched_m2292(stock, candidate, *, span=2049):
     return {"scope": "M2292 only; full geometry gate stopped", "ranks": ranks, "wire": wire}
 
 
-def assess_ple_bridge(frozen, current):
+def assess_ple_bridge(frozen, current, *, extra_layer0_history=False):
     """Locate layer-one drift after checking unchanged canonical execution."""
     stages = ("entry", "pending-output", "pending-injection", "post-combine", "post-ple",
               "attention-input", "attention-output")
@@ -187,7 +187,12 @@ def assess_ple_bridge(frozen, current):
             raise ValueError("incomplete matched layer-one boundaries")
         for sample in checked_samples:
             start = sample * 280
-            if original[start:start + 280] != observed[start:start + 280]:
+            prior = original[start:start + 280]
+            probe = observed[start:start + 280]
+            if extra_layer0_history:
+                probe = [{key: value for key, value in item.items() if key in baseline}
+                         for baseline, item in zip(prior, probe, strict=True)]
+            if prior != probe:
                 raise ValueError("layer-one observer changed the frozen canonical trace")
         events = read_lines(current, "hc-up-intervention" + stem)
         frozen_events = read_lines(frozen, "hc-up-intervention" + stem)
@@ -224,6 +229,50 @@ def assess_ple_bridge(frozen, current):
     return {"scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
             "frozen_matched_wire_preserved": True, "excluded_grouped_sample": 0, "ranks": report}
 
+
+def assess_layer0_producers(frozen, current):
+    """Compare ordered producer histories only on preserved matched wires."""
+    bridge = assess_ple_bridge(frozen, current, extra_layer0_history=True)
+    results = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        outer = read_lines(current, "mixed-boundary" + stem)
+        records = read_lines(current, "mixed-gdn" + stem)
+        gdn = []
+        for record in records:
+            stage = record["stage"]
+            if stage == "input":
+                gdn.append({})
+            if not gdn or record["rank"] != rank or stage in gdn[-1]:
+                raise ValueError("invalid GDN producer receipt sequence")
+            gdn[-1][stage] = record
+        if len(gdn) != 6:
+            raise ValueError("incomplete GDN producer receipt set")
+        operands = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
+        observations = []
+        for sample in (1, 2, 4, 5):
+            offset = sample * 280
+            geometry = outer[offset]["rows"]
+            base = gdn[0]
+            selected = gdn[sample]
+            if (base["input"]["rows"] != 2164 or selected["input"]["rows"] != geometry
+                    or any(row["rows"] != geometry for row in selected.values())):
+                raise ValueError("GDN records do not match sampled geometry")
+            ordered = {}
+            for name in operands:
+                if name in base and name in selected:
+                    ordered[name] = compare_history(base[name], selected[name], span=2164)
+                else:
+                    ordered[name] = None
+            base_outer = [row for row in outer[:280] if row["layer"] == 0]
+            new_outer = [row for row in outer[offset:offset + 280] if row["layer"] == 0]
+            layer0 = {a["stage"]: compare_history(a, b, span=2164)
+                      for a, b in zip(base_outer, new_outer, strict=True)}
+            observations.append({"sample": sample, "rows": geometry,
+                                 "gdn_ordered_changes": ordered, "outer_changes": layer0})
+        results.append({"rank": rank, "observations": observations})
+    return {"scope": bridge["scope"], "frozen_matched_wire_preserved": True, "ranks": results}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -232,8 +281,12 @@ def main():
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--matched-m2292", action="store_true")
     mode.add_argument("--ple-bridge", action="store_true")
+    mode.add_argument("--layer0-producers", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer0_producers:
+        print(json.dumps(assess_layer0_producers(args.stock, args.candidate), indent=2))
+        return
     if args.ple_bridge:
         print(json.dumps(assess_ple_bridge(args.stock, args.candidate), indent=2))
         return
