@@ -42,7 +42,49 @@ def load(root, rank, rows, weight):
     return (*payload, start)
 
 
-def replay(root, model, rank, native):
+def screen_certified(panels, weight):
+    """Screen the installed backend on both packed layouts in 128-row tiles."""
+    from vllm.radiance_certified_prefill import exact_check
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    tile_rows = 128
+    width, inner = weight.shape
+    descriptor = Descriptor(CertifiedArithmetic.STAGED, width, inner,
+                            fallback_capacity=tile_rows * width // 8)
+    plan = PreparedProjection(descriptor, weight, tile_rows)
+    focal_outputs = []
+    timings = []
+    for packed, _, start in panels:
+        gpu = packed.cuda()
+        padding = (-len(gpu)) % tile_rows
+        tiled = torch.nn.functional.pad(gpu, (0, 0, 0, padding))
+        result = torch.empty((len(gpu), width), dtype=gpu.dtype, device=gpu.device)
+        elapsed = []
+        for _ in range(3):
+            first, last = (torch.cuda.Event(enable_timing=True) for _ in range(2))
+            first.record()
+            for row in range(0, len(gpu), tile_rows):
+                stop = min(row + tile_rows, len(gpu))
+                exact = plan.run(tiled[row:row + tile_rows])
+                result[row:stop].copy_(exact[:stop - row])
+            last.record()
+            last.synchronize()
+            elapsed.append(first.elapsed_time(last))
+        if not torch.isfinite(result).all().item():
+            raise ValueError("certified packed output contains nonfinite values")
+        focal = result[start:start + 64]
+        exact_check(gpu[start:start + 64], weight, focal)
+        focal_outputs.append(focal.cpu())
+        timings.append(elapsed)
+    if digest(focal_outputs[0]) != digest(focal_outputs[1]):
+        raise ValueError("certified output differs across packed placements")
+    return dict(tile_rows=tile_rows, independently_checked_rows=64,
+                focal_sha256=digest(focal_outputs[0]), isolated_gpu_event_ms=timings,
+                workspace_bytes=plan.workspace_bytes)
+
+
+def replay(root, model, rank, native, certified=False):
     weight = checkpoint_qkv(model, rank)
     panels = [load(root, rank, rows, weight) for rows in GEOMETRIES]
     left, right = (packed[start:start + 64].view(torch.uint16) for packed, _, start in panels)
@@ -68,9 +110,12 @@ def replay(root, model, rank, native):
         choice = "solo" if int(solo[row, col]) == expected else (
             "mixed" if int(mixed[row, col]) == expected else "neither")
         counts[choice] += 1
-    return dict(rank=rank, geometries=GEOMETRIES, focal_rows=64,
+    report = dict(rank=rank, geometries=GEOMETRIES, focal_rows=64,
                 weight_sha256=digest(weight), native_stock_replayed=native,
                 disputed_words=len(disputed), exact_reference_agreement=counts)
+    if certified:
+        report["certified_screen"] = screen_certified(panels, gpu_weight)
+    return report
 
 
 if __name__ == "__main__":
@@ -79,6 +124,9 @@ if __name__ == "__main__":
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--native", action="store_true")
+    parser.add_argument("--screen-certified", action="store_true")
     args = parser.parse_args()
+    if args.screen_certified and not args.native:
+        parser.error("--screen-certified requires --native")
     torch.set_num_threads(1)
-    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.native), indent=2))
+    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.native, args.screen_certified), indent=2))
