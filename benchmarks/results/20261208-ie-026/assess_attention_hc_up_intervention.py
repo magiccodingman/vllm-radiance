@@ -1022,13 +1022,15 @@ def assess_layer2_attention_joint(frozen, current):
     return {"scope": "sealed layer-two attention combine HC-up", "ranks": ranks, "wire": wire}
 
 
-def assess_layer2_gdn_family(frozen, current):
+def assess_layer2_gdn_family(frozen, current, *, intervened=False):
     """Compare the GDN stages reached with exact layer-two inputs."""
+    from assess_grouped_wire import comparisons
+
     matched = (0, 1, 2, 4, 5)
     stages = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
     for sample in matched:
         leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
-        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+        if not intervened and (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
             raise ValueError("layer-two GDN tracing changed a frozen matched response")
     ranks = []
     for rank in (0, 1):
@@ -1047,13 +1049,28 @@ def assess_layer2_gdn_family(frozen, current):
             groups[-1][record["stage"]] = record
         if len(groups) != 6:
             raise ValueError("missing layer-two GDN execution")
+        if intervened:
+            events = read_lines(current, "layer2-gdn-qkvz-intervention" + stem)
+            receipt = json.loads((current / "observations" / f"layer2-gdn-qkvz-plan-rank-{rank}.json").read_text())
+            geometry = tuple(group["input"]["rows"] for group in groups)
+            if (receipt["rank"] != rank or geometry[:3] != (2164,) * 3 or geometry[4:] != (2292, 2292)
+                    or tuple(e["rows"] for e in events) != tuple(m for m in geometry if m != 2168)):
+                raise ValueError("QKVZ certified readbacks have wrong geometry scope")
+            plans = {entry["rows"]: entry for entry in receipt["geometries"]}
+            for event in events:
+                if (event["rank"] != rank or event["start"] != plans[event["rows"]]["start"]
+                        or event["canonical_focal_sha256"] != receipt["canonical_focal_sha256"]
+                        or not 0 < event["planned_workspace_bytes"] <= 128 * 1024**2):
+                    raise ValueError("QKVZ certified readback differs from sealed reference")
         observations = []
         for sample in matched:
             offset = sample * 280
             rows = 2164 if sample < 3 else 2292
             prior = old[offset:offset + 280]
             trial = decoder[offset:offset + 280]
-            if prior != trial:
+            stop = next(i + 1 for i, event in enumerate(trial)
+                        if (event["layer"], event["stage"]) == (2, "attention-input"))
+            if prior[:stop] != trial[:stop] or (not intervened and prior != trial):
                 raise ValueError("GDN tracing changed a frozen matched decoder receipt")
             group = groups[sample]
             if tuple(group) != stages or any(record["rows"] != rows for record in group.values()):
@@ -1066,10 +1083,21 @@ def assess_layer2_gdn_family(frozen, current):
             if changes["input"] or compare_history(dict(attention_input, stage="input"), group["input"], span=2164):
                 raise ValueError("layer-two GDN does not have exact upstream input")
             changes["output"] = compare_history(baseline_output, attention_output, span=2164)
+            if intervened:
+                # The pre-mutation QKVZ sighting still records stock divergence.
+                changes.pop("qkvz")
             observations.append({"sample": sample, "rows": rows, "changes": changes,
                                  "first_difference": next((k for k, v in changes.items() if v), None)})
         ranks.append({"rank": rank, "observations": observations})
-    return {"scope": "layer-two GDN M2164/M2292 with frozen matched wires", "ranks": ranks}
+    wire = []
+    if intervened:
+        solo = json.loads((current / "solo" / "0.json").read_text())["focal"]
+        for sample in (1, 2):
+            left, right = [json.loads((path / "grouped" / f"{sample}.json").read_text())
+                           for path in (frozen, current)]
+            wire.append({"sample": sample, "peer": comparisons([(left["peer"], right["peer"])])[0],
+                         "solo_vs_mixed": comparisons([(solo, right["focal"])])[0]})
+    return {"scope": "layer-two GDN M2164/M2292", "intervened": intervened, "ranks": ranks, "wire": wire}
 
 
 def main():
@@ -1089,6 +1117,7 @@ def main():
     mode.add_argument("--attention-family", action="store_true")
     mode.add_argument("--layer2-attention-joint", action="store_true")
     mode.add_argument("--layer2-gdn-family", action="store_true")
+    mode.add_argument("--layer2-qkvz-joint", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -1098,8 +1127,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
-    if args.layer2_gdn_family:
-        print(json.dumps(assess_layer2_gdn_family(args.stock, args.candidate), indent=2))
+    if args.layer2_gdn_family or args.layer2_qkvz_joint:
+        print(json.dumps(assess_layer2_gdn_family(args.stock, args.candidate,
+                                               intervened=args.layer2_qkvz_joint), indent=2))
         return
     if args.layer2_attention_joint:
         print(json.dumps(assess_layer2_attention_joint(args.stock, args.candidate), indent=2))
