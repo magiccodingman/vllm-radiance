@@ -98,12 +98,82 @@ def assess_wire(stock, candidate, ranks, *, full=False):
     return report
 
 
+def assess_matched_m2292(stock, candidate):
+    """Diagnose retained M2292 pairs after the all-geometry gate stops."""
+    from assess_grouped_wire import comparisons
+
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        stock_taps = read_lines(stock, "attention-mix" + stem)
+        candidate_taps = read_lines(candidate, "attention-mix" + stem)
+        if ([item for item in stock_taps if item["rows"] == 2292]
+                != [item for item in candidate_taps if item["rows"] == 2292]):
+            raise ValueError("matched M2292 stock fingerprints differ")
+        events = read_lines(candidate, "hc-up-intervention" + stem)
+        if ([event["rows"] for event in events] != [2164, 2164, 2164, 2164, 2292, 2292]
+                or len({event["canonical_gate_sha256"] for event in events}) != 1
+                or not events[0]["canonical_gate_sha256"]):
+            raise ValueError("unexpected scoped candidate intervention panel")
+        left = read_lines(stock, "mixed-boundary" + stem)
+        right = read_lines(candidate, "mixed-boundary" + stem)
+        if len(left) != 1680 or len(right) != 1680:
+            raise ValueError("incomplete scoped candidate boundary history")
+        expected_stock = [2164, 2164, 2164, 2168, 2292, 2292]
+        expected_candidate = [2164, 2164, 2164, 2164, 2292, 2292]
+        for records, expected in ((left, expected_stock), (right, expected_candidate)):
+            for i, rows in enumerate(expected):
+                if any(item["rows"] != rows for item in records[i * 280:(i + 1) * 280]):
+                    raise ValueError("scoped request-to-packed-geometry mismatch")
+        base = right[:280]
+        stage_index = next(i for i, item in enumerate(base)
+                           if (item["layer"], item["stage"]) == (0, "attention-input"))
+        result = []
+        for sample in (4, 5):
+            start = sample * 280
+            frozen = left[start:start + 280]
+            current = right[start:start + 280]
+            for reference in (base, frozen):
+                if any((a["layer"], a["stage"], a["rank"], a["dtype"], a["row_shape"])
+                       != (b["layer"], b["stage"], b["rank"], b["dtype"], b["row_shape"])
+                       for a, b in zip(reference, current, strict=True)):
+                    raise ValueError("scoped boundary descriptors differ")
+            result.append({
+                "stock_vs_canonical_attention": compare_history(
+                    frozen[stage_index], current[stage_index]),
+                "canonical_solo_vs_mixed_attention": compare_history(
+                    base[stage_index], current[stage_index]),
+                "first_sampled_difference_by_position": {
+                    pos: next(((a["layer"], a["stage"])
+                               for a, b in zip(base, current, strict=True)
+                               if a["row_sha256"][pos] != b["row_sha256"][pos]), None)
+                    for pos in base[0]["row_sha256"]
+                },
+            })
+        ranks.append({"rank": rank, "observations": result,
+                      "canonical_gate_sha256": events[0]["canonical_gate_sha256"]})
+    base = json.loads((candidate / "solo" / "0.json").read_bytes())["focal"]
+    wire = []
+    for i in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{i}.json").read_text())
+                    for root in (stock, candidate)]
+        wire.append({"sample": i,
+                     "stock_vs_canonical": {role: comparisons([(old[role], new[role])])[0]
+                                            for role in old},
+                     "canonical_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "M2292 only; full geometry gate stopped", "ranks": ranks, "wire": wire}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
     parser.add_argument("candidate", type=Path)
-    parser.add_argument("--full", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true")
+    mode.add_argument("--matched-m2292", action="store_true")
     args = parser.parse_args()
+    if args.matched_m2292:
+        print(json.dumps(assess_matched_m2292(args.stock, args.candidate), indent=2))
+        return
     ranks = [assess_rank(args.stock, args.candidate, rank, full=args.full) for rank in (0, 1)]
     print(json.dumps({"ranks": ranks,
                       "wire": assess_wire(args.stock, args.candidate, ranks, full=args.full)},
