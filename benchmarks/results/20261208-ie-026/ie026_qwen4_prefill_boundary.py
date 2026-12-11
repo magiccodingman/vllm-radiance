@@ -82,6 +82,11 @@ def observe(layer, stage, value, positions, sequence_parallel):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
     if mixed and layer1_gdn and stage in ("attention-input", "attention-output"):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
+    if mixed and (root / "qsa-layer1-mlp-mix-enabled").is_file() and (
+        (layer == 1 and stage in ("mlp-hc-residual", "mlp-hc-injection", "mlp-input", "mlp-output"))
+        or (layer == 2 and stage in ("entry", "attention-input", "attention-output"))
+    ):
+        record["history"] = history_fingerprints(value, start, FOCAL_PROMPT_SPAN)
     if mixed:
         path = root / f"mixed-boundary-rank-{rank}.jsonl"
     elif full:
