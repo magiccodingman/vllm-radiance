@@ -186,3 +186,13 @@ mixed. At M2292 it agreed with mixed on 70, solo on 22, and neither
 on one, repeated on both ranks. Neither stock geometry is a defensible
 canonical reference. This narrows future exact intervention work to the
 existing HC-up contract, while leaving downstream parity and cost open.
+
+The [guarded M2292 intervention](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-causal.json)
+replaced the 23 noncanonical mixed words among the disputed coordinates
+in focal rows 0–127, twice on both ranks. The complete measured
+attention-input history, sampled downstream boundaries, tokens and
+returned scores all stayed exact against the matching stock runs.
+The frozen solo and M2168 controls also stayed exact. This negative
+result limits causal attribution to the observed output differences.
+It leaves other focal rows, full logits, and independently differing
+later operations untested.
