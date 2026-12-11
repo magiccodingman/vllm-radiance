@@ -385,3 +385,16 @@ trace cannot assign a separate layer-three mechanism. Layer two uses
 the native pending-combine route. That extends the shared HC-up
 evidence beyond the earlier separate attention mix and MLP call sites.
 Preserve that distinction in any family qualification.
+
+The [layer-two combine intervention](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-hc-joint.json)
+made the combined output and attention input exact in every focal block
+on both ranks in the two matched M2292 batches. The attention output
+still differed in all 34 blocks. This establishes a downstream
+difference despite the exact attention input, while layer three still
+receives different inputs. Greedy response and peer wire comparisons
+held. Thirty selected focal logprobs differed, with maximum absolute
+delta 0.0007607. The retained exact plans are diagnostic substitutions.
+The separate installed batch-invariant projection screen uses authentic
+layer-one MLP and layer-two attention weights and operands to test
+whether a whole-operation implementation can replace per-witness
+substitution under a separately evaluated numerical contract.
