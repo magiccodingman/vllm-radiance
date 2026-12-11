@@ -19,7 +19,7 @@ FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
-_mix_interventions = 0
+_mix_interventions = {"attention": 0, "mlp": 0}
 _ple_count = 0
 _mlp_mix_count = 0
 
@@ -199,13 +199,23 @@ def retain_mix_replay(root, stage, value, rows, start, rank, *, event, prefix="m
             "focal_start": start, "shape": list(selected.shape)}
 
 def intervene_attention_mix(lowrank, gate, positions):
-    """Apply the exact-word diagnostic only to the sealed M2292 witness."""
-    global _mix_interventions
+    intervene_hc_up("attention", lowrank, gate, positions)
+
+
+def intervene_hc_up(site, lowrank, gate, positions):
+    """Apply exact BF16 words only to a sealed diagnostic witness."""
+    if site not in _mix_interventions:
+        raise ValueError("unknown HC-up intervention site")
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not directory:
         return
     root = Path(directory)
-    full = (root / "qsa-attention-mix-full-intervene-enabled").is_file()
+    marker = ("qsa-attention-mix-full-intervene-enabled" if site == "attention"
+              else "qsa-mlp-mix-full-intervene-enabled")
+    prefix = "hc-up" if site == "attention" else "hc-up-mlp"
+    full = (root / marker).is_file()
+    if site == "mlp" and not full:
+        return
     rows = positions.shape[-1]
     if full:
         if rows not in MIXED_ROWS:
@@ -217,11 +227,11 @@ def intervene_attention_mix(lowrank, gate, positions):
     start = focal_prefill_start(positions, rows)
     rank = torch.distributed.get_rank()
     limit = 6 if full else 2
-    if (_mix_interventions >= limit or torch.cuda.is_current_stream_capturing()
+    if (_mix_interventions[site] >= limit or torch.cuda.is_current_stream_capturing()
             or lowrank.shape != (rows, 256) or gate.shape != (rows, 8192)
             or lowrank.dtype != torch.bfloat16 or gate.dtype != torch.bfloat16):
         raise ValueError("invalid HC-up intervention descriptor or event count")
-    plan_path = root / f"hc-up-plan-rank-{rank}.json"
+    plan_path = root / f"{prefix}-plan-rank-{rank}.json"
     if plan_path.stat().st_size > (128 if full else 16) * 1024:
         raise ValueError("oversized HC-up intervention plan")
     receipt = json.loads(plan_path.read_text())
@@ -230,7 +240,7 @@ def intervene_attention_mix(lowrank, gate, positions):
         if (not plans and rows == 2168
                 and (root / "qsa-layer1-ple-bridge-enabled").is_file()
                 and {item["rows"] for item in receipt["full_intervention_plan"]} == {2164, 2292}):
-            with (root / f"hc-up-unplanned-rank-{rank}.jsonl").open("a") as out:
+            with (root / f"{prefix}-unplanned-rank-{rank}.jsonl").open("a") as out:
                 print(json.dumps({"rank": rank, "rows": rows, "start": start,
                                   "status": "stock-unplanned"}), file=out)
             return
@@ -267,8 +277,8 @@ def intervene_attention_mix(lowrank, gate, positions):
     actual_digest = mix_digest(focal) if full else None
     if full and actual_digest != plan["expected_gate_sha256"]:
         raise ValueError("HC-up intervention digest differs from exact plan")
-    _mix_interventions += 1
-    with (root / f"hc-up-intervention-rank-{rank}.jsonl").open("a") as out:
+    _mix_interventions[site] += 1
+    with (root / f"{prefix}-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start,
                           "updated_words": len(updates), "stock_gate_sha256": plan["gate_sha256"],
                           "canonical_gate_sha256": actual_digest}),

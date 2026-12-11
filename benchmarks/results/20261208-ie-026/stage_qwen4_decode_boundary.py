@@ -229,6 +229,15 @@ def stage_layer0_mlp_mix(model, hc):
         body = replace_once(body, anchor, taps + anchor)
     return model, hc[:start] + body + hc[stop:]
 
+
+def stage_layer0_mlp_mix_intervention(hc):
+    """Use the same sealed intervention machinery for the distinct MLP weight."""
+    anchor = '            observe_mlp_mix_history("up", gate, mlp_history_positions)\n'
+    return replace_once(hc, anchor, anchor + (
+        "            from ie026_qwen4_prefill_boundary import intervene_hc_up\n"
+        '            intervene_hc_up("mlp", lowrank, gate, mlp_history_positions)\n'
+    ))
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
