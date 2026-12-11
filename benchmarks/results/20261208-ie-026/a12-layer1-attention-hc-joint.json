@@ -1,0 +1,470 @@
+{
+  "run": "ie026-a12-layer1-hc-joint-snU4PnGJ",
+  "substitution_revision": "8e964a15",
+  "gdn_probe_revision": "806e74ef",
+  "assessor_revision": "223a313e",
+  "span": [
+    0,
+    2164
+  ],
+  "fidelity_sha256": "8f30b2e941b7e46723e2ddddeee2793d425979254a12e95de8c6fb978893dc1e",
+  "scope": "sealed layer-one HC-up and bounded GDN observations",
+  "ranks": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "mlp-input"
+            ],
+            "2050": [
+              2,
+              "attention-output"
+            ],
+            "2051": [
+              2,
+              "attention-output"
+            ],
+            "2055": [
+              2,
+              "attention-output"
+            ],
+            "2064": [
+              2,
+              "attention-output"
+            ],
+            "2163": [
+              2,
+              "attention-output"
+            ]
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "mlp-input"
+            ],
+            "2050": [
+              2,
+              "attention-output"
+            ],
+            "2051": [
+              2,
+              "attention-output"
+            ],
+            "2055": [
+              2,
+              "attention-output"
+            ],
+            "2064": [
+              2,
+              "attention-output"
+            ],
+            "2163": [
+              2,
+              "attention-output"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "mlp-input"
+            ],
+            "2050": [
+              2,
+              "attention-output"
+            ],
+            "2051": [
+              2,
+              "attention-output"
+            ],
+            "2055": [
+              2,
+              "attention-output"
+            ],
+            "2064": [
+              2,
+              "attention-output"
+            ],
+            "2163": [
+              2,
+              "attention-output"
+            ]
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "bridge_changed_blocks": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "post-combine": 0,
+            "post-ple": 0,
+            "attention-input": 0,
+            "attention-output": 0
+          },
+          "gdn_changed_blocks": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "mlp-input"
+            ],
+            "2050": [
+              2,
+              "attention-output"
+            ],
+            "2051": [
+              2,
+              "attention-output"
+            ],
+            "2055": [
+              2,
+              "attention-output"
+            ],
+            "2064": [
+              2,
+              "attention-output"
+            ],
+            "2163": [
+              2,
+              "attention-output"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "sample": 1,
+      "prior_vs_joint": {
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0007630556356161833,
+          "exact_top": false
+        },
+        "peer": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0,
+          "exact_top": true
+        }
+      },
+      "joint_solo_vs_mixed": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.00018612027633935213,
+        "exact_top": false
+      }
+    },
+    {
+      "sample": 2,
+      "prior_vs_joint": {
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0007630556356161833,
+          "exact_top": false
+        },
+        "peer": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0,
+          "exact_top": true
+        }
+      },
+      "joint_solo_vs_mixed": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.00018612027633935213,
+        "exact_top": false
+      }
+    }
+  ],
+  "interpretation": "The third exact HC-up intervention makes all measured layer-one attention and GDN histories exact at the matched M2164 and M2292 pair. The earliest remaining sampled divergence is layer-one MLP input. Scores continue to differ. No serving or architecture-wide qualification follows.",
+  "restoration": {
+    "outer_exit": 1,
+    "reason": "strict full-panel assessor still requires M2168",
+    "health_http": 200,
+    "stream_done": true,
+    "lease_free": true
+  }
+}

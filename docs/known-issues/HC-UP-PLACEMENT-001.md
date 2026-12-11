@@ -323,3 +323,15 @@ idle before the replay container launched. The prior endpoint was
 restored once after the complete receipt. The two-geometry plan
 changes 766 solo and 751 mixed words to reach one canonical digest.
 The strict outer gate still lacks its M2168 observation.
+
+The [third live HC-up substitution](../../benchmarks/results/20261208-ie-026/a12-layer1-attention-hc-joint.json)
+restored exact layer-one attention input, output and all observed GDN
+producer stages over the full 2,164-position prompt in both matched
+M2292 repetitions and ranks. The largest difference in returned focal
+logprobs was 0.0001861 versus 0.0014053 before this substitution.
+All 32 selected scores still differed. Greedy tokens and peer responses
+held. The earliest remaining sampled difference at token 2048 was the
+layer-one MLP input. Later sampled positions first differed at layer-two
+attention output, whose causal input history must be compared before
+attribution. The next passive MLP probe also gathers the full downstream
+layer-two attention boundaries, without rerouting the native model.
