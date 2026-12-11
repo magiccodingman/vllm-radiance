@@ -71,6 +71,9 @@ def observe(layer, stage, value, positions, sequence_parallel):
     rank = torch.distributed.get_rank()
     record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]), "row_sha256": hashes}
+    if (mixed and layer == 0 and stage in ("entry", "attention-input")
+            and (root / "qsa-layer0-history-enabled").is_file()):
+        record["history"] = history_fingerprints(value, start, 2049)
     if mixed:
         path = root / f"mixed-boundary-rank-{rank}.jsonl"
     elif full:
@@ -112,13 +115,17 @@ def history_fingerprints(value, start, span):
     """Hash bounded, contiguous logical row spans without retaining operands."""
     import torch
 
-    if (start < 0 or span <= 0 or start + span > value.shape[0]
-            or value[0].numel() * value.element_size() * span > 32 * 1024**2):
-        raise ValueError("GDN history exceeds its authenticated span or scratch bound")
-    raw = value[start:start + span].detach().contiguous().view(torch.uint8).cpu().numpy()
-    return [{"start": offset, "stop": min(offset + 64, span),
-             "sha256": hashlib.sha256(raw[offset:offset + 64].tobytes()).hexdigest()}
-            for offset in range(0, span, 64)]
+    if (start < 0 or not 0 < span <= 2049 or start + span > value.shape[0]
+            or value[0].numel() * value.element_size() * min(span, 64) > 4 * 1024**2):
+        raise ValueError("prefill history exceeds its authenticated span or scratch bound")
+    blocks = []
+    for offset in range(0, span, 64):
+        stop = min(offset + 64, span)
+        raw = (value[start + offset:start + stop].detach()
+               .contiguous().view(torch.uint8).cpu().numpy())
+        blocks.append({"start": offset, "stop": stop,
+                       "sha256": hashlib.sha256(raw.tobytes()).hexdigest()})
+    return blocks
 
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
