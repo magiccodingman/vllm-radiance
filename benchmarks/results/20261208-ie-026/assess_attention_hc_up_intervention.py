@@ -167,6 +167,45 @@ def assess_matched_m2292(stock, candidate, *, span=2049):
                      "canonical_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
     return {"scope": "M2292 only; full geometry gate stopped", "ranks": ranks, "wire": wire}
 
+
+def assess_ple_bridge(frozen, current):
+    """Locate layer-one drift after checking unchanged canonical execution."""
+    stages = ("entry", "pending-output", "pending-injection", "post-combine", "post-ple",
+              "attention-input", "attention-output")
+    geometries = (2164, 2164, 2164, 2164, 2292, 2292)
+    for arm in ("solo", "grouped"):
+        for sample in range(3):
+            leaf = Path(arm) / f"{sample}.json"
+            if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+                raise ValueError("layer-one observer changed the frozen wire")
+    report = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        for filename in ("mixed-boundary" + stem, "hc-up-intervention" + stem):
+            if read_lines(frozen, filename) != read_lines(current, filename):
+                raise ValueError("layer-one observer changed the frozen canonical trace")
+        captures = read_lines(current, "layer1-ple-bridge" + stem)
+        size = len(stages)
+        if len(captures) != size * len(geometries):
+            raise ValueError("incomplete layer-one trace panel")
+        groups = []
+        for i, rows in enumerate(geometries):
+            group = captures[i * size:(i + 1) * size]
+            if (tuple(item["stage"] for item in group) != stages
+                    or any(item["rank"] != rank or item["rows"] != rows for item in group)):
+                raise ValueError("invalid layer-one trace order or geometry")
+            groups.append(group)
+        stock = groups[0]
+        observations = []
+        for group in groups:
+            changed = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(stock, group, strict=True)}
+            observations.append({"rows": group[0]["rows"], "changed_blocks": changed,
+                                 "first_changed_stage": next((k for k, v in changed.items() if v), None)})
+        report.append({"rank": rank, "observations": observations})
+    return {"scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
+            "frozen_wire_preserved": True, "ranks": report}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -174,8 +213,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--matched-m2292", action="store_true")
+    mode.add_argument("--ple-bridge", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.ple_bridge:
+        print(json.dumps(assess_ple_bridge(args.stock, args.candidate), indent=2))
+        return
     if args.matched_m2292:
         print(json.dumps(assess_matched_m2292(args.stock, args.candidate, span=args.span), indent=2))
         return
