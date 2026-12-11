@@ -15,6 +15,7 @@ _count = 0
 _decode_count = 0
 DECODE_POSITIONS = (2056, 2057, 2164, 2165)
 MIXED_ROWS = (2164, 2168, 2292)
+FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = 0
 _mix_count = 0
@@ -68,7 +69,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]), "row_sha256": hashes}
     if (mixed and layer == 0 and stage in ("entry", "attention-input")
             and (root / "qsa-layer0-history-enabled").is_file()):
-        record["history"] = history_fingerprints(value, start, 2049)
+        record["history"] = history_fingerprints(value, start, mix_history_span(root))
     if mixed:
         path = root / f"mixed-boundary-rank-{rank}.jsonl"
     elif full:
@@ -110,7 +111,7 @@ def history_fingerprints(value, start, span):
     """Hash bounded, contiguous logical row spans without retaining operands."""
     import torch
 
-    if (start < 0 or not 0 < span <= 2049 or start + span > value.shape[0]
+    if (start < 0 or not 0 < span <= FOCAL_PROMPT_SPAN or start + span > value.shape[0]
             or value[0].numel() * value.element_size() * min(span, 64) > 4 * 1024**2):
         raise ValueError("prefill history exceeds its authenticated span or scratch bound")
     blocks = []
@@ -137,6 +138,12 @@ def focal_prefill_start(positions, rows):
     return start
 
 
+def mix_history_span(root):
+    if (Path(root) / "qsa-full-focal-prompt-enabled").is_file():
+        return FOCAL_PROMPT_SPAN
+    return 2049
+
+
 def observe_mix_history(stage, value, positions):
     """Record internal attention-mix boundaries separately from outer taps."""
     global _mix_count
@@ -156,7 +163,7 @@ def observe_mix_history(stage, value, positions):
     rank = torch.distributed.get_rank()
     record = {"layer": 0, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
-              "history": history_fingerprints(value, start, 2049)}
+              "history": history_fingerprints(value, start, mix_history_span(root))}
     if stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
         record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank)
     with (Path(root) / f"attention-mix-rank-{rank}.jsonl").open("a") as out:
@@ -216,7 +223,7 @@ def intervene_attention_mix(lowrank, gate, positions):
         plan, = receipt["intervention_plan"]
     if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
         raise ValueError("HC-up intervention ownership mismatch")
-    span = 2049 if full else 128
+    span = mix_history_span(root) if full else 128
     if full and plan["span"] != span:
         raise ValueError("invalid HC-up intervention span")
     focal = gate[start:start + span]

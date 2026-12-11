@@ -113,9 +113,14 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
         receipt = dict(rows=rows, focal_start=start, exact_stock_replay=True,
                        differing_words=len(differences), first_witnesses=witnesses)
         if frozen_histories is not None:
-            history = packed[start:start + 2049]
             frozen = frozen_histories[index]
-            expected = [(i, min(i + 64, 2049)) for i in range(0, 2049, 64)]
+            span = frozen[-1]["stop"]
+            if span not in (2049, 2164):
+                raise ValueError("unsupported frozen HC-up history span")
+            history = packed[start:start + span]
+            if reference_history is not None and reference_history.shape != history.shape:
+                raise ValueError("frozen HC-up history span changed between geometries")
+            expected = [(i, min(i + 64, span)) for i in range(0, span, 64)]
             if [(b["start"], b["stop"]) for b in frozen] != expected:
                 raise ValueError("incomplete frozen full HC-up history")
             if reference_history is None:
