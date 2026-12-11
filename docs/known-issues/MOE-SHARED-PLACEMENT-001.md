@@ -365,3 +365,15 @@ It does not establish the shared activation bytes, route choices,
 routed-only result, or collective order. Verify those inputs and
 checkpoint shards before interpreting a repair. The full geometry
 gate still stops when M2168 does not schedule.
+
+The [packed operand custody](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-operands.json)
+found exact full-span inputs to the router, shared down projection, and
+shared scalar gate under the joint HC-up control. Router and scalar
+weights are replicated, while the down projection carries distinct
+TP input-column shards. The [isolated checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-projection-replay.json)
+authenticated the loaded weight bytes and reproduced every frozen
+output block for all three sites, five matched samples, and both ranks.
+Both installed high-level linear calls reproduced those bytes. This
+localizes each observed discrepancy to an isolated BF16 projection.
+It leaves actual device kernel identity, routing decisions, and
+downstream collective parity open.
