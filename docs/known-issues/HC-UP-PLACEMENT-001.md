@@ -345,3 +345,19 @@ attention input and output also differed across all 34 blocks. The
 layer-two entry residual stayed exact. This establishes an upstream
 difference that must be cleared before attributing the layer-two
 attention delta to a separate defect.
+
+The [fourth live HC-up substitution](../../benchmarks/results/20261208-ie-026/a12-layer1-mlp-hc-joint.json)
+restored the layer-one MLP input to bitwise parity across all 2,164
+positions on both ranks and both matched M2292 runs. The MLP output
+still differs in 33 of 34 blocks, and the layer-two attention input
+and output still differ in all 34. Greedy response and peer wire
+comparisons held, but all 32 focal selected logprobs differed, with
+maximum absolute delta 0.0009377. This is larger than 0.0001861 before
+the fourth substitution. Exact local restoration is insufficient for
+serving parity. The next discriminator is the layer-one MoE router,
+shared expert and routed expert under the now-exact MLP input.
+
+The strict whole-geometry check rejected the first nominal group because
+its observed geometry was M2164 instead of M2168. The linked receipt
+was recovered offline from the two predeclared matched M2292 repetitions
+and the three solo controls. It leaves the whole-geometry gate open.
