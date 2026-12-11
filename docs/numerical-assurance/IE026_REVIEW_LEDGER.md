@@ -1,7 +1,8 @@
 # IE-026 review ledger
 
-This ledger tracks evidence and open qualification gates for draft
-[!106](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/106).
+This ledger tracks evidence and open qualification gates from draft
+[!106](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/106)
+and its successor [!110](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/110).
 The original assignment and its amendments govern acceptance. The
 [model qualification matrix](MODEL_QUALIFICATION.md) describes the
 full measured scope and exact pinned images.
@@ -23,6 +24,26 @@ attention evidence and certified admission cases.
 A verified cell covers only the named image, descriptors, geometry,
 and reference. Record failures, admission limitations, and untested
 cells explicitly in the management handoff.
+
+## A12 concurrent Qwen4 witness
+
+The image, prompts and guards remain pinned for the matched M2164/M2292
+panel. The [layer-two GDN live result](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-joint.json)
+restored every observed GDN stage through the attention output.
+The [layer-two MLP intervention](../../benchmarks/results/20261208-ie-026/a12-layer2-mlp-hc-joint.json)
+then restored the MoE inputs. Router and shared-down still differ on
+identical focal inputs. This panel leaves focal logprob parity and
+broader scheduler geometry qualification open, even though greedy
+tokens and the peer wire agree.
+
+The [exact HC-up family screen](../../benchmarks/results/20261208-ie-026/a12-hcup-certified-family-screen.json)
+qualifies the operator evidence on three current checkpoint sites
+through stock replay, independent sampled rounding, batch geometry
+and row reversal. The matched isolated timing is in R-P62. The
+installed batch-invariant alternative failed the direct-rounding
+check. Neither receipt qualifies grouped serving admission.
+The cross-generation gates above remain independent of the A12
+observations.
 
 ## Qwen3.8 full-attention discriminator
 
