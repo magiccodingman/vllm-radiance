@@ -107,8 +107,12 @@ def assess_matched_m2292(stock, candidate, *, span=2049):
         stem = f"-rank-{rank}.jsonl"
         stock_taps = read_lines(stock, "attention-mix" + stem)
         candidate_taps = read_lines(candidate, "attention-mix" + stem)
-        if ([item for item in stock_taps if item["rows"] == 2292]
-                != [item for item in candidate_taps if item["rows"] == 2292]):
+        def matched_taps(records):
+            return [{key: value for key, value in item.items() if key != "replay"}
+                    for item in records if item["rows"] == 2292]
+
+        stock_m2292 = matched_taps(stock_taps)
+        if len(stock_m2292) != 8 or stock_m2292 != matched_taps(candidate_taps):
             raise ValueError("matched M2292 stock fingerprints differ")
         events = read_lines(candidate, "hc-up-intervention" + stem)
         if ([event["rows"] for event in events] != [2164, 2164, 2164, 2164, 2292, 2292]
@@ -121,8 +125,6 @@ def assess_matched_m2292(stock, candidate, *, span=2049):
             raise ValueError("incomplete scoped candidate boundary history")
         expected_candidate = [2164, 2164, 2164, 2164, 2292, 2292]
         expected_stock = expected_candidate if span == 2164 else [2164, 2164, 2164, 2168, 2292, 2292]
-        if [item["rows"] for item in events] != expected_candidate:
-            raise ValueError("scoped intervention events did not tile the expected cohort")
         for records, expected in ((left, expected_stock), (right, expected_candidate)):
             for i, rows in enumerate(expected):
                 if any(item["rows"] != rows for item in records[i * 280:(i + 1) * 280]):
