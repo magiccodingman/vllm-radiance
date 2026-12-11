@@ -557,3 +557,38 @@ def observe_ple_operation(stage, value, positions, sequence_parallel, *, weight=
     with (root / f"layer1-ple-internal-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _ple_internal_count += 1
+
+
+def intervene_ple_projection(operand, output, weight, positions):
+    """Apply the independently rounded PLE plan to its sealed focal prompt."""
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in (2164, 2292) or not (root / "qsa-layer1-ple-kv-intervene-enabled").is_file():
+        return
+    import torch
+
+    rank = torch.distributed.get_rank()
+    start = focal_prefill_start(positions, rows)
+    path = root / f"ple-kv-plan-rank-{rank}.json"
+    if path.stat().st_size > 256 * 1024:
+        raise ValueError("oversized PLE projection plan")
+    receipt = json.loads(path.read_bytes())
+    plans = receipt["full_intervention_plan"]
+    plan, = (item for item in plans if item["rows"] == rows)
+    if (receipt["rank"] != rank or {item["rows"] for item in plans} != {2164, 2292}
+            or plan["span"] != FOCAL_PROMPT_SPAN or plan["start"] != start
+            or torch.cuda.is_current_stream_capturing() or weight.shape != (10240, 2048)
+            or operand.shape != (rows, 2048) or output.shape != (rows, 10240)
+            or any(value.dtype != torch.bfloat16 for value in (weight, operand, output))
+            or mix_digest(weight) != receipt["weight_sha256"]):
+        raise ValueError("PLE projection differs from the sealed descriptor or checkpoint")
+    actual = apply_sealed_projection(operand, output, plan, start, FOCAL_PROMPT_SPAN,
+                                     full=True, max_updates=8192)
+    with (root / f"ple-kv-intervention-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps({"rank": rank, "rows": rows, "start": start,
+                          "updated_words": len(plan["updates"]),
+                          "stock_output_sha256": plan["gate_sha256"],
+                          "canonical_output_sha256": actual}), file=out)
