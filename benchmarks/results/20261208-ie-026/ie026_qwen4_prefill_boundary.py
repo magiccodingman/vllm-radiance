@@ -28,6 +28,7 @@ HC_UP_SITES = {
     "layer1-mlp": ("qsa-layer1-mlp-mix-intervene-enabled", "hc-up-layer1-mlp"),
     "layer2-attention": ("qsa-layer2-attention-combine-intervene-enabled", "hc-up-layer2-attention"),
     "layer2-mlp": ("qsa-layer2-mlp-combine-intervene-enabled", "hc-up-layer2-mlp"),
+    "layer3-attention": ("qsa-layer3-attention-combine-intervene-enabled", "hc-up-layer3-attention"),
 }
 _mix_interventions = dict.fromkeys(HC_UP_SITES, 0)
 _ple_count = 0
