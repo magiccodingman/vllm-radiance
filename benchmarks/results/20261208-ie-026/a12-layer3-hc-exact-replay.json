@@ -1,0 +1,121 @@
+{
+  "scope": "first 128 focal rows, disputed BF16 words only",
+  "full_geometry_gate": "failed: four M2164 and two M2292 sweeps per rank",
+  "restoration_stream_smoke": "passed",
+  "ranks": [
+    {
+      "rank": 0,
+      "site": "layer3-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "3f1f4faee95c95df196dd198ed4d05b54e63629c4cb72d67363f6bae2dc04fd5",
+      "exact_reference": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "differing_words": 0,
+          "exact_reference_agreement": {}
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 54,
+          "exact_reference_agreement": {
+            "mixed": 25,
+            "solo": 29
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 54,
+          "exact_reference_agreement": {
+            "mixed": 25,
+            "solo": 29
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "site": "layer3-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "3f1f4faee95c95df196dd198ed4d05b54e63629c4cb72d67363f6bae2dc04fd5",
+      "exact_reference": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "differing_words": 0,
+          "exact_reference_agreement": {}
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 54,
+          "exact_reference_agreement": {
+            "mixed": 25,
+            "solo": 29
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 54,
+          "exact_reference_agreement": {
+            "mixed": 25,
+            "solo": 29
+          }
+        }
+      ]
+    }
+  ]
+}
