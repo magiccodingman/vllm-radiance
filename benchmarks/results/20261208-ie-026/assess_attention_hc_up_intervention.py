@@ -14,7 +14,7 @@ def read_lines(root, name):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def assess_rank(stock, candidate, rank, *, full=False):
+def assess_rank(stock, candidate, rank, *, full=False, span=2049):
     taps = f"attention-mix-rank-{rank}.jsonl"
     left = read_lines(stock, taps)
     right = read_lines(candidate, taps)
@@ -58,7 +58,7 @@ def assess_rank(stock, candidate, rank, *, full=False):
         changed = [(a["layer"], a["stage"]) for a, b in portion if a["row_sha256"] != b["row_sha256"]]
         attention = next(i for i, (a, _) in enumerate(portion)
                          if a["layer"] == 0 and a["stage"] == "attention-input")
-        blocks = compare_history(*portion[attention])
+        blocks = compare_history(*portion[attention], span=span)
         if not full and rows != 2292 and (changed or blocks):
             raise ValueError("an untouched geometry changed")
         receipt = {"rows": rows, "changed_attention_input_blocks": blocks,
@@ -69,7 +69,7 @@ def assess_rank(stock, candidate, rank, *, full=False):
                         for base, (_, item) in zip(right[:280], portion, strict=True)
                         if base["row_sha256"] != item["row_sha256"]]
             receipt["candidate_vs_solo_attention_input_blocks"] = compare_history(
-                right[attention], portion[attention][1])
+                right[attention], portion[attention][1], span=span)
             receipt["candidate_vs_solo_first_sampled_change"] = relative[0] if relative else None
         result.append(receipt)
     return result
@@ -98,7 +98,7 @@ def assess_wire(stock, candidate, ranks, *, full=False):
     return report
 
 
-def assess_matched_m2292(stock, candidate):
+def assess_matched_m2292(stock, candidate, *, span=2049):
     """Diagnose retained M2292 pairs after the all-geometry gate stops."""
     from assess_grouped_wire import comparisons
 
@@ -140,9 +140,9 @@ def assess_matched_m2292(stock, candidate):
                     raise ValueError("scoped boundary descriptors differ")
             result.append({
                 "stock_vs_canonical_attention": compare_history(
-                    frozen[stage_index], current[stage_index]),
+                    frozen[stage_index], current[stage_index], span=span),
                 "canonical_solo_vs_mixed_attention": compare_history(
-                    base[stage_index], current[stage_index]),
+                    base[stage_index], current[stage_index], span=span),
                 "first_sampled_difference_by_position": {
                     pos: next(((a["layer"], a["stage"])
                                for a, b in zip(base, current, strict=True)
@@ -170,11 +170,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--matched-m2292", action="store_true")
+    parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
     if args.matched_m2292:
-        print(json.dumps(assess_matched_m2292(args.stock, args.candidate), indent=2))
+        print(json.dumps(assess_matched_m2292(args.stock, args.candidate, span=args.span), indent=2))
         return
-    ranks = [assess_rank(args.stock, args.candidate, rank, full=args.full) for rank in (0, 1)]
+    ranks = [assess_rank(args.stock, args.candidate, rank, full=args.full, span=args.span) for rank in (0, 1)]
     print(json.dumps({"ranks": ranks,
                       "wire": assess_wire(args.stock, args.candidate, ranks, full=args.full)},
                      indent=2))

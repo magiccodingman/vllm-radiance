@@ -12,7 +12,7 @@ OUTER_STAGES = ("entry", "attention-input")
 MIX_STAGES = ("hc-normalized", "hc-down", "hc-silu", "hc-up")
 
 
-def assess_rank(path, rank, stages=OUTER_STAGES):
+def assess_rank(path, rank, stages=OUTER_STAGES, *, span=2049):
     geometries = (2164, 2168, 2292)
     records = {(rows, stage): [] for rows in geometries for stage in stages}
     for line in path.read_text().splitlines():
@@ -35,7 +35,7 @@ def assess_rank(path, rank, stages=OUTER_STAGES):
             counters = Counter()
             for solo in records[2164, stage][:3]:
                 for mixed in records[rows, stage][mixed_start:]:
-                    changed = compare_history(solo, mixed)
+                    changed = compare_history(solo, mixed, span=span)
                     if changed:
                         start, stop = changed[0]
                         counters[f"first:{start}-{stop}"] += 1
@@ -49,11 +49,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
     parser.add_argument("--attention-mix", action="store_true")
+    parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
     stages = MIX_STAGES if args.attention_mix else OUTER_STAGES
     prefix = "attention-mix" if args.attention_mix else "mixed-boundary"
     report = {
-        rank: assess_rank(args.observations / f"{prefix}-rank-{rank}.jsonl", rank, stages)
+        rank: assess_rank(args.observations / f"{prefix}-rank-{rank}.jsonl", rank, stages, span=args.span)
         for rank in (0, 1)
     }
     print(json.dumps(report, indent=2))
