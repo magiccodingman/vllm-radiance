@@ -478,7 +478,7 @@ def moe_history_trace(block, positions, *, layer=0):
             raise ValueError("native MoE witness exceeds its event bound")
         case = _moe_history_count[layer]
         _moe_history_count[layer] += 1
-        capture = layer == 0 and (root / "qsa-layer0-moe-operands-enabled").is_file()
+        capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
         intervene = layer == 0 and (root / "qsa-layer0-moe-projection-intervene-enabled").is_file()
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
@@ -495,7 +495,8 @@ def moe_history_trace(block, positions, *, layer=0):
                       "row_shape": list(value.shape[1:]),
                       "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
             if operand:
-                record["operand"] = retain_moe_operand(root, value, rank, case, stage)
+                record["operand"] = retain_moe_operand(root, value, rank, case, stage,
+                                                       prefix="moe" if layer == 0 else "layer1-moe")
                 record["focal_start"] = start
             elif capture and stage == "shared-gate-input":
                 record["packed_sha256"] = mix_digest(value)
@@ -512,7 +513,7 @@ def moe_history_trace(block, positions, *, layer=0):
                     tap(stage + "-input", operand, operand=stage != "shared-gate")
                     weight = module.weight
                     if case == 0:
-                        key = root / f"layer0-moe-weight-{stage}-rank-{rank}.json"
+                        key = root / f"layer{layer}-moe-weight-{stage}-rank-{rank}.json"
                         with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
                             print(json.dumps({"rank": rank, "stage": stage, "dtype": str(weight.dtype),
                                               "shape": list(weight.shape), "stride": list(weight.stride()),
