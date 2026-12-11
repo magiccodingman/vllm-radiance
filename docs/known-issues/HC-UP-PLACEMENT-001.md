@@ -176,3 +176,13 @@ geometries, with identical focal operands and the actual packed peer
 layout. Separately measure downstream effects before considering an
 experimental reference. The first differing kernel and accumulation
 order remain unverified for this witness.
+
+The [isolated checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-replay.json)
+recovered every frozen BF16 word over the first 128 focal rows in all
+six packed executions on each device. Identical focal inputs produced
+2 disputed words at M2168 and 93 at M2292. The shared integer-product
+oracle rounded directly to BF16. At M2168 both differences favored
+mixed. At M2292 it agreed with mixed on 70, solo on 22, and neither
+on one, repeated on both ranks. Neither stock geometry is a defensible
+canonical reference. This narrows future exact intervention work to the
+existing HC-up contract, while leaving downstream parity and cost open.
