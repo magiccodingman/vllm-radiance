@@ -292,3 +292,42 @@ def stage_layer0_moe_history(model, qwen3_next):
     new += '            tap("final-output", final_hidden_states)\n\n'
     body = body[:begin] + new + body[end:]
     return model, qwen3_next[:start] + body + qwen3_next[stop:]
+
+
+def stage_layer1_ple_operations(model, ple):
+    """Keep the selected PLE operators unchanged and observe their outputs."""
+    if sha256(ple.encode()).hexdigest() != "81c716e0207715a306300babb6c66e49ca49202644fa20d9a43619a953bc0d56":
+        raise ValueError("PLE trace source differs from the installed image")
+    model = replace_once(model, """            hidden_states = self.ple(
+                hidden_states,
+                input_ids,
+                query_start_loc,
+                ngram_context,
+            )
+""", """            hidden_states = self.ple(
+                hidden_states,
+                input_ids,
+                query_start_loc,
+                ngram_context,
+                ple_history_positions=positions if self.layer_idx == 1 else None,
+            )
+""")
+    start = ple.index("class Qwen4ExpPLELayer")
+    stop = ple.index("\n\ndef ", ple.index("    def forward(", start))
+    body = replace_once(ple[start:stop], "        ngram_context: torch.Tensor,\n",
+                        "        ngram_context: torch.Tensor,\n        *, ple_history_positions=None,\n")
+    for anchor, stages in (
+        ("        embeddings = self.ple_embedding(", (("token-ids", "input_ids"),)),
+        ("        embeddings = self.ple_embedding.ngram_embedding.dequantize(", (("lookup", "embeddings"),)),
+        ("        kv, _ = self.kv_proj(embeddings)", (("dequantized", "embeddings"),)),
+        ("        key, value = kv.split(", (("kv-projection", "kv"),)),
+        ("        # The short-conv op", (("gate", "gated_output"), ("conv-input", "conv_input"))),
+        ("        return gated_output\n", (("conv-residual-output", "gated_output"),)),
+    ):
+        taps = "        if ple_history_positions is not None:\n"
+        taps += "            from ie026_qwen4_prefill_boundary import observe_ple_operation\n"
+        for stage, value in stages:
+            taps += (f'            observe_ple_operation("{stage}", {value}, ple_history_positions, '
+                     "self.use_sequence_parallel)\n")
+        body = replace_once(body, anchor, taps + anchor)
+    return model, ple[:start] + body + ple[stop:]

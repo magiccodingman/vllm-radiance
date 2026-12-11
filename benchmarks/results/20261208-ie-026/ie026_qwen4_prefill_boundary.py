@@ -21,6 +21,7 @@ _gdn_count = 0
 _mix_count = 0
 _mix_interventions = {"attention": 0, "mlp": 0}
 _ple_count = 0
+_ple_internal_count = 0
 _mlp_mix_count = 0
 _moe_history_count = 0
 
@@ -518,3 +519,28 @@ def retain_moe_operand(root, value, rank, case, stage):
             digest.update(raw.tobytes())
             out.write(raw)
     return {"file": name, "sha256": digest.hexdigest(), "shape": list(value.shape)}
+
+
+def observe_ple_operation(stage, value, positions, sequence_parallel):
+    """Distinguish Engram lookup, PLE projection, gate and convolution drift."""
+    global _ple_internal_count
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in MIXED_ROWS or not (root / "qsa-layer1-ple-internal-enabled").is_file():
+        return
+    import torch
+
+    if (sequence_parallel or torch.cuda.is_current_stream_capturing()
+            or value.shape[0] != rows or _ple_internal_count >= 42):
+        raise ValueError("invalid PLE internal witness")
+    start = focal_prefill_start(positions, rows)
+    rank = torch.distributed.get_rank()
+    record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+              "row_shape": list(value.shape[1:]),
+              "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+    with (root / f"layer1-ple-internal-rank-{rank}.jsonl").open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+    _ple_internal_count += 1
