@@ -12,10 +12,10 @@ MATCHED = (0, 1, 2, 4, 5)
 PROJECTIONS = ("router", "shared-down_proj", "shared-gate")
 
 
-def groups(root, rank):
+def groups(root, rank, *, layer=0):
     result = []
     pending = []
-    for item in read_lines(root, f"layer0-moe-rank-{rank}.jsonl"):
+    for item in read_lines(root, f"layer{layer}-moe-rank-{rank}.jsonl"):
         pending.append(item)
         if item["stage"] == "final-output":
             result.append({item["stage"]: item for item in pending})
@@ -59,25 +59,26 @@ def verify_operand(root, rank, sample, record, *, prefix="moe", name=None):
     return {"shape": operand["shape"], "sha256": operand["sha256"], "focal_start": start}
 
 
-def assess(frozen, current):
-    branches = assess_moe_branches(frozen, current)
+def assess(frozen, current, *, layer=0):
+    branches = assess_moe_branches(frozen, current, layer=layer)
     observations = []
     for rank in (0, 1):
-        prior, observed = groups(frozen, rank), groups(current, rank)
+        prior, observed = groups(frozen, rank, layer=layer), groups(current, rank, layer=layer)
         samples = []
+        prefix = "moe" if layer == 0 else "layer1-moe"
         for sample in MATCHED:
             old, new = prior[sample], observed[sample]
             if any(new[stage] != item for stage, item in old.items()):
                 raise ValueError("MoE operand capture changed an original module output")
-            router = verify_operand(current, rank, sample, new["router-input"])
-            shared_down = verify_operand(current, rank, sample, new["shared-down_proj-input"])
+            router = verify_operand(current, rank, sample, new["router-input"], prefix=prefix)
+            shared_down = verify_operand(current, rank, sample, new["shared-down_proj-input"], prefix=prefix)
             if new["shared-gate-input"]["packed_sha256"] != router["sha256"]:
                 raise ValueError("shared gate and router require different packed operands")
             samples.append({"sample": sample, "router_and_shared_gate": router,
                             "shared_down": shared_down})
         weights = {}
         for stage in PROJECTIONS:
-            path = current / "observations" / f"layer0-moe-weight-{stage}-rank-{rank}.json"
+            path = current / "observations" / f"layer{layer}-moe-weight-{stage}-rank-{rank}.json"
             if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 8192:
                 raise ValueError("MoE checkpoint manifest custody mismatch")
             receipt = json.loads(path.read_bytes())
@@ -92,5 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("current", type=Path)
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     args = parser.parse_args()
-    print(json.dumps(assess(args.frozen, args.current), indent=2))
+    print(json.dumps(assess(args.frozen, args.current, layer=args.layer), indent=2))

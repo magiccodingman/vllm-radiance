@@ -15,11 +15,11 @@ TENSOR_KEYS = {
 }
 
 
-def load_weight(checkpoint, receipt, site, rank):
+def load_weight(checkpoint, receipt, site, rank, *, layer=0):
     import torch
     from safetensors import safe_open
 
-    key = "model.language_model.layers.0.mlp." + TENSOR_KEYS[site]
+    key = f"model.language_model.layers.{layer}.mlp." + TENSOR_KEYS[site]
     index = json.loads((checkpoint / "model.safetensors.index.json").read_bytes())["weight_map"]
     with safe_open(checkpoint / index[key], framework="pt", device="cpu") as file:
         weight = file.get_tensor(key)
@@ -41,17 +41,17 @@ def matches_frozen(out, start, history):
                for block in history)
 
 
-def replay(root, checkpoint, rank, device, *, exact_plan=False):
+def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0):
     import torch
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
     torch.cuda.set_device(device)
-    records = groups(root, rank)
+    records = groups(root, rank, layer=layer)
     report = []
     for site in PROJECTIONS:
-        leaf = root / "observations" / f"layer0-moe-weight-{site}-rank-{rank}.json"
+        leaf = root / "observations" / f"layer{layer}-moe-weight-{site}-rank-{rank}.json"
         receipt = json.loads(leaf.read_text())
-        weight, layout = load_weight(checkpoint, receipt, site, rank)
+        weight, layout = load_weight(checkpoint, receipt, site, rank, layer=layer)
         device_weight = weight.to(device=f"cuda:{device}")
         cases = []
         arms = []
@@ -59,7 +59,7 @@ def replay(root, checkpoint, rank, device, *, exact_plan=False):
             group = records[sample]
             source_name = "shared-down_proj-input" if site == "shared-down_proj" else "router-input"
             source = group[source_name]
-            operand = verify_operand(root, rank, sample, source)
+            operand = verify_operand(root, rank, sample, source, prefix="moe" if layer == 0 else "layer1-moe")
             if site == "shared-gate" and group["shared-gate-input"]["packed_sha256"] != operand["sha256"]:
                 raise ValueError("shared scalar input differs from the retained router input")
             src = root / "observations" / source["operand"]["file"]
@@ -96,6 +96,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     args = parser.parse_args()
     print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.device,
-                            exact_plan=args.exact_plan), indent=2))
+                            exact_plan=args.exact_plan, layer=args.layer), indent=2))
