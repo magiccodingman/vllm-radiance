@@ -156,10 +156,31 @@ def observe_mix_history(stage, value, positions):
     record = {"layer": 0, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, 2049)}
+    if stage in ("hc-silu", "hc-up") and (Path(root) / "qsa-attention-mix-replay-enabled").is_file():
+        record["replay"] = retain_mix_replay(Path(root), stage, value, rows, start, rank)
     with (Path(root) / f"attention-mix-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
     _mix_count += 1
 
+
+def retain_mix_replay(root, stage, value, rows, start, rank):
+    """Retain only the packed inputs and first two focal output blocks."""
+    import torch
+
+    width = 256 if stage == "hc-silu" else 8192
+    if (value.dtype != torch.bfloat16 or tuple(value.shape) != (rows, width)
+            or not value.is_contiguous()):
+        raise ValueError("unsupported attention HC replay operand descriptor")
+    selected = value if stage == "hc-silu" else value[start:start + 128]
+    if selected.numel() * selected.element_size() > 2 * 1024**2:
+        raise ValueError("attention HC replay exceeds the per-operand bound")
+    data = selected.detach().view(torch.uint8).cpu().numpy().tobytes()
+    basename = f"mix-rank{rank}-event{_mix_count:02}-{stage}.raw"
+    path = root / basename
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
+        out.write(data)
+    return {"file": basename, "sha256": hashlib.sha256(data).hexdigest(),
+            "focal_start": start, "shape": list(selected.shape)}
 
 def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     """Hash the exact M1 decode row at the first two post-prefill positions."""
