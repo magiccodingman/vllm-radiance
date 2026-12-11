@@ -442,6 +442,77 @@ def assess_moe_branches(frozen, current):
     return {"scope": "matched M2164/M2292 joint HC-up input",
             "matched_observer_fidelity": True, "ranks": report}
 
+
+def assess_moe_joint(frozen, current):
+    """Verify the three sealed MoE substitutions before comparing downstream behavior."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        records = read_lines(current, "moe-projection-intervention" + stem)
+        receipt = json.loads((current / "observations" / f"moe-projection-plan-rank-{rank}.json").read_text())
+        sites = {item["site"]: item for item in receipt["sites"]}
+        if receipt["rank"] != rank or set(sites) != {"router", "shared-down_proj", "shared-gate"}:
+            raise ValueError("unexpected MoE correction scope")
+        before = read_lines(frozen, "mixed-boundary" + stem)
+        after = read_lines(current, "mixed-boundary" + stem)
+        if len(before) != 1680 or len(after) != 1680:
+            raise ValueError("incomplete joint MoE decoder receipts")
+        geometries = tuple(after[i * 280]["rows"] for i in range(6))
+        if geometries not in ((2164, 2164, 2164, 2164, 2292, 2292),
+                               (2164, 2164, 2164, 2168, 2292, 2292)):
+            raise ValueError("unexpected joint MoE request cohort")
+        expected = tuple(rows for rows in geometries if rows != 2168)
+        for name, site in sites.items():
+            events = [event for event in records if event["stage"] == name]
+            if tuple(event["rows"] for event in events) != expected:
+                raise ValueError("incorrect joint MoE admission count")
+            plans = {plan["rows"]: plan for plan in site["full_intervention_plan"]}
+            for event in events:
+                plan = plans[event["rows"]]
+                want = {"rank": rank, "rows": plan["rows"], "start": plan["start"], "stage": name,
+                        "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
+                        "stock_output_sha256": plan["gate_sha256"],
+                        "canonical_output_sha256": plan["expected_gate_sha256"]}
+                if event != want:
+                    raise ValueError("joint MoE admission differs from its sealed plan")
+            if len({event["canonical_output_sha256"] for event in events}) != 1:
+                raise ValueError("MoE projection canonical outputs differ across geometries")
+        if len(records) != len(expected) * len(sites):
+            raise ValueError("unexpected MoE projection admissions")
+
+        observations = []
+        for sample in matched:
+            offset = sample * 280
+            left = before[offset:offset + 280]
+            right = after[offset:offset + 280]
+            if left[:6] != right[:6]:
+                raise ValueError("joint MoE substitution changed a frozen upstream boundary")
+            changes = compare_history(after[6], right[6], span=2164)
+            observations.append({
+                "sample": sample, "rows": geometries[sample],
+                "mlp_output_drift_vs_solo": changes,
+                "first_sampled_difference_by_position": {
+                    pos: next(((a["layer"], a["stage"])
+                               for a, b in zip(after[:280], right, strict=True)
+                               if a["row_sha256"][pos] != b["row_sha256"][pos]), None)
+                    for pos in right[0]["row_sha256"]
+                },
+            })
+        ranks.append({"rank": rank, "observations": observations})
+    base = json.loads((current / "solo" / "0.json").read_bytes())["focal"]
+    wire = []
+    for i in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{i}.json").read_text())
+                    for root in (frozen, current)]
+        wire.append({"sample": i,
+                     "prior_vs_joint": {role: comparisons([(old[role], new[role])])[0] for role in old},
+                     "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "Three exact MoE projections on matched joint HC-up input",
+            "ranks": ranks, "wire": wire}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -454,8 +525,12 @@ def main():
     mode.add_argument("--layer0-mlp-mix", action="store_true")
     mode.add_argument("--joint-layer0", action="store_true")
     mode.add_argument("--moe-branches", action="store_true")
+    mode.add_argument("--moe-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.moe_joint:
+        print(json.dumps(assess_moe_joint(args.stock, args.candidate), indent=2))
+        return
     if args.moe_branches:
         print(json.dumps(assess_moe_branches(args.stock, args.candidate), indent=2))
         return
