@@ -36,7 +36,28 @@ def verify_capture(frozen, root, rank):
     return groups, json.loads(weight.read_bytes())
 
 
-def replay(root, model, frames, weight_receipt, rank, device):
+def time_projection(call, batch, weight):
+    """Measure matched isolated launches without transfer or receipt hashing."""
+    from statistics import median
+    import torch
+
+    for _ in range(3):
+        call(batch, weight, None)
+    torch.cuda.synchronize(batch.device)
+    samples = []
+    for _ in range(9):
+        start = torch.cuda.Event(enable_timing=True)
+        stop = torch.cuda.Event(enable_timing=True)
+        start.record()
+        call(batch, weight, None)
+        stop.record()
+        stop.synchronize()
+        samples.append(start.elapsed_time(stop))
+    return {"median_ms": median(samples), "min_ms": min(samples),
+            "max_ms": max(samples), "samples": len(samples)}
+
+
+def replay(root, model, frames, weight_receipt, rank, device, *, time_stock=False):
     import torch
     from assess_ple_kv_reference import checkpoint_weight
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
@@ -54,12 +75,14 @@ def replay(root, model, frames, weight_receipt, rank, device):
     base_in = None
     base_out = None
     report = []
+    timed_geometries = set()
     for sample, rows, operand, filename, history in frames:
         source = (root / "observations" / filename).read_bytes()
         batch = torch.frombuffer(bytearray(source), dtype=torch.bfloat16).reshape(rows, 2048)
         start = operand["focal_start"]
         focal = batch[start:start + 2164]
-        output = rocm_unquantized_gemm_impl(batch.to(target), dev_weight, None)
+        device_batch = batch.to(target)
+        output = rocm_unquantized_gemm_impl(device_batch, dev_weight, None)
         if not matches_frozen(output, start, history):
             raise ValueError(f"isolated PLE stock output differs at M={rows}")
         out = output[start:start + 2164].view(torch.int16)
@@ -68,10 +91,15 @@ def replay(root, model, frames, weight_receipt, rank, device):
         if not torch.equal(focal, base_in):
             raise ValueError("PLE focal inputs vary across geometries")
         unequal = out != base_out
-        report.append({"sample": sample, "rows": rows, "focal_start": start,
-                       "changed_key_words": int(unequal[:, :8192].count_nonzero()),
-                       "changed_value_words": int(unequal[:, 8192:].count_nonzero()),
-                       "exact_stock_projection": True})
+        receipt = {"sample": sample, "rows": rows, "focal_start": start,
+                   "changed_key_words": int(unequal[:, :8192].count_nonzero()),
+                   "changed_value_words": int(unequal[:, 8192:].count_nonzero()),
+                   "exact_stock_projection": True}
+        if time_stock and rows not in timed_geometries:
+            receipt["isolated_stock_timing"] = time_projection(
+                rocm_unquantized_gemm_impl, device_batch, dev_weight)
+            timed_geometries.add(rows)
+        report.append(receipt)
     return report
 
 
@@ -82,6 +110,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--device", type=int, choices=(0, 1))
+    parser.add_argument("--time-stock", action="store_true")
     args = parser.parse_args()
     assess_ple_operations(args.frozen, args.capture)
     frames, weight = verify_capture(args.frozen, args.capture, args.rank)
@@ -90,5 +119,6 @@ if __name__ == "__main__":
     if args.device is not None:
         if args.model is None:
             parser.error("--model is required with --device")
-        result["cases"] = replay(args.capture, args.model, frames, weight, args.rank, args.device)
+        result["cases"] = replay(args.capture, args.model, frames, weight, args.rank, args.device,
+                                 time_stock=args.time_stock)
     print(json.dumps(result, indent=2))
