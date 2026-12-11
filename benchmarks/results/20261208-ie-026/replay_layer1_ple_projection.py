@@ -57,7 +57,7 @@ def time_projection(call, batch, weight):
             "max_ms": max(samples), "samples": len(samples)}
 
 
-def replay(root, model, frames, weight_receipt, rank, device, *, time_stock=False):
+def replay(root, model, frames, weight_receipt, rank, device, *, time_stock=False, exact_plan=None):
     import torch
     from assess_ple_kv_reference import checkpoint_weight
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
@@ -76,6 +76,7 @@ def replay(root, model, frames, weight_receipt, rank, device, *, time_stock=Fals
     base_out = None
     report = []
     timed_geometries = set()
+    exact_arms = []
     for sample, rows, operand, filename, history in frames:
         source = (root / "observations" / filename).read_bytes()
         batch = torch.frombuffer(bytearray(source), dtype=torch.bfloat16).reshape(rows, 2048)
@@ -100,6 +101,12 @@ def replay(root, model, frames, weight_receipt, rank, device, *, time_stock=Fals
                 rocm_unquantized_gemm_impl, device_batch, dev_weight)
             timed_geometries.add(rows)
         report.append(receipt)
+        if exact_plan is not None:
+            exact_arms.append((rows, start, batch, output[start:start + 2164].clone()))
+    if exact_plan is not None:
+        from replay_qwen4_attention_hc_up import make_full_plan
+
+        exact_plan.extend(make_full_plan(exact_arms, weight, matched_pair=True, max_coordinates=8192))
     return report
 
 
@@ -111,7 +118,10 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path)
     parser.add_argument("--device", type=int, choices=(0, 1))
     parser.add_argument("--time-stock", action="store_true")
+    parser.add_argument("--exact-plan", action="store_true")
     args = parser.parse_args()
+    if args.exact_plan and args.device is None:
+        parser.error("--exact-plan requires --device and --model")
     assess_ple_operations(args.frozen, args.capture)
     frames, weight = verify_capture(args.frozen, args.capture, args.rank)
     result = {"rank": args.rank, "live_weight": weight,
@@ -119,6 +129,9 @@ if __name__ == "__main__":
     if args.device is not None:
         if args.model is None:
             parser.error("--model is required with --device")
+        plan = [] if args.exact_plan else None
         result["cases"] = replay(args.capture, args.model, frames, weight, args.rank, args.device,
-                                 time_stock=args.time_stock)
+                                 time_stock=args.time_stock, exact_plan=plan)
+        if plan is not None:
+            result["full_intervention_plan"] = plan
     print(json.dumps(result, indent=2))

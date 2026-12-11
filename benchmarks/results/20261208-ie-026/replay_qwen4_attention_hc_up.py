@@ -154,7 +154,7 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
 
 
 
-def make_full_plan(arms, weight, *, matched_pair=False):
+def make_full_plan(arms, weight, *, matched_pair=False, max_coordinates=2048):
     """Canonicalize only disputed words across the three frozen stock geometries."""
     import torch
     from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
@@ -174,7 +174,7 @@ def make_full_plan(arms, weight, *, matched_pair=False):
             raise ValueError(f"matched full HC-up input differs at M={rows}")
         mask |= history.view(torch.int16) != reference.view(torch.int16)
     indices = mask.nonzero()
-    if not 0 < len(indices) <= 2048:
+    if not 0 < len(indices) <= max_coordinates:
         raise ValueError("full HC-up disputed coordinate set exceeds its bound")
     coords = indices.cpu().tolist()
     row_ids, col_ids = indices.unbind(1)
