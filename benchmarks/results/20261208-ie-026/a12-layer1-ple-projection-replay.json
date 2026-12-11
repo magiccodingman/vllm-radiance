@@ -1,0 +1,280 @@
+{
+  "run": "ie026-a12-layer1-ple-operands-zRBETbr9/ple-isolated-h2hRpyRl",
+  "runtime_image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "observer_revision": "e3b07961",
+  "replay_revision": "c09b1708",
+  "frozen_wire_sha256": "74854e34fd65c91a9403bb8671dc8452b5f801febf0dc3c37372275c283e4fc3",
+  "results_sha256": "dc437a92e31d4df18ad672bd2bacdb10ba14c823e9b6e694a110d338707ac16c",
+  "scope": "Current Qwen4 AMD TP2 profile with joint layer-zero corrections. Isolated native merged BF16 PLE K2048/N10240 replay, fully authenticated on both discrete R9700s. Timing excludes operand copies, observers, and serving.",
+  "restoration": {
+    "exit": 0,
+    "stream_done": true,
+    "health_and_lease_verified_before_exact_plan": true
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "live_weight": {
+        "rank": 0,
+        "shape": [
+          10240,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "stride": [
+          2048,
+          1
+        ],
+        "sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b"
+      },
+      "matched_packed_inputs": [
+        [
+          0,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          1,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          2,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          4,
+          2292,
+          {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "focal_start": 128
+          }
+        ],
+        [
+          5,
+          2292,
+          {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "focal_start": 128
+          }
+        ]
+      ],
+      "cases": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true,
+          "isolated_stock_timing": {
+            "median_ms": 0.7170169949531555,
+            "min_ms": 0.7027570009231567,
+            "max_ms": 0.736877977848053,
+            "samples": 9
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "changed_key_words": 3036,
+          "changed_value_words": 1063,
+          "exact_stock_projection": true,
+          "isolated_stock_timing": {
+            "median_ms": 0.7533379793167114,
+            "min_ms": 0.7418379783630371,
+            "max_ms": 0.773468017578125,
+            "samples": 9
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "changed_key_words": 3036,
+          "changed_value_words": 1063,
+          "exact_stock_projection": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "live_weight": {
+        "rank": 1,
+        "shape": [
+          10240,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "stride": [
+          2048,
+          1
+        ],
+        "sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b"
+      },
+      "matched_packed_inputs": [
+        [
+          0,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          1,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          2,
+          2164,
+          {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "focal_start": 0
+          }
+        ],
+        [
+          4,
+          2292,
+          {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "focal_start": 128
+          }
+        ],
+        [
+          5,
+          2292,
+          {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "focal_start": 128
+          }
+        ]
+      ],
+      "cases": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true,
+          "isolated_stock_timing": {
+            "median_ms": 0.701308012008667,
+            "min_ms": 0.6911569833755493,
+            "max_ms": 0.7419480085372925,
+            "samples": 9
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "changed_key_words": 0,
+          "changed_value_words": 0,
+          "exact_stock_projection": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "changed_key_words": 3036,
+          "changed_value_words": 1063,
+          "exact_stock_projection": true,
+          "isolated_stock_timing": {
+            "median_ms": 0.7494679689407349,
+            "min_ms": 0.7288680076599121,
+            "max_ms": 0.7838389873504639,
+            "samples": 9
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "changed_key_words": 3036,
+          "changed_value_words": 1063,
+          "exact_stock_projection": true
+        }
+      ]
+    }
+  ]
+}

@@ -917,3 +917,24 @@ fast runs on the historical image with correlated target/draft graph
 launches, chosen collective route and clocks aligned to the measured
 decode interval. Counter and snapshot evidence alone do not establish
 a device-kernel cause.
+
+## R-P61 · Authenticated merged PLE K/V stock baseline
+
+The [matched isolated replay](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-projection-replay.json)
+at driver revision `c09b1708` measures the unquantized BF16 K2048/N10240
+projection on both gfx1201 devices. It uses the unchanged merged
+checkpoint weights and the exact packed synthetic-request inputs.
+The native projection reproduced all frozen output fingerprints across
+the full 2,164-token focal prompt. At M2164 the per-rank median was
+0.701–0.717 ms. At M2292 it was 0.749–0.753 ms. Each cell used three
+warmup launches and nine measured GPU-event pairs. Input transfer,
+fingerprinting, gate, convolution and model serving are outside the
+timed interval.
+
+These are stock timings for a future candidate comparison. The mixed
+geometry had 3,036 differing K words and 1,063 differing V words
+despite identical focal inputs. Future exact candidates need paired
+timing in these geometries, held-out descriptors, and separate
+end-to-end evidence. Reproduce with
+`replay_layer1_ple_projection.py FROZEN CAPTURE --rank N --device N --model CHECKPOINT --time-stock`
+inside the guarded diagnostic lease using the pinned model and image.
