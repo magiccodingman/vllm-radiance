@@ -372,3 +372,16 @@ change in selected experts. The shared-down path is a distinct witness
 because its preceding shared gate/up output matched. Packed input
 custody and checkpoint replay are needed to attribute either difference
 to a specific projection implementation.
+
+The [layer-one MoE joint intervention](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-joint.json)
+restored exact layer-one MLP output. The [passive layers two and three
+trace](../../benchmarks/results/20261208-ie-026/a12-attention-family.json)
+preserved both matched wires and decoder receipts and found a fifth
+HC-up witness. At layer two the pending output and injection, combined
+and normalized streams, down projection, and SiLU inputs match over the
+complete history. The up projection changes in 34 of 34 blocks, and
+its mixed output changes in 32. Layer three differs at entry, so this
+trace cannot assign a separate layer-three mechanism. Layer two uses
+the native pending-combine route. That extends the shared HC-up
+evidence beyond the earlier separate attention mix and MLP call sites.
+Preserve that distinction in any family qualification.
