@@ -59,7 +59,12 @@ def assess(directory, full=False, mixed=False):
         for length, coordinates in coordinates_by_length.items():
             records = [capture for capture in captures if capture["rows"] == length]
             if len(records) % len(order) or ((not mixed or length == MIXED_ROWS[0]) and len(records) != 3 * len(order)):
-                raise ValueError(f"incomplete rank {rank} length {length} captures")
+                counts = {rows: sum(record["rows"] == rows for record in captures)
+                          for rows in coordinates_by_length}
+                raise ValueError(
+                    f"incomplete rank {rank} length {length} captures: "
+                    f"records by actual batch geometry {counts}, {len(order)} records per sweep"
+                )
             repeats = [records[i:i + len(order)] for i in range(0, len(records), len(order))]
             for repeat in repeats:
                 if [(event["layer"], event["stage"]) for event in repeat] != order or any(

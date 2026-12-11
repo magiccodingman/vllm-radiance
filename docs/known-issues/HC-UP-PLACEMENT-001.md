@@ -431,3 +431,18 @@ shared-down failure family under a second distinct checkpoint site.
 It does not determine whether routed expert IDs or mixing weights
 changed, and the whole-geometry assessor still lacks its required
 M2168 witness.
+
+
+The [layer-two MoE readback](../../benchmarks/results/20261208-ie-026/a12-layer2-moe-joint.json)
+verified the sealed router and shared-down substitutions. Both valid M2292
+repeats matched the solo layer-two MLP output on both ranks. Layer-three
+attention HC up was the first unequal stage in the local attention trace,
+with 34 differing history blocks. Focal tokens, text and finish reason
+matched. The selected logprobs differed at 29 positions with a maximum
+absolute difference of 0.00118018.
+
+The full gate failed with four M2164 and two M2292 sweeps on each rank.
+The first submitted grouped wave ran the focal prefill separately from
+its peer. The scoped readback retains the two actual mixed repeats.
+Require observed batch geometry before counting a submitted grouped wave.
+The original experimental endpoint was restored and the lease released.
