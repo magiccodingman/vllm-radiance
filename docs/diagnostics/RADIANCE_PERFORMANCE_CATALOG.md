@@ -938,3 +938,24 @@ timing in these geometries, held-out descriptors, and separate
 end-to-end evidence. Reproduce with
 `replay_layer1_ple_projection.py FROZEN CAPTURE --rank N --device N --model CHECKPOINT --time-stock`
 inside the guarded diagnostic lease using the pinned model and image.
+
+## R-P62 · Certified HC-up transfer to three current checkpoint sites
+
+The [matched operator receipt](../../benchmarks/results/20261208-ie-026/a12-hcup-certified-family-screen.json)
+at driver revision `0730637a` transfers the R-P37 K16/N64 interval
+backend to authentic K256/N8192 layer-one MLP, layer-two attention
+combine, and layer-two MLP operands. Both ranks matched the complete
+focal output across M2164/M2292 and full packed row reversal. All
+independently checked disputed and held-out values matched. Frozen
+stock outputs were reproduced before timing.
+
+Median warm eager GPU-event time was 6.54–7.56 ms for the certified
+operator and 0.149–0.163 ms for stock across the measured cells.
+Each cell used three warmups and eight alternating paired launches.
+This extends applicability of the earlier isolated exact kernel.
+The different input geometries preclude a speedup claim against
+R-P39. The measured overhead is operator-only. Use a guarded paired
+prefill measurement before inferring a TTFT or serving cost. Reproduce
+with `replay_qwen4_attention_hc_up.py CAPTURE --model CHECKPOINT --site SITE
+--rank RANK --device DEVICE --verify-full-history --full-intervention-plan
+--matched-pair --screen-partitioned-exact` in the pinned image.
