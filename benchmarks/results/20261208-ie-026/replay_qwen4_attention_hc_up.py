@@ -1,0 +1,137 @@
+"""Replay frozen layer-zero attention HC-up with original packed geometry."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from replay_qwen4_hc_projection import digest
+
+
+WEIGHT_KEY = "model.language_model.layers.0.attn_hyper_connection.input_mix_weight_up.weight"
+GEOMETRIES = (2164, 2168, 2292)
+
+
+def frames(root, rank):
+    groups = []
+    pending = None
+    receipt = root / f"attention-mix-rank-{rank}.jsonl"
+    if receipt.stat().st_size > 256 * 1024:
+        raise ValueError("attention HC replay metadata exceeds bound")
+    for line in receipt.read_text().splitlines():
+        row = json.loads(line)
+        stage = row["stage"]
+        if stage not in ("hc-silu", "hc-up"):
+            continue
+        rows = row["rows"]
+        if row["rank"] != rank or row["layer"] != 0 or rows not in GEOMETRIES:
+            raise ValueError("attention HC replay rank, layer, or geometry mismatch")
+        part = row["replay"]
+        start = part["focal_start"]
+        filename = part["file"]
+        width = 256 if stage == "hc-silu" else 8192
+        extent = rows if stage == "hc-silu" else 128
+        if (not 0 <= start <= rows - 2164 or row["dtype"] != "torch.bfloat16"
+                or part["shape"] != [extent, width] or row["row_shape"] != [width]
+                or filename != Path(filename).name or not filename.startswith(f"mix-rank{rank}-")
+                or not filename.endswith(f"-{stage}.raw")):
+            raise ValueError("invalid attention HC replay descriptor")
+        path = root / filename
+        info = path.stat()
+        if path.is_symlink() or info.st_mode & 0o077 or info.st_size != extent * width * 2:
+            raise ValueError("attention HC replay file mode or size mismatch")
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != part["sha256"]:
+            raise ValueError("attention HC replay operand digest mismatch")
+        first = start if stage == "hc-silu" else 0
+        blocks = row["history"][:2]
+        if [(block["start"], block["stop"]) for block in blocks] != [(0, 64), (64, 128)]:
+            raise ValueError("incomplete frozen focal block coverage")
+        for block in blocks:
+            left, right = block["start"], block["stop"]
+            if sha256(raw[(first + left) * width * 2:(first + right) * width * 2]).hexdigest() != block["sha256"]:
+                raise ValueError("attention HC replay bytes differ from observed history")
+        if stage == "hc-silu":
+            if pending is not None:
+                raise ValueError("missing paired HC-up output")
+            pending = rows, start, raw
+        else:
+            if pending is None or pending[:2] != (rows, start):
+                raise ValueError("unpaired HC-up output")
+            groups.append((*pending, raw))
+            pending = None
+    if pending is not None or len(groups) != 6 or any(item[0] != 2164 for item in groups[:3]):
+        raise ValueError("incomplete attention HC replay panel")
+    return groups
+
+
+def load_weight(model):
+    import torch
+    from safetensors import safe_open
+
+    index = json.loads((model / "model.safetensors.index.json").read_bytes())["weight_map"]
+    with safe_open(model / index[WEIGHT_KEY], framework="pt", device="cpu") as source:
+        weight = source.get_tensor(WEIGHT_KEY)
+    if weight.shape != (8192, 256) or weight.dtype != torch.bfloat16 or not weight.is_contiguous():
+        raise ValueError("unexpected attention HC-up checkpoint descriptor")
+    return weight
+
+
+def replay(groups, weight, gemm, device):
+    import torch
+
+    device_weight = weight.to(device)
+    reference_input = None
+    reference_gate = None
+    observations = []
+    for index, (rows, start, activations, output) in enumerate(groups):
+        batch = torch.frombuffer(bytearray(activations), dtype=torch.bfloat16).reshape(rows, 256)
+        expected = torch.frombuffer(bytearray(output), dtype=torch.bfloat16).reshape(128, 8192)
+        actual = gemm(batch.to(device), device_weight, None)[start:start + 128].cpu()
+        if digest(actual) != digest(expected):
+            raise ValueError(f"isolated stock HC-up did not recover frozen output at M={rows}")
+        focal = batch[start:start + 128]
+        if reference_input is None:
+            reference_input, reference_gate = focal, expected
+        if digest(focal) != digest(reference_input):
+            raise ValueError("matched focal HC-up inputs differ")
+        differences = (actual.view(torch.int16) != reference_gate.view(torch.int16)).nonzero()
+        if index < 3 and len(differences):
+            raise ValueError("solo stock HC-up failed repeatability")
+        witnesses = []
+        for row, col in differences[:16].tolist():
+            fp64 = torch.dot(focal[row].double(), weight[col].double())
+            witnesses.append({
+                "row": row, "column": col,
+                "solo_word": int(reference_gate[row, col].view(torch.int16)) & 0xffff,
+                "stock_word": int(actual[row, col].view(torch.int16)) & 0xffff,
+                "fp64_rounded_word": int(fp64.to(torch.bfloat16).view(torch.int16)) & 0xffff,
+            })
+        observations.append(dict(rows=rows, focal_start=start, exact_stock_replay=True,
+                                 differing_words=len(differences), first_witnesses=witnesses))
+    return observations
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
+    parser.add_argument("--device", type=int)
+    args = parser.parse_args()
+    groups = frames(args.capture, args.rank)
+    report = {"rank": args.rank, "geometry": [group[:2] for group in groups]}
+    if args.device is not None:
+        if args.model is None:
+            parser.error("--model is required for replay")
+        from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
+
+        weight = load_weight(args.model)
+        report.update(weight_sha256=digest(weight),
+                      observations=replay(groups, weight, rocm_unquantized_gemm_impl,
+                                          f"cuda:{args.device}"))
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
