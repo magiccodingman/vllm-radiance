@@ -77,17 +77,19 @@ def load_weight(model):
     return weight
 
 
-def replay(groups, weight, gemm, device):
+def replay(groups, weight, gemm, device, *, frozen_histories=None):
     import torch
 
     device_weight = weight.to(device)
     reference_input = None
     reference_gate = None
     observations = []
+    reference_history = None
     for index, (rows, start, activations, output) in enumerate(groups):
         batch = torch.frombuffer(bytearray(activations), dtype=torch.bfloat16).reshape(rows, 256)
         expected = torch.frombuffer(bytearray(output), dtype=torch.bfloat16).reshape(128, 8192)
-        actual = gemm(batch.to(device), device_weight, None)[start:start + 128].cpu()
+        packed = gemm(batch.to(device), device_weight, None)
+        actual = packed[start:start + 128].cpu()
         if digest(actual) != digest(expected):
             raise ValueError(f"isolated stock HC-up did not recover frozen output at M={rows}")
         focal = batch[start:start + 128]
@@ -107,8 +109,28 @@ def replay(groups, weight, gemm, device):
                 "stock_word": int(actual[row, col].view(torch.int16)) & 0xffff,
                 "fp64_rounded_word": int(fp64.to(torch.bfloat16).view(torch.int16)) & 0xffff,
             })
-        observations.append(dict(rows=rows, focal_start=start, exact_stock_replay=True,
-                                 differing_words=len(differences), first_witnesses=witnesses))
+        receipt = dict(rows=rows, focal_start=start, exact_stock_replay=True,
+                       differing_words=len(differences), first_witnesses=witnesses)
+        if frozen_histories is not None:
+            history = packed[start:start + 2049]
+            frozen = frozen_histories[index]
+            expected = [(i, min(i + 64, 2049)) for i in range(0, 2049, 64)]
+            if [(b["start"], b["stop"]) for b in frozen] != expected:
+                raise ValueError("incomplete frozen full HC-up history")
+            if reference_history is None:
+                reference_history = history.clone()
+            changed = []
+            for block in frozen:
+                first, stop = block["start"], block["stop"]
+                value = history[first:stop]
+                if digest(value) != block["sha256"]:
+                    raise ValueError(f"full HC-up replay mismatch at M={rows}, position={first}")
+                count = int((value.view(torch.int16) !=
+                             reference_history[first:stop].view(torch.int16)).count_nonzero())
+                if count > 0:
+                    changed.append({"start": first, "stop": stop, "differing_words": count})
+            receipt["full_history_changed_blocks"] = changed
+        observations.append(receipt)
     return observations
 
 
@@ -159,7 +181,10 @@ def main():
     parser.add_argument("--device", type=int)
     parser.add_argument("--exact-reference", action="store_true")
     parser.add_argument("--intervention-plan", action="store_true")
+    parser.add_argument("--verify-full-history", action="store_true")
     args = parser.parse_args()
+    if args.verify_full_history and args.device is None:
+        parser.error("--verify-full-history requires --device")
     if args.intervention_plan and not args.exact_reference:
         parser.error("--intervention-plan requires --exact-reference")
     if args.exact_reference and (args.model is None or args.device is not None):
@@ -174,9 +199,16 @@ def main():
 
         torch.cuda.set_device(args.device)
         weight = load_weight(args.model)
+        frozen = None
+        if args.verify_full_history:
+            path = args.capture / f"attention-mix-rank-{args.rank}.jsonl"
+            frozen = [row["history"] for row in map(json.loads, path.read_text().splitlines())
+                      if row["stage"] == "hc-up"]
+            if len(frozen) != len(groups):
+                raise ValueError("full HC-up history set differs from captured executions")
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
-                                          f"cuda:{args.device}"))
+                                          f"cuda:{args.device}", frozen_histories=frozen))
     if args.exact_reference:
         weight = load_weight(args.model)
         plan = [] if args.intervention_plan else None
