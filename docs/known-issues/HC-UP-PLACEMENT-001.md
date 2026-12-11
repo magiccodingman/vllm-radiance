@@ -335,3 +335,13 @@ layer-one MLP input. Later sampled positions first differed at layer-two
 attention output, whose causal input history must be compared before
 attribution. The next passive MLP probe also gathers the full downstream
 layer-two attention boundaries, without rerouting the native model.
+
+The layer-one MLP probe found the same first difference at a fourth
+checkpoint-weight site. In both matched M2292 runs and on both TP ranks,
+the combined input, normalized input, down projection and SiLU matched
+the M2164 solo controls. The up projection differed in all 34 focal
+history blocks. The layer-one MLP input and output and the layer-two
+attention input and output also differed across all 34 blocks. The
+layer-two entry residual stayed exact. This establishes an upstream
+difference that must be cleared before attributing the layer-two
+attention delta to a separate defect.
