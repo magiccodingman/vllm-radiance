@@ -5,6 +5,12 @@
   "capture": {"decoder_records": 3360, "gdn_records": 84},
   "wire": {"solo_vs_grouped_pairs": 9, "exact_tokens": 9, "exact_scores": 0, "max_selected_logprob_delta": 0.0015020306454971433},
   "first_decoder_difference": {"layer0_attention_input": 18, "layer0_attention_output": 90},
+  "first_difference_by_focal_position_both_ranks": {
+    "attention_input": [2064],
+    "attention_output": [2048, 2050, 2051, 2055, 2163],
+    "pairs_per_position_per_rank": 9
+  },
+  "next_discriminator": "Start with position 2048, before the observed input mismatch at 2064. Authenticate the full preceding projected and post-convolution history, native GDN route and request-owned initial state before attributing the changed core output to recurrent arithmetic.",
   "changed_rows_out_of_54_per_rank": {
     "rank0": {"input": 9, "qkvz": 9, "ba": 0, "post_conv": 0, "core": 54, "gate_z": 0, "normalized": 54},
     "rank1": {"input": 9, "qkvz": 9, "ba": 0, "post_conv": 9, "core": 18, "gate_z": 9, "normalized": 18}
