@@ -248,3 +248,13 @@ residual combination and PLE. The earlier sampled layer-zero parity
 through six positions remains valid and did not cover the full MLP
 output history. Use complete layer-zero GDN and MLP producer history
 before attributing a fresh defect to PLE or to layer-one arithmetic.
+
+The [layer-zero producer trace](../../benchmarks/results/20261208-ie-026/a12-layer0-producer-history.json)
+returned exact full-span GDN input, QKVZ, BA, convolution, recurrent
+core, gate, normalization and outer attention-output fingerprints in
+the matched canonical pair. MLP residual and injection were exact.
+The earliest measured difference was the MLP input after
+HyperConnection combine-and-mix, in 33 of 34 blocks. The resulting MLP
+output differed in all 34. This places the first remaining producer
+difference before expert execution for the measured pair. A scheduled
+M2168 request stayed on stock and was excluded from this diagnostic.

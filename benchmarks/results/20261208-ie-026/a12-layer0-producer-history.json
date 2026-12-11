@@ -1,0 +1,400 @@
+{
+  "run": "ie026-a12-layer0-producer-tyXct9iP",
+  "probe_revision": "1eb79f20",
+  "assessor_revision": "5c942d42",
+  "fidelity_sha256": "8358207858f9995ba747f8b341316539ba7c23e19906dc22e10bd5a1ff9d51ed",
+  "span": [
+    0,
+    2164
+  ],
+  "excluded_grouped_geometry": "M2168 ran unmodified stock on both ranks with focal start 4 and was outside the matched canonical panel.",
+  "scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
+  "matched_wire_exact": true,
+  "restore": {
+    "job_exit": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_free": true
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "rows": 2164,
+          "sample": 1,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-output": {
+              "block_count": 0,
+              "first_block": null
+            }
+          }
+        },
+        {
+          "rows": 2164,
+          "sample": 2,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-output": {
+              "block_count": 0,
+              "first_block": null
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 4,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 33,
+              "first_block": [
+                0,
+                64
+              ]
+            },
+            "mlp-output": {
+              "block_count": 34,
+              "first_block": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 5,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 33,
+              "first_block": [
+                0,
+                64
+              ]
+            },
+            "mlp-output": {
+              "block_count": 34,
+              "first_block": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "rows": 2164,
+          "sample": 1,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-output": {
+              "block_count": 0,
+              "first_block": null
+            }
+          }
+        },
+        {
+          "rows": 2164,
+          "sample": 2,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-output": {
+              "block_count": 0,
+              "first_block": null
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 4,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 33,
+              "first_block": [
+                0,
+                64
+              ]
+            },
+            "mlp-output": {
+              "block_count": 34,
+              "first_block": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 5,
+          "gdn": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "outer": {
+            "entry": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-input": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "attention-output": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-residual": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-hc-injection": {
+              "block_count": 0,
+              "first_block": null
+            },
+            "mlp-input": {
+              "block_count": 33,
+              "first_block": [
+                0,
+                64
+              ]
+            },
+            "mlp-output": {
+              "block_count": 34,
+              "first_block": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": "Under the canonical attention HC-up intervention the first full-span difference in the measured producer chain appears at the layer-zero MLP input. All tapped GDN stages, outer attention output, and MLP residual/injection inputs are exact for the matching M2292 comparisons."
+}
