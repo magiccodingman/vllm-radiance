@@ -68,7 +68,9 @@ def observe(layer, stage, value, positions, sequence_parallel):
     rank = torch.distributed.get_rank()
     record = {"layer": layer, "stage": stage, "rows": rows, "rank": rank,
               "dtype": str(value.dtype), "row_shape": list(value.shape[1:]), "row_sha256": hashes}
-    if (mixed and layer == 0 and stage in ("entry", "attention-input")
+    producers = (root / "qsa-layer0-producer-history-enabled").is_file()
+    if (mixed and layer == 0
+            and (producers or stage in ("entry", "attention-input"))
             and (root / "qsa-layer0-history-enabled").is_file()):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
     if mixed:
@@ -101,8 +103,11 @@ def gdn_tap(prefix, stage, value):
               "row_shape": list(value.shape[1:]),
               "row_sha256": {str(pos): hashlib.sha256(row.tobytes()).hexdigest()
                              for pos, row in zip(coordinates, raw, strict=True)}}
-    if stage in ("input", "qkvz", "ba", "post-conv") and (root / "qsa-gdn-history-enabled").is_file():
-        report["history"] = history_fingerprints(value, start, 2049)
+    producers = (root / "qsa-layer0-producer-history-enabled").is_file()
+    if (producers or stage in ("input", "qkvz", "ba", "post-conv")) and (
+        root / "qsa-gdn-history-enabled"
+    ).is_file():
+        report["history"] = history_fingerprints(value, start, mix_history_span(root))
     with (root / f"mixed-gdn-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(report, sort_keys=True), file=out)
     _gdn_count += 1
