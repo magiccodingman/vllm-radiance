@@ -395,6 +395,53 @@ def assess_joint_layer0(frozen, current):
                      "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
     return {"scope": "joint diagnostic on the matched M2164/M2292 pair", "ranks": report, "wire": wire}
 
+
+def assess_moe_branches(frozen, current):
+    """Compare the MoE operations that actually ran with tracing enabled."""
+    matched = (0, 1, 2, 4, 5)
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("MoE branch tracing changed a matched response")
+    report = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        before = read_lines(frozen, "mixed-boundary" + stem)
+        after = read_lines(current, "mixed-boundary" + stem)
+        if len(before) != 1680 or len(after) != 1680:
+            raise ValueError("incomplete MoE boundary trace")
+        for sample in matched:
+            offset = sample * 280
+            if before[offset:offset + 280] != after[offset:offset + 280]:
+                raise ValueError("MoE tracing changed frozen matched boundary fingerprints")
+        groups = []
+        pending = []
+        for item in read_lines(current, "layer0-moe" + stem):
+            pending.append(item)
+            if item["stage"] == "final-output":
+                groups.append(pending)
+                pending = []
+        if pending or len(groups) != 6:
+            raise ValueError("incomplete MoE branch observations")
+        observations = []
+        for sample in matched:
+            group = groups[sample]
+            rows = after[sample * 280]["rows"]
+            if any(item["rank"] != rank or item["rows"] != rows for item in group):
+                raise ValueError("MoE branch receipt has wrong rank or packing")
+            if [item["stage"] for item in group] != [item["stage"] for item in groups[0]]:
+                raise ValueError("MoE tracing observed different module coverage")
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(groups[0], group, strict=True)}
+            boundary = compare_history(after[6], after[sample * 280 + 6], span=2164)
+            if changes["final-output"] != boundary:
+                raise ValueError("MoE final output disagrees with the decoder boundary")
+            observations.append({"sample": sample, "rows": rows, "changed_blocks": changes,
+                                 "first_difference": next((k for k, v in changes.items() if v), None)})
+        report.append({"rank": rank, "observations": observations})
+    return {"scope": "matched M2164/M2292 joint HC-up input",
+            "matched_observer_fidelity": True, "ranks": report}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -406,8 +453,12 @@ def main():
     mode.add_argument("--layer0-producers", action="store_true")
     mode.add_argument("--layer0-mlp-mix", action="store_true")
     mode.add_argument("--joint-layer0", action="store_true")
+    mode.add_argument("--moe-branches", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.moe_branches:
+        print(json.dumps(assess_moe_branches(args.stock, args.candidate), indent=2))
+        return
     if args.joint_layer0:
         print(json.dumps(assess_joint_layer0(args.stock, args.candidate), indent=2))
         return
