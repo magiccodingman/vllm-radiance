@@ -18,6 +18,7 @@ MIXED_ROWS = (2164, 2168, 2292)
 FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = 0
+_layer1_gdn_count = 0
 _mix_count = 0
 _layer1_mix_count = 0
 _mix_interventions = {"attention": 0, "mlp": 0, "layer1-attention": 0}
@@ -62,9 +63,10 @@ def observe(layer, stage, value, positions, sequence_parallel):
     logical = positions.reshape(-1, rows).index_select(1, index)
     if not bool((logical == logical_index[None, :]).all().item()):
         raise ValueError("prefill boundary rows differ from expected logical positions")
-    if mixed and layer == 0:
+    layer1_gdn = layer == 1 and (root / "qsa-layer1-gdn-history-enabled").is_file()
+    if mixed and (layer == 0 or layer1_gdn):
         if stage == "attention-input":
-            _gdn_scope = root, rows, coordinates, index, start
+            _gdn_scope = root, rows, coordinates, index, start, layer
         elif stage == "attention-output":
             _gdn_scope = None
     raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
@@ -76,6 +78,8 @@ def observe(layer, stage, value, positions, sequence_parallel):
     if (mixed and layer == 0
             and (producers or stage in ("entry", "attention-input"))
             and (root / "qsa-layer0-history-enabled").is_file()):
+        record["history"] = history_fingerprints(value, start, mix_history_span(root))
+    if mixed and layer1_gdn and stage in ("attention-input", "attention-output"):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
     if mixed:
         path = root / f"mixed-boundary-rank-{rank}.jsonl"
@@ -91,15 +95,18 @@ def observe(layer, stage, value, positions, sequence_parallel):
 
 def gdn_tap(prefix, stage, value):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
-    global _gdn_count
-    if _gdn_scope is None or ".layers.0." not in "." + prefix:
+    global _gdn_count, _layer1_gdn_count
+    if _gdn_scope is None:
+        return
+    root, rows, coordinates, index, start, layer = _gdn_scope
+    if f".layers.{layer}." not in "." + prefix:
         return
     import torch
 
-    root, rows, coordinates, index, start = _gdn_scope
     if not (root / "qsa-mixed-gdn-enabled").is_file() or value.shape[0] != rows:
         return
-    if value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024 or _gdn_count >= 72:
+    count = _gdn_count if layer == 0 else _layer1_gdn_count
+    if value[0].numel() * value.element_size() * len(coordinates) > 512 * 1024 or count >= 72:
         raise ValueError("GDN focal stage exceeds its scratch or event bound")
     raw = value.index_select(0, index).detach().contiguous().view(torch.uint8).cpu().numpy()
     rank = torch.distributed.get_rank()
@@ -108,13 +115,17 @@ def gdn_tap(prefix, stage, value):
               "row_sha256": {str(pos): hashlib.sha256(row.tobytes()).hexdigest()
                              for pos, row in zip(coordinates, raw, strict=True)}}
     producers = (root / "qsa-layer0-producer-history-enabled").is_file()
-    if (producers or stage in ("input", "qkvz", "ba", "post-conv")) and (
+    if (layer == 1 or producers or stage in ("input", "qkvz", "ba", "post-conv")) and (
         root / "qsa-gdn-history-enabled"
     ).is_file():
         report["history"] = history_fingerprints(value, start, mix_history_span(root))
-    with (root / f"mixed-gdn-rank-{rank}.jsonl").open("a") as out:
+    label = "mixed-gdn" if layer == 0 else "layer1-mixed-gdn"
+    with (root / f"{label}-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps(report, sort_keys=True), file=out)
-    _gdn_count += 1
+    if layer == 0:
+        _gdn_count += 1
+    else:
+        _layer1_gdn_count += 1
 
 
 def history_fingerprints(value, start, span):
