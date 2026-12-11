@@ -409,3 +409,15 @@ attention combine, on both ranks and geometries. The 64 fixed held-out
 coordinates per site matched. This demonstrates why an invariance-only
 check cannot qualify an implementation under the direct-rounded BF16
 contract. The screen skipped timing after the numerical gate failed.
+
+The [layer-two MLP trace](../../benchmarks/results/20261208-ie-026/a12-layer2-mlp-family.json)
+is a sixth distinct checkpoint site after the certified layer-two GDN
+repair. The full attention output, combined input, normalized operands,
+down projection and SiLU were exact on both ranks and both matched
+mixed runs. Up projection differed in all 34 blocks and the resulting
+MoE input in 31. The expert outputs therefore cannot independently
+locate a new MoE fault. The [sealed checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer2-mlp-hc-plan.json)
+reproduces stock and adjudicates 969 disputed coordinates per rank,
+changing 478 solo and 509 mixed values to a single digest. That receipt
+certifies the two sealed geometries. The broader geometry gate and
+portable serving implementation remain separate.
