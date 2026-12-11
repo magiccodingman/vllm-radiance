@@ -421,3 +421,13 @@ reproduces stock and adjudicates 969 disputed coordinates per rank,
 changing 478 solo and 509 mixed values to a single digest. That receipt
 certifies the two sealed geometries. The broader geometry gate and
 portable serving implementation remain separate.
+
+The [sixth live substitution](../../benchmarks/results/20261208-ie-026/a12-layer2-mlp-hc-joint.json)
+made the layer-two MoE input exact in all 34 history blocks. Router
+outputs still differed in 15 blocks and shared-down outputs differed
+in all 34, while the shared gate/up projection and scalar gate matched.
+Both ranks and mixed repeats agree. This reproduces the router and
+shared-down failure family under a second distinct checkpoint site.
+It does not determine whether routed expert IDs or mixing weights
+changed, and the whole-geometry assessor still lacks its required
+M2168 witness.
