@@ -136,3 +136,33 @@ extrapolating the truncated result across its final 115 positions.
 The targeted observer and arithmetic are diagnostic mounts, so the
 receipt cannot qualify installed package dispatch or the concurrent
 production configuration.
+
+## Targeted upstream refresh for the residual layer-one drift
+
+The [vLLM batch-invariance guide at 46d586a](https://github.com/vllm-project/vllm/blob/46d586a3fd4a1cfbde1e340c85cb19b230c2d7de/docs/features/batch_invariance.md)
+lists AMD Instinct gfx90a, gfx942 and gfx950. The mode also changes
+collective dispatch and reduction order. Treat it as a separate
+numerical policy and performance control. Its documented support does
+not cover this gfx1201 profile.
+
+The [Qwen4 Transformers implementation at 228fb45](https://github.com/huggingface/transformers/blob/228fb4590c2bb124b01671631881fe1e2b120884/src/transformers/models/qwen4_moe/modular_qwen4_moe.py)
+and [Qwen's model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+describe the layer-2 PLE in one-based numbering. Use that reference to
+check recurrence and token ownership semantics. Its arithmetic and
+execution policy differ from the isolated stock gfx1201 path.
+[vLLM #54764](https://github.com/vllm-project/vllm/issues/54764) discusses
+mixed-length PLE temporary allocations and flat query spans for the
+related Flash-Next path. It supplies an ownership and layout lead, with
+no demonstrated numerical fix for this Qwen4 witness.
+
+The [AITER BF16 route at 3c05286](https://github.com/ROCm/aiter/blob/3c05286b9f44b323b9deda159fa6aa75b04b290a/aiter/tuned_gemm.py)
+shows shape-dependent selection and gfx1250-specific fallbacks. The
+[ROCm libraries tree at 63ee35e](https://github.com/ROCm/rocm-libraries/tree/63ee35e28de9dcaac38404f64392e738855dd24e/projects/hipblaslt)
+and [Triton at 04c0c16](https://github.com/triton-lang/triton/tree/04c0c16f55253485b3f3575e642e73387a9f6d73)
+were pinned for the refresh. The
+[ROCm RDNA GEMM work](https://rocm.blogs.amd.com/software-tools-optimization/rdna-fp16-gemm/README.html)
+includes gfx1201 performance results for FP16 tiles. It is useful for
+a future isolated dispatch comparison, with no correctness result for
+the BF16 PLE, HC-up or recurrent descriptors here. No dependency change
+is supported by this focused refresh. Identify the actual differing
+layer-one operation before widening any candidate screen.
