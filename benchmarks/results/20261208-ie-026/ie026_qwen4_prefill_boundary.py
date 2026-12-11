@@ -325,6 +325,60 @@ def observe_attention_family(stage, value, positions, *, layer, site="attention"
         print(json.dumps(record, sort_keys=True), file=out)
 
 
+def intervene_layer3_qkv(operand, output, weight, positions):
+    """Replace only the sealed focal rows with the exact packed QKV result."""
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory:
+        return
+    root = Path(directory)
+    rows = positions.shape[-1]
+    if rows not in (2164, 2292) or not (root / "qsa-layer3-packed-intervene-enabled").is_file():
+        return
+
+    import torch
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    rank = torch.distributed.get_rank()
+    start = focal_prefill_start(positions, rows)
+    plan_path = root / f"layer3-qkv-plan-rank{rank}-m{rows}.json"
+    if plan_path.stat().st_size > 8192 or torch.cuda.is_current_stream_capturing():
+        raise ValueError("invalid layer-three QKV plan or graph state")
+    plan = json.loads(plan_path.read_text())
+    if (rank not in (0, 1) or (plan["rank"], plan["rows"], plan["focal_start"]) != (rank, rows, start)
+            or start != rows - 2164 or any(t.dtype != torch.bfloat16 for t in (operand, output, weight))
+            or operand.shape != (rows, 2048) or output.shape != (rows, 4608)
+            or weight.shape != (4608, 2048) or not weight.is_contiguous()
+            or mix_digest(weight) != plan["weight_sha256"]
+            or mix_digest(operand) != plan["operand_sha256"]
+            or history_fingerprints(output, start, 2164) != plan["stock_history"]):
+        raise ValueError("layer-three QKV inputs or stock result differ from the sealed witness")
+
+    tile_rows = 128
+    descriptor = Descriptor(CertifiedArithmetic.STAGED, 4608, 2048,
+                            fallback_capacity=tile_rows * 4608 // 8)
+    projection = PreparedProjection(descriptor, weight, tile_rows)
+    padded = torch.nn.functional.pad(operand, (0, 0, 0, (-rows) % tile_rows))
+    candidate = torch.empty_like(output)
+    for row in range(0, rows, tile_rows):
+        stop = min(row + tile_rows, rows)
+        exact = projection.run(padded[row:row + tile_rows])
+        candidate[row:stop].copy_(exact[:stop - row])
+    focal = candidate[start:start + 2164]
+    if mix_digest(focal) != plan["canonical_sha256"]:
+        raise ValueError("live QKV differs from the independently checked packed output")
+
+    peer_sha256 = mix_digest(output[:start]) if start else None
+    output[start:start + 2164].copy_(focal)
+    if (mix_digest(output[start:start + 2164]) != plan["canonical_sha256"]
+            or (start and mix_digest(output[:start]) != peer_sha256)):
+        raise ValueError("layer-three QKV focal or peer readback differs")
+    with (root / f"layer3-qkv-intervention-rank{rank}.jsonl").open("a") as stream:
+        print(json.dumps({"rank": rank, "rows": rows, "start": start,
+                          "canonical_sha256": plan["canonical_sha256"], "peer_sha256": peer_sha256}),
+              file=stream)
+
+
 def retain_layer3_qsa_replay(operand, output, weight, positions):
     """Retain one private, bounded stock QKV witness per rank and geometry."""
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")

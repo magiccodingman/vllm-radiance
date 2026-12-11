@@ -19,8 +19,9 @@ def instrument(source):
 '''
     capture = '''        observe_qsa("raw-qkv", qkv)
         if ".layers.3." in self.layer_name:
-            from ie026_qwen4_prefill_boundary import retain_layer3_qsa_replay
+            from ie026_qwen4_prefill_boundary import intervene_layer3_qkv, retain_layer3_qsa_replay
             retain_layer3_qsa_replay(hidden_states, qkv, self.qkv_proj.weight, positions)
+            intervene_layer3_qkv(hidden_states, qkv, self.qkv_proj.weight, positions)
 '''
     body = observations + body.replace(anchor, anchor + capture, 1)
     anchor = "        num_tokens = hidden_states.shape[0]\n"
