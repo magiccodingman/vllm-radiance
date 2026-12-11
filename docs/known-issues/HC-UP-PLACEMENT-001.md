@@ -290,3 +290,15 @@ against the attention-only control. Treat the two HC-up sites as
 established contributors to upstream input drift. The remaining MoE
 output calls for an independent router, shared and routed expert
 diagnostic under the exact joint input.
+
+The [joint PLE K/V correction](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-joint.json)
+cleared the PLE contribution at layer 1 for both matched M2292
+repetitions. The input to PLE, canonical K/V, gate, convolution input
+and post-PLE residual agree over the full focal prompt. The first
+remaining new boundary is the **layer-1 attention input** after
+HyperConnection mix, which differs throughout the full span even
+when the six sampled positions match there. The attention output
+differs at those six positions. A source-checked probe extends the
+existing normalization/down/SiLU/up witness to this site, with all
+layer-zero interventions retained. The full prompt evidence is more
+specific than the sampled boundary and should guide the next test.
