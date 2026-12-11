@@ -39,7 +39,14 @@ def load(root, rank, rows, weight):
         matching = [record for record in records if record["rows"] == rows and record["stage"] == name]
         if not matching or any(record["history"][0]["sha256"] != digest(tensor) for record in matching):
             raise ValueError(f"{name} payload differs from frozen stage history")
-    return (*payload, start)
+    histories = [record["history"] for record in records
+                 if record["rows"] == rows and record["stage"] == "raw-qkv"]
+    history = histories[0]
+    if (any(other != history for other in histories)
+            or [(block["start"], block["stop"]) for block in history]
+            != [(offset, min(offset + 64, 2164)) for offset in range(0, 2164, 64)]):
+        raise ValueError("raw-QKV history is incomplete or nonrepeatable")
+    return (*payload, start, history)
 
 
 def screen_certified(panels, weight):
@@ -55,12 +62,16 @@ def screen_certified(panels, weight):
     plan = PreparedProjection(descriptor, weight, tile_rows)
     focal_outputs = []
     timings = []
-    for packed, _, start in panels:
+    stock_timings = []
+    from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
+
+    for packed, _, start, _ in panels:
         gpu = packed.cuda()
         padding = (-len(gpu)) % tile_rows
         tiled = torch.nn.functional.pad(gpu, (0, 0, 0, padding))
         result = torch.empty((len(gpu), width), dtype=gpu.dtype, device=gpu.device)
         elapsed = []
+        stock_elapsed = []
         for _ in range(3):
             first, last = (torch.cuda.Event(enable_timing=True) for _ in range(2))
             first.record()
@@ -71,23 +82,30 @@ def screen_certified(panels, weight):
             last.record()
             last.synchronize()
             elapsed.append(first.elapsed_time(last))
+            first.record()
+            stock = rocm_unquantized_gemm_impl(gpu, weight, None)
+            last.record()
+            last.synchronize()
+            stock_elapsed.append(first.elapsed_time(last))
+            del stock
         if not torch.isfinite(result).all().item():
             raise ValueError("certified packed output contains nonfinite values")
-        focal = result[start:start + 64]
-        exact_check(gpu[start:start + 64], weight, focal)
+        focal = result[start:start + 2164]
+        exact_check(gpu[start:start + 2164], weight, focal)
         focal_outputs.append(focal.cpu())
         timings.append(elapsed)
+        stock_timings.append(stock_elapsed)
     if digest(focal_outputs[0]) != digest(focal_outputs[1]):
         raise ValueError("certified output differs across packed placements")
-    return dict(tile_rows=tile_rows, independently_checked_rows=64,
-                focal_sha256=digest(focal_outputs[0]), isolated_gpu_event_ms=timings,
+    return dict(tile_rows=tile_rows, independently_checked_rows=2164,
+                focal_sha256=digest(focal_outputs[0]), isolated_gpu_event_ms=timings, stock_gpu_event_ms=stock_timings,
                 workspace_bytes=plan.workspace_bytes)
 
 
 def replay(root, model, rank, native, certified=False):
     weight = checkpoint_qkv(model, rank)
     panels = [load(root, rank, rows, weight) for rows in GEOMETRIES]
-    left, right = (packed[start:start + 64].view(torch.uint16) for packed, _, start in panels)
+    left, right = (packed[start:start + 64].view(torch.uint16) for packed, _, start, _ in panels)
     if not torch.equal(left, right):
         raise ValueError("focal operands differ")
     if native:
@@ -95,11 +113,15 @@ def replay(root, model, rank, native, certified=False):
 
         torch.cuda.set_device(rank)
         gpu_weight = weight.cuda()
-        for packed, output, start in panels:
+        for packed, output, start, history in panels:
             observed = rocm_unquantized_gemm_impl(packed.cuda(), gpu_weight, None)
             if digest(observed[start:start + 64].cpu()) != digest(output):
                 raise ValueError("isolated stock QKV does not reproduce the frozen result")
-    solo, mixed = (out.view(torch.uint16) for _, out, _ in panels)
+            focal = observed[start:start + 2164].cpu()
+            if any(digest(focal[block["start"]:block["stop"]]) != block["sha256"]
+                   for block in history):
+                raise ValueError("isolated stock QKV differs from the full frozen history")
+    solo, mixed = (out.view(torch.uint16) for _, out, _, _ in panels)
     disputed = (solo != mixed).nonzero().tolist()
     if not 0 < len(disputed) <= 2048:
         raise ValueError("disputed coordinate count outside the exact replay bound")
