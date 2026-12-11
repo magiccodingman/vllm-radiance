@@ -30,7 +30,7 @@ def frames(root, rank, site="attention"):
             continue
         stage = "hc-" + stage.removeprefix(stage_prefix)
         rows = row["rows"]
-        if row["rank"] != rank or row.get("layer", 0) != 0 or rows not in GEOMETRIES:
+        if row["rank"] != rank or row["layer"] != 0 or rows not in GEOMETRIES:
             raise ValueError("attention HC replay rank, layer, or geometry mismatch")
         part = row["replay"]
         start = part["focal_start"]

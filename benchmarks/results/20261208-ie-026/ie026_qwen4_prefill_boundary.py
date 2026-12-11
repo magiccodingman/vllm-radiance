@@ -326,7 +326,7 @@ def observe_mlp_mix_history(stage, value, positions):
         raise ValueError("invalid layer-zero MLP mix witness")
     start = focal_prefill_start(positions, rows)
     rank = torch.distributed.get_rank()
-    record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
+    record = {"layer": 0, "rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
               "row_shape": list(value.shape[1:]),
               "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
     if stage in ("silu", "up") and (root / "qsa-layer0-mlp-mix-replay-enabled").is_file():
