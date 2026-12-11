@@ -1,0 +1,182 @@
+{
+  "run": "ie026-a12-layer0-moe-operands-6Olj61Aw/moe-exact-plan-nZC9CDS7",
+  "replay_revision": "375dbec3",
+  "scope": "Independently rounded disputed words in each original packed M2164/M2292 control. The output is a diagnostic plan and has not run in serving.",
+  "exact": {
+    "sha256": "c1bb4b1fbaa9932abaa2b4f816b6f305d5a5e11b0780c1e943d6d8c5599de01b",
+    "ranks": [
+      {
+        "rank": 0,
+        "sites": [
+          {
+            "site": "router",
+            "weight_sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "4351bb3c6d515d0f7c91082f5c075e12e8a039e8b4b00285430be56bd95feff1",
+                "gate_sha256": "eef3e2cdb37cb99082c16bf40827e7421555acca8065f80fccbb88f919340d95",
+                "disputed_coordinates": 27,
+                "expected_gate_sha256": "eeb430e74cd5f6c842cb5da0a9bb9df467544535e29e9975679e8b0b30c3f37f",
+                "updated": 10
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "9241ee2e20dc79fe7d607724331c3debb03aa2de602780bb7a459ab0b0242d3e",
+                "gate_sha256": "d36da4123da637ca906e14bbb4984fe38d7e88edc49cf375cb5d27d10ab8b6be",
+                "disputed_coordinates": 27,
+                "expected_gate_sha256": "eeb430e74cd5f6c842cb5da0a9bb9df467544535e29e9975679e8b0b30c3f37f",
+                "updated": 17
+              }
+            ]
+          },
+          {
+            "site": "shared-down_proj",
+            "weight_sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "761b3dbbe1b8654a0c8f05f2090a7755f8d52af6ff6e7d76ba928510b7bbbbdc",
+                "gate_sha256": "006bb742907f6487d1abc06979b68ad5c5312fed0a2b1f9e81114d106201cc9c",
+                "disputed_coordinates": 759,
+                "expected_gate_sha256": "aec4dd8bd4bb04561d692009b950d37b1eb7f5b69fb2eddaf65e25a70e849942",
+                "updated": 455
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "3691690172791053acbc9600886793a3d9132ebfd3a6d04979fa4f6f8e976584",
+                "gate_sha256": "4951c3c5076730bbff7e37f41bc66154f1e69aa8fea375856b1fbc36de3d6109",
+                "disputed_coordinates": 759,
+                "expected_gate_sha256": "aec4dd8bd4bb04561d692009b950d37b1eb7f5b69fb2eddaf65e25a70e849942",
+                "updated": 353
+              }
+            ]
+          },
+          {
+            "site": "shared-gate",
+            "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "4351bb3c6d515d0f7c91082f5c075e12e8a039e8b4b00285430be56bd95feff1",
+                "gate_sha256": "ee1798caea2242bb17d976964b9f176797d35f0d3285bbe51c1a3d41885b6876",
+                "disputed_coordinates": 2,
+                "expected_gate_sha256": "73d209f81bf530505aae9a1357b0468cba3f25803abcf979d14b93b2741ec89b",
+                "updated": 1
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "9241ee2e20dc79fe7d607724331c3debb03aa2de602780bb7a459ab0b0242d3e",
+                "gate_sha256": "9060e943d77cc0d6bc1de13acf027f0da787537222718400e48ca306cfb06af7",
+                "disputed_coordinates": 2,
+                "expected_gate_sha256": "73d209f81bf530505aae9a1357b0468cba3f25803abcf979d14b93b2741ec89b",
+                "updated": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": [
+          {
+            "site": "router",
+            "weight_sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "4351bb3c6d515d0f7c91082f5c075e12e8a039e8b4b00285430be56bd95feff1",
+                "gate_sha256": "eef3e2cdb37cb99082c16bf40827e7421555acca8065f80fccbb88f919340d95",
+                "disputed_coordinates": 27,
+                "expected_gate_sha256": "eeb430e74cd5f6c842cb5da0a9bb9df467544535e29e9975679e8b0b30c3f37f",
+                "updated": 10
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "9241ee2e20dc79fe7d607724331c3debb03aa2de602780bb7a459ab0b0242d3e",
+                "gate_sha256": "d36da4123da637ca906e14bbb4984fe38d7e88edc49cf375cb5d27d10ab8b6be",
+                "disputed_coordinates": 27,
+                "expected_gate_sha256": "eeb430e74cd5f6c842cb5da0a9bb9df467544535e29e9975679e8b0b30c3f37f",
+                "updated": 17
+              }
+            ]
+          },
+          {
+            "site": "shared-down_proj",
+            "weight_sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "babbad74c3a59264d0e9fc1b2320d01c671f1fcc9ff62e73c417c67b11e88e66",
+                "gate_sha256": "40f3045ae7b5392a9c3de6e3c1c7694b893417ba0e0017178de222126ef7c8e5",
+                "disputed_coordinates": 715,
+                "expected_gate_sha256": "4ada78735ea7825ceb9f6d58b28fa4cb07f4f109c5000e1864f72c095caf4f52",
+                "updated": 373
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "15b418593c46ea39aa01ea5f2a4e946558e8b0dfad4485c7d3f6eafd966425ad",
+                "gate_sha256": "1cf50c6eca4576ec8aaa4c029ca78c20f868bac5fd4c518c86e3751d77c4e62a",
+                "disputed_coordinates": 715,
+                "expected_gate_sha256": "4ada78735ea7825ceb9f6d58b28fa4cb07f4f109c5000e1864f72c095caf4f52",
+                "updated": 385
+              }
+            ]
+          },
+          {
+            "site": "shared-gate",
+            "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+            "plans": [
+              {
+                "rows": 2164,
+                "start": 0,
+                "span": 2164,
+                "input_sha256": "4351bb3c6d515d0f7c91082f5c075e12e8a039e8b4b00285430be56bd95feff1",
+                "gate_sha256": "ee1798caea2242bb17d976964b9f176797d35f0d3285bbe51c1a3d41885b6876",
+                "disputed_coordinates": 2,
+                "expected_gate_sha256": "73d209f81bf530505aae9a1357b0468cba3f25803abcf979d14b93b2741ec89b",
+                "updated": 1
+              },
+              {
+                "rows": 2292,
+                "start": 128,
+                "span": 2164,
+                "input_sha256": "9241ee2e20dc79fe7d607724331c3debb03aa2de602780bb7a459ab0b0242d3e",
+                "gate_sha256": "9060e943d77cc0d6bc1de13acf027f0da787537222718400e48ca306cfb06af7",
+                "disputed_coordinates": 2,
+                "expected_gate_sha256": "73d209f81bf530505aae9a1357b0468cba3f25803abcf979d14b93b2741ec89b",
+                "updated": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "restoration": {
+    "exit": 0,
+    "http_health": 200,
+    "stream_done": true,
+    "lease_free": true
+  }
+}

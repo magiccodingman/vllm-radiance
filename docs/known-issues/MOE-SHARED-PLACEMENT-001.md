@@ -377,3 +377,13 @@ Both installed high-level linear calls reproduced those bytes. This
 localizes each observed discrepancy to an isolated BF16 projection.
 It leaves actual device kernel identity, routing decisions, and
 downstream collective parity open.
+
+The [independent exact plans](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-exact-plan.json)
+cover 27 router words, two scalar-gate words, and 759/715 down-projection
+words on ranks 0/1, respectively. Each plan unifies the disputed
+outputs across both retained stock geometries under one exact BF16
+rounding reference per rank and site. This independently demonstrates
+which stock words disagree with the declared arithmetic. A subsequent
+joint correction can test the effect on expert selection, routed
+outputs and collective reduction. These are isolated plans and do
+not authorize a runtime contract change.
