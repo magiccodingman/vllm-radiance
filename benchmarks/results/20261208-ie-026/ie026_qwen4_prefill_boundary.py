@@ -17,7 +17,7 @@ DECODE_POSITIONS = (2056, 2057, 2164, 2165)
 MIXED_ROWS = (2164, 2168, 2292)
 FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
-_gdn_count = dict.fromkeys((0, 1, 2), 0)
+_gdn_count = dict.fromkeys((0, 1, 2, 4), 0)
 _layer2_gdn_operand_case = 0
 _mix_count = 0
 _layer1_mix_count = 0
@@ -73,7 +73,7 @@ def observe(layer, stage, value, positions, sequence_parallel):
     logical = positions.reshape(-1, rows).index_select(1, index)
     if not bool((logical == logical_index[None, :]).all().item()):
         raise ValueError("prefill boundary rows differ from expected logical positions")
-    layer_gdn = layer in (1, 2) and (root / f"qsa-layer{layer}-gdn-history-enabled").is_file()
+    layer_gdn = layer in (1, 2, 4) and (root / f"qsa-layer{layer}-gdn-history-enabled").is_file()
     if mixed and (layer == 0 or layer_gdn):
         if stage == "attention-input":
             _gdn_scope = root, rows, coordinates, index, start, layer
