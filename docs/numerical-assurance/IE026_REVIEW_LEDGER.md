@@ -45,6 +45,30 @@ check. Neither receipt qualifies grouped serving admission.
 The cross-generation gates above remain independent of the A12
 observations.
 
+The [joint layer-two MoE readback](../../benchmarks/results/20261208-ie-026/a12-layer2-moe-joint.json)
+restored the focal MLP output in both observed mixed repeats. The first
+remaining difference in the local layer-three attention trace was the
+HyperConnection up projection. Its [full-history exact reference](../../benchmarks/results/20261208-ie-026/a12-layer3-hc-full-reference.json)
+canonicalized 1,085 disputed words per rank across M2164 and M2292.
+[Live substitution](../../benchmarks/results/20261208-ie-026/a12-layer3-hc-joint.json)
+then made the layer-three attention input exact. Attention output still
+differed, and the [QSA trace](../../benchmarks/results/20261208-ie-026/a12-layer3-qsa-boundary.json)
+localized the first internal difference to raw QKV under matching
+probe-on and probe-off model boundaries.
+
+[Rank-local native replay](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-native-replay.json)
+reproduced both packed QKV outputs in the first 64 focal rows. The
+independent integer reference found 43 disputed words on rank 0 and 41
+on rank 1. Seven disputed words matched neither stock placement. The
+reference applies to the measured coordinates and geometries. Grouped
+serving admission and downstream score parity remain open. The
+[installed certified tile screen](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-certified-screen.json)
+matched the first 64 rows byte-for-byte across placements and against
+the independent exact route on both ranks. Full packed execution was
+timed in isolation, with warmed samples of 2.42–2.81 ms and 32.64 MiB of
+prepared workspace per rank. The screen did not include matched stock
+timing or full-span exact comparison.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
