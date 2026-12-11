@@ -1100,6 +1100,65 @@ def assess_layer2_gdn_family(frozen, current, *, intervened=False):
     return {"scope": "layer-two GDN M2164/M2292", "intervened": intervened, "ranks": ranks, "wire": wire}
 
 
+def assess_layer2_mlp_family(frozen, current):
+    """Localize the next layer-two difference after certified GDN output parity."""
+    matched = (0, 1, 2, 4, 5)
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("layer-two MLP observer changed a frozen response")
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        prior = read_lines(frozen, "mixed-boundary" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        if len(prior) != 1680 or len(decoder) != 1680:
+            raise ValueError("missing frozen decoder fingerprints")
+        mix = read_lines(current, "mlp-family-layer2" + stem)
+        stages = ("entry", "combine-combined", "combine-normalized", "combine-down",
+                  "combine-silu", "combine-up", "combine-output", "mlp-output")
+        if len(mix) != 6 * len(stages):
+            raise ValueError("unexpected MLP family stage coverage")
+        grouped = []
+        pending = []
+        for event in read_lines(current, "layer2-moe" + stem):
+            pending.append(event)
+            if event["stage"] == "final-output":
+                grouped.append(pending)
+                pending = []
+        if pending or len(grouped) != 6:
+            raise ValueError("incomplete layer-two MoE trace receipts")
+        observations = []
+        for sample in matched:
+            offset = sample * 280
+            if prior[offset:offset + 280] != decoder[offset:offset + 280]:
+                raise ValueError("layer-two MLP tracing changed frozen decoder fingerprints")
+            at = sample * len(stages)
+            arm = mix[at:at + len(stages)]
+            rows = 2164 if sample < 3 else 2292
+            if (tuple(r["stage"] for r in arm) != stages
+                    or any((r["rank"], r["rows"], r["layer"]) != (rank, rows, 2) for r in arm)):
+                raise ValueError("invalid layer-two MLP family stage sequence")
+            branches = grouped[sample]
+            if (any((r["rank"], r["rows"]) != (rank, rows) for r in branches)
+                    or [r["stage"] for r in branches] != [r["stage"] for r in grouped[0]]):
+                raise ValueError("invalid layer-two MoE branch observations")
+            changes = {a["stage"]: compare_history(a, b, span=2164)
+                       for a, b in zip(mix[:len(stages)], arm, strict=True)}
+            if changes["entry"]:
+                raise ValueError("layer-two attention output lost exact parity")
+            branch_changes = {a["stage"]: compare_history(a, b, span=2164)
+                              for a, b in zip(grouped[0], branches, strict=True)}
+            if branch_changes["final-output"] != changes["mlp-output"]:
+                raise ValueError("MoE final output disagrees with the decoder")
+            observations.append({"sample": sample, "rows": rows, "changes": changes,
+                                 "first_difference": next((k for k, v in changes.items() if v), None),
+                                 "moe_changes": branch_changes,
+                                 "moe_inputs_match": not changes["combine-output"]})
+        ranks.append({"rank": rank, "observations": observations})
+    return {"scope": "layer-two MLP and MoE after exact GDN output", "ranks": ranks}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -1118,6 +1177,7 @@ def main():
     mode.add_argument("--layer2-attention-joint", action="store_true")
     mode.add_argument("--layer2-gdn-family", action="store_true")
     mode.add_argument("--layer2-qkvz-joint", action="store_true")
+    mode.add_argument("--layer2-mlp-family", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -1127,6 +1187,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer2_mlp_family:
+        print(json.dumps(assess_layer2_mlp_family(args.stock, args.candidate), indent=2))
+        return
     if args.layer2_gdn_family or args.layer2_qkvz_joint:
         print(json.dumps(assess_layer2_gdn_family(args.stock, args.candidate,
                                                intervened=args.layer2_qkvz_joint), indent=2))
