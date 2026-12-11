@@ -802,6 +802,8 @@ def assess_layer1_mlp_mix(frozen, current):
 
 def assess_layer1_mlp_joint(frozen, current):
     """Verify the sealed MLP gate, then compare downstream full-prompt histories."""
+    from assess_grouped_wire import comparisons
+
     matched = (0, 1, 2, 4, 5)
     results = []
     for rank in (0, 1):
@@ -812,13 +814,19 @@ def assess_layer1_mlp_joint(frozen, current):
         events = read_lines(current, "hc-up-layer1-mlp-intervention" + stem)
         receipt = json.loads((current / "observations" / f"hc-up-layer1-mlp-plan-rank-{rank}.json").read_text())
         plans = {plan["rows"]: plan for plan in receipt["full_intervention_plan"]}
+        geometries = tuple(mix[i]["rows"] for i in range(0, len(mix), 6))
         if (receipt["rank"] != rank or set(plans) != {2164, 2292}
                 or len({p["expected_gate_sha256"] for p in plans.values()}) != 1
-                or (len(mix), len(stock), len(decoder), len(events)) != (36, 36, 1680, 5)):
+                or (len(mix), len(stock), len(decoder)) != (36, 36, 1680)
+                or geometries not in ((2164, 2164, 2164, 2164, 2292, 2292),
+                                      (2164, 2164, 2164, 2168, 2292, 2292))
+                or tuple(e["rows"] for e in events) != tuple(m for m in geometries if m != 2168)):
             raise ValueError("incomplete or inconsistent sealed MLP receipts")
         observations = []
-        for sample, event in zip(matched, events, strict=True):
-            rows = 2164 if sample < 3 else 2292
+        by_sample = dict(zip((i for i, m in enumerate(geometries) if m != 2168), events, strict=True))
+        for sample in matched:
+            event = by_sample[sample]
+            rows = geometries[sample]
             plan = plans[rows]
             if event != {"rank": rank, "rows": rows, "start": plan["start"],
                          "updated_words": len(plan["updates"]),
