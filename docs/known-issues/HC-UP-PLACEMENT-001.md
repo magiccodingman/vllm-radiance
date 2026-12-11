@@ -361,3 +361,14 @@ The strict whole-geometry check rejected the first nominal group because
 its observed geometry was M2164 instead of M2168. The linked receipt
 was recovered offline from the two predeclared matched M2292 repetitions
 and the three solo controls. It leaves the whole-geometry gate open.
+
+The [layer-one MoE branch trace](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-branches.json)
+preserved the frozen matched response and decoder fingerprints. Both
+ranks and both M2292 repetitions showed router changes in 22 blocks and
+shared-expert down-projection changes in all 34. The shared gate/up
+projection and scalar gate matched. The integrated experts output
+differed in 33 blocks. Router score drift alone does not establish a
+change in selected experts. The shared-down path is a distinct witness
+because its preceding shared gate/up output matched. Packed input
+custody and checkpoint replay are needed to attribute either difference
+to a specific projection implementation.
