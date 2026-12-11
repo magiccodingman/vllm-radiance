@@ -673,6 +673,89 @@ def assess_layer1_attention_mix(frozen, current):
     return {"scope": "layer-one attention HC after the joint layer-zero and PLE corrections",
             "matched_wire_preserved": True, "ranks": report}
 
+
+def assess_layer1_hc_joint(frozen, current):
+    """Verify the layer-one canonical projection and expose its next GDN boundary."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    results = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old = read_lines(frozen, "layer1-attention-mix" + stem)
+        new = read_lines(current, "layer1-attention-mix" + stem)
+        bridge = read_lines(current, "layer1-ple-bridge" + stem)
+        old_bridge = read_lines(frozen, "layer1-ple-bridge" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        if tuple(map(len, (old, new, bridge, old_bridge, decoder))) != (24, 24, 42, 42, 1680):
+            raise ValueError("incomplete layer-one HC joint receipts")
+        ranks = json.loads((current / "observations" / f"hc-up-layer1-plan-rank-{rank}.json").read_text())
+        plans = {plan["rows"]: plan for plan in ranks["full_intervention_plan"]}
+        events = read_lines(current, "hc-up-layer1-intervention" + stem)
+        geometries = tuple(new[i * 4]["rows"] for i in range(6))
+        if (ranks["rank"] != rank or set(plans) != {2164, 2292}
+                or geometries not in ((2164, 2164, 2164, 2164, 2292, 2292),
+                                      (2164, 2164, 2164, 2168, 2292, 2292))):
+            raise ValueError("unexpected layer-one joint scope")
+        if tuple(e["rows"] for e in events) != tuple(m for m in geometries if m != 2168):
+            raise ValueError("layer-one HC intervention admits unexpected geometry")
+        for event in events:
+            plan = plans[event["rows"]]
+            if event != {"rank": rank, "rows": plan["rows"], "start": plan["start"],
+                         "updated_words": len(plan["updates"]),
+                         "stock_gate_sha256": plan["gate_sha256"],
+                         "canonical_gate_sha256": plan["expected_gate_sha256"]}:
+                raise ValueError("layer-one HC readback differs from its exact plan")
+        if len({e["canonical_gate_sha256"] for e in events}) != 1:
+            raise ValueError("layer-one canonical gate differs across geometry")
+
+        gdn = []
+        for row in read_lines(current, "layer1-mixed-gdn" + stem):
+            if row["stage"] == "input":
+                gdn.append({})
+            if not gdn or row["rank"] != rank or row["stage"] in gdn[-1]:
+                raise ValueError("invalid layer-one GDN receipt sequence")
+            gdn[-1][row["stage"]] = row
+        if len(gdn) != 6:
+            raise ValueError("incomplete layer-one GDN comparison")
+
+        comparisons_by_sample = []
+        for sample in matched:
+            index = sample * 4
+            stock = [{k: v for k, v in row.items() if k != "replay"} for row in old[index:index + 4]]
+            if stock != new[index:index + 4]:
+                raise ValueError("layer-one HC correction changed frozen stock projection inputs")
+            index = sample * 7
+            trial_bridge = bridge[index:index + 7]
+            if old_bridge[index:index + 5] != trial_bridge[:5]:
+                raise ValueError("layer-one HC correction changed frozen PLE inputs")
+            changed_bridge = {a["stage"]: compare_history(a, b, span=2164)
+                              for a, b in zip(bridge[:7], trial_bridge, strict=True)}
+            changed_gdn = {}
+            for name in ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized"):
+                left = gdn[0].get(name)
+                right = gdn[sample].get(name)
+                changed_gdn[name] = None if left is None or right is None else compare_history(
+                    left, right, span=2164)
+            trial = decoder[sample * 280:(sample + 1) * 280]
+            comparisons_by_sample.append({"sample": sample, "rows": geometries[sample],
+                "bridge_changes": changed_bridge, "gdn_changes": changed_gdn,
+                "first_sampled_difference_by_position": {
+                    pos: next(((a["layer"], a["stage"])
+                               for a, b in zip(decoder[:280], trial, strict=True)
+                               if a["row_sha256"][pos] != b["row_sha256"][pos]), None)
+                    for pos in trial[0]["row_sha256"]}})
+        results.append({"rank": rank, "observations": comparisons_by_sample})
+    base = json.loads((current / "solo" / "0.json").read_bytes())["focal"]
+    wire = []
+    for i in (1, 2):
+        old, new = [json.loads((root / "grouped" / f"{i}.json").read_text())
+                    for root in (frozen, current)]
+        wire.append({"sample": i,
+                     "prior_vs_joint": {role: comparisons([(old[role], new[role])])[0] for role in old},
+                     "joint_solo_vs_mixed": comparisons([(base, new["focal"])])[0]})
+    return {"scope": "sealed layer-one HC-up and bounded GDN observations", "ranks": results, "wire": wire}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -689,8 +772,12 @@ def main():
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
     mode.add_argument("--layer1-attention-mix", action="store_true")
+    mode.add_argument("--layer1-hc-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer1_hc_joint:
+        print(json.dumps(assess_layer1_hc_joint(args.stock, args.candidate), indent=2))
+        return
     if args.layer1_attention_mix:
         print(json.dumps(assess_layer1_attention_mix(args.stock, args.candidate), indent=2))
         return
