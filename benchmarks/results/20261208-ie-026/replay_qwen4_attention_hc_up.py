@@ -77,7 +77,7 @@ def load_weight(model):
     return weight
 
 
-def replay(groups, weight, gemm, device, *, frozen_histories=None):
+def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=None):
     import torch
 
     device_weight = weight.to(device)
@@ -85,6 +85,7 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None):
     reference_gate = None
     observations = []
     reference_history = None
+    full_arms = []
     for index, (rows, start, activations, output) in enumerate(groups):
         batch = torch.frombuffer(bytearray(activations), dtype=torch.bfloat16).reshape(rows, 256)
         expected = torch.frombuffer(bytearray(output), dtype=torch.bfloat16).reshape(128, 8192)
@@ -130,9 +131,60 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None):
                 if count > 0:
                     changed.append({"start": first, "stop": stop, "differing_words": count})
             receipt["full_history_changed_blocks"] = changed
+            if full_plan is not None:
+                full_arms.append((rows, start, batch, history.clone()))
+
         observations.append(receipt)
+    if full_plan is not None:
+        full_plan.extend(make_full_plan(full_arms, weight))
     return observations
 
+
+
+def make_full_plan(arms, weight):
+    """Canonicalize only disputed words across the three frozen stock geometries."""
+    import torch
+    from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
+
+    _, base_start, base_batch, reference = arms[0]
+    span = reference.shape[0]
+    focal = base_batch[base_start:base_start + span].view(torch.uint16)
+    mask = torch.zeros_like(reference, dtype=torch.bool)
+    for rows, start, batch, history in arms:
+        if not torch.equal(focal, batch[start:start + span].view(torch.uint16)):
+            raise ValueError(f"matched full HC-up input differs at M={rows}")
+        mask |= history.view(torch.int16) != reference.view(torch.int16)
+    indices = mask.nonzero()
+    if not 0 < len(indices) <= 2048:
+        raise ValueError("full HC-up disputed coordinate set exceeds its bound")
+    coords = indices.cpu().tolist()
+    row_ids, col_ids = indices.unbind(1)
+    rhs = weight.view(torch.uint16)
+    exact = [exact_dot_bf16(focal[row].tolist(), rhs[col].tolist()) for row, col in coords]
+    signed = torch.tensor([word if word < 32768 else word - 65536 for word in exact],
+                          dtype=torch.int16, device=reference.device)
+    final_digest = None
+    plans = {}
+    for rows, start, batch, history in arms:
+        words = history.view(torch.int16)
+        before = [word & 65535 for word in words[row_ids, col_ids].cpu().tolist()]
+        proposal = {"rows": rows, "start": start, "span": span, "input_sha256": digest(batch),
+                    "gate_sha256": digest(history), "disputed_coordinates": len(coords),
+                    "updates": [[row, col, old, new]
+                                for (row, col), old, new in zip(coords, before, exact, strict=True)
+                                if old != new]}
+        words[row_ids, col_ids] = signed
+        proposal["expected_gate_sha256"] = digest(history)
+        if final_digest is None:
+            final_digest = proposal["expected_gate_sha256"]
+        if proposal["expected_gate_sha256"] != final_digest:
+            raise ValueError("canonicalized full HC-up histories differ")
+        if rows in plans and proposal != plans[rows]:
+            raise ValueError(f"full HC-up plan changed across M={rows} repetitions")
+        plans[rows] = proposal
+    if set(plans) != set(GEOMETRIES):
+        raise ValueError("full HC-up plan lacks a frozen stock geometry")
+    return list(plans.values())
 
 
 def exact_adjudication(groups, weight, *, plan=None):
@@ -182,7 +234,10 @@ def main():
     parser.add_argument("--exact-reference", action="store_true")
     parser.add_argument("--intervention-plan", action="store_true")
     parser.add_argument("--verify-full-history", action="store_true")
+    parser.add_argument("--full-intervention-plan", action="store_true")
     args = parser.parse_args()
+    if args.full_intervention_plan and not args.verify_full_history:
+        parser.error("--full-intervention-plan requires --verify-full-history")
     if args.verify_full_history and args.device is None:
         parser.error("--verify-full-history requires --device")
     if args.intervention_plan and not args.exact_reference:
@@ -206,9 +261,13 @@ def main():
                       if row["stage"] == "hc-up"]
             if len(frozen) != len(groups):
                 raise ValueError("full HC-up history set differs from captured executions")
+        plan = [] if args.full_intervention_plan else None
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
-                                          f"cuda:{args.device}", frozen_histories=frozen))
+                                          f"cuda:{args.device}", frozen_histories=frozen,
+                                          full_plan=plan))
+        if plan is not None:
+            report["full_intervention_plan"] = plan
     if args.exact_reference:
         weight = load_weight(args.model)
         plan = [] if args.intervention_plan else None
