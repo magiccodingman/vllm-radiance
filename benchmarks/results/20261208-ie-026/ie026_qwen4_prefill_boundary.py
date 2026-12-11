@@ -420,9 +420,11 @@ def moe_history_trace(block, positions):
                 print(json.dumps(record, sort_keys=True), file=out)
 
         def hook(stage):
-            def observe(module, args, output):
+            def observe(module, args, kwargs, output):
                 if capture and stage in ("router", "shared-down_proj", "shared-gate"):
-                    tap(stage + "-input", args[0], operand=stage != "shared-gate")
+                    inputs = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
+                    operand, = inputs
+                    tap(stage + "-input", operand, operand=stage != "shared-gate")
                     weight = module.weight
                     if case == 0:
                         key = root / f"layer0-moe-weight-{stage}-rank-{rank}.json"
@@ -433,14 +435,14 @@ def moe_history_trace(block, positions):
                 tap(stage, output[0] if isinstance(output, tuple) else output)
             return observe
 
-        handles = [block.gate.register_forward_hook(hook("router"))]
+        handles = [block.gate.register_forward_hook(hook("router"), with_kwargs=True)]
         try:
             if block.shared_expert is not None:
                 for attr in ("gate_up_proj", "down_proj"):
                     module = getattr(block.shared_expert, attr)
-                    handles.append(module.register_forward_hook(hook("shared-" + attr)))
-                handles.append(block.shared_expert.register_forward_hook(hook("shared-output")))
-                handles.append(block.shared_expert_gate.register_forward_hook(hook("shared-gate")))
+                    handles.append(module.register_forward_hook(hook("shared-" + attr), with_kwargs=True))
+                handles.append(block.shared_expert.register_forward_hook(hook("shared-output"), with_kwargs=True))
+                handles.append(block.shared_expert_gate.register_forward_hook(hook("shared-gate"), with_kwargs=True))
             yield tap
         finally:
             for handle in handles:
