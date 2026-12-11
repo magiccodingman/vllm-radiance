@@ -194,17 +194,25 @@ def assess_ple_bridge(frozen, current, *, extra_layer0_history=False):
                          for baseline, item in zip(prior, probe, strict=True)]
             if prior != probe:
                 raise ValueError("layer-one observer changed the frozen canonical trace")
-        events = read_lines(current, "hc-up-intervention" + stem)
-        frozen_events = read_lines(frozen, "hc-up-intervention" + stem)
+        def matched_events(root, all_boundaries):
+            events = read_lines(root, "hc-up-intervention" + stem)
+            mid = all_boundaries[3 * 280]["rows"]
+            if mid == 2168:
+                skipped, = read_lines(root, "hc-up-unplanned" + stem)
+                if skipped != {"rank": rank, "rows": 2168, "start": 4, "status": "stock-unplanned"}:
+                    raise ValueError("unplanned geometry was not preserved as stock")
+                expected = (2164, 2164, 2164, 2292, 2292)
+            elif mid == 2164:
+                expected = (2164, 2164, 2164, 2164, 2292, 2292)
+            else:
+                raise ValueError("unexpected unmatched geometry")
+            if tuple(event["rows"] for event in events) != expected:
+                raise ValueError("unexpected intervention geometry or receipt count")
+            return events[:3] + events[-2:]
+
         cursor = observed[3 * 280]["rows"]
-        if cursor == 2168:
-            if events != frozen_events[:3] + frozen_events[4:]:
-                raise ValueError("matched canonical interventions differ")
-            skipped, = read_lines(current, "hc-up-unplanned" + stem)
-            if skipped != {"rank": rank, "rows": 2168, "start": 4, "status": "stock-unplanned"}:
-                raise ValueError("unplanned geometry was not preserved as stock")
-        elif cursor != 2164 or events != frozen_events:
-            raise ValueError("unexpected unmatched geometry or intervention receipt")
+        if matched_events(frozen, original) != matched_events(current, observed):
+            raise ValueError("matched canonical interventions differ")
         captures = read_lines(current, "layer1-ple-bridge" + stem)
         size = len(stages)
         geometries = (2164, 2164, 2164, cursor, 2292, 2292)
