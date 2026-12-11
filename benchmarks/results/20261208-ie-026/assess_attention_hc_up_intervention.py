@@ -919,6 +919,49 @@ def assess_layer1_moe_joint(frozen, current):
     return {"scope": "matched layer-one canonical router and shared down", "ranks": ranks, "wire": wire}
 
 
+def assess_attention_family(frozen, current):
+    """Localize the first changed stage and preserve upstream operand context."""
+    matched = (0, 1, 2, 4, 5)
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("attention observer changed a frozen matched response")
+    checked = []
+    for rank in (0, 1):
+        prior = read_lines(frozen, f"mixed-boundary-rank-{rank}.jsonl")
+        current_decoder = read_lines(current, f"mixed-boundary-rank-{rank}.jsonl")
+        if len(prior) != 1680 or len(current_decoder) != 1680:
+            raise ValueError("incomplete decoder fidelity witnesses")
+        for sample in matched:
+            start = sample * 280
+            if prior[start:start + 280] != current_decoder[start:start + 280]:
+                raise ValueError("attention observer changed a frozen decoder boundary")
+        for layer in (2, 3):
+            groups = []
+            for event in read_lines(current, f"attention-family-layer{layer}-rank-{rank}.jsonl"):
+                if event["stage"] == "entry":
+                    groups.append([])
+                if not groups or (event["layer"], event["rank"]) != (layer, rank):
+                    raise ValueError("unexpected attention-family event owner")
+                groups[-1].append(event)
+            stages = [e["stage"] for e in groups[0]] if groups else []
+            if (len(groups) != 6 or len(stages) != len(set(stages))
+                    or stages[-2:] != ["attention-input", "attention-output"]
+                    or any([e["stage"] for e in group] != stages for group in groups)):
+                raise ValueError("incomplete attention-family stage sequence")
+            observations = []
+            for sample in matched:
+                rows = 2164 if sample < 3 else 2292
+                if any(event["rows"] != rows for event in groups[sample]):
+                    raise ValueError("attention-family event packing changed")
+                changes = {a["stage"]: compare_history(a, b, span=2164)
+                           for a, b in zip(groups[0], groups[sample], strict=True)}
+                observations.append({"sample": sample, "rows": rows, "changes": changes,
+                                     "first_difference": next((k for k, v in changes.items() if v), None)})
+            checked.append({"rank": rank, "layer": layer, "observations": observations})
+    return {"scope": "passive attention family M2164/M2292, frozen matched wires", "sites": checked}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -933,6 +976,7 @@ def main():
     mode.add_argument("--moe-branches", action="store_true")
     mode.add_argument("--layer1-moe-branches", action="store_true")
     mode.add_argument("--layer1-moe-joint", action="store_true")
+    mode.add_argument("--attention-family", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -942,6 +986,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.attention_family:
+        print(json.dumps(assess_attention_family(args.stock, args.candidate), indent=2))
+        return
     if args.layer1_moe_joint:
         print(json.dumps(assess_layer1_moe_joint(args.stock, args.candidate), indent=2))
         return
