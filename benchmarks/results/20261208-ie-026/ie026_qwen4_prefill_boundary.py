@@ -333,13 +333,17 @@ MOE_PROJECTION_SHAPES = {"router": (256, 2048), "shared-down_proj": (2048, 256),
                          "shared-gate": (1, 2048)}
 
 
-def intervene_moe_projection(root, stage, module, operand, output, rank, rows, start):
+def intervene_moe_projection(root, stage, module, operand, output, rank, rows, start, *, layer=0):
     import torch
 
-    path = root / f"moe-projection-plan-rank-{rank}.json"
+    prefix = "moe-projection" if layer == 0 else "layer1-moe-projection"
+    path = root / f"{prefix}-plan-rank-{rank}.json"
     if path.stat().st_size > 128 * 1024:
         raise ValueError("oversized MoE projection plan")
     receipt = json.loads(path.read_bytes())
+    allowed = set(MOE_PROJECTION_SHAPES) - ({"shared-gate"} if layer == 1 else set())
+    if {item["site"] for item in receipt["sites"]} != allowed or stage not in allowed:
+        raise ValueError("MoE projection plan has unexpected sites")
     site, = (item for item in receipt["sites"] if item["site"] == stage)
     plans = site["full_intervention_plan"]
     selected = [plan for plan in plans if plan["rows"] == rows]
@@ -356,7 +360,7 @@ def intervene_moe_projection(root, stage, module, operand, output, rank, rows, s
             or plan["start"] != start or plan["span"] != FOCAL_PROMPT_SPAN):
         raise ValueError("MoE projection descriptor or weight differs from the sealed plan")
     actual = apply_sealed_projection(operand, output, plan, start, FOCAL_PROMPT_SPAN, full=True)
-    with (root / f"moe-projection-intervention-rank-{rank}.jsonl").open("a") as out:
+    with (root / f"{prefix}-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start, "stage": stage,
                           "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
                           "stock_output_sha256": plan["gate_sha256"], "canonical_output_sha256": actual}),
@@ -479,7 +483,7 @@ def moe_history_trace(block, positions, *, layer=0):
         case = _moe_history_count[layer]
         _moe_history_count[layer] += 1
         capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
-        intervene = layer == 0 and (root / "qsa-layer0-moe-projection-intervene-enabled").is_file()
+        intervene = (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
         start = focal_prefill_start(positions, rows)
@@ -506,7 +510,9 @@ def moe_history_trace(block, positions, *, layer=0):
         def hook(stage):
             def observe(module, args, kwargs, output):
                 linear = output[0] if isinstance(output, tuple) else output
-                if (capture or intervene) and stage in MOE_PROJECTION_SHAPES:
+                substitute = intervene and stage in MOE_PROJECTION_SHAPES and not (
+                    layer == 1 and stage == "shared-gate")
+                if (capture and stage in MOE_PROJECTION_SHAPES) or substitute:
                     inputs = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
                     operand, = inputs
                 if capture and stage in MOE_PROJECTION_SHAPES:
@@ -519,8 +525,8 @@ def moe_history_trace(block, positions, *, layer=0):
                                               "shape": list(weight.shape), "stride": list(weight.stride()),
                                               "sha256": mix_digest(weight)}, sort_keys=True), file=out)
                 tap(stage, linear)
-                if intervene and stage in MOE_PROJECTION_SHAPES:
-                    intervene_moe_projection(root, stage, module, operand, linear, rank, rows, start)
+                if substitute:
+                    intervene_moe_projection(root, stage, module, operand, linear, rank, rows, start, layer=layer)
             return observe
 
         handles = [block.gate.register_forward_hook(hook("router"), with_kwargs=True)]

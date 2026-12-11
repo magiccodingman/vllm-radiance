@@ -861,6 +861,64 @@ def assess_layer1_mlp_joint(frozen, current):
     return {"scope": "sealed layer-one MLP, matched M2164/M2292", "ranks": results, "wire": wire}
 
 
+def assess_layer1_moe_joint(frozen, current):
+    """Validate both projection readbacks before testing downstream parity."""
+    from assess_grouped_wire import comparisons
+
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        prior = read_lines(frozen, "mixed-boundary" + stem)
+        trial = read_lines(current, "mixed-boundary" + stem)
+        events = read_lines(current, "layer1-moe-projection-intervention" + stem)
+        receipt = json.loads((current / "observations" / f"layer1-moe-projection-plan-rank-{rank}.json").read_text())
+        by_site = {site["site"]: site for site in receipt["sites"]}
+        if (len(prior) != 1680 or len(trial) != 1680 or receipt["rank"] != rank
+                or set(by_site) != {"router", "shared-down_proj"}):
+            raise ValueError("unexpected layer-one MoE diagnostic coverage")
+        geometries = tuple(trial[i]["rows"] for i in range(0, 1680, 280))
+        if (geometries[:3] != (2164,) * 3 or geometries[3] not in (2164, 2168, 2292)
+                or geometries[4:] != (2292, 2292)):
+            raise ValueError("unexpected matched layer-one MoE geometries")
+        if len(events) != 2 * sum(rows != 2168 for rows in geometries):
+            raise ValueError("missing MoE intervention readbacks")
+        for i, rows in enumerate(rows for rows in geometries if rows != 2168):
+            pair = events[2 * i:2 * i + 2]
+            if {event["stage"] for event in pair} != set(by_site):
+                raise ValueError("missing or duplicated MoE site")
+            for event in pair:
+                site = by_site[event["stage"]]
+                plan, = (p for p in site["full_intervention_plan"] if p["rows"] == rows)
+                if event != {"rank": rank, "rows": rows, "start": plan["start"], "stage": site["site"],
+                             "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
+                             "stock_output_sha256": plan["gate_sha256"],
+                             "canonical_output_sha256": plan["expected_gate_sha256"]}:
+                    raise ValueError("MoE readback differs from sealed weights or outputs")
+        observations = []
+        for sample in (0, 1, 2, 4, 5):
+            offset = sample * 280
+            downstream = {}
+            for a, b, stock in zip(trial[:280], trial[offset:offset + 280], prior[offset:offset + 280], strict=True):
+                key = (a["layer"], a["stage"])
+                if key == (1, "mlp-input") and (compare_history(stock, b, span=2164)
+                                                  or compare_history(a, b, span=2164)):
+                    raise ValueError("layer-one MoE input fails exact parity")
+                if key in {(1, "mlp-output"), (2, "entry"), (2, "attention-input"), (2, "attention-output")}:
+                    downstream[f"{key[0]}:{key[1]}"] = compare_history(a, b, span=2164)
+            if len(downstream) != 4:
+                raise ValueError("incomplete downstream comparison")
+            observations.append({"sample": sample, "rows": geometries[sample], "downstream_changes": downstream})
+        ranks.append({"rank": rank, "observations": observations})
+    solo = json.loads((current / "solo" / "0.json").read_text())["focal"]
+    wire = []
+    for sample in (1, 2):
+        prior, trial = [json.loads((root / "grouped" / f"{sample}.json").read_text())
+                        for root in (frozen, current)]
+        wire.append({"sample": sample, "peer": comparisons([(prior["peer"], trial["peer"])])[0],
+                     "joint_solo_vs_mixed": comparisons([(solo, trial["focal"])])[0]})
+    return {"scope": "matched layer-one canonical router and shared down", "ranks": ranks, "wire": wire}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -874,6 +932,7 @@ def main():
     mode.add_argument("--joint-layer0", action="store_true")
     mode.add_argument("--moe-branches", action="store_true")
     mode.add_argument("--layer1-moe-branches", action="store_true")
+    mode.add_argument("--layer1-moe-joint", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -883,6 +942,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer1_moe_joint:
+        print(json.dumps(assess_layer1_moe_joint(args.stock, args.candidate), indent=2))
+        return
     if args.layer1_mlp_joint:
         print(json.dumps(assess_layer1_mlp_joint(args.stock, args.candidate), indent=2))
         return
