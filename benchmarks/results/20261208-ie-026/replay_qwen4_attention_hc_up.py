@@ -124,8 +124,10 @@ def main():
     if args.device is not None:
         if args.model is None:
             parser.error("--model is required for replay")
+        import torch
         from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
+        torch.cuda.set_device(args.device)
         weight = load_weight(args.model)
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
