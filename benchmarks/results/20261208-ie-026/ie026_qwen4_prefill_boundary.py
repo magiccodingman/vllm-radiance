@@ -202,7 +202,7 @@ def intervene_attention_mix(lowrank, gate, positions):
     intervene_hc_up("attention", lowrank, gate, positions)
 
 
-def intervene_hc_up(site, lowrank, gate, positions):
+def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
     """Apply exact BF16 words only to a sealed diagnostic witness."""
     if site not in _mix_interventions:
         raise ValueError("unknown HC-up intervention site")
@@ -247,6 +247,11 @@ def intervene_hc_up(site, lowrank, gate, positions):
         plan, = plans
     else:
         plan, = receipt["intervention_plan"]
+    if site == "mlp" and (
+        weight is None or weight.shape != (8192, 256) or weight.dtype != torch.bfloat16
+        or mix_digest(weight) != receipt["weight_sha256"]
+    ):
+        raise ValueError("MLP HC-up intervention weight differs from the sealed checkpoint")
     if receipt["rank"] != rank or (plan["rows"], plan["start"]) != (rows, start):
         raise ValueError("HC-up intervention ownership mismatch")
     span = mix_history_span(root) if full else 128

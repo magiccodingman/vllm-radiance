@@ -235,7 +235,8 @@ def stage_layer0_mlp_mix_intervention(hc):
     anchor = '            observe_mlp_mix_history("up", gate, mlp_history_positions)\n'
     return replace_once(hc, anchor, anchor + (
         "            from ie026_qwen4_prefill_boundary import intervene_hc_up\n"
-        '            intervene_hc_up("mlp", lowrank, gate, mlp_history_positions)\n'
+        '            intervene_hc_up("mlp", lowrank, gate, mlp_history_positions,\n'
+        '                            weight=self.input_mix_weight_up.weight)\n'
     ))
 
 def main():
