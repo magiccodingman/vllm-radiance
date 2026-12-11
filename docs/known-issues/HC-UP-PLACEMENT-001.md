@@ -207,3 +207,17 @@ intervention a stronger discriminator than repeating the first-128-row
 case. Preserve both stock receipts and compare full downstream values
 at matched reference inputs before attributing all remaining drift to
 HC-up.
+
+A [sealed full-span substitution](../../benchmarks/results/20261208-ie-026/a12-attention-hcup-full-causal.json)
+used the exact BF16 oracle on the union of 1,424 disputed coordinates.
+The M2292 repetitions on both ranks reached the same canonical gate
+digest as canonical solo. All measured layer-zero attention-input
+blocks through position 2048 became exact. At position 2048 the first
+remaining sampled difference moved to layer 1 attention input. Later
+positions still showed layer-zero or layer-one differences, and returned
+focal logprobs remained different. Both matched peer responses remained
+exact against stock. The scheduler did not reproduce the M2168 arm.
+The complete geometry gate stopped, leaving the observed M2292 result
+as bounded causal evidence. Remaining investigation should cover the
+focal tail through position 2163 before attributing later differences
+to a new operation family.
