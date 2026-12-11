@@ -396,7 +396,7 @@ def assess_joint_layer0(frozen, current):
     return {"scope": "joint diagnostic on the matched M2164/M2292 pair", "ranks": report, "wire": wire}
 
 
-def assess_moe_branches(frozen, current):
+def assess_moe_branches(frozen, current, *, layer=0):
     """Compare the MoE operations that actually ran with tracing enabled."""
     matched = (0, 1, 2, 4, 5)
     for sample in matched:
@@ -416,7 +416,7 @@ def assess_moe_branches(frozen, current):
                 raise ValueError("MoE tracing changed frozen matched boundary fingerprints")
         groups = []
         pending = []
-        for item in read_lines(current, "layer0-moe" + stem):
+        for item in read_lines(current, f"layer{layer}-moe" + stem):
             pending.append(item)
             if item["stage"] == "final-output":
                 groups.append(pending)
@@ -433,13 +433,20 @@ def assess_moe_branches(frozen, current):
                 raise ValueError("MoE tracing observed different module coverage")
             changes = {a["stage"]: compare_history(a, b, span=2164)
                        for a, b in zip(groups[0], group, strict=True)}
-            boundary = compare_history(after[6], after[sample * 280 + 6], span=2164)
+            output_index, = (i for i, row in enumerate(after[:280])
+                             if row["layer"] == layer and row["stage"] == "mlp-output")
+            if layer == 1:
+                input_index, = (i for i, row in enumerate(after[:280])
+                                if row["layer"] == layer and row["stage"] == "mlp-input")
+                if compare_history(after[input_index], after[sample * 280 + input_index], span=2164):
+                    raise ValueError("layer-one MoE inputs differ")
+            boundary = compare_history(after[output_index], after[sample * 280 + output_index], span=2164)
             if changes["final-output"] != boundary:
                 raise ValueError("MoE final output disagrees with the decoder boundary")
             observations.append({"sample": sample, "rows": rows, "changed_blocks": changes,
                                  "first_difference": next((k for k, v in changes.items() if v), None)})
         report.append({"rank": rank, "observations": observations})
-    return {"scope": "matched M2164/M2292 joint HC-up input",
+    return {"scope": f"matched M2164/M2292 layer-{layer} joint HC-up input",
             "matched_observer_fidelity": True, "ranks": report}
 
 
@@ -866,6 +873,7 @@ def main():
     mode.add_argument("--layer0-mlp-mix", action="store_true")
     mode.add_argument("--joint-layer0", action="store_true")
     mode.add_argument("--moe-branches", action="store_true")
+    mode.add_argument("--layer1-moe-branches", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -896,8 +904,8 @@ def main():
     if args.moe_joint:
         print(json.dumps(assess_moe_joint(args.stock, args.candidate), indent=2))
         return
-    if args.moe_branches:
-        print(json.dumps(assess_moe_branches(args.stock, args.candidate), indent=2))
+    if args.moe_branches or args.layer1_moe_branches:
+        print(json.dumps(assess_moe_branches(args.stock, args.candidate, layer=int(args.layer1_moe_branches)), indent=2))
         return
     if args.joint_layer0:
         print(json.dumps(assess_joint_layer0(args.stock, args.candidate), indent=2))

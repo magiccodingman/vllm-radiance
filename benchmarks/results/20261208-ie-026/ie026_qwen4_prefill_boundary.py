@@ -26,7 +26,7 @@ _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
 _layer1_mlp_mix_count = 0
-_moe_history_count = 0
+_moe_history_count = {0: 0, 1: 0}
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -454,37 +454,37 @@ def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     _decode_count += 1
 
 
-def moe_history_trace(block, positions):
+def moe_history_trace(block, positions, *, layer=0):
     """Observe native router and shared-expert modules when they execute."""
     from contextlib import contextmanager
 
     @contextmanager
     def trace():
-        global _moe_history_count
         directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
         if not directory or positions is None:
             yield lambda stage, value: None
             return
         root = Path(directory)
         rows = positions.shape[-1]
-        if rows not in MIXED_ROWS or not (root / "qsa-layer0-moe-history-enabled").is_file():
+        if (layer not in _moe_history_count or rows not in MIXED_ROWS
+                or not (root / f"qsa-layer{layer}-moe-history-enabled").is_file()):
             yield lambda stage, value: None
             return
         import torch
 
         if block.is_sequence_parallel or torch.cuda.is_current_stream_capturing():
             raise ValueError("native MoE trace requires unsharded eager execution")
-        if _moe_history_count >= 6:
+        if _moe_history_count[layer] >= 6:
             raise ValueError("native MoE witness exceeds its event bound")
-        case = _moe_history_count
-        _moe_history_count += 1
-        capture = (root / "qsa-layer0-moe-operands-enabled").is_file()
-        intervene = (root / "qsa-layer0-moe-projection-intervene-enabled").is_file()
+        case = _moe_history_count[layer]
+        _moe_history_count[layer] += 1
+        capture = layer == 0 and (root / "qsa-layer0-moe-operands-enabled").is_file()
+        intervene = layer == 0 and (root / "qsa-layer0-moe-projection-intervene-enabled").is_file()
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
         start = focal_prefill_start(positions, rows)
         rank = torch.distributed.get_rank()
-        path = root / f"layer0-moe-rank-{rank}.jsonl"
+        path = root / f"layer{layer}-moe-rank-{rank}.jsonl"
         seen = set()
 
         def tap(stage, value, *, operand=False):
