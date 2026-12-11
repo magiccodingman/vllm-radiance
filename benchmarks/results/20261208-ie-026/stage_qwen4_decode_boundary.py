@@ -332,3 +332,13 @@ def stage_layer1_ple_operations(model, ple):
                      f"self.use_sequence_parallel{weight})\n")
         body = replace_once(body, anchor, taps + anchor)
     return model, ple[:start] + body + ple[stop:]
+
+
+
+def stage_layer1_ple_intervention(ple):
+    """Use the same sealed projection machinery before PLE gate and convolution."""
+    anchor = '            observe_ple_operation("kv-projection", kv, ple_history_positions, self.use_sequence_parallel, weight=self.kv_proj.weight)\n'
+    return replace_once(ple, anchor, anchor + (
+        "            from ie026_qwen4_prefill_boundary import intervene_ple_projection\n"
+        "            intervene_ple_projection(embeddings, kv, self.kv_proj.weight, ple_history_positions)\n"
+    ))

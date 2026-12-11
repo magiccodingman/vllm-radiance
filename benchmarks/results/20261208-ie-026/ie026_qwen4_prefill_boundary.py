@@ -267,7 +267,7 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
                           "canonical_gate_sha256": actual_digest}),
               file=out)
 
-def apply_sealed_projection(operand, output, plan, start, span, *, full):
+def apply_sealed_projection(operand, output, plan, start, span, *, full, max_updates=2048):
     """Verify attested operands, replace exact words, and read them back."""
     import torch
 
@@ -276,7 +276,7 @@ def apply_sealed_projection(operand, output, plan, start, span, *, full):
         if mix_digest(value) != plan[key]:
             raise ValueError(f"projection intervention witness mismatch: {key}")
     updates = plan["updates"]
-    valid_count = 0 < len(updates) <= 2048 if full else len(updates) == 23
+    valid_count = 0 < len(updates) <= max_updates if full else len(updates) == 23
     if not valid_count or len({(row, col) for row, col, _, _ in updates}) != len(updates):
         raise ValueError("unexpected projection intervention extent")
     for row, col, before, after in updates:
