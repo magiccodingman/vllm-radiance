@@ -1022,6 +1022,56 @@ def assess_layer2_attention_joint(frozen, current):
     return {"scope": "sealed layer-two attention combine HC-up", "ranks": ranks, "wire": wire}
 
 
+def assess_layer2_gdn_family(frozen, current):
+    """Compare the GDN stages reached with exact layer-two inputs."""
+    matched = (0, 1, 2, 4, 5)
+    stages = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
+    for sample in matched:
+        leaf = Path("solo" if sample < 3 else "grouped") / f"{sample % 3}.json"
+        if (frozen / leaf).read_bytes() != (current / leaf).read_bytes():
+            raise ValueError("layer-two GDN tracing changed a frozen matched response")
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        old = read_lines(frozen, "mixed-boundary" + stem)
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        if len(old) != 1680 or len(decoder) != 1680:
+            raise ValueError("incomplete layer-two GDN decoder receipt")
+        groups = []
+        for record in read_lines(current, "layer2-mixed-gdn" + stem):
+            if record["stage"] == "input":
+                groups.append({})
+            if (not groups or record["rank"] != rank or record["stage"] in groups[-1]
+                    or record["stage"] not in stages):
+                raise ValueError("invalid layer-two GDN trace stage ownership or order")
+            groups[-1][record["stage"]] = record
+        if len(groups) != 6:
+            raise ValueError("missing layer-two GDN execution")
+        observations = []
+        for sample in matched:
+            offset = sample * 280
+            rows = 2164 if sample < 3 else 2292
+            prior = old[offset:offset + 280]
+            trial = decoder[offset:offset + 280]
+            if prior != trial:
+                raise ValueError("GDN tracing changed a frozen matched decoder receipt")
+            group = groups[sample]
+            if tuple(group) != stages or any(record["rows"] != rows for record in group.values()):
+                raise ValueError("incomplete or unexpected matched GDN stages")
+            changes = {name: compare_history(groups[0][name], group[name], span=2164) for name in stages}
+            attention_input, = (r for r in trial if r["layer"] == 2 and r["stage"] == "attention-input")
+            attention_output, = (r for r in trial if r["layer"] == 2 and r["stage"] == "attention-output")
+            baseline_output, = (r for r in decoder[:280]
+                                 if r["layer"] == 2 and r["stage"] == "attention-output")
+            if changes["input"] or compare_history(dict(attention_input, stage="input"), group["input"], span=2164):
+                raise ValueError("layer-two GDN does not have exact upstream input")
+            changes["output"] = compare_history(baseline_output, attention_output, span=2164)
+            observations.append({"sample": sample, "rows": rows, "changes": changes,
+                                 "first_difference": next((k for k, v in changes.items() if v), None)})
+        ranks.append({"rank": rank, "observations": observations})
+    return {"scope": "layer-two GDN M2164/M2292 with frozen matched wires", "ranks": ranks}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -1038,6 +1088,7 @@ def main():
     mode.add_argument("--layer1-moe-joint", action="store_true")
     mode.add_argument("--attention-family", action="store_true")
     mode.add_argument("--layer2-attention-joint", action="store_true")
+    mode.add_argument("--layer2-gdn-family", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -1047,6 +1098,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer2_gdn_family:
+        print(json.dumps(assess_layer2_gdn_family(args.stock, args.candidate), indent=2))
+        return
     if args.layer2_attention_joint:
         print(json.dumps(assess_layer2_attention_joint(args.stock, args.candidate), indent=2))
         return
