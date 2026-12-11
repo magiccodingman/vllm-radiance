@@ -962,6 +962,66 @@ def assess_attention_family(frozen, current):
     return {"scope": "passive attention family M2164/M2292, frozen matched wires", "sites": checked}
 
 
+def assess_layer2_attention_joint(frozen, current):
+    """Validate the combine-site gate and report the next divergent operation."""
+    from assess_grouped_wire import comparisons
+
+    matched = (0, 1, 2, 4, 5)
+    ranks = []
+    for rank in (0, 1):
+        stem = f"-rank-{rank}.jsonl"
+        plan_receipt = json.loads((current / "observations"
+                                  / f"hc-up-layer2-attention-plan-rank-{rank}.json").read_text())
+        plans = {p["rows"]: p for p in plan_receipt["full_intervention_plan"]}
+        if (plan_receipt["rank"] != rank or set(plans) != {2164, 2292}
+                or len({p["expected_gate_sha256"] for p in plans.values()}) != 1):
+            raise ValueError("invalid sealed attention combine plan")
+        decoder = read_lines(current, "mixed-boundary" + stem)
+        geometries = tuple(decoder[i]["rows"] for i in range(0, len(decoder), 280))
+        events = read_lines(current, "hc-up-layer2-attention-intervention" + stem)
+        if (len(decoder) != 1680 or geometries[:3] != (2164,) * 3
+                or geometries[3] not in (2164, 2168, 2292) or geometries[4:] != (2292, 2292)
+                or tuple(e["rows"] for e in events) != tuple(m for m in geometries if m != 2168)):
+            raise ValueError("incomplete attention combine interventions")
+        for event in events:
+            plan = plans[event["rows"]]
+            if event != {"rank": rank, "rows": plan["rows"], "start": plan["start"],
+                         "updated_words": len(plan["updates"]), "stock_gate_sha256": plan["gate_sha256"],
+                         "canonical_gate_sha256": plan["expected_gate_sha256"]}:
+                raise ValueError("attention combine readback differs from sealed plan")
+        differences = []
+        for layer in (2, 3):
+            previous = read_lines(frozen, f"attention-family-layer{layer}" + stem)
+            observed = read_lines(current, f"attention-family-layer{layer}" + stem)
+            stage_count = len(previous) // 6
+            if len(previous) != len(observed) or len(observed) % 6 or stage_count < 3:
+                raise ValueError("incomplete attention family interventions")
+            stages = [e["stage"] for e in previous[:stage_count]]
+            upstream = stages.index("combine-up") + 1 if layer == 2 else 0
+            for sample in matched:
+                start = sample * stage_count
+                old = previous[start:start + stage_count]
+                trial = observed[start:start + stage_count]
+                rows = geometries[sample]
+                if ([e["stage"] for e in trial] != stages
+                        or any((e["rows"], e["rank"], e["layer"]) != (rows, rank, layer) for e in trial)
+                        or [{k: v for k, v in e.items() if k != "replay"} for e in old[:upstream]]
+                           != trial[:upstream]):
+                    raise ValueError("attention combine changed its sealed upstream witness")
+                changes = {a["stage"]: compare_history(a, b, span=2164)
+                           for a, b in zip(observed[:stage_count], trial, strict=True)}
+                differences.append({"layer": layer, "sample": sample, "rows": rows, "changes": changes})
+        ranks.append({"rank": rank, "attention": differences})
+    solo = json.loads((current / "solo" / "0.json").read_text())["focal"]
+    wire = []
+    for sample in (1, 2):
+        prior, trial = [json.loads((root / "grouped" / f"{sample}.json").read_text())
+                        for root in (frozen, current)]
+        wire.append({"sample": sample, "peer": comparisons([(prior["peer"], trial["peer"])])[0],
+                     "joint_solo_vs_mixed": comparisons([(solo, trial["focal"])])[0]})
+    return {"scope": "sealed layer-two attention combine HC-up", "ranks": ranks, "wire": wire}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock", type=Path)
@@ -977,6 +1037,7 @@ def main():
     mode.add_argument("--layer1-moe-branches", action="store_true")
     mode.add_argument("--layer1-moe-joint", action="store_true")
     mode.add_argument("--attention-family", action="store_true")
+    mode.add_argument("--layer2-attention-joint", action="store_true")
     mode.add_argument("--moe-joint", action="store_true")
     mode.add_argument("--ple-operations", action="store_true")
     mode.add_argument("--ple-joint", action="store_true")
@@ -986,6 +1047,9 @@ def main():
     mode.add_argument("--layer1-mlp-joint", action="store_true")
     parser.add_argument("--span", type=int, choices=(2049, 2164), default=2049)
     args = parser.parse_args()
+    if args.layer2_attention_joint:
+        print(json.dumps(assess_layer2_attention_joint(args.stock, args.candidate), indent=2))
+        return
     if args.attention_family:
         print(json.dumps(assess_attention_family(args.stock, args.candidate), indent=2))
         return
