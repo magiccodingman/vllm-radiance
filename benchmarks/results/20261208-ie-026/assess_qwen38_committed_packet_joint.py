@@ -41,6 +41,15 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
         if reference is None
         else bind_candidate(reference)
     )
+    if successor_reference is not None:
+        successor = bind_candidate(successor_reference)
+        for rank in (0, 1):
+            for position in (16, *PACKET):
+                check(
+                    verify[rank][0][position] == successor[rank][0][position],
+                    "successor verifier changed a frozen committed row",
+                )
+        verify = successor
     verify_manifest(root, manifest)
     cap = root / "capture/control"
     old = base / "capture/control"
@@ -116,7 +125,8 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
                 "candidate prefix",
             )
         # 'rank' is the last transcript above.
-        refwire = partition(read(verifier / "capture/mtp" / f"rank{r}.jsonl"))[0]
+        wire_source = successor_capture if successor_reference is not None else verifier
+        refwire = partition(read(wire_source / "capture/mtp" / f"rank{r}.jsonl"))[0]
         wire = wire_panel(a[6], refwire)
         check(all(p >= 17 for p in wire["first_mismatch"].values()), "prefix changed")
         rr = get(cap, "rollover-rank")
