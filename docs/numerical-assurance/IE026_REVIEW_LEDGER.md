@@ -1109,3 +1109,14 @@ requires the exact ordered layer list and the pinned model config,
 with a 120 MiB aggregate capture bound. The CPU scope regression and
 [CI 19326](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19326)
 passed at `fad0a9e5`. Live admission remains a separate gate.
+
+The [middle-cohort live trial](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-middle-live.json)
+admitted all 12 new GDN sites on both ranks, with every predecessor
+site and stock wire control intact. Both repeats matched verifier
+output and committed state at every admitted site. Decoder outputs
+matched through layer 31, including full-attention layers 19, 23,
+27 and 31. Both ranks first differed at layer 32. The run exited
+zero and restored health and streaming before releasing the lease.
+The remaining cohort covers only the 24 config-verified GDN sites
+between layers 32 and 62. It retains the 240 MiB incremental raw cap
+and the first-rejection fence. Full-wire parity remains open.
