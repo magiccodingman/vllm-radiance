@@ -45,14 +45,29 @@ def grade(root, frozen, verifier):
             layers = [[v[0] for v in rejection["completed_layers"][str(i)]] for i in range(depth)]
             logits = None
         else:
-            (focal,) = [wire for event in read(root / capture / f"rank{rank}.jsonl")
-                        for wire in event["rows"] if wire["position"] == 24]
-            (frame,) = [frame for frame in read(root / capture / f"rollover-rank{rank}.jsonl")
-                        if frame["packet"] == [24]]
+            check(status == "0" and len(new_wire) == 16
+                  and new_wire[0] == {"arm": "before", "sha256": new_wire[-1]["sha256"], "exact": True}
+                  and new_wire[-1]["arm"] == "after", "unclosed serial wire panel")
+            scoped = [row["arm"] for row in new_wire[1:-1]]
+            groups = partition(read(root / capture / f"rank{rank}.jsonl"))
+            check(len(groups) == len(scoped) and scoped.count("apply") == 2,
+                  "serial arm inventory")
+            focals = []
+            for arm, events in zip(scoped, groups, strict=True):
+                if arm == "apply":
+                    (focal,) = [wire for event in events for wire in event["rows"]
+                                if wire["position"] == 24]
+                    focals.append(focal)
+            frames = [frame for frame in read(root / capture / f"rollover-rank{rank}.jsonl")
+                      if frame["packet"] == [24]]
             depth = 64
-            check(frame["rank"] == rank and frame["indices"] == [0], "wrong serial focal frame")
-            layers = [[v[0] for v in frame["layers"][str(i)]] for i in range(depth)]
-            logits = focal["logits_sha256"] == target["wire"]["logits_sha256"]
+            check(len(frames) == 2 and all(frame["rank"] == rank and frame["indices"] == [0]
+                                          for frame in frames), "wrong serial focal frames")
+            first, second = ([[v[0] for v in frame["layers"][str(i)]] for i in range(depth)]
+                             for frame in frames)
+            check(first == second and focals[0] == focals[1], "repeated serial focal row changed")
+            layers = first
+            logits = focals[0]["logits_sha256"] == target["wire"]["logits_sha256"]
         reports.append({
             "rank": rank,
             "first_unequal_completed_layer": next((i for i, layer in enumerate(layers)
@@ -60,6 +75,7 @@ def grade(root, frozen, verifier):
             "completed_layers": depth,
             "rejection": {"layer": depth, "mismatch": rejection["mismatch"]} if logits is None else None,
             "logits_match_verifier": logits,
+            **({"matched_serial_repeats": 2} if logits is not None else {}),
         })
     return reports
 
