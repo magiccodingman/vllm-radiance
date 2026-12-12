@@ -1556,3 +1556,12 @@ This is the same first differing operation observed at position 17,
 with a later packet placement. Extend the guarded scheduling and
 native replay across that packet boundary before changing arithmetic
 again. Endpoint health and streaming passed and the lease was released.
+
+The [position-21–24 native replay](../../benchmarks/results/20261208-ie-026/qwen38-packet21-24-native.json)
+authenticated all 96 captures at the accepted-four read column and
+verified commitment from the following scheduler packet. All 384
+compact convolution and native recurrence checks passed. The
+generalized grader reproduced the previous live result byte-for-byte
+from its archived inputs. Capture and native replay restored the
+experimental endpoint. The composed live serial test is running with
+both exact packet references under the same ordered admission guard.
