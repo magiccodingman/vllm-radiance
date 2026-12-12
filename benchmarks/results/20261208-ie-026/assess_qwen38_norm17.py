@@ -39,8 +39,9 @@ def norm_capture(campaign, role, rank, position=17, layer=14):
         expected = [stream[0] for stream in rejection["completed_layers"][str(layer - 1)]]
     else:
         frame, = (row for row in json_lines(folder / f"rollover-rank{rank}.jsonl")
-                  if row["packet"] == [17, 18, 19, 20])
-        expected = [stream[focal] for stream in frame["layers"][str(layer - 1)]]
+                  if row["packet"] == gate["packet"])
+        observed = frame["indices"].index(focal)
+        expected = [stream[observed] for stream in frame["layers"][str(layer - 1)]]
     require(
         [fingerprint(data[key]) for key in ("hidden", "residual")] == expected,
         f"{role} rank {rank}: captured operands do not bind to the retained predecessor output",

@@ -109,6 +109,15 @@ APPLY_HOOK = """
 """
 
 
+def probe_packet(position, role):
+    if not 17 <= position <= 24:
+        raise ValueError("probe requires a position in a registered verifier packet")
+    if role == "control":
+        return [position]
+    start = 17 if position <= 20 else 21
+    return list(range(start, start + 4))
+
+
 def sealed_norm_refs(capture, position, layer):
     import hashlib
     import torch
@@ -123,12 +132,12 @@ def sealed_norm_refs(capture, position, layer):
             path = capture.with_name(f"{capture.name}-{link}") / f"capture/{link}/norm{position}-l{layer}-rank{rank}.pt"
             row = torch.load(path, map_location="cpu", weights_only=True)
             if (row["rank"], row["role"], row["packet"]) != (
-                rank, link, [position] if link == "control" else [17, 18, 19, 20]
+                rank, link, probe_packet(position, link)
             ):
                 raise ValueError("wrong RMSNorm reference capture")
             rows[link] = row["operands"]
         a, b = rows["control"], rows["mtp"]
-        focal = position - 17
+        focal = probe_packet(position, "mtp").index(position)
         stock = {key: digest(b[key][focal]) for key in ("hidden", "residual", "added")}
         if any(digest(a[key][0]) != value for key, value in stock.items()) \
                 or digest(a["weight"]) != digest(b["weight"]):
@@ -144,6 +153,7 @@ def sealed_norm_refs(capture, position, layer):
 def specialize_probe(body, position, layer):
     """Bind and isolate one set of hooks in a shared rollover observer."""
     gate_hook = HOOK.replace('("control", [17])', f'("control", [{position}])')
+    gate_hook = gate_hook.replace("[17, 18, 19, 20]", repr(probe_packet(position, "mtp")))
     gate_hook = gate_hook.replace("int(match[1]) == 14", f"int(match[1]) == {layer}")
     gate_hook = gate_hook.replace("gate17-l14", f"gate{position}-l{layer}")
     body = body.replace("norm17-l14", f"norm{position}-l{layer}")
@@ -154,7 +164,7 @@ def specialize_probe(body, position, layer):
 
 
 def stage(root, source, manifest, role, norm=False, apply_reference=None, position=17, layer=14):
-    if position not in range(17, 21) or layer not in range(64) or layer % 4 == 3:
+    if position not in range(17, 25) or layer not in range(64) or layer % 4 == 3:
         raise ValueError("probe requires a GDN site in the authenticated packet")
     if apply_reference is not None and (position, layer) not in {(17, 14), (18, 10)}:
         raise ValueError("focal substitution requires a qualified position and layer")

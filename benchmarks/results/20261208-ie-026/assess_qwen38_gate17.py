@@ -9,6 +9,7 @@ import torch
 
 from assess_qwen38_committed_attention import json_lines, require
 from stage_qwen38_committed_attention import checksum
+from stage_qwen38_gate17 import probe_packet
 
 
 def load_lane(campaign, role, rank, position=17, layer=14):
@@ -18,7 +19,7 @@ def load_lane(campaign, role, rank, position=17, layer=14):
     require(0 < mode.st_size <= 1024**2 + 65536 and mode.st_mode & 0o077 == 0,
             "gate capture size or permissions")
     row = torch.load(path, map_location="cpu", weights_only=True)
-    expected = [position] if role == "control" else [17, 18, 19, 20]
+    expected = probe_packet(position, role)
     require((row["rank"], row["role"], row["packet"]) == (rank, role, expected),
             "gate row binding")
     return row
