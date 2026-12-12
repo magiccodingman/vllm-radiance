@@ -103,6 +103,13 @@ class ChangedFilesTests(unittest.TestCase):
                 selected = {test["id"] for area in areas for test in radiance.select_area(registry, area)}
                 self.assertIn("qwen4-dense-qkvz-capture-cpu", selected)
 
+    def test_dense_mlp_changes_select_registered_live_gate(self):
+        registry = radiance.load()
+        path = "benchmarks/results/20261208-ie-026/stage_dense_layer2_mlp_live.py"
+        areas = radiance.areas_for_files(registry, [path])
+        self.assertEqual(areas, {"qwen4", "conformance"})
+        self.assertIn("qwen4-dense-layer2-mlp-cpu", registry["profiles"]["pr"])
+
     def test_local_runtime_file_selects_its_area(self):
         self.write("radiance_kv_offload.py", "local change\n")
         areas = radiance.areas_for_files(radiance.load(), radiance.changed_files(None))
