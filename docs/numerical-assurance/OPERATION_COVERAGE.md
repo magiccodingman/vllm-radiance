@@ -66,3 +66,12 @@ both ranks. Thus the 25 differing stock router score words did not change
 routing on this workload. Keep router arithmetic fixed in the one-factor
 shared-down experiment. Recheck the consumed routes on a new workload or
 after an upstream intervention changes router inputs.
+
+In this pinned W4A16 path the observer named `experts-output` sees the
+fused runner's return. The runner unpacks the shared and routed outputs,
+adds the shared result and performs the final TP reduction before returning
+to the model wrapper. This observer can therefore change in a shared-only
+experiment even when the routed computation is identical. To compare the
+routed contribution itself, retain its output before addition at the runner
+tuple-unpack or native weighted scatter return. Subtracting the shared branch
+from an already rounded sum cannot recover the original BF16 words.
