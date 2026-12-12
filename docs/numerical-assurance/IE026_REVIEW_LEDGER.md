@@ -1686,3 +1686,13 @@ gives ordinary teardown up to 60 seconds. The emergency watchdog
 retains its existing stop timeout, memory and pressure thresholds.
 The queued run remains conditional on endpoint restoration and
 exclusive lease release after the position-22 verifier.
+
+The shutdown follow-up, `ie026-flash-next-v2-roctx-flush-7jay46al`,
+again passed every archived response and the selected N9 replay.
+Both worker ranks entered and returned from the selected range.
+This time Docker recorded exit 0 and no OOM. The API and engine
+processes logged profiler finalization, but neither GPU worker
+logged a finalization receipt and no kernel CSV was produced.
+The longer shutdown and application signal handling cleared the
+container teardown failure. Device dispatch still needs worker-level
+collection with independent evidence of output finalization.
