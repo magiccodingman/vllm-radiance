@@ -22,6 +22,28 @@ provides scoped research admission for distinct canonical and stock histories.
 A packaged experiment must preserve that distinction. Production adoption of
 different arithmetic requires management review.
 
+## Distinguish matched placements from correct rounding
+
+Record which coordinates the independent oracle evaluated. A sparse
+intervention can correct every disagreement between two stock runs and
+leave the remaining stock words untouched. If both placements round
+the same dot product incorrectly, their shared error survives that
+intervention and enters its full-output digest.
+
+Preserve that digest as the historical intervention control. For a
+dense canonical candidate, retain the candidate digest and compare
+independently evaluated coordinates from both the disagreement set
+and the stock-agreement set. Record the sampling method and coverage.
+A dense correctness claim requires whole-output independent
+verification or a validated arithmetic certificate covering the full
+declared domain. Exact repeated hashes establish reproducibility.
+
+In the [Qwen4 HC-up witness](../../benchmarks/results/20261208-ie-026/a12-hcup-stock-consensus-witness.json),
+both ranks reproduced 16 stock-agreement errors using checkpoint
+weights and captured BF16 activations. The exact integer oracle
+adjudicated a shortlist from the first 128 rows. The count is a lower
+bound and the shortlist cannot estimate the population error rate.
+
 ## Prefix-cache ownership across arithmetic contracts
 
 A cache hit reuses previously computed state. The current request
