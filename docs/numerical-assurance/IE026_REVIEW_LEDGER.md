@@ -933,3 +933,12 @@ operands, establish the verifier state produced by its actual first row
 and compare it to the serial state consumed at position 15. Preserve the
 packet and slot lineage in any replay. A comparison of packet-entry
 digests alone cannot distinguish state divergence from arithmetic.
+
+The [native recurrent packet replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-recurrent-packet-native.json)
+reproduced the genuine four-row packet, the first-row prefix, the isolated
+second row and the serial output and state. Both ranks had equal effective
+entry states. Substituting the verifier entry into serial execution still
+left its output and next state unequal. Keep the native serial and verifier
+results as separate references when testing the joint convolution and
+recurrent arithmetic intervention. The replay exited cleanly and the
+original endpoint passed health and streaming checks.
