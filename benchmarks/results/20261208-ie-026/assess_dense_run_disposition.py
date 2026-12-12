@@ -65,7 +65,7 @@ def resource_check(root):
 
 def restore_check(root):
     s = load(root / "restored-stream.json")
-    if (s["done"] is not True or s["finish_events"] != 1 or type(s["chunks"]) is not int
+    if (s["done"] is not True or type(s["finish_events"]) is not int or s["finish_events"] != 1 or type(s["chunks"]) is not int
             or type(s["content_chunks"]) is not int or not 1 <= s["content_chunks"] <= s["chunks"]):
         raise ValueError("incomplete restoration stream smoke")
 

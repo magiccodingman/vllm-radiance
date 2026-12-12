@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from assess_dense_run_disposition import disposition
+from assess_dense_run_disposition import disposition, restore_check
 
 
 class Disposition(unittest.TestCase):
@@ -25,3 +25,13 @@ class Disposition(unittest.TestCase):
                     self.assertTrue(disposition(r,r/"frozen")["eligible_for_offline_replay"])
                     (r/"watchdog-stop").touch()
                     self.assertFalse(disposition(r,r/"frozen")["eligible_for_offline_replay"])
+
+    def test_restoration_requires_integer_finish_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for invalid in (True, 1.0, "1", 0, 2):
+                with self.subTest(invalid=invalid):
+                    receipt = dict(done=True, chunks=4, content_chunks=2, finish_events=invalid)
+                    (root / "restored-stream.json").write_text(json.dumps(receipt))
+                    with self.assertRaises(ValueError):
+                        restore_check(root)
