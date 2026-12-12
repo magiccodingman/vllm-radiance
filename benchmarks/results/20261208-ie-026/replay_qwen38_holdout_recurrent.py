@@ -11,8 +11,12 @@ from replay_qwen38_pos15_packet import replay_native_rows
 from replay_qwen38_recurrent import digest, replay, stats
 
 
-def run(root, serial, verifier):
-    authenticated = grade(root, serial, verifier)
+def run(root, serial, verifier, layer=0):
+    if layer:
+        from assess_qwen38_holdout_conv_live import grade as grade_live
+
+        grade_live(root, verifier, layer=layer)
+    authenticated = grade(root, serial, verifier, layer=layer)
     outcomes = []
     for row in authenticated["ranks"]:
         rank = row["rank"]
@@ -21,8 +25,8 @@ def run(root, serial, verifier):
                 "native recurrence replay requires gfx1201")
         require(all(exact for name, exact in row["operands_exact"].items() if name != "entry_state"),
                 "recurrent numerical replay requires matching convolution and gate operands")
-        control = load(root, serial, "control", rank)
-        mtp = load(root, verifier, "mtp", rank)
+        control = load(root, serial, "control", rank, layer=layer)
+        mtp = load(root, verifier, "mtp", rank, layer=layer)
         packet = {"values": mtp, "gated": False}
         grouped, group_pool = replay_native_rows(packet, 0, 4, mtp["entry_state"])
         require(digest(grouped) == digest(mtp["native_output"])
@@ -42,11 +46,12 @@ def run(root, serial, verifier):
                                           "next_state": stats(reentry_pool[1], group_pool[1])},
             "serial_and_r4d": serial_result,
         })
-    return {"capture": root.name, "ranks": outcomes}
+    return {"capture": root.name, **({"layer": layer} if layer else {}), "ranks": outcomes}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     print(json.dumps(run(**vars(parser.parse_args())), indent=2, allow_nan=False))
