@@ -11,19 +11,8 @@ from vllm.third_party.flash_linear_attention.ops import (
 )
 
 
-def replay(control, mtp, rank, layer=0):
-    for mode, root in (("control", control), ("mtp", mtp)):
-        qualify(root, mode, layer)
-
-    def load(root, mode):
-        return torch.load(
-            root / "capture" / mode / raw_name(mode, rank, layer),
-            weights_only=True,
-            map_location="cpu",
-        )
-
-    t = load(control, "control")["values"]
-    packet = load(mtp, "mtp")
+def replay_verifier(packet, rank):
+    """Reproduce the four-row launch and independently replay its prefix and focal row."""
     v = packet["values"]
     torch.cuda.set_device(rank)
 
@@ -98,6 +87,41 @@ def replay(control, mtp, rank, layer=0):
         )
     ):
         raise ValueError("isolated prefix or focal row failed to reproduce packet")
+
+    return dense, pool
+
+
+def replay_segment(mtp):
+    """Check the authenticated adjacent GDN site packets under the same native runtime."""
+    from assess_qwen38_gdn_segment_packet import grade
+
+    results = grade(mtp)
+    for row in results:
+        layer, rank = row["layer"], row["rank"]
+        packet = torch.load(
+            mtp / "capture/mtp" / raw_name("mtp", rank, layer),
+            weights_only=True,
+            map_location="cpu",
+        )
+        replay_verifier(packet, rank)
+    return results
+
+
+def replay(control, mtp, rank, layer=0):
+    for mode, root in (("control", control), ("mtp", mtp)):
+        qualify(root, mode, layer)
+
+    def load(root, mode):
+        return torch.load(
+            root / "capture" / mode / raw_name(mode, rank, layer),
+            weights_only=True,
+            map_location="cpu",
+        )
+
+    t = load(control, "control")["values"]
+    packet = load(mtp, "mtp")
+    v = packet["values"]
+    dense, pool = replay_verifier(packet, rank)
 
     def target(entry):
         initial = torch.stack([torch.zeros_like(entry), entry]).cuda()
