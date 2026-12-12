@@ -1586,6 +1586,17 @@ own stock output. Both frozen lanes, rollover captures and the
 expected serial rejection were retained. The guarded all-layer
 successor trial was admitted by this evidence.
 
+The [position-21 attention-family application](../../benchmarks/results/20261208-ie-026/qwen38-committed21-attention-family.json)
+passed the three matched wire arms. All 16 attention layers applied the
+four-row paged reference on both ranks. The prior packet at positions
+17–20 retained exact raw wire fingerprints and both committed norm
+receipts. At position 21, decoder layers 0–3 now match the independent
+serial trace on both ranks. The run did not establish later decoder or
+full-logit equality for this packet. A fresh operand capture must bind
+the corrected attention outputs to the downstream convolution and
+recurrent-state replay before composing the next live serial trial.
+Endpoint restoration and lease release passed.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
