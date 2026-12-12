@@ -21,7 +21,7 @@ Run the unchanged three solo and three grouped requests with the usual
 guards. The hook verifies the full packed input and pre-intervention focal
 stock gate, then projects the full pack and the focal-only 2164 rows in
 separate calls. The hash includes the final partial tile. A second stock gate
-hash covers all peers. Only digests leave the device in receipts. Historical
+hash covers all peers. CPU copies support hashing and exponent checks. Receipts retain digests. Historical
 sparse-repair agreement is an independent observation. A difference needs
 word-level adjudication before any replacement research. Device headroom is a
 preflight floor of 512 MiB; 32 MiB is the backend's individual partial-buffer
