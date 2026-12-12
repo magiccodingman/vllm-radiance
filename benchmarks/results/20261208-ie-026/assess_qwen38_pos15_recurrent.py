@@ -33,10 +33,16 @@ LAYER_ONE = {
 
 def raw_name(mode, rank, layer, suffix=".pt"):
     tag = f"layer{layer}-" if layer else ""
+    if layer == 4 and mode == "control":
+        suffix = ".r4d" + suffix
     return f"rec15-{tag}{mode}-rank{rank}{suffix}"
 
 
 def qualify(root, mode, layer=0):
+    if layer == 4:
+        from assess_qwen38_later_family_live import assess
+
+        return assess(root, mode)
     if layer == 2:
         if mode == "mtp":
             from assess_qwen38_layer2_packet import qualify as verifier
@@ -144,6 +150,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=FROZEN)
     p.add_argument("root", type=Path)
-    p.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
+    p.add_argument("--layer", type=int, choices=(0, 1, 2, 4), default=0)
     a = p.parse_args()
     print(json.dumps(qualify(a.root, a.mode, a.layer), indent=2))
