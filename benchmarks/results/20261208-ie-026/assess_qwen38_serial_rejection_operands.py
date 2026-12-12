@@ -10,7 +10,7 @@ from assess_qwen38_packet_rollover import check, checksum
 EXPECTED = {"current", "a", "b"}
 
 
-def grade(root, frozen):
+def grade(root, frozen, *, check_tensors=False):
     for line in (root / "target/inputs.sha256").read_text().splitlines():
         digest, filename = line.split("  ", 1)
         check(checksum(Path(filename)) == digest, "serial diagnostic input changed")
@@ -47,6 +47,20 @@ def grade(root, frozen):
             if references[rank][section][key] != digest
         }
         check(changed == EXPECTED == set(current["mismatch"]), "unexpected operand mismatch")
+        if check_tensors:
+            import torch
+            from hashlib import sha256
+
+            tensor_path = path.with_name(f"layer40-serial-operands-rank{rank}.pt")
+            meta = tensor_path.stat()
+            check(0 < meta.st_size <= 2 * 1024**2 + 65536 and meta.st_mode & 0o077 == 0,
+                  "private tensor file exceeds capture scope")
+            values = torch.load(tensor_path, weights_only=True, map_location="cpu")
+            expected = actual["conv"] | actual["rec"]
+            check(set(values) == set(expected), "incomplete private tensor inventory")
+            for key, value in values.items():
+                digest = sha256(value.contiguous().view(torch.uint8).numpy()).hexdigest()
+                check(digest == expected[key], f"private {key} bytes drifted")
         results.append(actual)
     return results
 
@@ -55,4 +69,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--check-tensors", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
