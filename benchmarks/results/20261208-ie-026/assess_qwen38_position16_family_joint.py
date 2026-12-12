@@ -259,7 +259,15 @@ def fullgrade(root, verifier, contract, manifest):
         decoder_and_wire=out,
         marked_target_digest=wire[7]["sha256"],
         passive_target_digest=ref[7]["sha256"],
-        complete_verifier_digest=read(mtp / "mtp.json")[0]["sha256"],
+        marked_verifier_digest=next(
+            row["sha256"] for row in read(mtp / "mtp.json") if row["arm"] == "on"
+        ),
+        marked_wire_exact=(
+            wire[7]["sha256"]
+            == next(
+                row["sha256"] for row in read(mtp / "mtp.json") if row["arm"] == "on"
+            )
+        ),
     )
 
 
