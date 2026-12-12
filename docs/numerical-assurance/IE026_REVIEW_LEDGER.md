@@ -1775,3 +1775,11 @@ serial path still lacks a position-24 logit reference because its
 existing layer-40 guard rejected the operand set. A conditioned native
 serial reference and the reusable fixed-tile SiLU candidate are separate
 remaining checks.
+
+The [first fixed-tile screen](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer38-norm-tile-control-stop.json)
+stopped during the frozen `before` response comparison, before the
+marked layer-38 tile path. The observer and fixed-tile helper were the
+only changed sealed inputs. The run establishes neither tile accuracy
+nor the cause of the initial response drift. The experimental endpoint
+passed restoration and streaming inference before the independent
+serial layer-40 operand capture began.
