@@ -21,7 +21,9 @@ ROOTS = {
 }
 
 
-def prepare(mode, dest, *, all_off=False):
+def prepare(mode, dest, *, all_off=False, first_on=False):
+    if first_on and (all_off or mode != "mtp"):
+        raise ValueError("first-on requires independent MTP worker")
     if all_off and mode != "mtp":
         raise ValueError("all-off repeat control requires MTP")
     dest = dest.resolve()
@@ -88,14 +90,15 @@ def prepare(mode, dest, *, all_off=False):
         out = dest / "gate" / name
         shutil.copy2(Path(__file__).with_name(name), out)
         sealed.add(out)
-    if all_off:
+    if all_off or first_on:
+        option = "--all-off" if all_off else "--first-on"
         runner = dest / "run.sh"
         anchor = '"$r/gate/check_qwen38_position15_wire.py" "$mode"'
         current = runner.read_text()
         if current.count(anchor) != 1:
             raise ValueError("wire invocation changed")
         runner.write_text(
-            current.replace(anchor, anchor.replace(' "$mode"', ' --all-off "$mode"'))
+            current.replace(anchor, anchor.replace(' "$mode"', f' {option} "$mode"'))
         )
     output = dest / "target/inputs.sha256"
     output.write_text("".join(f"{checksum(p)}  {p}\n" for p in sorted(sealed)))
@@ -110,5 +113,6 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=ROOTS)
     p.add_argument("dest", type=Path)
     p.add_argument("--all-off", action="store_true")
+    p.add_argument("--first-on", action="store_true")
     a = p.parse_args()
-    print(prepare(a.mode, a.dest, all_off=a.all_off))
+    print(prepare(a.mode, a.dest, all_off=a.all_off, first_on=a.first_on))

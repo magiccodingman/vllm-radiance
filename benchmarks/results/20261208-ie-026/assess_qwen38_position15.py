@@ -38,7 +38,7 @@ def view_at(rows, pos):
     return matches[0]
 
 
-def verify(root, mode):
+def verify(root, mode, *, first_on=False):
     import hashlib
 
     run = ROOTS[mode][0]
@@ -66,6 +66,9 @@ def verify(root, mode):
             "b00b67042204e5d3c99d6e39ed4b533c2a9c76ccfa03095ce020fb47e756d703",
         ),
     }[mode]
+    if first_on and mode != "mtp":
+        raise ValueError("only MTP first-on was staged")
+    arms = ["before", "on", "after"] if first_on else ["before", "off", "on", "on", "off", "after"]
     restore = json.loads((root / "restored-stream.json").read_bytes())
     if (
         (root / "exit-status.txt").read_text().strip() != "0"
@@ -74,9 +77,9 @@ def verify(root, mode):
         or restore["content_chunks"] < 1
         or (root / "watchdog-stop").exists()
         or [r["expected"] for r in wires]
-        != [untouched, marked, marked, marked, marked, untouched]
-        or len(wires) != 6
-        or [r["arm"] for r in wires] != ["before", "off", "on", "on", "off", "after"]
+        != [untouched, *([marked] * (len(arms) - 2)), untouched]
+        or len(wires) != len(arms)
+        or [r["arm"] for r in wires] != arms
         or not all(
             r["exact"] and r["mode"] == mode and r["sha256"] == r["expected"]
             for r in wires
@@ -90,26 +93,37 @@ def verify(root, mode):
             filename = f"{name}{rank}.jsonl"
             old = read(archive / filename)
             new = partition(read(capture / filename))
-            if len(new) != 4 or not all(
+            if len(new) != len(arms) - 2 or not all(
                 x["rank"] == rank for group in new for x in group
             ):
                 raise ValueError("four matched worker executions required")
+            on = new[0 if first_on else 1]
+            if first_on:
+                for off_run in ("ie026-qwen38-off-MTP-1duokZXm", "ie026-qwen38-pos15-mtp-final-XowVlqlt"):
+                    if partition(read(root.parent / off_run / "capture/mtp" / filename))[0] != old:
+                        raise ValueError("matched first-OFF historical control changed")
             if name == "rank":
                 if not all(group == old for group in new):
                     raise ValueError(
                         "complete native capture differs from frozen execution"
                     )
             else:
-                if new[0] != old or new[3] != old or new[1] != new[2]:
+                if not first_on and (new[0] != old or new[3] != old or new[1] != new[2]):
                     raise ValueError(
                         "frozen off-arm or repeated on-arm history differs"
                     )
+                if first_on and [r["step"] for r in on] != [r["step"] for r in old]:
+                    raise ValueError("first-ON native step inventory changed")
                 for baseline in old:
                     step = baseline["step"]
-                    records = [x for x in new[1] if x["step"] == step]
+                    records = [x for x in on if x["step"] == step]
                     if len(records) != 1:
                         raise ValueError("missing covered step")
                     ob = records[0]
+                    if first_on:
+                        expected_positions = [14, 15] if step == 1 else baseline["positions"]
+                        if set(ob) != set(baseline) or ob["positions"] != expected_positions:
+                            raise ValueError("first-ON record inventory changed")
                     for p in baseline["positions"]:
                         if name == "layers-rank":
                             ia = ob["positions"].index(p)
@@ -131,7 +145,7 @@ def verify(root, mode):
                             raise ValueError(
                                 "prior GDN state or verifier intervention changed"
                             )
-            bundles[name] = new[1]
+            bundles[name] = on
         g, l = (view_at(bundles[k], 15) for k in ("gdn0-rank", "layers-rank"))
         expected = [15] if mode == "control" else [14, 15]
         if (

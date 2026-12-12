@@ -12,7 +12,9 @@ CHECKS = {
 }
 
 
-def run(mode, output, archive, *, all_off=False):
+def run(mode, output, archive, *, all_off=False, first_on=False):
+    if first_on and (all_off or mode != "mtp"):
+        raise ValueError("first-on requires independent MTP worker")
     prompt = FIXTURES[0]
     if (
         digest(prompt)
@@ -27,6 +29,8 @@ def run(mode, output, archive, *, all_off=False):
         raise ValueError("stale toggle")
     with output.open("x", buffering=1) as out:
         middle = ("off",) * 4 if all_off else ("off", "on", "on", "off")
+        if first_on:
+            middle = ("on",)
         for arm in ("before", *middle, "after"):
             if arm == "on":
                 toggle.touch(exist_ok=False)
@@ -68,5 +72,6 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("archive", type=Path)
     p.add_argument("--all-off", action="store_true")
+    p.add_argument("--first-on", action="store_true")
     a = p.parse_args()
-    run(a.mode, a.output, a.archive, all_off=a.all_off)
+    run(a.mode, a.output, a.archive, all_off=a.all_off, first_on=a.first_on)
