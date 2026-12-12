@@ -200,3 +200,79 @@ def replay_position16_family(packet_root, joint_root, serial_root):
             )
         )
     return result
+
+
+def replay_committed_band(packet_root, joint_root):
+    """Compare compact GDN against each row of the admitted second packet."""
+    from assess_qwen38_committed_packet_capture import grade, load_graded
+    from assess_qwen38_conv_arithmetic import digest
+    from assess_qwen38_later_family_live import assess
+    from replay_qwen38_pos15_packet import verify_committed_packet
+
+    cells = grade(packet_root)
+    assess(joint_root, "control", joint=True)
+    templates = [load(joint_root, "control", 5, rank)[0] for rank in (0, 1)]
+    result = []
+    for cell in cells:
+        packet = load_graded(packet_root, cell)
+        rank, layer, accepted = (packet[k] for k in ("rank", "layer", "accepted"))
+        v = packet["values"]
+        dense, pool = verify_committed_packet(packet, rank, accepted, packet["post"])
+        history = torch.cat((v["history"], v["mixed"].T), dim=1)
+        for offset, position in enumerate(packet["packet"]):
+            entry = {
+                key: v[key]
+                for key in ("weight", "storage_shape", "storage_strides", "mixed_strides")
+            }
+            entry.update(
+                current=v["mixed"][offset],
+                history=history[:, offset:offset + 3].contiguous(),
+                bias=None,
+                accepted=accepted,
+                verifier_offset=offset,
+            )
+            parts = [v[key][offset].reshape(-1) for key in ("q", "k", "v")]
+            expected = torch.cat(parts)
+            serial = dict(
+                templates[rank],
+                **{key: entry[key] for key in ("current", "history", "weight", "bias")},
+            )
+            verifier = replay(entry, parts, "mtp")
+            stock, stock_state = replay(serial, parts, "control", capture_state=True)
+            compact, compact_state = replay(
+                serial, parts, "control", single_row_r4d=True, capture_state=True
+            )
+            next_window = history[:, offset + 1:offset + 4]
+            if any(
+                digest(a) != digest(b)
+                for a, b in (
+                    (verifier, expected),
+                    (compact, expected),
+                    (stock_state, next_window),
+                    (compact_state, next_window),
+                )
+            ):
+                raise ValueError(f"committed convolution replay differs at {(rank, layer, position)}")
+            native_entry = v["packet_entry"] if offset == 0 else pool[offset]
+            result.append(
+                dict(
+                    rank=rank,
+                    layer=layer,
+                    position=position,
+                    accepted=accepted,
+                    stock_differing_words=int(
+                        (stock.view(torch.int16) != expected.view(torch.int16)).sum()
+                    ),
+                    current=digest(entry["current"]),
+                    history=digest(entry["history"]),
+                    weight=digest(entry["weight"]),
+                    stock_output=digest(stock),
+                    verifier_output=digest(verifier),
+                    compact_output=digest(compact),
+                    serial_next=digest(next_window),
+                    recurrence_entry=digest(native_entry),
+                    recurrence_next=packet["post"][offset],
+                    recurrence_output=digest(dense[offset]),
+                )
+            )
+    return result
