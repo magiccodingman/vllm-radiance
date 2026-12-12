@@ -1801,3 +1801,11 @@ where the historical Qwen4 helper also passed a group size. The launcher
 now selects the pinned ungrouped signature for the Qwen3.8 diagnostic
 only, with a CPU argument-binding regression. The guarded retry restored
 streaming inference and released its lease. It yielded no tile result.
+
+The [corrected fixed-tile screen](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer38-norm-fixed-tiles.json)
+preserved the frozen API response and rank traces exactly. One row per
+block reproduced the single-token gated norm result on both ranks.
+Two and four rows per block reproduced the rank-0 result and differed
+on rank 1. This qualifies one focal diagnostic geometry with the
+pinned FLA launch. Held-out geometries, graph execution, and performance
+remain untested for the Qwen3.8 candidate.
