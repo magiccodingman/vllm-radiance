@@ -31,7 +31,7 @@ def signal_prefill(root, rank, positions, digest):
     pending.unlink()
 
 
-def request_completion(root, salt, name, body, url, barrier, request_json):
+def request_completion(root, salt, name, body, url, barrier, request_json, *, scheduler=False):
     """Warm the focal TCP connection and release its identical JSON body on GPU admission."""
     if name == "peer":
         barrier.wait(5)
@@ -57,8 +57,14 @@ def request_completion(root, salt, name, body, url, barrier, request_json):
                 raise TimeoutError("peer prefill admission was not observed")
             time.sleep(.00025)
         signal = json.loads((root / SIGNAL).read_bytes())
-        if (signal["salt"] != salt or signal["rows"] != 128 or signal["rank"] != 0 or
-                signal["stage"] != "layer0-entry" or not re.fullmatch("[0-9a-f]{64}", signal["peer_hidden_sha256"])):
+        if scheduler:
+            from dense_qkvz_scheduler_admission import PEER
+            valid = (signal["stage"] == "scheduler-commit" and signal["rank"] is None
+                     and signal["peer_prompt_sha256"] == PEER)
+        else:
+            valid = (signal["stage"] == "layer0-entry" and signal["rank"] == 0
+                     and re.fullmatch("[0-9a-f]{64}", signal["peer_hidden_sha256"]))
+        if signal["salt"] != salt or signal["rows"] != 128 or not valid:
             raise ValueError("unmatched peer admission signal")
         sent_ns = time.monotonic_ns()
         connection.request("POST", parsed.path, body=data, headers={"Content-Type":"application/json"})
