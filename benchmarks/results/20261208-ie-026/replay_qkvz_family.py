@@ -119,25 +119,25 @@ def replay(checkpoint, captures, rank, profile, layer, native):
                 stock_differing_rows=differing_rows,reference_panel_offsets=panels,cells=cells)
 
 
-def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False):
+def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, layer=2):
     """Replay A12 packed QKVZ, independently check a stratified disputed panel."""
     from verify_layer0_moe_operands import MATCHED, verify_operand
     from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
     root = captures / "observations"
-    receipt_path = root / f"layer2-gdn-weight-qkvz-rank-{rank}.json"
+    receipt_path = root / f"layer{layer}-gdn-weight-qkvz-rank-{rank}.json"
     if receipt_path.is_symlink() or receipt_path.stat().st_mode & 0o077 or receipt_path.stat().st_size > 8192:
         raise ValueError("QKVZ weight receipt has invalid custody")
     receipt = json.loads(receipt_path.read_bytes())
-    weight_cpu = checkpoint_weight(checkpoint, rank, layer=2)
-    if (receipt["rank"] != rank or receipt["layer"] != 2 or receipt["stage"] != "qkvz"
+    weight_cpu = checkpoint_weight(checkpoint, rank, layer=layer)
+    if (receipt["rank"] != rank or receipt["layer"] != layer or receipt["stage"] != "qkvz"
             or receipt["dtype"] != "torch.bfloat16" or receipt["shape"] != list(weight_cpu.shape)
             or receipt["sha256"] != sha(weight_cpu)
             or receipt["stride"] not in ([2048, 1], [1, 6144])):
         raise ValueError("QKVZ loaded checkpoint does not match the bounded receipt")
     groups = []
-    path = root / f"layer2-mixed-gdn-rank-{rank}.jsonl"
+    path = root / f"layer{layer}-mixed-gdn-rank-{rank}.jsonl"
     if path.stat().st_size > 512 * 1024:
         raise ValueError("oversized QKVZ history receipt")
     for event in map(json.loads, path.read_text().splitlines()):
@@ -157,9 +157,16 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False):
     reports = []
     candidate_inputs = {}
     expected_blocks = [(start, min(start + 64, 2164)) for start in range(0, 2164, 64)]
-    for sample in MATCHED:
+    matched = MATCHED
+    if layer == 4:
+        geometry = tuple(group["input"]["rows"] for group in groups)
+        if geometry[:3] != (2164,) * 3 or geometry[3] not in (2164, 2168, 2292) or geometry[4:] != (2292, 2292):
+            raise ValueError("unexpected layer-four QKVZ panel")
+        if geometry[3] == 2292:
+            matched = tuple(range(6))
+    for sample in matched:
         input_record, stock = (groups[sample][stage] for stage in ("input", "qkvz"))
-        verified = verify_operand(captures, rank, sample, input_record, prefix="layer2-gdn")
+        verified = verify_operand(captures, rank, sample, input_record, prefix=f"layer{layer}-gdn")
         rows = 2164 if sample < 3 else 2292
         start = verified["focal_start"]
         if (verified["shape"] != [rows, 2048] or stock["rows"] != rows
@@ -198,7 +205,7 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False):
         key = "solo" if int(baseline[row, col]) & 65535 == exact else (
             "mixed" if int(mixed[row, col]) & 65535 == exact else "neither")
         agreements[key] += 1
-    result = {"layer": 2, "rank": rank, "weight_sha256": receipt["sha256"], "observations": reports,
+    result = {"layer": layer, "rank": rank, "weight_sha256": receipt["sha256"], "observations": reports,
               "disputed_coordinates": count, "independent_disputed_panel": agreements}
     if certified_tiled:
         for i in range(64):
@@ -259,10 +266,10 @@ def main():
     if args.certified_tiled and not args.matched_focal:
         parser.error("--certified-tiled requires --matched-focal")
     if args.matched_focal:
-        if args.layer != 2 or args.profile or not args.native:
-            parser.error("--matched-focal requires --native and layer two with no profiler")
+        if args.profile or not args.native:
+            parser.error("--matched-focal requires --native with no profiler")
         result = {rank: replay_matched_focal(args.checkpoint, args.captures, rank,
-                                             certified_tiled=args.certified_tiled) for rank in (0, 1)}
+                                             certified_tiled=args.certified_tiled, layer=args.layer) for rank in (0, 1)}
     else:
         result = {rank: replay(args.checkpoint, args.captures, rank, args.profile, args.layer, args.native)
                   for rank in (0, 1)}

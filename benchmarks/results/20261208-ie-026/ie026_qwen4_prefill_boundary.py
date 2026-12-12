@@ -18,7 +18,7 @@ MIXED_ROWS = (2164, 2168, 2292)
 FOCAL_PROMPT_SPAN = 2164
 _gdn_scope = None
 _gdn_count = dict.fromkeys((0, 1, 2, 4), 0)
-_layer2_gdn_operand_case = 0
+_gdn_operand_cases = dict.fromkeys((2, 4), 0)
 _mix_count = 0
 _layer1_mix_count = 0
 HC_UP_SITES = {
@@ -113,7 +113,6 @@ def observe(layer, stage, value, positions, sequence_parallel):
 
 def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
-    global _layer2_gdn_operand_case
     if _gdn_scope is None:
         return
     root, rows, coordinates, index, start, layer = _gdn_scope
@@ -137,22 +136,22 @@ def gdn_tap(prefix, stage, value, *, weight=None):
         root / "qsa-gdn-history-enabled"
     ).is_file():
         report["history"] = history_fingerprints(value, start, mix_history_span(root))
-    if layer == 2 and (root / "qsa-layer2-gdn-qkvz-operands-enabled").is_file():
+    if layer in _gdn_operand_cases and (root / f"qsa-layer{layer}-gdn-qkvz-operands-enabled").is_file():
         if stage == "input":
-            if _layer2_gdn_operand_case >= 6 or value.shape != (rows, 2048):
-                raise ValueError("unexpected layer-two GDN packed operand layout")
-            report["operand"] = retain_packed_bf16(root, value, rank, _layer2_gdn_operand_case,
-                                                   stage, prefix="layer2-gdn")
+            if _gdn_operand_cases[layer] >= 6 or value.shape != (rows, 2048):
+                raise ValueError("unexpected GDN packed operand layout")
+            report["operand"] = retain_packed_bf16(root, value, rank, _gdn_operand_cases[layer],
+                                                   stage, prefix=f"layer{layer}-gdn")
             report["focal_start"] = start
-            _layer2_gdn_operand_case += 1
-        if stage == "qkvz" and _layer2_gdn_operand_case == 1:
+            _gdn_operand_cases[layer] += 1
+        if stage == "qkvz" and _gdn_operand_cases[layer] == 1:
             if (weight is None or weight.shape != (6144, 2048) or weight.dtype != torch.bfloat16
                     or value.shape != (rows, 6144)):
                 raise ValueError("unexpected sealed GDN QKVZ descriptor")
             descriptor = {"rank": rank, "layer": layer, "stage": stage,
                           "shape": list(weight.shape), "stride": list(weight.stride()),
                           "dtype": str(weight.dtype), "sha256": mix_digest(weight)}
-            key = root / f"layer2-gdn-weight-qkvz-rank-{rank}.json"
+            key = root / f"layer{layer}-gdn-weight-qkvz-rank-{rank}.json"
             with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
                 print(json.dumps(descriptor, sort_keys=True), file=out)
     label = "mixed-gdn" if layer == 0 else f"layer{layer}-mixed-gdn"
