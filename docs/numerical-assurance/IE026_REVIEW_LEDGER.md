@@ -668,3 +668,26 @@ The staged [all-layer verifier](../../benchmarks/results/20261208-ie-026/stage_q
 On both authenticated checkpoint shards, staged K64 and K128 each matched 54,755,328 CPU-certified BF16 words across M2164 and M2292 using synthetic activations. The held-out peer and restored graph checks passed. K64 took 2.919–3.176 ms, K128 3.207–3.440 ms, and stock 0.448–0.481 ms with weight packing excluded. Use K64 as the experimental exact comparator for this geometry. The synthetic prefix remained invariant under stock while stock differed from the exact reference on 3,050–3,180 words per panel. Live operand replay remains necessary. [Implementation, timings and reproduction](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/e68e80912aef62a24e427a43bf7499af72875ad7/benchmarks/results/20261211-ie026-layer2-gdn)
 
 In a follow-up on the same two checkpoint shards, sparse ninth-product K64 reduced graph replay time by 2–4% against both bracketing exact controls in all four rank/shape combinations. Complete eager timings were mixed, control timings drifted, and sparse increased repair work in every cell. Both routes matched 54,755,328 independent BF16 words each. Sparse added 66,464–67,488 bytes of logical metadata. Retain the original certified K64 comparator for the native replay. Revisit sparse for graph execution if an integrated profile identifies this projection as a bottleneck. [Paired controls and reproduction](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/141ddc32/benchmarks/results/20261211-ie026-layer2-gdn-sparse)
+
+A CPU regression now executes the [staged verifier](../../benchmarks/results/20261208-ie-026/stage_qwen38_attention_trace.py)
+through its marker, hook registration, attention geometry and cleanup. It
+exposed a duplicate-call false pass: the observer stored layer keys as strings
+but checked integer membership. The historical code admitted 17 calls (twice
+at layer 3, once at each other expected layer) and emitted a 16-key receipt.
+The corrected hook rejects the second call. The [PR test](../../tests/test_qwen38_attention_trace_gate.py)
+also rejects position/index, model count, TP, sequence, cache-table, dtype,
+row count and causal mismatches, and missing layers. It exercises an
+unmarked bypass and a valid 16-call marked path. CPU stand-ins exercise
+admission and hook cleanup; they supply no ROCm numerical evidence.
+
+For the next hardware window retain the same image, fixture and unmarked stock
+control above. Rebuild the probe from the same base: changing only the
+duplicate check in the archived generated file gives SHA-256
+`cb78abe41165bb2442d598f9d89d726526d26a6569e092f7ffa277a3dcf3689b`.
+At position 14 require fresh one-time observations at layers 3, 7, …, 63 on
+both TP ranks. Require the exact query/cache gates (including FP8 byte
+storage, block size 2048 and causal lengths 15–18). Preserve separate
+unmarked wire, per-layer stock/paged words and final hidden/logit/token
+evidence, stop on any missing or changed gate, and restore the original
+endpoint. The earlier two-layer intervention first diverged at layer 11 and
+lost 10/48 target tokens. It does not predict an all-layer serving pass.

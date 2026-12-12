@@ -340,3 +340,117 @@ class AttentionTraceGateTests(unittest.TestCase):
         (reference / "capture/mtp/rank1.jsonl").write_text("".join(json.dumps(row) + "\n" for row in trace))
         with self.assertRaisesRegex(ValueError, "changed a frozen verifier record"):
             assess_intermediate_state(self.root, reference)
+
+
+class StagedBatchedVerifierTests(unittest.TestCase):
+    """Run the emitted observer with CPU stand-ins for the installed attention API."""
+
+    def exercise(self, *, positions=(14,), indices=(0,), count=64, tp=2,
+                 geometry=None, hits=tuple(range(3, 64, 4))):
+        from contextlib import contextmanager, ExitStack
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from stage_qwen38_attention_trace import stage_batched_verifier
+
+        class Tensor:
+            dtype = "bf16"
+            shape = (4, 2, 8)
+            def view(self, *shape): return self
+            def reshape_as(self, original): return self
+
+        class Seq(list):
+            def tolist(self): return list(self)
+            def new_tensor(self, values): return values
+
+        class Table:
+            shape = (1, 1)
+            def repeat(self, n, axis): return (n, axis)
+
+        class RocmAttentionImpl:
+            num_kv_heads = 1
+            head_size = 8
+            kv_cache_dtype = "fp8"
+            sinks = alibi_slopes = None
+            sliding_window = (0,)
+            scale = 0.5
+
+        class Qwen3NextAttention:
+            pass
+
+        active = {}
+        modules = {}
+        for i in range(count):
+            def register(hook, key=i):
+                active[key] = hook
+                return SimpleNamespace(remove=lambda: active.pop(key))
+            attention = Qwen3NextAttention()
+            attention.attn = SimpleNamespace(layer_name=i, register_forward_hook=register,
+                                             impl=RocmAttentionImpl(), num_heads=2, head_size=8,
+                                             head_size_v=8, _k_scale=1, _v_scale=1)
+            modules[i] = SimpleNamespace(self_attn=attention)
+        meta = SimpleNamespace(query_start_loc=Seq([0, 4]), seq_lens=Seq([18]),
+                               max_query_len=4, causal=True, block_table=Table())
+        query, output = Tensor(), Tensor()
+        if geometry == "starts": meta.query_start_loc = Seq([0, 3, 4])
+        if geometry == "length": meta.seq_lens = Seq([17])
+        if geometry == "causal": meta.causal = False
+        if geometry == "table": meta.block_table.shape = (2, 1)
+        if geometry == "query_dtype": query.dtype = "fp16"
+        if geometry == "output_rows": output.shape = (3, 2, 8)
+        caches = tuple(SimpleNamespace(shape=shape, element_size=lambda: 1)
+                       for shape in ((1, 2048, 1), (1, 1, 2048)))
+        def context(i):
+            return meta, modules[i].self_attn.attn, object(), None
+        prefix = "vllm.v1.attention.ops."
+        kernel = Mock()
+        imports = {
+            "vllm.model_executor.layers.attention.attention": SimpleNamespace(get_attention_context=context),
+            prefix + "paged_attn": SimpleNamespace(PagedAttention=SimpleNamespace(split_kv_cache=lambda *args: caches)),
+            prefix + "chunked_prefill_paged_decode": SimpleNamespace(chunked_prefill_paged_decode=kernel),
+        }
+        env = dict(contextmanager=contextmanager, ExitStack=ExitStack, ACTIVE=Mock(), fingerprints=lambda *a: [],
+                   torch=SimpleNamespace(distributed=SimpleNamespace(get_world_size=lambda: tp),
+                                         bfloat16="bf16", empty_like=lambda value: Tensor()))
+        source = """@contextmanager
+def hook(frame, indices, modules):
+    handle = None
+    try:
+        with ExitStack() as stack:
+            yield
+    finally:
+        ACTIVE.reset(handle)
+"""
+        exec(compile(stage_batched_verifier(source), "<staged-verifier-fixture>", "exec"), env)
+        frame = dict(positions=list(positions), states={})
+        with patch.dict(sys.modules, imports):
+            try:
+                with env["hook"](frame, list(indices), modules):
+                    for i in hits:
+                        active[i](modules[i].self_attn.attn, (query, None, None), output)
+            finally:
+                self.assertEqual(active, {})
+                env["ACTIVE"].reset.assert_called_once()
+        return frame["states"], kernel
+
+    def test_unmarked_bypass_and_exact_layer_inventory(self):
+        states, kernel = self.exercise(positions=(13,), hits=())
+        self.assertEqual(states, {})
+        kernel.assert_not_called()
+        states, kernel = self.exercise()
+        self.assertEqual(set(states["batched_paged_verifier"]), {str(i) for i in range(3, 64, 4)})
+        self.assertEqual(kernel.call_count, 16)
+        for call in kernel.call_args_list:
+            self.assertEqual(call.kwargs["query_start_loc"], [0, 1, 2, 3, 4])
+            self.assertEqual(call.kwargs["seq_lens"], [15, 16, 17, 18])
+
+    def test_marked_descriptor_and_geometry_fail_closed(self):
+        for kwargs in (dict(positions=(13, 14)), dict(indices=(1,)), dict(count=63), dict(tp=1)):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, "marker or model descriptor"):
+                self.exercise(**kwargs)
+        for geometry in ("starts", "length", "causal", "table", "query_dtype", "output_rows"):
+            with self.subTest(geometry=geometry), self.assertRaisesRegex(ValueError, "attention geometry"):
+                self.exercise(geometry=geometry)
+        with self.assertRaisesRegex(ValueError, "missed a full-attention layer"):
+            self.exercise(hits=tuple(range(3, 60, 4)))
+        with self.assertRaisesRegex(ValueError, "attention geometry"):
+            self.exercise(hits=(3, 3, *range(7, 64, 4)))

@@ -339,7 +339,7 @@ def stage_batched_verifier(source):
                 def batched_attention(index):
                     def apply(core, args, output):
                         metadata, layer, kv_cache, _ = get_attention_context(core.layer_name)
-                        if (index in admitted or layer is not core
+                        if (str(index) in admitted or layer is not core
                                 or type(layer.impl).__name__ != "RocmAttentionImpl"
                                 or metadata.query_start_loc.tolist() != [0, 4]
                                 or metadata.seq_lens.tolist() != [18]
