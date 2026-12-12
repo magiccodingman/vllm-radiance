@@ -9,7 +9,7 @@ import numpy as np
 
 from assess_layer4_native_routes import assess
 from native_layer4_routes import COORDS, STOCK, token_slot_weights
-from replay_layer4_native_routes import canonical_ranks, route_difference
+from replay_layer4_native_routes import canonical_ranks, route_difference, compare_rows
 
 
 def arrays():
@@ -64,6 +64,23 @@ class NativeRouteTests(unittest.TestCase):
         self.assertFalse(changed[0]["expert_set_changed"] or changed[0]["by_expert_weights_changed"])
         self.assertTrue(changed[1]["by_expert_weights_changed"])
         self.assertFalse(changed[1]["expert_set_changed"])
+
+    def test_full_focal_reorder_ties_membership_and_weights(self):
+        ids = np.tile(np.arange(8, dtype=np.int16), (4, 1))
+        weights = np.tile(np.array([4, 4, 3, 3, 2, 2, 1, 1], dtype=np.uint16), (4, 1))
+        other, vals = ids.copy(), weights.copy()
+        other[0, :2] = [1, 0]  # Reorder equally weighted experts.
+        other[1, -1] = 99
+        other[2, -1] = 98
+        vals[2, 0] = 6  # Membership and a shared expert weight both change.
+        vals[3, 2] = 5
+        result = compare_rows((ids, weights), (other, vals))
+        self.assertEqual(result["changed_focal_rows"], {"ordered_ids":[0,1,2], "membership":[1,2],
+                         "order_only_ids":[0], "slot_weights":[2,3],
+                         "shared_expert_weights":[2,3], "expert_weight_map":[1,2,3]})
+        other[1, 3] = other[1, 4]
+        with self.assertRaisesRegex(ValueError, "membership"):
+            compare_rows((ids, weights), (other, vals))
 
     def test_assessor_requires_both_ranks_and_repeatable_native_words(self):
         with TemporaryDirectory() as directory:

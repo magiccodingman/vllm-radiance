@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from native_layer4_routes import audit_route, COORDS, EXACT, STOCK
+from native_layer4_routes import audit_route, COORDS, EXACT, digest, token_slot_weights
 from replay_layer0_moe_projections import load_weight, matches_frozen
 from verify_layer0_moe_operands import groups, verify_operand
 
@@ -41,6 +41,50 @@ def route_difference(a, b):
             "ordered_focal_weights_equal":a["focal_weights_sha256"]==b["focal_weights_sha256"], "witnesses":delta}
 
 
+def focal_arrays(native, start, receipt):
+    """Authenticate the offline row matrices against the existing live receipt fields."""
+    import torch
+    data, gather, scatter = native
+    def host(t):
+        return t.detach().contiguous().cpu().numpy()
+    ids = host(data.topk_ids)
+    weights = token_slot_weights(ids, host(data.gate_scal.view(torch.uint16)),
+                                 host(gather), host(scatter), host(data.expt_hist))
+    ids, weights = ids[start:], weights[start:]
+    if (ids.shape != (2164, 8) or digest(ids) != receipt["focal_ids_sha256"]
+            or digest(weights) != receipt["focal_weights_sha256"]):
+        raise ValueError("native focal custody mismatch")
+    return ids, weights
+
+
+def compare_rows(left, right):
+    """All indices are relative to the first focal row; compare BF16 words by expert ID."""
+    li, lw = left
+    ri, rw = right
+    if (li.ndim != 2 or li.shape[1] != 8 or not len(li)
+            or any(a.shape != li.shape for a in (lw, ri, rw))
+            or any(a.dtype != np.int16 for a in (li, ri))
+            or any(a.dtype != np.uint16 for a in (lw, rw))):
+        raise ValueError("invalid route matrix")
+    def aligned(ids, words):
+        order = np.argsort(ids, axis=1)
+        experts = np.take_along_axis(ids, order, axis=1)
+        if experts.min() < 0 or experts.max() >= 256 or np.any(np.diff(experts, axis=1) == 0):
+            raise ValueError("invalid expert membership")
+        return experts, np.take_along_axis(words, order, axis=1)
+    le, lv = aligned(li, lw)
+    re, rv = aligned(ri, rw)
+    order = np.any(li != ri, axis=1)
+    members = np.any(le != re, axis=1)
+    shared = np.any((le[:, :, None] == re[:, None, :]) & (lv[:, :, None] != rv[:, None, :]), axis=(1, 2))
+    masks = dict(ordered_ids=order, membership=members, order_only_ids=order & ~members,
+                 slot_weights=np.any(lw != rw, axis=1), shared_expert_weights=shared,
+                 expert_weight_map=members | shared)
+    return {"rows": len(li), "changed_focal_rows": {k: np.flatnonzero(v).tolist() for k,v in masks.items()},
+            "digests": {name: {"sorted_membership": digest(ids), "weights_in_expert_order": digest(words)}
+                        for name,ids,words in (("left",le,lv),("right",re,rv))}}
+
+
 def replay(capture, checkpoint, rank, device, live=None):
     import torch
     from aiter.ops.triton.moe.moe_routing import routing, topk
@@ -68,6 +112,7 @@ def replay(capture, checkpoint, rank, device, live=None):
                 or sum(r["rows"]==2292 for r in live_rows)<2):
             raise ValueError("incomplete live native routing controls")
     reports = {}
+    full = {}
     for index in (0,4):
         group = records[index]
         source = group["router-input"]
@@ -81,7 +126,9 @@ def replay(capture, checkpoint, rank, device, live=None):
         gate = rocm_unquantized_gemm_impl(batch,gpu_weight,None)
         if not matches_frozen(gate,start,group["router"]["history"]):
             raise ValueError("stock gate replay did not match every frozen block")
-        stock = audit_route(gate,*routing.routing(gate,8,sm_first=False),start)
+        native = routing.routing(gate,8,sm_first=False)
+        stock = audit_route(gate,*native,start)
+        full[len(data), 'stock'] = focal_arrays(native, start, stock)
         if live is not None:
             matches = [row for row in live_rows if row["rows"] == len(gate)]
             if (not matches or any(any(row[key] != value for key,value in stock.items()) for row in matches)):
@@ -91,12 +138,16 @@ def replay(capture, checkpoint, rank, device, live=None):
             raise ValueError("independent canonical focal digest changed")
         canonical = gate.clone()
         canonical[start:] = torch.from_numpy(exact_words).view(torch.bfloat16).to(gate.device)
-        computed = audit_route(canonical,*routing.routing(canonical,8,sm_first=False),start,
+        native = routing.routing(canonical,8,sm_first=False)
+        computed = audit_route(canonical,*native,start,
                                expected={len(data):EXACT})
+        full[len(data), 'canonical'] = focal_arrays(native, start, computed)
         if any(stock[key] != computed[key] for key in ("peer_logits_sha256","peer_ids_sha256","peer_weights_sha256")):
             raise ValueError("canonical focal substitution changed peer route")
-        reports[len(data)] = {"stock":stock,"canonical":computed,"stock_vs_canonical":route_difference(stock,computed)}
+        reports[len(data)] = {"stock":stock,"canonical":computed,"stock_vs_canonical":route_difference(stock,computed),
+                              "full_focal_stock_vs_canonical":compare_rows(full[len(data), "stock"], full[len(data), "canonical"])}
     return {"rank":rank,"canonical_rank_bounds":canonical_ranks(exact_words), "source":capture.name,"live_corroborated":live is not None,"arms":reports,
+            "full_focal_solo_vs_mixed":{arm: compare_rows(full[2164,arm], full[2292,arm]) for arm in ("stock","canonical")},
             "stock_solo_vs_mixed":route_difference(reports[2164]["stock"],reports[2292]["stock"]),
             "canonical_solo_vs_mixed":route_difference(reports[2164]["canonical"],reports[2292]["canonical"])}
 
