@@ -11,14 +11,26 @@ from assess_qwen38_position15 import read, view_at
 from prepare_qwen38_position15_window import checksum
 
 
-def grade(root):
+DEFAULT_SHA = "fbb7c0afe63024abdaddbb963d28d9ec75d7b64aa6db19e37380776f7991a02d"
+COHORT_SHA = "6c315707d45ce4890e3581993af59131015bc863c7cbdc88570622c66e3f616c"
+NEXT = (8, 9, 10, 12, 13, 14)
+
+
+def grade(root, *, extra=(), manifest=DEFAULT_SHA):
+    from stage_qwen38_gdn_segment_packet import check_extra, MODEL_CONFIG
+
+    check_extra(extra, MODEL_CONFIG)
+    if extra:
+        check(
+            bool(manifest) and manifest != DEFAULT_SHA,
+            "explicit cohort manifest required",
+        )
     root = root.resolve()
     old = root.parent / "ie026-q38-l4-convlive-mtp-6e5bdc72"
     assess(old, "mtp")
     mf = root / "target/inputs.sha256"
     check(
-        checksum(mf)
-        == "fbb7c0afe63024abdaddbb963d28d9ec75d7b64aa6db19e37380776f7991a02d",
+        checksum(mf) == manifest,
         "fresh verifier manifest",
     )
     for line in mf.read_text().splitlines():
@@ -40,6 +52,30 @@ def grade(root):
         and read(root / "mtp.json") == read(old / "mtp.json"),
         "frozen wire or marker",
     )
+    if extra:
+        previous = root.parent / "ie026-q38-gdn56-packet-6JPp7qmS"
+        grade(previous)
+        peer = previous / "capture/mtp"
+        sizes = 0
+        for layer in extra:
+            for rank in (0, 1):
+                for name, max_size in (
+                    (f"rec15-layer{layer}-mtp-rank{rank}.pt", 8 * 1024**2 + 65536),
+                    (f"conv-l{layer}-rank{rank}-pos15.pt", 1024**2),
+                ):
+                    path = cap / name
+                    check(
+                        not path.is_symlink()
+                        and path.is_file()
+                        and not path.stat().st_mode & 0o077
+                        and 0 < path.stat().st_size < max_size,
+                        "unsafe cohort artifact",
+                    )
+                    sizes += path.stat().st_size
+        check(
+            sizes <= len(extra) * 10 * 1024**2,
+            "cohort raw aggregate exceeds 10 MiB per site",
+        )
     results = []
     for rank in (0, 1):
         for prefix in (
@@ -58,7 +94,7 @@ def grade(root):
                     == (rank, 1, [14, 15]),
                     "first width4 packet",
                 )
-                for layer in (5, 6):
+                for layer in extra or (5, 6):
                     en = packet["states"].pop(f"layer{layer}_verifier_entry")
                     ex = packet["states"].pop(f"layer{layer}_verifier_exit")
                     path = cap / f"rec15-layer{layer}-mtp-rank{rank}.pt"
@@ -138,7 +174,7 @@ def grade(root):
                         )
                     )
             check(trace == read(peer / name), "frozen worker transcript " + name)
-    for layer in (5, 6):
+    for layer in extra or (5, 6):
         check(
             len(list(cap.glob(f"rec15-layer{layer}-*.pt"))) == 2
             and len(list(cap.glob(f"conv-l{layer}-*.pt"))) == 2,
@@ -150,5 +186,13 @@ def grade(root):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
+    p.add_argument("--next-cohort", action="store_true")
     a = p.parse_args()
-    print(json.dumps(grade(a.root), indent=2))
+    print(
+        json.dumps(
+            grade(a.root, extra=NEXT, manifest=COHORT_SHA)
+            if a.next_cohort
+            else grade(a.root),
+            indent=2,
+        )
+    )

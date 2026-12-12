@@ -10,7 +10,31 @@ from stage_qwen38_next_conv import stage as passive
 from stage_qwen38_pos15_raw import once
 
 
-def stage(root, tools):
+MODEL_CONFIG = Path("/nvme/lexar-2/ai/models/Qwen3.8-27B-FP8-Qwen/config.json")
+
+
+def check_extra(extra, config):
+    if not extra:
+        return
+    if (
+        checksum(config)
+        != "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc"
+    ):
+        raise ValueError("unverified architecture descriptor")
+    kinds = json.loads(config.read_text())["text_config"]["layer_types"]
+    if (
+        len(kinds) != 64
+        or tuple(sorted(set(extra))) != tuple(extra)
+        or len(extra) > 6
+        or any(i <= 6 or i >= 64 or kinds[i] != "linear_attention" for i in extra)
+    ):
+        raise ValueError(
+            "cohort must contain at most six ordered, distinct later GDN layers"
+        )
+
+
+def stage(root, tools, extra=()):
+    check_extra(extra, MODEL_CONFIG)
     root = root.resolve()
     if root.exists():
         raise ValueError("fresh verifier root required")
@@ -37,6 +61,22 @@ def stage(root, tools):
     packet = once(
         m.read_text(), "hit[2] in (2,4) else None", "hit[2] in (2,4,5,6) else None"
     )
+    if extra:
+        add = ",".join(map(str, extra))
+        sites = ",".join(f'"{i}"' for i in extra)
+        boundary = once(
+            boundary,
+            '("1","2","4","5","6") if capture_only',
+            f'("1","2","4","5","6",{sites}) if capture_only',
+        )
+        boundary = once(
+            boundary, "if layer not in (2,4,5,6):", f"if layer not in (2,4,5,6,{add}):"
+        )
+        packet = once(
+            packet,
+            "hit[2] in (2,4,5,6) else None",
+            f"hit[2] in (2,4,5,6,{add}) else None",
+        )
     mf = target / "inputs.sha256"
     paths = [Path(l.split("  ", 1)[1]) for l in mf.read_text().splitlines()]
     if not {m, b}.issubset(paths):
@@ -54,5 +94,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("fresh", type=Path)
     p.add_argument("tools", type=Path)
+    p.add_argument("--extra", nargs="+", type=int, default=[])
     a = p.parse_args()
-    print(stage(a.fresh, a.tools))
+    print(stage(a.fresh, a.tools, tuple(a.extra)))
