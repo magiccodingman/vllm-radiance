@@ -1576,3 +1576,12 @@ after clearing the first GDN discrepancy on the new packet.
 Layer-3 internals at position 21 still need direct comparison.
 The worker stopped under the guard, restored health and streaming,
 and released the lease.
+
+The [position-21 paired attention and cache shadow](../../benchmarks/results/20261208-ie-026/qwen38-committed21-cache-shadow.json)
+confirmed exact QKV and attention-core input fingerprints, all 22
+causal FP8 key and value entries, and their scales on both ranks.
+The core output differed. Batched paged replay matched serial
+stock exactly on both ranks, and the serial replay reproduced its
+own stock output. Both frozen lanes, rollover captures and the
+expected serial rejection were retained. The guarded all-layer
+successor trial was admitted by this evidence.
