@@ -106,11 +106,56 @@ CACHE_HOOK = """
 """
 
 
+def family_hooks(hooks):
+    """Reuse the qualified paged operator across the verified layer inventory."""
+    begin = hooks.index('                layer, =')
+    end = hooks.index('                    def record', begin)
+    hooks = hooks[:begin] + """                full_layers = tuple(range(3, 64, 4))
+                inventory = {int(match[1]): module for name, module in runner.model.named_modules()
+                             if (match := LAYER.search(name))
+                             and "DecoderLayer" in type(module).__name__}
+                if set(inventory) != set(range(64)):
+                    raise ValueError("committed attention family inventory changed")
+
+                def attention_tap(site, layer_index, stages):
+""" + hooks[end:]
+    hooks = once(
+        hooks,
+        'if role != "mtp" or stages[site] != CAUSAL_ATTENTION17[rank]:',
+        'if role != "mtp" or (layer_index == 3 and stages[site] != CAUSAL_ATTENTION17[rank]):',
+    )
+    begin = hooks.index('                                replacement = output.clone()')
+    end = hooks.index('                        if site == "output":', begin)
+    hooks = hooks[:begin] + """                                replacement = result.reshape_as(output)
+                                stages[site]["causal"] = {
+                                    "stock_rows": fingerprints(output, list(range(n))),
+                                    "applied_rows": fingerprints(replacement, list(range(n))),
+                                }
+                                return replacement
+""" + hooks[end:]
+    hooks = once(hooks, 'f"attention17-rank{rank}.jsonl"', 'f"attention17-family-rank{rank}.jsonl"')
+    hooks = once(hooks, 'packet=packet, stages=stages', 'packet=packet, layer=layer_index, stages=stages')
+    hooks = once(hooks, 'path.stat().st_size > 32768', 'path.stat().st_size > 131072')
+    begin = hooks.index('                for site, module in')
+    return hooks[:begin] + """                for layer_index in full_layers:
+                    attention = inventory[layer_index].self_attn
+                    if type(attention).__name__ != "Qwen3NextAttention":
+                        raise ValueError("committed attention family descriptor changed")
+                    stages = {}
+                    for site, module in (("qkv", attention.qkv_proj), ("core", attention.attn),
+                                         ("output", attention.o_proj)):
+                        tap = attention_tap(site, layer_index, stages)
+                        stack.callback(module.register_forward_hook(tap).remove)
+"""
+
+
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None):
+def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None, family=False):
+    if family and not (role == "mtp" and cache_replay and causal_reference is not None):
+        raise ValueError("family probe requires the authenticated causal verifier")
     source_name, expected = SOURCES[role]
     source = root.parent / source_name
     manifest = source / "target/inputs.sha256"
@@ -190,7 +235,7 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
             '                expected = observed\n'
             '            valid = (',
         ))
-    patched = once(hook_source, anchor, hooks + anchor)
+    patched = once(hook_source, anchor, (family_hooks(hooks) if family else hooks) + anchor)
     compile(patched, str(boundary), "exec")
     entries = []
     for line in manifest.read_text().splitlines():
@@ -223,4 +268,5 @@ if __name__ == "__main__":
     parser.add_argument("verifier_manifest")
     parser.add_argument("--cache-replay", action="store_true")
     parser.add_argument("--causal-reference", type=Path)
+    parser.add_argument("--family", action="store_true")
     print(stage(**vars(parser.parse_args())))
