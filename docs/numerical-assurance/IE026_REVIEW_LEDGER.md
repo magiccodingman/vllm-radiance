@@ -6,6 +6,10 @@ and its successor [!110](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/me
 The original assignment and its amendments govern acceptance. The
 [model qualification matrix](MODEL_QUALIFICATION.md) describes the
 full measured scope and exact pinned images.
+The [A12 targeted upstream refresh](IE026_A12_UPSTREAM_REFRESH.md)
+records the reviewed revisions and which tests or performance questions
+they inform. Flash-Next remains deferred under A12 pending management
+review of a new discriminator.
 
 | Workstream | Verified evidence | Open review gates |
 | --- | --- | --- |
