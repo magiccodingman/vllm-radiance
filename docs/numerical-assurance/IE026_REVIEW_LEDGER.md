@@ -1615,6 +1615,19 @@ limited to the intersection of observed positions. A clean committed
 wire through position 24 cannot establish all-layer or carried-state
 parity at positions 22–24 without a longer paired observer window.
 
+The [serial position-22 rejection](../../benchmarks/results/20261208-ie-026/qwen38-committed22-live-rejection.json)
+passed all seven frozen leading controls and admitted all GDN sites
+through position 21. Position 21 then matched all 64 decoder layers,
+final hidden state, full logits, token and top scores on both ranks.
+Position 22 completed decoder layer 0 before both ranks rejected the
+layer-1 GDN gate inputs `a` and `b`. This is an admission boundary,
+and the first differing operation still needs direct evidence.
+Endpoint health and streaming passed after the guard released the lease.
+The queued verifier extends the observed layer and state window to
+position 22. The existing gate and RMSNorm probes now also support the
+successor packet. The earlier normalization findings motivate this
+capture, with application still limited to the authenticated older cases.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
