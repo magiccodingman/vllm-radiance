@@ -11,7 +11,7 @@ from assess_qwen38_packet_rollover import (
     checksum,
     partition,
 )
-from assess_qwen38_position16_family_joint import wire_panel, bind_p15_slots
+from assess_qwen38_position16_family_joint import bind_p15_slots, committed, wire_panel
 from assess_qwen38_position16_family_capture import GDN, private
 from stage_qwen38_committed_packet_joint import add_successor_contract, build_contract
 from assess_qwen38_committed_packet_capture import PACKET, bind_candidate
@@ -255,9 +255,13 @@ def inspect_rejection(root, manifest, reference):
         completed = row["completed_layers"]
         check(row["rank"] == rank and position in range(PACKET[0], PACKET[-1] + 5) and layer in GDN
               and set(completed) == {str(i) for i in range(layer)}, "rejection binding")
-        layers = verifier[rank][0][position]["layers"]
-        first = next((i for i in range(layer)
-                      if [v[0] for v in completed[str(i)]] != layers[i]), None)
+        observed = verifier[rank][0]
+        layers = observed[position]["layers"] if position in observed else None
+        first = None if layers is None else next(
+            (i for i in range(layer) if [v[0] for v in completed[str(i)]] != layers[i]), None
+        )
+        (reference_arm,) = partition(read(reference / f"capture/mtp/rank{rank}.jsonl"))
+        reference_wire = committed(reference_arm)
         completed_positions = {}
         if position > PACKET[0]:
             cap = root / "capture/control"
@@ -276,18 +280,19 @@ def inspect_rejection(root, manifest, reference):
                       and all(v["admitted"] for v in decision["states"]["segment_admission"].values()),
                       "incomplete GDN operand admission")
                 serial, = (w for event in arm for w in event["rows"] if w["position"] == p)
-                expected = verifier[rank][0][p]
+                expected = reference_wire[p]
                 completed_positions[p] = dict(
-                    exact_decoder_layers=sum(
-                        [v[0] for v in frame["layers"][str(l)]] == expected["layers"][l]
+                    exact_decoder_layers=None if p not in observed else sum(
+                        [v[0] for v in frame["layers"][str(l)]] == observed[p]["layers"][l]
                         for l in range(64)
                     ),
-                    wire={k: serial[k] == expected["wire"][k] for k in (
+                    wire={k: serial[k] == expected[k] for k in (
                         "token", "hidden_sha256", "logits_sha256", "top_ids", "top_scores"
                     )},
                 )
         report.append(dict(rank=rank, position=position, rejected_at_layer=layer,
                            mismatched_operands=row["mismatch"], first_unequal_layer=first,
+                           verifier_decoder_observed=layers is not None,
                            committed_before_rejection=completed_positions))
     return dict(status="rejected", ranks=report)
 
