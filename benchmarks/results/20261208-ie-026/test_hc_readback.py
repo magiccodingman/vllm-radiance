@@ -3,6 +3,7 @@ from copy import deepcopy
 import unittest
 
 from assess_layer3_hc_readback import check_frozen_inputs
+from assess_layer2_recurrence_state import compare_history
 
 
 class HyperconnectionReadbackTest(unittest.TestCase):
@@ -37,3 +38,14 @@ class HyperconnectionReadbackTest(unittest.TestCase):
                     candidate[3]["replay"][field] = None
                 with self.assertRaises(ValueError):
                     check_frozen_inputs("layer4-mlp", candidate, self.frozen)
+
+
+class CausalHistoryTest(unittest.TestCase):
+    def test_identical_invalid_digests_cannot_establish_parity(self):
+        record = {"stage": "mlp-input", "dtype": "bfloat16", "row_shape": [256],
+                  "history": [{"start": 0, "stop": 64, "sha256": "a"*64}]}
+        self.assertEqual(compare_history(record, record, span=64), [])
+        for digest in (None, "", "a"*63, "g"*64, 123):
+            with self.subTest(digest=digest), self.assertRaisesRegex(ValueError, "fingerprint"):
+                record["history"][0]["sha256"] = digest
+                compare_history(record, record, span=64)

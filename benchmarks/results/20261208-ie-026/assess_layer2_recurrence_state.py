@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from assess_layer2_gdn_boundary import capture, compare, wire
@@ -21,6 +22,10 @@ def compare_history(left, right, span=2049):
         actual = [(block["start"], block["stop"]) for block in record["history"]]
         if not expected or actual != expected:
             raise ValueError("incomplete causal history")
+        for block in record["history"]:
+            digest = block.get("sha256")
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError("invalid causal history fingerprint")
     return [(a["start"], a["stop"])
             for a, b in zip(left["history"], right["history"], strict=True)
             if a["sha256"] != b["sha256"]]
