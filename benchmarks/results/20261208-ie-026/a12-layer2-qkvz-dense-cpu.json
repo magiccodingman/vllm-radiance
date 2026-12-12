@@ -1,0 +1,71 @@
+{
+  "capture": "ie026-a12-dense-layer2-qkvz-pair-MV5BUXLd",
+  "cpu_run": "ie026-a12-layer2-qkvz-dense-cpu-KjGI0pJC",
+  "raw_receipt_sha256": "9092f35b49ded377dd25487cc60c89c037525a70492079d483e025a0ae250cd9",
+  "trial_receipt_sha256": "330eb06e1ed22a4bd4a5afdfaba7bdf6d9619785e84b421dbd652eb82eed3ed0",
+  "code_sha256": [
+    "fa1acc71328938e9e1c70febeb176390b1ca16693d547564cc923c438857f3e5  assess_attention_hc_up_intervention.py",
+    "4bc2d848c822d062353d1b0f9d8e9b2c8574c62cdcb6371a67f002f5db861423  assess_dense_qkvz_input.py",
+    "134791680a5da656a6265a2951e1aafe112f26ee66da39510daa8834792ad75b  assess_dense_run_disposition.py",
+    "05a08c93bfde4eb4509a79afd52a6a1f2d5ca8058dd03b1031a738169fa5e10a  assess_layer2_gdn_boundary.py",
+    "05c430177b326ec9484dc23fa251c9979dd201fc860f22b241a6f2faa3bf4636  assess_layer2_recurrence_state.py",
+    "f13d220685a7f468e71269a2dc1181855099281479a22e382f2bb7d7cb7d9de7  certify_dense_qkvz_frames.py",
+    "30069f27706cdb04c94a636613d6252080401ada015069093e316deb37d60473  replay_dense_qkvz_frames.py",
+    "22fb8cf3684788cb33edafa14e8d6d24f1059db7431e67bc5d4e8acb3af88187  stage_dense_qkvz_retention.py",
+    "77e82c4808b820fa7bf24ec7f22307d8df2f9e9e8f9c33120f7cb3f19ae7e136  qwen_r9700_lab/dense_bf16_certificate.py",
+    "bd1c1820613d6f9d041524a2afb6a4299137df7b11209050576f5d4f496178ca  qwen_r9700_lab/bf16_dot_reference.py"
+  ],
+  "scope": "CPU exact focal BF16 QKVZ projection, one dense trajectory at layer 2. Native GPU integration and downstream effects require separate evidence.",
+  "ranks": {
+    "0": {
+      "rows": 2164,
+      "columns": 6144,
+      "K": 2048,
+      "weight_sha256": "e0838b10900d048e3efd9f1e4ca4dc1297292ecc8b3076fc02115cfdf674792a",
+      "input_sha256": "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "words": 13295616,
+      "dense_focal_sha256": "665e7f2ee621fbd4babedc31d1da9fcfb1232126ce9a2d5731b1714f8eb6f858",
+      "integer_fallbacks": 33,
+      "independent_samples": 816,
+      "word_partition": {
+        "all_equal": 13292206,
+        "stock_agree_both_wrong": 1216,
+        "only_solo_wrong": 1043,
+        "only_mixed_wrong": 1024,
+        "all_three_distinct": 127
+      },
+      "solo_word_differences": 2386,
+      "mixed_word_differences": 2367,
+      "stock_solo_mixed_word_differences": 2194,
+      "elapsed_s": 11.76297044500825,
+      "peak_rss_kib": 216380,
+      "as_limit_bytes": 1073741824,
+      "threads": 1
+    },
+    "1": {
+      "rows": 2164,
+      "columns": 6144,
+      "K": 2048,
+      "weight_sha256": "727a079c0040fe13fab6f1ad6a453b2a1fcb8d32e1e84ebdaab7099d31e1e8f4",
+      "input_sha256": "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "words": 13295616,
+      "dense_focal_sha256": "2501af9fb1517ada04bf857e58c7dd68ac1d937586eb65a52edd0e71152e7814",
+      "integer_fallbacks": 36,
+      "independent_samples": 816,
+      "word_partition": {
+        "all_equal": 13292435,
+        "stock_agree_both_wrong": 1085,
+        "only_solo_wrong": 1022,
+        "only_mixed_wrong": 961,
+        "all_three_distinct": 113
+      },
+      "solo_word_differences": 2220,
+      "mixed_word_differences": 2159,
+      "stock_solo_mixed_word_differences": 2096,
+      "elapsed_s": 11.608099133009091,
+      "peak_rss_kib": 216380,
+      "as_limit_bytes": 1073741824,
+      "threads": 1
+    }
+  }
+}
