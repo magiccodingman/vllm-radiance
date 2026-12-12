@@ -295,10 +295,58 @@ def assess(root, role, *, joint=False):
     return result
 
 
+def compare_joint_boundary(root, verifier):
+    """Locate the first remaining difference after both worker histories pass."""
+    from assess_qwen38_attention_trace import focal_value
+    from assess_qwen38_family_conv import row_record
+
+    candidate = assess(root, "control", joint=True)
+    reference = assess(verifier, "mtp")
+    for a, b in zip(candidate, reference, strict=True):
+        rank = a["rank"]
+        check(b["rank"] == rank, "rank mismatch")
+        name = f"layers-rank{rank}.jsonl"
+        left = view_at(
+            partition(read(root / "capture/control" / name))[6], 15
+        )
+        right = view_at(read(verifier / "capture/mtp" / name), 15)
+        li, ri = (frame["positions"].index(15) for frame in (left, right))
+        expected = {str(i) for i in range(64)}
+        check(
+            all(frame["rank"] == rank and set(frame["layers"]) == expected
+                for frame in (left, right))
+            and focal_value(left["embedding"], li) == focal_value(right["embedding"], ri),
+            "decoder witness identity",
+        )
+        unequal = [
+            i for i in range(64)
+            if focal_value(left["layers"][str(i)], li)
+            != focal_value(right["layers"][str(i)], ri)
+        ]
+        control5 = row_record(root, "control", 5, rank)
+        verifier5 = row_record(verifier, "mtp", 5, rank)
+        a.update(
+            unequal_layers=unequal,
+            first_unequal_layer=unequal[0] if unequal else None,
+            layer5_convolution_exact={
+                key: control5[key] == verifier5[key]
+                for key in ("current", "history", "weight", "output_parts")
+            },
+        )
+    return candidate
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("role", choices=["control", "mtp"])
     p.add_argument("root", type=Path)
     p.add_argument("--joint", action="store_true")
+    p.add_argument("--compare-verifier", type=Path)
     a = p.parse_args()
-    print(json.dumps(assess(a.root.resolve(), a.role, joint=a.joint), indent=2))
+    if a.compare_verifier is not None:
+        if a.role != "control" or not a.joint:
+            p.error("--compare-verifier requires control --joint")
+        result = compare_joint_boundary(a.root.resolve(), a.compare_verifier.resolve())
+    else:
+        result = assess(a.root.resolve(), a.role, joint=a.joint)
+    print(json.dumps(result, indent=2))
