@@ -8,7 +8,13 @@ from check_qwen38_mtp_forced_prefix import completion, metric_delta, post
 from qwen38_mtp_wire_capture import FIXTURES, STATS, complete, digest, metric_counts
 
 
-def run(mode, output, archive):
+def measured_completion(prefix, width):
+    before = metric_counts()
+    response = completion(prefix, width)
+    return response, metric_delta(before, metric_counts())
+
+
+def run(mode, output, archive, position_scores=False):
     prompt = FIXTURES[2]
     key = digest(prompt)
     archived = {}
@@ -36,7 +42,12 @@ def run(mode, output, archive):
     cases = {}
     for offset, width in ((1, 1), (1, 4), (24, 4)):
         prefix = prompt_ids + serial["ids"][:offset]
-        first, repeat = completion(prefix, width), completion(prefix, width)
+        if position_scores:
+            (first, first_metrics), (repeat, repeat_metrics) = (
+                measured_completion(prefix, width) for _ in range(2)
+            )
+        else:
+            first, repeat = completion(prefix, width), completion(prefix, width)
         if first != repeat:
             raise ValueError(f"held-out forced replay was unstable at {offset}/{width}")
         cases[f"{offset}/{width}"] = {
@@ -45,6 +56,13 @@ def run(mode, output, archive):
             "scores": digest(first["scores"]),
             "first_ids_match_archived": first["ids"][0] == serial["ids"][offset],
         }
+        if position_scores:
+            if len(first["scores"]) != width:
+                raise ValueError("position score inventory changed")
+            cases[f"{offset}/{width}"].update(
+                score_rows=[digest(row) for row in first["scores"]],
+                request_metrics=[first_metrics, repeat_metrics],
+            )
     with output.open("x") as sink:
         json.dump({"mode": mode, "fixture": key, "natural_exact": True,
                    "natural_metrics": natural_delta, "cases": cases}, sink, indent=2)
@@ -56,4 +74,5 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("control", "mtp"))
     parser.add_argument("output", type=Path)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--position-scores", action="store_true")
     run(**vars(parser.parse_args()))
