@@ -1648,6 +1648,20 @@ tensor-cast mismatch alone therefore cannot reject the stock word.
 The verifier half is needed to identify how this boundary affects the
 paired run.
 
+The [paired layer-1 probe](../../benchmarks/results/20261208-ie-026/qwen38-committed22-layer1-norm-gate.json)
+found identical hidden inputs, residuals, weights and returned sums.
+The sole normalized difference was index 4196 on each rank. It
+propagated to four gate columns on rank 0 and five on rank 1.
+Both gate projections matched the FP64 calculation for their own
+inputs. The [fixed-row GPU replay](../../benchmarks/results/20261208-ie-026/qwen38-committed22-layer1-fixed-row.json)
+reconstructed both stock paths, matched the serial focal word with
+the FP64 candidate in all four layouts and preserved every residual
+word. The FP32 candidate missed the serial word in all four layouts.
+The guarded live intervention authenticates the old norm output,
+substitutes only offset one, and checks the unchanged peer rows and
+returned residual. Its grader also reproduced the archived
+position-18 result byte for byte.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
