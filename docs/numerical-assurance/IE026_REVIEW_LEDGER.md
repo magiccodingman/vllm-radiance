@@ -1833,3 +1833,15 @@ one bounded run, using the preceding logical row's post-state as the
 focal recurrence entry and the verified convolution history. The
 serial lane must still independently match those operands before
 admitting any conditioned reference.
+
+The [GDN tail replay](../../benchmarks/results/20261208-ie-026/qwen38-committed24-tail-native.json)
+authenticated 34 captures from 17 GDN layers on both ranks for committed
+packet `[21, 22, 23, 24]`. The before, intervention, and after wire
+digests matched the frozen panel. The compact native replay matched
+convolution and recurrence exactly in two repeats for every capture.
+The independent wide-beta CPU comparison matched 21 of 34 output rows
+exactly, with worst output relative L2 of `2.48e-5` and worst FP32 next
+state relative L2 of `2.59e-7`. Both guarded runs restored the Qwen4
+experimental endpoint and passed streaming smoke. The subsequent serial
+diagnostic requires each focal operand and predecessor state to pass its
+existing bindings before comparing completed layers and raw logits.
