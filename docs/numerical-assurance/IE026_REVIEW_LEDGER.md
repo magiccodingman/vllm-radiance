@@ -1369,3 +1369,15 @@ streaming passed and the lease was reacquired. The next discriminator
 is a matched layer-14 gate projection trace and independent replay.
 The observed mismatch alone does not identify GEMM dispatch or justify
 changing the recurrent arithmetic.
+
+The [layer-14 gate operand comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-gate.json)
+used the sealed `ie026-q38-gate17-Qrfg7HRi` pair. Both runs preserved
+the respective frozen wires, rollover evidence and serial rejection.
+Weights matched exactly. The 5,120-element projection input differed
+by one BF16 word on each rank, with maximum absolute difference
+0.001953125. Each stock result matched all 48 separately rounded FP64
+outputs on its own operands, and FP64 reproduced the observed differing
+columns. This locates the first measured difference before the gate
+projection. The next comparison must inspect the layer-14 input
+normalization and residual addition against the retained exact layer-13
+outputs. Both lanes completed restoration and released the lease.

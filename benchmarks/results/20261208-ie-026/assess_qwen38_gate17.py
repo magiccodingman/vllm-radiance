@@ -59,16 +59,24 @@ def grade(campaign):
                 and all(t.dtype == torch.bfloat16 for x in (a, b)
                         for t in (x["input"], x["weight"], x["output"])),
                 "gate tensor descriptor")
-        require(torch.equal(a["input"][0].view(torch.int16), b["input"][0].view(torch.int16))
-                and torch.equal(a["weight"].view(torch.int16), b["weight"].view(torch.int16)),
-                "the focal operands are unequal")
-        reference = (a["input"][0].double() @ a["weight"].double().T).to(torch.bfloat16)
+        x, y = a["input"][0], b["input"][0]
+        require(torch.equal(a["weight"].view(torch.int16), b["weight"].view(torch.int16)),
+                "gate projection weight changed")
+        input_differences = (x.view(torch.int16) != y.view(torch.int16)).nonzero().flatten()
+        refs = [
+            (row["input"][0].double() @ row["weight"].double().T)
+            .to(torch.bfloat16).view(torch.int16)
+            for row in (a, b)
+        ]
         scalar, batched = (row["output"][0].view(torch.int16) for row in (a, b))
-        ref = reference.view(torch.int16)
-        report.append(dict(rank=rank, input_exact=True, weight_exact=True,
+        report.append(dict(rank=rank, input_exact=input_differences.numel() == 0,
+                           input_differing_indices=input_differences.tolist(),
+                           input_max_abs=float((x.float() - y.float()).abs().max()),
+                           weight_exact=True,
                            stock_differing_columns=(scalar != batched).nonzero().flatten().tolist(),
-                           serial_vs_fp64_words=int((scalar != ref).sum()),
-                           verifier_vs_fp64_words=int((batched != ref).sum())))
+                           fp64_differing_columns=(refs[0] != refs[1]).nonzero().flatten().tolist(),
+                           serial_vs_own_fp64_words=int((scalar != refs[0]).sum()),
+                           verifier_vs_own_fp64_words=int((batched != refs[1]).sum())))
     return report
 
 
