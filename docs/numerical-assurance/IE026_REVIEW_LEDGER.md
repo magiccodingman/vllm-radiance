@@ -648,3 +648,7 @@ two actual K256 checkpoint shards. The fastest exact K64 candidate
 took 0.364–0.384 ms versus 0.037–0.044 ms for stock. Exact focal
 relocation and graph replay passed. Authentic layer-four operands
 and integrated serving cost remain separate gates.
+
+### Layer-four router arithmetic on workstation GPU 1
+
+Across rank-local checkpoint slices and synthetic activations at M2164 and held-out M2292, five implementations each matched all 1,140,736 CPU-certified BF16 words, including focal-row relocation and graph replay. Stock differed from the reference in 120 and 150 words respectively. The shared synthetic prefix stayed invariant across shapes. Staged K128 took 0.159–0.172 ms versus paired stock at 0.031–0.045 ms. Sparse repair took 0.180 ms on the held-out shape versus 0.163–0.172 ms for its control. These isolated timings cover dense router scores. Native top-eight selection, normalized weights, and end-to-end serving require separate evidence. [Matrix Hail Mary implementation and receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/2346f646612ff4124f2506852736597dd201730d/benchmarks/results/20261211-ie026-router)
