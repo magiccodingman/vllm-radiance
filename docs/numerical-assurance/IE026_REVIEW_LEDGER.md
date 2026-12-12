@@ -1662,6 +1662,17 @@ substitutes only offset one, and checks the unchanged peer rows and
 returned residual. Its grader also reproduced the archived
 position-18 result byte for byte.
 
+The [live position-22 intervention](../../benchmarks/results/20261208-ie-026/qwen38-committed22-layer1-norm-causal.json)
+restored every measured gate column on both ranks. The layer-1
+boundary and scored response changed. Positions 16–20 remained exact
+against the earlier packet reference and position 21 remained exact
+against its attention-corrected reference. The two earlier norm
+receipts, unmarked responses, peer rows and residuals matched.
+Health and streaming passed after lease release. The expanded
+successor capture retains the corrected state for native replay and
+an independent serial comparison. The intervention result alone does
+not establish position-22 serial parity.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
