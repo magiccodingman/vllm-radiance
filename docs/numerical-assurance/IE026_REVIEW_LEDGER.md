@@ -1597,6 +1597,15 @@ the corrected attention outputs to the downstream convolution and
 recurrent-state replay before composing the next live serial trial.
 Endpoint restoration and lease release passed.
 
+The successor trace contains a full packet operand capture but observes
+decoder and carried-state fingerprints only through position 21.
+The serial grader uses the separate corrected verifier for the full
+committed wire, and independently checks that positions 16–20 agree
+byte-for-byte between reference captures. Its decoder comparisons are
+limited to the intersection of observed positions. A clean committed
+wire through position 24 cannot establish all-layer or carried-state
+parity at positions 22–24 without a longer paired observer window.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
