@@ -163,3 +163,33 @@ def test_fixed_norm_qwen38_probe_admits_only_measured_geometry(monkeypatch):
     qwen4 = torch.empty(4, 16, 128, dtype=torch.bfloat16)
     assert supports_fixed_norm(norm, qwen4, qwen4)
     assert not supports_fixed_norm(norm, qwen4, qwen4, qwen38_probe=True)
+
+
+def test_fixed_norm_qwen38_launch_matches_ungrouped_kernel(monkeypatch):
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    torch = pytest.importorskip("torch")
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "native/stock_order"))
+    from fixed_gdn_norm import replay_fixed_norm_tile
+
+    calls = []
+
+    class Kernel:
+        def __getitem__(self, grid):
+            def launch(x, out, weight, bias, gate, mean, rstd, sx, sy, sz, rows,
+                       channels, eps, *, BLOCK_N, ROWS_PER_BLOCK, HAS_BIAS,
+                       HAS_Z, NORM_BEFORE_GATE, IS_RMS_NORM, ACTIVATION, num_warps):
+                calls.append((grid, rows, channels, BLOCK_N, ROWS_PER_BLOCK, ACTIVATION))
+            return launch
+
+    mod = "vllm.third_party.flash_linear_attention.ops.layernorm_guard"
+    monkeypatch.setitem(sys.modules, mod, SimpleNamespace(layer_norm_fwd_kernel=Kernel()))
+    norm = SimpleNamespace(weight=torch.empty(128, dtype=torch.bfloat16), eps=1e-6,
+                           group_size=None, bias=None, norm_before_gate=True,
+                           activation="silu")
+    sample = torch.empty(4, 24, 128, dtype=torch.bfloat16)
+    assert replay_fixed_norm_tile(norm, sample, sample, rows_per_block=2,
+                                  qwen38_probe=True).shape == sample.shape
+    assert calls == [((48, 1), 96, 128, 128, 2, "silu")]
