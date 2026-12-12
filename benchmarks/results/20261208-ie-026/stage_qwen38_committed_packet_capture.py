@@ -8,13 +8,15 @@ from stage_qwen38_pos15_raw import once
 from assess_qwen38_packet_rollover import MANIFEST
 
 
-def stage(root):
+def stage(root, base=None, source_manifest=None):
     root = root.resolve()
-    base = root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
+    if (base is None) != (source_manifest is None):
+        raise ValueError("an alternate verifier requires its exact manifest")
+    base = base.resolve() if base is not None else root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
     mf = base / "target/inputs.sha256"
     if (
         root.exists()
-        or checksum(mf) != MANIFEST["mtp"]
+        or checksum(mf) != (source_manifest or MANIFEST["mtp"])
         or checksum(MODEL_CONFIG)
         != "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc"
     ):
@@ -34,7 +36,7 @@ def stage(root):
         shutil.copytree(
             base / d, root / d, ignore=shutil.ignore_patterns("__pycache__")
         )
-    for n in ("generated.py", "stream.py", "run.sh"):
+    for n in ("stream.py", "run.sh"):
         shutil.copy2(base / n, root / n)
     (root / "capture/mtp").mkdir(parents=True, mode=0o700)
     t = root / "target"
@@ -69,9 +71,13 @@ def stage(root):
     for ln in mf.read_text().splitlines():
         _, name = ln.split("  ", 1)
         path = Path(name)
-        paths.append(
-            root / path.relative_to(base) if path.is_relative_to(base) else path
-        )
+        if path.is_relative_to(base):
+            destination = root / path.relative_to(base)
+            if not destination.exists():
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, destination)
+            path = destination
+        paths.append(path)
     if not {m, b}.issubset(paths):
         raise ValueError("unsealed capture")
     mf = t / "inputs.sha256"
@@ -83,4 +89,6 @@ def stage(root):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    print(stage(p.parse_args().root))
+    p.add_argument("--base", type=Path)
+    p.add_argument("--source-manifest")
+    print(stage(**vars(p.parse_args())))

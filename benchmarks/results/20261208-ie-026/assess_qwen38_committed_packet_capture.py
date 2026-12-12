@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import torch
-from assess_qwen38_packet_rollover import grade as original, read, check, checksum
+from assess_qwen38_packet_rollover import bind, grade as original, partition, read, check, checksum
 from assess_qwen38_position16_family_capture import GDN, private, digest
 
 MANIFEST = "61989f8bf0476a10a3d4e54296f93006c30b2dd23b623b5754deb2138b6f3af9"
@@ -45,12 +45,20 @@ def load_graded(root, receipt):
     return rec
 
 
-def grade(root):
+def grade(root, reference=None, capture_manifest=None):
     root = root.resolve()
-    old = root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
-    bound = original(old, "mtp")
+    check((reference is None) == (capture_manifest is None), "paired capture provenance")
+    old = reference or root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
+    if reference is None:
+        bound = original(old, "mtp")
+    else:
+        peer = old / "capture/mtp"
+        bound = []
+        for rank in (0, 1):
+            (marked,) = partition(read(peer / f"rank{rank}.jsonl"))
+            bound.append(bind(read(peer / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp"))
     mf = root / "target/inputs.sha256"
-    check(checksum(mf) == MANIFEST, "unsealed source")
+    check(checksum(mf) == (capture_manifest or MANIFEST), "unsealed source")
     for line in mf.read_text().splitlines():
         h, p = line.split("  ", 1)
         check(checksum(Path(p)) == h, "source drift")
@@ -179,4 +187,6 @@ def grade(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    print(json.dumps(grade(parser.parse_args().root), indent=2))
+    parser.add_argument("--reference", type=Path)
+    parser.add_argument("--capture-manifest")
+    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
