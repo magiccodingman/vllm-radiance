@@ -1535,3 +1535,24 @@ control and logs the affected token and score indices if it drifts
 again. A preliminary retry was stopped before GPU admission by the
 manifest check. The active fresh retry
 `ie026-q38-post-norm18-retry-VmsbvOg9` seals the instrumented checker.
+
+The [fresh live serial comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed17-20-live-parity.json)
+passed all 16 wire arms and both application repeats. Every committed
+position from 17 through 20 matched all 64 decoder layers, final hidden
+state, full logits, token and recorded top scores on both ranks.
+All 48 registered GDN sites admitted the exact operands, convolution
+update and recurrent state per position and rank. The instrumented
+unmarked before arm matched the frozen stock wire. Inspection of the
+earlier drift run found identical container commands, environment
+values, image and device limits. The only changed mounted source was
+the sealed reference payload within the GDN observer. The cause of
+the isolated stock-control drift remains unverified.
+
+At the next packet, committed position 21 was outside the applied
+serial band. Both ranks matched the layer-zero entry state, projected
+operands and logical convolution inputs. The split convolution then
+differed, followed by recurrence, decoder output and raw logits.
+This is the same first differing operation observed at position 17,
+with a later packet placement. Extend the guarded scheduling and
+native replay across that packet boundary before changing arithmetic
+again. Endpoint health and streaming passed and the lease was released.
