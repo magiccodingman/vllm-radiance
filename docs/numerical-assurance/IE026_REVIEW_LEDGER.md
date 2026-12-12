@@ -1905,3 +1905,16 @@ the first packet and records the later one outside the output window.
 It regraded the original captures without additional inference. The
 experimental endpoint passed health and streaming restoration and
 the ai-deploy lease was released.
+
+The [layer-zero GDN substage trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-gdn0.json)
+reproduced the frozen wire, decoder comparisons, and raw verifier
+traces. Both ranks matched at every measured site for the initial row.
+For context positions 12–14, the input, QKVZ and BA projections, and
+Z gate matched on both ranks. The GDN core return was the first
+unequal observed output, followed by gated norm and output projection.
+The serial arm captured the packed convolution output while the
+verifier captured split Q/K/V. Those distinct layouts leave the
+convolution boundary and recurrence inputs unresolved. The existing
+split and consumed-history observers can distinguish them on the same
+held-out packet before any arithmetic change. The run restored health
+and streaming inference and released the lease.
