@@ -71,7 +71,7 @@ def paired_timing(operations, left, right):
             for name, values in samples.items()}
 
 
-def replay(root, timing=False):
+def replay(root, timing=False, position=17, layer=14):
     results = []
     for rank in (0, 1):
         device = torch.device(f"cuda:{rank}")
@@ -79,17 +79,28 @@ def replay(root, timing=False):
         if torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("expected physical gfx1201 rank")
         records = [
-            torch.load(root.with_name(f"{root.name}-{role}") / f"capture/{role}/norm17-l14-rank{rank}.pt",
+            torch.load(root.with_name(f"{root.name}-{role}") / f"capture/{role}/norm{position}-l{layer}-rank{rank}.pt",
                        weights_only=True)
             for role in ("control", "mtp")
         ]
+        control, verifier = records
+        packet = verifier["packet"]
+        if (
+            (control["rank"], control["role"], control["packet"]) != (rank, "control", [position])
+            or (verifier["rank"], verifier["role"]) != (rank, "mtp")
+            or len(packet) != 4
+            or packet != list(range(packet[0], packet[0] + 4))
+            or position not in packet
+        ):
+            raise ValueError("wrong committed normalization witness")
+        focal_row = packet.index(position)
         a, b = [row["operands"] for row in records]
         eps = records[0]["eps"]
-        if eps != records[1]["eps"] or any(words(a[key][0], b[key][0])
+        if eps != records[1]["eps"] or any(words(a[key][0], b[key][focal_row])
                                            for key in ("hidden", "residual", "added"))                 or words(a["weight"], b["weight"]):
             raise ValueError("unmatched retained focal operands")
         x, residual, weight = [b[k].to(device) for k in ("hidden", "residual", "weight")]
-        serial, grouped = a["normalized"][0], b["normalized"][0]
+        serial, grouped = a["normalized"][0], b["normalized"][focal_row]
 
         def stock(left, right):
             # This is the installed GemmaRMSNorm.forward_native residual path.
@@ -107,7 +118,11 @@ def replay(root, timing=False):
             normalized = ir.ops.rms_norm(round_residual, weight.float() + 1, eps)
             return normalized, round_residual
 
-        if words(stock(x[:1], residual[:1])[0][0].cpu(), serial)                 or words(stock(x, residual)[0][0].cpu(), grouped):
+        focal_slice = slice(focal_row, focal_row + 1)
+        if (
+            words(stock(x[focal_slice], residual[focal_slice])[0][0].cpu(), serial)
+            or words(stock(x, residual)[0][focal_row].cpu(), grouped)
+        ):
             raise ValueError("stock reconstruction failed")
         by_candidate = {}
         for name, operation in (
@@ -118,8 +133,9 @@ def replay(root, timing=False):
             ("rounded_residual_negative", rounded_reference),
         ):
             cases = []
-            for order in ([0], [0, 1, 2, 3], [1, 2, 3, 0], [3, 2, 0, 1, 1, 2, 3, 0]):
-                focal = order.index(0)
+            relocated = [i for i in range(4) if i != focal_row] + [focal_row]
+            for order in ([focal_row], [0, 1, 2, 3], relocated, [3, 2, 0, 1, 1, 2, 3, 0]):
+                focal = order.index(focal_row)
                 out, added = operation(x[order], residual[order])
                 expected, expected_added = reference(
                     x[order].cpu(), residual[order].cpu(), weight.cpu(), eps, torch.float64
@@ -140,7 +156,7 @@ def replay(root, timing=False):
             }
             result["operation_timing"] = {
                 str(n): paired_timing(operations, x[order], residual[order])
-                for n, order in ((1, [0]), (4, [0, 1, 2, 3]), (8, [0, 1, 2, 3] * 2))
+                for n, order in ((1, [focal_row]), (4, [0, 1, 2, 3]), (8, [0, 1, 2, 3] * 2))
             }
         results.append(result)
     return results
@@ -150,5 +166,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--timing", action="store_true")
+    parser.add_argument("--position", type=int, default=17)
+    parser.add_argument("--layer", type=int, default=14)
     with torch.inference_mode():
         print(json.dumps(replay(**vars(parser.parse_args())), indent=2))
