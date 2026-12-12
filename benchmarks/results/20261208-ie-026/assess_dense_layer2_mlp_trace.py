@@ -1,6 +1,8 @@
 """Grade observer-on versus the sealed dense trajectory and report newly sampled full histories."""
 import argparse
 import json
+import re
+from hashlib import sha256
 from pathlib import Path
 
 from assess_dense_qkvz_causal import check, line_records, require
@@ -21,6 +23,8 @@ def summarize(records, stages, rank):
         hist=rec["history"]
         require([(b["start"],b["stop"]) for b in hist]==[(start,min(start+64,2164)) for start in range(0,2164,64)],
                 "missing full focal block boundaries")
+        require(all(set(b)=={"start","stop","sha256"} and isinstance(b["sha256"],str)
+                    and re.fullmatch("[0-9a-f]{64}",b["sha256"]) for b in hist),"missing or malformed block digest")
         if wave in (1,2):
             require(hist==records[idx]["history"],"solo repeat drift")
         if wave in (4,5):
@@ -31,11 +35,19 @@ def summarize(records, stages, rank):
     return result
 
 
+def authenticated_streams(control, expected="58e8aaab800f5dac5acf94db2249f376e566233e186ddcec3730e2d0301e2b50"):
+    paths=sorted((control/"observations").glob("*.jsonl"))
+    require(all(p.is_file() and not p.is_symlink() for p in paths),"invalid frozen stream")
+    manifest="".join(p.name+" "+sha256(p.read_bytes()).hexdigest()+"\n" for p in paths)
+    require(sha256(manifest.encode()).hexdigest()==expected,"frozen stream inventory or content changed")
+    return paths
+
+
 def assess(run, control, frozen):
     result=check(run,frozen,"candidate")
     # Every prior complete tensor/observer stream is reproduced by the observer arm.
     exact=[]
-    for path in (control/"observations").glob("*.jsonl"):
+    for path in authenticated_streams(control):
         ref=line_records(control,path.name)
         require(ref==line_records(run,path.name),f"observer changed prior stream {path.name}")
         exact.append(path.name)
