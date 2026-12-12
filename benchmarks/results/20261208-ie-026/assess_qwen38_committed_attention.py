@@ -19,7 +19,7 @@ def json_lines(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def verify_lane(campaign, role):
+def verify_lane(campaign, role, source=None):
     root = campaign.with_name(f"{campaign.name}-{role}")
     manifest = root / "target/inputs.sha256"
     expected = (campaign / f"{role}.manifest").read_text().strip()
@@ -30,7 +30,7 @@ def verify_lane(campaign, role):
     stream = json.loads((root / "restored-stream.json").read_bytes())
     require(stream["done"] and stream["finish_events"] == 1 and stream["content_chunks"] > 0,
             "endpoint restoration")
-    prior = root.parent / SOURCES[role][0]
+    prior = source or root.parent / SOURCES[role][0]
     controls = json_lines(root / f"{role}.json")
     frozen = json_lines(prior / f"{role}.json")
     require(controls == frozen, "frozen wire receipts changed")
@@ -40,42 +40,44 @@ def verify_lane(campaign, role):
     return root
 
 
-def read_stage(root, role, rank):
-    path = root / f"capture/{role}/attention17-rank{rank}.jsonl"
+def read_stage(root, role, rank, start=17):
+    path = root / f"capture/{role}/attention{start}-rank{rank}.jsonl"
     rows = json_lines(path)
     require(rows and len(rows) <= 4 and all(row == rows[0] for row in rows), "unstable stage receipts")
     row = rows[0]
     require(
         row["role"] == role
         and row["rank"] == rank
-        and row["packet"] == ([17] if role == "control" else [17, 18, 19, 20])
+        and row["packet"] == ([start] if role == "control" else list(range(start, start + 4)))
         and tuple(row["stages"]) == STAGES,
         "unbound stage row",
     )
     return row["stages"]
 
 
-def grade(campaign, reference_campaign=None):
-    control = verify_lane(campaign, "control")
-    verifier = verify_lane(campaign, "mtp")
+def grade(campaign, reference_campaign=None, start=17, control_source=None, verifier_source=None):
+    require(start == 17 or (control_source is not None and verifier_source is not None),
+            "successor probe requires both frozen lanes")
+    control = verify_lane(campaign, "control", control_source)
+    verifier = verify_lane(campaign, "mtp", verifier_source)
     report = []
     for rank in (0, 1):
-        prior = campaign.parent / SOURCES["mtp"][0]
+        prior = verifier_source or campaign.parent / SOURCES["mtp"][0]
         rollover = f"capture/mtp/rollover-rank{rank}.jsonl"
         require(json_lines(verifier / rollover) == json_lines(prior / rollover),
                 "verifier rollover fidelity")
-        a, b = read_stage(control, "control", rank), read_stage(verifier, "mtp", rank)
+        a, b = read_stage(control, "control", rank, start), read_stage(verifier, "mtp", rank, start)
         rejection = json.loads(
             (control / f"capture/control/rejected-band-rank{rank}.json").read_bytes()
         )
         require(
             (rejection["position"], rejection["layer"], rejection["rank"])
-            == (17, 4, rank)
+            == (start, 4, rank)
             and rejection["mismatch"] == ["current", "a", "b"],
             "first live GDN rejection changed",
         )
         prior_reject = json.loads(
-            (campaign.parent / SOURCES["control"][0]
+            ((control_source or campaign.parent / SOURCES["control"][0])
              / f"capture/control/rejected-band-rank{rank}.json").read_bytes()
         )
         require(
@@ -100,7 +102,8 @@ def grade(campaign, reference_campaign=None):
                 )
         result = dict(rank=rank, stages=stages)
         if "cache" in a["core"] or "cache" in b["core"]:
-            require(reference_campaign is not None, "cache replay requires frozen passive receipts")
+            require(reference_campaign is not None or start != 17,
+                    "position-17 cache replay requires frozen passive receipts")
             require(stages["core"]["inputs"], "cache comparison requires matched core inputs")
             result["fp8_cache"] = {
                 field: a["core"]["cache"][field] == b["core"]["cache"][field]
@@ -119,4 +122,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
     parser.add_argument("--reference-campaign", type=Path)
+    parser.add_argument("--start", type=int, choices=(17, 21), default=17)
+    parser.add_argument("--control-source", type=Path)
+    parser.add_argument("--verifier-source", type=Path)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

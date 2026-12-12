@@ -153,11 +153,17 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None, family=False):
+def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None, family=False,
+          start=17, source=None):
+    if start != 17 and (source is None or causal_reference is not None or family):
+        raise ValueError("successor probe requires a sealed alternate source and passive mode")
     if family and not (role == "mtp" and cache_replay and causal_reference is not None):
         raise ValueError("family probe requires the authenticated causal verifier")
     source_name, expected = SOURCES[role]
-    source = root.parent / source_name
+    if source is None:
+        source = root.parent / source_name
+    else:
+        expected = verifier_manifest
     manifest = source / "target/inputs.sha256"
     if checksum(manifest) != (expected or verifier_manifest):
         raise ValueError("unexpected predecessor manifest")
@@ -235,6 +241,14 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
             '                expected = observed\n'
             '            valid = (',
         ))
+    if start != 17:
+        hooks = (hooks.replace('[17] if role == "control" else [17, 18, 19, 20]',
+                               f'[{start}] if role == "control" else {list(range(start, start + 4))}')
+                 .replace("end = 17 + n", f"end = {start} + n")
+                 .replace("range(18, end", f"range({start + 1}, end")
+                 .replace("length=18,", f"length={start + 1},")
+                 .replace(":18", f":{start + 1}")
+                 .replace("attention17-rank", f"attention{start}-rank"))
     patched = once(hook_source, anchor, (family_hooks(hooks) if family else hooks) + anchor)
     compile(patched, str(boundary), "exec")
     entries = []
@@ -269,4 +283,6 @@ if __name__ == "__main__":
     parser.add_argument("--cache-replay", action="store_true")
     parser.add_argument("--causal-reference", type=Path)
     parser.add_argument("--family", action="store_true")
+    parser.add_argument("--start", type=int, choices=(17, 21), default=17)
+    parser.add_argument("--source", type=Path)
     print(stage(**vars(parser.parse_args())))
