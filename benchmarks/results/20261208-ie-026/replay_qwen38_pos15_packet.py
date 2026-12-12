@@ -3,7 +3,7 @@
 import argparse, json
 from pathlib import Path
 import torch
-from assess_qwen38_pos15_recurrent import qualify
+from assess_qwen38_pos15_recurrent import qualify, raw_name
 from assess_qwen38_conv_arithmetic import digest
 from radiance_gdn import recurrent_update
 from vllm.third_party.flash_linear_attention.ops import (
@@ -11,13 +11,13 @@ from vllm.third_party.flash_linear_attention.ops import (
 )
 
 
-def replay(control, mtp, rank):
+def replay(control, mtp, rank, layer=0):
     for mode, root in (("control", control), ("mtp", mtp)):
-        qualify(root, mode)
+        qualify(root, mode, layer)
 
     def load(root, mode):
         return torch.load(
-            root / "capture" / mode / f"rec15-{mode}-rank{rank}.pt",
+            root / "capture" / mode / raw_name(mode, rank, layer),
             weights_only=True,
             map_location="cpu",
         )
@@ -131,6 +131,7 @@ def replay(control, mtp, rank):
     switched, state = target(v["entry_state"])
     return {
         "rank": rank,
+        "layer": layer,
         "full_packet_and_prefix_exact": True,
         "serial_exact": True,
         "effective_entries_equal": digest(t["entry_state"]) == digest(v["entry_state"]),
@@ -147,5 +148,6 @@ if __name__ == "__main__":
     p.add_argument("control", type=Path)
     p.add_argument("mtp", type=Path)
     p.add_argument("rank", type=int, choices=(0, 1))
+    p.add_argument("--layer", type=int, choices=(0, 1), default=0)
     a = p.parse_args()
-    print(json.dumps(replay(a.control, a.mtp, a.rank)))
+    print(json.dumps(replay(a.control, a.mtp, a.rank, a.layer)))

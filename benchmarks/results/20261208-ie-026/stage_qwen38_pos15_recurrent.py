@@ -8,17 +8,32 @@ from stage_qwen38_pos15_raw import once
 from prepare_qwen38_position15_window import prepare, checksum
 
 
-def stage(mode, d):
+def stage(mode, d, layer=0):
+    if layer not in (0, 1):
+        raise ValueError("unqualified recurrence descriptor")
     d = d.resolve()
-    if mode == "control":
+    if layer == 1:
+        if mode == "control":
+            from stage_qwen38_family_live import stage as family
+
+            family(d)
+        else:
+            from stage_qwen38_family_conv import stage as family
+
+            family(mode, d)
+    elif mode == "control":
         prepare_target(d)
     else:
         prepare("mtp", d, first_on=True)
     t = d / "target"
     boundary = t / "ie026_gdn_boundary.py"
-    if (
-        checksum(boundary)
-        != "114f17270a3019a74190eba032402723843a75804c49e46d359925f70a1d6142"
+    if checksum(boundary) != (
+        "114f17270a3019a74190eba032402723843a75804c49e46d359925f70a1d6142"
+        if layer == 0
+        else {
+            "control": "d4b52ac4463738fa980737adae7fb255a72a40e221597084f748478a34d06869",
+            "mtp": "23c957e79d63bf6a00f7444348552fab44ab44749dbae5a21f678c898e1973ea",
+        }[mode]
     ):
         raise ValueError("unrecognized capture module")
     existing = Path(__file__).with_name("qwen38_recurrent_capture.py").read_text()
@@ -36,26 +51,32 @@ def stage(mode, d):
     )
     if mode == "control":
         p = t / "qwen_gdn_linear_attn.py"
-        if (
-            checksum(p)
-            != "4507fbac7e1d2add9e527a2dd32f46891617bd8d8f3dbab8c27de7bf34a70738"
+        if checksum(p) != (
+            "4507fbac7e1d2add9e527a2dd32f46891617bd8d8f3dbab8c27de7bf34a70738"
+            if layer == 0
+            else "9da70a81ef48df2e01de89cea7a23ff7642cb311c9f9b27ffdcf4507947797b0"
         ):
             raise ValueError("unrecognized serial candidate")
         s = p.read_text()
         begin = s.index("        pos15 = (frame is not None")
         end = s.index("    def _forward_core_decode_spec_fused_norm", begin)
         body = s[begin:end]
+        anchor = (
+            "        if apply_pair:\n            from radiance_gdn import _gate_params"
+            if not layer
+            else '        joint = apply_pos15 and Path("/ie026-capture/pos15-recurrent-apply").exists()'
+        )
         body = once(
             body,
-            "        if apply_pair:\n            from radiance_gdn import _gate_params",
+            anchor,
             """        if apply_pos15:
             from ie026_gdn_boundary import save_recurrent15
             focal_slot = int(non_spec_state_indices_tensor[0])
             if not 0 < focal_slot < len(ssm_state) or tuple(ssm_state[focal_slot].shape) != (24,128,128):
                 raise ValueError("wrong serial state geometry")
             focal_entry = ssm_state[focal_slot].detach().cpu().clone()
-        if apply_pair:
-            from radiance_gdn import _gate_params""",
+"""
+            + anchor,
         )
         body = once(
             body,
@@ -67,12 +88,24 @@ def stage(mode, d):
         return
 """,
         )
+        if layer:
+            body = once(
+                body,
+                "        if apply_pos15:\n            from ie026_gdn_boundary import save_recurrent15",
+                "        if family_apply:\n            from ie026_gdn_boundary import save_recurrent15",
+            )
+            body = once(
+                body,
+                "        if apply_pos15:\n            save_recurrent15",
+                "        if family_apply:\n            save_recurrent15",
+            )
         p.write_text(s[:begin] + body + s[end:])
     else:
         p = t / "radiance_gdn_observed.py"
-        if (
-            checksum(p)
-            != "6fb48b97da57a4418201f52819422444e732d24d63a7bc9f38a188bb660620d0"
+        if checksum(p) != (
+            "6fb48b97da57a4418201f52819422444e732d24d63a7bc9f38a188bb660620d0"
+            if layer == 0
+            else "e3453be20b017a1c45ebaa3f6206aca5f8508c4f155326b791d0a0b9347cc9a1"
         ):
             raise ValueError("unrecognized verifier")
         s = p.read_text()
@@ -113,7 +146,36 @@ def stage(mode, d):
             "            self._radiance_normed = True",
             "            did_fuse=True\n            self._radiance_normed = True",
         )
+        if layer:
+            body = once(
+                body,
+                "marked_frame=conv_active(self.prefix)",
+                "marked_frame=layer1(self.prefix)",
+            )
+            body = once(
+                body,
+                'marked_frame["positions"] == [14,15]',
+                'marked_frame["positions"] == [15]',
+            )
+            body = once(
+                body,
+                'tuple(marked_frame["indices"])!=(0,1)',
+                'tuple(marked_frame["indices"])!=(1,)',
+            )
         p.write_text(s[:start] + body + s[end:])
+    if layer:
+        text = boundary.read_text()
+        text = once(
+            text,
+            'f"rec15-{mode}-rank{rank}.pt"',
+            f'f"rec15-layer{layer}-{{mode}}-rank{{rank}}.pt"',
+        )
+        text = once(
+            text,
+            "position=15,\n                slots=slots,",
+            f"position=15, layer={layer},\n                slots=slots,",
+        )
+        boundary.write_text(text)
     for path in (boundary, p):
         compile(path.read_text(), str(path), "exec")
     manifest = t / "inputs.sha256"
@@ -129,5 +191,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("control", "mtp"))
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     args = parser.parse_args()
-    print(stage(args.mode, args.dest))
+    print(stage(args.mode, args.dest, args.layer))
