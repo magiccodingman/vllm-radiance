@@ -48,7 +48,12 @@ def bind(group, cap, ordinal, rank, joint, second, expected):
     return st
 
 
-def assess(root, contract):
+def assess(
+    root,
+    contract,
+    *,
+    manifest_sha="e96428edac3d6f29b467f2f564b13d0275824b60977b3ec811f393304e0f2efd",
+):
     root = root.resolve()
     s = root.parent
     source = s / "ie026-q38-l2conv-yOOGtjSN"
@@ -56,8 +61,7 @@ def assess(root, contract):
     mf = root / "target/inputs.sha256"
     stream = json.loads((root / "restored-stream.json").read_bytes())
     if (
-        checksum(mf)
-        != "e96428edac3d6f29b467f2f564b13d0275824b60977b3ec811f393304e0f2efd"
+        checksum(mf) != manifest_sha
         or checksum(contract)
         != "eeebf5dd8a64fc44504ec86e3f735631818601603775bf2a1b15f9e305c509e5"
         or (root / "exit-status.txt").read_text().strip() != "0"

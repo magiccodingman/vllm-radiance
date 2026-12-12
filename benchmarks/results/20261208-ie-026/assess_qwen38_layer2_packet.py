@@ -9,7 +9,11 @@ from assess_qwen38_position15 import read, view_at
 from prepare_qwen38_position15_window import checksum
 
 
-def qualify(root):
+def qualify(
+    root,
+    *,
+    manifest_sha="4efef53fdbd84a67b912630089c23b226001fd22c46ceb9b30644f143d5c1af4",
+):
     root = root.resolve()
     old = root.parent / "ie026-q38-familyconv-mtp-aaShkUFM"
     cap = root / "capture/mtp"
@@ -17,8 +21,7 @@ def qualify(root):
     mf = root / "target/inputs.sha256"
     stream = json.loads((root / "restored-stream.json").read_bytes())
     if (
-        checksum(mf)
-        != "4efef53fdbd84a67b912630089c23b226001fd22c46ceb9b30644f143d5c1af4"
+        checksum(mf) != manifest_sha
         or (root / "exit-status.txt").read_text().strip() != "0"
         or (root / "watchdog-stop").exists()
         or not stream["done"]
