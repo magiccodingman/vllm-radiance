@@ -151,7 +151,18 @@ from M2164 at 1,255 BF16 coordinates across 34 history blocks per rank.
 67 differences were in the first 128 focal rows. The full-span reference
 plan gives the same expected focal output digest for both geometries and
 ranks. One submitted pair scheduled separately, so this result covers two
-matched mixed waves. Downstream score recovery requires a live test.
+matched mixed waves.
+
+The [live layer-four MLP readback](../../benchmarks/results/20261208-ie-026/a12-layer4-mlp-hc-joint.json)
+verified the sealed word substitutions on both ranks. In two matched
+M2292 waves all focal blocks agreed through the combine output and the
+model's MLP input. The MLP output differed in 33 of 34 history blocks
+in each wave on each rank. All 32 selected focal logprobs still differed
+(maximum absolute delta 0.0015423343), with exact greedy tokens, text,
+finish and frozen peer results. One other submission executed at M2168
+and falls outside the admitted correction. The next independent check is
+the routed and shared MoE split on the same MLP input. The readback
+measures correctness only.
 
 ## Qwen3.8 full-attention discriminator
 

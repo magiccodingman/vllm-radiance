@@ -1,0 +1,195 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "batch_rows": [
+        2164,
+        2164,
+        2164,
+        2168,
+        2292,
+        2292
+      ],
+      "repeats": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 0
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "batch_rows": [
+        2164,
+        2164,
+        2164,
+        2168,
+        2292,
+        2292
+      ],
+      "repeats": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 0
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 0
+          }
+        }
+      ]
+    }
+  ],
+  "focal_wire": [
+    {
+      "sample": 4,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.001542334328405559,
+        "exact_top": false
+      },
+      "peer_vs_frozen": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "sample": 5,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.001542334328405559,
+        "exact_top": false
+      },
+      "peer_vs_frozen": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    }
+  ],
+  "full_grouped_repeat_count": 2
+}
