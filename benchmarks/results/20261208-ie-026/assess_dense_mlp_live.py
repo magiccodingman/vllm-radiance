@@ -36,7 +36,14 @@ def grade(run, control, frozen, mode, certificate):
     manifest=sorted((control/"observations").glob("*.jsonl"))
     seal=sha256("".join(p.name+" "+sha256(p.read_bytes()).hexdigest()+"\n" for p in manifest).encode()).hexdigest()
     require(seal==CONTROL,"incomplete or changed observer-off streams")
+    heldout={}
     for ref in manifest:
+        prior=line_records(control,ref.name)
+        now=line_records(run,ref.name)
+        require([x["rows"] for x in prior]==[x["rows"] for x in now],"wave packing changed in "+ref.name)
+        mask=[i for i,x in enumerate(prior) if x["rows"]==2168]
+        require(all(prior[i]==now[i] for i in mask),"held-out record changed in "+ref.name)
+        heldout[ref.name]=len(mask)
         for key in ("layer2-gdn","layer2-mixed-gdn","attention-family-layer2","mixed-gdn","layer0","layer1","ple-kv","hc-up","attention-mix","moe-projection"):
             if ref.name.startswith(key) or mode=="noop":
                 require(line_records(control,ref.name)==line_records(run,ref.name),f"upstream observer changed: {ref.name}")
@@ -70,7 +77,7 @@ def grade(run, control, frozen, mode, certificate):
                 if wave==3 or mode=="noop" or (seq==HC and k<=HC.index("combine-up")):
                     require(a==b,f"unexpected upstream/held-out change in {name} wave {wave}")
         results[rank]={"consumer":data,"new_boundary_differences":stages}
-    return dict(run=run.name,observer_off=control.name,mode=mode,ranks=results,wire_vs_previous=wire_comparison,upstream=upstream)
+    return dict(run=run.name,observer_off=control.name,mode=mode,ranks=results,wire_vs_previous=wire_comparison,heldout_records_per_stream=heldout,upstream=upstream)
 
 
 if __name__=="__main__":
