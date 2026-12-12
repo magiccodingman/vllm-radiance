@@ -7,7 +7,30 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def assess(run, frozen, *, mlp_intervention=False):
+def verify_moe_readback(run, rank, geometry):
+    prefix = "layer3-moe-projection"
+    plan = json.loads((run / "observations" / f"{prefix}-plan-rank-{rank}.json").read_text())
+    if plan["rank"] != rank or {site["site"] for site in plan["sites"]} != {
+            "router", "shared-down_proj", "shared-gate"}:
+        raise ValueError("unexpected layer-three MoE plan scope")
+    expected = []
+    for rows in geometry:
+        if rows == 2168:
+            continue
+        for site in plan["sites"]:
+            arm, = [arm for arm in site["full_intervention_plan"] if arm["rows"] == rows]
+            expected.append(dict(rank=rank, rows=rows, start=arm["start"], stage=site["site"],
+                                 updated_words=len(arm["updates"]), weight_sha256=site["weight_sha256"],
+                                 stock_output_sha256=arm["gate_sha256"],
+                                 canonical_output_sha256=arm["expected_gate_sha256"]))
+    actual = read_lines(run, f"{prefix}-intervention-rank-{rank}.jsonl")
+    if sorted(json.dumps(row, sort_keys=True) for row in actual) != sorted(
+            json.dumps(row, sort_keys=True) for row in expected):
+        raise ValueError("layer-three MoE readback differs from its sealed plan")
+    return actual
+
+
+def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False):
     result = []
     for rank in (0, 1):
         filename = f"mixed-boundary-rank-{rank}.jsonl"
@@ -44,6 +67,8 @@ def assess(run, frozen, *, mlp_intervention=False):
                                      canonical_gate_sha256=arm["expected_gate_sha256"]))
             if plan["rank"] != rank or receipts != expected:
                 raise ValueError("layer-three MLP readback differs from its sealed plan")
+        moe_receipts = verify_moe_readback(
+            run, rank, [block[0]["rows"] for block in decoder]) if moe_intervention else []
         witnesses = []
         for sample, block in enumerate(decoder):
             rows = block[0]["rows"]
@@ -56,6 +81,9 @@ def assess(run, frozen, *, mlp_intervention=False):
                     live.pop("history", None)
                 check_fidelity = not mlp_intervention or current["layer"] < 3 or (
                     current["layer"] == 3 and current["stage"] not in ("mlp-input", "mlp-output"))
+                if moe_intervention:
+                    check_fidelity = current["layer"] < 3 or (
+                        current["layer"] == 3 and current["stage"] != "mlp-output")
                 if check_fidelity and live != prior:
                     raise ValueError("handoff probe changed the frozen decoder trace")
                 if current["layer"] in (3, 4):
@@ -74,8 +102,9 @@ def assess(run, frozen, *, mlp_intervention=False):
                                   decoder_changed_blocks=delta, stage_changed_blocks=detail))
         if len(witnesses) < 2:
             raise ValueError("missing repeated matched handoff witness")
-        result.append(dict(rank=rank, witnesses=witnesses, mlp_readback=receipts))
-    if not mlp_intervention:
+        result.append(dict(rank=rank, witnesses=witnesses, mlp_readback=receipts,
+                           moe_readback=moe_receipts))
+    if not (mlp_intervention or moe_intervention):
         return result
     from assess_grouped_wire import comparisons
 
@@ -97,6 +126,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
-    parser.add_argument("--mlp-intervention", action="store_true")
+    gates = parser.add_mutually_exclusive_group()
+    gates.add_argument("--mlp-intervention", action="store_true")
+    gates.add_argument("--moe-intervention", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, mlp_intervention=args.mlp_intervention), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, mlp_intervention=args.mlp_intervention,
+                            moe_intervention=args.moe_intervention), indent=2))
