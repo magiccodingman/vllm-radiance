@@ -609,3 +609,17 @@ The earlier read-only two-layer shadow remains the hardware reference.
 When scheduling the next cross-generation window, preserve these
 frozen controls and verify fresh marked-step admission before drawing
 conclusions about later layers.
+
+### Separate workstation operator screens
+
+The owner authorized both workstation R9700s during the A12 research
+window. GPU 0 (PCI `0000:03:00.0`) shares VRAM with the desktop and
+is assigned to the isolated K256/N8192 HC-up screen. Matrix Hail Mary
+owns GPU 1 (PCI `0000:18:00.0`) for the complementary K256/N2048
+TP-shard shared-down screen. Both use checkpoint weights and synthetic
+activations. Record the physical device, candidate revision, independent
+dense CPU reference, held-out inputs and warmed stock timings for each.
+These independent TP1 operator runs can overlap the ai-deploy TP2
+serving test. Qualification of a rank-local operation does not establish
+collective, scheduler or serving parity. Check current ownership and
+desktop memory pressure before reusing these assignments.
