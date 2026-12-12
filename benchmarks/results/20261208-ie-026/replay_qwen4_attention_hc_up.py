@@ -17,6 +17,8 @@ SITES = {
                          "attn_hyper_connection", "combine-", 2),
     "layer3-attention": ("attention-family-layer3", "layer3-attention-combine",
                          "attn_hyper_connection", "combine-", 3),
+    "layer3-mlp": ("mlp-family-layer3", "layer3-mlp-combine",
+                   "mlp_hyper_connection", "combine-", 3),
     "layer2-mlp": ("mlp-family-layer2", "layer2-mlp-combine",
                    "mlp_hyper_connection", "combine-", 2),
     "mlp": ("layer0-mlp-mix", "mlp-mix", "mlp_hyper_connection", "", 0),
