@@ -1597,6 +1597,15 @@ the corrected attention outputs to the downstream convolution and
 recurrent-state replay before composing the next live serial trial.
 Endpoint restoration and lease release passed.
 
+The [corrected successor capture](../../benchmarks/results/20261208-ie-026/qwen38-committed21-post-attention-capture.json)
+authenticated all 96 records against the three frozen wire arms.
+The [native replay comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed21-post-attention-native-delta.json)
+matched the compact convolution output to native in all 384 cells.
+Compared with the prior replay, GDN current operands changed at 360
+cells, beginning at layer 4 for every rank and position in this
+packet. The next serial trial therefore admits the new replay
+evidence and preserves the earlier packet's original reference.
+
 The successor trace contains a full packet operand capture but observes
 decoder and carried-state fingerprints only through position 21.
 The serial grader uses the separate corrected verifier for the full
