@@ -1017,3 +1017,25 @@ and is separate from its synthetic timing panel. The later
 [live intervention](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-live.json)
 verified attention parity on the matched witness. Integrated serving
 score parity and timing remain separate gates.
+
+## R-P64 · Whole-projection CPU oracle for BF16 diagnostics
+
+The [complete CPU reference](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-dense-cpu.json)
+at revision `9c402da4` checked the 2,164 × 8,192 focal output of one
+Qwen4 layer-two attention HC-up projection at K256. The single-thread
+pass used 16-row tiles and a 1 GiB address-space limit. It took 2.32 s
+and peaked at 139,108 KiB RSS on ai-deploy. Outward-rounded binary64
+bounds certified 17,727,486 BF16 words. The independent integer dot
+resolved the remaining two. The dense hash matched the prior read-only
+live GPU shadow across both ranks and admitted geometries.
+
+This is a diagnostic efficiency result. It avoided another GPU capture
+for this question using existing authenticated operands and a retained
+candidate digest. No matched elapsed-time comparison was made against
+another CPU oracle, and serving speed was outside the measurement.
+Use the [reference driver](../../benchmarks/results/20261208-ie-026/certify_layer2_hc_dense.py)
+with the pinned model, original private operand and sealed plan. Start
+with 16 focal rows, then use the full 2,164. Record the BLAS build, thread
+count, memory limit, exact fallbacks and candidate operand custody for
+each new descriptor. The [contract](../numerical-assurance/NUMERICAL_CONTRACTS.md)
+explains the difference between full certification and sparse repair.
