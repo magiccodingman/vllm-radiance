@@ -252,8 +252,37 @@ def inspect_rejection(root, manifest, reference):
         layers = verifier[rank][0][position]["layers"]
         first = next((i for i in range(layer)
                       if [v[0] for v in completed[str(i)]] != layers[i]), None)
+        completed_positions = {}
+        if position > PACKET[0]:
+            cap = root / "capture/control"
+            admitted = read(cap / f"correction-band-rank{rank}.jsonl")
+            check([r["position"] for r in admitted] == list(range(PACKET[0], position))
+                  and all(r["request"] == row["request"] for r in admitted),
+                  "completed steps lack marked request custody")
+            arm = partition(read(cap / f"rank{rank}.jsonl"))[-1]
+            observed = {f["packet"][0]: f for f in read(cap / f"rollover-rank{rank}.jsonl")}
+            for decision in admitted:
+                p = decision["position"]
+                frame = observed[p]
+                check(frame["packet"] == [p] and set(frame["layers"]) == set(map(str, range(64))),
+                      "incomplete decoder boundary")
+                check(len(decision["states"]["segment_admission"]) == len(GDN)
+                      and all(v["admitted"] for v in decision["states"]["segment_admission"].values()),
+                      "incomplete GDN operand admission")
+                serial, = (w for event in arm for w in event["rows"] if w["position"] == p)
+                expected = verifier[rank][0][p]
+                completed_positions[p] = dict(
+                    exact_decoder_layers=sum(
+                        [v[0] for v in frame["layers"][str(l)]] == expected["layers"][l]
+                        for l in range(64)
+                    ),
+                    wire={k: serial[k] == expected["wire"][k] for k in (
+                        "token", "hidden_sha256", "logits_sha256", "top_ids", "top_scores"
+                    )},
+                )
         report.append(dict(rank=rank, position=position, rejected_at_layer=layer,
-                           mismatched_operands=row["mismatch"], first_unequal_layer=first))
+                           mismatched_operands=row["mismatch"], first_unequal_layer=first,
+                           committed_before_rejection=completed_positions))
     return dict(status="rejected", ranks=report)
 
 

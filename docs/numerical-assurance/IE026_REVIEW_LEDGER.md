@@ -1460,3 +1460,16 @@ difference therefore affected carried state despite leaving the
 intervention's measured scored response and decoder boundary exact.
 Capture and replay completed guarded restoration. The live serial
 test uses the new state reference and remains a separate gate.
+
+The [live serial checkpoint](../../benchmarks/results/20261208-ie-026/qwen38-committed17-full-parity.json)
+from `ie026-q38-post-norm-joint-maHBoRI0-target` passed the seven
+frozen leading wires. Position 17 admitted all GDN sites and matched
+all 64 decoder outputs, the hidden state, full raw logits, token,
+top IDs and top scores on both ranks. The following live position
+18 proves position 17 was completed. At position 18, decoder
+layers 0–9 matched and layer 10 rejected a gate A mismatch on rank
+1. Rank 0 had no local operand mismatch and stopped with its peer.
+The guard refused subsequent mutation. Health and streaming passed
+after restoration and the lease was released. Position-18 gate
+projection and normalization need matched operand evidence before
+extending a shared correction. End-to-end scored parity remains open.
