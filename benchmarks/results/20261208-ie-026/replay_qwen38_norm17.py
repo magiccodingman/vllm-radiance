@@ -1,0 +1,87 @@
+"""Screen row-stable GemmaRMSNorm candidates on retained Qwen3.8 operands."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+from vllm import ir
+from vllm.model_executor.layers.layernorm import GemmaRMSNorm
+
+
+def words(a, b):
+    return int((a.view(torch.int16) != b.view(torch.int16)).sum())
+
+
+def reference(x, residual, weight, eps, dtype):
+    accumulated = x.to(dtype) + residual.to(dtype)
+    scale = (accumulated.square().mean(dim=-1, keepdim=True) + eps).rsqrt()
+    return (accumulated * scale * (1 + weight.to(dtype))).to(x.dtype), accumulated.to(x.dtype)
+
+
+def replay(root):
+    results = []
+    for rank in (0, 1):
+        device = torch.device(f"cuda:{rank}")
+        if torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx1201":
+            raise ValueError("expected physical gfx1201 rank")
+        records = [
+            torch.load(root.with_name(f"{root.name}-{role}") / f"capture/{role}/norm17-l14-rank{rank}.pt",
+                       weights_only=True)
+            for role in ("control", "mtp")
+        ]
+        a, b = [row["operands"] for row in records]
+        eps = records[0]["eps"]
+        if eps != records[1]["eps"] or any(words(a[key][0], b[key][0])
+                                           for key in ("hidden", "residual", "added"))                 or words(a["weight"], b["weight"]):
+            raise ValueError("unmatched retained focal operands")
+        x, residual, weight = [b[k].to(device) for k in ("hidden", "residual", "weight")]
+        mod = GemmaRMSNorm(weight.numel(), eps=eps).to(device, dtype=weight.dtype)
+        mod.weight.data.copy_(weight)
+        serial, grouped = a["normalized"][0], b["normalized"][0]
+
+        def stock(left, right):
+            return mod.forward_native(left, right)
+
+        def native_fp32(left, right):
+            return reference(left, right, weight, eps, torch.float32)
+
+        def native_fp64(left, right):
+            return reference(left, right, weight, eps, torch.float64)
+
+        def rounded_reference(left, right):
+            accumulated = left.float() + right.float()
+            round_residual = accumulated.to(left.dtype)
+            normalized = ir.ops.rms_norm(round_residual, weight.float() + 1, eps)
+            return normalized, round_residual
+
+        if words(stock(x[:1], residual[:1])[0][0].cpu(), serial)                 or words(stock(x, residual)[0][0].cpu(), grouped):
+            raise ValueError("stock reconstruction failed")
+        by_candidate = {}
+        for name, operation in (
+            ("stock", stock), ("explicit_fp32", native_fp32),
+            ("explicit_fp64", native_fp64), ("rounded_residual_negative", rounded_reference),
+        ):
+            cases = []
+            for order in ([0], [0, 1, 2, 3], [1, 2, 3, 0], [3, 2, 0, 1, 1, 2, 3, 0]):
+                focal = order.index(0)
+                out, added = operation(x[order], residual[order])
+                expected, expected_added = reference(
+                    x[order].cpu(), residual[order].cpu(), weight.cpu(), eps, torch.float64
+                )
+                cases.append(dict(
+                    rows=len(order), focal=focal,
+                    focal_vs_serial=words(out[focal].cpu(), serial),
+                    panel_vs_fp64=words(out.cpu(), expected),
+                    residual_vs_fp64=words(added.cpu(), expected_added),
+                ))
+            by_candidate[name] = cases
+        results.append(dict(rank=rank, candidates=by_candidate))
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    with torch.inference_mode():
+        print(json.dumps(replay(parser.parse_args().root), indent=2))
