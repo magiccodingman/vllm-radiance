@@ -1,0 +1,148 @@
+{
+  "offline_replay": "ie026-a12-dense-layer2-qkvz-replay-CMHNkQDX",
+  "capture": "ie026-a12-dense-layer2-qkvz-pair-MV5BUXLd",
+  "full_native_outputs": {
+    "0": [
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "37c2b6e9c5d08c3aba5377207f3cf6683197e06d696ac8657c7b2adb2deee0ca",
+      "462549639452a35f663b220861a2118c5011d9958dee0a89da9da173898dd4ea",
+      "462549639452a35f663b220861a2118c5011d9958dee0a89da9da173898dd4ea"
+    ],
+    "1": [
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "f9528628ea214265c78946b1ac4ee3a826138226753a2882f9dadafabd606aef",
+      "cc0e96901083fa2af4ede2fab1498ba70b36aed56eedd6f672ebb06b73909ce6",
+      "cc0e96901083fa2af4ede2fab1498ba70b36aed56eedd6f672ebb06b73909ce6"
+    ]
+  },
+  "full_native_outputs_agree_with_capture": true,
+  "matched": {
+    "0": {
+      "layer": 2,
+      "rank": 0,
+      "weight_sha256": "e0838b10900d048e3efd9f1e4ca4dc1297292ecc8b3076fc02115cfdf674792a",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2194,
+      "independent_disputed_panel": {
+        "solo": 64,
+        "mixed": 51,
+        "neither": 7
+      },
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "665e7f2ee621fbd4babedc31d1da9fcfb1232126ce9a2d5731b1714f8eb6f858",
+          "2292": "665e7f2ee621fbd4babedc31d1da9fcfb1232126ce9a2d5731b1714f8eb6f858"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 186,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    },
+    "1": {
+      "layer": 2,
+      "rank": 1,
+      "weight_sha256": "727a079c0040fe13fab6f1ad6a453b2a1fcb8d32e1e84ebdaab7099d31e1e8f4",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2096,
+      "independent_disputed_panel": {
+        "solo": 72,
+        "mixed": 48,
+        "neither": 4
+      },
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "2501af9fb1517ada04bf857e58c7dd68ac1d937586eb65a52edd0e71152e7814",
+          "2292": "2501af9fb1517ada04bf857e58c7dd68ac1d937586eb65a52edd0e71152e7814"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 188,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "research_image": "ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "scope": "Offline checkpoint replay; each matched focal panel is 2164 by 6144 BF16 words per rank."
+}
