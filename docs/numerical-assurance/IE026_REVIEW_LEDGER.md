@@ -1985,3 +1985,17 @@ The existing layer-family tooling can evaluate layer-one and
 later sites without changing the frozen verifier reference.
 The guarded run restored the original experimental endpoint,
 passed streaming smoke and released the lease.
+
+The [multi-layer held-out trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-family.json)
+preserved both reference wires, layer-zero traces and raw verifier
+fingerprints. With layer zero repaired, layer 1 received identical
+input and projection rows, matching convolution history, weights and
+bias, and the same effective recurrent entry state on both ranks.
+Its first unequal measured boundary was split convolution. Layers
+2, 4 and 5 already received different current inputs even though
+their consumed convolution histories and effective entry states
+matched. These later observations cannot distinguish a fresh
+arithmetic mismatch from the propagated upstream difference.
+The selected family sites were observed together in one lease.
+The experimental endpoint passed health and streaming checks after
+restoration and the GPU lease was free.
