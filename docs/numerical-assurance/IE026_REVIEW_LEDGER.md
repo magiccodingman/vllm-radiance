@@ -1971,3 +1971,17 @@ entry. This isolates the remaining layer-zero difference to recurrent
 execution at this geometry. It supports a live joint convolution
 and recurrence test on the same witness. Both runs restored the
 experimental endpoint and released the lease.
+
+The [held-out live joint intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-joint-live.json)
+verified the convolution output and logical cache update, then
+verified the recurrent core and next state in compact scratch before
+committing them to the owned live row. All observed layer-zero GDN
+substages and the complete decoder layer-zero output matched the
+grouped verifier on both ranks. Layer one was the next differing
+decoder output and the final logits still differed. The stock wire
+brackets and initial trace matched. This reproduces the earlier
+joint-repair transfer on one independent history at layer zero.
+The existing layer-family tooling can evaluate layer-one and
+later sites without changing the frozen verifier reference.
+The guarded run restored the original experimental endpoint,
+passed streaming smoke and released the lease.
