@@ -1068,3 +1068,17 @@ The K256 application reuses [Matrix Hail Mary !108](https://gitlab.sayou.io/lanc
 at `bd12372c60945a5b024e1fe5c3e6370f41e19552`; consult its catalog for the
 underlying algorithms. Evaluate restored graphs, bounded workspace and authentic
 serving operands before proposing integration.
+
+The opt-in [prepared adapter](../../benchmarks/conformance/src/qwen_r9700_lab/hc_up_staged.py)
+accepts an explicit workspace budget (tensor payload bytes, excluding caller
+buffers, allocator and graph overhead). Each plan assumes immutable weights
+and serialized calls on one stream. Research kernels must be separately
+available on the Python path. The adapter reserves room for every repair ID.
+A [restored-graph test](../../benchmarks/results/20261208-ie-026/check_hcup_staged_graph.py)
+captured once and replayed two synthetic inputs in A/B/A order, poisoning
+the destination on every replay. The 64-row attention plan and 129-row MLP
+plan (52-row tiles, including a partial last tile) matched all CPU-certified
+words on every replay. The 12 MiB MLP budget consumed 12,519,652 payload
+bytes. [Hardware receipts](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-restored-graph.jsonl).
+The earlier timing table measures the original screening driver; the reusable
+adapter also moves tile buffers and has a different allocation policy.
