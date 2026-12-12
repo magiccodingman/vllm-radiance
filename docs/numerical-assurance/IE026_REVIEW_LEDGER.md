@@ -1499,3 +1499,17 @@ released its lease. A fresh packet capture, native replay and live
 serial comparison are sequenced behind the corrected verifier.
 The current CPU PR profile passed all 44 entries, including the
 new hook-state regression.
+
+A bounded [workstation GPU-0 synthetic screen](../../benchmarks/results/20261208-ie-026/qwen38-norm-workstation-synthetic.json)
+ran the same fixed-row kernel using ROCm 7.2, Torch 2.14.1 and
+Triton 3.8.0. It used a 3 GiB host-memory cap, no swap and only
+PCI `0000:03:00.0`. All returned residual words matched.
+At M128 two GPU outputs differed from the CPU tensor-cast reference.
+Both reproduced exactly at M1 and a 100-digit direct-distance
+comparison found the GPU word closer in each case. The discrepancy
+is between independently evaluated references near a BF16 rounding
+boundary. The result establishes neither a runtime defect nor
+correctness across all boundary inputs. The older workstation Python
+stack could not initialize ROCm and contributed no evidence.
+[Reproduction driver](../../benchmarks/results/20261208-ie-026/screen_qwen38_norm_synthetic.py)
+takes the pinned `replay_qwen38_norm17.py` source as its argument.
