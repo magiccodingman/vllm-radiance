@@ -1222,3 +1222,17 @@ state. The later serial state mismatches begin downstream of that event.
 The next native comparison covers the entire accepted position-17–20
 packet under its observed offset and slot layout. Both observer workers
 exited zero and restored the experimental endpoint and lease.
+
+The [accepted-three native replay](../../benchmarks/results/20261208-ie-026/qwen38-packet1720-native.json)
+passed all 384 position/rank/layer comparisons over committed positions
+17–20. Every compact convolution matched the native verifier and
+preserved the logical cache shift. On the same operands, stock serial
+convolution differed by 2,279–2,804 of 5,120 BF16 words per cell.
+Full-packet recurrence used the observed accepted column and matched
+all four committed states. Each isolated row and prefix reproduced
+those outputs and states. The first grader assumed the layer-zero
+slot map was shared across every layer. The corrected grader binds
+each layer's own physical slots and retains the independent layer-zero
+check. All 96 captured packets passed without a recapture. The replay
+exited zero, restored health and streaming, and released its lease.
+The marked live four-row candidate remains a separate gate.
