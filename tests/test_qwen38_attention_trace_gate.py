@@ -508,7 +508,7 @@ class GdnCohortAdmissionTests(unittest.TestCase):
     def test_only_bounded_ordered_gdn_sites_in_verified_config(self):
         from unittest.mock import patch
         from stage_qwen38_gdn_segment_packet import (
-            MIDDLE_COHORT, MIDDLE_SCOPE, check_extra,
+            FINAL_COHORT, FINAL_SCOPE, MIDDLE_COHORT, MIDDLE_SCOPE, check_extra,
         )
 
         kinds = [
@@ -533,13 +533,18 @@ class GdnCohortAdmissionTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "ordered, distinct later GDN"):
                             check_extra(invalid, config)
 
-                check_extra(MIDDLE_COHORT, config, scope=MIDDLE_SCOPE)
-                with self.assertRaisesRegex(ValueError, "at most six"):
-                    check_extra(MIDDLE_COHORT, config)
+                for sites, scope in (
+                    (MIDDLE_COHORT, MIDDLE_SCOPE), (FINAL_COHORT, FINAL_SCOPE)
+                ):
+                    check_extra(sites, config, scope=scope)
+                    with self.assertRaisesRegex(ValueError, "at most six"):
+                        check_extra(sites, config)
                 for sites, scope in (
                     (valid, MIDDLE_SCOPE),
                     ((*MIDDLE_COHORT[:-1], 32), MIDDLE_SCOPE),
                     (MIDDLE_COHORT, "other-scope"),
+                    (MIDDLE_COHORT, FINAL_SCOPE),
+                    (FINAL_COHORT[:-1], FINAL_SCOPE),
                 ):
                     with self.subTest(sites=sites, scope=scope):
                         with self.assertRaisesRegex(ValueError, "out of named"):
