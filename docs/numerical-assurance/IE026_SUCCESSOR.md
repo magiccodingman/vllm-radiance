@@ -304,3 +304,10 @@ changes separately from changes in selected expert sets or their
 associated weights. Pass `--live` to require agreement with the actual
 consumed-route observations. This implementation was CPU-tested;
 hardware selection and downstream effects require separate receipts.
+
+Across the 15 disputed logits, the [independent CPU rank bounds](../../benchmarks/results/20261208-ie-026/a12-layer4-router-rank-bounds.json)
+place two experts unambiguously inside the mathematical top eight.
+Expert 165 at row 842 occupies ranks 5–6 and expert 228 at row 1594
+occupies ranks 3–4, counting all equal BF16 logits. Each of the other
+13 disputed experts has at least 26 strictly higher logits. Compare
+the actual expert weights at these two rows during native validation.

@@ -11,6 +11,18 @@ from replay_layer0_moe_projections import load_weight, matches_frozen
 from verify_layer0_moe_operands import groups, verify_operand
 
 
+def canonical_ranks(exact_words):
+    """Bound mathematical rank across ties, independently of the native selector."""
+    from qwen_r9700_lab.dense_bf16_certificate import expand
+    ranks = []
+    for r, c in COORDS:
+        values = expand(exact_words[r:r+1])[0]
+        value = values[c]
+        ranks.append({"row": r, "column": c, "strictly_higher": int(np.sum(values > value)),
+                      "ties_including_self": int(np.sum(values == value)), "bf16_word": int(exact_words[r,c])})
+    return ranks
+
+
 def route_difference(a, b):
     if [(x["row"],x["column"]) for x in a["witnesses"]] != list(COORDS) or [
             (x["row"],x["column"]) for x in b["witnesses"]] != list(COORDS):
@@ -84,7 +96,7 @@ def replay(capture, checkpoint, rank, device, live=None):
         if any(stock[key] != computed[key] for key in ("peer_logits_sha256","peer_ids_sha256","peer_weights_sha256")):
             raise ValueError("canonical focal substitution changed peer route")
         reports[len(data)] = {"stock":stock,"canonical":computed,"stock_vs_canonical":route_difference(stock,computed)}
-    return {"rank":rank,"source":capture.name,"live_corroborated":live is not None,"arms":reports,
+    return {"rank":rank,"canonical_rank_bounds":canonical_ranks(exact_words), "source":capture.name,"live_corroborated":live is not None,"arms":reports,
             "stock_solo_vs_mixed":route_difference(reports[2164]["stock"],reports[2292]["stock"]),
             "canonical_solo_vs_mixed":route_difference(reports[2164]["canonical"],reports[2292]["canonical"])}
 
