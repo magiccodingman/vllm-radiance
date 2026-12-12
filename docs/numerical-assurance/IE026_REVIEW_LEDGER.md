@@ -1143,3 +1143,18 @@ unprivileged process could not read private predecessor traces.
 The retry uses elevated access for that source preparation and
 transfers ownership only of the fresh staged bundle. Live and wire
 parity are separate gates.
+
+The [final-cohort live trial](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-final-live.json)
+admitted every remaining GDN site on both ranks, preserving the earlier
+layers 0, 1, 2 and 4 and all frozen controls. All 64 decoder-layer
+outputs matched at position 15. The independently observed commit
+boundaries showed exact hidden-state, full-logit and returned top-score
+fingerprints at positions 14 and 15. Position 16 became the first
+unequal hidden-state, full-logit and top-score boundary on both ranks.
+Token histories matched across positions 13–43, the inspected common
+committed span. The full request wire still differed. The run exited
+zero, restored the original endpoint with health and streaming checks,
+and released the GPU lease. This is complete layer parity at one
+marked position. Extend observation to position 16 with the existing
+correction restricted to positions 14 and 15, and compare logical
+predecessor state before selecting another arithmetic intervention.
