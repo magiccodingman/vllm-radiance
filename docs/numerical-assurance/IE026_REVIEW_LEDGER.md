@@ -1249,3 +1249,14 @@ qualify live parity. The endpoint returned HTTP 200 after restoration,
 a streaming probe completed, and the exclusive lease was reacquirable.
 The next stager rejects any skipped, duplicate, or out-of-order band
 position before entering the numerical intervention.
+
+The ordered rerun (`ie026-q38-band-order-VkVA66Ue-target`, manifest
+`4e049feeafea5cbb5e05a8a1c06f1c97f9e9917ca2d69470f9c619705d99da63`)
+again passed all seven leading controls. The retained worker trace
+identified the first rejection at position 17, layer 4, rank 0, in the
+current projection and recurrence A/B operands. Subsequent position-18
+work was refused on both ranks because position 17 had not completed.
+The earlier position-18 report was downstream of the failed step.
+Health, streaming inference and lease release passed after restoration.
+The smallest follow-up retains the already-computed decoder output
+fingerprints on rejection, before any additional state intervention.

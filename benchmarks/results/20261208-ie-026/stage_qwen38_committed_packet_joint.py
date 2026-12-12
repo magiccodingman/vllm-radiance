@@ -113,7 +113,13 @@ def stage(root, refs):
         src,
         anchor,
         anchor
-        + '\n            if bp is not None and not admitted: raise ValueError(f"band operand rejection at {bp=} {layer=} {sr=} {mismatch=}")',
+        + """
+            if bp is not None and not admitted:
+                from ie026_gdn_boundary import log_band_rejection
+
+                log_band_rejection(band, layer, mismatch)
+                raise ValueError(f"band operand rejection at {bp=} {layer=} {sr=} {mismatch=}")
+""".rstrip(),
     )
     pre = '        path = folder / f"rollover-rank{rank}.jsonl"'
     entry = "    token = ROLL.set(f)"
@@ -146,6 +152,21 @@ def stage(root, refs):
 """
             + pre,
         )
+        + """
+
+def log_band_rejection(frame, layer, mismatch):
+    folder = Path("/ie026-capture")
+    path = folder / f"rejected-band-rank{frame['rank']}.json"
+    completed = frame["layers"]
+    payload = dict(
+        rank=frame["rank"], position=frame["packet"][0],
+        request=frame["band_request"], layer=layer, mismatch=mismatch,
+        completed_layers=completed,
+    )
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as sink:
+        json.dump(payload, sink)
+"""
         + "\nBAND_REFS="
         + repr(refs)
         + "\n"
