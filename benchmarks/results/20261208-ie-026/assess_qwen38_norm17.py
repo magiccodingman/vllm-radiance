@@ -9,6 +9,7 @@ import torch
 
 from assess_qwen38_committed_attention import json_lines, require
 from assess_qwen38_gate17 import grade as grade_gate, load_lane
+from rmsnorm_reference import norm_word_distances
 
 
 def word_differences(left, right):
@@ -66,14 +67,26 @@ def grade(campaign, position=17, layer=14, control_reference=None, verifier_refe
             "gate and norm discrepancy disagree",
         )
         refs = {"unrounded_sum": {}, "bf16_rounded_sum": {}}
+        direct = {}
         for role, data in (("serial", serial), ("verifier", verifier)):
             effective = data["hidden"].double() + data["residual"].double()
             rounded = effective.to(torch.bfloat16).double()
             for name, summed in (("unrounded_sum", effective), ("bf16_rounded_sum", rounded)):
                 value = (summed * (summed.square().mean() + eps).rsqrt()
                          * (1.0 + data["weight"].double())).to(torch.bfloat16)
-                refs[name][role] = len(word_differences(data["normalized"], value))
-        result.append(dict(rank=rank, differences=deltas, fp64_reference_differing_words=refs))
+                mismatches = word_differences(data["normalized"], value)
+                refs[name][role] = len(mismatches)
+                if name == "unrounded_sum":
+                    distances = norm_word_distances(
+                        data["hidden"], data["residual"], data["weight"], eps,
+                        {i: (data["normalized"][i], value[i]) for i in mismatches},
+                    ) if mismatches else {}
+                    direct[role] = [
+                        dict(index=i, stock_distance=str(stock), tensor_cast_distance=str(cast))
+                        for i, (stock, cast) in distances.items()
+                    ]
+        result.append(dict(rank=rank, differences=deltas, fp64_reference_differing_words=refs,
+                           direct_unrounded_reference=direct))
     return result
 
 
