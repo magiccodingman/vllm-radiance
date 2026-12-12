@@ -1876,3 +1876,17 @@ width and decoding mode do not alone identify the first affected
 kernel or prove per-step speculative dispatch. The diagnostic did not
 enable the earlier witness-specific corrections. The experimental
 endpoint passed health and streaming inference after restoration.
+
+The [position-level replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-score-rows.json)
+reproduced all frozen responses and both repeats. The first output
+score row matched for every forced prefix. In four-output requests the
+remaining rows differed, at zero-based output positions 2–4 after
+offset one and 25–27 after offset 24. Each four-output MTP request
+recorded one draft of three tokens. Both repeats accepted three
+proposals after offset one and two after offset 24. The one-output
+requests made no proposals and matched exactly. All returned token IDs
+matched. This associates the score drift with the speculative
+continuation on the held-out history. Per-request counters cannot
+identify the responsible operation or prove that the earlier repair
+transfers. The original experiment passed health and streaming smoke
+after restoration and the GPU lease was released.
