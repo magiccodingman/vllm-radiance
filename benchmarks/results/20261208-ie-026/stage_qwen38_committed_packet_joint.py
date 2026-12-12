@@ -79,7 +79,7 @@ def stage(root, refs):
         shutil.copytree(
             base / d, root / d, ignore=shutil.ignore_patterns("__pycache__")
         )
-    for n in ("generated.py", "stream.py", "run.sh"):
+    for n in ("stream.py", "run.sh"):
         shutil.copy2(base / n, root / n)
     (root / "capture/control").mkdir(parents=True, mode=0o700)
     b = root / "target/ie026_gdn_boundary.py"
