@@ -737,3 +737,25 @@ original endpoint health plus streaming restoration. The frozen workload uses
 TP2, eager MTP width three, zero general CPU offload, FP8 KV and block size
 2048. Collect unmarked before/after and matched 48-token wire plus both ranks'
 16-site evidence. The CPU preparation itself did not open a hardware window.
+
+### Qwen3.8 all-layer serving result
+
+The corrected all-layer observer completed the frozen 48-token synthetic
+request on both R9700s. At marked position 14 all 16 full-attention sites
+ran once per rank. All 64 decoder layer outputs, final hidden state, complete
+logits, top IDs and top scores matched the archived target-only execution at
+that position. Greedy target-token agreement across the response improved
+from 38/48 in the historical two-layer intervention to 48/48. The complete
+scored wire still failed exact comparison: sampled-token logprobs and top-five
+maps differed at output indices 1–47, including ten changed top-five
+token sets. Stock MTP controls before and after the marked request were exact.
+This single-fixture observation does not qualify general execution, numerical
+parity across output positions, or any production change.
+
+The experiment exited zero, restored original image `d08e2271326f…` with
+HTTP 200 and a four-chunk stream with one finish, then released the existing
+lease. [Full evidence](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-paged.json)
+and [reproducible assessor](../../benchmarks/results/20261208-ie-026/assess_qwen38_all_layer_window.py).
+The next numerical discriminator is the first subsequent scored token on the
+identical forced history, including native logits and postprocessing. A
+later score difference does not identify its originating operation.
