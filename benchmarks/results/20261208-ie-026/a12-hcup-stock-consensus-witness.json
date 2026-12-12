@@ -1,0 +1,165 @@
+{
+  "run": "ie026-a12-hcup-cpu-consensus-6lyJLjA7",
+  "checkpoint_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "scan": "first 128 captured rows; FP64 shortlist, exact integer adjudication, first 16 witnesses",
+  "ranks": [
+    {
+      "site": "layer2-attention",
+      "rank": 0,
+      "capture": "ie026-a12-layer2-hc-operands-sdB6PfR2",
+      "checkpoint_key": "model.language_model.layers.2.attn_hyper_connection.input_mix_weight_up.weight",
+      "weight_sha256": "f9419af64b1cb8991a03274b71bdc34915bd73088a2cc4505243d70c6626cc10",
+      "plan_sha256": "6075407ea9948d0435f522f5745b2e8aa86cfb5de83c61c38debe68e42422ab8",
+      "rows_scanned": 128,
+      "columns_scanned": 8192,
+      "matched_stock_samples": 6,
+      "eligible_stock_consensus_words": 1048512,
+      "shortlisted": 25,
+      "integer_dots_checked": 18
+    },
+    {
+      "site": "layer2-attention",
+      "rank": 1,
+      "capture": "ie026-a12-layer2-hc-operands-sdB6PfR2",
+      "checkpoint_key": "model.language_model.layers.2.attn_hyper_connection.input_mix_weight_up.weight",
+      "weight_sha256": "f9419af64b1cb8991a03274b71bdc34915bd73088a2cc4505243d70c6626cc10",
+      "plan_sha256": "589fb041cb1f75fb552886c909b14f53903abde9515e3b91cee1aa8eb5a2ff75",
+      "rows_scanned": 128,
+      "columns_scanned": 8192,
+      "matched_stock_samples": 6,
+      "eligible_stock_consensus_words": 1048512,
+      "shortlisted": 25,
+      "integer_dots_checked": 18
+    }
+  ],
+  "equal_witnesses_both_ranks": [
+    {
+      "row": 3,
+      "column": 4024,
+      "equal_stock_word": 49244,
+      "integer_dot_word": 49243,
+      "input_row_sha256": "fdd9161ccbfedea7266529cd8da3e29fbd18bb5cd991eecaa04915100883d1d5",
+      "weight_row_sha256": "b8e0196bbfbe16169361bb668dbc488c485171fe6abe6ace7904d06c47351961"
+    },
+    {
+      "row": 6,
+      "column": 1863,
+      "equal_stock_word": 47509,
+      "integer_dot_word": 47508,
+      "input_row_sha256": "7e1c300696717fcf32e1a035a60b8feba1152a351dc8dc5bcc7be34c3cf96e66",
+      "weight_row_sha256": "a42f7baf226c5668d7b9f0d047c66a73f5728a54aa3e232c4fb7df6b805d8d06"
+    },
+    {
+      "row": 6,
+      "column": 2053,
+      "equal_stock_word": 49434,
+      "integer_dot_word": 49433,
+      "input_row_sha256": "7e1c300696717fcf32e1a035a60b8feba1152a351dc8dc5bcc7be34c3cf96e66",
+      "weight_row_sha256": "be73b0e62a4256281eec7958e0ec75569d2f5e469371f3582e3f9b0f7d3f6091"
+    },
+    {
+      "row": 24,
+      "column": 3554,
+      "equal_stock_word": 49428,
+      "integer_dot_word": 49427,
+      "input_row_sha256": "77de14569bce8c9a7fea91ce24e07933429dc08652c0fc62d5e3ecef28642ff3",
+      "weight_row_sha256": "c2697efd44e1eb2efcc402c31efe799857f0348241972f640b5b0a90e7d72e89"
+    },
+    {
+      "row": 26,
+      "column": 2177,
+      "equal_stock_word": 16239,
+      "integer_dot_word": 16240,
+      "input_row_sha256": "924c6831e571a20d617c28f5ee599fbfc4e1c8d60280e9a84fa300204479ec86",
+      "weight_row_sha256": "8d6b86c077e699285ed236dbb2185144d19baad172aec494684b608f800fbe4d"
+    },
+    {
+      "row": 27,
+      "column": 5204,
+      "equal_stock_word": 49330,
+      "integer_dot_word": 49329,
+      "input_row_sha256": "494ea102f60a9f186147f9e7de3673e923b5e71754c420918578336523c26e33",
+      "weight_row_sha256": "96317e943e95f8cfc78feb9741133e4ce574b4ce197ed3956adf394fc5962b8d"
+    },
+    {
+      "row": 27,
+      "column": 6935,
+      "equal_stock_word": 15426,
+      "integer_dot_word": 15427,
+      "input_row_sha256": "494ea102f60a9f186147f9e7de3673e923b5e71754c420918578336523c26e33",
+      "weight_row_sha256": "be71ef0918b54a67be2abc8606d19b3ef13f2a0ca85f34931f5fe480df919c63"
+    },
+    {
+      "row": 33,
+      "column": 2098,
+      "equal_stock_word": 16364,
+      "integer_dot_word": 16365,
+      "input_row_sha256": "7b581d8d14af123834e152c3f4500c12f1bd9d7e16aa4cec229a5c0a68137415",
+      "weight_row_sha256": "e4ff40962109c90a284cfab2d335aed787a6dc194bf83492ece5bf4f0acaac4e"
+    },
+    {
+      "row": 40,
+      "column": 8014,
+      "equal_stock_word": 47513,
+      "integer_dot_word": 47512,
+      "input_row_sha256": "a374a8b0c3a33c95403538642a16a0d0470ad4d6064f5e11223361c4af274554",
+      "weight_row_sha256": "088de973f1db69168525e9102d435724da42941f2bfb1d4b78bcff032a426ef8"
+    },
+    {
+      "row": 44,
+      "column": 1479,
+      "equal_stock_word": 14459,
+      "integer_dot_word": 14460,
+      "input_row_sha256": "a83cebdce2440e714c562680c8921a2de6d0056c9268e140060d1cddd1e23542",
+      "weight_row_sha256": "57bed4e88bf568113dde555c128d4c7ee23a05298bcf4be217f906d6b3bae3e1"
+    },
+    {
+      "row": 47,
+      "column": 760,
+      "equal_stock_word": 14629,
+      "integer_dot_word": 14630,
+      "input_row_sha256": "234677b27880c9b8149886b57bb621fbf96ea519a9e49c6888fd6eb855464863",
+      "weight_row_sha256": "6ff3cb6bdf612a488cc1fbcc29e1799983d0b28cd5db5cc99ecef41f14da9f30"
+    },
+    {
+      "row": 60,
+      "column": 6995,
+      "equal_stock_word": 16304,
+      "integer_dot_word": 16305,
+      "input_row_sha256": "922bd11a66549a0a8249c1c66ce7cc5f1c9ceb6a61d8cd44f74bacb9ae4da414",
+      "weight_row_sha256": "5688e14fa895ac551e6306d72aa322742dcca9abc87eb44cfe0bb26350884300"
+    },
+    {
+      "row": 70,
+      "column": 4049,
+      "equal_stock_word": 49425,
+      "integer_dot_word": 49424,
+      "input_row_sha256": "ea982d58075d98a8bba0363b5cf7a47e92d05a494ece93c29f17120b906a3713",
+      "weight_row_sha256": "b180de61f46b0fad802e5cee673db6e96a0d18b3052e4ceecb25d5cb81b2bef3"
+    },
+    {
+      "row": 71,
+      "column": 612,
+      "equal_stock_word": 14563,
+      "integer_dot_word": 14564,
+      "input_row_sha256": "223682e2f51b0918b6bb6e9f00e31f680d4ef1e874ba885cc4a50a52e8f18769",
+      "weight_row_sha256": "4118974d29fe68b4c30b030cbdd6aafe2eb4ae0817e8e3e5187a1c8b19f44857"
+    },
+    {
+      "row": 79,
+      "column": 6130,
+      "equal_stock_word": 14932,
+      "integer_dot_word": 14933,
+      "input_row_sha256": "b26038186eb484b52142ec0e9df22e4932ccefafa893582f3934474a9981bdd7",
+      "weight_row_sha256": "6512d81c0de8dd23d7faeacbea920e371265d1a9787fb6e2d10639cf477f9d1a"
+    },
+    {
+      "row": 81,
+      "column": 2470,
+      "equal_stock_word": 16554,
+      "integer_dot_word": 16555,
+      "input_row_sha256": "4e564fae42cbe8a56fc3b49917e8601a72938938ede92d8a927f8804893aacbe",
+      "weight_row_sha256": "cabd9e33d6f6d9cdb74fdb6c0e8541cf4c2d32c68a1efb2e36bc02cb16541e19"
+    }
+  ]
+}
