@@ -53,3 +53,23 @@ response, including scores. The focal full-logit match at position 14
 established neither later-position parity nor equivalence to ordinary serving.
 [All-layer control](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-paged.json)
 and [position-aligned comparison](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-tail.json).
+
+## A recurrent divergence had two independent causes
+
+On the marked Qwen3.8 verifier row at position 15, the target's layer-0
+convolution first differed despite identical logical operands. The verifier
+matched the independently rounded FP64 result on all 10,240 words across
+two ranks. Correcting only the convolution left a recurrent-core difference.
+A second replay reconstructed the effective verifier entry from the genuine
+preceding row. It matched the target entry, and the serial kernel still
+produced a different output and next state.
+
+The combined live intervention recovered the layer-0 output and decoder
+boundary on the marked row. Layer 1 then exposed the same convolution
+signature on equal operands, while its effective recurrent entry also
+matched. Use this sequence to distinguish effects of upstream inputs,
+state ownership and independent arithmetic before widening activation.
+[Convolution reference](../../benchmarks/results/20261208-ie-026/qwen38-pos15-raw-arithmetic.json),
+[recurrent replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-recurrent-packet-native.json),
+[joint live controls](../../benchmarks/results/20261208-ie-026/qwen38-pos15-joint-live.json)
+and [layer-1 trace](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer1-probe.json).
