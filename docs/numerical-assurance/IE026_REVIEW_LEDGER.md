@@ -1177,3 +1177,17 @@ endpoint with health and streaming, and released the lease. The next
 discriminator is a single compatible-layer capture of position-16
 convolution operands with reuse of authentic retained recurrent packets.
 All 43 registered source PR checks passed at `2cda2976`.
+
+The [position-16 native family replay](../../benchmarks/results/20261208-ie-026/qwen38-pos16-gdn-family-native.json)
+covered all 48 GDN layers on both ranks. Compact convolution matched
+the native verifier in all 96 cells and both isolated routes matched
+the expected logical cache shift. Stock serial convolution differed
+in 2,374–2,804 of 5,120 BF16 words per cell on identical operands.
+The layer-zero stock shadow matched the previously observed live
+serial output. Replaying packet row 2 and its actual prefix reproduced
+the verifier's effective entry, core output, and following recurrent
+state in all 96 cells. The packet grade bound older retained native
+tensors to the new live convolution operands and owned state
+fingerprints. The replay exited zero with the original experimental
+endpoint restored. Live correction and full-wire parity remain
+separate gates.
