@@ -1751,3 +1751,18 @@ logged a finalization receipt and no kernel CSV was produced.
 The longer shutdown and application signal handling cleared the
 container teardown failure. Device dispatch still needs worker-level
 collection with independent evidence of output finalization.
+
+### Qwen3.8 position 24 gated normalization
+
+The matched replay verifies a shape-dependent outcome on rank 1 at the
+loaded gated norm with unchanged focal operands and weight. The live rows
+are `24 × 128` in serial and `96 × 128` in verification. The Qwen3.8
+checkpoint sets `output_gate_type: swish`, which the pinned implementation
+normalizes to `silu`. The existing
+[fixed-tile reference](../../benchmarks/conformance/native/stock_order/fixed_gdn_norm.py)
+admits a `16 × 128` per-token sigmoid descriptor. Its underlying FLA
+launch is a candidate mechanism to evaluate, while the current
+descriptor and qualification apply to Qwen4. Any Qwen3.8 extension needs
+a matched SiLU reference and geometry checks before a serving comparison.
+The causal run uses the already measured single-token operation and
+substitutes only the verified rank-1 row.
