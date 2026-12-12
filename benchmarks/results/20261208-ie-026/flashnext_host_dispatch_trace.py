@@ -1,4 +1,5 @@
 """Collect bounded host operator dispatch for the archived Flash-Next request."""
+from contextlib import nullcontext
 from contextvars import ContextVar
 from functools import wraps
 import json
@@ -62,7 +63,13 @@ def trace_focal(function):
         if os.environ.get("RADIANCE_FLASHNEXT_PATH_ONLY") == "1":
             handle = PATH_FRAME.set((rank, step, slots))
             try:
-                return function(self, scheduler_output, *args, **kwargs)
+                marker = nullcontext()
+                if os.environ.get("RADIANCE_FLASHNEXT_PATH_ROCTX") == "1":
+                    from flashnext_roctx import selected_range
+
+                    marker = selected_range(f"flashnext-archived-rank-{rank}-step-{step}-tokens-{slots}")
+                with marker:
+                    return function(self, scheduler_output, *args, **kwargs)
             finally:
                 PATH_FRAME.reset(handle)
         legacy = os.environ.get("RADIANCE_FLASHNEXT_LEGACY_CPU") == "1"
