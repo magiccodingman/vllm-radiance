@@ -906,3 +906,18 @@ shared branch. Serving scores still differ, and the combined expert tap
 cannot distinguish a routed contribution from subsequent addition or
 reduction. Both arms exited cleanly and restored the original endpoint
 with a successful streaming response.
+
+## Qwen3.8 first-ordinal position-15 result
+
+[Two fresh MTP workers](../../benchmarks/results/20261208-ie-026/qwen38-pos15-fresh-workers.json)
+matched the historical complete pre-update state and response and agreed
+with one another. Against the validated marked target, both ranks matched
+the position-15 embedding, layer-0 input, QKVZ, BA, Z and logical convolution
+operands. The split convolution output was the first observed difference.
+The recurrent core and all 64 decoder boundaries differed downstream.
+
+Earlier [one-row arithmetic replay](../../benchmarks/results/20261208-ie-026/qwen38-mtp-single-row-r4d.json)
+matched the verifier at positions 14 and 26 while preserving serial state
+progression. Position 15 needs its own raw, authenticated replay with
+M1 and the original M4 packet before extending that arithmetic change.
+Preserve the full backing-state gate and the separate unmarked wire.
