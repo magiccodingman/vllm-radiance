@@ -116,16 +116,33 @@ def stage(root, refs):
         + '\n            if bp is not None and not admitted: raise ValueError(f"band operand rejection at {bp=} {layer=} {sr=} {mismatch=}")',
     )
     pre = '        path = folder / f"rollover-rank{rank}.jsonl"'
+    entry = "    token = ROLL.set(f)"
+    boundary = once(
+        b.read_text(),
+        entry,
+        """    if role == "control" and packet[0] in BAND_REFS:
+        receipt = folder / f"correction-band-rank{rank}.jsonl"
+        from hashlib import sha256
+
+        request = next(iter(scheduler.num_scheduled_tokens))
+        f["band_request"] = sha256(request.encode()).hexdigest()
+        rows = [json.loads(line) for line in receipt.read_text().splitlines()] if receipt.exists() else []
+        observed = [row["position"] for row in rows if row["request"] == f["band_request"]]
+        expected = sorted(p for p in BAND_REFS if p < packet[0])
+        if observed != expected:
+            raise ValueError(f"band receipt order: rank={rank} position={packet[0]} {observed=} {expected=}")
+""" + entry,
+    )
     bound = (
         once(
-            b.read_text(),
+            boundary,
             pre,
             """        if role=="control" and packet[0] in BAND_REFS:
             if packet!=[packet[0]]: raise ValueError("not serial")
             obs=f.pop("_verified16")
             if set(obs["segment_admission"])!=set(BAND_REFS[packet[0]]):raise ValueError("incomplete band")
             with os.fdopen(os.open(folder/f"correction-band-rank{rank}.jsonl",os.O_APPEND|os.O_WRONLY|os.O_CREAT,0o600),"a") as sink:
-                print(json.dumps(dict(rank=rank,position=packet[0],states=obs)),file=sink)
+                print(json.dumps(dict(rank=rank,position=packet[0],request=f.pop("band_request"),states=obs)),file=sink)
 """
             + pre,
         )

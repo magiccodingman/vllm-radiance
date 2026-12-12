@@ -1236,3 +1236,16 @@ each layer's own physical slots and retains the independent layer-zero
 check. All 96 captured packets passed without a recapture. The replay
 exited zero, restored health and streaming, and released its lease.
 The marked live four-row candidate remains a separate gate.
+
+The first marked live four-row attempt
+(`ie026-q38-band1720-campaign-83QYtCGb-target` on ai-deploy,
+manifest `1625aab7ea662f9079c9c4f30abb313f5de9bd10cb647e38ecfad8069a408873`)
+passed seven frozen wire controls. The apply request stopped at position
+18, layer zero, on both ranks with mismatched current projection and
+recurrence A/B operands. Each rank retained position 16 as its last
+completed rollover receipt and neither wrote a position-17 apply
+receipt. This run cannot establish why position 17 is absent or
+qualify live parity. The endpoint returned HTTP 200 after restoration,
+a streaming probe completed, and the exclusive lease was reacquirable.
+The next stager rejects any skipped, duplicate, or out-of-order band
+position before entering the numerical intervention.
