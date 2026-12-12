@@ -12,8 +12,8 @@ from assess_qwen38_packet_rollover import MANIFEST, check, checksum
 from stage_qwen38_pos15_raw import once
 
 
-def build_contract(root, results):
-    cells = grade(root)["cells"]
+def build_contract(root, results, reference=None, capture_manifest=None):
+    cells = grade(root, reference, capture_manifest)["cells"]
     rows = {(x["position"], x["layer"], x["rank"]): x for x in results}
     expected = {(p, l, r) for p in PACKET for l in GDN for r in (0, 1)}
     check(
@@ -187,10 +187,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("fresh", "verifier", "native"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--reference", type=Path)
+    parser.add_argument("--capture-manifest")
     a = parser.parse_args()
     print(
         stage(
             a.fresh.resolve(),
-            build_contract(a.verifier, json.loads(a.native.read_bytes())),
+            build_contract(
+                a.verifier, json.loads(a.native.read_bytes()), a.reference, a.capture_manifest
+            ),
         )
     )

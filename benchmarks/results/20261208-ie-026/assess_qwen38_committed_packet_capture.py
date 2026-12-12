@@ -45,18 +45,20 @@ def load_graded(root, receipt):
     return rec
 
 
+def bind_candidate(reference):
+    peer = reference / "capture/mtp"
+    bound = []
+    for rank in (0, 1):
+        (marked,) = partition(read(peer / f"rank{rank}.jsonl"))
+        bound.append(bind(read(peer / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp"))
+    return bound
+
+
 def grade(root, reference=None, capture_manifest=None):
     root = root.resolve()
     check((reference is None) == (capture_manifest is None), "paired capture provenance")
     old = reference or root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
-    if reference is None:
-        bound = original(old, "mtp")
-    else:
-        peer = old / "capture/mtp"
-        bound = []
-        for rank in (0, 1):
-            (marked,) = partition(read(peer / f"rank{rank}.jsonl"))
-            bound.append(bind(read(peer / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp"))
+    bound = original(old, "mtp") if reference is None else bind_candidate(old)
     mf = root / "target/inputs.sha256"
     check(checksum(mf) == (capture_manifest or MANIFEST), "unsealed source")
     for line in mf.read_text().splitlines():

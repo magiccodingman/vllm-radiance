@@ -14,14 +14,18 @@ from assess_qwen38_packet_rollover import (
 from assess_qwen38_position16_family_joint import wire_panel, bind_p15_slots
 from assess_qwen38_position16_family_capture import GDN, private
 from stage_qwen38_committed_packet_joint import build_contract
-from assess_qwen38_committed_packet_capture import PACKET
+from assess_qwen38_committed_packet_capture import PACKET, bind_candidate
 
 
-def grade(root, verifier, native, manifest):
+def grade(root, verifier, native, manifest, reference=None, capture_manifest=None):
     base = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
     previous(base, "control")
-    verify = previous(root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ", "mtp")
-    refs = build_contract(verifier, json.loads(native.read_bytes()))
+    refs = build_contract(verifier, json.loads(native.read_bytes()), reference, capture_manifest)
+    verify = (
+        previous(root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ", "mtp")
+        if reference is None
+        else bind_candidate(reference)
+    )
     mf = root / "target/inputs.sha256"
     check(checksum(mf) == manifest, "manifest")
     for ln in mf.read_text().splitlines():
@@ -218,4 +222,6 @@ if __name__ == "__main__":
     for k in ("root", "verifier", "native"):
         p.add_argument(k, type=Path)
     p.add_argument("manifest")
+    p.add_argument("--reference", type=Path)
+    p.add_argument("--capture-manifest")
     print(json.dumps(grade(**vars(p.parse_args())), indent=2))
