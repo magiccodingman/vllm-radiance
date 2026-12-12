@@ -1,4 +1,4 @@
-"""Verify sealed layer-three HC-up receipts and locate remaining divergence."""
+"""Verify sealed HC-up receipts and locate remaining divergence."""
 import argparse
 import json
 from pathlib import Path
@@ -6,11 +6,38 @@ from pathlib import Path
 from assess_attention_hc_up_intervention import compare_history, read_lines
 
 
-def assess(run, frozen):
+SITES = {
+    "layer3-attention": "attention-family-layer3",
+    "layer4-mlp": "mlp-family-layer4",
+}
+
+
+def check_frozen_inputs(site, candidate, frozen):
+    """Ignore optional raw file locations while checking all available evidence."""
+    if site == "layer4-mlp":
+        stages = ["combine-combined", "combine-normalized", "combine-down",
+                  "combine-silu", "combine-up", "combine-output"]
+        if [row["stage"] for row in candidate] != stages:
+            raise ValueError("incomplete or unordered layer-four MLP trace")
+    cutoff = next(i for i, row in enumerate(candidate) if row["stage"] == "combine-up")
+    for row, control in zip(candidate[:cutoff + 1], frozen[:cutoff + 1], strict=True):
+        comparable = {key: value for key, value in control.items() if key != "replay"}
+        current = {key: value for key, value in row.items() if key != "replay"}
+        if current != comparable:
+            raise ValueError(f"pre-intervention control differs at {row['stage']}")
+        if "replay" in row:
+            captured = row["replay"]
+            expected = control["replay"]
+            if any(captured[key] != expected[key] for key in ("sha256", "shape", "focal_start")):
+                raise ValueError(f"raw operand differs at {row['stage']}")
+
+
+def assess(run, frozen, *, site="layer3-attention"):
     from assess_grouped_wire import comparisons
 
     observations = run / "observations"
-    prefix = "hc-up-layer3-attention"
+    prefix = f"hc-up-{site}"
+    family = SITES[site]
     ranks = []
     grouped = None
     for rank in (0, 1):
@@ -37,29 +64,25 @@ def assess(run, frozen):
                                  canonical_gate_sha256=arm["expected_gate_sha256"]))
         if receipts != expected:
             raise ValueError(f"rank {rank} failed sealed word readback")
-        name = f"attention-family-layer3-rank-{rank}.jsonl"
+        name = f"{family}-rank-{rank}.jsonl"
         attention = read_lines(run, name)
         control = read_lines(frozen, name)
         if len(control) != len(attention):
             raise ValueError("frozen trace extent differs")
         width, remainder = divmod(len(attention), 6)
         if remainder or not width:
-            raise ValueError(f"rank {rank} has incomplete layer-three observation")
+            raise ValueError(f"rank {rank} has incomplete {site} observation")
         repeats = []
         for i in (*range(3), *matched):
             group = attention[i * width:(i + 1) * width]
             if any(row["rows"] != geometry[i] or row["rank"] != rank for row in group):
                 raise ValueError(f"rank {rank} has mismatched capture geometry")
             prior = control[i * width:(i + 1) * width]
-            cutoff = next(j for j, row in enumerate(group) if row["stage"] == "combine-up")
-            frozen_control = [{key: value for key, value in row.items() if key != "replay"}
-                              for row in prior[:cutoff + 1]]
-            if group[:cutoff + 1] != frozen_control:
-                raise ValueError(f"rank {rank} pre-intervention controls differ at sample {i}")
+            check_frozen_inputs(site, group, prior)
             delta = {a["stage"]: len(compare_history(a, b, span=2164))
                      for a, b in zip(attention[:width], group, strict=True)}
             if len(delta) != width:
-                raise ValueError("duplicate layer-three stage")
+                raise ValueError(f"duplicate {site} stage")
             repeats.append({"sample": i, "rows": geometry[i], "changed_blocks": delta})
         ranks.append({"rank": rank, "batch_rows": geometry, "repeats": repeats})
 
@@ -78,5 +101,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--site", choices=SITES, default="layer3-attention")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, site=args.site), indent=2))
