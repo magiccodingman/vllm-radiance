@@ -101,8 +101,8 @@ def serial_controls(entry, parts, expected):
     }
 
 
-def single_row_experiment(root, entry, parts, rank, pos):
-    _, verifier = load(root, "mtp", rank, pos)
+def single_row_experiment(root, entry, parts, rank, pos, *, layer=0):
+    _, verifier = load(root, "mtp", rank, pos, layer=layer)
     stock, stock_state = replay(entry, parts, "control", capture_state=True)
     candidate, candidate_state = replay(
         entry, parts, "control", single_row_r4d=True, capture_state=True,
@@ -162,6 +162,7 @@ def main():
     parser.add_argument("run_root", type=Path)
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
     args = parser.parse_args()
@@ -175,7 +176,7 @@ def main():
             raise ValueError("native convolution replay requires gfx1201")
         for pos in positions:
             for mode in ("control", "mtp"):
-                entry, expected = load(args.run_root, mode, rank, pos)
+                entry, expected = load(args.run_root, mode, rank, pos, layer=args.layer)
                 path = args.run_root / "capture" / mode / f"conv-rank{rank}-pos{pos}.pt"
                 parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
                 actual = replay(entry, parts, mode)
@@ -190,7 +191,9 @@ def main():
                 if args.single_row_r4d and mode == "control":
                     if not row["exact"]:
                         raise ValueError("single-row experiment requires an exact serial replay")
-                    row["single_row_r4d"] = single_row_experiment(args.run_root, entry, parts, rank, pos)
+                    row["single_row_r4d"] = single_row_experiment(
+                        args.run_root, entry, parts, rank, pos, layer=args.layer,
+                    )
                 output.append(row)
     print(json.dumps(output, indent=2))
 
