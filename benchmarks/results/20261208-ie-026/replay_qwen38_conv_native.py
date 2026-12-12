@@ -160,15 +160,20 @@ def position15_replay(control_root, verifier_root, rank):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_root", type=Path)
+    parser.add_argument("--position", type=int, action="append",
+                        help="Captured context position to replay, repeatable (default 14 and 26)")
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
     args = parser.parse_args()
+    positions = args.position or (14, 26)
+    if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
+        parser.error("captured positions must be nonnegative and unique")
     output = []
     for rank in (0, 1):
         torch.cuda.set_device(rank)
         if torch.cuda.get_device_properties(rank).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("native convolution replay requires gfx1201")
-        for pos in (14, 26):
+        for pos in positions:
             for mode in ("control", "mtp"):
                 entry, expected = load(args.run_root, mode, rank, pos)
                 path = args.run_root / "capture" / mode / f"conv-rank{rank}-pos{pos}.pt"
