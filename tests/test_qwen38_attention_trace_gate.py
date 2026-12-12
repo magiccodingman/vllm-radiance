@@ -474,3 +474,31 @@ class Position15GateTests(unittest.TestCase):
                                            "gate":[None,["c","d"]]})
         self.assertEqual(posview(frame,15),{"operands":["b","w",None],"gate":[None,"d"]})
         self.assertEqual(posview(frame,14),{"operands":["a","w",None],"gate":[None,"c"]})
+
+    def test_first_on_requires_independent_workers_and_full_repeat(self):
+        from unittest.mock import patch
+        import assess_qwen38_first_on as gate
+
+        with TemporaryDirectory() as tmp:
+            target, first, second = (Path(tmp) / n for n in ("target", "first", "second"))
+            values = [{"gdn": {"input": "i"}, "embedding": "e", "decoder": ["d"] * 64}] * 2
+            control = [dict(row, gdn={"input": "i", "convolution": "c"}) for row in values]
+            def role(path, mode, **options):
+                return control if mode == "control" else values
+
+            with patch.object(gate, "verify", side_effect=role):
+                with self.assertRaisesRegex(ValueError, "two fresh"):
+                    gate.assess(target, first, first)
+                with patch.object(gate, "read", side_effect=([1], [2])):
+                    with self.assertRaisesRegex(ValueError, "full worker records"):
+                        gate.assess(target, first, second)
+                with patch.object(gate, "read", return_value=["same"]):
+                    verdict = gate.assess(target, first, second)
+                self.assertTrue(all(row["gdn_equal"]["input"] for row in verdict["ranks"]))
+                self.assertTrue(all(row["target_only_observation"] == "convolution" for row in verdict["ranks"]))
+            marker = first / "capture/mtp/position15-enabled"
+            marker.parent.mkdir(parents=True)
+            marker.touch()
+            with patch.object(gate, "verify", return_value=control):
+                with self.assertRaisesRegex(ValueError, "stale marker"):
+                    gate.assess(target, first)

@@ -9,12 +9,16 @@ from assess_qwen38_position15 import verify, read
 
 def assess(target, first, second=None):
     control = verify(target, "control")
+    if (first / "capture/mtp/position15-enabled").exists():
+        raise ValueError("first worker has a stale marker")
     observed = verify(first, "mtp", first_on=True)
     report = {"first": first.name, "first_state_and_wire_exact": True}
     if second is None:
         return report
     if first.resolve() == second.resolve() or first.parent.resolve() != second.parent.resolve():
         raise ValueError("two fresh workers on the same host required")
+    if (second / "capture/mtp/position15-enabled").exists():
+        raise ValueError("second worker has a stale marker")
     repeat = verify(second, "mtp", first_on=True)
     if observed != repeat:
         raise ValueError("second-row observations changed across fresh workers")
@@ -25,7 +29,7 @@ def assess(target, first, second=None):
                 raise ValueError("full worker records differ across independent first requests")
     result = []
     for rank, (left, right) in enumerate(zip(control, observed, strict=True)):
-        if left["embedding"] != right["embedding"] or set(left["gdn"]) != set(right["gdn"]) | {"convolution"}:
+        if left["embedding"] != right["embedding"] or left["gdn"].keys() - right["gdn"].keys() != {"convolution"} or right["gdn"].keys() - left["gdn"].keys():
             raise ValueError("target/candidate observable scope differs")
         result.append({
             "rank": rank,
