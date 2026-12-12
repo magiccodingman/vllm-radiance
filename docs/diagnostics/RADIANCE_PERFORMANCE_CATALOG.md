@@ -1117,3 +1117,30 @@ control drifted. Full operation ranges were 2.865–3.445 ms for sparse,
 about 65–66 KiB of metadata and increased repair work. Keep K64 as the
 comparator for authentic operand replay. End-to-end throughput remains
 unmeasured. [Matrix implementation and receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/141ddc32c1c84902441ca1d4568f93a8b9609c0e/benchmarks/results/20261211-ie026-layer2-gdn-sparse)
+
+## R-P66 · Fused GemmaRMSNorm for the retained Qwen3.8 rows
+
+On ai-deploy's dual R9700s, the 5,120-wide fused FP64 operation matched
+the serial focal row and every independently rounded FP64 panel word
+at M1, M4 and M8, including relocated rows. The returned BF16 residual
+matched throughout. Fixed FP32 was invariant on the focal row and
+disagreed with the serial reference by one word.
+
+| Eager operation | Median range across both ranks and all three shapes |
+|---|---:|
+| Stock native IR | 41.74–43.89 µs |
+| Explicit FP64 reference | 56.08–64.13 µs |
+| Fused fixed-row FP64 | 11.94–12.05 µs |
+
+The comparison uses retained Qwen3.8 operands, nine alternating warm
+samples and 96 operations per sample. It includes dispatch and output
+allocation and excludes fixture row selection. The kernel writes the
+normalized and residual outputs in one launch. Peak allocator savings,
+graph cost and serving throughput remain unmeasured. Use the same
+pinned image and guarded GPU assignment. Run the
+[replay driver](../../benchmarks/results/20261208-ie-026/replay_qwen38_norm17.py)
+with the sealed operand capture and `--timing`. See the
+[matched timings](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-timing.json)
+and [numerical control](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
+at revision `d543d999`. Evaluate graph and full-model parity before
+promoting the operation beyond the experimental descriptor.
