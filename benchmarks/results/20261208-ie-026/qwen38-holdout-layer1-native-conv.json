@@ -1,0 +1,117 @@
+{
+  "capture_run": "ie026-q38-holdout-layer1-operands-U6iPuCqE",
+  "native_run": "ie026-q38-holdout-layer1-native-fWbEbMr2",
+  "cpu": {
+    "rows": [
+      {
+        "rank": 0,
+        "position": 12,
+        "channels": 5120,
+        "native_different_words": 2729,
+        "cpu_model_different_words": {
+          "bf16_products_fp32_division": {
+            "serial": 2731,
+            "verifier": 1634
+          },
+          "fp64_division": {
+            "serial": 2729,
+            "verifier": 0
+          },
+          "fp32_steps_division": {
+            "serial": 2729,
+            "verifier": 0
+          },
+          "fp32_steps_reciprocal": {
+            "serial": 2729,
+            "verifier": 0
+          },
+          "one_round_per_tap_division": {
+            "serial": 2729,
+            "verifier": 0
+          }
+        }
+      },
+      {
+        "rank": 1,
+        "position": 12,
+        "channels": 5120,
+        "native_different_words": 2717,
+        "cpu_model_different_words": {
+          "bf16_products_fp32_division": {
+            "serial": 2713,
+            "verifier": 1626
+          },
+          "fp64_division": {
+            "serial": 2717,
+            "verifier": 0
+          },
+          "fp32_steps_division": {
+            "serial": 2717,
+            "verifier": 0
+          },
+          "fp32_steps_reciprocal": {
+            "serial": 2717,
+            "verifier": 0
+          },
+          "one_round_per_tap_division": {
+            "serial": 2717,
+            "verifier": 0
+          }
+        }
+      }
+    ],
+    "scope": "CPU arithmetic models, not device SiLU instruction reproduction"
+  },
+  "native": [
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2729,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2717,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1999,3 +1999,16 @@ arithmetic mismatch from the propagated upstream difference.
 The selected family sites were observed together in one lease.
 The experimental endpoint passed health and streaming checks after
 restoration and the GPU lease was free.
+
+The [held-out layer-one native convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer1-native-conv.json)
+reproduced both stock routes on the authenticated position-12
+operands. The outputs differed by 2,729 and 2,717 of 5,120 BF16
+words on ranks 0 and 1, respectively. Single-row R4D matched all
+10,240 grouped-verifier words and preserved both serial cache updates.
+The initial replay queue used the older convolution receipt field
+name and stopped before acquiring a GPU lease. The corrected predicate
+admitted the same authenticated captures without another serving run.
+Both guarded runs restored the original experimental endpoint and
+released the lease. This establishes the layer-one convolution
+transfer in isolated replay. Live layer-one recurrence and the
+end-to-end wire remain unqualified.
