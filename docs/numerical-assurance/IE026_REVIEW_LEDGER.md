@@ -1325,3 +1325,19 @@ fresh-worker trials passed their endpoint restoration checks and the
 lease is free. The repaired verifier now supplies a validated layer-3
 boundary for a fresh downstream operand capture. Its downstream stock
 GDN receipts cannot be inherited from the original verifier.
+
+The [post-attention packet investigation](../../benchmarks/results/20261208-ie-026/qwen38-committed17-post-attention.json)
+authenticated 96 native GDN captures and replayed all 384 position/rank/site
+cells using the corrected verifier. Compact convolution and native
+recurrence matched the retained outputs and state. The new lineage
+changed 90 of the 96 position-17 projection operands relative to the
+uncorrected packet. In the live serial intervention, both ranks agreed
+through decoder layer 6. Layer 7, the next full-attention layer, is the
+first unequal boundary. Layer 8 rejected changed current and A/B
+operands, and the position order guard denied subsequent mutation.
+All seven leading wire controls passed. The original endpoint
+recovered with streaming inference and the lease was released.
+The next comparison should test the existing common paged-attention
+policy across the full-attention family at this committed packet,
+with layer 7 as a held-out boundary. The layer-7 internals at this
+position have not yet been localized.
