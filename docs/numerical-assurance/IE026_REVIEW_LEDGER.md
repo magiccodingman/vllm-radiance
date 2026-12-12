@@ -720,3 +720,20 @@ Existing raw top-level QKVZ observation is taken **before** substitution.
 Use post-copy and peer hashes and downstream recurrence, decoder and wire
 evidence for causality. Require frozen six-wire, boundary and schedule
 equivalence in the no-op arm before considering an intervention.
+
+The [fresh-window preparer](../../benchmarks/results/20261208-ie-026/prepare_qwen38_all_layer_window.py)
+authenticates every archived input and both private wire references, compiles the
+corrected source and verifies a fresh manifest. The archived launcher monitored
+positions 18 and 22 in addition to the positions in its intermediate generated
+file. The actual fixed **container mount** is `target/ie026_native_layers.py`,
+SHA-256 `8fbe302d987174eb50190da4b6d2f944f8cd27fec64b4e5c27cf0eca421f0dff`.
+The `cb78abe4…` hash above is the intermediate before adding the two observed
+positions. CPU dry-run `ie026-qwen38-batched-verifier-uGUkx274` passed both
+shell syntax and full-manifest verification. Hardware admission requires
+an available ai-deploy lease, idle original endpoint with a healthy probe,
+both free R9700 render nodes after original experimental service shutdown,
+44 GiB available RAM, the existing watchdog/CPU/memory limits, and automatic
+original endpoint health plus streaming restoration. The frozen workload uses
+TP2, eager MTP width three, zero general CPU offload, FP8 KV and block size
+2048. Collect unmarked before/after and matched 48-token wire plus both ranks'
+16-site evidence. The CPU preparation itself did not open a hardware window.
