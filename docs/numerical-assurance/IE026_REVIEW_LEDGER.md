@@ -1943,3 +1943,15 @@ experimental service and released the lease. This establishes
 transfer of the convolution repair in isolated native replay.
 A guarded live substitution is still needed to measure its effect
 on recurrence, later layers, and raw logits.
+
+The [guarded live convolution intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-conv-live.json)
+executed exactly once at layer zero, context position 12, on each
+rank. The live Q/K/V matched the grouped verifier and the live
+convolution cache matched the expected serial shift. Unmarked
+requests before and after matched stock exactly. The intervention
+changed the marked result and raw logits, while the recurrent core,
+gated normalization, output projection and raw final logits still
+differed from the verifier. The next discriminator is the effective
+recurrent entry and the native serial versus grouped update with the
+convolution output held equal. Endpoint health and streaming
+restoration passed, and the GPU lease was released.
