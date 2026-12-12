@@ -942,3 +942,10 @@ left its output and next state unequal. Keep the native serial and verifier
 results as separate references when testing the joint convolution and
 recurrent arithmetic intervention. The replay exited cleanly and the
 original endpoint passed health and streaming checks.
+
+The [joint live test](../../benchmarks/results/20261208-ie-026/qwen38-pos15-joint-live.json)
+matched every observed layer-0 GDN stage and the complete decoder layer-0
+boundary at position 15 on both ranks. The first unequal decoder output
+was layer 1. Qualify the layer-1 inputs and internal boundaries before
+reusing the layer-0 intervention there. Preserve the historical stock and
+convolution-only controls. This result covers one row on one fixture.
