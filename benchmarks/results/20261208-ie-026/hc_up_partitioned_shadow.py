@@ -30,12 +30,17 @@ def select_plan(receipt, site, rank, rows, start):
     raise ValueError("HC-up shadow placement mismatch")
 
 
-def compare_packed_focal(project, packed, start, span, digest):
+def compare_packed_focal(project, packed, start, span, digest, readback=None):
     """Run separately so only one full candidate output is live at a time."""
     full = project(packed)
     full_hash = digest(full[start:start + span])
+    if readback is not None:
+        readback(full[start:start + span])
     del full
-    focal_hash = digest(project(packed[start:start + span]))
+    focal = project(packed[start:start + span])
+    focal_hash = digest(focal)
+    if readback is not None:
+        readback(focal)
     if full_hash != focal_hash:
         raise ValueError("HC-up shadow focal-only output differs from full-pack slice")
     return focal_hash
@@ -81,10 +86,23 @@ def shadow(layer, family, lowrank, gate, weight, positions):
         raise ValueError("HC-up shadow requires 512 MiB free device memory")
     validate_bf16_certificate_range(weight.detach().cpu())
     validate_bf16_certificate_range(lowrank.detach().cpu())
+    readback = None
+    captured_words = []
+    witness_mode = os.getenv("RADIANCE_DIAGNOSTIC_HC_UP_WITNESS")
+    if witness_mode:
+        from hc_up_witness_words import LIVE_DIGEST, MANIFEST_DIGEST, authenticated_words, classify, read_words, verify_operands
+        if witness_mode != "1" or site != "layer2-attention":
+            raise ValueError("HC-up witness collection requires the sealed layer2-attention site")
+        witnesses = authenticated_words(rank, path.read_bytes())
+        verify_operands(witnesses, lowrank[start:start + span], weight, mix_digest)
+        stock_words = read_words(gate[start:start + span], witnesses)
+        def readback(value):
+            captured_words.append(read_words(value, witnesses))
+
     before = mix_digest(gate)
     with torch.inference_mode():
         project = partitioned_hc_up(weight, lowrank.device)
-        candidate = compare_packed_focal(lambda x: project(x, weight), lowrank, start, span, mix_digest)
+        candidate = compare_packed_focal(lambda x: project(x, weight), lowrank, start, span, mix_digest, readback)
     if mix_digest(gate) != before:
         raise ValueError("HC-up shadow altered stock output or peers")
     result = dict(site=site, rank=rank, rows=rows, focal_start=start, focal_span=span,
@@ -93,6 +111,11 @@ def shadow(layer, family, lowrank, gate, weight, positions):
                   stock_packed_gate_sha256=before, stock_focal_gate_sha256=plan["gate_sha256"],
                   candidate_focal_sha256=candidate, historical_repaired_focal_sha256=plan["expected_gate_sha256"],
                   historical_repair_agrees=candidate == plan["expected_gate_sha256"])
+    if witness_mode:
+        if candidate != LIVE_DIGEST or len(captured_words) != 2 or captured_words[0] != captured_words[1]:
+            raise ValueError("HC-up witness packed/focal words or prior live candidate digest changed")
+        result["witness_manifest_sha256"] = MANIFEST_DIGEST
+        result["candidate_words"] = classify(witnesses, stock_words, captured_words[0])
     with (root / f"hc-up-partitioned-shadow-{site}-rank{rank}-{_events}.json").open("x") as output:
         json.dump(result, output)
     _events += 1

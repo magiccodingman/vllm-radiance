@@ -8,7 +8,8 @@ import re
 from hc_up_partitioned_shadow import WEIGHTS
 
 
-def assess(root, site):
+def assess(root, site, require_words=False):
+    word_reference = None
     reference = None
     focal_operand = None
     schedule = None
@@ -37,17 +38,33 @@ def assess(root, site):
                 raise ValueError("HC-up shadow changed focal operand")
             focal_operand = record["focal_input_sha256"]
             candidate = record["candidate_focal_sha256"]
+            if require_words:
+                from hc_up_witness_words import LIVE_DIGEST, MANIFEST_DIGEST, authenticated_words, classify
+                if (site != "layer2-attention" or candidate != LIVE_DIGEST
+                        or record.get("witness_manifest_sha256") != MANIFEST_DIGEST):
+                    raise ValueError("missing digest-bound HC-up candidate words")
+                plan = (root / f"hc-up-{site}-plan-rank-{rank}.json").read_bytes()
+                w = authenticated_words(rank, plan)
+                readings = record["candidate_words"]
+                checked = classify(w, [v["stock"] for v in readings], [v["candidate"] for v in readings])
+                if readings != checked or (word_reference is not None and checked != word_reference):
+                    raise ValueError("inconsistent HC-up candidate words")
+                word_reference = checked
             if reference is not None and candidate != reference:
                 raise ValueError("HC-up shadow differs across repeats, ranks or geometry")
             reference = candidate
         summary.append({"rank": rank, "rows": rows, "historical_repair_agreement":
                         [r["candidate_focal_sha256"] == r["historical_repaired_focal_sha256"] for r in records]})
-    return {"site": site, "candidate_focal_sha256": reference, "observations": summary}
+    result = {"site": site, "candidate_focal_sha256": reference, "observations": summary}
+    if require_words:
+        result["candidate_words"] = word_reference
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
     parser.add_argument("site", choices=WEIGHTS)
+    parser.add_argument("--require-words", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.observations, args.site), indent=2))
+    print(json.dumps(assess(args.observations, args.site, args.require_words), indent=2))
