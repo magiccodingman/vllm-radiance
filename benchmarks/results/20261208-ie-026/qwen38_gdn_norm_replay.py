@@ -1,7 +1,11 @@
 """Replay a focal GDN gated norm with its loaded weights and a single-token shape."""
 
 
-def observe_gdn_norm_replay(attention, seam, stack, digest):
+def observe_gdn_norm_replay(attention, seam, stack, digest, *, substitute=None):
+    if substitute is not None and (seam["role"], seam["rank"], seam["layer"], seam["position"], seam["packet"]) != (
+        "mtp", 1, 38, 24, [21, 22, 23, 24]
+    ):
+        raise ValueError("unrecognized gated norm substitution witness")
     norm = attention.norm
     heads = attention.num_v_heads // attention.tp_size
     head_dim = attention.head_v_dim
@@ -31,5 +35,13 @@ def observe_gdn_norm_replay(attention, seam, stack, digest):
             "live": digest(output[focal]),
             "solo": digest(solo),
         }
+        if substitute is None:
+            return None
+        if seam["norm_replay"] != substitute or substitute["solo"] == substitute["live"]:
+            raise ValueError("gated norm substitution did not match the frozen witness")
+        result = output.clone()
+        result[focal].copy_(solo)
+        seam["norm_substitution"] = digest(result[focal])
+        return result
 
     stack.callback(norm.register_forward_hook(replay).remove)
