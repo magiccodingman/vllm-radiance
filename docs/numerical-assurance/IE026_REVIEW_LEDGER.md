@@ -1585,3 +1585,26 @@ stock exactly on both ranks, and the serial replay reproduced its
 own stock output. Both frozen lanes, rollover captures and the
 expected serial rejection were retained. The guarded all-layer
 successor trial was admitted by this evidence.
+
+### Flash-Next observer path reconciliation
+
+The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
+had zero admission lines. The stopped container logs say
+`Using V2 Model Runner`, while its sealed launch script mounted
+the ROCTx observer on `vllm/v1/worker/gpu_model_runner.py`.
+That is the V1 runner file. The successful
+[archived path control](../../benchmarks/results/20261208-ie-026/flash-next-archived-prefill-path.json)
+also booted V2 and mounted its observer on
+`vllm/v1/worker/gpu/model_runner.py`. The checked launch scripts
+and logs explain why zero admissions cannot locate the fresh fault
+before the worker. They provide no device-kernel attribution.
+
+Before replaying the faulting fresh request, verify the selected
+runner and observer path with the archived-only workload. Require
+exact frozen wires and a tagged host admission receipt on both ranks.
+Reuse the fixed-size V2 path observer for entry and return. Add the
+request-scoped ROCTx range only after that control proves the hooks
+reach the selected runner. A later fresh discriminator requires
+verified device health and the existing guarded exclusive lease.
+Preserve the failed trace and avoid interpreting an empty range as a
+pre-forward device fault.
