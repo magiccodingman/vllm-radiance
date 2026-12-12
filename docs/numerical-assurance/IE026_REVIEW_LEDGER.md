@@ -1918,3 +1918,15 @@ convolution boundary and recurrence inputs unresolved. The existing
 split and consumed-history observers can distinguish them on the same
 held-out packet before any arithmetic change. The run restored health
 and streaming inference and released the lease.
+
+The [held-out convolution trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-convolution.json)
+reproduced the frozen responses and prior GDN results without changing
+the raw verifier traces. At context positions 12–14, the QKVZ and
+BA projections and the consumed convolution history, weights and
+bias fingerprints matched on both ranks. All three split convolution
+outputs differed at each position on both ranks. The initial row
+remained exact at every common observed site. This reproduces the
+earlier stock-serial versus R4D convolution signature on an
+independent history. It leaves packet-specific operand replay and
+the causal transfer of the earlier correction open. The experimental
+endpoint passed health and streaming restoration and the lease was free.
