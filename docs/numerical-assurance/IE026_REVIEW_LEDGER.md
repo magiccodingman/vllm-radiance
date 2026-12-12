@@ -1628,6 +1628,15 @@ position 22. The existing gate and RMSNorm probes now also support the
 successor packet. The earlier normalization findings motivate this
 capture, with application still limited to the authenticated older cases.
 
+The [expanded verifier grade](../../benchmarks/results/20261208-ie-026/qwen38-committed22-layer0-boundary.json)
+preserved all three serving wires, the raw scored outputs and the
+previously observed rows through position 21. At position 22 both
+outputs of decoder layer 0 matched the serial rejection on both
+ranks. The position was authenticated as offset one of the accepted-four
+packet. The queued paired layer-1 run will compare the input RMSNorm
+and gate projection using this reference. The existing guard remains
+the numerical acceptance criterion.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
