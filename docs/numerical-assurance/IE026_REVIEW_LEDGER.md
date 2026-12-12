@@ -1260,3 +1260,17 @@ The earlier position-18 report was downstream of the failed step.
 Health, streaming inference and lease release passed after restoration.
 The smallest follow-up retains the already-computed decoder output
 fingerprints on rejection, before any additional state intervention.
+
+The rejection capture (`ie026-q38-band-failure-PhiYM2ZR-target`,
+manifest `af9f67f88541e3f4db5f0f6717f0bf72869c9b9b66667decc98a7684172f0f67`)
+reproduced all seven leading wire controls and localized the first
+decoder deviation at position 17. Both ranks matched both retained
+decoder streams through layers 0–2. Both streams differed at layer 3,
+the first full-attention layer. The first following GDN layer rejected
+its changed operands as designed. The reference was verified packet
+`[17,18,19,20]`, row zero, from the frozen rollover run, excluding the
+tentative position-17 row in the previous packet. No operation inside
+layer 3 has yet been isolated at this position. Adapt the existing
+Qwen3.8 QKV/core/output and logical-KV observers to the committed row
+before selecting a repair. The run restored endpoint health and released
+the experimental lease.
