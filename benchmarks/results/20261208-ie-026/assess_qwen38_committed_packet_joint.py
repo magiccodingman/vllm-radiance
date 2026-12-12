@@ -270,10 +270,10 @@ def inspect_rejection(root, manifest, reference):
                   and all(r["request"] == row["request"] for r in admitted),
                   "completed steps lack marked request custody")
             arm = partition(read(cap / f"rank{rank}.jsonl"))[-1]
-            observed = {f["packet"][0]: f for f in read(cap / f"rollover-rank{rank}.jsonl")}
+            serial_frames = {f["packet"][0]: f for f in read(cap / f"rollover-rank{rank}.jsonl")}
             for decision in admitted:
                 p = decision["position"]
-                frame = observed[p]
+                frame = serial_frames[p]
                 check(frame["packet"] == [p] and set(frame["layers"]) == set(map(str, range(64))),
                       "incomplete decoder boundary")
                 check(len(decision["states"]["segment_admission"]) == len(GDN)
