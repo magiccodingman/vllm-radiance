@@ -1082,3 +1082,25 @@ words on every replay. The 12 MiB MLP budget consumed 12,519,652 payload
 bytes. [Hardware receipts](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-restored-graph.jsonl).
 The earlier timing table measures the original screening driver; the reusable
 adapter also moves tile buffers and has a different allocation policy.
+
+Production-scale synthetic shapes subsequently passed the same A/B/A restored
+graph gate on both full and 48 MiB tiled plans. The latter uses 377 rows per tile
+and 50,217,052 payload bytes at all three shapes. Full plans use 257,494,756
+bytes at M2164 and 272,341,732 bytes at M2292. These medians are from six warm
+measurements per arm. The transfer column includes pinned host input upload,
+projection, full output download and synchronization. KFD counters verified
+that the process held VRAM on GPU 0 alone at every reported timing boundary.
+
+| Site / rows | Full graph (ms) | Tiled graph (ms) | Original exact beside tiled (ms) | Tiled graph with transfers (ms) | Original exact with transfers (ms) |
+|---|---:|---:|---:|---:|---:|
+| Attention / 2164 | 2.718 | 2.472 | 15.339 | 4.093 | 17.773 |
+| Attention / 2292 | 2.871 | 2.912 | 16.227 | 4.559 | 18.229 |
+| Held-out MLP / 2164 | 2.774 | 2.484 | 16.492 | 4.042 | 17.523 |
+
+Full and tiled plans were measured sequentially, each alongside the original
+exact route. Small differences between them should be treated cautiously.
+The smaller plan recovered 198–212 MiB of scratch while retaining exact output
+on these inputs. An earlier workstation pressure guard stopped the confirming
+run after both attention cases. The held-out row was measured after pressure
+subsided. [Geometry driver](../../benchmarks/results/20261208-ie-026/qualify_hcup_staged_geometry.py)
+and [complete observations](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-geometry.json).
