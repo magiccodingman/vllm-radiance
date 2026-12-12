@@ -26,11 +26,14 @@ def verify_manifest(root, manifest):
 
 
 def grade(root, verifier, native, manifest, reference=None, capture_manifest=None,
-          successor_capture=None, successor_native=None, successor_manifest=None):
+          successor_capture=None, successor_native=None, successor_manifest=None,
+          successor_reference=None):
     base = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
     previous(base, "control")
     refs = build_contract(verifier, json.loads(native.read_bytes()), reference, capture_manifest)
-    refs = add_successor_contract(refs, successor_capture, successor_native, successor_manifest, reference)
+    refs = add_successor_contract(
+        refs, successor_capture, successor_native, successor_manifest, reference, successor_reference
+    )
     positions = sorted(refs)
     span = (positions[0], positions[-1])
     verify = (
@@ -307,6 +310,7 @@ if __name__ == "__main__":
     p.add_argument("--successor-capture", type=Path)
     p.add_argument("--successor-native", type=Path)
     p.add_argument("--successor-manifest")
+    p.add_argument("--successor-reference", type=Path)
     p.add_argument("--inspect-rejection", action="store_true")
     args = vars(p.parse_args())
     inspect = args.pop("inspect_rejection")

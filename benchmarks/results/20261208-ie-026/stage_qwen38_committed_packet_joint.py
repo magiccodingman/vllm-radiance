@@ -189,11 +189,13 @@ def log_band_rejection(frame, layer, mismatch):
     return checksum(out)
 
 
-def add_successor_contract(refs, capture, native, manifest, reference):
+def add_successor_contract(refs, capture, native, manifest, reference, successor_reference=None):
     successor = (capture, native, manifest)
     check(all(item is None for item in successor) or all(item is not None for item in successor),
           "successor requires capture, native evidence and manifest")
+    check(capture is not None or successor_reference is None, "successor reference requires a successor capture")
     if capture is not None:
+        reference = successor_reference if successor_reference is not None else reference
         check(reference is not None, "successor requires the composed verifier reference")
         refs.update(build_contract(capture, json.loads(native.read_bytes()), reference, manifest, 21))
     return refs
@@ -208,9 +210,10 @@ if __name__ == "__main__":
     parser.add_argument("--successor-capture", type=Path)
     parser.add_argument("--successor-native", type=Path)
     parser.add_argument("--successor-manifest")
+    parser.add_argument("--successor-reference", type=Path)
     a = parser.parse_args()
     refs = build_contract(a.verifier, json.loads(a.native.read_bytes()), a.reference, a.capture_manifest)
     refs = add_successor_contract(
-        refs, a.successor_capture, a.successor_native, a.successor_manifest, a.reference
+        refs, a.successor_capture, a.successor_native, a.successor_manifest, a.reference, a.successor_reference
     )
     print(stage(a.fresh.resolve(), refs))
