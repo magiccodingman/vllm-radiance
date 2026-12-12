@@ -13,6 +13,8 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^benchmarks/results/20261208-ie-026/(?:native_layer4_routes|(?:stage|assess|replay|test)_layer4_native_routes|stage_native_layer4_routes)\.py$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen4_prefill_boundary|test_assess_qwen4_prefill_boundary|assess_layer3_hc_readback|test_hc_readback|assess_stock_prefill_budgets|assess_grouped_wire|test_grouped_wire_comparison)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_qwen4_packaged_natural|assess_qwen4_full_graph_telemetry|check_qwen4_packaged_natural)\.py|tests/test_qwen4_natural_graph_gate\.py)$'
@@ -167,6 +169,14 @@ tests:
   automatic: true
   ci: true
   description: Check dense BF16 interval certification and exact fallback against raw integer reference words.
+- id: qwen4-native-route-custody-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: env OPENBLAS_NUM_THREADS=1 PYTHONPATH=benchmarks/conformance/src python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_layer4_native_routes.py
+  automatic: true
+  ci: true
+  description: Validate expert-major weight inversion, native expert ownership, repeated TP2 receipts and canonical BF16 rank ties.
 - id: qwen4-numerical-installer-cpu
   class: contract
   hardware: cpu

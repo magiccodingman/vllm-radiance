@@ -1,72 +1,94 @@
-"""Validate the original AITER slot ordering, exact BF16 weights and fail-closed controls on CPU."""
+"""Check AITER routing order, BF16 weight custody and repeated TP2 observations on CPU."""
 from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
 
 import numpy as np
-import pytest
 
-from native_layer4_routes import COORDS, token_slot_weights
-from replay_layer4_native_routes import route_difference
+from assess_layer4_native_routes import assess
+from native_layer4_routes import COORDS, STOCK, token_slot_weights
+from replay_layer4_native_routes import canonical_ranks, route_difference
 
 
 def arrays():
-    ids = np.array([[7,1,33,2,5,0,4,3],[2,19,4,1,37,9,0,3]],dtype=np.int16)
-    weights = np.arange(16,dtype=np.uint16).reshape(2,8) + 0x3c00
-    gather = np.argsort(ids.ravel(),kind="stable").astype(np.uint16)
+    ids = np.array([[7, 1, 33, 2, 5, 0, 4, 3], [2, 19, 4, 1, 37, 9, 0, 3]], dtype=np.int16)
+    weights = np.arange(16, dtype=np.uint16).reshape(2, 8) + 0x3c00
+    gather = np.argsort(ids.ravel(), kind="stable").astype(np.uint16)
     scatter = np.argsort(gather).astype(np.uint16)
-    hist = np.bincount(ids.ravel(),minlength=256).astype(np.int32)
-    return ids,weights,gather,scatter,hist
+    hist = np.bincount(ids.ravel(), minlength=256).astype(np.int32)
+    return ids, weights, gather, scatter, hist
 
 
-def test_recovers_exact_token_slots():
-    ids,weights,gather,scatter,hist = arrays()
-    actual = token_slot_weights(ids,weights.ravel()[gather],gather,scatter,hist)
-    assert np.array_equal(actual,weights)
+def witness(row, col):
+    return dict(row=row, column=col, native_ids=list(range(8)), native_weight_words=list(range(8)), logit_word=1)
 
 
-@pytest.mark.parametrize("fault", ["inverted","duplicate","wrong-expert","weight-dtype","hist","width","bad-weight"])
-def test_bad_receipts_fail(fault):
-    ids,w,g,s,h = arrays()
-    w = w.ravel()[g]
-    if fault == "inverted": g,s=s,g
-    if fault == "duplicate": ids[0,0]=ids[0,1]
-    if fault == "wrong-expert": ids.flat[0]=255
-    if fault == "weight-dtype": w=w.astype(np.float32)
-    if fault == "hist": h[0]+=1
-    if fault == "width": g=g.astype(np.int32)
-    if fault == "bad-weight": w[0]=0xffaa
-    with pytest.raises(ValueError):
-        token_slot_weights(ids,w,g,s,h)
+class NativeRouteTests(unittest.TestCase):
+    def test_recovers_exact_token_slots(self):
+        ids, weights, gather, scatter, hist = arrays()
+        actual = token_slot_weights(ids, weights.ravel()[gather], gather, scatter, hist)
+        np.testing.assert_array_equal(actual, weights)
 
+    def test_bad_receipts_fail(self):
+        for fault in ("inverted", "duplicate", "wrong-expert", "weight-dtype", "hist", "width", "bad-weight"):
+            with self.subTest(fault=fault):
+                ids, w, g, s, h = arrays()
+                w = w.ravel()[g]
+                if fault == "inverted":
+                    g, s = s, g
+                elif fault == "duplicate":
+                    ids[0, 0] = ids[0, 1]
+                elif fault == "wrong-expert":
+                    ids.flat[0] = 255
+                elif fault == "weight-dtype":
+                    w = w.astype(np.float32)
+                elif fault == "hist":
+                    h[0] += 1
+                elif fault == "width":
+                    g = g.astype(np.int32)
+                else:
+                    w[0] = 0xffaa
+                with self.assertRaises(ValueError):
+                    token_slot_weights(ids, w, g, s, h)
 
-def test_differentiates_slot_permutation_from_changed_expert_weight():
-    def witness(row,col):
-        return dict(row=row,column=col,native_ids=list(range(8)),native_weight_words=list(range(8)),logit_word=1)
-    left=dict(witnesses=[witness(r,c) for r,c in COORDS],focal_ids_sha256="a",focal_weights_sha256="b")
-    right=deepcopy(left)
-    right["witnesses"][0]["native_ids"].reverse()
-    right["witnesses"][0]["native_weight_words"].reverse()
-    right["witnesses"][1]["native_weight_words"][2] += 1
-    d=route_difference(left,right)["witnesses"]
-    assert d[0]["ordered_ids_changed"] and not d[0]["expert_set_changed"] and not d[0]["by_expert_weights_changed"]
-    assert d[1]["by_expert_weights_changed"] and not d[1]["expert_set_changed"]
+    def test_differentiates_slot_permutation_from_changed_expert_weight(self):
+        left = dict(witnesses=[witness(r, c) for r, c in COORDS], focal_ids_sha256="a", focal_weights_sha256="b")
+        right = deepcopy(left)
+        right["witnesses"][0]["native_ids"].reverse()
+        right["witnesses"][0]["native_weight_words"].reverse()
+        right["witnesses"][1]["native_weight_words"][2] += 1
+        changed = route_difference(left, right)["witnesses"]
+        self.assertTrue(changed[0]["ordered_ids_changed"])
+        self.assertFalse(changed[0]["expert_set_changed"] or changed[0]["by_expert_weights_changed"])
+        self.assertTrue(changed[1]["by_expert_weights_changed"])
+        self.assertFalse(changed[1]["expert_set_changed"])
 
+    def test_assessor_requires_both_ranks_and_repeatable_native_words(self):
+        with TemporaryDirectory() as directory:
+            run = Path(directory)
+            obs = run / "observations"
+            obs.mkdir()
+            base = [witness(r, c) for r, c in COORDS]
+            for rank in (0, 1):
+                rows = [dict(rank=rank, rows=m, focal_start=m-2164, logits_sha256=STOCK[m], id_dtype="int16",
+                             weight_dtype="bfloat16", apply_router_weight_on_input=False, focal_ids_sha256="a",
+                             focal_weights_sha256="b", witnesses=base) for m in (2164, 2164, 2164, 2292, 2292)]
+                leaf = obs / f"layer4-native-routes-rank-{rank}.jsonl"
+                leaf.write_text("\n".join(map(json.dumps, rows)))
+            self.assertTrue(assess(run)["rank_payloads_equal"])
+            rows[-1]["focal_weights_sha256"] = "wrong"
+            leaf.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "within a matched geometry"):
+                assess(run)
 
-def test_assessor_requires_both_ranks_and_repeatable_native_words(tmp_path):
-    import json
-    from assess_layer4_native_routes import assess
-    from native_layer4_routes import STOCK
-    obs=tmp_path/"observations"
-    obs.mkdir()
-    base=[dict(row=r,column=c,native_ids=list(range(8)),native_weight_words=list(range(8)),logit_word=1)
-          for r,c in COORDS]
-    for rank in (0,1):
-        rows = [dict(rank=rank,rows=m,focal_start=m-2164,logits_sha256=STOCK[m],id_dtype="int16",
-                     weight_dtype="bfloat16",apply_router_weight_on_input=False,focal_ids_sha256="a",
-                     focal_weights_sha256="b",witnesses=base) for m in (2164,2164,2164,2292,2292)]
-        leaf=obs/f"layer4-native-routes-rank-{rank}.jsonl"
-        leaf.write_text("\n".join(map(json.dumps, rows)))
-    assert assess(tmp_path)["rank_payloads_equal"]
-    rows[-1]["focal_weights_sha256"]="unknown"
-    leaf.write_text("\n".join(map(json.dumps,rows)))
-    with pytest.raises(ValueError,match="within a matched geometry"):
-        assess(tmp_path)
+    def test_reference_rank_preserves_ties_at_top_eight(self):
+        words = np.zeros((2164, 256), dtype=np.uint16)
+        words[842, :4] = 0x4000
+        words[842, [164, 165]] = 0x3f80
+        words[1594, :2] = 0x4000
+        words[1594, [227, 228]] = 0x3f80
+        result = {r["row"]: r for r in canonical_ranks(words)}
+        self.assertEqual((result[842]["strictly_higher"], result[842]["ties_including_self"]), (4, 2))
+        self.assertEqual((result[1594]["strictly_higher"], result[1594]["ties_including_self"]), (2, 2))
