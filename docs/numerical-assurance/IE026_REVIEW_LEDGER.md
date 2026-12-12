@@ -1309,3 +1309,19 @@ streaming after both runs and the lease was released. This identifies
 the numerical attention path as a viable intervention for the focal
 row. Later verifier rows, downstream state, scored-wire parity and
 general serving remain separate qualification checks.
+
+The [focal causal replay](../../benchmarks/results/20261208-ie-026/qwen38-committed17-attention-causal.json)
+made the complete layer-3 boundary byte-identical to serial at
+committed position 17 on both ranks and preserved layers 0–2. Both
+fresh workers reproduced the candidate wire and retained the original
+unmarked before/after wires. The packet boundary remained
+`[17,18,19,20]` with the subsequent packet at `[21,22,23,24]`;
+the other three core rows were untouched at the intervention site.
+The candidate scored wire differs from the frozen marked stock
+verifier, and serial scored-wire equivalence is still open.
+The same-worker trial stopped before applying the intervention when a
+second marked request failed the position-16 geometry guard. The two
+fresh-worker trials passed their endpoint restoration checks and the
+lease is free. The repaired verifier now supplies a validated layer-3
+boundary for a fresh downstream operand capture. Its downstream stock
+GDN receipts cannot be inherited from the original verifier.
