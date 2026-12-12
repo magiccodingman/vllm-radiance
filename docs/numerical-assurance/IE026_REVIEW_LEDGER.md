@@ -971,3 +971,16 @@ All 43 registered source PR checks passed at `7fbe4205` in a clean
 CPU-only archive on ai-deploy using the system Python. The environment
 with an unrelated installed vLLM cannot substitute for that source-only
 check or for qualification in the packaged candidate image.
+
+The [passive layer-4 comparison](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-passive.json)
+preserved the frozen target and verifier controls. On both ranks, the
+normalized input, QKVZ, BA, logical convolution operands and effective
+recurrence entry matched. Split convolution was the first unequal stage,
+followed by the recurrent core and downstream outputs. This repeats the
+layer-0 failure signature at a held-out GDN site, after an intervening
+full-attention layer. The next test should exercise the existing guarded
+GDN contract across the compatible family with separate controls for
+convolution and recurrence. The trace alone cannot authorize that route
+on other descriptors or establish serving parity. Both workers exited,
+the experimental endpoint passed health and streaming, and the lease
+was released. All 43 source PR checks also passed at `6f2c31e8`.
