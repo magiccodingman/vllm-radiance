@@ -1766,3 +1766,12 @@ descriptor and qualification apply to Qwen4. Any Qwen3.8 extension needs
 a matched SiLU reference and geometry checks before a serving comparison.
 The causal run uses the already measured single-token operation and
 substitutes only the verified rank-1 row.
+
+The [causal substitution receipt](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer38-norm-causal.json)
+verifies that restoring the rank-1 norm row restored the projection
+and decoder layers 0–39 on both ranks, with prior committed positions
+16–23 unchanged. The intervention changed the verifier logits. The
+serial path still lacks a position-24 logit reference because its
+existing layer-40 guard rejected the operand set. A conditioned native
+serial reference and the reusable fixed-tile SiLU candidate are separate
+remaining checks.
