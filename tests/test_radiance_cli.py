@@ -92,6 +92,17 @@ class ChangedFilesTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             radiance.changed_files("missing-ref")
 
+    def test_dense_qkvz_sources_select_registered_capture_gate(self):
+        registry = radiance.load()
+        for name in ("assess_dense_run_disposition", "replay_dense_qkvz_frames",
+                     "dense_qkvz_engine_admission", "test_dense_qkvz_frame"):
+            with self.subTest(name=name):
+                path = f"benchmarks/results/20261208-ie-026/{name}.py"
+                areas = radiance.areas_for_files(registry, [path])
+                self.assertEqual(areas, {"qwen4", "conformance"})
+                selected = {test["id"] for area in areas for test in radiance.select_area(registry, area)}
+                self.assertIn("qwen4-dense-qkvz-capture-cpu", selected)
+
     def test_local_runtime_file_selects_its_area(self):
         self.write("radiance_kv_offload.py", "local change\n")
         areas = radiance.areas_for_files(radiance.load(), radiance.changed_files(None))
