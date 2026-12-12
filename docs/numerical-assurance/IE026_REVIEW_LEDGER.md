@@ -1129,3 +1129,17 @@ state, full logits and top scores differed. The comparison requires a
 following observed scheduler boundary to exclude tentative rows. Use
 the same check after the final cohort before interpreting any movement
 in the decoder boundary as a change in returned probabilities.
+
+The [final-cohort native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-final-native.json)
+authenticated 48 rank/site packets at the 24 later GDN sites in the
+named layers 32–62 scope. The compact convolution matched the
+verifier in every cell, and stock serial convolution differed on the
+same operands in every cell. Both isolated routes preserved the cache
+shift. Native recurrence reproduced the full packet, committed
+prefix, focal output and next state for each rank/site. Replay
+restored the experimental endpoint and released its GPU lease.
+The first live staging invocation stopped before launch when the
+unprivileged process could not read private predecessor traces.
+The retry uses elevated access for that source preparation and
+transfers ownership only of the fresh staged bundle. Live and wire
+parity are separate gates.
