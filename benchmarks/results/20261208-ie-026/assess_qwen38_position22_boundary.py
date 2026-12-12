@@ -9,7 +9,7 @@ from assess_qwen38_committed_packet_joint import verify_manifest
 from assess_qwen38_packet_rollover import bind, check, partition, read
 
 
-def grade(root, reference, serial, manifest):
+def grade(root, reference, serial, manifest, position=22):
     verify_manifest(root, manifest)
     stream = json.loads((root / "restored-stream.json").read_bytes())
     check(
@@ -21,6 +21,8 @@ def grade(root, reference, serial, manifest):
         "restoration",
     )
     check(read(root / "mtp.json") == read(reference / "mtp.json"), "frozen serving wires")
+    layer, mismatch = {22: (1, ["a", "b"]), 24: (40, ["current", "a", "b"])}[position]
+    span = (17, position - 1 if position == 24 else position)
     frozen = bind_candidate(reference)
     capture = root / "capture/mtp"
     results = []
@@ -30,9 +32,9 @@ def grade(root, reference, serial, manifest):
               "observer changed raw model outputs")
         (marked,) = partition(read(capture / wire))
         rows, _, transitions = bind(
-            read(capture / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp", (17, 22)
+            read(capture / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp", span
         )
-        check(all(rows[p] == frozen[rank][0][p] for p in range(16, 22)),
+        check(all(rows[p] == frozen[rank][0][p] for p in range(16, position)),
               "observer changed a known committed position")
         check(all(t["matched_state"] for t in transitions), "verified packet custody")
         rejected = json.loads(
@@ -40,21 +42,26 @@ def grade(root, reference, serial, manifest):
         )
         check(
             (rejected["rank"], rejected["position"], rejected["layer"], rejected["mismatch"])
-            == (rank, 22, 1, ["a", "b"])
-            and set(rejected["completed_layers"]) == {"0"},
+            == (rank, position, layer, mismatch)
+            and set(rejected["completed_layers"]) == {str(i) for i in range(layer)},
             "wrong serial rejection",
         )
-        prior = rejected["completed_layers"]["0"]
-        expected = rows[22]["layers"][0]
-        check(len(expected) == len(prior) and all(len(v) == 1 for v in prior),
-              "incomplete layer-zero output")
+        exact = {}
+        for i in range(layer):
+            prior = rejected["completed_layers"][str(i)]
+            expected = rows[position]["layers"][i]
+            check(len(expected) == len(prior) and all(len(v) == 1 for v in prior),
+                  "incomplete observed decoder output")
+            exact[i] = [v[0] == x for v, x in zip(prior, expected, strict=True)]
         results.append(dict(
             rank=rank,
-            position=22,
-            layer_zero_outputs_exact=[v[0] == x for v, x in zip(prior, expected, strict=True)],
-            verifier_packet=rows[22]["packet"],
-            verifier_accepted=rows[22]["accepted"],
-            verifier_offset=rows[22]["offset"],
+            position=position,
+            layer_zero_outputs_exact=exact[0],
+            first_unequal_layer=next((i for i, outputs in exact.items() if not all(outputs)), None),
+            decoder_layers_observed=layer,
+            verifier_packet=rows[position]["packet"],
+            verifier_accepted=rows[position]["accepted"],
+            verifier_offset=rows[position]["offset"],
         ))
     return dict(results=results)
 
@@ -64,4 +71,5 @@ if __name__ == "__main__":
     for path in ("root", "reference", "serial"):
         parser.add_argument(path, type=Path)
     parser.add_argument("manifest")
+    parser.add_argument("--position", type=int, choices=(22,24), default=22)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

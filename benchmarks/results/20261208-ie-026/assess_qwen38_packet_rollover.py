@@ -18,7 +18,7 @@ def observer_span(root):
     boundary = root.resolve() / "target/ie026_gdn_boundary.py"
     manifest = (boundary.parent / "inputs.sha256").read_text().splitlines()
     check(f"{checksum(boundary)}  {boundary}" in manifest, "unsealed rollover observer")
-    spans = re.findall(r"^ROLL_WINDOW = \(17, (20|22)\)$", boundary.read_text(), re.MULTILINE)
+    spans = re.findall(r"^ROLL_WINDOW = \(17, (20|22|23)\)$", boundary.read_text(), re.MULTILINE)
     check(len(spans) == 1, "unregistered rollover observation window")
     return 17, int(spans[0])
 
