@@ -594,3 +594,18 @@ one shared verifier descriptor instead of further layer-specific
 substitutions. It measures neither kernel latency nor serving speed,
 and it leaves varied histories, cache layouts, concurrency and
 end-to-end verifier correctness open.
+
+### Qwen3.8 all-layer checkpoint disposition
+
+The retained all-layer TP2 run `ie026-qwen38-batched-verifier-BHAIN6dp`
+ended at the recorded operator pause with exit 143. Its MTP capture
+directory contains no events. The original endpoint passed streaming
+restoration (four chunks and one finish). No result for the all-layer
+intervention can be inferred from that run. Its image was
+`sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf`;
+the generated probe SHA-256 was
+`0e2f1a51bf86ccd604c59a7b8a0b80331d6efa913bb60b0d505c93b6d6b91a8d`.
+The earlier read-only two-layer shadow remains the hardware reference.
+When scheduling the next cross-generation window, preserve these
+frozen controls and verify fresh marked-step admission before drawing
+conclusions about later layers.
