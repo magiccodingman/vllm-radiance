@@ -42,7 +42,11 @@ def grade(root, packet, contract, manifest, *, extra=()):
         and wire[7]["exact"] is True,
         "wire arms",
     )
-    sites = (5, 6, *extra)
+    from stage_qwen38_gdn_segment_packet import FIRST_COHORT, MIDDLE_COHORT
+
+    middle = tuple(extra) == MIDDLE_COHORT
+    inherited = FIRST_COHORT if middle else ()
+    sites = (5, 6, *inherited, *extra)
     if extra:
         from stage_qwen38_gdn_cohort_joint import PREDECESSOR, PREVIOUS_MANIFEST
 
@@ -79,6 +83,30 @@ def grade(root, packet, contract, manifest, *, extra=()):
             original,
             PREVIOUS_MANIFEST,
         )
+        if middle:
+            from stage_qwen38_gdn_cohort_joint import (
+                MIDDLE_PREDECESSOR,
+                MIDDLE_PREVIOUS_MANIFEST,
+            )
+
+            sixfile = (
+                root.parent / "ie026-q38-gdn-cohort-campaign-3kCVD3bd/contract.json"
+            )
+            check(
+                checksum(sixfile)
+                == "63ef819ae224b1515c6e41e15872b19a9456add2ba4c3a6a5599a60313c062df",
+                "six-site reference custody",
+            )
+            six = json.loads(sixfile.read_bytes())
+            predecessor = root.parent / MIDDLE_PREDECESSOR
+            grade(
+                predecessor,
+                root.parent / "ie026-q38-gdn-cohort-packet-uSr4bA9d",
+                six,
+                MIDDLE_PREVIOUS_MANIFEST,
+                extra=FIRST_COHORT,
+            )
+            original = {**original, **six}
         contract = {**original, **contract}
     verdict = {}
     result = []
@@ -134,7 +162,7 @@ def grade(root, packet, contract, manifest, *, extra=()):
                         check(
                             mismatch == row["mismatch"], "incorrect mismatch diagnosis"
                         )
-                        if layer in extra:
+                        if layer in (*inherited, *extra):
                             blocking = next(
                                 (
                                     str(k)
@@ -314,16 +342,19 @@ if __name__ == "__main__":
     for name in ("root", "packet", "conv_json", "rec_json"):
         p.add_argument(name, type=Path)
     p.add_argument("manifest")
-    p.add_argument("--next-cohort", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--next-cohort", action="store_true")
+    group.add_argument("--middle-cohort", action="store_true")
     a = p.parse_args()
-    from assess_qwen38_gdn_segment_packet import COHORT_SHA, NEXT
+    from assess_qwen38_gdn_segment_packet import COHORT_SHA, NEXT, MIDDLE_SHA
+    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT
 
-    extra = NEXT if a.next_cohort else ()
+    extra = MIDDLE_COHORT if a.middle_cohort else NEXT if a.next_cohort else ()
     c = build_contract(
         a.packet,
         json.loads(a.conv_json.read_bytes()),
         json.loads(a.rec_json.read_bytes()),
         extra=extra,
-        manifest=COHORT_SHA if extra else None,
+        manifest=MIDDLE_SHA if a.middle_cohort else COHORT_SHA if extra else None,
     )
     print(json.dumps(grade(a.root, a.packet, c, a.manifest, extra=extra), indent=2))
