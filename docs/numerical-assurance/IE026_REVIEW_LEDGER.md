@@ -1163,3 +1163,17 @@ The [R59 engineering handoff](https://docs.google.com/document/d/1k8svXCV2xjnhKr
 records the final focal result and the remaining position-16 and
 cross-generation gates in the shared AI Inference Engineering
 workspace.
+
+The [position-16 passive comparison](../../benchmarks/results/20261208-ie-026/qwen38-pos16-layer0-passive.json)
+preserved all original wires and transcripts on both ranks. Layer 0
+had equal embedding, QKVZ and BA, convolution weight and logical
+history/current row, and the actual effective recurrent entry.
+The first unequal operation was split convolution. Recurrence output,
+following state and the layer-0 boundary differed downstream. The
+comparison binds the target's actual read to the preceding committed
+position-15 state and binds verifier row 2 to the previously retained
+four-row packet. Both workers exited zero, restored the original
+endpoint with health and streaming, and released the lease. The next
+discriminator is a single compatible-layer capture of position-16
+convolution operands with reuse of authentic retained recurrent packets.
+All 43 registered source PR checks passed at `2cda2976`.

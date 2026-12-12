@@ -1,0 +1,44 @@
+[
+  {
+    "rank": 0,
+    "earliest_decoder": 0,
+    "carried_state": true,
+    "following_state": false,
+    "conv_inputs": {
+      "history": true,
+      "current": true,
+      "weight": true
+    },
+    "row_outputs": {
+      "input": true,
+      "qkvz": true,
+      "ba": true,
+      "convolution_split": false,
+      "core": false,
+      "norm": false,
+      "output": false
+    },
+    "embedding": true
+  },
+  {
+    "rank": 1,
+    "earliest_decoder": 0,
+    "carried_state": true,
+    "following_state": false,
+    "conv_inputs": {
+      "history": true,
+      "current": true,
+      "weight": true
+    },
+    "row_outputs": {
+      "input": true,
+      "qkvz": true,
+      "ba": true,
+      "convolution_split": false,
+      "core": false,
+      "norm": false,
+      "output": false
+    },
+    "embedding": true
+  }
+]
