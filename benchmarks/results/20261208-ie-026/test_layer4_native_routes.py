@@ -109,3 +109,33 @@ class NativeRouteTests(unittest.TestCase):
         result = {r["row"]: r for r in canonical_ranks(words)}
         self.assertEqual((result[842]["strictly_higher"], result[842]["ties_including_self"]), (4, 2))
         self.assertEqual((result[1594]["strictly_higher"], result[1594]["ties_including_self"]), (2, 2))
+
+
+class LayerTwoRoutes(unittest.TestCase):
+    def test_certificate_and_frame_identity_before_raw_write(self):
+        from unittest.mock import patch
+        from hashlib import sha256
+        from native_layer2_routes import observed
+        rows = 2164
+        ids = np.tile(np.arange(8, dtype=np.int16), (rows,1))
+        weights = np.ones((rows,8), dtype=np.uint16)
+        logit = "f" * 64
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root/"layer2-route-projection-certificate.json"
+            source.write_text(json.dumps({"sites":{"router":{"0":{"site":"router",
+                "rank":0,"packed":[["operand",logit]]*6}}}}))
+            seal = sha256(source.read_bytes()).hexdigest()
+            with patch.dict("os.environ",RADIANCE_LAYER2_ROUTE_CERT_SHA256=seal):
+                for fault in ("0"*64, None):
+                    with self.assertRaises(ValueError):
+                        observed(root,rows,0,0,fault,ids,weights,False)
+                with self.assertRaises(ValueError):
+                    observed(root,rows,0,0,logit,ids,weights,True)
+                observed(root,rows,0,0,logit,ids,weights,False)
+                rec=json.loads((root/"native-layer2-route-rank0-wave0.json").read_bytes())
+                self.assertEqual(rec["ids"]["focal"],sha256(ids.tobytes()).hexdigest())
+                self.assertEqual(rec["weights"]["peer"],sha256(b"").hexdigest())
+                self.assertEqual((root/rec["weights"]["file"]).stat().st_mode & 0o777,0o600)
+                with self.assertRaises(FileExistsError):
+                    observed(root,rows,0,0,logit,ids,weights,False)
