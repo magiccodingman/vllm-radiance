@@ -14,8 +14,10 @@ from stage_qwen38_gdn_segment_packet import (
     MODEL_CONFIG,
     MIDDLE_COHORT,
     MIDDLE_SCOPE,
+    FINAL_SCOPE,
+    FINAL_COHORT,
 )
-from assess_qwen38_gdn_segment_packet import MIDDLE_SHA
+from assess_qwen38_gdn_segment_packet import MIDDLE_SHA, FINAL_SHA
 
 PREDECESSOR = "ie026-q38-gdn56-campaign-5eclZvgo-target"
 PREVIOUS_MANIFEST = "92ef9c54ad7c94994b56e0263eea34cbe5a0ea268f16111a52a7b9e049505d57"
@@ -27,19 +29,52 @@ MIDDLE_PREVIOUS_MANIFEST = (
 )
 
 
+FINAL_PREDECESSOR = "ie026-q38-gdn-middle-campaign-s6uAg8Q7-target"
+FINAL_PREVIOUS_MANIFEST = (
+    "988aae31db4983aab35f4bd9d4a746f96e0b9588af170c4179bafa1f486750cd"
+)
+
+
+def require_middle(base):
+    from assess_qwen38_segment_joint import grade
+
+    path = base / "ie026-q38-gdn-middle-campaign-s6uAg8Q7/contract.json"
+    if (
+        checksum(path)
+        != "029f0037c12d1178fddbf5d4913771d5e4f3dbfeafc78dcb19d7a6fd5b65d858"
+    ):
+        raise ValueError("historic middle contract changed")
+    contract = json.loads(path.read_bytes())
+    receipt = grade(
+        base / FINAL_PREDECESSOR,
+        base / "ie026-q38-gdn-middle-packet-pQ7u9LmE",
+        contract,
+        FINAL_PREVIOUS_MANIFEST,
+        extra=MIDDLE_COHORT,
+    )
+    if not all(receipt["admitted"].values()) or [
+        d["first_unequal"] for d in receipt["decoder"]
+    ] != [32, 32]:
+        raise ValueError("middle result does not justify final cohort")
+    return contract
+
+
 def extend(model, boundary, sites, contract, *, scope=None):
     check_extra(sites, MODEL_CONFIG, scope=scope)
     if not sites or set(contract) != set(map(str, sites)):
         raise ValueError("evidence inventory")
-    if scope == MIDDLE_SCOPE:
-        old = (5, 6, *NEXT)
+    if scope in (MIDDLE_SCOPE, FINAL_SCOPE):
+        inherited = NEXT + (MIDDLE_COHORT if scope == FINAL_SCOPE else ())
+        old = (5, 6, *inherited)
         model = once(
             model,
             f"segment_site=layer in {old!r} and",
             f"segment_site=layer in {(*old, *sites)!r} and",
         )
         selector = next(
-            l for l in model.splitlines() if l.startswith("            segment_ref={")
+            l
+            for l in model.splitlines()
+            if l.startswith("            segment_ref=") and not l.endswith("None")
         )
         expr = selector.split("segment_ref=", 1)[1]
         model = once(
@@ -48,7 +83,9 @@ def extend(model, boundary, sites, contract, *, scope=None):
             f"            segment_ref=({expr}) if layer in {old!r} else {contract!r}[str(layer)][sr]",
         )
         model = once(
-            model, f"if layer in {NEXT!r}:", f"if layer in {(*NEXT, *sites)!r}:"
+            model,
+            f"if layer in {inherited!r}:",
+            f"if layer in {(*inherited, *sites)!r}:",
         )
         for old in (
             ("1", "2", "4", "5", "6"),
@@ -57,7 +94,7 @@ def extend(model, boundary, sites, contract, *, scope=None):
             (2, 4, 5, 6),
         ):
             words = isinstance(old[0], str)
-            prev = (*old, *(str(x) if words else x for x in NEXT))
+            prev = (*old, *(str(x) if words else x for x in inherited))
             new = (*prev, *(str(x) if words else x for x in sites))
             fmt = lambda seq: "(" + ",".join(json.dumps(x) for x in seq) + ")"
             boundary = once(boundary, fmt(prev), fmt(new))
@@ -69,7 +106,9 @@ def extend(model, boundary, sites, contract, *, scope=None):
         f"segment_site=layer in {layers!r} and",
     )
     selector = next(
-        l for l in model.splitlines() if l.startswith("            segment_ref={")
+        l
+        for l in model.splitlines()
+        if l.startswith("            segment_ref=") and not l.endswith("None")
     )
     model = once(
         model,
@@ -106,13 +145,28 @@ def extend(model, boundary, sites, contract, *, scope=None):
 
 def stage(root, tools, sites, contract, *, scope=None):
     check_extra(sites, MODEL_CONFIG, scope=scope)
+    final = scope == FINAL_SCOPE
     middle = scope == MIDDLE_SCOPE
+    if final:
+        require_middle(root.resolve().parent)
     root = root.resolve()
     predecessor = (
-        root.parent / (MIDDLE_PREDECESSOR if middle else PREDECESSOR) / "target"
+        root.parent
+        / (
+            FINAL_PREDECESSOR
+            if final
+            else MIDDLE_PREDECESSOR
+            if middle
+            else PREDECESSOR
+        )
+        / "target"
     )
     if checksum(predecessor / "inputs.sha256") != (
-        MIDDLE_PREVIOUS_MANIFEST if middle else PREVIOUS_MANIFEST
+        FINAL_PREVIOUS_MANIFEST
+        if final
+        else MIDDLE_PREVIOUS_MANIFEST
+        if middle
+        else PREVIOUS_MANIFEST
     ):
         raise ValueError("wrong previous worker")
     subprocess.run(
@@ -125,11 +179,15 @@ def stage(root, tools, sites, contract, *, scope=None):
     oldm = predecessor / model.name
     oldb = predecessor / boundary.name
     if checksum(oldm) != (
-        "93ddf6fb7109be6ec9c101b1a4e4c726a1120915a6d4fb8d68c42c370ba8a64d"
+        "c98c6e6043b85f310cbf55ef530ab56a729507bd96c59e693e9f71ca1500974d"
+        if final
+        else "93ddf6fb7109be6ec9c101b1a4e4c726a1120915a6d4fb8d68c42c370ba8a64d"
         if middle
         else "5ca23428b8a8b12f8376b4f5ef3f4de3663e6432671f37e3ac7ebf4afc5ab235"
     ) or checksum(oldb) != (
-        "4433b2725809dd3a298f9376753fcd78110772147c6509e897f4351cdb491964"
+        "018e86b6e6e277cd2312454178ad6c3b5b51197db90d34ced5c4dba2eb779d48"
+        if final
+        else "4433b2725809dd3a298f9376753fcd78110772147c6509e897f4351cdb491964"
         if middle
         else "05d2e94d649acc4153c9d1ac9cfb07d069921aab4d202a062b6556da53f6851b"
     ):
@@ -151,15 +209,23 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("fresh", "tools", "packet", "conv_json", "rec_json"):
         p.add_argument(name, type=Path)
-    p.add_argument("--middle-cohort", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--middle-cohort", action="store_true")
+    group.add_argument("--final-cohort", action="store_true")
     a = p.parse_args()
-    sites = MIDDLE_COHORT if a.middle_cohort else NEXT
+    sites = (
+        FINAL_COHORT if a.final_cohort else MIDDLE_COHORT if a.middle_cohort else NEXT
+    )
     c = build_contract(
         a.packet,
         json.loads(a.conv_json.read_bytes()),
         json.loads(a.rec_json.read_bytes()),
         extra=sites,
-        manifest=MIDDLE_SHA if a.middle_cohort else COHORT_SHA,
+        manifest=FINAL_SHA
+        if a.final_cohort
+        else MIDDLE_SHA
+        if a.middle_cohort
+        else COHORT_SHA,
     )
     print(
         stage(
@@ -167,6 +233,10 @@ if __name__ == "__main__":
             a.tools.resolve(),
             sites,
             c,
-            scope=MIDDLE_SCOPE if a.middle_cohort else None,
+            scope=FINAL_SCOPE
+            if a.final_cohort
+            else MIDDLE_SCOPE
+            if a.middle_cohort
+            else None,
         )
     )

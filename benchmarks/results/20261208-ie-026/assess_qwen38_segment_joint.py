@@ -42,10 +42,17 @@ def grade(root, packet, contract, manifest, *, extra=()):
         and wire[7]["exact"] is True,
         "wire arms",
     )
-    from stage_qwen38_gdn_segment_packet import FIRST_COHORT, MIDDLE_COHORT
+    from stage_qwen38_gdn_segment_packet import (
+        FIRST_COHORT,
+        MIDDLE_COHORT,
+        FINAL_COHORT,
+    )
 
     middle = tuple(extra) == MIDDLE_COHORT
-    inherited = FIRST_COHORT if middle else ()
+    final = tuple(extra) == FINAL_COHORT
+    inherited = (
+        (*FIRST_COHORT, *MIDDLE_COHORT) if final else FIRST_COHORT if middle else ()
+    )
     sites = (5, 6, *inherited, *extra)
     if extra:
         from stage_qwen38_gdn_cohort_joint import PREDECESSOR, PREVIOUS_MANIFEST
@@ -83,7 +90,7 @@ def grade(root, packet, contract, manifest, *, extra=()):
             original,
             PREVIOUS_MANIFEST,
         )
-        if middle:
+        if middle or final:
             from stage_qwen38_gdn_cohort_joint import (
                 MIDDLE_PREDECESSOR,
                 MIDDLE_PREVIOUS_MANIFEST,
@@ -107,6 +114,11 @@ def grade(root, packet, contract, manifest, *, extra=()):
                 extra=FIRST_COHORT,
             )
             original = {**original, **six}
+        if final:
+            from stage_qwen38_gdn_cohort_joint import require_middle, FINAL_PREDECESSOR
+
+            original = {**original, **require_middle(root.parent)}
+            predecessor = root.parent / FINAL_PREDECESSOR
         contract = {**original, **contract}
     verdict = {}
     result = []
@@ -345,16 +357,31 @@ if __name__ == "__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--next-cohort", action="store_true")
     group.add_argument("--middle-cohort", action="store_true")
+    group.add_argument("--final-cohort", action="store_true")
     a = p.parse_args()
-    from assess_qwen38_gdn_segment_packet import COHORT_SHA, NEXT, MIDDLE_SHA
-    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT
+    from assess_qwen38_gdn_segment_packet import COHORT_SHA, NEXT, MIDDLE_SHA, FINAL_SHA
+    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT, FINAL_COHORT
 
-    extra = MIDDLE_COHORT if a.middle_cohort else NEXT if a.next_cohort else ()
+    extra = (
+        FINAL_COHORT
+        if a.final_cohort
+        else MIDDLE_COHORT
+        if a.middle_cohort
+        else NEXT
+        if a.next_cohort
+        else ()
+    )
     c = build_contract(
         a.packet,
         json.loads(a.conv_json.read_bytes()),
         json.loads(a.rec_json.read_bytes()),
         extra=extra,
-        manifest=MIDDLE_SHA if a.middle_cohort else COHORT_SHA if extra else None,
+        manifest=FINAL_SHA
+        if a.final_cohort
+        else MIDDLE_SHA
+        if a.middle_cohort
+        else COHORT_SHA
+        if extra
+        else None,
     )
     print(json.dumps(grade(a.root, a.packet, c, a.manifest, extra=extra), indent=2))
