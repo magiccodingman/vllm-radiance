@@ -56,14 +56,21 @@ def normalize_layer2(groups, cap, rank):
         )
 
 
-def assess(root, role):
+def assess(root, role, *, joint=False):
+    if joint and role != "control":
+        raise ValueError("joint trial requires target")
     cap = root / "capture" / role
     old = root.parent / ("ie026-q38-l4conv-recheck-cFyswFTB-" + role)
     prior = old / "capture" / role
     mf = root / "target/inputs.sha256"
     stream = json.loads((root / "restored-stream.json").read_text())
     check(
-        checksum(mf) == MANIFEST[role]
+        checksum(mf)
+        == (
+            "2ca7f3411941b8d56dce03f870b5467fc121f976b40dbcc23ae4c09dced3eddd"
+            if joint
+            else MANIFEST[role]
+        )
         and (root / "exit-status.txt").read_text().strip() == "0"
         and not (root / "watchdog-stop").exists()
         and stream["done"]
@@ -94,6 +101,18 @@ def assess(root, role):
         "contract",
     )
     refs = json.loads(p.read_text())
+    if joint:
+        conv_root = root.parent / "ie026-q38-l4-convlive-control-6e5bdc72"
+        assess(conv_root, "control")
+        rec_file = Path(__file__).with_name(
+            "qwen38-pos15-layer4-recurrence-contract.json"
+        )
+        check(
+            checksum(rec_file)
+            == "e98d62cc033916b12daeccd88a80ed66176689c57a9136d4580d440cade19ea6",
+            "frozen recurrence contract",
+        )
+        rec = json.loads(rec_file.read_bytes())
     result = []
     for rank in (0, 1):
         get = lambda where, name: read(where / f"{name}{rank}.jsonl")
@@ -106,6 +125,21 @@ def assess(root, role):
         frame = frames[0]
         rows = frame["rows"]
         check(get(cap, "layer1-rank") == get(prior, "layer1-rank"), "upstream layer1")
+        if joint:
+            conv_frame = get(conv_root / "capture/control", "layer4-rank")[0]
+            for key in (
+                "input",
+                "qkvz",
+                "ba",
+                "conv_current",
+                "convolution_operands",
+                "convolution",
+                "convolution_split",
+            ):
+                check(
+                    rows[key] == conv_frame["rows"][key],
+                    "convolution-only precursor " + key,
+                )
         for kind in ("rank", "layers-rank", "gdn0-rank"):
             a = partition(get(cap, kind))
             b = partition(get(prior, kind))
@@ -121,7 +155,37 @@ def assess(root, role):
                     normalize_layer2(groups, c, rank)
                 for i in (6, 7):
                     st = view_at(a[i], 15)["states"]
-                    added = st.pop("layer4_serial_recurrent")
+                    added = st.pop(
+                        "layer4_joint_recurrent" if joint else "layer4_serial_recurrent"
+                    )
+                    if joint:
+                        oracle = rec[rank]["verifier"]
+                        marker = st.pop("position15_recurrent_layer4")
+                        check(
+                            marker
+                            == dict(
+                                rank=rank,
+                                joint=True,
+                                entry=oracle["entry_state"],
+                                next=oracle["next_state"],
+                                output=oracle["output"],
+                            ),
+                            "joint intervention readback",
+                        )
+                        check(
+                            (
+                                added["entry_state"],
+                                added["next_state"],
+                                added["native_output"],
+                            )
+                            == (
+                                oracle["entry_state"],
+                                oracle["next_state"],
+                                oracle["output"],
+                            ),
+                            "joint raw vs frozen verifier",
+                        )
+
                     f = st["family_pos15"].pop("4")
                     v, slots = raw(
                         cap
@@ -235,5 +299,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("role", choices=["control", "mtp"])
     p.add_argument("root", type=Path)
+    p.add_argument("--joint", action="store_true")
     a = p.parse_args()
-    print(json.dumps(assess(a.root.resolve(), a.role), indent=2))
+    print(json.dumps(assess(a.root.resolve(), a.role, joint=a.joint), indent=2))
