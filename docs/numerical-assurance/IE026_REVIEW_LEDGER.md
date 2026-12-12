@@ -887,3 +887,20 @@ numerical result. Worker B was never started. The original Qwen4 experimental
 endpoint returned HTTP 200 and completed its restoration stream with four
 chunks, two content chunks and one finish event. The GPU lease was released.
 All follow-up launches were cancelled. Await explicit owner instructions.
+
+## Layer-2 shared-expert projection after resumption
+
+The no-op (`okppxlix`) reproduced six archived responses, 54 observation
+streams, 12 consumer receipts and both ranks' native routes. In the apply
+arm (`08bo6cww`), the separately certified rank-local down projection made
+all focal post-sigmoid-gate bytes equal between solo and mixed execution on
+both ranks. The paired grader confirmed peer and held-out custody.
+
+For solo wave 0 versus the first 2,292-row mixed wave, the selected log
+probabilities still differed at 30 of 32 output positions. Their maximum
+absolute difference increased from 0.000769630 to 0.001070239. Generated
+token IDs matched. The experiment establishes a causal effect on the local
+shared branch. Serving scores still differ, and the combined expert tap
+cannot distinguish a routed contribution from subsequent addition or
+reduction. Both arms exited cleanly and restored the original endpoint
+with a successful streaming response.
