@@ -1673,6 +1673,14 @@ successor capture retains the corrected state for native replay and
 an independent serial comparison. The intervention result alone does
 not establish position-22 serial parity.
 
+The [post-position-22 native replay](../../benchmarks/results/20261208-ie-026/qwen38-committed22-post-norm-native-delta.json)
+authenticated all 96 retained captures and matched all 384 compact
+convolution and recurrence comparisons. The position-21 evidence
+remained exact. Across positions 22–24, 278 per-rank layer records
+changed relative to the pre-intervention replay, beginning with
+layer-1 recurrence. The next guarded serial run composes those
+updated operands with the frozen earlier-packet reference.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
