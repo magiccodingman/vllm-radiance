@@ -50,7 +50,7 @@ def grade(campaign, control, verifier, position=24, layer=38):
             records[rank].append(row)
 
     report = []
-    stages = ("input", "qkvz", "ba", "convolution_split", "core", "z", "norm", "output")
+    stages = ("input", "qkvz", "ba", "convolution", "convolution_split", "core", "z", "norm", "output")
     for rank, (serial, grouped) in enumerate(records):
         check(all(k in row["gdn"] for row in (serial, grouped) for k in ("core", "z", "norm", "output")),
               "incomplete GDN output observation")
@@ -60,7 +60,10 @@ def grade(campaign, control, verifier, position=24, layer=38):
         check(all(tuple(row["modules"]) == sites for row in (serial, grouped)), "module inventory")
         modules = {name: {key: serial["modules"][name][key] == grouped["modules"][name][key]
                           for key in ("args", "kwargs", "output")} for name in sites}
-        report.append(dict(rank=rank, gdn_exact=gdn, decoder_exact=modules))
+        report.append(dict(
+            rank=rank, gdn_exact=gdn, decoder_exact=modules,
+            gdn_observed={row["role"]: list(row["gdn"]) for row in (serial, grouped)},
+        ))
     return report
 
 
