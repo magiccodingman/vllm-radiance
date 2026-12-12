@@ -182,3 +182,20 @@ operands before either writes the live cache. At the first rejection,
 retain the differing fields and preserve stock execution for later
 sites in that packet. Report both the per-site admissions and the
 first unequal decoder layer.
+
+### Speculative packet rollover
+
+The [packet rollover observer](../../benchmarks/results/20261208-ie-026/qwen38_packet_rollover.py)
+records a bounded interval of verifier rows and the first successor
+packet. Use the [rollover grader](../../benchmarks/results/20261208-ie-026/assess_qwen38_packet_rollover.py)
+with the matching target and verifier run directories after their
+original wires and endpoint restoration pass.
+
+A position can appear in two packets. Preserve both occurrences,
+identify whether each was committed from the following scheduler
+boundary, and compare positions only over shared token history. For
+the position-17 witness, offset 3 of the packet beginning at 14 is
+provisional. Offset 0 of the packet beginning at 17 is the candidate
+committed occurrence. Require the recorded accepted count and native
+slot map to select the predecessor state before comparing its digest.
+A physical slot number alone cannot prove logical state continuity.
