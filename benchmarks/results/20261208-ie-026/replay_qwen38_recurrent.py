@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 
 import torch
-from radiance_gdn import recurrent_update
-from vllm.third_party.flash_linear_attention.ops import fused_recurrent_gated_delta_rule_packed_decode
 
 
 def digest(value):
@@ -44,6 +42,9 @@ def reference(entry, heads, groups, *, rounded_beta):
 
 
 def replay(entry, verifier_expected, *, unrounded=False):
+    from radiance_gdn import recurrent_update
+    from vllm.third_party.flash_linear_attention.ops import fused_recurrent_gated_delta_rule_packed_decode
+
     packed, a, b, A, dt = (entry[key].cuda() for key in ("packed", "a", "b", "A_log", "dt_bias"))
     initial = entry["entry_state"].cuda()
     heads = a.shape[-1]
