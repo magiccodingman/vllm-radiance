@@ -1660,3 +1660,20 @@ or the fresh request failure. The clean retry scratch directory,
 `ie026-flash-next-v2-roctx-retry-Hy1VY3u3`, includes all three archived
 fixtures and seals their hashes with the launch inputs. Its preflight
 authenticates the fixtures before changing endpoint state.
+
+The [clean archived V2 trace attempt](../../benchmarks/results/20261208-ie-026/flash-next-v2-archived-roctx.json)
+matched all three response fixtures and the separately marked N9
+replay, including its logprobs. Both ranks entered and returned from
+the exact 65-token, unpadded, non-graph range. No ROCm CSVs were written.
+ROCprof received SIGTERM and waited on children until Docker's
+10-second shutdown expired. Docker recorded exit 137 and no OOM.
+This outcome verifies the host observer and selected request fidelity.
+Device attribution remains open. The experimental endpoint passed
+health and streaming after restoration.
+
+The follow-up archived replay uses the installed profiler's
+`--disable-signal-handlers=true` flag to let vLLM handle shutdown and
+gives ordinary teardown up to 60 seconds. The emergency watchdog
+retains its existing stop timeout, memory and pressure thresholds.
+The queued run remains conditional on endpoint restoration and
+exclusive lease release after the position-22 verifier.
