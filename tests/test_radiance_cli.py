@@ -116,7 +116,8 @@ class ChangedFilesTests(unittest.TestCase):
         registry = radiance.load()
         for source in ("assess_qwen38_position15", "stage_qwen38_position15",
                        "check_qwen38_position15_wire", "prepare_qwen38_position15_window",
-                       "prepare_qwen38_all_layer_window", "assess_qwen38_all_layer_window"):
+                       "prepare_qwen38_all_layer_window", "assess_qwen38_all_layer_window",
+                       "assess_qwen38_all_off", "assess_qwen38_first_on"):
             with self.subTest(source=source):
                 path = f"benchmarks/results/20261208-ie-026/{source}.py"
                 self.assertEqual(radiance.areas_for_files(registry, [path]), {"conformance"})
