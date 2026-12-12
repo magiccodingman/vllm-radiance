@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -109,7 +110,7 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stage(role, root, verifier_manifest, cache_replay=False):
+def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None):
     source_name, expected = SOURCES[role]
     source = root.parent / source_name
     manifest = source / "target/inputs.sha256"
@@ -128,7 +129,74 @@ def stage(role, root, verifier_manifest, cache_replay=False):
     if cache_replay:
         site_anchor = '                        if site == "output":'
         hooks = once(hooks, site_anchor, CACHE_HOOK + site_anchor)
-    patched = once(boundary.read_text(), anchor, hooks + anchor)
+    hook_source = boundary.read_text()
+    if causal_reference is not None:
+        if role != "mtp" or not cache_replay:
+            raise ValueError("causal probe requires the verifier cache shadow")
+        pair = causal_reference.with_name(causal_reference.name.removesuffix("-mtp"))
+        graded = json.loads((pair / "grade-fidelity.log").read_bytes())
+        if [row["rank"] for row in graded] != [0, 1] or any(
+            not all(row["fp8_cache"].values()) or not all(row["paged_replay"].values())
+            for row in graded
+        ):
+            raise ValueError("causal replay lacks paired cache qualification")
+        refs = {}
+        for rank in (0, 1):
+            path = causal_reference / f"capture/mtp/attention17-rank{rank}.jsonl"
+            receipt = json.loads(path.read_bytes())
+            if (receipt["rank"], receipt["role"], receipt["packet"]) != (rank, "mtp", [17, 18, 19, 20]):
+                raise ValueError("wrong causal reference descriptor")
+            refs[rank] = receipt["stages"]["core"]
+        hook_source += f"\nCAUSAL_ATTENTION17 = {refs!r}\n"
+        hooks = once(
+            hooks,
+            '                            stages[site]["paged"] = fingerprints(result.reshape_as(output), [0])',
+            """                            stages[site]["paged"] = fingerprints(result.reshape_as(output), [0])
+                            if (folder / "causal-attention17").is_file():
+                                if role != "mtp" or stages[site] != CAUSAL_ATTENTION17[rank]:
+                                    raise ValueError("causal attention operands or replay changed")
+                                replacement = output.clone()
+                                replacement[0].copy_(result.reshape_as(output)[0])
+                                stages[site]["causal"] = {
+                                    "applied": fingerprints(replacement, [0]),
+                                    "peer_rows_exact": fingerprints(replacement, [1, 2, 3])
+                                    == fingerprints(output, [1, 2, 3]),
+                                }
+                                if not stages[site]["causal"]["peer_rows_exact"]:
+                                    raise ValueError("causal substitution altered peer rows")
+                                return replacement
+""".rstrip(),
+        )
+        gate = root / "gate/check_qwen38_position15_wire.py"
+        gate.write_text(once(
+            gate.read_text(),
+            '        for arm in ("before", *middle, "after"):',
+            """        candidate = output.parent / "capture" / mode / "causal-attention17"
+        causal_digest = None
+        marked_prefix = None
+        for arm in ("before", "on", "causal", "causal", "on", "after"):
+""".rstrip(),
+        ).replace(
+            'if arm == "on":\n                toggle.touch(exist_ok=False)',
+            'if arm in ("on", "causal"):\n                toggle.touch(exist_ok=False)\n'
+            '            if arm == "causal":\n                candidate.touch(exist_ok=False)',
+        ).replace(
+            'if arm == "on":\n                    toggle.unlink()',
+            'if arm in ("on", "causal"):\n                    toggle.unlink()\n'
+            '                if arm == "causal":\n                    candidate.unlink()',
+        ).replace(
+            '            valid = (',
+            '            if arm == "on":\n'
+            '                marked_prefix = {k: v[:4] for k, v in value.items()}\n'
+            '            if arm == "causal":\n'
+            '                if {k: v[:4] for k, v in value.items()} != marked_prefix:\n'
+            '                    raise ValueError("causal apply changed the preceding scored prefix")\n'
+            '                if causal_digest is None:\n'
+            '                    causal_digest = observed\n'
+            '                expected = causal_digest\n'
+            '            valid = (',
+        ))
+    patched = once(hook_source, anchor, hooks + anchor)
     compile(patched, str(boundary), "exec")
     entries = []
     for line in manifest.read_text().splitlines():
@@ -143,6 +211,10 @@ def stage(role, root, verifier_manifest, cache_replay=False):
         entries.append(path)
     if boundary not in entries:
         raise ValueError("attention observer is outside the sealed inputs")
+    if causal_reference is not None:
+        compile(gate.read_text(), str(gate), "exec")
+        if gate not in entries:
+            entries.append(gate)
     boundary.write_text(patched)
     local_manifest = root / "target/inputs.sha256"
     local_manifest.write_text("".join(f"{checksum(path)}  {path}\n" for path in entries))
@@ -156,4 +228,5 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("verifier_manifest")
     parser.add_argument("--cache-replay", action="store_true")
+    parser.add_argument("--causal-reference", type=Path)
     print(stage(**vars(parser.parse_args())))
