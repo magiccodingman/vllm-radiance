@@ -17,6 +17,8 @@ SITES = {
                          "attn_hyper_connection", "combine-", 2),
     "layer3-attention": ("attention-family-layer3", "layer3-attention-combine",
                          "attn_hyper_connection", "combine-", 3),
+    "layer4-attention": ("attention-family-layer4", "layer4-attention-combine",
+                         "attn_hyper_connection", "combine-", 4),
     "layer3-mlp": ("mlp-family-layer3", "layer3-mlp-combine",
                    "mlp_hyper_connection", "combine-", 3),
     "layer2-mlp": ("mlp-family-layer2", "layer2-mlp-combine",
@@ -394,7 +396,7 @@ def main():
         parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank, args.site)
     if args.matched_pair and groups[3][0] == 2168:
-        if args.site == "layer3-mlp":
+        if args.site in ("layer3-mlp", "layer4-attention"):
             if groups[3][1] != 4:
                 raise ValueError("unexpected focal placement for the unplanned M2168 wave")
             # M2168 bypasses the preceding sealed QKV correction. Its stock
