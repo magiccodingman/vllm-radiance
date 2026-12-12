@@ -575,3 +575,47 @@ class GdnCommittedLogitTests(unittest.TestCase):
         self.assertFalse(result["15"]["logits_sha256"])
         with self.assertRaisesRegex(ValueError, "missing observed commit boundary"):
             compare_committed_rows(control, verifier, (16,))
+
+
+class PacketRolloverTests(unittest.TestCase):
+    def test_successor_selects_committed_occurrence_and_actual_slot(self):
+        from assess_qwen38_packet_rollover import bind
+
+        packets = [[14, 15, 16, 17], [17, 18, 19, 20], [21, 22, 23, 24], [25]]
+        events = [{"rows": [{"position": p} for p in packet]} for packet in packets]
+        frames = []
+        for step, (packet, indices, accepted, carry) in enumerate(zip(
+            packets[:3], ([2, 3], [0, 1, 2, 3], [0]), (1, 3, 4),
+            ("prefill", "write-0-2", "write-1-3"), strict=True,
+        )):
+            slots = [11, 7, 18, 5]
+            state = dict(
+                slots=slots, accepted=accepted, cu=[0, 4],
+                read_slot=slots[accepted - 1], read_column=accepted - 1,
+                conv_slot=slots[0],
+            )
+            pre = ["unused"] * 4
+            pre[accepted - 1] = carry
+            labels = ["same"] * len(indices)
+            frames.append(dict(
+                role="mtp", rank=0, packet=packet, indices=indices,
+                state=dict(
+                    pre=dict(state, digests=pre),
+                    post=dict(state, digests=[f"write-{step}-{i}" for i in range(4)]),
+                ),
+                conv=dict(slot=slots[0], accepted=accepted, weight="weight",
+                          current=labels, history=labels),
+                embedding=labels, layers={str(i): labels for i in range(64)}, rows={},
+            ))
+        committed, occurrences, transitions = bind(frames, events, 0, "mtp")
+        self.assertEqual(
+            [(r["offset"], r["committed"]) for r in occurrences if r["pos"] == 17],
+            [(3, False), (0, True)],
+        )
+        self.assertEqual(committed[17]["entry"], "write-0-2")
+        self.assertTrue(all(r["matched_state"] for r in transitions))
+        self.assertEqual(transitions[0]["actual_read_slot"], 18)
+        for phase in ("pre", "post"):
+            frames[1]["state"][phase]["read_slot"] = 11
+        with self.assertRaisesRegex(ValueError, "native slot selection"):
+            bind(frames, events, 0, "mtp")

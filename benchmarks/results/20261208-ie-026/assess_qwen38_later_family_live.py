@@ -4,18 +4,13 @@ import argparse, json
 from pathlib import Path
 import torch
 from assess_qwen38_conv_arithmetic import digest
-from assess_qwen38_position15 import partition, read, view_at
+from assess_qwen38_position15 import check, partition, read, view_at
 from prepare_qwen38_position15_window import checksum
 
 MANIFEST = {
     "control": "8f04e69f31ceb56ff179e13bb19ec1508bab8b8caa7c9def154121446f9ff558",
     "mtp": "38b3433f7c801d99a1f809f01a3ada2a62db532c64f1ceeeb4c05ca9fbad0751",
 }
-
-
-def check(ok, why):
-    if not ok:
-        raise ValueError(why)
 
 
 def raw(path, rank, role):

@@ -2,10 +2,8 @@
 
 import argparse, json
 from pathlib import Path
-from assess_qwen38_position15 import read, partition
+from assess_qwen38_position15 import check, read, partition
 from assess_qwen38_attention_trace import focal_value
-from assess_qwen38_later_family_live import check
-from assess_qwen38_position16_family_capture import private
 from prepare_qwen38_position15_window import checksum
 from stage_qwen38_packet_rollover import BASE
 
@@ -149,6 +147,8 @@ def bind(roll, events, rank, role):
 
 
 def grade(root, role):
+    from assess_qwen38_position16_family_capture import private
+
     root = root.resolve()
     old = root.parent / BASE[role][0]
     cap = root / "capture" / role

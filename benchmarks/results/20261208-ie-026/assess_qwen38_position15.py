@@ -7,6 +7,11 @@ from prepare_qwen38_position15_window import ROOTS
 from assess_qwen38_attention_trace import focal_value
 
 
+def check(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
 def read(path):
     return list(map(json.loads, path.read_text().splitlines()))
 
