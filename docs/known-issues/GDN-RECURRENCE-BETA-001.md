@@ -46,3 +46,23 @@ prompt reproduced stock exactly. Local GDN parity improvements do
 not establish end-to-end improvement. Follow the first full-attention
 boundary with a matched input and avoid expanding the diagnostic route
 based on token count alone.
+
+At position 15, an [authenticated layer-2 replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-recurrent-replay.json)
+reproduced both native routes and their effective entries on both ranks.
+Patching the serial entry to the verifier entry retained the output and
+next-state mismatch. Running the compact verifier update after the
+matched convolution [restored live parity through layer 3](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-joint-live.json)
+at that position. In the [held-out layer-4 trace](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-passive.json),
+input normalization, projections, logical convolution operands and
+effective recurrent entry were equal on both ranks. The split convolution
+was the first unequal output. Layer 4 follows the full-attention layer
+where the position-14 family diagnostic first differed. Preserve the two
+positions as separate witnesses.
+
+When repeating this investigation, authenticate the raw convolution
+operands before intervening, replay both stock routes from the same
+operands, and compare the compact candidate against the frozen verifier
+for output and committed state. A family check should preserve separate
+stock, convolution-only and joint controls, and report the first
+remaining unequal stage. Admission requires matching model, weight and
+cache layouts, logical history and actual request-owned slots.
