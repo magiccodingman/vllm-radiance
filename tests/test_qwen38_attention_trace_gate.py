@@ -502,3 +502,31 @@ class Position15GateTests(unittest.TestCase):
             with patch.object(gate, "verify", return_value=control):
                 with self.assertRaisesRegex(ValueError, "stale marker"):
                     gate.assess(target, first)
+
+
+class GdnCohortAdmissionTests(unittest.TestCase):
+    def test_only_bounded_ordered_gdn_sites_in_verified_config(self):
+        from unittest.mock import patch
+        from stage_qwen38_gdn_segment_packet import check_extra
+
+        kinds = [
+            "full_attention" if i % 4 == 3 else "linear_attention"
+            for i in range(64)
+        ]
+        with TemporaryDirectory() as folder:
+            config = Path(folder) / "config.json"
+            config.write_text(json.dumps({"text_config": {"layer_types": kinds}}))
+            valid = (8, 9, 10, 12, 13, 14)
+            with self.assertRaisesRegex(ValueError, "unverified architecture"):
+                check_extra(valid, config)
+            with patch(
+                "stage_qwen38_gdn_segment_packet.checksum",
+                return_value="74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc",
+            ):
+                check_extra(valid, config)
+                for invalid in (
+                    (6,), (11,), (64,), (8, 8), (9, 8), (*valid, 16)
+                ):
+                    with self.subTest(invalid=invalid):
+                        with self.assertRaisesRegex(ValueError, "ordered, distinct later GDN"):
+                            check_extra(invalid, config)
