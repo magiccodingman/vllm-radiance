@@ -19,9 +19,9 @@ SCOPES = {
 }
 
 
-def qualify(root, role, contract):
+def qualify(root, role, contract, *, scopes=SCOPES):
     root = root.resolve()
-    historical, sha = SCOPES[role]
+    historical, sha = scopes[role]
     old = root.parent / historical
     if role == "control":
         joint(root, contract, manifest_sha=sha)

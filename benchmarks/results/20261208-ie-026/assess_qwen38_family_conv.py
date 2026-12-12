@@ -27,6 +27,39 @@ def load(root, mode, layer, rank, extra=""):
     return v["entry"], v["qkv"]
 
 
+def row_record(root, role, layer, rank, ref=None):
+    records = []
+    for suffix in ["", ".repeat"] if role == "control" else [""]:
+        e, qkv = load(root, role, layer, rank, suffix)
+        if (
+            tuple(e["current"].shape) != (5120,)
+            or any(
+                v.dtype != torch.bfloat16
+                for v in (e["current"], e["history"], e["weight"], *qkv)
+            )
+            or e["bias"] is not None
+            or tuple(e["history"].shape) != (5120, 3)
+            or tuple(e["weight"].shape) != (5120, 4)
+            or [x.numel() for x in qkv] != [1024, 1024, 3072]
+            or e["accepted"] != 1
+            or e["verifier_offset"] != int(role == "mtp")
+        ):
+            raise ValueError("family row descriptor differs")
+        h = {k: digest(e[k]) for k in ("history", "weight", "current")}
+        h["output_parts"] = [digest(v) for v in qkv]
+        if ref is not None and (
+            h["current"] != ref["conv_current"][0][0]
+            or [h["history"], h["weight"], None]
+            != [x[0] for x in ref["convolution_operands"]]
+            or h["output_parts"] != [x[0] for x in ref["convolution_split"]]
+        ):
+            raise ValueError("raw evidence differs from retained focal stream")
+        records.append(h)
+    if any(x != records[0] for x in records):
+        raise ValueError("target raw repeats differ")
+    return dict(rank=rank, layer=layer, **records[0])
+
+
 def qualify(root, role):
     old = root.resolve().parent / f"ie026-q38-l1-{role}-hwBLNAwE"
     cap = root / "capture" / role
@@ -54,32 +87,7 @@ def qualify(root, role):
                 raise ValueError("native historical transcript differs")
         ref = read(old / "capture" / role / f"layer1-rank{rank}.jsonl")[0]["rows"]
         for layer in (1, 2):
-            records = []
-            for suffix in ["", ".repeat"] if role == "control" else [""]:
-                e, qkv = load(root, role, layer, rank, suffix)
-                if (
-                    tuple(e["current"].shape) != (5120,)
-                    or e["bias"] is not None
-                    or tuple(e["history"].shape) != (5120, 3)
-                    or tuple(e["weight"].shape) != (5120, 4)
-                    or [x.numel() for x in qkv] != [1024, 1024, 3072]
-                    or e["accepted"] != 1
-                    or e["verifier_offset"] != int(role == "mtp")
-                ):
-                    raise ValueError("family row descriptor differs")
-                h = {k: digest(e[k]) for k in ("history", "weight", "current")}
-                h["output_parts"] = [digest(v) for v in qkv]
-                if layer == 1 and (
-                    h["current"] != ref["conv_current"][0][0]
-                    or [h["history"], h["weight"], None]
-                    != [x[0] for x in ref["convolution_operands"]]
-                    or h["output_parts"] != [x[0] for x in ref["convolution_split"]]
-                ):
-                    raise ValueError("layer-one raw evidence differs from 03d3bf11")
-                records.append(h)
-            if any(x != records[0] for x in records):
-                raise ValueError("target raw repeats differ")
-            out.append(dict(rank=rank, layer=layer, **records[0]))
+            out.append(row_record(root, role, layer, rank, ref if layer == 1 else None))
     if len(list(cap.glob("*.pt"))) != 4 * (2 if role == "control" else 1):
         raise ValueError("unexpected private file inventory")
     return out
