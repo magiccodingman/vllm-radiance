@@ -1,25 +1,28 @@
-"""Fixed row tiling for the qualified Qwen4 GDN norm descriptor."""
+"""Fixed row tiling for explicitly selected GDN norm descriptors."""
 
 
-def supports_fixed_norm(norm, core, gate):
+def supports_fixed_norm(norm, core, gate, *, qwen38_probe=False):
     import torch
 
+    heads, activation = (24, "silu") if qwen38_probe else (16, "sigmoid")
     return (
-        core.ndim == 3 and tuple(core.shape[1:]) == (16, 128) and gate.shape == core.shape
+        core.ndim == 3 and tuple(core.shape[1:]) == (heads, 128) and gate.shape == core.shape
+        and (not qwen38_probe or core.shape[0] in (1, 4))
         and core.dtype == gate.dtype == norm.weight.dtype == torch.bfloat16
         and core.stride(-1) == gate.stride(-1) == 1
         and norm.group_size is None and norm.weight.shape == (128,)
         and norm.weight.is_contiguous() and norm.bias is None and norm.norm_before_gate
-        and norm.activation == "sigmoid"
+        and norm.activation == activation
     )
 
 
-def replay_fixed_norm_tile(norm, core, gate, *, rows_per_block):
+def replay_fixed_norm_tile(norm, core, gate, *, rows_per_block, qwen38_probe=False):
     """Use the installed FLA kernel with the one-token row tiling."""
     import torch
     from vllm.third_party.flash_linear_attention.ops.layernorm_guard import layer_norm_fwd_kernel
 
-    if not supports_fixed_norm(norm, core, gate) or rows_per_block not in (1, 2, 4):
+    if (not supports_fixed_norm(norm, core, gate, qwen38_probe=qwen38_probe)
+            or rows_per_block not in (1, 2, 4)):
         raise ValueError(
             "unsupported GDN norm replay descriptor: "
             f"core={tuple(core.shape)} {core.dtype}, gate={tuple(gate.shape)} {gate.dtype}, "
