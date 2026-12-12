@@ -25,7 +25,7 @@ def compare(capture, receipt):
               "private capture is out of bounds")
         values = torch.load(path, map_location="cpu", weights_only=True)
         check({name: digest(value) for name, value in values.items()} == row["conv"] | row["rec"],
-              "private operands differ from the signed capture")
+              "private operands differ from the graded capture")
         window = torch.cat((values["history"], values["current"][:, None]), dim=1)
         conv = arithmetic(window.double().numpy(), values["weight"].double().numpy(),
                           np.zeros(5120, dtype=np.float64))
