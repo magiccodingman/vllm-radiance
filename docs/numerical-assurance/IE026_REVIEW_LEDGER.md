@@ -1823,3 +1823,13 @@ reference for the pinned stack. The CPU result independently checks
 arithmetic on the observed operands. A new serial diagnostic binds the
 native reference only at position 24, layer 40, with the existing
 admission and state checks in force.
+
+The [conditioned serial continuation](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer41-serial-boundary.json)
+matched the corrected verifier through decoder layers 0–40 on both
+ranks. The next historical operand reference rejected layer 41 on
+`current`, `a`, and `b`. The serial logit reference is still open.
+The remaining family can be captured from the corrected verifier in
+one bounded run, using the preceding logical row's post-state as the
+focal recurrence entry and the verified convolution history. The
+serial lane must still independently match those operands before
+admitting any conditioned reference.
