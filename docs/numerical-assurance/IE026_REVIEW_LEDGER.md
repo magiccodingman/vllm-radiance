@@ -921,3 +921,15 @@ matched the verifier at positions 14 and 26 while preserving serial state
 progression. Position 15 needs its own raw, authenticated replay with
 M1 and the original M4 packet before extending that arithmetic change.
 Preserve the full backing-state gate and the separate unmarked wire.
+
+The [native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-native-r4d.json)
+matched all 10,240 verifier convolution words and preserved the target's
+logical cache update. The [live intervention](../../benchmarks/results/20261208-ie-026/qwen38-pos15-target-live.json)
+also matched the verifier convolution on both ranks. The next unequal
+observation is the recurrent core. The target trace records the slot at
+position 15, while the verifier observes the backing slots before the
+four-row packet begins at position 14. To compare the position-15 recurrent
+operands, establish the verifier state produced by its actual first row
+and compare it to the serial state consumed at position 15. Preserve the
+packet and slot lineage in any replay. A comparison of packet-entry
+digests alone cannot distinguish state divergence from arithmetic.
