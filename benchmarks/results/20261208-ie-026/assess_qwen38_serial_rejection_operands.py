@@ -39,6 +39,9 @@ def grade(root, frozen):
         actual = json.loads(path.read_bytes())
         check((actual["rank"], actual["position"], actual["layer"]) == (rank, 24, 40),
               "unexpected serial witness")
+        check(set(actual["conv"]) == {"history", "current", "weight"}
+              and set(actual["rec"]) == {"entry_state", "a", "b", "A_log", "dt_bias"},
+              "incomplete rejected operand inventory")
         changed = {
             key for section in ("conv", "rec") for key, digest in actual[section].items()
             if references[rank][section][key] != digest
