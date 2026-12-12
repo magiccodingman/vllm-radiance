@@ -1487,3 +1487,15 @@ with the older probe. The namespaced stager and registered CPU test
 cover that instrumentation defect. The next causal run retains the
 position-17 correction and applies the fused FP64 operation only to
 the independently authenticated position-18 row at layer 10.
+
+The [position-18 live normalization intervention](../../benchmarks/results/20261208-ie-026/qwen38-committed18-layer10-norm-causal.json)
+restored the serial layer-10 gate output on both ranks. The prior
+position-17 substitution receipt, every decoder layer and raw scored
+row remained byte-identical at position 17. At position 18 the
+intervention preserved peer inputs and the returned residual.
+The measured verifier layer-10 decoder boundary and scored response
+were unchanged. The worker recovered the original endpoint and
+released its lease. A fresh packet capture, native replay and live
+serial comparison are sequenced behind the corrected verifier.
+The current CPU PR profile passed all 44 entries, including the
+new hook-state regression.
