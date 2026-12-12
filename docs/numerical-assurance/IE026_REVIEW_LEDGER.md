@@ -1020,3 +1020,16 @@ layer-5 parity claim. The replay manifest hash is
 Both capture workers and offline replay exited zero. The original
 experimental endpoint passed health and streaming, and the lease
 was released.
+
+The live layer-4 convolution-only arm matched the frozen verifier
+convolution split and preserved its request-owned serial cache shift on
+both ranks. The two candidate wires repeated exactly and all historical
+wires held. The [native recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-recurrent-replay.json)
+reproduced the verifier packet, its first-row prefix and ordinary serial
+recurrence. With convolution aligned, both ranks had equal recurrence
+inputs and effective entry state. Substituting the verifier entry into
+serial execution still differed in both output and next state. The
+result supports a bounded live test of the shared compact verifier
+recurrence at layer 4. Whole-model parity remains open. All 43 source
+PR checks and [CI 19306](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19306)
+passed at `825cee11`.
