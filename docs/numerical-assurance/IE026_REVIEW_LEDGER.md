@@ -1191,3 +1191,22 @@ tensors to the new live convolution operands and owned state
 fingerprints. The replay exited zero with the original experimental
 endpoint restored. Live correction and full-wire parity remain
 separate gates.
+
+The [position-16 live family trial](../../benchmarks/results/20261208-ie-026/qwen38-pos16-gdn-family-live.json)
+admitted all 48 GDN sites on both ranks and matched all 64 decoder
+boundaries at that position. Committed hidden state, full logits, and
+top scores first differed at position 17. Top token IDs first differed
+at position 18. The compared input-token history matched through
+position 26 and the complete marked wire still differed.
+The original grader rejected the repeated physical scratch slot IDs.
+Each slot is now verified against its own private rank/layer
+record and recorded state hashes before comparison. Forged slot and
+state values fail that check. The unchanged trace passed the corrected
+grader and required no GPU rerun. The original endpoint recovered
+health and streaming and the lease was released.
+
+Position 17 appears as a tentative row in the first verifier packet
+and as the first row of the next packet. Compare the committed
+occurrence with a following scheduler boundary to bind acceptance.
+At rollover, observe the actual read and written slots and accepted
+offsets before attributing any new difference to recurrence arithmetic.
