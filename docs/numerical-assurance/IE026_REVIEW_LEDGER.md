@@ -126,6 +126,24 @@ descriptor. Graph execution, grouped admission and model-wide scores
 require their own evidence. The current packaged certified-prefill
 callback has separate admission and operator contracts.
 
+The [layer-four HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer4-hc-full-reference.json)
+resolved 1,258 disputed words per rank. Its [live readback](../../benchmarks/results/20261208-ie-026/a12-layer4-hc-joint.json)
+made the full GDN input exact over three observed mixed repeats. QKVZ
+differed in all 34 history blocks with exact input and B/A projections.
+The [native and certified screen](../../benchmarks/results/20261208-ie-026/a12-layer4-qkvz-certified.json)
+reproduced 2,777 and 2,318 rank-local stock discrepancies and matched
+the canonical focal output across both layouts. All 377 independently
+checked words agreed with the reference. The packed operator screen
+used 512-row tiles and precomputed 164,606,412 bytes of workspace per
+rank. The live focal plan uses its own stricter workspace bound.
+
+The [sealed live QKVZ readback](../../benchmarks/results/20261208-ie-026/a12-layer4-qkvz-joint.json)
+made the measured convolution, recurrent core, gate, normalization and
+attention output exact on both ranks. The next full-history difference
+is layer-four MLP input across 28 blocks. The two matched mixed
+responses preserved exact peers and focal generation, with all 32
+selected focal scores differing. The third pair ran separately.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
