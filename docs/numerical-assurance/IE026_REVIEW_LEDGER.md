@@ -2012,3 +2012,16 @@ Both guarded runs restored the original experimental endpoint and
 released the lease. This establishes the layer-one convolution
 transfer in isolated replay. Live layer-one recurrence and the
 end-to-end wire remain unqualified.
+
+The [held-out layer-one live and native recurrence receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer1-recurrent.json)
+preserved the matched layer-zero output and frozen verifier. The live
+layer-one convolution matched grouped Q/K/V and preserved the serial
+history update. Both ranks had identical effective recurrent
+operands and entry state after exact widening of `dt_bias`. The
+stock live recurrent output still differed by 566 and 640 of 3,072
+BF16 words on ranks 0 and 1, respectively. Native replay reproduced
+both outcomes. The isolated first R4D row matched the full packet
+and retained exact output and next state when given the serial
+entry. This supports testing the combined repair at layer one.
+The live convolution-only run still diverged at layer one and in
+raw logits. Both leases restored the experimental endpoint.
