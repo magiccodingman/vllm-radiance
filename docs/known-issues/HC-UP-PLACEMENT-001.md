@@ -464,3 +464,21 @@ accepts a required mixed width and reports chronological sweep indices.
 It distinguishes separately scheduled requests from actual mixed waves.
 A changed expert output under identical MLP inputs warrants separate
 router, selected-expert, shared-expert and reduction checks.
+
+### Dense projection shadow at layer-two attention
+
+The [passive live shadow](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-hc-shadow.json)
+produced the same digest for all 2,164 focal rows in packed and
+focal-only execution. Three solo and two mixed observations per rank
+agreed across the two GPUs. The third grouped request executed at M2168
+and bypassed the shadow. All six complete wire objects and all 3,360
+rank-local decoder boundary records matched the frozen no-shadow control.
+
+The dense candidate differed from the historical sparse intervention.
+A separate [integer-dot audit](../../benchmarks/results/20261208-ie-026/a12-hcup-stock-consensus-witness.json)
+proved that the sparse intervention retains some incorrectly rounded
+words on which stock agrees. The shadow receipt contains hashes only.
+Read the candidate words at the independently evaluated coordinates
+to attribute that difference. The diagnostic computes both routes
+and leaves native output in place. Deployment and throughput gates
+remain open.
