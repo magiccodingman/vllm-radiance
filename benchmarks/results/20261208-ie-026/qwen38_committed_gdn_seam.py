@@ -66,6 +66,12 @@ def observe_gdn_seam(runner, frame, layer, position, packet, fingerprint, layer_
         # A later decoder may reject the row. Preserve the completed focal layer.
         if len(seam["modules"]) == 4:
             path = Path(f"/ie026-capture/gdn-seam-{position}-layer{layer}-rank{frame['rank']}.json")
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w") as sink:
-                json.dump(seam, sink)
+            payload = json.dumps(seam)
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                if path.read_text() != payload:
+                    raise ValueError("repeated focal GDN seam changed") from None
+            else:
+                with os.fdopen(fd, "w") as sink:
+                    sink.write(payload)

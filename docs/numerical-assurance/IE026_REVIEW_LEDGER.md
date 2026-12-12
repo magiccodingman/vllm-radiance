@@ -1845,3 +1845,11 @@ state relative L2 of `2.59e-7`. Both guarded runs restored the Qwen4
 experimental endpoint and passed streaming smoke. The subsequent serial
 diagnostic requires each focal operand and predecessor state to pass its
 existing bindings before comparing completed layers and raw logits.
+
+The first conditioned serial apply on `ie026-q38-position24-serial-tail-WAFRFfCO`
+matched all 64 decoder layer fingerprints and the committed raw full-logit
+digest on both ranks. The second apply stopped at a diagnostic file-name
+collision before a second focal receipt was emitted. The original Qwen4
+experimental endpoint passed streaming smoke after the stop. The retry
+retains the first seam file and requires byte-identical content from the
+repeated focal capture. A changed capture still fails closed.
