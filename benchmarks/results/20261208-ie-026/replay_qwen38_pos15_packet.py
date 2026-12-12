@@ -11,59 +11,67 @@ from vllm.third_party.flash_linear_attention.ops import (
 )
 
 
+def replay_native_rows(packet, start, width, entry, *, accepted=1):
+    """Run native recurrence in a compact pool preserving the observed read column."""
+    if not 0 <= start < start + width <= 4 or not 1 <= accepted <= width:
+        raise ValueError("invalid native packet slice or accepted column")
+    v = packet["values"]
+    indexes = slice(start, start + width)
+    q, k, val, a, b = [
+        v[key][indexes].contiguous().cuda() for key in ("q", "k", "v", "a", "b")
+    ]
+    assert (
+        q.shape == (width, 8, 128)
+        and k.shape == q.shape
+        and val.shape == (width, 24, 128)
+    )
+    state = torch.zeros(
+        (width + 1, 24, 128, 128), dtype=entry.dtype, device=q.device
+    )
+    state[accepted].copy_(entry)
+    o = torch.empty_like(val)
+    slots = torch.arange(1, width + 1, dtype=torch.int32, device=q.device)[None]
+    cu = torch.tensor([0, width], device=q.device, dtype=torch.int32)
+    acc = torch.full_like(cu[:1], accepted)
+    kw = {}
+    if packet["gated"]:
+        kw = {
+            "z_gate": v["z_gate"][indexes].cuda(),
+            "norm": (
+                v["norm_weight"].cuda(),
+                v["norm_eps"].item(),
+                v["norm_activation"].item(),
+            ),
+        }
+    recurrent_update(
+        q,
+        k,
+        val,
+        a,
+        b,
+        v["A_log"].cuda(),
+        v["dt_bias"].cuda(),
+        state,
+        o,
+        cu,
+        slots,
+        acc,
+        1,
+        24,
+        8,
+        128**-0.5,
+        **kw,
+    )
+    return o.cpu(), state.cpu()
+
+
 def replay_verifier(packet, rank, *, verify_row=None):
     """Reproduce the four-row launch and independently replay its prefix and focal row."""
     v = packet["values"]
     torch.cuda.set_device(rank)
 
     def run(start, width, entry):
-        indexes = slice(start, start + width)
-        q, k, val, a, b = [
-            v[key][indexes].contiguous().cuda() for key in ("q", "k", "v", "a", "b")
-        ]
-        assert (
-            q.shape == (width, 8, 128)
-            and k.shape == q.shape
-            and val.shape == (width, 24, 128)
-        )
-        state = torch.zeros(
-            (width + 1, 24, 128, 128), dtype=entry.dtype, device=q.device
-        )
-        state[1].copy_(entry)
-        o = torch.empty_like(val)
-        slots = torch.arange(1, width + 1, dtype=torch.int32, device=q.device)[None]
-        cu = torch.tensor([0, width], device=q.device, dtype=torch.int32)
-        acc = torch.ones_like(cu[:1])
-        kw = {}
-        if packet["gated"]:
-            kw = {
-                "z_gate": v["z_gate"][indexes].cuda(),
-                "norm": (
-                    v["norm_weight"].cuda(),
-                    v["norm_eps"].item(),
-                    v["norm_activation"].item(),
-                ),
-            }
-        recurrent_update(
-            q,
-            k,
-            val,
-            a,
-            b,
-            v["A_log"].cuda(),
-            v["dt_bias"].cuda(),
-            state,
-            o,
-            cu,
-            slots,
-            acc,
-            1,
-            24,
-            8,
-            128**-0.5,
-            **kw,
-        )
-        return o.cpu(), state.cpu()
+        return replay_native_rows(packet, start, width, entry)
 
     dense, pool = run(0, 4, v["packet_entry"])
     if any(
@@ -103,6 +111,32 @@ def replay_verifier(packet, rank, *, verify_row=None):
             )
         ):
             raise ValueError("later packet prefix, focal output or state differs")
+    return dense, pool
+
+
+def verify_committed_packet(packet, rank, accepted, state_digests):
+    """Match all committed states, then compare one-row and prefix execution."""
+    torch.cuda.set_device(rank)
+    v = packet["values"]
+    dense, pool = replay_native_rows(
+        packet, 0, 4, v["packet_entry"], accepted=accepted
+    )
+    if (
+        digest(dense) != digest(v["native_output"])
+        or tuple(digest(state) for state in pool[1:]) != tuple(state_digests)
+    ):
+        raise ValueError("native output or committed state differs")
+    for row in range(4):
+        entry = v["packet_entry"] if row == 0 else pool[row]
+        output, next_pool = replay_native_rows(packet, row, 1, entry)
+        prefix, prefix_pool = replay_native_rows(packet, 0, row + 1, v["packet_entry"])
+        if (
+            digest(output[0]) != digest(dense[row])
+            or digest(prefix) != digest(dense[:row + 1])
+            or digest(next_pool[1]) != state_digests[row]
+            or digest(prefix_pool[row + 1]) != state_digests[row]
+        ):
+            raise ValueError("isolated committed row or prefix differs")
     return dense, pool
 
 
