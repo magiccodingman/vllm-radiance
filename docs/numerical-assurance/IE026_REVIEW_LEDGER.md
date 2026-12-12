@@ -788,3 +788,37 @@ to later rows after recovering parity at this first failing one. Preserve
 the unmarked wire separately, including exact scores and top membership.
 [Retained-row assessor](../../benchmarks/results/20261208-ie-026/assess_qwen38_all_layer_tail.py)
 and [per-rank comparison](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-tail.json).
+
+### Read-only Qwen3.8 second-row discriminator
+
+The [position-15 stager](../../benchmarks/results/20261208-ie-026/stage_qwen38_position15.py)
+uses the exact historical control observer from `cxJpOVyR` and the qualified
+position-14 candidate from `uGUkx274`. It observes position 15 only for one
+marked target row (local index 0) or the second verified row in the exact
+four-row packet 14–17 (index 1). Forward interventions still use the
+historical position-14 target and layer inventory. On every marked request
+the passive record counter resets at its original 14-token prefill; this
+retains all four independent request traces under the existing 32-call cap.
+
+The [window preparer](../../benchmarks/results/20261208-ie-026/prepare_qwen38_position15_window.py)
+produced two fresh, unstarted ai-deploy bundles, both suffix
+`final-XowVlqlt`: `ie026-qwen38-pos15-control-final-XowVlqlt` and
+`ie026-qwen38-pos15-mtp-final-XowVlqlt`. Corresponding manifest SHA-256
+values are `6d8515617e0dee1f46c451eb341b4dbea76e04c0df11fca7d1a65d7d4550046a` and
+`4760405be6c854cdf684f2d1316a2e2518a7fae96feb1cb9dd1e8bb50e6f4668`.
+Use only these final bundles after direct lease coordination and fresh
+endpoint/queue, render-node, GPU-ownership, image and host-pressure checks.
+The original 44 GiB no-additional-swap memory limit, timeouts, watchdog and
+restoration remain mandatory for each role. Run target first; reject source,
+wire or passive-history drift before the candidate receives a slot.
+
+The [wire gate](../../benchmarks/results/20261208-ie-026/check_qwen38_position15_wire.py)
+requires the unmarked stock wire before and after each role and its own
+distinct historical marked wire on all four off/on/on/off requests.
+The [assessor](../../benchmarks/results/20261208-ie-026/assess_qwen38_position15.py)
+requires both ranks' complete native records to match the previous execution
+in all four trials. It checks the original covered decoder layers, GDN
+operands and position-14 intervention records; repeated enabled probes
+must match, and the new row must appear at the expected rank-local step.
+The output separates layer-0 GDN differences from later decoder changes.
+Neither staging nor CPU tests establish a hardware result.

@@ -454,3 +454,23 @@ def hook(frame, indices, modules):
             self.exercise(hits=tuple(range(3, 60, 4)))
         with self.assertRaisesRegex(ValueError, "attention geometry"):
             self.exercise(hits=(3, 3, *range(7, 64, 4)))
+
+
+class Position15GateTests(unittest.TestCase):
+    def test_second_verified_row_preserves_existing_position14(self):
+        from stage_qwen38_position15 import select_position15
+        baseline=[(0,14)]
+        self.assertEqual(select_position15("mtp",baseline,[0,1,2,3],[14,15,16,17]),[(0,14),(1,15)])
+        self.assertEqual(baseline,[(0,14)])
+        self.assertEqual(select_position15("control",[],[0],[15]),[(0,15)])
+        for args in (("control",[],[1],[15]),("mtp",[],[0,1,2,3],[14,15,16,17]),
+                     ("mtp",baseline,[0,1,2,3],[14,16,15,17])):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError,"placement"):
+                select_position15(*args)
+
+    def test_gdn_absent_biases_and_row_selection(self):
+        from assess_qwen38_position15 import posview
+        frame=dict(positions=[14,15], rows={"operands":[["a","b"],["w","w"],[None,None]],
+                                           "gate":[None,["c","d"]]})
+        self.assertEqual(posview(frame,15),{"operands":["b","w",None],"gate":[None,"d"]})
+        self.assertEqual(posview(frame,14),{"operands":["a","w",None],"gate":[None,"c"]})
