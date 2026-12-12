@@ -1,3 +1,4 @@
+from array import array
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +11,13 @@ import dense_qkvz_scheduler_admission as m
 
 
 class SchedulerSignal(unittest.TestCase):
+    def test_token_buffer_digest(self):
+        ids = list(range(128))
+        self.assertEqual(m.prompt_digest(array("i", ids)), m.prompt_digest(ids))
+        for bad in ([], [False]*128, [-1]*128, [2**31]*128):
+            with self.assertRaises(ValueError):
+                m.prompt_digest(bad)
+
     def test_commit_scope(self):
         salt = "c" * 32
         name = f"cmpl-ie026-a11-mixed-peer-{salt}-0-1234abcd"
