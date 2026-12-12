@@ -13,7 +13,7 @@ from assess_qwen38_packet_rollover import (
 )
 from assess_qwen38_position16_family_joint import wire_panel, bind_p15_slots
 from assess_qwen38_position16_family_capture import GDN, private
-from stage_qwen38_committed_packet_joint import build_contract
+from stage_qwen38_committed_packet_joint import add_successor_contract, build_contract
 from assess_qwen38_committed_packet_capture import PACKET, bind_candidate
 
 
@@ -25,10 +25,14 @@ def verify_manifest(root, manifest):
         check(checksum(Path(p)) == h, "changed source")
 
 
-def grade(root, verifier, native, manifest, reference=None, capture_manifest=None):
+def grade(root, verifier, native, manifest, reference=None, capture_manifest=None,
+          successor_capture=None, successor_native=None, successor_manifest=None):
     base = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
     previous(base, "control")
     refs = build_contract(verifier, json.loads(native.read_bytes()), reference, capture_manifest)
+    refs = add_successor_contract(refs, successor_capture, successor_native, successor_manifest, reference)
+    positions = sorted(refs)
+    span = (positions[0], positions[-1])
     verify = (
         previous(root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ", "mtp")
         if reference is None
@@ -114,17 +118,19 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
         check(all(p >= 17 for p in wire["first_mismatch"].values()), "prefix changed")
         rr = get(cap, "rollover-rank")
         oldrr = get(old, "rollover-rank")
-        check(len(rr) == len(oldrr) and len(rr) % 2 == 0, "repeat geometry")
+        check(len(rr) == len(oldrr) + 2 * (span[1] - PACKET[-1])
+              and len(rr) % 2 == 0, "repeat geometry")
         decisions = get(cap, "correction-band-rank")
-        check([x["position"] for x in decisions] == PACKET * 2, "wrong band")
+        check([x["position"] for x in decisions] == positions * 2, "wrong band")
         summaries = []
         for idx in (0, 1):
             slices = rr[idx * (len(rr) // 2) : (idx + 1) * (len(rr) // 2)]
-            live, _, trans = bind(slices, a[6 + idx], r, "control")
+            live, _, trans = bind(slices, a[6 + idx], r, "control", span)
             check(all(x["matched_state"] for x in trans), "serial state continuity")
             bypos = {f["packet"][0]: f for f in slices}
             check(bypos[16] == oldrr[idx * (len(rr) // 2)], "prior rollover frame")
-            for d in decisions[4 * idx : 4 * (idx + 1)]:
+            width = len(positions)
+            for d in decisions[width * idx : width * (idx + 1)]:
                 p = d["position"]
                 st = d["states"].copy()
                 order = st.pop("segment_admission")
@@ -203,7 +209,7 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
                     )
                 check(not st, "unknown state mutation")
             rows = {}
-            for p in (*PACKET, 21):
+            for p in sorted(set(live) & set(verify[r][0]) - {16}):
                 x, y = live[p], verify[r][0][p]
                 check(x["wire"]["token"] == y["wire"]["token"], "token history")
                 rows[p] = dict(
@@ -293,6 +299,9 @@ if __name__ == "__main__":
     p.add_argument("manifest")
     p.add_argument("--reference", type=Path)
     p.add_argument("--capture-manifest")
+    p.add_argument("--successor-capture", type=Path)
+    p.add_argument("--successor-native", type=Path)
+    p.add_argument("--successor-manifest")
     p.add_argument("--inspect-rejection", action="store_true")
     args = vars(p.parse_args())
     inspect = args.pop("inspect_rejection")

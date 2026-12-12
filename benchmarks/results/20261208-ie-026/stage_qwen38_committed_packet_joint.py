@@ -12,20 +12,21 @@ from assess_qwen38_packet_rollover import MANIFEST, check, checksum
 from stage_qwen38_pos15_raw import once
 
 
-def build_contract(root, results, reference=None, capture_manifest=None):
-    cells = grade(root, reference, capture_manifest)["cells"]
+def build_contract(root, results, reference=None, capture_manifest=None, start=17):
+    capture = grade(root, reference, capture_manifest, start)
+    cells, packet, accepted = (capture[key] for key in ("cells", "packet", "accepted"))
     rows = {(x["position"], x["layer"], x["rank"]): x for x in results}
-    expected = {(p, l, r) for p in PACKET for l in GDN for r in (0, 1)}
+    expected = {(p, l, r) for p in packet for l in GDN for r in (0, 1)}
     check(
         len(results) == len(rows) and set(rows) == expected,
         "need 384 unique native rows",
     )
-    out = {p: {} for p in PACKET}
+    out = {p: {} for p in packet}
     for cell in cells:
-        raw = load_graded(root, cell)
+        raw = load_graded(root, cell, start)
         v, l, r = raw["values"], raw["layer"], raw["rank"]
         window = torch.cat((v["history"], v["mixed"].T), dim=1)
-        for i, p in enumerate(PACKET):
+        for i, p in enumerate(packet):
             x = rows[p, l, r]
             y = digest(torch.cat([v[k][i].flatten() for k in ("q", "k", "v")]))
             conv = dict(
@@ -43,7 +44,7 @@ def build_contract(root, results, reference=None, capture_manifest=None):
             check(
                 all(x[k] == h for k, h in conv.items())
                 and x["compact_output"] == y
-                and x["accepted"] == 3
+                and x["accepted"] == accepted
                 and [x["recurrence_" + k] for k in ("entry", "next", "output")]
                 == list(rec.values()),
                 "independent raw vs native replay",
@@ -123,8 +124,13 @@ def stage(root, refs):
     )
     pre = '        path = folder / f"rollover-rank{rank}.jsonl"'
     entry = "    token = ROLL.set(f)"
+    boundary_source = b.read_text()
+    if max(refs) > 20:
+        boundary_source = once(
+            boundary_source, "ROLL_WINDOW = (17, 20)", f"ROLL_WINDOW = (17, {max(refs)})"
+        )
     boundary = once(
-        b.read_text(),
+        boundary_source,
         entry,
         """    if role == "control" and packet[0] in BAND_REFS:
         receipt = folder / f"correction-band-rank{rank}.jsonl"
@@ -183,18 +189,28 @@ def log_band_rejection(frame, layer, mismatch):
     return checksum(out)
 
 
+def add_successor_contract(refs, capture, native, manifest, reference):
+    successor = (capture, native, manifest)
+    check(all(item is None for item in successor) or all(item is not None for item in successor),
+          "successor requires capture, native evidence and manifest")
+    if capture is not None:
+        check(reference is not None, "successor requires the composed verifier reference")
+        refs.update(build_contract(capture, json.loads(native.read_bytes()), reference, manifest, 21))
+    return refs
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("fresh", "verifier", "native"):
         parser.add_argument(key, type=Path)
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--capture-manifest")
+    parser.add_argument("--successor-capture", type=Path)
+    parser.add_argument("--successor-native", type=Path)
+    parser.add_argument("--successor-manifest")
     a = parser.parse_args()
-    print(
-        stage(
-            a.fresh.resolve(),
-            build_contract(
-                a.verifier, json.loads(a.native.read_bytes()), a.reference, a.capture_manifest
-            ),
-        )
+    refs = build_contract(a.verifier, json.loads(a.native.read_bytes()), a.reference, a.capture_manifest)
+    refs = add_successor_contract(
+        refs, a.successor_capture, a.successor_native, a.successor_manifest, a.reference
     )
+    print(stage(a.fresh.resolve(), refs))

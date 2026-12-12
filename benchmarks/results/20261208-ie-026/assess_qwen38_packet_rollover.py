@@ -41,8 +41,8 @@ def project(frame, ordinal):
     )
 
 
-def bind(roll, events, rank, role):
-    lo, hi = SPAN
+def bind(roll, events, rank, role, span=SPAN):
+    lo, hi = span
     expected = []
     for step, evt in enumerate(events):
         packet = [w["position"] for w in evt["rows"]]
