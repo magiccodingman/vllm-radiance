@@ -178,7 +178,10 @@ def stage(root, source, manifest, role, norm=False, apply_reference=None, positi
     gate_hook = gate_hook.replace("int(match[1]) == 14", f"int(match[1]) == {layer}")
     gate_hook = gate_hook.replace("gate17-l14", f"gate{position}-l{layer}")
     body = body.replace("norm17-l14", f"norm{position}-l{layer}")
-    staged = once(source_text, anchor, gate_hook + body + anchor)
+    probe = gate_hook + body
+    for name in ("norm_inputs", "save_norm_inputs", "observe_norm", "observe_gate"):
+        probe = probe.replace(name, f"{name}_p{position}_l{layer}")
+    staged = once(source_text, anchor, probe + anchor)
     compile(staged, str(file), "exec")
     file.write_text(staged)
     entries = []
