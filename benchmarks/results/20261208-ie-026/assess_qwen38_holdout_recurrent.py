@@ -51,11 +51,17 @@ def load(root, reference, mode, rank):
 def compare(control, mtp):
     packed = torch.cat([mtp[k][0].reshape(-1) for k in ("q", "k", "v")])
     operands = {"packed_qkv": digest(control["packed"][0].reshape(-1)) == digest(packed)}
-    for key in ("a", "b", "A_log", "dt_bias", "entry_state"):
+    for key in ("a", "b", "A_log", "entry_state"):
         a, b = control[key], mtp[key]
         operands[key] = digest(a[0] if key in ("a", "b") else a) == digest(
             b[0] if key in ("a", "b") else b)
-    result = {"operands_exact": operands}
+    serial_bias, grouped_bias = control["dt_bias"], mtp["dt_bias"]
+    require(serial_bias.shape == grouped_bias.shape == (24,)
+            and serial_bias.dtype == torch.bfloat16 and grouped_bias.dtype == torch.float32,
+            "unexpected dt_bias storage descriptor")
+    operands["dt_bias"] = digest(serial_bias.float()) == digest(grouped_bias)
+    result = {"operands_exact": operands,
+              "dt_bias_storage": {"serial": str(serial_bias.dtype), "mtp": str(grouped_bias.dtype)}}
     for key in ("native_output", "next_state"):
         a, b = control[key], mtp[key]
         if key == "native_output":
