@@ -17,16 +17,25 @@ NEXT = (8, 9, 10, 12, 13, 14)
 MIDDLE_SHA = "52ac7e00809bcb390c3ab4120d13679a9a99d2b26651c1417cb6f9363127ef6a"
 
 
+FINAL_SHA = "a9351daf7e76a1f5de6064fb4eee1309316d551a1071d3b102ec56d39b744105"
+
+
 def grade(root, *, extra=(), manifest=DEFAULT_SHA):
     from stage_qwen38_gdn_segment_packet import (
         check_extra,
         MODEL_CONFIG,
+        FINAL_SCOPE,
         MIDDLE_SCOPE,
         MIDDLE_COHORT,
     )
 
+    final = manifest == FINAL_SHA
     middle = manifest == MIDDLE_SHA
-    check_extra(extra, MODEL_CONFIG, scope=MIDDLE_SCOPE if middle else None)
+    check_extra(
+        extra,
+        MODEL_CONFIG,
+        scope=FINAL_SCOPE if final else MIDDLE_SCOPE if middle else None,
+    )
     if extra:
         check(
             bool(manifest) and manifest != DEFAULT_SHA,
@@ -61,7 +70,10 @@ def grade(root, *, extra=(), manifest=DEFAULT_SHA):
     )
     if extra:
         previous = root.parent / "ie026-q38-gdn56-packet-6JPp7qmS"
-        if middle:
+        if final:
+            previous = root.parent / "ie026-q38-gdn-middle-packet-pQ7u9LmE"
+            grade(previous, extra=MIDDLE_COHORT, manifest=MIDDLE_SHA)
+        elif middle:
             previous = root.parent / "ie026-q38-gdn-cohort-packet-uSr4bA9d"
             grade(previous, extra=NEXT, manifest=COHORT_SHA)
         else:
@@ -200,11 +212,14 @@ if __name__ == "__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--next-cohort", action="store_true")
     group.add_argument("--middle-cohort", action="store_true")
+    group.add_argument("--final-cohort", action="store_true")
     a = p.parse_args()
-    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT
+    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT, FINAL_COHORT
 
     options = (
-        dict(extra=MIDDLE_COHORT, manifest=MIDDLE_SHA)
+        dict(extra=FINAL_COHORT, manifest=FINAL_SHA)
+        if a.final_cohort
+        else dict(extra=MIDDLE_COHORT, manifest=MIDDLE_SHA)
         if a.middle_cohort
         else dict(extra=NEXT, manifest=COHORT_SHA)
         if a.next_cohort
