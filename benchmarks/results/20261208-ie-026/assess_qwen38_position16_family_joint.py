@@ -3,7 +3,9 @@
 import argparse, json
 from pathlib import Path
 from assess_qwen38_later_family_live import check
-from assess_qwen38_position15 import read, partition
+from assess_qwen38_position15 import read, partition, view_at
+from assess_qwen38_conv_arithmetic import digest
+import torch
 from assess_qwen38_position16_side import grade as side_grade
 from assess_qwen38_position16_family_capture import GDN, private
 from stage_qwen38_position16_family_joint import build_contract
@@ -36,6 +38,54 @@ def wire_panel(target, verifier):
             if a[p][k] != b[p][k]:
                 divergences.setdefault(k, p)
     return dict(compared_same_token_positions=history, first_mismatch=divergences)
+
+
+def bind_p15_slots(group, cap, rank, ordinal):
+    st = view_at(group, 15)["states"]
+    slots = {}
+    for layer in GDN:
+        if layer < 2:
+            continue
+        detail = st[f"layer{layer}_joint_recurrent"]
+        path = (
+            cap
+            / f"rec15-layer{layer}-control-rank{rank}.r4d{'.repeat' if ordinal else ''}.pt"
+        )
+        private(path, 8 * 1024**2 + 65536)
+        rec = torch.load(path, weights_only=True, map_location="cpu")
+        slot = detail["slot"]
+        check(
+            (
+                rec["mode"],
+                rec["layer"],
+                rec["position"],
+                rec["rank"],
+                rec["gated"],
+                list(rec["slots"]),
+            )
+            == ("control", layer, 15, rank, False, [slot])
+            and isinstance(slot, int)
+            and slot > 0,
+            "wrong per-request slot",
+        )
+        check(
+            set(detail)
+            == {
+                "slot",
+                "a",
+                "b",
+                "native_output",
+                "packed",
+                "next_state",
+                "entry_state",
+            }
+            and all(
+                digest(rec["values"][k]) == v for k, v in detail.items() if k != "slot"
+            ),
+            "wrong per-request operand or state",
+        )
+        slots[layer] = detail.pop("slot")
+    return slots
 
 
 def fullgrade(root, verifier, contract, manifest):
@@ -92,9 +142,16 @@ def fullgrade(root, verifier, contract, manifest):
 
         for typ in ("layer1-rank", "layer4-rank"):
             check(get(cap, typ) == get(prior, typ), "frozen p15 substage")
+        p15_slots = {}
         for typ in ("rank", "layers-rank", "gdn0-rank"):
             aa = partition(get(cap, typ))
             bb = partition(get(prior, typ))
+            if typ == "gdn0-rank":
+                for ordinal in (0, 1):
+                    p15_slots[ordinal] = bind_p15_slots(
+                        aa[6 + ordinal], cap, rank, ordinal
+                    )
+                    bind_p15_slots(bb[6 + ordinal], prior, rank, ordinal)
             check(
                 len(aa) == len(bb) == 14
                 and aa[:6] + aa[8:] == bb[:6] + bb[8:]
@@ -217,6 +274,11 @@ def fullgrade(root, verifier, contract, manifest):
                     ),
                     "owned slot output and next state",
                 )
+                if layer in p15_slots[ordinal]:
+                    check(
+                        slot == p15_slots[ordinal][layer],
+                        "p15–p16 owned slot continuity",
+                    )
                 if layer == 0:
                     check(
                         side["state"]["post"]["entry"] == rr["next_state"]
@@ -225,6 +287,9 @@ def fullgrade(root, verifier, contract, manifest):
                     )
             check(not convs and not st, "unadmitted site or unregistered mutation")
             check(set(side["layers"]) == set(map(str, range(64))), "all decoder layers")
+            side["conv"].pop("slot")
+            for state in side["state"].values():
+                state.pop("slots")
         # 'slot' fields were removed only after each repeat's ownership was verified.
         check(
             corrections[0] == corrections[1] and sides[0] == sides[1],
