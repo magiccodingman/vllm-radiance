@@ -66,3 +66,14 @@ for output and committed state. A family check should preserve separate
 stock, convolution-only and joint controls, and report the first
 remaining unequal stage. Admission requires matching model, weight and
 cache layouts, logical history and actual request-owned slots.
+
+On the pinned position-15 witness, [ordered cohort admission](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-final-live.json)
+eventually matched every decoder boundary and the committed full logits
+on both ranks. Each admitted site checked the live convolution operands
+and effective recurrent entry before modifying its request-owned slot.
+The full response still differed, with the first remaining committed
+logit mismatch at position 16 under the same token history. Use a
+separate passive observer for that row so the established position-14
+and position-15 wire controls remain reproducible. Compare the logical
+convolution history and the verifier's actual post-position-15 state
+before attributing any position-16 difference to recurrence arithmetic.
