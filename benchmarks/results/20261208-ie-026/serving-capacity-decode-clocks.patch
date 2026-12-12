@@ -5,8 +5,7 @@
 +            **({"decode_window_monotonic_s": [started + ttft, started + chunks[-1][0]]}
 +               if args.clock_pci else {}),
          }
-@@ -137,3 +139,3 @@
- 
+@@ -138,2 +140,2 @@
 -def sample_scheduler(endpoint, stop, samples, errors):
 +def sample_scheduler(endpoint, stop, samples, errors, clock_inputs, clock_samples):
      pattern = r"^vllm:num_requests_(running|waiting)(?:\{[^}]*\})?\s+(\S+)"
