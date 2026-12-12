@@ -7,7 +7,7 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def assess(run, frozen):
+def assess(run, frozen, *, mlp_intervention=False):
     result = []
     for rank in (0, 1):
         filename = f"mixed-boundary-rank-{rank}.jsonl"
@@ -27,6 +27,23 @@ def assess(run, frozen):
                     raise ValueError(f"unmatched panel geometry for {name}")
             families[name] = panels
 
+        receipts = []
+        if mlp_intervention:
+            prefix = "hc-up-layer3-mlp"
+            plan = json.loads((run / "observations" / f"{prefix}-plan-rank-{rank}.json").read_text())
+            arms = {arm["rows"]: arm for arm in plan["full_intervention_plan"]}
+            receipts = read_lines(run, f"{prefix}-intervention-rank-{rank}.jsonl")
+            geometry = [block[0]["rows"] for block in decoder]
+            expected = []
+            for rows in geometry:
+                if rows == 2168:
+                    continue
+                arm = arms[rows]
+                expected.append(dict(rank=rank, rows=rows, start=arm["start"],
+                                     updated_words=len(arm["updates"]), stock_gate_sha256=arm["gate_sha256"],
+                                     canonical_gate_sha256=arm["expected_gate_sha256"]))
+            if plan["rank"] != rank or receipts != expected:
+                raise ValueError("layer-three MLP readback differs from its sealed plan")
         witnesses = []
         for sample, block in enumerate(decoder):
             rows = block[0]["rows"]
@@ -37,7 +54,9 @@ def assess(run, frozen):
                 live = dict(current)
                 if "history" not in prior:
                     live.pop("history", None)
-                if live != prior:
+                check_fidelity = not mlp_intervention or current["layer"] < 3 or (
+                    current["layer"] == 3 and current["stage"] not in ("mlp-input", "mlp-output"))
+                if check_fidelity and live != prior:
                     raise ValueError("handoff probe changed the frozen decoder trace")
                 if current["layer"] in (3, 4):
                     name = f'{current["layer"]}:{current["stage"]}'
@@ -55,13 +74,29 @@ def assess(run, frozen):
                                   decoder_changed_blocks=delta, stage_changed_blocks=detail))
         if len(witnesses) < 2:
             raise ValueError("missing repeated matched handoff witness")
-        result.append(dict(rank=rank, witnesses=witnesses))
-    return result
+        result.append(dict(rank=rank, witnesses=witnesses, mlp_readback=receipts))
+    if not mlp_intervention:
+        return result
+    from assess_grouped_wire import comparisons
+
+    samples = [witness["sample"] for witness in result[0]["witnesses"]]
+    if samples != [witness["sample"] for witness in result[1]["witnesses"]]:
+        raise ValueError("matched sample geometry differs across ranks")
+    solo = json.loads((run / "solo/0.json").read_text())["focal"]
+    wire = []
+    for sample in samples:
+        relative = Path("grouped") / f"{sample - 3}.json"
+        actual = json.loads((run / relative).read_text())
+        prior = json.loads((frozen / relative).read_text())
+        wire.append(dict(sample=sample, focal=comparisons([(solo, actual["focal"])])[0],
+                         peer=comparisons([(prior["peer"], actual["peer"])])[0]))
+    return {"ranks": result, "wire": wire}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--mlp-intervention", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, mlp_intervention=args.mlp_intervention), indent=2))
