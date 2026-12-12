@@ -38,9 +38,11 @@ def replay_fixed_norm_tile(norm, core, gate, *, rows_per_block, qwen38_probe=Fal
     rows = x.shape[0]
     rstd = torch.empty((rows,), device=x.device, dtype=torch.float32)
     grid = ((rows + rows_per_block - 1) // rows_per_block, 1)
+    # The pinned Qwen3.8 kernel takes M then N. Qwen4 also takes group width.
+    dimensions = (rows, 128) if qwen38_probe else (128, rows, 128)
     layer_norm_fwd_kernel[grid](
         x, out, norm.weight, None, z, None, rstd,
-        x.stride(0), out.stride(0), z.stride(0), 128, rows, 128, norm.eps,
+        x.stride(0), out.stride(0), z.stride(0), *dimensions, norm.eps,
         BLOCK_N=128, ROWS_PER_BLOCK=rows_per_block, HAS_BIAS=False, HAS_Z=True,
         NORM_BEFORE_GATE=True, IS_RMS_NORM=True, ACTIVATION=norm.activation, num_warps=1,
     )
