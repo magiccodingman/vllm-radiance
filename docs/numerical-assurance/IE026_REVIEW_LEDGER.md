@@ -1084,3 +1084,16 @@ staging attempt stopped before launch because its system Python
 lacked the required audit dependency. The guarded retry used the
 existing benchmark virtual environment. Live admission and decoder
 parity are separate gates.
+
+The [six-site live trial](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-cohort-live.json)
+admitted layers 8–10 and 12–14 on both ranks and retained the qualified
+layers 5–6. The six new sites matched the verifier output and committed
+next state on both repeats. Decoder outputs matched through layer 15,
+including full-attention layers 11 and 15. The first unequal layer was
+16 on both ranks, and the end-to-end wire still differed. The run
+exited zero, restored health and streaming, and released its lease.
+The new CPU conformance case rejects a changed pinned config, attention
+layers, duplicate or unordered sites, historical sites and an oversized
+cohort. All 19 related tests and
+[CI 19322](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19322)
+passed at `51965b34`.
