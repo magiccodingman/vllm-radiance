@@ -166,7 +166,7 @@ def specialize_probe(body, position, layer):
 def stage(root, source, manifest, role, norm=False, apply_reference=None, position=17, layer=14):
     if position not in range(17, 25) or layer not in range(64) or layer % 4 == 3:
         raise ValueError("probe requires a GDN site in the authenticated packet")
-    if apply_reference is not None and (position, layer) not in {(17, 14), (18, 10)}:
+    if apply_reference is not None and (position, layer) not in {(17, 14), (18, 10), (22, 1)}:
         raise ValueError("focal substitution requires a qualified position and layer")
     if apply_reference is not None and not (norm and role == "mtp"):
         raise ValueError("RMSNorm apply requires the isolated MTP norm lane")
@@ -189,15 +189,16 @@ def stage(root, source, manifest, role, norm=False, apply_reference=None, positi
         symbol = f"NORM_CAUSAL_P{position}_L{layer}"
         application = APPLY_HOOK.replace("NORM17_CAUSAL_REFS", symbol)
         if position != 17:
+            focal = probe_packet(position, "mtp").index(position)
             application = application.replace("norm17-applied", f"norm{position}-applied")
             application = application.replace("layer=14", f"layer={layer}")
             for name in ('norm_inputs["hidden"]', 'norm_inputs["residual"]',
                          "normalized", "added", "_args[0]", "_args[1]", "output", "replacement"):
-                application = application.replace(f"{name}[0]", f"{name}[{position - 17}]")
+                application = application.replace(f"{name}[0]", f"{name}[{focal}]")
             application = application.replace(
                 "torch.equal(replacement[1:], normalized[1:])",
-                f"torch.equal(replacement[:{position - 17}], normalized[:{position - 17}]) "
-                f"and torch.equal(replacement[{position - 16}:], normalized[{position - 16}:])",
+                f"torch.equal(replacement[:{focal}], normalized[:{focal}]) "
+                f"and torch.equal(replacement[{focal + 1}:], normalized[{focal + 1}:])",
             )
         body = once(body, "                stack.callback(layer.input_layernorm.register_forward_pre_hook",
                     application + "\n                stack.callback(layer.input_layernorm.register_forward_pre_hook")
