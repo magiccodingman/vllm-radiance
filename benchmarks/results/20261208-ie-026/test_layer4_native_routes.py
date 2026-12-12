@@ -139,3 +139,35 @@ class LayerTwoRoutes(unittest.TestCase):
                 self.assertEqual((root/rec["weights"]["file"]).stat().st_mode & 0o777,0o600)
                 with self.assertRaises(FileExistsError):
                     observed(root,rows,0,0,logit,ids,weights,False)
+
+    def test_six_wave_native_evidence_and_raw_corruption(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        from native_layer2_routes import observed, ROWS
+        from assess_native_layer2_routes import assess
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            obs=root/"observations"
+            obs.mkdir()
+            cert=obs/"layer2-route-projection-certificate.json"
+            cert.write_text(json.dumps({"sites":{"router":{str(r):dict(
+                site="router",rank=r,packed=[["operand",str(w)] for w in range(6)])
+                for r in (0,1)}}}))
+            checksum=sha256(cert.read_bytes()).hexdigest()
+            with patch.dict("os.environ",RADIANCE_LAYER2_ROUTE_CERT_SHA256=checksum):
+                for r in (0,1):
+                    for w,n in enumerate(ROWS):
+                        ids=np.tile(np.arange(8,dtype=np.int16),(n,1))
+                        weights=np.full((n,8),0x3e00,dtype=np.uint16)
+                        if w>=4:
+                            ids[-2164:][0,0]=99
+                            weights[-2164:][1,1]+=1
+                        observed(obs,n,r,w,str(w),ids,weights,False)
+            result=assess(root,cert,checksum)["stock_solo_vs_mixed"]["changed_focal_rows"]
+            self.assertEqual(result["membership"],[0])
+            self.assertEqual(result["shared_expert_weights"],[1])
+            data=obs/"native-layer2-route-rank1-wave5-ids.raw"
+            with data.open("r+b") as handle:
+                handle.write(b"\xff\xff")
+            with self.assertRaisesRegex(ValueError,"differs from receipt"):
+                assess(root,cert,checksum)
