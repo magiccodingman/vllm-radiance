@@ -874,3 +874,16 @@ and agreement of the new position-15 observations across the two fresh
 ON workers. Only then compare the new focal row with the previously
 validated target-only trace. A difference on either worker rejects the
 test. The candidate launch remains separately coordinated.
+
+## Owner pause after native layer-2 routing readback
+
+The last qualified Qwen4 experiment was the [consumed route comparison](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-native-routes.json).
+The shared-down no-op and apply bundles (`okppxlix`, `08bo6cww`) were staged
+only. Paired outcome grading is unfinished. Neither arm was launched.
+
+The Qwen3.8 first-ON worker A (`first-on-a-KtslkZwK`) stopped during its
+unmarked prelude with exit 143 and an empty wire receipt. It supplies no
+numerical result. Worker B was never started. The original Qwen4 experimental
+endpoint returned HTTP 200 and completed its restoration stream with four
+chunks, two content chunks and one finish event. The GPU lease was released.
+All follow-up launches were cancelled. Await explicit owner instructions.
