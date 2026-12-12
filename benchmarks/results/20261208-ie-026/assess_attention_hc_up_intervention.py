@@ -448,11 +448,11 @@ def assess_moe_branches(frozen, current, *, layer=0):
                 output_index, = (i for i, row in enumerate(after[:280])
                                  if row["layer"] == layer and row["stage"] == "mlp-output")
                 first_output, last_output = after[output_index], after[sample * 280 + output_index]
-                if layer == 1:
+                if layer in (1, 3):
                     input_index, = (i for i, row in enumerate(after[:280])
                                     if row["layer"] == layer and row["stage"] == "mlp-input")
                     if compare_history(after[input_index], after[sample * 280 + input_index], span=2164):
-                        raise ValueError("layer-one MoE inputs differ")
+                        raise ValueError(f"layer-{layer} MoE inputs differ")
             boundary = compare_history(first_output, last_output, span=2164)
             if changes["final-output"] != boundary:
                 raise ValueError("MoE final output disagrees with the decoder boundary")

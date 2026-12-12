@@ -112,7 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3), default=0)
     parser.add_argument("--inventory", action="store_true")
     args = parser.parse_args()
     if args.inventory and not args.exact_plan:

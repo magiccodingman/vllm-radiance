@@ -93,6 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("current", type=Path)
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3), default=0)
     args = parser.parse_args()
     print(json.dumps(assess(args.frozen, args.current, layer=args.layer), indent=2))
