@@ -42,6 +42,13 @@ class DenseInputGate(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "packed"):
                 verify_wave(directory, record, 0, 4, focal.hexdigest())
 
+            # A partial final BF16 word cannot authenticate as a completed capture.
+            with path.open("r+b") as raw:
+                raw.write(b"\x00")
+                raw.truncate(2292 * 4096 - 1)
+            with self.assertRaisesRegex(ValueError, "wrong raw input size"):
+                verify_wave(directory, record, 0, 4, focal.hexdigest())
+
     def test_missing_wave(self):
         with patch("assess_dense_qkvz_input.read_lines", return_value=[{"stage": "input"}] * 5):
             with self.assertRaisesRegex(ValueError, "six"):
