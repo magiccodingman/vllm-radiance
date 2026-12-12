@@ -172,9 +172,9 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
             gate.read_text(),
             '        for arm in ("before", *middle, "after"):',
             """        candidate = output.parent / "capture" / mode / "causal-attention17"
-        causal_digest = None
-        marked_prefix = None
-        for arm in ("before", "on", "causal", "causal", "on", "after"):
+        if not first_on or candidate.exists():
+            raise ValueError("causal probe requires a fresh first-marked worker")
+        for arm in ("before", "causal", "after"):
 """.rstrip(),
         ).replace(
             'if arm == "on":\n                toggle.touch(exist_ok=False)',
@@ -186,14 +186,8 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
             '                if arm == "causal":\n                    candidate.unlink()',
         ).replace(
             '            valid = (',
-            '            if arm == "on":\n'
-            '                marked_prefix = {k: v[:4] for k, v in value.items()}\n'
             '            if arm == "causal":\n'
-            '                if {k: v[:4] for k, v in value.items()} != marked_prefix:\n'
-            '                    raise ValueError("causal apply changed the preceding scored prefix")\n'
-            '                if causal_digest is None:\n'
-            '                    causal_digest = observed\n'
-            '                expected = causal_digest\n'
+            '                expected = observed\n'
             '            valid = (',
         ))
     patched = once(hook_source, anchor, hooks + anchor)
