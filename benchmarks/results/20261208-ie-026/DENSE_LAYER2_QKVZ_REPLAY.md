@@ -41,3 +41,9 @@ Native in-engine admission in `MV5BUXLd` reproduced the original peer tokens at 
 Stock changed 4,290 words across the two geometries. Another 2,301 words agreed between the stock geometries but differed from the independently rounded reference. Consequently, changing only the locations where stock disagrees cannot implement the canonical projection on this trajectory. The next live test must preserve untouched peer rows and the M2168 bypass while separately recording downstream attention, logits and response effects. This replay establishes no serving throughput or end-to-end parity result.
 
 See the [CPU certificate](a12-layer2-qkvz-dense-cpu.json) and [native replay receipt](a12-dense-qkvz-native-replay.json).
+
+## Live result and boundary coverage
+
+The no-op preserved all six archived responses. In the apply arm the consuming operation received the certified focal outputs, peer rows remained exact, and all 34 measured layer-2 attention-output blocks agreed between solo and grouped execution. Generated tokens matched, although the selected log probabilities still differed. [Paired live receipt](a12-dense-qkvz-live-causal.json)
+
+The standard decoder probe first detected a difference at layer-3 attention output. The full-history observer in the same apply run, `3tofk4tq`, recorded an earlier difference. In both mixed repeats on each rank, all 34 layer-3 pending-output blocks differed from solo. All 34 entry and pending-injection blocks agreed. By layer-3 attention input, all 34 differed. Inspect the preceding layer-2 MLP output and its inputs before evaluating another layer-3 projection. The pending-output observation establishes where a difference is present; identifying which operation produced it requires further evidence.
