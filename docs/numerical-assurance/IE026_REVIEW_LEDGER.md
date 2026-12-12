@@ -623,3 +623,28 @@ These independent TP1 operator runs can overlap the ai-deploy TP2
 serving test. Qualification of a rank-local operation does not establish
 collective, scheduler or serving parity. Check current ownership and
 desktop memory pressure before reusing these assignments.
+
+### First live use of the independently certified dense HC-up output
+
+The [paired run](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-dense-live.json)
+used the same seven preceding corrections in both arms. In the two
+M2292 repeats, all 34 focal history blocks at layer-two attention input
+matched the corresponding candidate solo run on both ranks. The no-op
+had 32 differing input blocks. All 34 attention output blocks still
+differed in both arms. The candidate preserved the peer and the focal
+greedy tokens, text and finish reason. The observed M2168 bypass
+preserved the full stock response and downstream history.
+
+Both arms had 31 of 32 unequal selected focal log probabilities versus
+their own solo runs. The maximum absolute difference grew from
+0.000460 to 0.001076. The dense operator therefore resolves the
+authenticated projection discrepancy while leaving the end-to-end
+score gate open. Further experiments must authenticate downstream
+operands on this changed trajectory.
+
+The independent [Matrix Hail Mary shared-down screen](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/f23e687b5f20b5f4fd46c0452148e3e938a76eb0/benchmarks/results/20261211-ie026-shared-down)
+qualified five exact implementations on synthetic activations and the
+two actual K256 checkpoint shards. The fastest exact K64 candidate
+took 0.364–0.384 ms versus 0.037–0.044 ms for stock. Exact focal
+relocation and graph replay passed. Authentic layer-four operands
+and integrated serving cost remain separate gates.
