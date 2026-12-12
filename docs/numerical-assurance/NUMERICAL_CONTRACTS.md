@@ -76,3 +76,18 @@ Compare the restored FP8 cache, recurrent and convolution state, and
 subsequent logits and wire fields. An explicit mixed contract requires
 its own evidence. Admission markers or equal generated token IDs alone
 cannot establish equivalence.
+
+## Packed frame geometry and arithmetic dispatch geometry
+
+Record both the number of rows supplied by the scheduler and the number
+actually passed to the candidate operator. A fixed focal slice can be an
+appropriate causal intervention. In the layer-2 MLP HC-up replay, stock
+consumed the complete 2,164- and 2,292-row frames. The candidate consumed
+the same 2,164 focal rows extracted from each frame. Comparing both outputs
+to an independent reference tests the focal projection and row selection.
+Qualifying a candidate kernel at 2,292 rows requires actually dispatching
+that geometry. Qualifying a serving splice also requires verifying the peer
+prefix and reading back the focal result at its consumer. Report timing
+against the work each implementation actually performed.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_dense_layer2_mlp.py)
+and [CPU certificate](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-mlp-certificate.json).
