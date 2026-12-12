@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from assess_dense_run_disposition import disposition, restore_check
+from assess_dense_run_disposition import disposition, restore_check, peer_history
 
 
 class Disposition(unittest.TestCase):
@@ -15,7 +15,7 @@ class Disposition(unittest.TestCase):
             (r/"restored-stream.json").write_text(json.dumps(dict(done=True,chunks=4,content_chunks=2,finish_events=1)))
             (r/"fault.txt").touch()
             (r/"host-watch.tsv").write_text("2026-12-11T00:00:00Z 50000000 0.0\n2026-12-11T00:00:02Z 49000000 0.01\n")
-            with patch("assess_dense_run_disposition.custody_check"):
+            with patch("assess_dense_run_disposition.custody_check"), patch("assess_dense_run_disposition.peer_history"):
                 for content in ("", "{", "{}", '{"frozen":"another-run"}'):
                     (r/"dense-fidelity.json").write_text(content)
                     a = disposition(r,r/"frozen")
@@ -35,3 +35,26 @@ class Disposition(unittest.TestCase):
                     (root / "restored-stream.json").write_text(json.dumps(receipt))
                     with self.assertRaises(ValueError):
                         restore_check(root)
+
+    def test_two_rank_peer_phase(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            obs = root/"observations"
+            obs.mkdir()
+            for rank in (0,1):
+                record = dict(rank=rank,rows=2168,peer_positions=[[128,129,130,131]]*3,
+                              peer_ids=[18473,3150,4701,22])
+                p = obs/f"dense-mixed-peer-rank-{rank}.json"
+                p.write_text(json.dumps(record))
+            peer_history(root)
+            for mutation in [dict(peer_positions=[[132,133,134,135]]*3),
+                             dict(peer_positions=[[128,129,130,131]]*2+[[128,129,130,130]]),
+                             dict(peer_ids=[18473,3150,4701,23]),dict(rank=True),dict(rows=2164)]:
+                p.write_text(json.dumps(record | mutation))
+                with self.assertRaises(ValueError):
+                    peer_history(root)
+            p.unlink()
+            with self.assertRaises(ValueError):
+                peer_history(root)
+            with patch("assess_dense_run_disposition.custody_check"):
+                self.assertIn("restricted", disposition(root,obs,peer_mode="historical")["checks"]["peer_history"]["reason"])
