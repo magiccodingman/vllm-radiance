@@ -73,3 +73,16 @@ state ownership and independent arithmetic before widening activation.
 [recurrent replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-recurrent-packet-native.json),
 [joint live controls](../../benchmarks/results/20261208-ie-026/qwen38-pos15-joint-live.json)
 and [layer-1 trace](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer1-probe.json).
+
+## Repeated requests used different physical slots
+
+The layer-2 R4D serving experiment repeated the same request and
+produced identical captured recurrent tensors on both ranks. The allocator
+used slot 3 for the first request and slot 2 for the repeat. The first
+assessor required the two physical IDs to match and rejected the capture.
+
+The [corrected assessor](../../benchmarks/results/20261208-ie-026/assess_qwen38_layer2_conv.py)
+first binds each capture to its own runtime slot receipt. It then compares
+the logical operands and state across requests without requiring equal
+allocator IDs. All tensor and historical control checks still apply.
+[Retained layer-2 result](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-conv-live.json).
