@@ -998,3 +998,11 @@ experimental endpoint passed health and streaming after the stop and
 the lease was released. All 43 source checks and
 [CI 19300](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19300)
 passed at `955279d0`.
+
+One-request controls on fresh workers matched the original unmarked hash
+`b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4`
+with both the predecessor and the raw-capture source. Both exited zero,
+restored the experimental endpoint with a streaming completion, and
+released their leases. The initial mismatch remains a failure and its
+cause is unresolved. The matched controls permit one fresh attempt at the
+full raw capture under the original wire and replay gates.
