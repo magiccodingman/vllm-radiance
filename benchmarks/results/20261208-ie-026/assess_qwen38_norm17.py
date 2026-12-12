@@ -19,40 +19,41 @@ def fingerprint(tensor):
     return sha256(tensor.contiguous().view(torch.uint8).numpy()).hexdigest()
 
 
-def norm_capture(campaign, role, rank):
+def norm_capture(campaign, role, rank, position=17, layer=14):
     root = campaign.with_name(f"{campaign.name}-{role}")
     folder = root / f"capture/{role}"
-    path = folder / f"norm17-l14-rank{rank}.pt"
+    path = folder / f"norm{position}-l{layer}-rank{rank}.pt"
     stat = path.stat()
     require(0 < stat.st_size <= 262144 + 65536 and stat.st_mode & 0o077 == 0,
             "RMSNorm capture size or permissions")
     record = torch.load(path, map_location="cpu", weights_only=True)
-    gate = load_lane(campaign, role, rank)
+    gate = load_lane(campaign, role, rank, position, layer)
+    focal = gate["packet"].index(position)
     require((record["rank"], record["role"], record["packet"])
             == (rank, role, gate["packet"]), "norm position differs from gate")
-    data = {k: v if k == "weight" else v[0] for k, v in record["operands"].items()}
-    require(not word_differences(data["normalized"], gate["input"][0]),
+    data = {k: v if k == "weight" else v[focal] for k, v in record["operands"].items()}
+    require(not word_differences(data["normalized"], gate["input"][focal]),
             "norm output differs from the gate input")
     if role == "control":
         rejection = json.loads((folder / f"rejected-band-rank{rank}.json").read_bytes())
-        expected = [stream[0] for stream in rejection["completed_layers"]["13"]]
+        expected = [stream[0] for stream in rejection["completed_layers"][str(layer - 1)]]
     else:
         frame, = (row for row in json_lines(folder / f"rollover-rank{rank}.jsonl")
                   if row["packet"] == [17, 18, 19, 20])
-        expected = [stream[0] for stream in frame["layers"]["13"]]
+        expected = [stream[focal] for stream in frame["layers"][str(layer - 1)]]
     require(
         [fingerprint(data[key]) for key in ("hidden", "residual")] == expected,
-        f"{role} rank {rank}: captured operands do not bind to the retained layer-13 output",
+        f"{role} rank {rank}: captured operands do not bind to the retained predecessor output",
     )
     return data, record["eps"]
 
 
-def grade(campaign):
-    gate = grade_gate(campaign)
+def grade(campaign, position=17, layer=14, control_reference=None, verifier_reference=None):
+    gate = grade_gate(campaign, position, layer, control_reference, verifier_reference)
     result = []
     for rank in (0, 1):
         (serial, eps), (verifier, peer_eps) = (
-            norm_capture(campaign, role, rank) for role in ("control", "mtp")
+            norm_capture(campaign, role, rank, position, layer) for role in ("control", "mtp")
         )
         require(eps == peer_eps and 0 < eps < 1, "normalization epsilon changed")
         deltas = {
@@ -63,14 +64,14 @@ def grade(campaign):
             deltas["normalized"] == gate[rank]["input_differing_indices"],
             "gate and norm discrepancy disagree",
         )
-        effective = serial["hidden"].double() + serial["residual"].double()
-        rounded = effective.to(torch.bfloat16).double()
-        refs = {}
-        for name, summed in (("unrounded_sum", effective), ("bf16_rounded_sum", rounded)):
-            value = (summed * (summed.square().mean() + eps).rsqrt()
-                     * (1.0 + serial["weight"].double())).to(torch.bfloat16)
-            refs[name] = {role: len(word_differences(data["normalized"], value))
-                          for role, data in (("serial", serial), ("verifier", verifier))}
+        refs = {"unrounded_sum": {}, "bf16_rounded_sum": {}}
+        for role, data in (("serial", serial), ("verifier", verifier)):
+            effective = data["hidden"].double() + data["residual"].double()
+            rounded = effective.to(torch.bfloat16).double()
+            for name, summed in (("unrounded_sum", effective), ("bf16_rounded_sum", rounded)):
+                value = (summed * (summed.square().mean() + eps).rsqrt()
+                         * (1.0 + data["weight"].double())).to(torch.bfloat16)
+                refs[name][role] = len(word_differences(data["normalized"], value))
         result.append(dict(rank=rank, differences=deltas, fp64_reference_differing_words=refs))
     return result
 
@@ -78,4 +79,8 @@ def grade(campaign):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
-    print(json.dumps(grade(parser.parse_args().campaign), indent=2))
+    parser.add_argument("--position", type=int, default=17)
+    parser.add_argument("--layer", type=int, default=14)
+    parser.add_argument("--control-reference")
+    parser.add_argument("--verifier-reference")
+    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

@@ -139,7 +139,11 @@ def sealed_norm_refs(capture):
     return refs
 
 
-def stage(root, source, manifest, role, norm=False, apply_reference=None):
+def stage(root, source, manifest, role, norm=False, apply_reference=None, position=17, layer=14):
+    if position not in range(17, 21) or layer not in range(64) or layer % 4 == 3:
+        raise ValueError("probe requires a GDN site in the authenticated packet")
+    if apply_reference is not None and (position, layer) != (17, 14):
+        raise ValueError("focal substitution is sealed to position 17, layer 14")
     if apply_reference is not None and not (norm and role == "mtp"):
         raise ValueError("RMSNorm apply requires the isolated MTP norm lane")
     source_manifest = source / "target/inputs.sha256"
@@ -170,7 +174,11 @@ def stage(root, source, manifest, role, norm=False, apply_reference=None):
             ' -e ROCR_VISIBLE_DEVICES=0,1',
         ))
         additions.append(kernel)
-    staged = once(source_text, anchor, HOOK + body + anchor)
+    gate_hook = HOOK.replace('("control", [17])', f'("control", [{position}])')
+    gate_hook = gate_hook.replace("int(match[1]) == 14", f"int(match[1]) == {layer}")
+    gate_hook = gate_hook.replace("gate17-l14", f"gate{position}-l{layer}")
+    body = body.replace("norm17-l14", f"norm{position}-l{layer}")
+    staged = once(source_text, anchor, gate_hook + body + anchor)
     compile(staged, str(file), "exec")
     file.write_text(staged)
     entries = []
@@ -201,4 +209,6 @@ if __name__ == "__main__":
     parser.add_argument("role", choices=("control", "mtp"))
     parser.add_argument("--norm", action="store_true")
     parser.add_argument("--apply-reference", type=Path)
+    parser.add_argument("--position", type=int, default=17)
+    parser.add_argument("--layer", type=int, default=14)
     print(stage(**vars(parser.parse_args())))
