@@ -75,7 +75,73 @@ NORM_HOOK = """
 """
 
 
-def stage(root, source, manifest, role, norm=False):
+APPLY_HOOK = """
+                    from radiance_norm17_screen import fixed_row
+                    from ie026_native_trace import digest
+
+                    ref = NORM17_CAUSAL_REFS[rank]
+                    got = {
+                        "hidden": digest(norm_inputs["hidden"][0]),
+                        "residual": digest(norm_inputs["residual"][0]),
+                        "weight": digest(weight),
+                        "stock": digest(normalized[0]),
+                        "added": digest(added[0]),
+                    }
+                    if got != ref["stock"] or digest(_args[0][0]) != got["hidden"] \
+                            or digest(_args[1][0]) != got["residual"]:
+                        raise ValueError("causal RMSNorm operands or stock outputs drifted")
+                    output, replay_added = fixed_row(_args[0], _args[1], weight,
+                                                     module.variance_epsilon, True)
+                    if digest(output[0]) != ref["serial"] or not torch.equal(replay_added, added):
+                        raise ValueError("causal RMSNorm failed serial or residual reference")
+                    replacement = normalized.clone()
+                    replacement[0].copy_(output[0])
+                    path = folder / f"norm17-applied-rank{rank}.json"
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, "w") as stream:
+                        json.dump(dict(rank=rank, packet=packet, layer=14,
+                                       output=digest(replacement[0]),
+                                       stock=digest(normalized[0]),
+                                       peers_exact=torch.equal(replacement[1:], normalized[1:]),
+                                       residual_exact=True), stream)
+                    return replacement, added
+"""
+
+
+def sealed_norm_refs(capture):
+    import hashlib
+    import torch
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    refs = {}
+    for rank in (0, 1):
+        rows = {}
+        for link in ("control", "mtp"):
+            path = capture.with_name(f"{capture.name}-{link}") / f"capture/{link}/norm17-l14-rank{rank}.pt"
+            row = torch.load(path, map_location="cpu", weights_only=True)
+            if (row["rank"], row["role"], row["packet"]) != (
+                rank, link, [17] if link == "control" else [17, 18, 19, 20]
+            ):
+                raise ValueError("wrong RMSNorm reference capture")
+            rows[link] = row["operands"]
+        a, b = rows["control"], rows["mtp"]
+        stock = {key: digest(b[key][0]) for key in ("hidden", "residual", "added")}
+        if any(digest(a[key][0]) != value for key, value in stock.items()) \
+                or digest(a["weight"]) != digest(b["weight"]):
+            raise ValueError("RMSNorm reference operands do not match")
+        stock.update(weight=digest(b["weight"]), stock=digest(b["normalized"][0]))
+        expected = digest(a["normalized"][0])
+        if stock["stock"] == expected:
+            raise ValueError("RMSNorm causal reference lacks stock discrepancy")
+        refs[rank] = dict(stock=stock, serial=expected)
+    return refs
+
+
+def stage(root, source, manifest, role, norm=False, apply_reference=None):
+    if apply_reference is not None and not (norm and role == "mtp"):
+        raise ValueError("RMSNorm apply requires the isolated MTP norm lane")
     source_manifest = source / "target/inputs.sha256"
     if checksum(source_manifest) != manifest:
         raise ValueError("wrong gate capture predecessor")
@@ -88,7 +154,23 @@ def stage(root, source, manifest, role, norm=False):
     (root / f"capture/{role}").mkdir(parents=True, mode=0o700)
     file = root / "target/ie026_gdn_boundary.py"
     anchor = '            yield\n        if (\n            set(f["layers"]) != set(range(64))'
-    staged = once(file.read_text(), anchor, HOOK + (NORM_HOOK if norm else "") + anchor)
+    body = NORM_HOOK if norm else ""
+    source_text = file.read_text()
+    additions = []
+    if apply_reference is not None:
+        body = once(body, "                stack.callback(layer.input_layernorm.register_forward_pre_hook",
+                    APPLY_HOOK + "\n                stack.callback(layer.input_layernorm.register_forward_pre_hook")
+        source_text += f"\nNORM17_CAUSAL_REFS = {sealed_norm_refs(apply_reference)!r}\n"
+        kernel = root / "target/radiance_norm17_screen.py"
+        shutil.copy2(Path(__file__).with_name("replay_qwen38_norm17.py"), kernel)
+        launch = root / "target/launch.sh"
+        launch.write_text(once(
+            launch.read_text(), ' -e ROCR_VISIBLE_DEVICES=0,1',
+            ' -v "$r/target/radiance_norm17_screen.py:/opt/vllm/lib/python3.12/site-packages/radiance_norm17_screen.py:ro"'
+            ' -e ROCR_VISIBLE_DEVICES=0,1',
+        ))
+        additions.append(kernel)
+    staged = once(source_text, anchor, HOOK + body + anchor)
     compile(staged, str(file), "exec")
     file.write_text(staged)
     entries = []
@@ -104,6 +186,7 @@ def stage(root, source, manifest, role, norm=False):
         entries.append(path)
     if file not in entries:
         raise ValueError("gate observer missing from manifest")
+    entries.extend(additions)
     out = root / "target/inputs.sha256"
     out.write_text("".join(f"{checksum(path)}  {path}\n" for path in entries))
     subprocess.run(["sha256sum", "--check", "--quiet", out], check=True)
@@ -117,4 +200,5 @@ if __name__ == "__main__":
     parser.add_argument("manifest")
     parser.add_argument("role", choices=("control", "mtp"))
     parser.add_argument("--norm", action="store_true")
+    parser.add_argument("--apply-reference", type=Path)
     print(stage(**vars(parser.parse_args())))

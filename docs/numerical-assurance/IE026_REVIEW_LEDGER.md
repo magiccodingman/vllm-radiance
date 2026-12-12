@@ -1425,3 +1425,15 @@ rejected a pointer; explicit per-rank device selection resolved it.
 The experiment recovered the original endpoint and released the
 lease. No performance was measured. The fused FP64 route now has
 a compact candidate to time and to test in a guarded causal run.
+
+The [matched eager operation timings](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-timing.json)
+reused the retained operands at M1, M4 and M8. Nine alternating samples
+per configuration used synchronized device events around 96 calls after
+warmup. Across both ranks, fused FP64 medians were 11.94–12.05 µs,
+stock native IR 41.74–43.89 µs, and explicit FP64 56.08–64.13 µs.
+The measurements include dispatch and output allocation for each eager
+operation and exclude fixture row selection. They do not measure
+graph or serving cost. The standalone experiment restored health and
+streaming and released the lease. The following focal intervention checks
+the archived stock norm operands, the expected serial BF16 row, and
+the unchanged returned residual before returning only the focal row.

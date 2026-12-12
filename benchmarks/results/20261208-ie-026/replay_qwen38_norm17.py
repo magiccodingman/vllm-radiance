@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 
 import torch
 import triton
@@ -46,7 +47,31 @@ def fixed_row(x, residual, weight, eps, use_double):
     return out, added
 
 
-def replay(root):
+def paired_timing(operations, left, right):
+    """Time warmed operations with preselected operands and alternating order."""
+    samples = {name: [] for name in operations}
+    for operation in operations.values():
+        for _ in range(16):
+            operation(left, right)
+    torch.cuda.synchronize()
+    names = list(operations)
+    for trial in range(9):
+        order = names[trial % len(names):] + names[:trial % len(names)]
+        for name in order:
+            start = torch.cuda.Event(enable_timing=True)
+            end = torch.cuda.Event(enable_timing=True)
+            operation = operations[name]
+            start.record()
+            for _ in range(96):
+                operation(left, right)
+            end.record()
+            end.synchronize()
+            samples[name].append(start.elapsed_time(end) * 1000 / 96)
+    return {name: {"median_us": median(values), "samples_us": values}
+            for name, values in samples.items()}
+
+
+def replay(root, timing=False):
     results = []
     for rank in (0, 1):
         device = torch.device(f"cuda:{rank}")
@@ -106,12 +131,24 @@ def replay(root):
                     residual_vs_fp64=words(added.cpu(), expected_added),
                 ))
             by_candidate[name] = cases
-        results.append(dict(rank=rank, candidates=by_candidate))
+        result = dict(rank=rank, candidates=by_candidate)
+        if timing:
+            operations = {
+                "stock": stock,
+                "explicit_fp64": native_fp64,
+                "fixed_row_fp64": lambda left, right: fixed_row(left, right, weight, eps, True),
+            }
+            result["operation_timing"] = {
+                str(n): paired_timing(operations, x[order], residual[order])
+                for n, order in ((1, [0]), (4, [0, 1, 2, 3]), (8, [0, 1, 2, 3] * 2))
+            }
+        results.append(result)
     return results
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--timing", action="store_true")
     with torch.inference_mode():
-        print(json.dumps(replay(parser.parse_args().root), indent=2))
+        print(json.dumps(replay(**vars(parser.parse_args())), indent=2))
