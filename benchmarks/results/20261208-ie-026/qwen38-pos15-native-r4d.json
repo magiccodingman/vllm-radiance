@@ -1,0 +1,31 @@
+{
+  "run": "ie026-q38-pos15-replay-9xNfKEKE",
+  "exit_status": 0,
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 15,
+      "native_replays_exact": true,
+      "candidate_vs_verifier_different": 0,
+      "candidate_vs_serial_different": 2661,
+      "serial_state_exact": true,
+      "candidate_state_exact": true
+    },
+    {
+      "rank": 1,
+      "position": 15,
+      "native_replays_exact": true,
+      "candidate_vs_verifier_different": 0,
+      "candidate_vs_serial_different": 2771,
+      "serial_state_exact": true,
+      "candidate_state_exact": true
+    }
+  ]
+}
