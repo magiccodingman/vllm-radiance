@@ -208,6 +208,10 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
                     ),
                     layer_zero_entry=x["entry"] == y["entry"],
                     layer_zero_next=x["next"] == y["next"],
+                    wire={
+                        field: x["wire"][field] == y["wire"][field]
+                        for field in ("hidden_sha256", "logits_sha256", "top_ids", "top_scores")
+                    },
                 )
             summaries.append(rows)
         check(summaries[0] == summaries[1], "repeated downstream evidence")
