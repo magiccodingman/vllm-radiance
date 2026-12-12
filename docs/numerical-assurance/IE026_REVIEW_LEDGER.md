@@ -1809,3 +1809,17 @@ Two and four rows per block reproduced the rank-0 result and differed
 on rank 1. This qualifies one focal diagnostic geometry with the
 pinned FLA launch. Held-out geometries, graph execution, and performance
 remain untested for the Qwen3.8 candidate.
+
+The [independent CPU comparators](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer40-cpu-reference.json)
+were derived from byte-verified captures on both ranks. The
+[native replay](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer40-native.json)
+reproduced the logical convolution shift exactly and matched four CPU
+convolution models. The [native repeats](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer40-native-repeat.json)
+matched the first run and each other byte-for-byte. The BF16 recurrence
+output matched the wide-beta CPU reference exactly on both ranks.
+FP32 next-state relative L2 error against that reference ranged from
+`5.59e-8` to `5.96e-8`. The native state remains the exact replay
+reference for the pinned stack. The CPU result independently checks
+arithmetic on the observed operands. A new serial diagnostic binds the
+native reference only at position 24, layer 40, with the existing
+admission and state checks in force.
