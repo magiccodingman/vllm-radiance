@@ -201,3 +201,46 @@ made no hardware qualification claim.
 · [AITER dependency](https://github.com/ROCm/aiter/pull/9307/commits/bd2b1b565c7d8936765142eae9fdd5d708fe7558)
 · [Skinny-GEMM proposal](https://github.com/vllm-project/vllm/pull/72063)
 · [vLLM batch-invariance support](https://github.com/vllm-project/vllm/blob/9514440d4bf4d21cc298be91c129a650a9f0bb80/docs/features/batch_invariance.md)
+
+## Independent dense HC-up reference for layer two
+
+On the archived 2,164-row attention post-SiLU operand (K256, N8192), the
+CPU reference produced the same SHA-256 as the live dense candidate for
+all 17,727,488 output words. The historical sparse repair yielded a
+different digest. The capture had identical focal inputs and replicated
+weights on both TP ranks. The CPU pass used the authenticated rank-zero
+bytes. This result supports the candidate's arithmetic on this focal
+matrix. Peer rows, other descriptors, graph behavior, serving fidelity,
+and execution cost require separate evidence.
+[CPU receipt and source hashes](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-dense-cpu.json)
+· [Live shadow receipt](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-hc-shadow.json)
+
+For each tile of 16 rows, the independent CPU path evaluates a standard
+FP64 matrix product. Two finite BF16 factors multiply exactly in FP64.
+For reduction width K, let P be the next power of two at least K. The
+absolute error radius used for row i, column j is their maximum absolute
+factor product times P² × 2⁻⁵². This dominates the classical FP64
+dot-product bound γK × sum of absolute products. Endpoints are rounded
+outward in FP64 and then directly to BF16 with round-to-nearest-even.
+Two entries needed exact integer fallback. All other entries had identical
+rounded endpoints. Three independently selected integer dots per tile
+(408 total) and the 16 previously identified stock-consensus witnesses
+agreed. Tests cover overflow, subnormals, signed zero, midpoint neighbors
+and cancellation. The full pass used one CPU thread, 139,108 KiB peak
+RSS, and 2.32 seconds in the verifier with a 1 GiB address-space limit.
+These times describe offline verification.
+[Certificate implementation](../../benchmarks/conformance/src/qwen_r9700_lab/dense_bf16_certificate.py)
+· [Regression tests](../../benchmarks/conformance/tests/test_dense_bf16_certificate.py)
+
+Reproduce on ai-deploy from the retained CPU scratch run named in the
+receipt. Verify its sources with `sha256sum -c inputs.sha256`, then use
+the command below with the private authenticated rank-zero M2164
+post-SiLU raw file, the stock checkpoint and the historical rank-zero
+plan. Run with `--rows 16` first, then `--rows 2164`.
+The verifier streams output into SHA-256 and writes only a summary.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 \
+  taskset -c "$CPU" prlimit --as=1073741824 --cpu=240 \
+  python3 certify_layer2_hc_dense.py "$OPERAND" "$MODEL" "$PLAN" --rows 2164
+```

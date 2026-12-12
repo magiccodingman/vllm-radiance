@@ -43,6 +43,11 @@ both ranks reproduced 16 stock-agreement errors using checkpoint
 weights and captured BF16 activations. The exact integer oracle
 adjudicated a shortlist from the first 128 rows. The count is a lower
 bound and the shortlist cannot estimate the population error rate.
+The subsequent [independent full-matrix certificate](IE026_SUCCESSOR.md#independent-dense-hc-up-reference-for-layer-two)
+covers all 17,727,488 focal words for this one authenticated weight and
+operand. Five shadow observations per TP rank share the same operand,
+weight and candidate digests. The dense candidate matches the certificate.
+The sparse repair remains useful as a historical control.
 
 ## Prefix-cache ownership across arithmetic contracts
 
