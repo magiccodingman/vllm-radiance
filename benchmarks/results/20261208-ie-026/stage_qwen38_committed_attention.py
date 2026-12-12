@@ -155,8 +155,8 @@ def checksum(path):
 
 def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=None, family=False,
           start=17, source=None):
-    if start != 17 and (source is None or causal_reference is not None or family):
-        raise ValueError("successor probe requires a sealed alternate source and passive mode")
+    if start != 17 and (source is None or family != (causal_reference is not None)):
+        raise ValueError("successor attention requires a sealed source and qualified family evidence for apply")
     if family and not (role == "mtp" and cache_replay and causal_reference is not None):
         raise ValueError("family probe requires the authenticated causal verifier")
     source_name, expected = SOURCES[role]
@@ -185,7 +185,8 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
         if role != "mtp" or not cache_replay:
             raise ValueError("causal probe requires the verifier cache shadow")
         pair = causal_reference.with_name(causal_reference.name.removesuffix("-mtp"))
-        graded = json.loads((pair / "grade-fidelity.log").read_bytes())
+        receipt_name = "grade-fidelity.log" if start == 17 else "grade.log"
+        graded = json.loads((pair / receipt_name).read_bytes())
         if [row["rank"] for row in graded] != [0, 1] or any(
             not all(row["fp8_cache"].values()) or not all(row["paged_replay"].values())
             for row in graded
@@ -193,12 +194,12 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
             raise ValueError("causal replay lacks paired cache qualification")
         refs = {}
         for rank in (0, 1):
-            path = causal_reference / f"capture/mtp/attention17-rank{rank}.jsonl"
+            path = causal_reference / f"capture/mtp/attention{start}-rank{rank}.jsonl"
             receipt = json.loads(path.read_bytes())
-            if (receipt["rank"], receipt["role"], receipt["packet"]) != (rank, "mtp", [17, 18, 19, 20]):
+            if (receipt["rank"], receipt["role"], receipt["packet"]) != (rank, "mtp", list(range(start, start + 4))):
                 raise ValueError("wrong causal reference descriptor")
             refs[rank] = receipt["stages"]["core"]
-        hook_source += f"\nCAUSAL_ATTENTION17 = {refs!r}\n"
+        hook_source += f"\nCAUSAL_ATTENTION{start} = {refs!r}\n"
         hooks = once(
             hooks,
             '                            stages[site]["paged"] = fingerprints(result.reshape_as(output), [0])',
@@ -218,29 +219,32 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
                                 return replacement
 """.rstrip(),
         )
-        gate = root / "gate/check_qwen38_position15_wire.py"
-        gate.write_text(once(
-            gate.read_text(),
-            '        for arm in ("before", *middle, "after"):',
-            """        candidate = output.parent / "capture" / mode / "causal-attention17"
+        if start == 17:
+            gate = root / "gate/check_qwen38_position15_wire.py"
+            gate.write_text(once(
+                gate.read_text(),
+                '        for arm in ("before", *middle, "after"):',
+                """        candidate = output.parent / "capture" / mode / "causal-attention17"
         if not first_on or candidate.exists():
             raise ValueError("causal probe requires a fresh first-marked worker")
         for arm in ("before", "causal", "after"):
 """.rstrip(),
-        ).replace(
-            'if arm == "on":\n                toggle.touch(exist_ok=False)',
-            'if arm in ("on", "causal"):\n                toggle.touch(exist_ok=False)\n'
-            '            if arm == "causal":\n                candidate.touch(exist_ok=False)',
-        ).replace(
-            'if arm == "on":\n                    toggle.unlink()',
-            'if arm in ("on", "causal"):\n                    toggle.unlink()\n'
-            '                if arm == "causal":\n                    candidate.unlink()',
-        ).replace(
-            '            valid = (',
-            '            if arm == "causal":\n'
-            '                expected = observed\n'
-            '            valid = (',
-        ))
+            ).replace(
+                'if arm == "on":\n                toggle.touch(exist_ok=False)',
+                'if arm in ("on", "causal"):\n                toggle.touch(exist_ok=False)\n'
+                '            if arm == "causal":\n                candidate.touch(exist_ok=False)',
+            ).replace(
+                'if arm == "on":\n                    toggle.unlink()',
+                'if arm in ("on", "causal"):\n                    toggle.unlink()\n'
+                '                if arm == "causal":\n                    candidate.unlink()',
+            ).replace(
+                '            valid = (',
+                '            if arm == "causal":\n'
+                '                expected = observed\n'
+                '            valid = (',
+            ))
+    if family:
+        hooks = family_hooks(hooks)
     if start != 17:
         hooks = (hooks.replace('[17] if role == "control" else [17, 18, 19, 20]',
                                f'[{start}] if role == "control" else {list(range(start, start + 4))}')
@@ -248,8 +252,9 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
                  .replace("range(18, end", f"range({start + 1}, end")
                  .replace("length=18,", f"length={start + 1},")
                  .replace(":18", f":{start + 1}")
-                 .replace("attention17-rank", f"attention{start}-rank"))
-    patched = once(hook_source, anchor, (family_hooks(hooks) if family else hooks) + anchor)
+                 .replace("attention17-", f"attention{start}-")
+                 .replace("CAUSAL_ATTENTION17", f"CAUSAL_ATTENTION{start}"))
+    patched = once(hook_source, anchor, hooks + anchor)
     compile(patched, str(boundary), "exec")
     entries = []
     for line in manifest.read_text().splitlines():
@@ -264,7 +269,7 @@ def stage(role, root, verifier_manifest, cache_replay=False, causal_reference=No
         entries.append(path)
     if boundary not in entries:
         raise ValueError("attention observer is outside the sealed inputs")
-    if causal_reference is not None:
+    if causal_reference is not None and start == 17:
         compile(gate.read_text(), str(gate), "exec")
         if gate not in entries:
             entries.append(gate)
