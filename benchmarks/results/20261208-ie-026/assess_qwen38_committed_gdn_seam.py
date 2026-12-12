@@ -7,7 +7,7 @@ from pathlib import Path
 from assess_qwen38_packet_rollover import check, checksum, read
 
 
-def grade(campaign, control, verifier, position=24, layer=38):
+def grade(campaign, control, verifier, position=24, layer=38, *, allow_partial_gdn=False):
     records = [[], []]
     packet = [21, 22, 23, 24]
     for role, reference, exit_status, geometry in (
@@ -52,8 +52,8 @@ def grade(campaign, control, verifier, position=24, layer=38):
     report = []
     stages = ("input", "qkvz", "ba", "convolution", "convolution_split", "core", "z", "norm", "output")
     for rank, (serial, grouped) in enumerate(records):
-        check(all(k in row["gdn"] for row in (serial, grouped) for k in ("core", "z", "norm", "output")),
-              "incomplete GDN output observation")
+        complete = all(k in row["gdn"] for row in (serial, grouped) for k in ("core", "z", "norm", "output"))
+        check(complete or allow_partial_gdn, "incomplete GDN output observation")
         gdn = {k: serial["gdn"][k] == grouped["gdn"][k] if all(k in row["gdn"] for row in (serial, grouped))
                else None for k in stages}
         sites = ("input_norm", "post_norm", "gate_up", "down")
@@ -61,7 +61,7 @@ def grade(campaign, control, verifier, position=24, layer=38):
         modules = {name: {key: serial["modules"][name][key] == grouped["modules"][name][key]
                           for key in ("args", "kwargs", "output")} for name in sites}
         report.append(dict(
-            rank=rank, gdn_exact=gdn, decoder_exact=modules,
+            rank=rank, gdn_exact=gdn, decoder_exact=modules, gdn_output_stages_complete=complete,
             gdn_observed={row["role"]: list(row["gdn"]) for row in (serial, grouped)},
         ))
     return report
@@ -71,4 +71,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for path in ("campaign", "control", "verifier"):
         parser.add_argument(path, type=Path)
+    parser.add_argument("--allow-partial-gdn", action="store_true",
+                        help="Authenticate the decoder seam while reporting missing GDN taps")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
