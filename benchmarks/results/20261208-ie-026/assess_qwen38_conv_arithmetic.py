@@ -112,8 +112,13 @@ def compare_operands(control, serial, verify, verifier, rank, position):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_root", type=Path)
+    parser.add_argument("--position", type=int, action="append",
+                        help="Captured context position to replay, repeatable (default 14 and 26)")
     args = parser.parse_args()
-    print(json.dumps({"rows": [compare(args.run_root, rank, pos) for rank in (0, 1) for pos in (14, 26)],
+    positions = args.position or (14, 26)
+    if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
+        parser.error("captured positions must be nonnegative and unique")
+    print(json.dumps({"rows": [compare(args.run_root, rank, pos) for rank in (0, 1) for pos in positions],
                       "scope": "CPU arithmetic models, not device SiLU instruction reproduction"}, indent=2))
 
 
