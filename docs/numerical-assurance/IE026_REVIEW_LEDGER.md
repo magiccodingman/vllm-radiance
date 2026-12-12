@@ -1565,3 +1565,14 @@ generalized grader reproduced the previous live result byte-for-byte
 from its archived inputs. Capture and native replay restored the
 experimental endpoint. The composed live serial test is running with
 both exact packet references under the same ordered admission guard.
+
+The [first composed successor live run](../../benchmarks/results/20261208-ie-026/qwen38-committed21-live-rejection.json)
+retained every committed position 17–20 and all seven leading
+control wires. At position 21 both ranks matched decoder layers 0–2
+after the shared GDN admission. The first unequal decoder boundary
+was layer 3. Layer 4 then rejected changed projection and gate
+operands. This reproduces the earlier layer-3 attention boundary
+after clearing the first GDN discrepancy on the new packet.
+Layer-3 internals at position 21 still need direct comparison.
+The worker stopped under the guard, restored health and streaming,
+and released the lease.
