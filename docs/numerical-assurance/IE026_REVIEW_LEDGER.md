@@ -1047,3 +1047,17 @@ open. The run exited zero, restored health and streaming, and released
 its lease. All 43 source PR checks and
 [CI 19311](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19311)
 passed at `47b518cf`.
+
+The [adjacent-layer native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn56-segment-native.json)
+used four authenticated packets from a single verifier run covering
+layers 5 and 6 on both ranks. Each matched the frozen four-row output,
+effective carry and next state, including isolated prefix and focal-row
+replay. Compact convolution matched the native verifier at every
+site. Both isolated convolution routes preserved the serial shift,
+and the layer-5 stock replay matched its prior live witness. The first
+offline launcher omitted the retained layer-4 recurrence contract from
+its read-only audit mount. A fresh sealed bundle with the required file
+passed and restored the endpoint. Run the two sites in one live worker
+with independently checked operands and a two-rank admission vote.
+Layer 6 returns to stock if either rank differs before intervention.
+No live parity claim follows from the offline replay.
