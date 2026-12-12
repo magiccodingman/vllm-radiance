@@ -1104,3 +1104,16 @@ on these inputs. An earlier workstation pressure guard stopped the confirming
 run after both attention cases. The held-out row was measured after pressure
 subsided. [Geometry driver](../../benchmarks/results/20261208-ie-026/qualify_hcup_staged_geometry.py)
 and [complete observations](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-geometry.json).
+
+### Matrix cross-reference — layer-2 GDN sparse K64
+
+On workstation R9700 GPU 1, both the sparse candidate and the existing K64
+comparator matched 54,755,328 independently certified BF16 words per route
+across the two checkpoint rank shards, synthetic activations at M2164 and
+M2292, and graph relocation and restoration. Sparse improved graph timing by
+2–4% against the experimental comparator. Eager results were mixed and the
+control drifted. Full operation ranges were 2.865–3.445 ms for sparse,
+2.918–3.626 ms for the comparator and 0.453–0.515 ms for stock. Sparse added
+about 65–66 KiB of metadata and increased repair work. Keep K64 as the
+comparator for authentic operand replay. End-to-end throughput remains
+unmeasured. [Matrix implementation and receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/141ddc32c1c84902441ca1d4568f93a8b9609c0e/benchmarks/results/20261211-ie026-layer2-gdn-sparse)
