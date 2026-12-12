@@ -171,7 +171,15 @@ def grade(root, verifier, native, manifest):
                         ),
                         "recurrence",
                     )
-                    (slot,) = bypos[p]["state"]["pre"]["slots"]
+                    slot = get(cap, "correction16-rank")[idx]["states"][
+                        f"layer{l}_joint_recurrent"
+                    ]["slot"]
+                    check(
+                        type(slot) is int
+                        and slot > 0
+                        and (l != 0 or [slot] == bypos[p]["state"]["pre"]["slots"]),
+                        "prior authenticated site owner",
+                    )
                     check(
                         st.pop(f"layer{l}_joint_recurrent")
                         == dict(

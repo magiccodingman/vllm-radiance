@@ -12,6 +12,24 @@ PACKET = [17, 18, 19, 20]
 LIMIT = 2 * 1024**2
 
 
+def check_slots(rec, layer_zero_slots):
+    # The sealed hooks compare this site's pre/post map before retaining any tensor.
+    slots = rec["slots"]
+    check(
+        len(slots) == len(set(slots)) == 4
+        and all(
+            type(slot) is int and 0 < slot < rec["values"]["storage_shape"][0]
+            for slot in slots
+        )
+        and (rec["layer"] != 0 or slots == layer_zero_slots)
+        and rec["read_slot"] == slots[rec["accepted"] - 1]
+        and rec["conv_slot"] == slots[0]
+        and len(rec["post"]) == 4
+        and all(len(bytes.fromhex(h)) == 32 for h in rec["post"]),
+        "slot custody",
+    )
+
+
 def load_graded(root, receipt):
     layer, rank = receipt["layer"], receipt["rank"]
     check(layer in GDN and rank in (0, 1), "unregistered descriptor")
@@ -87,14 +105,7 @@ def grade(root):
             cell = dict(layer=l, rank=rank, sha256=checksum(p))
             rec = load_graded(root, cell)
             v, slots = rec["values"], rec["slots"]
-            check(
-                slots == frame["state"]["pre"]["slots"]
-                and rec["read_slot"] == slots[2]
-                and rec["conv_slot"] == slots[0]
-                and len(rec["post"]) == 4
-                and all(len(bytes.fromhex(h)) == 32 for h in rec["post"]),
-                "slot custody",
-            )
+            check_slots(rec, frame["state"]["pre"]["slots"])
             shape = dict(
                 mixed=(4, 5120),
                 weight=(5120, 4),
