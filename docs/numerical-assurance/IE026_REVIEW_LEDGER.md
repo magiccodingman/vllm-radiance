@@ -984,3 +984,17 @@ convolution and recurrence. The trace alone cannot authorize that route
 on other descriptors or establish serving parity. Both workers exited,
 the experimental endpoint passed health and streaming, and the lease
 was released. All 43 source PR checks also passed at `6f2c31e8`.
+
+The [layer-4/5 raw companion attempt](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-raw-control-stop.json)
+stopped on the first unmarked wire control. The capture directory was
+empty, and neither the verifier nor offline replay launched. The new
+observer reaches a Python layer check and inactive context lookup for
+these sites before returning on an unmarked request. Source inspection
+found no tensor access or state mutation on that path, so the source of
+the wire drift is unresolved. Recheck the exact first request on a fresh
+worker with the previously passing source before admitting capture or
+interpreting arithmetic. Preserve the original hash throughout. The
+experimental endpoint passed health and streaming after the stop and
+the lease was released. All 43 source checks and
+[CI 19300](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19300)
+passed at `955279d0`.
