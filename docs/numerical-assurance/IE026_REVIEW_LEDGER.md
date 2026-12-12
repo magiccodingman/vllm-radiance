@@ -1274,3 +1274,14 @@ layer 3 has yet been isolated at this position. Adapt the existing
 Qwen3.8 QKV/core/output and logical-KV observers to the committed row
 before selecting a repair. The run restored endpoint health and released
 the experimental lease.
+
+The [committed-row attention comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed17-attention.json)
+used the sealed `ie026-q38-attention17-WDE7DI4q` campaign.
+On both ranks, QKV inputs and outputs and attention-core inputs matched.
+The attention-core outputs first differed, before the output projection.
+The verifier passed its frozen wires and rollover evidence. The serial
+controls and guarded layer-4 rejection matched their frozen evidence,
+and both lanes restored streaming inference before lease release.
+This reproduces the position-14 stage signature at the next committed
+packet. Compare the causal FP8 cache bytes and a read-only paged replay
+at position 17 before testing any intervention there.

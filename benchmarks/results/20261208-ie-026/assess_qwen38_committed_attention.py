@@ -87,7 +87,19 @@ def grade(campaign):
             name: {part: a[name][part] == b[name][part] for part in ("inputs", "output")}
             for name in STAGES
         }
-        report.append(dict(rank=rank, stages=stages))
+        result = dict(rank=rank, stages=stages)
+        if "cache" in a["core"] or "cache" in b["core"]:
+            require(stages["core"]["inputs"], "cache comparison requires matched core inputs")
+            result["fp8_cache"] = {
+                field: a["core"]["cache"][field] == b["core"]["cache"][field]
+                for field in ("length", "scales", "keys", "values")
+            }
+            result["paged_replay"] = {
+                "serial_reproduces_stock": a["core"]["paged"] == a["core"]["output"],
+                "verifier_matches_serial_stock": b["core"]["paged"] == a["core"]["output"],
+                "verifier_differs_from_stock": b["core"]["paged"] != b["core"]["output"],
+            }
+        report.append(result)
     return report
 
 
