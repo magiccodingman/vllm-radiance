@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 from itertools import combinations, product
+import math
 import json
 from pathlib import Path
 
@@ -12,14 +13,26 @@ SAMPLES = 3
 OUTPUT_TOKENS = 32
 
 
+def validate_score_panel(row):
+    scores = row["logprobs"]["token_logprobs"]
+    top = row["logprobs"]["top_logprobs"]
+    if any(len(values) != OUTPUT_TOKENS for values in (row["token_ids"], scores, top)):
+        raise ValueError("incomplete token or score evidence")
+    if any(not isinstance(entry, dict) or not entry for entry in top):
+        raise ValueError("missing top-logprob evidence")
+    values = [*scores, *(value for entry in top for value in entry.values())]
+    if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
+        raise ValueError("invalid logprob in wire evidence")
+
+
 def comparisons(pairs):
     results = []
     for left, right in pairs:
         if left["prompt_token_ids"] != right["prompt_token_ids"]:
             raise ValueError("prompt token fingerprints differ")
+        for row in (left, right):
+            validate_score_panel(row)
         scores = [row["logprobs"]["token_logprobs"] for row in (left, right)]
-        if any(len(x) != OUTPUT_TOKENS for x in scores):
-            raise ValueError("incomplete score evidence")
         delta = [abs(a - b) for a, b in zip(*scores)]
         nonzero = [i for i, value in enumerate(delta) if value != 0]
         results.append({
