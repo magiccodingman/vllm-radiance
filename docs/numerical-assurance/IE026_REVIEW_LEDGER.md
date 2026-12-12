@@ -1681,6 +1681,17 @@ changed relative to the pre-intervention replay, beginning with
 layer-1 recurrence. The next guarded serial run composes those
 updated operands with the frozen earlier-packet reference.
 
+The [post-intervention serial comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed24-live-rejection.json)
+passed the frozen controls, admitted all registered GDN sites at
+committed positions 17–23 and matched the decoder and complete scored
+wire at those positions on both ranks. Position 24 rejected the
+layer-40 current convolution input and gate operands on both ranks.
+The prior verifier trace ended before the position-24 decoder row,
+so the rejection does not identify the first changed operation.
+Endpoint health and streaming recovered and the lease was released.
+The admitted verifier extends the retained decoder window through
+the last row of the accepted-four packet.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
