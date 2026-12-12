@@ -759,3 +759,32 @@ and [reproducible assessor](../../benchmarks/results/20261208-ie-026/assess_qwen
 The next numerical discriminator is the first subsequent scored token on the
 identical forced history, including native logits and postprocessing. A
 later score difference does not identify its originating operation.
+
+**Marked versus unmarked comparator.** The historical marked target-only wire
+`6f28eb7f…` already differed from its unmarked stock wire at scored output
+index 1. Against this authenticated **marked** target wire, the new candidate
+matches scores exactly at indices 0 and 1, then differs at indices 2–47.
+Its 48 IDs match the unmarked target; against the marked target they agree up
+to index 38. No sampler change follows from the index-1 discrepancy.
+
+After excluding speculative slots superseded by the next verification step,
+the recorded input tokens match across the common native history (positions
+13–44). Hidden and logit digests match at positions 13 and 14 and disagree
+at every retained position from 15 to 44, beginning with the second row in
+the original marked verification step. Neither arm retained layer taps at
+position 15. At the next common layer-level witness, position 26, both ranks
+have identical embeddings, layer-0 GDN inputs, QKVZ, BA, Z and logical
+convolution operands. The split convolution outputs already differ, followed
+by GDN core, normalization, output and the first decoder boundary. This
+locates a later divergence but does not identify the first differing
+operation at position 15.
+
+The smallest follow-up is to extend **read-only** taps and the existing
+same-process fidelity control to the second row (position 15). Retain serial
+and verified decoder layer 0, GDN operands and split outputs alongside raw
+logits and the emitted row on identical forced history. Reuse existing
+convolution replay if the same operand boundary is implicated; only extend
+to later rows after recovering parity at this first failing one. Preserve
+the unmarked wire separately, including exact scores and top membership.
+[Retained-row assessor](../../benchmarks/results/20261208-ie-026/assess_qwen38_all_layer_tail.py)
+and [per-rank comparison](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-tail.json).
