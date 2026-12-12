@@ -1783,3 +1783,12 @@ only changed sealed inputs. The run establishes neither tile accuracy
 nor the cause of the initial response drift. The experimental endpoint
 passed restoration and streaming inference before the independent
 serial layer-40 operand capture began.
+
+The [serial layer-40 rejection capture](../../benchmarks/results/20261208-ie-026/qwen38-committed24-layer40-serial-operands.json)
+authenticated all eight operand fingerprints on both ranks while
+preserving the frozen wire, rollover trace and expected rejection.
+The three changed inputs are the current convolution row and recurrent
+`a` and `b`. The convolution history and recurrent entry state match
+the existing reference. The old shadow output and next-state digests
+remain conditioned on the old inputs. A new reference must derive
+them from the observed operands before any diagnostic slot write.
