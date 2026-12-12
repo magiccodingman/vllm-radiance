@@ -5,12 +5,11 @@ from pathlib import Path
 from prepare_qwen38_position15_window import checksum
 from stage_qwen38_gdn_segment_packet import MODEL_CONFIG
 from stage_qwen38_pos15_raw import once
-from assess_qwen38_packet_rollover import MANIFEST
+from assess_qwen38_packet_rollover import MANIFEST, observer_span
 
 
 def stage(root, base=None, source_manifest=None, start=17):
-    geometries = {17: (3, [0, 1, 2, 3]), 21: (4, [0])}
-    accepted, selected = geometries[start]
+    accepted = {17: 3, 21: 4}[start]
     root = root.resolve()
     if (base is None) != (source_manifest is None):
         raise ValueError("an alternate verifier requires its exact manifest")
@@ -24,6 +23,8 @@ def stage(root, base=None, source_manifest=None, start=17):
     ):
         raise ValueError("wrong frozen verifier/config")
     subprocess.run(["sha256sum", "--check", "--quiet", mf], check=True)
+    _, last = observer_span(base)
+    selected = [i for i in range(4) if start + i <= last + 1]
     sites = tuple(
         i
         for i, v in enumerate(

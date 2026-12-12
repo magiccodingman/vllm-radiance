@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import torch
-from assess_qwen38_packet_rollover import bind, grade as original, partition, read, check, checksum
+from assess_qwen38_packet_rollover import bind, grade as original, partition, read, check, checksum, observer_span
 from assess_qwen38_position16_family_capture import GDN, private, digest
 
 MANIFEST = "61989f8bf0476a10a3d4e54296f93006c30b2dd23b623b5754deb2138b6f3af9"
@@ -50,21 +50,24 @@ def load_graded(root, receipt, start=17):
 def bind_candidate(reference):
     peer = reference / "capture/mtp"
     bound = []
+    span = observer_span(reference)
     for rank in (0, 1):
         (marked,) = partition(read(peer / f"rank{rank}.jsonl"))
-        bound.append(bind(read(peer / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp"))
+        bound.append(bind(read(peer / f"rollover-rank{rank}.jsonl"), marked, rank, "mtp", span))
     return bound
 
 
 def grade(root, reference=None, capture_manifest=None, start=17):
     packet = list(range(start, start + 4))
     accepted, step = {17: (3, 2), 21: (4, 3)}[start]
-    observed = packet if start == 17 else packet[:1]
     check(start == 17 or reference is not None, "later packet requires a sealed reference")
     root = root.resolve()
     check((reference is None) == (capture_manifest is None), "paired capture provenance")
     old = reference or root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
     bound = original(old, "mtp") if reference is None else bind_candidate(old)
+    span = observer_span(old)
+    observed = [p for p in packet if p <= span[1] + 1]
+    check(observer_span(root) == span, "capture and reference coverage differ")
     mf = root / "target/inputs.sha256"
     check(checksum(mf) == (capture_manifest or MANIFEST), "unsealed source")
     for line in mf.read_text().splitlines():
@@ -101,6 +104,7 @@ def grade(root, reference=None, capture_manifest=None, start=17):
             for f in read(prior / f"rollover-rank{rank}.jsonl")
             if f["packet"] == packet
         ]
+        check(frame["indices"] == list(range(len(observed))), "captured packet offsets")
         check(
             all(
                 (committed[p]["step"], committed[p]["offset"], committed[p]["accepted"])

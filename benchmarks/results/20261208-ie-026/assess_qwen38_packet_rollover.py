@@ -1,6 +1,6 @@
 """Compare only committed matching-history rows, retaining provisional duplicates and rollover custody."""
 
-import argparse, json
+import argparse, json, re
 from pathlib import Path
 from assess_qwen38_position15 import check, read, partition
 from assess_qwen38_attention_trace import focal_value
@@ -12,6 +12,15 @@ MANIFEST = {
     "mtp": "a5cd3a86feed3663b722906294995c5f338ca9375010229c8366617d8e08999c",
 }
 SPAN = (17, 20)
+
+
+def observer_span(root):
+    boundary = root.resolve() / "target/ie026_gdn_boundary.py"
+    manifest = (boundary.parent / "inputs.sha256").read_text().splitlines()
+    check(f"{checksum(boundary)}  {boundary}" in manifest, "unsealed rollover observer")
+    spans = re.findall(r"^ROLL_WINDOW = \(17, (20|22)\)$", boundary.read_text(), re.MULTILINE)
+    check(len(spans) == 1, "unregistered rollover observation window")
+    return 17, int(spans[0])
 
 
 def project(frame, ordinal):
