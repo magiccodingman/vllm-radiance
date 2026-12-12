@@ -1,0 +1,175 @@
+{
+  "run": "ie026-a12-dense-layer2-qkvz-pair-MV5BUXLd",
+  "mode": "Diagnostic-only native admission for first grouped request pair",
+  "capture_candidate": "dense layer-2 attention HC-up with seven pinned prefix interventions",
+  "eligible_scope": "native packed QKVZ replay and independent CPU certification",
+  "disposition": {
+    "peer_mode": "required",
+    "checks": {
+      "process_exit": {
+        "passed": true
+      },
+      "frozen_fidelity": {
+        "passed": true
+      },
+      "resource_watch": {
+        "passed": true
+      },
+      "restored_stream": {
+        "passed": true
+      },
+      "tensor_custody": {
+        "passed": true
+      },
+      "peer_history": {
+        "passed": true
+      }
+    },
+    "eligible_for_offline_replay": true
+  },
+  "reference_fidelity": {
+    "full_wires_identical": 6,
+    "dense_receipts_identical": 12,
+    "frozen": "ie026-a12-dense-layer2-attention-candidate-hgt7SqIf",
+    "boundaries": [
+      {
+        "rank": 0,
+        "stem": "mixed-boundary",
+        "equal_frozen_records": 1680
+      },
+      {
+        "rank": 0,
+        "stem": "attention-family-layer2",
+        "equal_frozen_records": 66
+      },
+      {
+        "rank": 1,
+        "stem": "mixed-boundary",
+        "equal_frozen_records": 1680
+      },
+      {
+        "rank": 1,
+        "stem": "attention-family-layer2",
+        "equal_frozen_records": 66
+      }
+    ]
+  },
+  "original_restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "operand_digests": {
+    "0": [
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "ad9390d5309f20a49f53289f79b248ba798b0b6f8abea066f831ec1ba629600a",
+      "4df1075ccedfd0eb6629228c073d0c51710d02f982d3b9e1edca4332548995de",
+      "4df1075ccedfd0eb6629228c073d0c51710d02f982d3b9e1edca4332548995de"
+    ],
+    "1": [
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "c3e81a97e0219db6206361abf8e990d1f1c42cc24dc7063f7c6f8852b8f413d0",
+      "ad9390d5309f20a49f53289f79b248ba798b0b6f8abea066f831ec1ba629600a",
+      "4df1075ccedfd0eb6629228c073d0c51710d02f982d3b9e1edca4332548995de",
+      "4df1075ccedfd0eb6629228c073d0c51710d02f982d3b9e1edca4332548995de"
+    ]
+  },
+  "packed_qkvz_stock_output_digests": {
+    "0": [
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "725a8357d2e0149c818571272e10cc18f9bc5cd30ec420b5558eb7f86e4770f3",
+      "37c2b6e9c5d08c3aba5377207f3cf6683197e06d696ac8657c7b2adb2deee0ca",
+      "462549639452a35f663b220861a2118c5011d9958dee0a89da9da173898dd4ea",
+      "462549639452a35f663b220861a2118c5011d9958dee0a89da9da173898dd4ea"
+    ],
+    "1": [
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "e467d13110d537f91f99c44073075e1cd2cb537aa42c1389f4648882a5b26e33",
+      "f9528628ea214265c78946b1ac4ee3a826138226753a2882f9dadafabd606aef",
+      "cc0e96901083fa2af4ede2fab1498ba70b36aed56eedd6f672ebb06b73909ce6",
+      "cc0e96901083fa2af4ede2fab1498ba70b36aed56eedd6f672ebb06b73909ce6"
+    ]
+  },
+  "peer": [
+    {
+      "rank": 0,
+      "rows": 2168,
+      "peer_positions": [
+        [
+          128,
+          129,
+          130,
+          131
+        ],
+        [
+          128,
+          129,
+          130,
+          131
+        ],
+        [
+          128,
+          129,
+          130,
+          131
+        ]
+      ],
+      "peer_ids": [
+        18473,
+        3150,
+        4701,
+        22
+      ]
+    },
+    {
+      "rank": 1,
+      "rows": 2168,
+      "peer_positions": [
+        [
+          128,
+          129,
+          130,
+          131
+        ],
+        [
+          128,
+          129,
+          130,
+          131
+        ],
+        [
+          128,
+          129,
+          130,
+          131
+        ]
+      ],
+      "peer_ids": [
+        18473,
+        3150,
+        4701,
+        22
+      ]
+    }
+  ],
+  "sha256": {
+    "strict-disposition.json": "a7b34389dd878c216b99736205ef8de6cf7a200b887789bb8a658b89215dc4c4",
+    "capture-full-packed-custody.json": "00042d13c90731e8ccf2265322d8f15e22afd948fb83e27d48b319dc603e48c5",
+    "dense-fidelity.json": "6ac206263a245b37bf5c028a25525edc639c1ef6d93dbf51d5cbd1babb20d642",
+    "authenticated-input.json": "f392dcdf2e83a2c2127b57602d69efe9e1acc558fe57cee88af38eb412999150",
+    "restored-stream.json": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2"
+  },
+  "preceding_failures": [
+    "uma9gnxU, 8UQmzgyp: first group reached focal-only geometry",
+    "LQHB5qbf: worker prefill rendezvous missed first peer verification",
+    "TrgFd2Cp: native TokenBuffer serialization error, no mixed witness",
+    "vwYi0HVK: scheduler commit signaled, observed second peer verification 132\u2013135"
+  ],
+  "runtime_scope": "Scientific diagnostic in experimental endpoint. No change to production settings."
+}
