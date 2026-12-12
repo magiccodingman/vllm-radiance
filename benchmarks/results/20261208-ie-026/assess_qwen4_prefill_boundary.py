@@ -39,11 +39,14 @@ def assess_decode(directory):
     return results
 
 
-def assess(directory, full=False, mixed=False):
+def assess(directory, full=False, mixed=False, require_matched_rows=None):
+    if require_matched_rows is not None and (not mixed or require_matched_rows not in MIXED_ROWS[1:]):
+        raise ValueError("repeated grouped geometry requires mixed mode and a non-solo geometry")
     full = full or mixed
     order = [(layer, stage) for layer in range(40 if full else 4) for stage in STAGES]
     coordinates_by_length = {rows: POSITIONS[2164] for rows in MIXED_ROWS} if mixed else POSITIONS
     results = []
+    rank_geometry = None
     for rank in (0, 1):
         if full:
             label = "mixed" if mixed else "full"
@@ -55,10 +58,24 @@ def assess(directory, full=False, mixed=False):
             raise ValueError(f"incomplete rank {rank} prefill captures")
         if any(event["rows"] not in coordinates_by_length for event in captures):
             raise ValueError(f"unexpected rank {rank} prefill geometry")
+        if mixed:
+            waves = [captures[i:i + len(order)] for i in range(0, len(captures), len(order))]
+            geometry = [wave[0]["rows"] for wave in waves]
+            if any(event["rows"] != rows for rows, wave in zip(geometry, waves) for event in wave):
+                raise ValueError(f"rank {rank} geometry changed within a prefill sweep")
+            if geometry[:3] != [MIXED_ROWS[0]] * 3:
+                raise ValueError(f"unexpected rank {rank} solo geometry {geometry[:3]}")
+            if rank_geometry is not None and geometry != rank_geometry:
+                raise ValueError(f"rank geometry mismatch: {rank_geometry} versus {geometry}")
+            rank_geometry = geometry
+            if require_matched_rows is not None and geometry[3:].count(require_matched_rows) < 2:
+                raise ValueError(f"fewer than two grouped sweeps at {require_matched_rows}: {geometry}")
+            sweep_indices = {width: [k for k, rows in enumerate(geometry) if rows == width]
+                             for width in MIXED_ROWS}
         repeats_by_length = {}
         for length, coordinates in coordinates_by_length.items():
             records = [capture for capture in captures if capture["rows"] == length]
-            if len(records) % len(order) or ((not mixed or length == MIXED_ROWS[0]) and len(records) != 3 * len(order)):
+            if len(records) % len(order) or (not mixed and len(records) != 3 * len(order)):
                 counts = {rows: sum(record["rows"] == rows for record in captures)
                           for rows in coordinates_by_length}
                 raise ValueError(
@@ -96,6 +113,9 @@ def assess(directory, full=False, mixed=False):
                 result = {"rank": rank, "rows": length, "repeats": [i, j], "first_difference": first}
                 if mixed:
                     result["other_rows"] = other
+                    indices = [sweep_indices[length][i], sweep_indices[other][j]]
+                    result["sweep_indices"] = indices
+                    result["submissions"] = ["solo" if k < 3 else "grouped" for k in indices]
                 results.append(result)
     return results
 
@@ -107,6 +127,10 @@ if __name__ == "__main__":
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--decode", action="store_true")
     mode.add_argument("--mixed", action="store_true")
+    parser.add_argument("--require-matched-rows", type=int, choices=MIXED_ROWS[1:],
+                        help="require at least two grouped submissions at this actual geometry")
     args = parser.parse_args()
-    results = assess_decode(args.observations) if args.decode else assess(args.observations, args.full, args.mixed)
+    if args.require_matched_rows is not None and not args.mixed:
+        parser.error("--require-matched-rows requires --mixed")
+    results = assess_decode(args.observations) if args.decode else assess(args.observations, args.full, args.mixed, args.require_matched_rows)
     print(json.dumps(results, indent=2))
