@@ -1637,6 +1637,17 @@ packet. The queued paired layer-1 run will compare the input RMSNorm
 and gate projection using this reference. The existing guard remains
 the numerical acceptance criterion.
 
+The paired probe's serial half reproduced the frozen rejection and
+bound the captured normalization operands to the exact layer-0
+outputs. The serial gate projection agreed with the independently
+computed FP64 matmul on both ranks. At normalization index 4196,
+the CPU BF16 tensor cast disagreed with stock. A 100-digit
+direct-distance check placed the exact result on the stock side of the
+BF16 midpoint. The FP32 intermediate rounded to the midpoint. A CPU
+tensor-cast mismatch alone therefore cannot reject the stock word.
+The verifier half is needed to identify how this boundary affects the
+paired run.
+
 ### Flash-Next observer path reconciliation
 
 The retained [fresh selective trace](../../benchmarks/results/20261208-ie-026/flash-next-selective-trace-stop.json)
