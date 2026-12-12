@@ -31,6 +31,24 @@ def committed(records, last):
     return result
 
 
+
+def compare_committed_rows(control, verifier, positions):
+    """Compare fields at positions with an observed following scheduler boundary."""
+    fields = ("token", "hidden_sha256", "logits_sha256", "top_ids", "top_scores")
+    histories = []
+    for records in (control, verifier):
+        if len(records) < 2 or max(positions) >= records[-1]["rows"][0]["position"]:
+            raise ValueError("missing observed commit boundary")
+        histories.append(committed(records, records[-1]["rows"][-1]["position"]))
+    left, right = histories
+    if any(pos not in left or pos not in right for pos in positions):
+        raise ValueError("missing committed comparison row")
+    return {
+        str(pos): {key: left[pos][key] == right[pos][key] for key in fields}
+        for pos in positions
+    }
+
+
 def assess(root, target):
     mark = root / "capture/mtp"
     ref = target / "capture/control"

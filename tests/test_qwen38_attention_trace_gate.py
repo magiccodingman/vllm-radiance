@@ -549,3 +549,29 @@ class GdnCohortAdmissionTests(unittest.TestCase):
                     with self.subTest(sites=sites, scope=scope):
                         with self.assertRaisesRegex(ValueError, "out of named"):
                             check_extra(sites, config, scope=scope)
+
+
+
+class GdnCommittedLogitTests(unittest.TestCase):
+    def test_tentative_rows_do_not_replace_committed_logit_evidence(self):
+        from assess_qwen38_all_layer_tail import compare_committed_rows
+
+        def row(pos, logit="same"):
+            return dict(
+                position=pos, token=pos, hidden_sha256="hidden",
+                logits_sha256=logit, top_ids=[1], top_scores=[0.0],
+            )
+
+        control = [
+            {"rows": [row(14)]}, {"rows": [row(15)]}, {"rows": [row(16)]},
+        ]
+        verifier = [
+            {"rows": [row(14), row(15, "different"), row(16, "tentative")]},
+            {"rows": [row(16), row(17)]}, {"rows": [row(18)]},
+        ]
+        result = compare_committed_rows(control, verifier, (14, 15))
+        self.assertTrue(all(result["14"].values()))
+        self.assertTrue(result["15"]["hidden_sha256"])
+        self.assertFalse(result["15"]["logits_sha256"])
+        with self.assertRaisesRegex(ValueError, "missing observed commit boundary"):
+            compare_committed_rows(control, verifier, (16,))
