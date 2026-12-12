@@ -13,7 +13,7 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
-- pattern: '^benchmarks/results/20261208-ie-026/(?:[a-z0-9_]*dense_(?:qkvz|layer2_mlp)[a-z0-9_]*|assess_dense_run_disposition)\.py$'
+- pattern: '^benchmarks/results/20261208-ie-026/(?:[a-z0-9_]*dense_(?:qkvz|layer2_mlp)[a-z0-9_]*|assess_dense_run_disposition|assess_dense_mlp_live)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:native_layer4_routes|(?:stage|assess|replay|test)_layer4_native_routes|stage_native_layer4_routes)\.py$'
   areas: [qwen4, conformance]

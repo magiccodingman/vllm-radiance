@@ -105,9 +105,11 @@ class ChangedFilesTests(unittest.TestCase):
 
     def test_dense_mlp_changes_select_registered_live_gate(self):
         registry = radiance.load()
-        path = "benchmarks/results/20261208-ie-026/stage_dense_layer2_mlp_live.py"
-        areas = radiance.areas_for_files(registry, [path])
-        self.assertEqual(areas, {"qwen4", "conformance"})
+        for source in ("stage_dense_layer2_mlp_live", "assess_dense_mlp_live"):
+            with self.subTest(source=source):
+                path = f"benchmarks/results/20261208-ie-026/{source}.py"
+                areas = radiance.areas_for_files(registry, [path])
+                self.assertEqual(areas, {"qwen4", "conformance"})
         self.assertIn("qwen4-dense-layer2-mlp-cpu", registry["profiles"]["pr"])
 
     def test_qwen38_position15_changes_select_trace_gate(self):
