@@ -270,3 +270,37 @@ They are separate from the full focal reference and carry no implication
 about the error rate outside those rows. See the
 [family receipt](../../benchmarks/results/20261208-ie-026/a12-hcup-dense-family-cpu.json)
 and [bounded verifier](../../benchmarks/results/20261208-ie-026/certify_hc_family_archive.py).
+
+## Native expert routing at layer four
+
+The installed gfx1201 package logged `RadianceQuarkW4A16Experts` across
+all 40 layers. This monolithic backend selects experts inside its AITER
+path and bypasses the modular router. At TP2 without EP, the plain
+renormalized path calls AITER `routing(gating_output, 8, sm_first=False)`.
+Its original slot IDs are int16. The kernel consumes BF16 gate weights
+sorted into expert order. To recover the weight paired with each token
+and selected expert, index `routing_data.gate_scal` by `scatter_idx`.
+Verify that gather and scatter are inverses and that the gathered IDs
+follow the actual per-expert histogram. This preserves backend tie
+handling and weight rounding.
+
+The [sparse native projection replay](../../benchmarks/results/20261208-ie-026/a12-layer4-moe-exact-reference.json)
+located 15 stock-disputed router coordinates per TP rank. The archived
+operands and gate block fingerprints identify the logits. They provide
+no measurement of the selected expert IDs or consumed weights.
+The [passive observer](../../benchmarks/results/20261208-ie-026/native_layer4_routes.py)
+and [pinned staging helper](../../benchmarks/results/20261208-ie-026/stage_native_layer4_routes.py)
+attach inside the scoped layer-four MoE call and at the consumed gamma
+boundary. The marker is `qsa-layer4-native-routes-enabled`.
+[Assess both TP ranks and repeated placements](../../benchmarks/results/20261208-ie-026/assess_layer4_native_routes.py)
+and check the original full wire and boundary controls separately.
+
+The [offline native replay](../../benchmarks/results/20261208-ie-026/replay_layer4_native_routes.py)
+compares matched M2164/M2292 gate outputs with every frozen focal block
+before invoking the installed selector. A second offline arm leaves peer
+logits in place and replaces only the focal inputs to the selector with
+the independently certified BF16 router output. Report ordered slot
+changes separately from changes in selected expert sets or their
+associated weights. Pass `--live` to require agreement with the actual
+consumed-route observations. This implementation was CPU-tested;
+hardware selection and downstream effects require separate receipts.
