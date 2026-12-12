@@ -101,6 +101,19 @@ Across the two matched mixed runs, peer outputs and focal greedy tokens,
 text and finish reason matched. All 32 selected focal logprobs still
 differed. The third submitted pair did not form a matched mixed batch.
 
+The [three layer-three MoE projection replays](../../benchmarks/results/20261208-ie-026/a12-layer3-moe-exact-reference.json)
+reproduced the stock traces. They established canonical output for 28
+router words on each rank, 484 and 521 rank-local shared-down words,
+and one scalar shared-gate word per rank. The grouped scalar result
+already matched the oracle and passed a digest-bound no-op.
+The [joint live readback](../../benchmarks/results/20261208-ie-026/a12-layer3-moe-joint.json)
+aligned the shared-expert, routed-expert and final MoE outputs. This
+made the layer-four combine input and post-SiLU activation exact. The
+next operation to differ is layer-four attention HC up, with all 34
+history blocks affected. This is another witness for the same HC-up
+operation family. The live test still had 30 differing focal selected
+scores and two accepted mixed repeats out of three submissions.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
