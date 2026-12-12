@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 from vllm import ir
-from vllm.model_executor.layers.layernorm import GemmaRMSNorm
+import vllm.kernels  # Register the installed IR kernel implementations.
 
 
 def words(a, b):
@@ -36,12 +36,11 @@ def replay(root):
                                            for key in ("hidden", "residual", "added"))                 or words(a["weight"], b["weight"]):
             raise ValueError("unmatched retained focal operands")
         x, residual, weight = [b[k].to(device) for k in ("hidden", "residual", "weight")]
-        mod = GemmaRMSNorm(weight.numel(), eps=eps).to(device, dtype=weight.dtype)
-        mod.weight.data.copy_(weight)
         serial, grouped = a["normalized"][0], b["normalized"][0]
 
         def stock(left, right):
-            return mod.forward_native(left, right)
+            # This is the installed GemmaRMSNorm.forward_native residual path.
+            return ir.ops.fused_add_rms_norm(left, right, weight.float() + 1.0, eps)
 
         def native_fp32(left, right):
             return reference(left, right, weight, eps, torch.float32)

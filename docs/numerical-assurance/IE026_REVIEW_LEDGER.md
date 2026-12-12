@@ -1397,3 +1397,18 @@ lanes retained their frozen evidence, recovered the endpoint and
 released the lease. The next isolated candidate should preserve the
 unrounded accumulation and returned residual independently and screen
 an existing row-invariant implementation against both stock shapes.
+
+The [isolated normalization replay](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-replay.json)
+reproduced both archived stock outputs on the retained operands through
+the installed GemmaRMSNorm native IR function. The first sandbox attempt
+had no vLLM config for CustomOp construction and did not execute a
+candidate. The corrected sandbox called the installed residual IR
+function directly. Stock and explicit FP32 each differed from the serial
+focal row by one word at both M4 placements and M8 on both ranks.
+Explicit FP64 matched the serial focal word and every independently
+computed CPU FP64 panel word across all four placements. Returned BF16
+residuals remained exact. The rounded-residual negative control differed
+by 1,958 focal words. These are isolated correctness results.
+The FP64 route is a diagnostic reference pending a lower-cost screen
+and integrated evidence. The original experimental endpoint recovered
+and the exclusive lease was released.
