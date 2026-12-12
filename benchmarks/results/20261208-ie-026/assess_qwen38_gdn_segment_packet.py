@@ -14,12 +14,19 @@ from prepare_qwen38_position15_window import checksum
 DEFAULT_SHA = "fbb7c0afe63024abdaddbb963d28d9ec75d7b64aa6db19e37380776f7991a02d"
 COHORT_SHA = "6c315707d45ce4890e3581993af59131015bc863c7cbdc88570622c66e3f616c"
 NEXT = (8, 9, 10, 12, 13, 14)
+MIDDLE_SHA = "52ac7e00809bcb390c3ab4120d13679a9a99d2b26651c1417cb6f9363127ef6a"
 
 
 def grade(root, *, extra=(), manifest=DEFAULT_SHA):
-    from stage_qwen38_gdn_segment_packet import check_extra, MODEL_CONFIG
+    from stage_qwen38_gdn_segment_packet import (
+        check_extra,
+        MODEL_CONFIG,
+        MIDDLE_SCOPE,
+        MIDDLE_COHORT,
+    )
 
-    check_extra(extra, MODEL_CONFIG)
+    middle = manifest == MIDDLE_SHA
+    check_extra(extra, MODEL_CONFIG, scope=MIDDLE_SCOPE if middle else None)
     if extra:
         check(
             bool(manifest) and manifest != DEFAULT_SHA,
@@ -54,7 +61,11 @@ def grade(root, *, extra=(), manifest=DEFAULT_SHA):
     )
     if extra:
         previous = root.parent / "ie026-q38-gdn56-packet-6JPp7qmS"
-        grade(previous)
+        if middle:
+            previous = root.parent / "ie026-q38-gdn-cohort-packet-uSr4bA9d"
+            grade(previous, extra=NEXT, manifest=COHORT_SHA)
+        else:
+            grade(previous)
         peer = previous / "capture/mtp"
         sizes = 0
         for layer in extra:
@@ -186,13 +197,17 @@ def grade(root, *, extra=(), manifest=DEFAULT_SHA):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("--next-cohort", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--next-cohort", action="store_true")
+    group.add_argument("--middle-cohort", action="store_true")
     a = p.parse_args()
-    print(
-        json.dumps(
-            grade(a.root, extra=NEXT, manifest=COHORT_SHA)
-            if a.next_cohort
-            else grade(a.root),
-            indent=2,
-        )
+    from stage_qwen38_gdn_segment_packet import MIDDLE_COHORT
+
+    options = (
+        dict(extra=MIDDLE_COHORT, manifest=MIDDLE_SHA)
+        if a.middle_cohort
+        else dict(extra=NEXT, manifest=COHORT_SHA)
+        if a.next_cohort
+        else {}
     )
+    print(json.dumps(grade(a.root, **options), indent=2))

@@ -13,7 +13,14 @@ from stage_qwen38_pos15_raw import once
 MODEL_CONFIG = Path("/nvme/lexar-2/ai/models/Qwen3.8-27B-FP8-Qwen/config.json")
 
 
-def check_extra(extra, config):
+FIRST_COHORT = (8, 9, 10, 12, 13, 14)
+MIDDLE_COHORT = (16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30)
+MIDDLE_SCOPE = "position15-gdn16-through30"
+
+
+def check_extra(extra, config, *, scope=None):
+    if scope is not None and (scope != MIDDLE_SCOPE or tuple(extra) != MIDDLE_COHORT):
+        raise ValueError("out of named middle-cohort scope")
     if not extra:
         return
     if (
@@ -25,7 +32,7 @@ def check_extra(extra, config):
     if (
         len(kinds) != 64
         or tuple(sorted(set(extra))) != tuple(extra)
-        or len(extra) > 6
+        or (len(extra) > 6 and scope != MIDDLE_SCOPE)
         or any(i <= 6 or i >= 64 or kinds[i] != "linear_attention" for i in extra)
     ):
         raise ValueError(
@@ -33,8 +40,10 @@ def check_extra(extra, config):
         )
 
 
-def stage(root, tools, extra=()):
-    check_extra(extra, MODEL_CONFIG)
+def stage(root, tools, extra=(), *, scope=None):
+    check_extra(extra, MODEL_CONFIG, scope=scope)
+    if scope == MIDDLE_SCOPE:
+        extra = FIRST_COHORT + tuple(extra)
     root = root.resolve()
     if root.exists():
         raise ValueError("fresh verifier root required")
@@ -95,5 +104,6 @@ if __name__ == "__main__":
     p.add_argument("fresh", type=Path)
     p.add_argument("tools", type=Path)
     p.add_argument("--extra", nargs="+", type=int, default=[])
+    p.add_argument("--scope", choices=[MIDDLE_SCOPE])
     a = p.parse_args()
-    print(stage(a.fresh, a.tools, tuple(a.extra)))
+    print(stage(a.fresh, a.tools, tuple(a.extra), scope=a.scope))
