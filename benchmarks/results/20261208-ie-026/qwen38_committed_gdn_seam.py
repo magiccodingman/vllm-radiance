@@ -6,13 +6,17 @@ import os
 from pathlib import Path
 
 
-def seam_rows(frame, prefix, site, values, fingerprint):
+def seam_rows(frame, prefix, site, values, digest):
     seam = frame.get("gdn_seam") if frame is not None else None
     if seam is None or not prefix.endswith(f".layers.{seam['layer']}.linear_attn"):
         return
     if site in seam["gdn"]:
         raise ValueError("duplicate GDN seam observation")
-    seam["gdn"][site] = fingerprint(values, [seam["offset"]])
+    offset = seam["offset"]
+    if any(value is not None and (value.ndim < 2 or value.shape[0] <= offset)
+           for value in values):
+        raise ValueError("invalid GDN seam tensor geometry")
+    seam["gdn"][site] = [None if value is None else digest(value[offset]) for value in values]
 
 
 @contextmanager
