@@ -1,7 +1,7 @@
 """Replay a focal GDN gated norm with its loaded weights and a single-token shape."""
 
 
-def observe_gdn_norm_replay(attention, seam, stack, digest, *, substitute=None):
+def observe_gdn_norm_replay(attention, seam, stack, digest, *, substitute=None, screen_fixed=False):
     if substitute is not None and (seam["role"], seam["rank"], seam["layer"], seam["position"], seam["packet"]) != (
         "mtp", 1, 38, 24, [21, 22, 23, 24]
     ):
@@ -35,6 +35,17 @@ def observe_gdn_norm_replay(attention, seam, stack, digest, *, substitute=None):
             "live": digest(output[focal]),
             "solo": digest(solo),
         }
+        if screen_fixed:
+            from fixed_gdn_norm import replay_fixed_norm_tile
+
+            core_3d = core.reshape(tokens, heads, head_dim)
+            gate_3d = gate.reshape(tokens, heads, head_dim)
+            seam["norm_fixed_tiles"] = {
+                str(tile): digest(replay_fixed_norm_tile(
+                    module, core_3d, gate_3d, rows_per_block=tile, qwen38_probe=True,
+                )[seam["offset"]])
+                for tile in (1, 2, 4)
+            }
         if substitute is None:
             return None
         if seam["norm_replay"] != substitute or substitute["solo"] == substitute["live"]:
