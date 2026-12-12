@@ -10,3 +10,14 @@ The prior operand capture `ie026-a12-layer2-qkvz-operands-PCliiaCA` cannot quali
 4. Reuse the certified tiled QKVZ implementation and the independently bounded FP64 plus integer fallback verifier on the **new** BF16 input and actual rank-specific weights. Compare all focal output words at both geometries, preserve the bypass and original stock results, and record resource costs. Qualify a live intervention only after the new independent dense reference and the native replay agree with their respective controls.
 
 The old QKVZ certificate, thresholds, implementation, and capture utilities are useful methods. The old candidate output digest and sparse affected-cell list apply to the old operand. Even bitwise QKVZ parity would still require a downstream attention and full-logit check.
+
+## Preparing and checking the retained tensors
+
+From this results directory, run the CPU controls before reserving the GPUs:
+
+```bash
+python3 -m unittest discover -s . -p 'test_dense_qkvz*.py' -v
+python3 stage_dense_qkvz_retention.py "$frozen_observer" "$new_staged_observer"
+```
+
+Supply the observer from the frozen experiment and a fresh destination path. Save both source hashes in the run manifest. The staged observer activates retention only with the `qsa-layer2-dense-qkvz-raw-enabled` marker. Both TP ranks together can write 484,311,040 bytes of tensor payload. Keep the 1 GiB scratch reserve in addition to that payload. After the run, use `python3 assess_dense_qkvz_input.py "$capture_root"` to verify the six input waves. Output and weight verification, unchanged native replay, and the independent numerical comparison are separate required steps. Keep raw tensors in the private run directory.
