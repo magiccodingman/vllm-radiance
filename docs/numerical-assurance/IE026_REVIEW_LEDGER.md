@@ -1437,3 +1437,15 @@ graph or serving cost. The standalone experiment restored health and
 streaming and released the lease. The following focal intervention checks
 the archived stock norm operands, the expected serial BF16 row, and
 the unchanged returned residual before returning only the focal row.
+
+The [live layer-14 normalization intervention](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-causal.json)
+restored the serial gate projection output in all 48 columns on each
+rank at committed position 17. It preserved the other three norm
+rows, residuals, gate weights, prior packet, decoder layers 0–13 and
+the unmarked wires. The verifier layer-14 decoder boundary and
+complete marked scored wire were unchanged by the intervention.
+The numerical operand difference was real, but this run did not
+establish a user-visible effect from that one word. Both health and
+streaming passed after restoration and the lease was clear. Refresh
+the GDN packet evidence from this lineage and retest the live serial
+guard before interpreting later differences.
