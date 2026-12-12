@@ -8,7 +8,9 @@ from check_qwen38_mtp_forced_prefix import completion, metric_delta, post
 from qwen38_mtp_wire_capture import FIXTURES, digest, metric_counts
 
 
-def run(mode, output, archive, reference):
+def run(mode, output, archive, reference, intervention=False):
+    if intervention and mode != "control":
+        raise ValueError("convolution intervention requires a serial arm")
     prompt = FIXTURES[2]
     key = digest(prompt)
     receipt = json.loads(reference.read_bytes())
@@ -28,15 +30,23 @@ def run(mode, output, archive, reference):
             before = metric_counts()
             actual = completion(prefix, 4, marker)
             delta = metric_delta(before, metric_counts())
-            if (digest(actual["ids"]) != expected["ids"]
-                    or digest(actual["scores"]) != expected["scores"]
-                    or [digest(row) for row in actual["scores"]] != expected["score_rows"]
-                    or any(delta != counters for counters in expected["request_metrics"])):
+            same_wire = (digest(actual["ids"]) == expected["ids"]
+                         and digest(actual["scores"]) == expected["scores"]
+                         and [digest(row) for row in actual["scores"]] == expected["score_rows"])
+            if any(delta != counters for counters in expected["request_metrics"]):
+                raise ValueError("held-out request counters changed")
+            if intervention and marker is not None:
+                if actual["ids"][0] != archived["ids"][1] or digest(actual["scores"][0]) != expected["score_rows"][0]:
+                    raise ValueError("intervention changed the unmodified initial output")
+            elif not same_wire:
                 raise ValueError("held-out observer changed the frozen request")
-            spans.append({"marked": marker is not None, "metrics": delta})
+            arm_receipt = {"marked": marker is not None, "metrics": delta}
+            if intervention:
+                arm_receipt["matches_stock_wire"] = same_wire
+            spans.append(arm_receipt)
         json.dump({"mode": mode, "fixture": key, "prefix_tokens": len(prefix),
                    "prefix_digest": expected["prefix"], "initial_position": len(prefix) - 1,
-                   "frozen_wire": True, "arms": spans}, sink, indent=2)
+                   "frozen_wire": not intervention, "arms": spans}, sink, indent=2)
 
 
 if __name__ == "__main__":
@@ -44,4 +54,5 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("control", "mtp"))
     for name in ("output", "archive", "reference"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--intervention", action="store_true")
     run(**vars(parser.parse_args()))
