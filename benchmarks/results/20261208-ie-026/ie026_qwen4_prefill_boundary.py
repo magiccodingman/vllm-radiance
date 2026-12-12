@@ -503,7 +503,8 @@ def intervene_hc_up(site, lowrank, gate, positions, *, weight=None):
                           "canonical_gate_sha256": actual_digest}),
               file=out)
 
-def apply_sealed_projection(operand, output, plan, start, span, *, full, max_updates=2048):
+def apply_sealed_projection(operand, output, plan, start, span, *, full, max_updates=2048,
+                            allow_noop=False):
     """Verify attested operands, replace exact words, and read them back."""
     import torch
 
@@ -512,6 +513,11 @@ def apply_sealed_projection(operand, output, plan, start, span, *, full, max_upd
         if mix_digest(value) != plan[key]:
             raise ValueError(f"projection intervention witness mismatch: {key}")
     updates = plan["updates"]
+    if full and allow_noop and not updates:
+        digest = mix_digest(focal)
+        if digest != plan["expected_gate_sha256"]:
+            raise ValueError("sealed projection no-op differs from the canonical digest")
+        return digest
     valid_count = 0 < len(updates) <= max_updates if full else len(updates) == 23
     if not valid_count or len({(row, col) for row, col, _, _ in updates}) != len(updates):
         raise ValueError("unexpected projection intervention extent")
@@ -547,7 +553,7 @@ def intervene_moe_projection(root, stage, module, operand, output, rank, rows, s
     if path.stat().st_size > 128 * 1024:
         raise ValueError("oversized MoE projection plan")
     receipt = json.loads(path.read_bytes())
-    allowed = set(MOE_PROJECTION_SHAPES) - ({"shared-gate"} if layer != 0 else set())
+    allowed = set(MOE_PROJECTION_SHAPES) - ({"shared-gate"} if layer not in (0, 3) else set())
     if {item["site"] for item in receipt["sites"]} != allowed or stage not in allowed:
         raise ValueError("MoE projection plan has unexpected sites")
     site, = (item for item in receipt["sites"] if item["site"] == stage)
@@ -565,7 +571,8 @@ def intervene_moe_projection(root, stage, module, operand, output, rank, rows, s
             or mix_digest(weight) != site["weight_sha256"]
             or plan["start"] != start or plan["span"] != FOCAL_PROMPT_SPAN):
         raise ValueError("MoE projection descriptor or weight differs from the sealed plan")
-    actual = apply_sealed_projection(operand, output, plan, start, FOCAL_PROMPT_SPAN, full=True)
+    actual = apply_sealed_projection(operand, output, plan, start, FOCAL_PROMPT_SPAN, full=True,
+                                     allow_noop=(layer == 3 and stage == "shared-gate"))
     with (root / f"{prefix}-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start, "stage": stage,
                           "updated_words": len(plan["updates"]), "weight_sha256": site["weight_sha256"],
@@ -720,7 +727,7 @@ def moe_history_trace(block, positions, *, layer=0):
             def observe(module, args, kwargs, output):
                 linear = output[0] if isinstance(output, tuple) else output
                 substitute = intervene and stage in MOE_PROJECTION_SHAPES and not (
-                    layer != 0 and stage == "shared-gate")
+                    layer not in (0, 3) and stage == "shared-gate")
                 if (capture and stage in MOE_PROJECTION_SHAPES) or substitute:
                     inputs = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
                     operand, = inputs
