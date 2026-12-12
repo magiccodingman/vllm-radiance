@@ -1285,3 +1285,14 @@ and both lanes restored streaming inference before lease release.
 This reproduces the position-14 stage signature at the next committed
 packet. Compare the causal FP8 cache bytes and a read-only paged replay
 at position 17 before testing any intervention there.
+
+The verifier half of the cache shadow kept all three frozen wire receipts.
+The read-only batched paged result at position 17 matched the archived
+serial attention output on both ranks, and all passive verifier
+fingerprints remained exact. The serial half is required to establish
+same-run causal cache-byte and serial replay equality. If these checks
+pass, use the established batched paged policy for the next causal
+comparison. Refresh the native packet evidence from that candidate
+before comparing later GDN sites, because changing layer 3 invalidates
+stock verifier operands downstream. Retain the stock packet as a
+separate negative control and preserve the marked and unmarked wires.
