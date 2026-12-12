@@ -19,12 +19,19 @@ def load_weight(checkpoint, receipt, site, rank, *, layer=0):
     import torch
     from safetensors import safe_open
 
+    if (rank not in (0, 1) or receipt["rank"] != rank or receipt["stage"] != site):
+        raise ValueError("MoE checkpoint rank or projection receipt mismatch")
     key = f"model.language_model.layers.{layer}.mlp." + TENSOR_KEYS[site]
     index = json.loads((checkpoint / "model.safetensors.index.json").read_bytes())["weight_map"]
     with safe_open(checkpoint / index[key], framework="pt", device="cpu") as file:
         weight = file.get_tensor(key)
     layout = "unsharded"
     target = tuple(receipt["shape"])
+    if layer == 4:
+        expected = {"router": (256, 2048), "shared-gate": (1, 2048), "shared-down_proj": (2048, 256)}[site]
+        full = (2048, 512) if site == "shared-down_proj" else expected
+        if target != expected or tuple(weight.shape) != full:
+            raise ValueError("layer-four checkpoint source or loaded shard shape mismatch")
     if (site == "shared-down_proj" and weight.shape[0] == target[0]
             and weight.shape[1] == 2 * target[1]):
         weight = weight[:, rank * target[1]:(rank + 1) * target[1]].contiguous()
@@ -112,7 +119,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3, 4), default=0)
     parser.add_argument("--inventory", action="store_true")
     args = parser.parse_args()
     if args.inventory and not args.exact_plan:

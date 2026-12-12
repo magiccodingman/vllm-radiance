@@ -38,7 +38,7 @@ _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
 _layer1_mlp_mix_count = 0
-_moe_history_count = dict.fromkeys((0, 1, 2, 3), 0)
+_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4), 0)
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -708,6 +708,9 @@ def moe_history_trace(block, positions, *, layer=0):
         _moe_history_count[layer] += 1
         capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
         intervene = (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
+        if layer == 4 and (intervene or torch.distributed.get_world_size() != 2
+                           or torch.distributed.get_rank() not in (0, 1)):
+            raise ValueError("layer-four MoE trace requires passive TP2")
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
         start = focal_prefill_start(positions, rows)
@@ -740,8 +743,15 @@ def moe_history_trace(block, positions, *, layer=0):
                     inputs = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
                     operand, = inputs
                 if capture and stage in MOE_PROJECTION_SHAPES:
-                    tap(stage + "-input", operand, operand=stage != "shared-gate")
                     weight = module.weight
+                    if layer == 4:
+                        shape = MOE_PROJECTION_SHAPES[stage]
+                        if (tuple(weight.shape) != shape or tuple(weight.stride()) != (shape[1], 1)
+                                or weight.dtype != torch.bfloat16 or operand.dtype != torch.bfloat16
+                                or tuple(operand.shape) != (rows, shape[1]) or not operand.is_contiguous()
+                                or tuple(linear.shape) != (rows, shape[0]) or linear.dtype != torch.bfloat16):
+                            raise ValueError("layer-four MoE projection layout mismatch")
+                    tap(stage + "-input", operand, operand=stage != "shared-gate")
                     if case == 0:
                         key = root / f"layer{layer}-moe-weight-{stage}-rank-{rank}.json"
                         with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
