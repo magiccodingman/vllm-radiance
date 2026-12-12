@@ -13,7 +13,7 @@ CANONICAL = (
     "2501af9fb1517ada04bf857e58c7dd68ac1d937586eb65a52edd0e71152e7814",
 )
 ROWS = (2164,2164,2164,2168,2292,2292)
-GDN = ("input","qkvz","ba","post-conv","core","gate-z")
+GDN = ("input","qkvz","ba","post-conv","core","gate-z","normalized")
 
 
 def require(truth, message):
@@ -38,15 +38,17 @@ def line_records(root, name):
 
 def boundary(root, frozen, rank, mode):
     result={}
-    for stem,n in (("mixed-boundary",280),("layer2-mixed-gdn",6)):
+    for stem,n in (("mixed-boundary",280),("layer2-mixed-gdn",7)):
         name=f"{stem}-rank-{rank}.jsonl"
         gold=line_records(frozen,name)
         cur=line_records(root,name)
-        require(len(gold)==len(cur)==6*n, f"incomplete boundary series {name}")
+        order=[(wave,stage) for wave in range(6) for stage in range(n)
+               if not (stem=="layer2-mixed-gdn" and wave==3 and GDN[stage]=="post-conv")]
+        require(len(gold)==len(cur)==len(order), f"incomplete boundary series {name}")
         first={}
         stage_counts={}
         for i,(a,b) in enumerate(zip(gold,cur,strict=True)):
-            wave=i//n
+            wave,stage=order[i]
             require((a["stage"],a["rows"],a.get("layer"),a["row_shape"],a["dtype"],a["rank"])==
                     (b["stage"],ROWS[wave],b.get("layer"),b["row_shape"],b["dtype"],rank) and b["rows"]==ROWS[wave],
                     f"mismatched boundary order {name}/{i}")
@@ -54,18 +56,18 @@ def boundary(root, frozen, rank, mode):
             if stem=="mixed-boundary":
                 compare_all |= a["layer"]<2 or (a["layer"]==2 and a["stage"] in ("entry","attention-input"))
             else:
-                require(a['stage']==GDN[i%n],"GDN event order differs")
+                require(a['stage']==GDN[stage],"GDN event order differs")
                 compare_all |= a["stage"] in ("input","ba")
             if compare_all:
                 require(a==b,f"control boundary changed {name}/{i}")
             if stem=="layer2-mixed-gdn" or a["layer"]==2:
                 if wave in (4,5) and "history" in b:
-                    ref=cur[i%n]
+                    ref=cur[stage]
                     delta=sum(u!=v for u,v in zip(ref["history"],b["history"],strict=True))
                     require(len(b["history"])==34, "invalid focal block count")
                     stage_counts.setdefault(str(wave),{})[a["stage"]]=delta
             if wave in (4,5) and stem=="mixed-boundary":
-                ref=cur[i%n]
+                ref=cur[stage]
                 key="history" if "history" in ref else "row_sha256"
                 require(key in b and ("history" in ref)==("history" in b),"observer coverage changed")
                 if ref[key]!=b[key] and str(wave) not in first:
