@@ -38,3 +38,23 @@ difference in each counted block. It does not give an erroneous-word
 rate. The separately stored sparse and dense reference digests preserve
 both contracts. Router output differences require a separate selection
 and mixing-weight check before attributing changed expert assignments.
+
+## Layer-2 MoE after the dense HyperConnection correction
+
+The [serving intervention](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-mlp-live.json)
+changed the input to both MoE branches. Replaying earlier layer-2 inputs
+would qualify a different trajectory. The [joint capture](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-moe-capture.json)
+retains the input and output of both projections at their native call sites
+on both ranks. Across the six waves, the capture preserved the preceding
+intervention's six responses, 24 consumer receipts and 54 observation streams.
+
+| Projection | TP2 weight layout | Focal words per rank | Solo vs. mixed differences | Both stock results agreed but differed from the independent reference |
+| --- | --- | ---: | ---: | ---: |
+| Layer-2 router | Replicated | 553,984 | 25 on each rank | 86 on each rank |
+| Layer-2 shared-expert down | Input columns sharded | 4,431,872 | 543 on rank 0, 572 on rank 1 | 138 on rank 0, 185 on rank 1 |
+
+Use the [rank-specific arithmetic certificate](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-moe-certificate.json)
+to check the projected values. To establish a routing change, also compare
+the consumed expert sets, their order and the normalized weight associated
+with each expert. Evaluate the shared branch separately before attributing
+a change in mixed output to the router.
