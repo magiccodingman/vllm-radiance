@@ -1296,3 +1296,16 @@ comparison. Refresh the native packet evidence from that candidate
 before comparing later GDN sites, because changing layer 3 invalidates
 stock verifier operands downstream. Retain the stock packet as a
 separate negative control and preserve the marked and unmarked wires.
+
+The [paired cache shadow](../../benchmarks/results/20261208-ie-026/qwen38-committed17-cache-shadow.json)
+confirmed all 18 causal FP8 key/value entries and both scales were
+byte-identical at position 17 on both ranks. The serial paged replay
+reproduced serial stock exactly. One batched paged replay of the four
+verifier queries also reproduced the serial focal row on both ranks,
+while stock verifier attention differed. Both lanes preserved the full
+passive attention fingerprints, frozen wire controls and boundary
+receipts. The original experimental endpoint passed health and
+streaming after both runs and the lease was released. This identifies
+the numerical attention path as a viable intervention for the focal
+row. Later verifier rows, downstream state, scored-wire parity and
+general serving remain separate qualification checks.
