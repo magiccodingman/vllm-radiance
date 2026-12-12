@@ -3,7 +3,9 @@
 import ast
 import textwrap
 import unittest
+from unittest.mock import patch
 
+import assess_qwen38_holdout_decoder as decoder
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
 
@@ -26,6 +28,35 @@ class ProbeScopeTest(unittest.TestCase):
         self.assertIn('norm18-l10', hooks[1])
         self.assertIn('(\"mtp\", [21, 22, 23, 24])', hooks[2])
         self.assertIn('(\"control\", [22])', hooks[2])
+
+
+    def test_first_verifier_packet_rejects_wrong_history_and_overlapping_later_rows(self):
+        def row(position):
+            return {"position": position, "token": position,
+                    "hidden_sha256": "hidden", "logits_sha256": "logits"}
+
+        serial = [{"step": i, "rows": [row(20 + i)]} for i in range(4)]
+        grouped = [{"step": 0, "rows": [row(20)]},
+                   {"step": 1, "scheduled": 4, "rows": [row(i) for i in range(21, 25)]},
+                   {"step": 2, "scheduled": 4, "rows": [row(i) for i in range(25, 29)]}]
+        frames = {i: i for i in range(4)}
+        normalized = {"embedding": None, "layers": dict.fromkeys(range(64), "equal")}
+        with (
+            patch.object(decoder, "load_steps", side_effect=lambda _, mode, _rank:
+                         serial if mode == "control" else grouped),
+            patch.object(decoder, "read_frames", return_value=frames),
+            patch.object(decoder, "normalized_frame", return_value=normalized),
+        ):
+            report = decoder.compare(None, 20, 0)
+            self.assertEqual(report["later_grouped_steps_outside_output_window"], 1)
+            self.assertEqual([r["context_position"] for r in report["rows"]], [20, 21, 22, 23])
+            grouped[2]["rows"][0] = row(24)
+            with self.assertRaisesRegex(ValueError, "overlapped"):
+                decoder.compare(None, 20, 0)
+            grouped[2]["rows"][0] = row(25)
+            grouped[1]["rows"][0]["token"] = -1
+            with self.assertRaisesRegex(ValueError, "identical accepted token history"):
+                decoder.compare(None, 20, 0)
 
 
 if __name__ == "__main__":
