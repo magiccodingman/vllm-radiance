@@ -122,3 +122,81 @@ def replay_segment_convolution(packet_root, joint_root, *, extra=(), manifest=No
                 )
             )
     return out
+
+
+def replay_position16_family(packet_root, joint_root, serial_root):
+    """Replay row 2 from each sealed native position-16 packet."""
+    from assess_qwen38_conv_arithmetic import digest
+    from assess_qwen38_later_family_live import assess
+    from assess_qwen38_position16_family_capture import grade, load_graded
+    from assess_qwen38_position16_side import grade as grade_side
+    from replay_qwen38_pos15_packet import replay_verifier
+
+    cells = grade(packet_root)
+    assess(joint_root, "control", joint=True)
+    serial_side = grade_side(serial_root, "control")
+    templates = [load(joint_root, "control", 5, rank)[0] for rank in (0, 1)]
+    result = []
+    for cell in cells:
+        rank, layer = cell["rank"], cell["layer"]
+        live, packet = load_graded(packet_root, cell)
+        entry = live["entry"]
+        packed, pool = replay_verifier(packet, rank, verify_row=2)
+        if (
+            digest(pool[2]) != cell["entry_state"]
+            or digest(pool[3]) != cell["next_state"]
+            or digest(packed[2]) != cell["core"]
+        ):
+            raise ValueError("later recurrence state did not reproduce the observed slot")
+        parts = [packet["values"][key][2].reshape(-1) for key in ("q", "k", "v")]
+        expected = torch.cat(parts)
+        serial = dict(
+            templates[rank],
+            **{key: entry[key] for key in ("current", "history", "weight", "bias")},
+        )
+        verifier = replay(entry, parts, "mtp")
+        stock, stock_state = replay(serial, parts, "control", capture_state=True)
+        compact, compact_state = replay(
+            serial, parts, "control", single_row_r4d=True, capture_state=True
+        )
+        next_window = torch.cat((entry["history"][:, 1:], entry["current"][:, None]), 1)
+        if any(
+            digest(a) != digest(b)
+            for a, b in (
+                (verifier, expected),
+                (compact, expected),
+                (stock_state, next_window),
+                (compact_state, next_window),
+            )
+        ):
+            raise ValueError("later convolution replay or state shift differs")
+        if layer == 0:
+            side = serial_side[rank]
+            if (
+                any(digest(entry[key]) != side["conv"][key]
+                    for key in ("current", "history", "weight"))
+                or [digest(x) for x in stock.split((1024, 1024, 3072))]
+                != side["rows"]["convolution_split"]
+            ):
+                raise ValueError("layer-zero replay missed the live serial witness")
+        result.append(
+            dict(
+                rank=rank,
+                layer=layer,
+                position=16,
+                stock_differing_words=int(
+                    (stock.view(torch.int16) != expected.view(torch.int16)).sum()
+                ),
+                current=digest(entry["current"]),
+                history=digest(entry["history"]),
+                weight=digest(entry["weight"]),
+                stock_output=digest(stock),
+                verifier_output=digest(verifier),
+                compact_output=digest(compact),
+                serial_next=digest(next_window),
+                recurrence_entry=cell["entry_state"],
+                recurrence_next=cell["next_state"],
+                recurrence_output=cell["core"],
+            )
+        )
+    return result
