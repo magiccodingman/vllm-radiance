@@ -46,6 +46,25 @@ def grade(root, packet, contract, manifest, *, extra=()):
     if extra:
         from stage_qwen38_gdn_cohort_joint import PREDECESSOR, PREVIOUS_MANIFEST
 
+        total = 0
+        for layer in extra:
+            for pattern, max_size in (
+                (f"rec15-layer{layer}-*.pt", 8 * 1024**2 + 65536),
+                (f"conv-l{layer}-*.pt", 1024**2),
+            ):
+                selected = list(cap.glob(pattern))
+                check(len(selected) <= 4, "unexpected target cohort raw count")
+                for artifact in selected:
+                    size = artifact.stat().st_size
+                    check(
+                        artifact.is_file()
+                        and not artifact.is_symlink()
+                        and not artifact.stat().st_mode & 0o077
+                        and 0 < size < max_size,
+                        "unexpected private cohort raw",
+                    )
+                    total += size
+        check(total <= len(extra) * 16 * 1024**2, "target cohort raw aggregate bound")
         c5 = root.parent / "ie026-q38-gdn56-campaign-5eclZvgo/contract.json"
         check(
             checksum(c5)
