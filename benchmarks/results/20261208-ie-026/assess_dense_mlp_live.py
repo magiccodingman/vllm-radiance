@@ -19,10 +19,19 @@ def grade(run, control, frozen, mode, certificate):
     obs=run/"observations"
     expected={f"layer2-mlp-hcup-consumer-rank{rank}-wave{wave}.json" for rank in (0,1) for wave in range(6)}
     require({p.name for p in obs.glob("layer2-mlp-hcup-consumer-rank*-wave*.json")}==expected,"consumer inventory changed")
-    if mode=="noop":
-        for wave in range(6):
-            wire=Path("solo" if wave<3 else "grouped")/f"{wave%3}.json"
-            require(json.loads((run/wire).read_bytes())==json.loads((control/wire).read_bytes()),"no-op wire changed")
+    wire_comparison={}
+    for wave in range(6):
+        wire=Path("solo" if wave<3 else "grouped")/f"{wave%3}.json"
+        actual,reference=[json.loads((base/wire).read_bytes()) for base in (run,control)]
+        if mode=="noop" or wave==3:
+            require(actual==reference,"no-op or held-out wire changed")
+        require(actual.get("peer")==reference.get("peer"),"peer wire changed from preceding arm")
+        a,b=actual["focal"],reference["focal"]
+        la,lb=a["logprobs"]["token_logprobs"],b["logprobs"]["token_logprobs"]
+        wire_comparison[wave]=dict(tokens_exact=a["token_ids"]==b["token_ids"],text_exact=a["text"]==b["text"],
+                finish_exact=a["finish_reason"]==b["finish_reason"],full_logprobs_exact=a["logprobs"]==b["logprobs"],
+                selected_different=sum(x!=y for x,y in zip(la,lb,strict=True)),
+                max_abs_selected=max(abs(x-y) for x,y in zip(la,lb,strict=True)))
     results={}
     manifest=sorted((control/"observations").glob("*.jsonl"))
     seal=sha256("".join(p.name+" "+sha256(p.read_bytes()).hexdigest()+"\n" for p in manifest).encode()).hexdigest()
@@ -61,7 +70,7 @@ def grade(run, control, frozen, mode, certificate):
                 if wave==3 or mode=="noop" or (seq==HC and k<=HC.index("combine-up")):
                     require(a==b,f"unexpected upstream/held-out change in {name} wave {wave}")
         results[rank]={"consumer":data,"new_boundary_differences":stages}
-    return dict(run=run.name,observer_off=control.name,mode=mode,ranks=results,upstream=upstream)
+    return dict(run=run.name,observer_off=control.name,mode=mode,ranks=results,wire_vs_previous=wire_comparison,upstream=upstream)
 
 
 if __name__=="__main__":
