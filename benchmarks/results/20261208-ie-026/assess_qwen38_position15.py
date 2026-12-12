@@ -56,8 +56,25 @@ def verify(root, mode):
     capture = root / "capture" / mode
     archive = root.parent / run / "capture" / mode
     wires = read(root / f"{mode}.json")
+    untouched, marked = {
+        "control": (
+            "b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4",
+            "6f28eb7f129b0e73453f1cadbdd2b432c4358dde882b10488e81efe9ac2d4282",
+        ),
+        "mtp": (
+            "823e27f31b8682b8e12c28f9ca8f16f73c488046f0c13abef6724a29ece52752",
+            "b00b67042204e5d3c99d6e39ed4b533c2a9c76ccfa03095ce020fb47e756d703",
+        ),
+    }[mode]
+    restore = json.loads((root / "restored-stream.json").read_bytes())
     if (
         (root / "exit-status.txt").read_text().strip() != "0"
+        or restore["done"] is not True
+        or restore["finish_events"] != 1
+        or restore["content_chunks"] < 1
+        or (root / "watchdog-stop").exists()
+        or [r["expected"] for r in wires]
+        != [untouched, marked, marked, marked, marked, untouched]
         or len(wires) != 6
         or [r["arm"] for r in wires] != ["before", "off", "on", "on", "off", "after"]
         or not all(
@@ -166,6 +183,27 @@ def assess(control, candidate):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("control", type=Path)
-    p.add_argument("mtp", type=Path)
+    p.add_argument("mtp", type=Path, nargs="?")
+    p.add_argument(
+        "--control-only",
+        action="store_true",
+        help="Grade the first window before candidate admission.",
+    )
     a = p.parse_args()
-    print(json.dumps(assess(a.control, a.mtp), indent=2))
+    if a.control_only:
+        if a.mtp:
+            p.error("control-only takes a single run")
+        ranks = verify(a.control, "control")
+        print(
+            json.dumps(
+                {
+                    "control": a.control.name,
+                    "admitted_ranks": len(ranks),
+                    "position": 15,
+                }
+            )
+        )
+    else:
+        if a.mtp is None:
+            p.error("supply candidate window")
+        print(json.dumps(assess(a.control, a.mtp), indent=2))
