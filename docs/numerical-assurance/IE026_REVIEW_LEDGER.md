@@ -1792,3 +1792,12 @@ The three changed inputs are the current convolution row and recurrent
 the existing reference. The old shadow output and next-state digests
 remain conditioned on the old inputs. A new reference must derive
 them from the observed operands before any diagnostic slot write.
+
+The isolated-helper retry, `ie026-q38-position24-norm-tiles-retry-PFPndUJd`,
+matched the frozen initial response but stopped at the focal tile probe
+with a duplicate `BLOCK_N` argument. Direct source inspection of the
+pinned runtime found that its ungrouped FLA kernel takes `M, N, eps`
+where the historical Qwen4 helper also passed a group size. The launcher
+now selects the pinned ungrouped signature for the Qwen3.8 diagnostic
+only, with a CPU argument-binding regression. The guarded retry restored
+streaming inference and released its lease. It yielded no tile result.
