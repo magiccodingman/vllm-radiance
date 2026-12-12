@@ -68,7 +68,7 @@ def grade(campaign):
         refs = {}
         for name, summed in (("unrounded_sum", effective), ("bf16_rounded_sum", rounded)):
             value = (summed * (summed.square().mean() + eps).rsqrt()
-                     * serial["weight"].double()).to(torch.bfloat16)
+                     * (1.0 + serial["weight"].double())).to(torch.bfloat16)
             refs[name] = {role: len(word_differences(data["normalized"], value))
                           for role, data in (("serial", serial), ("verifier", verifier))}
         result.append(dict(rank=rank, differences=deltas, fp64_reference_differing_words=refs))

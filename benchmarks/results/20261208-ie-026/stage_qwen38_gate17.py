@@ -38,6 +38,8 @@ HOOK = '''
 
 
 NORM_HOOK = """
+                if type(layer.input_layernorm).__name__ != "GemmaRMSNorm":
+                    raise ValueError("layer-14 RMSNorm weight convention changed")
                 norm_inputs = {}
                 n = len(packet)
 

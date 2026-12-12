@@ -1381,3 +1381,19 @@ columns. This locates the first measured difference before the gate
 projection. The next comparison must inspect the layer-14 input
 normalization and residual addition against the retained exact layer-13
 outputs. Both lanes completed restoration and released the lease.
+
+The [layer-14 normalization comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm.json)
+used sealed pair `ie026-q38-norm17-wVeYVGG2`. Both ranks bound the
+captured normalization operands to the exact layer-13 decoder
+fingerprints. Hidden state, residual, weight and the returned residual
+sum matched bitwise. Only normalized BF16 index 1962 differed, on both
+ranks. The installed Qwen3-Next decoder uses GemmaRMSNorm, whose
+weight is multiplied as `1 + weight` before the output cast. With
+that convention, the independent FP64 reference using an unrounded
+sum matched all 5,120 serial words and 5,119 verifier words per rank.
+Normalizing the BF16-rounded residual sum differed in 1,958 serial
+words, excluding that arithmetic as an equivalent reference. Both
+lanes retained their frozen evidence, recovered the endpoint and
+released the lease. The next isolated candidate should preserve the
+unrounded accumulation and returned residual independently and screen
+an existing row-invariant implementation against both stock shapes.
