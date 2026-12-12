@@ -1061,3 +1061,13 @@ passed and restored the endpoint. Run the two sites in one live worker
 with independently checked operands and a two-rank admission vote.
 Layer 6 returns to stock if either rank differs before intervention.
 No live parity claim follows from the offline replay.
+
+The [two-site live segment](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn56-segment-live.json)
+admitted layers 5 and 6 on both ranks. Both sites matched the native
+verifier output and committed next state under the original repeat and
+ownership controls. The entire layer-7 boundary, a full-attention
+layer, matched. Both ranks first differed at layer 8, and the complete
+wire still differed. The run exited zero, restored health and streaming,
+and released the lease. This is one marked prompt-position witness.
+Before any broader claim, use one verifier capture for the next
+compatible GDN cohort and independently check each site's live operands.
