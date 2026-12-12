@@ -38,6 +38,46 @@ def private(path, maximum):
     )
 
 
+def load_graded(root, receipt):
+    """Load one graded cell and recheck custody without rescanning the 95 other cells."""
+    root = root.resolve()
+    l, r = receipt["layer"], receipt["rank"]
+    check(
+        l in GDN
+        and r in (0, 1)
+        and receipt["position"] == 16
+        and receipt["packet_index"] == 2,
+        "graded descriptor",
+    )
+    p = root / "capture/mtp" / f"pos16-conv-layer{l}-rank{r}.pt"
+    ap = archived(root.parent, l, r)
+    check(
+        str(p) == receipt["conv_file"] and str(ap) == receipt["packet_file"],
+        "graded provenance",
+    )
+    private(p, 128 * 1024)
+    private(ap, 8 * 1024**2 + 65536)
+    check(
+        checksum(p) == receipt["conv_sha256"]
+        and checksum(ap) == receipt["packet_sha256"],
+        "raw files changed after grade",
+    )
+    live = torch.load(p, weights_only=True, map_location="cpu")
+    packet = torch.load(ap, weights_only=True, map_location="cpu")
+    check(
+        (live["rank"], live["layer"], live["position"], live["index"]) == (r, l, 16, 2)
+        and (packet["rank"], packet.get("layer", 0), packet["position"], packet["mode"])
+        == (r, l, 15, "mtp"),
+        "artifact binding",
+    )
+    check(
+        (live["focal"]["entry"], live["focal"]["next"], live["focal"]["core"])
+        == (receipt["entry_state"], receipt["next_state"], receipt["core"]),
+        "graded focal state",
+    )
+    return live, packet
+
+
 def grade(root):
     root = root.resolve()
     base = root.parent
@@ -160,6 +200,8 @@ def grade(root):
                     entry_state=f["entry"],
                     next_state=f["next"],
                     core=f["core"],
+                    conv_sha256=checksum(p),
+                    packet_sha256=checksum(ap),
                     conv_file=str(p),
                     packet_file=str(ap),
                 )
