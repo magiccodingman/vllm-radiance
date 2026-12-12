@@ -9,10 +9,10 @@ from prepare_qwen38_position15_window import prepare, checksum
 
 
 def stage(mode, d, layer=0):
-    if layer not in (0, 1):
+    if layer not in (0, 1, 2) or (layer == 2 and mode != "mtp"):
         raise ValueError("unqualified recurrence descriptor")
     d = d.resolve()
-    if layer == 1:
+    if layer in (1, 2):
         if mode == "control":
             from stage_qwen38_family_live import stage as family
 
@@ -146,7 +146,34 @@ def stage(mode, d, layer=0):
             "            self._radiance_normed = True",
             "            did_fuse=True\n            self._radiance_normed = True",
         )
-        if layer:
+        if layer == 2:
+            body = once(
+                body,
+                "        marked_frame=conv_active(self.prefix)",
+                """        from ie026_gdn_boundary import family_site
+        hit=family_site(self.prefix)
+        marked_frame=hit[0] if hit is not None and hit[2]==2 else None""",
+            )
+            body = once(
+                body,
+                "            packet_entry=ssm_state[owned[0]].detach().cpu().clone()",
+                """            from ie026_native_trace import digest as source_digest
+            marked_frame["states"]["layer2_verifier_entry"]=dict(
+                slot=owned[0], accepted=1, offset=1, packet=source_digest(ssm_state[owned[0]]),
+                qkv=[source_digest(vv[1]) for vv in (q,k,v)], a=source_digest(a),b=source_digest(b))
+            packet_entry=ssm_state[owned[0]].detach().cpu().clone()""",
+            )
+            body = once(
+                body,
+                '            save_recurrent15("mtp",vals,owned,fused)',
+                """            observed_slots = checked_slots(sidx[:1],md.num_accepted_tokens,cu,len(ssm_state))
+            if observed_slots!=owned:raise ValueError("verifier slot map moved during recurrence")
+            marked_frame["states"]["layer2_verifier_exit"]=dict(
+                slots=list(observed_slots),effective=source_digest(ssm_state[observed_slots[0]]),
+                next=source_digest(ssm_state[observed_slots[1]]), core=source_digest(o[1]))
+            save_recurrent15("mtp",vals,owned,fused)""",
+            )
+        elif layer:
             body = once(
                 body,
                 "marked_frame=conv_active(self.prefix)",
@@ -175,6 +202,17 @@ def stage(mode, d, layer=0):
             "position=15,\n                slots=slots,",
             f"position=15, layer={layer},\n                slots=slots,",
         )
+        if layer == 2:
+            text = once(
+                text,
+                "def rows(prefix,site,*values):",
+                """def rows(prefix,site,*values):
+    if site=="core":
+        hit=family_site(prefix)
+        if hit is not None and hit[2]==2:
+            if len(values)!=1:raise ValueError("wrong layer-two consumer arity")
+            hit[0]["states"]["layer2_core_consumer"]=digest(values[0][hit[3]])""",
+            )
         boundary.write_text(text)
     for path in (boundary, p):
         compile(path.read_text(), str(path), "exec")
@@ -191,6 +229,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("control", "mtp"))
     parser.add_argument("dest", type=Path)
-    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     print(stage(args.mode, args.dest, args.layer))

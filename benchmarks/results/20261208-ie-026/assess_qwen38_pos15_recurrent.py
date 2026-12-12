@@ -37,6 +37,15 @@ def raw_name(mode, rank, layer, suffix=".pt"):
 
 
 def qualify(root, mode, layer=0):
+    if layer == 2:
+        if mode == "mtp":
+            from assess_qwen38_layer2_packet import qualify as verifier
+
+            return verifier(root)
+        if mode == "control":
+            from assess_qwen38_layer2_conv import assess
+
+            return [r["serial_recurrent"] for r in assess(root)["ranks"]]
     if layer not in (0, 1):
         raise ValueError("unknown recurrence scope")
     frozen, manifest = LAYER_ONE[mode] if layer else (FROZEN[mode], MANIFEST[mode])
@@ -135,6 +144,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=FROZEN)
     p.add_argument("root", type=Path)
-    p.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    p.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
     a = p.parse_args()
     print(json.dumps(qualify(a.root, a.mode, a.layer), indent=2))

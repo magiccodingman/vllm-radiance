@@ -148,6 +148,6 @@ if __name__ == "__main__":
     p.add_argument("control", type=Path)
     p.add_argument("mtp", type=Path)
     p.add_argument("rank", type=int, choices=(0, 1))
-    p.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    p.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
     a = p.parse_args()
     print(json.dumps(replay(a.control, a.mtp, a.rank, a.layer)))
