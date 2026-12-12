@@ -23,7 +23,7 @@ change_map:
   areas: [qwen4, conformance]
 - pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_flashnext_host_dispatch|flashnext_host_dispatch_trace|stage_flashnext_path_receipt)\.py|tests/test_flashnext_host_dispatch_gate\.py)$'
   areas: [conformance]
-- pattern: '^(benchmarks/results/20261208-ie-026/(assess_qwen38_attention_(?:trace|substitution)|stage_qwen38_attention_trace|check_qwen38_control_fidelity|(?:assess|stage)_qwen38_position15|check_qwen38_position15_wire|prepare_qwen38_position15_window|(?:assess|prepare)_qwen38_all_layer_window|assess_qwen38_(?:all_off|first_on|conv_arithmetic)|(?:assess|stage)_qwen38_pos15_(?:raw|target|joint|recurrent)|(?:assess_|stage_)?qwen38_layer1_probe|qwen38_pos15_recurrent_capture|replay_qwen38_(?:conv_native|pos15_packet))\.py|tests/test_qwen38_attention_trace_gate\.py)$'
+- pattern: '^(benchmarks/results/20261208-ie-026/(assess_qwen38_attention_(?:trace|substitution)|stage_qwen38_attention_trace|check_qwen38_control_fidelity|(?:assess|stage)_qwen38_position15|check_qwen38_position15_wire|prepare_qwen38_position15_window|(?:assess|prepare)_qwen38_all_layer_window|assess_qwen38_(?:all_off|first_on|conv_arithmetic)|(?:assess|stage)_qwen38_pos15_(?:raw|target|joint|recurrent)|(?:assess_|stage_)?qwen38_layer1_probe|qwen38_pos15_recurrent_capture|replay_qwen38_(?:conv_native|pos15_packet)|(?:assess|replay|stage)_qwen38_family_conv|qwen38_family_conv_capture)\.py|tests/test_qwen38_attention_trace_gate\.py)$'
   areas: [conformance]
 - pattern: '^(upstream/vllm-qwen4-engram/.*(?:numerical-backend|certified-prefill).*|upstream/vllm-qwen4-engram/radiance_(?:qsa_backend|certified_prefill)\.py|tests/test_qwen4_numerical_installer\.py)$'
   areas: [qwen4, conformance]
