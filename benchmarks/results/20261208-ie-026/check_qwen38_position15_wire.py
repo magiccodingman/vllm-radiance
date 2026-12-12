@@ -12,7 +12,7 @@ CHECKS = {
 }
 
 
-def run(mode, output, archive):
+def run(mode, output, archive, *, all_off=False):
     prompt = FIXTURES[0]
     if (
         digest(prompt)
@@ -26,7 +26,8 @@ def run(mode, output, archive):
     if toggle.exists():
         raise ValueError("stale toggle")
     with output.open("x", buffering=1) as out:
-        for arm in ("before", "off", "on", "on", "off", "after"):
+        middle = ("off",) * 4 if all_off else ("off", "on", "on", "off")
+        for arm in ("before", *middle, "after"):
             if arm == "on":
                 toggle.touch(exist_ok=False)
             try:
@@ -66,5 +67,6 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=CHECKS)
     p.add_argument("output", type=Path)
     p.add_argument("archive", type=Path)
+    p.add_argument("--all-off", action="store_true")
     a = p.parse_args()
-    run(a.mode, a.output, a.archive)
+    run(a.mode, a.output, a.archive, all_off=a.all_off)

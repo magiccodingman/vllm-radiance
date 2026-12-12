@@ -822,3 +822,19 @@ operands and position-14 intervention records; repeated enabled probes
 must match, and the new row must appear at the expected rank-local step.
 The output separates layer-0 GDN differences from later decoder changes.
 Neither staging nor CPU tests establish a hardware result.
+
+#### Qwen3.8 position-15 physical custody result
+
+Both `final-XowVlqlt` windows completed and restored the original experimental
+endpoint, with a valid streamed completion after each. All six scored wires per
+role matched their respective marked and unmarked historical digests. The target
+observer passed on both ranks. The MTP gate **rejected** the pair. On both ranks
+at native step one, the first marked OFF matched its historical GDN state, but
+both ON requests and the final OFF shared a second fingerprint for the six-column
+convolution slot and recurrent slots 1–3. The accepted count remained one and
+recurrent slot zero matched. All complete native score traces and both off-arm
+decoder histories matched. The other eighteen inspected MTP state captures had
+only one marked request per process. These data do not distinguish a repeat-order
+effect from any observer effect. Position-15 cross-role numerical conclusions
+remain inadmissible. The independent follow-up repeats the same request order
+with all four marked probes disabled, retaining complete state comparisons.

@@ -21,7 +21,9 @@ ROOTS = {
 }
 
 
-def prepare(mode, dest):
+def prepare(mode, dest, *, all_off=False):
+    if all_off and mode != "mtp":
+        raise ValueError("all-off repeat control requires MTP")
     dest = dest.resolve()
     scope = dest.parent
     role, manifest, runner = ROOTS[mode]
@@ -86,6 +88,15 @@ def prepare(mode, dest):
         out = dest / "gate" / name
         shutil.copy2(Path(__file__).with_name(name), out)
         sealed.add(out)
+    if all_off:
+        runner = dest / "run.sh"
+        anchor = '"$r/gate/check_qwen38_position15_wire.py" "$mode"'
+        current = runner.read_text()
+        if current.count(anchor) != 1:
+            raise ValueError("wire invocation changed")
+        runner.write_text(
+            current.replace(anchor, anchor.replace(' "$mode"', ' --all-off "$mode"'))
+        )
     output = dest / "target/inputs.sha256"
     output.write_text("".join(f"{checksum(p)}  {p}\n" for p in sorted(sealed)))
     subprocess.run(["sha256sum", "--check", "--quiet", output], check=True)
@@ -98,5 +109,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=ROOTS)
     p.add_argument("dest", type=Path)
+    p.add_argument("--all-off", action="store_true")
     a = p.parse_args()
-    print(prepare(a.mode, a.dest))
+    print(prepare(a.mode, a.dest, all_off=a.all_off))
