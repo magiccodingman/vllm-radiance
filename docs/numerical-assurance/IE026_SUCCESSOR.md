@@ -244,3 +244,29 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 \
   taskset -c "$CPU" prlimit --as=1073741824 --cpu=240 \
   python3 certify_layer2_hc_dense.py "$OPERAND" "$MODEL" "$PLAN" --rows 2164
 ```
+
+The same CPU procedure also produced two independent dense MLP
+references. The archived GPU screen preserved exact permutation checks
+for each TP rank at M2164 and M2292. The archived GPU outputs can be
+compared to the CPU references on the original adjudicated coordinates.
+That screen did not retain a full MLP output digest. Future screens
+record digests for the whole packed output, its restored row permutation
+and the focal subset, so a full comparison can be made without rerunning
+the CPU reference.
+
+| HC-up site | Full focal CPU digest (prefix) | Prior GPU coordinates checked against CPU | Exact reference differences among equal-stock words in the first 128 rows |
+| --- | --- | ---: | ---: |
+| Layer 1 MLP | `b8aa35382361` | 1,563 | 32 |
+| Layer 2 attention | `366e338e44f4` | 1,333 | 27 |
+| Layer 2 MLP | `77560fbac162` | 1,033 | 26 |
+
+Each digest covers 2,164 × 8,192 little-endian BF16 words. The CPU
+assessor authenticated each retained matched input at both ranks and
+checked all listed GPU coordinates against the prior plans and held-out
+tests. In each of the three sites it also checked eight equal-stock
+failure coordinates with direct integer dots. The counts in the last
+column cover the complete first 128 rows of archived stock output.
+They are separate from the full focal reference and carry no implication
+about the error rate outside those rows. See the
+[family receipt](../../benchmarks/results/20261208-ie-026/a12-hcup-dense-family-cpu.json)
+and [bounded verifier](../../benchmarks/results/20261208-ie-026/certify_hc_family_archive.py).

@@ -318,6 +318,9 @@ def screen_batch_invariant(groups, weight, device, stock, invariant, plans, *, c
             stored = result.view(torch.int16)[row_ids, col_ids].to(torch.int32) & 65535
             errors = (stored != expected).cpu().tolist()
             comparisons.append({"rows": rows, "permutation_equal": permutation_equal,
+                                "packed_candidate_sha256": digest(target),
+                                "unpermuted_candidate_sha256": digest(flipped),
+                                "focal_candidate_sha256": digest(result),
                                 "checked_words": len(errors), "exact_word_mismatches": sum(errors),
                                 "held_out_words": len(held_out),
                                 "held_out_mismatches": sum(errors[-len(held_out):]) if held_out else 0})
