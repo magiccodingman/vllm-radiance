@@ -17,9 +17,11 @@ def require(condition, message):
 def compare(root, initial, rank):
     serial, grouped = (load_steps(root, mode, rank) for mode in ("control", "mtp"))
     require([len(s["rows"]) for s in serial] == [1, 1, 1, 1]
-            and [len(s["rows"]) for s in grouped] == [1, 4],
+            and [len(s["rows"]) for s in grouped[:2]] == [1, 4],
             "unexpected serial or verifier packet geometry")
     require(grouped[1]["scheduled"] == 4, "missing native width-three verifier packet")
+    require(all(row["position"] > initial + 4 for step in grouped[2:] for row in step["rows"]),
+            "later probe packet overlapped the first verifier packet")
     target = [(s["step"], s["rows"][0]) for s in serial]
     verifier = [(s["step"], row) for s in grouped for row in s["rows"]][:4]
     frames = [read_frames(root, mode, rank) for mode in ("control", "mtp")]
@@ -40,7 +42,8 @@ def compare(root, initial, rank):
                        "unequal_layer_count": len(differences),
                        "hidden_exact": left["hidden_sha256"] == right["hidden_sha256"],
                        "logits_exact": left["logits_sha256"] == right["logits_sha256"]})
-    return {"rank": rank, "rows": result}
+    return {"rank": rank, "later_grouped_steps_outside_output_window": len(grouped) - 2,
+            "rows": result}
 
 
 def grade(root):

@@ -1890,3 +1890,18 @@ continuation on the held-out history. Per-request counters cannot
 identify the responsible operation or prove that the earlier repair
 transfers. The original experiment passed health and streaming smoke
 after restoration and the GPU lease was released.
+
+The [held-out decoder trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-decoder.json)
+preserved the frozen before, marked, and after wires in both arms. For
+the 12-token forced prefix the first output row at context position
+11 matched through all 64 layers and raw logits. The next three rows,
+at positions 12–14, had matching token history and embeddings, and
+the first unequal decoder output was layer 0 on both ranks. Raw full
+logits differed on all three rows. This is earlier than the
+layer-38 boundary of the separate conditioned position-24 witness.
+The original scorer rejected an extra computed verifier packet after
+the four requested outputs. The revised comparison explicitly bounds
+the first packet and records the later one outside the output window.
+It regraded the original captures without additional inference. The
+experimental endpoint passed health and streaming restoration and
+the ai-deploy lease was released.
