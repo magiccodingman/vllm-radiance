@@ -75,3 +75,20 @@ experiment even when the routed computation is identical. To compare the
 routed contribution itself, retain its output before addition at the runner
 tuple-unpack or native weighted scatter return. Subtracting the shared branch
 from an already rounded sum cannot recover the original BF16 words.
+
+## Qwen3.8 convolution across GDN layers
+
+At the marked position-15 row, [layer 1](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer1-probe.json)
+repeated the layer-0 convolution signature on both ranks. Layer-2 target
+and verifier inputs differed in the live capture after layer 1 diverged.
+The [family replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-family-conv-native.json)
+first reproduced each captured native output, then used each operand set
+for both kernels. Single-row R4D matched the four-row kernel on all eight
+rank, layer and operand-source combinations. The stock serial result
+differed by 2,667–2,745 words per combination.
+
+This supports reusing the convolution implementation under a checked
+descriptor. Each live site still needs an authenticated input, output and
+state transition. The layer-2 replay tests arithmetic on two separate
+operand sets. Its result cannot establish equality of the live layer-2
+trajectories or qualify a recurrent correction at that layer.
