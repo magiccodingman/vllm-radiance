@@ -12,19 +12,9 @@ from replay_qwen38_conv_native import replay as replay_conv
 from replay_qwen38_recurrent import reference, stats
 
 
-def replay(root, receipt, cpu, rank):
+def replay_operands(values):
     from radiance_gdn import recurrent_update
 
-    row, analytical = (json.loads(path.read_text())[rank] for path in (receipt, cpu))
-    check(row["rank"] == analytical["rank"] == rank and
-          (row["position"], row["layer"]) == (24, 40), "incorrect replay witness")
-    path = root / f"layer40-serial-operands-rank{rank}.pt"
-    meta = path.stat()
-    check(0 < meta.st_size <= 2 * 1024**2 + 65536 and meta.st_mode & 0o077 == 0,
-          "private capture is out of bounds")
-    values = torch.load(path, map_location="cpu", weights_only=True)
-    check({name: digest(value) for name, value in values.items()} == row["conv"] | row["rec"],
-          "wrong native replay operands")
     entry = dict(values, bias=None, storage_shape=(2, 5120, 3),
                  storage_strides=(1048576, 1, 5120), mixed_strides=(5120, 1),
                  accepted=1, verifier_offset=0)
@@ -32,7 +22,8 @@ def replay(root, receipt, cpu, rank):
     stock, stock_next = replay_conv(entry, parts, "control", capture_state=True)
     r4d, r4d_next = replay_conv(entry, parts, "control", single_row_r4d=True,
                                 capture_state=True)
-    check(digest(stock_next) == digest(r4d_next) == analytical["next_conv"],
+    logical_next = torch.cat((values["history"][:, 1:], values["current"][:, None]), dim=1)
+    check(torch.equal(stock_next, r4d_next) and torch.equal(r4d_next, logical_next),
           "wrong compact convolution update")
     q, k, v = (part.cuda().reshape(1, -1, 128).contiguous()
                for part in r4d.split((1024, 1024, 3072)))
@@ -51,6 +42,22 @@ def replay(root, receipt, cpu, rank):
         check(torch.count_nonzero(compact[0]).item() == 0, "native recurrence touched sentinel")
         repeats.append({"output": digest(out), "next_state": digest(compact[1])})
     check(repeats[0] == repeats[1], "native recurrence was not repeatable")
+
+
+def replay(root, receipt, cpu, rank):
+    row, analytical = (json.loads(path.read_text())[rank] for path in (receipt, cpu))
+    check(row["rank"] == analytical["rank"] == rank and
+          (row["position"], row["layer"]) == (24, 40), "incorrect replay witness")
+    path = root / f"layer40-serial-operands-rank{rank}.pt"
+    meta = path.stat()
+    check(0 < meta.st_size <= 2 * 1024**2 + 65536 and meta.st_mode & 0o077 == 0,
+          "private capture is out of bounds")
+    values = torch.load(path, map_location="cpu", weights_only=True)
+    check({name: digest(value) for name, value in values.items()} == row["conv"] | row["rec"],
+          "wrong native replay operands")
+    stock, r4d, r4d_next, out, r4d_state, repeats = replay_operands(values)
+    check(digest(r4d_next) == analytical["next_conv"], "CPU next-convolution state drift")
+    recurrence = repeats[0]
     candidates = analytical["models"]
     recurrence = repeats[0]
     entry = dict(values, packed=r4d[None], a=values["a"][None],
@@ -59,7 +66,7 @@ def replay(root, receipt, cpu, rank):
     for rounded in (False, True):
         cpu_out, cpu_state = reference(entry, 24, 8, rounded_beta=rounded)
         errors["bf16_beta" if rounded else "wide_beta"] = {
-            "output": stats(out[0], cpu_out), "next_state": stats(compact[1], cpu_state),
+            "output": stats(out[0], cpu_out), "next_state": stats(r4d_state, cpu_state),
         }
     return {
         "rank": rank,
