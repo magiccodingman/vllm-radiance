@@ -17,9 +17,9 @@ def replace(source, old, new):
     return source.replace(old, new)
 
 
-def stage(target, tools):
+def stage(target, tools, *, pins=PINS, layer=None):
     sources = {}
-    for name, pin in PINS.items():
+    for name, pin in pins.items():
         path = target / name
         if sha256(path.read_bytes()).hexdigest() != pin:
             raise ValueError(f"observer source drift: {name}")
@@ -48,14 +48,14 @@ def save_holdout_recurrent(mode, values, slots):
     start = sources[name].index('        gdn_rows(self.prefix,"convolution",mixed_qkv_non_spec)')
     stop = sources[name].index("    def _forward_core_decode_spec_fused_norm", start)
     block = sources[name][start:stop]
-    anchor = "        fused_recurrent_gated_delta_rule_packed_decode(\n"
-    block = replace(block, anchor, '''        focal_recurrence = frame is not None and frame["states"].get("heldout_conv_applied") is True
+    anchor = "        out_buf = core_attn_out[:num_actual_tokens].unsqueeze(1)\n"
+    block = replace(block, anchor, anchor + '''        focal_recurrence = frame is not None and frame["states"].get("heldout_conv_applied") is True
         if focal_recurrence:
             from ie026_gdn_boundary import save_holdout_recurrent
             if not 0 < slot < len(ssm_state) or tuple(ssm_state[slot].shape) != (24, 128, 128):
                 raise ValueError("invalid held-out serial recurrent slot")
             recurrent_entry = ssm_state[slot].detach().cpu().clone()
-''' + anchor)
+''')
     block = replace(block, "        return\n", '''        if focal_recurrence:
             save_holdout_recurrent("control", dict(
                 packed=mixed_qkv_non_spec, a=a, b=b, A_log=self.A_log, dt_bias=self.dt_bias,
@@ -92,6 +92,12 @@ def save_holdout_recurrent(mode, values, slots):
         return True
 ''')
     sources[name] = sources[name][:start] + block + sources[name][stop:]
+    if layer is not None:
+        for name in ("qwen_gdn_linear_attn.py", "radiance_gdn_observed.py"):
+            sources[name] = replace(
+                sources[name], "focal_recurrence = frame is not None and ",
+                f'focal_recurrence = frame is not None and frame.get("layer") == {layer} and ',
+            )
     for name, text in sources.items():
         compile(text, name, "exec")
     for name, text in sources.items():

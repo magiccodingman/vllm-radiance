@@ -12,7 +12,7 @@ POSITION = 12
 OPERANDS = ("current", "history", "weight", "bias")
 
 
-def contract(capture, replay):
+def contract(capture, replay, *, layer=0):
     receipts = json.loads((replay / "native.json").read_bytes())
     if (replay / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("unrestored native replay")
@@ -26,8 +26,8 @@ def contract(capture, replay):
                 or not candidate["stock_state_equals_logical_next"]
                 or not candidate["candidate_state_equals_stock"]):
             raise ValueError(f"incomplete native repair qualification at rank {rank}")
-        serial, _ = load(capture, "control", rank, POSITION)
-        verifier, qkv = load(capture, "mtp", rank, POSITION)
+        serial, _ = load(capture, "control", rank, POSITION, layer=layer)
+        verifier, qkv = load(capture, "mtp", rank, POSITION, layer=layer)
         operands = lambda entry: {k: digest(entry[k]) if entry[k] is not None else None for k in OPERANDS}
         expected[rank] = operands(serial)
         if expected[rank] != operands(verifier):
