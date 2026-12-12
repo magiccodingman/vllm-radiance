@@ -58,3 +58,11 @@ to check the projected values. To establish a routing change, also compare
 the consumed expert sets, their order and the normalized weight associated
 with each expert. Evaluate the shared branch separately before attributing
 a change in mixed output to the router.
+
+For the retained layer-2 workload, the [native selector readback](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-native-routes.json)
+confirmed that all 2,164 focal rows consumed identical expert membership,
+slot order and normalized BF16 weights in solo and grouped execution on
+both ranks. Thus the 25 differing stock router score words did not change
+routing on this workload. Keep router arithmetic fixed in the one-factor
+shared-down experiment. Recheck the consumed routes on a new workload or
+after an upstream intervention changes router inputs.
