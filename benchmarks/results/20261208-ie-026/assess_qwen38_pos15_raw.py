@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 from assess_qwen38_position15 import read, verify
-from assess_qwen38_conv_arithmetic import digest, load_frame
+from assess_qwen38_conv_arithmetic import compare_operands, digest, load_frame
 
 
 ROLE = {
@@ -98,4 +98,18 @@ if __name__ == "__main__":
         ):
             raise ValueError("target/verifier consumed operands differ")
         report["mtp"] = mtp
+        report["cpu_arithmetic"] = []
+        for rank in (0, 1):
+            loaded = []
+            for root, role in ((args.control, "control"), (args.mtp, "mtp")):
+                capture = root / "capture" / role
+                frame = next(
+                    f for f in read(capture / f"gdn0-rank{rank}.jsonl")
+                    if 15 in f["positions"]
+                )
+                loaded.extend(load_frame(
+                    capture / f"conv-rank{rank}-pos15.pt",
+                    frame, rank, 15, frame["positions"].index(15),
+                ))
+            report["cpu_arithmetic"].append(compare_operands(*loaded, rank, 15))
     print(json.dumps(report, indent=2))

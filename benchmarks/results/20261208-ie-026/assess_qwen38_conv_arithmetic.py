@@ -79,6 +79,10 @@ def load_frame(path, frame, rank, position, index):
 def compare(root, rank, position):
     control, serial = load(root, "control", rank, position)
     verify, verifier = load(root, "mtp", rank, position)
+    return compare_operands(control, serial, verify, verifier, rank, position)
+
+
+def compare_operands(control, serial, verify, verifier, rank, position):
     for key in ("current", "history", "weight", "bias"):
         a, b = control[key], verify[key]
         if (a is None) != (b is None) or (a is not None and digest(a) != digest(b)):
