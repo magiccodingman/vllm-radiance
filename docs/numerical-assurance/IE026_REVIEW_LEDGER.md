@@ -1449,3 +1449,14 @@ establish a user-visible effect from that one word. Both health and
 streaming passed after restoration and the lease was clear. Refresh
 the GDN packet evidence from this lineage and retest the live serial
 guard before interpreting later differences.
+
+The [post-normalization native replay](../../benchmarks/results/20261208-ie-026/qwen38-committed17-post-norm-replay.json)
+authenticated 96 captures and reproduced all 384 cells. Relative to
+the all-layer attention verifier, only layer 14 changed. Its
+recurrent next state changed at positions 17–20 on both ranks, and
+the rank-0 recurrent output changed at positions 17, 19 and 20.
+The convolution fingerprints stayed exact. The one-word norm
+difference therefore affected carried state despite leaving the
+intervention's measured scored response and decoder boundary exact.
+Capture and replay completed guarded restoration. The live serial
+test uses the new state reference and remains a separate gate.
