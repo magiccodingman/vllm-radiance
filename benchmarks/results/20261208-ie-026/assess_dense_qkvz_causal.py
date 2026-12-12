@@ -59,15 +59,17 @@ def boundary(root, frozen, rank, mode):
             if compare_all:
                 require(a==b,f"control boundary changed {name}/{i}")
             if stem=="layer2-mixed-gdn" or a["layer"]==2:
-                if wave in (4,5):
+                if wave in (4,5) and "history" in b:
                     ref=cur[i%n]
                     delta=sum(u!=v for u,v in zip(ref["history"],b["history"],strict=True))
                     require(len(b["history"])==34, "invalid focal block count")
                     stage_counts.setdefault(str(wave),{})[a["stage"]]=delta
             if wave in (4,5) and stem=="mixed-boundary":
                 ref=cur[i%n]
-                if ref["history"]!=b["history"] and str(wave) not in first:
-                    first[str(wave)]={"layer":a["layer"],"stage":a["stage"]}
+                key="history" if "history" in ref else "row_sha256"
+                require(key in b and ("history" in ref)==("history" in b),"observer coverage changed")
+                if ref[key]!=b[key] and str(wave) not in first:
+                    first[str(wave)]={"layer":a["layer"],"stage":a["stage"],"coverage":key}
         result[stem]=dict(focal_solo_vs_mixed_differing_blocks=stage_counts,first_unequal=first)
     return result
 
