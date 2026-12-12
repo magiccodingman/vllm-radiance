@@ -80,6 +80,27 @@ is a viable numerical reference for this witness, with a substantial
 isolated cost. Downstream parity and serving performance require live
 qualification.
 
+The [live QKV intervention](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-live.json)
+made every measured layer-three attention stage exact downstream of
+the projection. The sampled decoder comparison initially pointed to
+layer-four attention output. The [full GDN history](../../benchmarks/results/20261208-ie-026/a12-layer4-gdn-boundary.json)
+showed that layer four already received different inputs across all 34
+history blocks. The [inter-layer trace](../../benchmarks/results/20261208-ie-026/a12-layer3-4-handoff.json)
+placed the earliest full-history difference at the layer-three MLP
+HyperConnection up projection with exact upstream operands. Sparse
+row parity is insufficient for assigning an independent operation
+failure when downstream operators consume the complete history.
+
+The [MLP HyperConnection replay](../../benchmarks/results/20261208-ie-026/a12-layer3-mlp-full-reference.json)
+verified 1,096 disputed words on each rank and sealed one reference
+for both packed layouts. The [live MLP substitution](../../benchmarks/results/20261208-ie-026/a12-layer3-mlp-joint.json)
+restored the MoE input. Router, shared-down and scalar shared-gate
+differences remained. These operations must be replayed independently
+against their own authenticated operands before combining any repairs.
+Across the two matched mixed runs, peer outputs and focal greedy tokens,
+text and finish reason matched. All 32 selected focal logprobs still
+differed. The third submitted pair did not form a matched mixed batch.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
