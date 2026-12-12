@@ -9,10 +9,12 @@ from assess_qwen38_committed_attention import json_lines, require
 from assess_qwen38_gate17 import load_lane
 from assess_qwen38_norm17 import fingerprint, word_differences
 from stage_qwen38_committed_attention import checksum
+from stage_qwen38_gate17 import probe_packet
 
 
 def grade(campaign, reference, operands, position=17, layer=14):
-    focal = position - 17
+    packet = probe_packet(position, "mtp")
+    focal = packet.index(position)
     root = campaign.with_name(f"{campaign.name}-mtp")
     manifest = root / "target/inputs.sha256"
     require(checksum(manifest) == (campaign / "mtp.manifest").read_text().strip(), "manifest")
@@ -40,7 +42,7 @@ def grade(campaign, reference, operands, position=17, layer=14):
         old = load_lane(operands, "mtp", rank, position, layer)
         require(
             (applied["rank"], applied["packet"], applied["layer"])
-            == (rank, [17, 18, 19, 20], layer)
+            == (rank, packet, layer)
             and applied["peers_exact"] and applied["residual_exact"]
             and applied["output"] == fingerprint(a["input"][focal]) == fingerprint(b["input"][0])
             and applied["stock"] == fingerprint(old["input"][focal]),
@@ -54,13 +56,32 @@ def grade(campaign, reference, operands, position=17, layer=14):
         )
         name = f"capture/mtp/rollover-rank{rank}.jsonl"
         current, prior = (json_lines(r / name) for r in (root, reference))
+        index, = (i for i, frame in enumerate(prior) if frame["packet"] == packet)
+        focal_frame, prior_frame = current[index], prior[index]
+        observed = prior_frame["indices"].index(focal)
         require(
-            current[0] == prior[0]
-            and current[1]["packet"] == prior[1]["packet"] == [17, 18, 19, 20]
-            and all(current[1]["layers"][str(i)] == prior[1]["layers"][str(i)]
+            current[:index] == prior[:index]
+            and focal_frame["packet"] == packet
+            and focal_frame["indices"] == prior_frame["indices"]
+            and all(focal_frame["layers"][str(i)] == prior_frame["layers"][str(i)]
                     for i in range(layer)),
             "upstream candidate parity",
         )
+        if position == 22:
+            for earlier in (17, 18):
+                name = f"capture/mtp/norm{earlier}-applied-rank{rank}.json"
+                require((root / name).read_bytes() == (reference / name).read_bytes(),
+                        "earlier norm intervention changed")
+            prior_row = prior_frame["indices"].index(0)
+            require(all(
+                [v[prior_row] for v in focal_frame["layers"][str(i)]]
+                == [v[prior_row] for v in prior_frame["layers"][str(i)]] for i in range(64)
+            ), "position-21 decoder changed")
+            name = f"capture/mtp/rank{rank}.jsonl"
+            current_rows, prior_rows = (json_lines(r / name) for r in (root, reference))
+            require(current_rows[:3] == prior_rows[:3]
+                    and current_rows[3]["rows"][0] == prior_rows[3]["rows"][0],
+                    "prior committed raw outputs changed")
         if position > 17:
             previous = f"capture/mtp/norm17-applied-rank{rank}.json"
             require(
@@ -81,10 +102,10 @@ def grade(campaign, reference, operands, position=17, layer=14):
         report.append(dict(rank=rank, gate_focal_differing_columns=word_differences(
             a["output"][focal], b["output"][0]),
             decoder_boundary_changed=(
-                [stream[focal] for stream in current[1]["layers"][str(layer)]]
-                != [stream[focal] for stream in prior[1]["layers"][str(layer)]]
+                [stream[observed] for stream in focal_frame["layers"][str(layer)]]
+                != [stream[observed] for stream in prior_frame["layers"][str(layer)]]
             ),
-            later_packets=[row["packet"] for row in current[2:]]))
+            later_packets=[row["packet"] for row in current[index + 1:]]))
     return dict(results=report, candidate_wire_changed=wires[1]["sha256"] != prior_wires[1]["sha256"])
 
 
