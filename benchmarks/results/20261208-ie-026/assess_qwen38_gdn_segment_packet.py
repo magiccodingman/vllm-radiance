@@ -1,0 +1,154 @@
+"""Bind the two new native packets to frozen verifier execution and private raw captures."""
+
+import argparse
+import json
+from pathlib import Path
+import torch
+from assess_qwen38_family_conv import load
+from assess_qwen38_later_family_live import assess, check
+from assess_qwen38_conv_arithmetic import digest
+from assess_qwen38_position15 import read, view_at
+from prepare_qwen38_position15_window import checksum
+
+
+def grade(root):
+    root = root.resolve()
+    old = root.parent / "ie026-q38-l4-convlive-mtp-6e5bdc72"
+    assess(old, "mtp")
+    mf = root / "target/inputs.sha256"
+    check(
+        checksum(mf)
+        == "fbb7c0afe63024abdaddbb963d28d9ec75d7b64aa6db19e37380776f7991a02d",
+        "fresh verifier manifest",
+    )
+    for line in mf.read_text().splitlines():
+        h, p = line.split("  ", 1)
+        check(checksum(Path(p)) == h, "sealed input")
+    stream = json.loads((root / "restored-stream.json").read_bytes())
+    check(
+        (root / "exit-status.txt").read_text().strip() == "0"
+        and not (root / "watchdog-stop").exists()
+        and stream["done"]
+        and stream["finish_events"] == 1
+        and stream["content_chunks"] > 0,
+        "terminal restoration",
+    )
+    cap = root / "capture/mtp"
+    peer = old / "capture/mtp"
+    check(
+        not (cap / "position15-enabled").exists()
+        and read(root / "mtp.json") == read(old / "mtp.json"),
+        "frozen wire or marker",
+    )
+    results = []
+    for rank in (0, 1):
+        for prefix in (
+            "layer1-rank",
+            "layer4-rank",
+            "rank",
+            "layers-rank",
+            "gdn0-rank",
+        ):
+            name = f"{prefix}{rank}.jsonl"
+            trace = read(cap / name)
+            if prefix == "gdn0-rank":
+                packet = view_at(trace, 15)
+                check(
+                    (packet["rank"], packet["step"], packet["positions"])
+                    == (rank, 1, [14, 15]),
+                    "first width4 packet",
+                )
+                for layer in (5, 6):
+                    en = packet["states"].pop(f"layer{layer}_verifier_entry")
+                    ex = packet["states"].pop(f"layer{layer}_verifier_exit")
+                    path = cap / f"rec15-layer{layer}-mtp-rank{rank}.pt"
+                    check(
+                        not path.is_symlink()
+                        and not path.stat().st_mode & 0o077
+                        and 0 < path.stat().st_size < 8 * 1024**2 + 65536,
+                        "private receipt",
+                    )
+                    data = torch.load(path, weights_only=True, map_location="cpu")
+                    check(
+                        (
+                            data["mode"],
+                            data["layer"],
+                            data["rank"],
+                            data["position"],
+                            data["gated"],
+                        )
+                        == ("mtp", layer, rank, 15, False),
+                        "native descriptor",
+                    )
+                    v = data["values"]
+                    slots = list(data["slots"])
+                    check(
+                        len(slots) == len(set(slots)) == 4 and min(slots) > 0,
+                        "four owned slots",
+                    )
+                    ce, qkv = load(root, "mtp", layer, rank)
+                    check(
+                        ce["accepted"] == 1
+                        and ce["verifier_offset"] == 1
+                        and list(ce["current"].shape) == [5120]
+                        and list(ce["history"].shape) == [5120, 3]
+                        and list(ce["weight"].shape) == [5120, 4]
+                        and ce["bias"] is None,
+                        "conv descriptor",
+                    )
+                    words = [digest(v[k][1]) for k in ("q", "k", "v")]
+                    check(
+                        words == [digest(x) for x in qkv]
+                        and en
+                        == dict(
+                            slot=slots[0],
+                            accepted=1,
+                            offset=1,
+                            packet=digest(v["packet_entry"]),
+                            qkv=words,
+                            a=digest(v["a"]),
+                            b=digest(v["b"]),
+                        )
+                        and ex
+                        == dict(
+                            slots=slots,
+                            effective=digest(v["entry_state"]),
+                            next=digest(v["next_state"]),
+                            core=digest(v["native_output"][1]),
+                        ),
+                        "packet entries, slots or outputs",
+                    )
+                    if layer == 5:
+                        historic, parts = load(old, "mtp", layer, rank)
+                        check(
+                            all(
+                                torch.equal(ce[k], historic[k])
+                                for k in ("current", "history", "weight")
+                            )
+                            and words == [digest(x) for x in parts],
+                            "retained layer-five raw",
+                        )
+                    results.append(
+                        dict(
+                            layer=layer,
+                            rank=rank,
+                            entry=ex["effective"],
+                            next=ex["next"],
+                            output=ex["core"],
+                        )
+                    )
+            check(trace == read(peer / name), "frozen worker transcript " + name)
+    for layer in (5, 6):
+        check(
+            len(list(cap.glob(f"rec15-layer{layer}-*.pt"))) == 2
+            and len(list(cap.glob(f"conv-l{layer}-*.pt"))) == 2,
+            "unexpected inventory",
+        )
+    return results
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    a = p.parse_args()
+    print(json.dumps(grade(a.root), indent=2))
