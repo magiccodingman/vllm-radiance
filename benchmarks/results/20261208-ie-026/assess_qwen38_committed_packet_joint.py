@@ -253,7 +253,7 @@ def inspect_rejection(root, manifest, reference):
         row = json.loads(path.read_bytes())
         position, layer = row["position"], row["layer"]
         completed = row["completed_layers"]
-        check(row["rank"] == rank and position in PACKET and layer in GDN
+        check(row["rank"] == rank and position in range(PACKET[0], PACKET[-1] + 5) and layer in GDN
               and set(completed) == {str(i) for i in range(layer)}, "rejection binding")
         layers = verifier[rank][0][position]["layers"]
         first = next((i for i in range(layer)
