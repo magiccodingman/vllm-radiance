@@ -160,19 +160,20 @@ def gdn_tap(prefix, stage, value, *, weight=None):
     _gdn_count[layer] += 1
 
 
-def intervene_layer2_qkvz(prefix, operand, output, weight):
+def intervene_gdn_qkvz(prefix, operand, output, weight):
     """Replace one authenticated focal QKVZ span using installed certified arithmetic."""
-    if _gdn_scope is None or ".layers.2." not in "." + prefix:
+    if _gdn_scope is None:
         return
     root, rows, _, _, start, layer = _gdn_scope
-    if layer != 2 or not (root / "qsa-layer2-gdn-qkvz-intervene-enabled").is_file() or rows == 2168:
+    if (layer not in (2, 4) or f".layers.{layer}." not in "." + prefix or rows == 2168
+            or not (root / f"qsa-layer{layer}-gdn-qkvz-intervene-enabled").is_file()):
         return
     import torch
     from bf16_experimental_backend import PreparedProjection
     from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
 
     rank = torch.distributed.get_rank()
-    path = root / f"layer2-gdn-qkvz-plan-rank-{rank}.json"
+    path = root / f"layer{layer}-gdn-qkvz-plan-rank-{rank}.json"
     if path.is_symlink() or path.stat().st_size > 64 * 1024:
         raise ValueError("GDN QKVZ intervention receipt outside its bounds")
     receipt = json.loads(path.read_bytes())
@@ -194,7 +195,7 @@ def intervene_layer2_qkvz(prefix, operand, output, weight):
     descriptors = {size: Descriptor(CertifiedArithmetic.STAGED, 6144, 2048, fallback_capacity=size * 6144 // 8)
                    for size in sizes}
     workspace = sum(desc.workspace_bytes(size) for size, desc in descriptors.items())
-    if workspace > 128 * 1024**2 or _gdn_count[2] > 72:
+    if workspace > 128 * 1024**2 or _gdn_count[layer] > 72:
         raise ValueError("GDN QKVZ intervention exceeds its scratch or event bound")
     weight = weight.contiguous()
     plans = {size: PreparedProjection(desc, weight, size) for size, desc in descriptors.items()}
@@ -208,12 +209,18 @@ def intervene_layer2_qkvz(prefix, operand, output, weight):
     expected = receipt["canonical_focal_sha256"]
     if mix_digest(canonical) != expected:
         raise ValueError("GDN QKVZ intervention differs from certified offline output")
+    peer = mix_digest(output[:start]) if start else None
     output[start:start + FOCAL_PROMPT_SPAN].copy_(canonical)
-    if mix_digest(output[start:start + FOCAL_PROMPT_SPAN]) != expected:
+    if (mix_digest(output[start:start + FOCAL_PROMPT_SPAN]) != expected
+            or (start and mix_digest(output[:start]) != peer)):
         raise ValueError("GDN QKVZ intervention readback failed")
-    with (root / f"layer2-gdn-qkvz-intervention-rank-{rank}.jsonl").open("a") as out:
+    with (root / f"layer{layer}-gdn-qkvz-intervention-rank-{rank}.jsonl").open("a") as out:
         print(json.dumps({"rank": rank, "rows": rows, "start": start,
                           "canonical_focal_sha256": expected, "planned_workspace_bytes": workspace}), file=out)
+
+
+# Older staged GDN source overlays import the original entry point.
+intervene_layer2_qkvz = intervene_gdn_qkvz
 
 
 def history_fingerprints(value, start, span):
