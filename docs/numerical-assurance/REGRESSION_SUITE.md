@@ -131,3 +131,31 @@ native prefill geometry, unpadded decode steps, and visibility of
 returned-logprob differences even when the token IDs match. To
 exercise actual graph dispatch, run the matched hardware panel in
 [model qualification](MODEL_QUALIFICATION.md).
+
+### Cross-layer GDN convolution replay
+
+Use the [later-layer capture stage](../../benchmarks/results/20261208-ie-026/stage_qwen38_next_conv.py)
+when an authenticated decoder trace shows the same GDN failure signature
+at a later site. This experimental stage reuses the private convolution
+collector. It preserves the earlier interventions and adds observations
+at layers 4 and 5. Keep the previously passing controls and the marked
+position attached to the same worker configuration and image.
+
+1. Admit the target with `assess_qwen38_later_conv.py CONTRACT TARGET`
+   before launching the verifier. If any frozen wire changes, retain
+   the failure and stop the capture sequence.
+2. Admit the pair with
+   `assess_qwen38_later_conv.py CONTRACT TARGET VERIFIER`. The primary
+   layer must retain identical raw operands and the historical distinct
+   outputs. The additional layer may already have divergent inputs.
+3. Run `replay_qwen38_family_conv.py TARGET VERIFIER RANK --layer4-contract CONTRACT`
+   for each rank inside the matching installed image. Mount the sealed
+   archives read-only at the paths recorded in their manifests. Require
+   exact reproduction of both native routes before interpreting the
+   single-row R4D comparison.
+
+Use the guarded GPU fence for the capture and replay. Publish the
+fingerprints, dimensions and comparison outcomes. Retain tensors in
+private scratch. Interpret a replay on one role's operands as a
+controlled arithmetic comparison, even if the roles had different
+inputs in the live request.
