@@ -138,3 +138,28 @@ def test_sealed_prefill_requires_complete_focal_span_and_excludes_peer():
         sealed_prefill_bounds([focal, peer], owner[:-1] + [12304] + other, [0, 1424, 2846], plan, **policy)
     with pytest.raises(ValueError, match="query spans"):
         sealed_prefill_bounds([focal, peer], owner + other, [0, 2847, 2846], plan, **policy)
+
+
+def test_fixed_norm_qwen38_probe_admits_only_measured_geometry(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    torch = pytest.importorskip("torch")
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "native/stock_order"))
+    from fixed_gdn_norm import supports_fixed_norm
+
+    norm = SimpleNamespace(weight=torch.empty(128, dtype=torch.bfloat16),
+                           group_size=None, bias=None, norm_before_gate=True,
+                           activation="silu")
+    for tokens in (1, 4):
+        sample = torch.empty(tokens, 24, 128, dtype=torch.bfloat16)
+        assert not supports_fixed_norm(norm, sample, sample)
+        assert supports_fixed_norm(norm, sample, sample, qwen38_probe=True)
+
+    unmeasured = torch.empty(2, 24, 128, dtype=torch.bfloat16)
+    assert not supports_fixed_norm(norm, unmeasured, unmeasured, qwen38_probe=True)
+    norm.activation = "sigmoid"
+    assert not supports_fixed_norm(norm, sample, sample, qwen38_probe=True)
+    qwen4 = torch.empty(4, 16, 128, dtype=torch.bfloat16)
+    assert supports_fixed_norm(norm, qwen4, qwen4)
+    assert not supports_fixed_norm(norm, qwen4, qwen4, qwen38_probe=True)
