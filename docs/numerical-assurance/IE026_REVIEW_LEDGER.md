@@ -1473,3 +1473,17 @@ The guard refused subsequent mutation. Health and streaming passed
 after restoration and the lease was released. Position-18 gate
 projection and normalization need matched operand evidence before
 extending a shared correction. End-to-end scored parity remains open.
+
+The [position-18 layer-10 comparison](../../benchmarks/results/20261208-ie-026/qwen38-committed18-layer10-norm.json)
+verified the same mechanism at a second committed position and layer.
+Both ranks had exact normalization hidden inputs, residuals, weights
+and returned sums. Only index 3973 of the normalized output differed.
+The unrounded FP64 reference matched serial in all 5,120 words on both
+ranks. Only rank 1's downstream gate projection differed at this row.
+The passive capture preserved the previous position-17 intervention
+and both reference wires, then restored the endpoint and released its
+lease. A first observer run stopped because its lexical state collided
+with the older probe. The namespaced stager and registered CPU test
+cover that instrumentation defect. The next causal run retains the
+position-17 correction and applies the fused FP64 operation only to
+the independently authenticated position-18 row at layer 10.

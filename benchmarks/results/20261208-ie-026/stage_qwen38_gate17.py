@@ -109,7 +109,7 @@ APPLY_HOOK = """
 """
 
 
-def sealed_norm_refs(capture):
+def sealed_norm_refs(capture, position, layer):
     import hashlib
     import torch
 
@@ -120,19 +120,20 @@ def sealed_norm_refs(capture):
     for rank in (0, 1):
         rows = {}
         for link in ("control", "mtp"):
-            path = capture.with_name(f"{capture.name}-{link}") / f"capture/{link}/norm17-l14-rank{rank}.pt"
+            path = capture.with_name(f"{capture.name}-{link}") / f"capture/{link}/norm{position}-l{layer}-rank{rank}.pt"
             row = torch.load(path, map_location="cpu", weights_only=True)
             if (row["rank"], row["role"], row["packet"]) != (
-                rank, link, [17] if link == "control" else [17, 18, 19, 20]
+                rank, link, [position] if link == "control" else [17, 18, 19, 20]
             ):
                 raise ValueError("wrong RMSNorm reference capture")
             rows[link] = row["operands"]
         a, b = rows["control"], rows["mtp"]
-        stock = {key: digest(b[key][0]) for key in ("hidden", "residual", "added")}
+        focal = position - 17
+        stock = {key: digest(b[key][focal]) for key in ("hidden", "residual", "added")}
         if any(digest(a[key][0]) != value for key, value in stock.items()) \
                 or digest(a["weight"]) != digest(b["weight"]):
             raise ValueError("RMSNorm reference operands do not match")
-        stock.update(weight=digest(b["weight"]), stock=digest(b["normalized"][0]))
+        stock.update(weight=digest(b["weight"]), stock=digest(b["normalized"][focal]))
         expected = digest(a["normalized"][0])
         if stock["stock"] == expected:
             raise ValueError("RMSNorm causal reference lacks stock discrepancy")
@@ -155,8 +156,8 @@ def specialize_probe(body, position, layer):
 def stage(root, source, manifest, role, norm=False, apply_reference=None, position=17, layer=14):
     if position not in range(17, 21) or layer not in range(64) or layer % 4 == 3:
         raise ValueError("probe requires a GDN site in the authenticated packet")
-    if apply_reference is not None and (position, layer) != (17, 14):
-        raise ValueError("focal substitution is sealed to position 17, layer 14")
+    if apply_reference is not None and (position, layer) not in {(17, 14), (18, 10)}:
+        raise ValueError("focal substitution requires a qualified position and layer")
     if apply_reference is not None and not (norm and role == "mtp"):
         raise ValueError("RMSNorm apply requires the isolated MTP norm lane")
     source_manifest = source / "target/inputs.sha256"
@@ -175,18 +176,32 @@ def stage(root, source, manifest, role, norm=False, apply_reference=None, positi
     source_text = file.read_text()
     additions = []
     if apply_reference is not None:
+        symbol = f"NORM_CAUSAL_P{position}_L{layer}"
+        application = APPLY_HOOK.replace("NORM17_CAUSAL_REFS", symbol)
+        if position != 17:
+            application = application.replace("norm17-applied", f"norm{position}-applied")
+            application = application.replace("layer=14", f"layer={layer}")
+            for name in ('norm_inputs["hidden"]', 'norm_inputs["residual"]',
+                         "normalized", "added", "_args[0]", "_args[1]", "output", "replacement"):
+                application = application.replace(f"{name}[0]", f"{name}[{position - 17}]")
+            application = application.replace(
+                "torch.equal(replacement[1:], normalized[1:])",
+                f"torch.equal(replacement[:{position - 17}], normalized[:{position - 17}]) "
+                f"and torch.equal(replacement[{position - 16}:], normalized[{position - 16}:])",
+            )
         body = once(body, "                stack.callback(layer.input_layernorm.register_forward_pre_hook",
-                    APPLY_HOOK + "\n                stack.callback(layer.input_layernorm.register_forward_pre_hook")
-        source_text += f"\nNORM17_CAUSAL_REFS = {sealed_norm_refs(apply_reference)!r}\n"
+                    application + "\n                stack.callback(layer.input_layernorm.register_forward_pre_hook")
+        source_text += f"\n{symbol} = {sealed_norm_refs(apply_reference, position, layer)!r}\n"
         kernel = root / "target/radiance_norm17_screen.py"
-        shutil.copy2(Path(__file__).with_name("replay_qwen38_norm17.py"), kernel)
-        launch = root / "target/launch.sh"
-        launch.write_text(once(
-            launch.read_text(), ' -e ROCR_VISIBLE_DEVICES=0,1',
-            ' -v "$r/target/radiance_norm17_screen.py:/opt/vllm/lib/python3.12/site-packages/radiance_norm17_screen.py:ro"'
-            ' -e ROCR_VISIBLE_DEVICES=0,1',
-        ))
-        additions.append(kernel)
+        if not kernel.exists():
+            shutil.copy2(Path(__file__).with_name("replay_qwen38_norm17.py"), kernel)
+            launch = root / "target/launch.sh"
+            launch.write_text(once(
+                launch.read_text(), ' -e ROCR_VISIBLE_DEVICES=0,1',
+                ' -v "$r/target/radiance_norm17_screen.py:/opt/vllm/lib/python3.12/site-packages/radiance_norm17_screen.py:ro"'
+                ' -e ROCR_VISIBLE_DEVICES=0,1',
+            ))
+            additions.append(kernel)
     probe = specialize_probe(body, position, layer)
     staged = once(source_text, anchor, probe + anchor)
     compile(staged, str(file), "exec")
