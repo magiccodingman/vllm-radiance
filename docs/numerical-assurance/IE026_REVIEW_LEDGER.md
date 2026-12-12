@@ -1619,3 +1619,13 @@ reach the selected runner. A later fresh discriminator requires
 verified device health and the existing guarded exclusive lease.
 Preserve the failed trace and avoid interpreting an empty range as a
 pre-forward device fault.
+
+The first V2 profiler attempt, `ie026-flash-next-v2-roctx-dMQZHRHN`,
+loaded the checkpoint, completed warmup and reached the archived replay
+driver. That driver failed before its first HTTP request because
+the scratch staging omitted the `witness/` directory. This is a
+fixture-staging failure. It provides no evidence about device dispatch
+or the fresh request failure. The clean retry scratch directory,
+`ie026-flash-next-v2-roctx-retry-Hy1VY3u3`, includes all three archived
+fixtures and seals their hashes with the launch inputs. Its preflight
+authenticates the fixtures before changing endpoint state.
