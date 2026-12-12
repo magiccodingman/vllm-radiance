@@ -446,3 +446,21 @@ The first submitted grouped wave ran the focal prefill separately from
 its peer. The scoped readback retains the two actual mixed repeats.
 Require observed batch geometry before counting a submitted grouped wave.
 The original experimental endpoint was restored and the lease released.
+
+### Recurrence on the layer-four MLP
+
+On the AMD Qwen4 checkpoint at M2164/M2292, stock replay reproduced
+1,255 disputed BF16 words across an identical focal input on each TP2
+rank. The scoped live substitution then made the downstream layer-four
+MLP input exact in both observed mixed waves. The MLP output still
+differed in 33 of 34 blocks and all 32 selected focal log probabilities
+differed. See the [isolated replay](../../benchmarks/results/20261208-ie-026/a12-layer4-mlp-hc-full-reference.json)
+and [live readback](../../benchmarks/results/20261208-ie-026/a12-layer4-mlp-hc-joint.json).
+
+For a new site, first compare the normalized and post-SiLU focal
+operands and verify the actual grouped geometry on both ranks.
+The [geometry-aware assessor](../../benchmarks/results/20261208-ie-026/assess_qwen4_prefill_boundary.py)
+accepts a required mixed width and reports chronological sweep indices.
+It distinguishes separately scheduled requests from actual mixed waves.
+A changed expert output under identical MLP inputs warrants separate
+router, selected-expert, shared-expert and reduction checks.
