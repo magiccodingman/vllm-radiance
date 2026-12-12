@@ -1955,3 +1955,19 @@ differed from the verifier. The next discriminator is the effective
 recurrent entry and the native serial versus grouped update with the
 convolution output held equal. Endpoint health and streaming
 restoration passed, and the GPU lease was released.
+
+The [held-out recurrence capture and native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-recurrent-native.json)
+reproduced both frozen wires and all rank traces. After the live
+convolution substitution, recurrent Q/K/V, gates, parameters, and
+effective entry state matched. The serial `dt_bias` uses BF16 storage
+and the grouped path consumes the exact FP32 widening. The grader
+records both dtypes and verifies the values after widening. Neither
+rank showed an entry-state difference. On the identical inputs,
+375/3,072 and 233/3,072 BF16 core words differed for ranks 0 and 1,
+respectively. Both native routes reproduced their observed output
+and next state. The first R4D row reproduced the native four-row
+packet when isolated, including when initialized from the serial
+entry. This isolates the remaining layer-zero difference to recurrent
+execution at this geometry. It supports a live joint convolution
+and recurrence test on the same witness. Both runs restored the
+experimental endpoint and released the lease.

@@ -1,0 +1,311 @@
+{
+  "capture": {
+    "run": "ie026-q38-holdout-recurrent-EndPJ0gJ",
+    "serial_reference": "ie026-q38-holdout-conv-live-VWvqqrh6",
+    "verifier_reference": "ie026-q38-holdout-conv-KRnbtLRZ",
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 375,
+          "max_abs": 0.00390625
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 393137,
+          "max_abs": 0.024339675903320312
+        }
+      },
+      {
+        "rank": 1,
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 233,
+          "max_abs": 0.000030517578125
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 392102,
+          "max_abs": 0.00795888900756836
+        }
+      }
+    ]
+  },
+  "native_run": "ie026-q38-holdout-recurrent-native-8nS5i5yh",
+  "replay": {
+    "capture": "private",
+    "ranks": [
+      {
+        "rank": 0,
+        "native_grouped_exact": true,
+        "first_grouped_row_isolation_exact": true,
+        "effective_entry_exact": true,
+        "grouped_with_serial_entry": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "next_state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "serial_and_r4d": {
+          "unrounded_packed_candidate": false,
+          "fp64": {
+            "rounded_beta": {
+              "serial_output": {
+                "exact": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0
+              },
+              "serial_state": {
+                "exact": false,
+                "max_abs": 0.0000019073486328125,
+                "relative_l2": 5.515880163361922E-8
+              },
+              "r4d_output": {
+                "exact": false,
+                "max_abs": 0.00390625,
+                "relative_l2": 0.0013087105267406145
+              },
+              "r4d_state": {
+                "exact": false,
+                "max_abs": 0.024339675903320312,
+                "relative_l2": 0.0006117204385932727
+              }
+            },
+            "unrounded_beta": {
+              "serial_output": {
+                "exact": false,
+                "max_abs": 0.00390625,
+                "relative_l2": 0.0013082985461439736
+              },
+              "serial_state": {
+                "exact": false,
+                "max_abs": 0.024335861206054688,
+                "relative_l2": 0.0006117350892729726
+              },
+              "r4d_output": {
+                "exact": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0
+              },
+              "r4d_state": {
+                "exact": false,
+                "max_abs": 0.000003814697265625,
+                "relative_l2": 6.929584030661354E-8
+              }
+            }
+          },
+          "serial_replay": {
+            "output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "r4d": {
+            "1": {
+              "verifier_output_exact": true,
+              "output_vs_native": {
+                "exact": false,
+                "max_abs": 0.00390625,
+                "relative_l2": 0.0013087105267406145
+              },
+              "state_vs_native": {
+                "exact": false,
+                "max_abs": 0.024339675903320312,
+                "relative_l2": 0.0006117233920341294
+              }
+            },
+            "4": {
+              "verifier_output_exact": true,
+              "output_vs_native": {
+                "exact": false,
+                "max_abs": 0.00390625,
+                "relative_l2": 0.0013087105267406145
+              },
+              "state_vs_native": {
+                "exact": false,
+                "max_abs": 0.024339675903320312,
+                "relative_l2": 0.0006117233920341294
+              }
+            }
+          },
+          "r4d_width_output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "r4d_width_state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        }
+      },
+      {
+        "rank": 1,
+        "native_grouped_exact": true,
+        "first_grouped_row_isolation_exact": true,
+        "effective_entry_exact": true,
+        "grouped_with_serial_entry": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "next_state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "serial_and_r4d": {
+          "unrounded_packed_candidate": false,
+          "fp64": {
+            "rounded_beta": {
+              "serial_output": {
+                "exact": false,
+                "max_abs": 1.1641532182693481E-10,
+                "relative_l2": 2.6168525332784192E-11
+              },
+              "serial_state": {
+                "exact": false,
+                "max_abs": 9.5367431640625E-7,
+                "relative_l2": 4.973668307267639E-8
+              },
+              "r4d_output": {
+                "exact": false,
+                "max_abs": 0.000030517578125,
+                "relative_l2": 0.000012163194055965313
+              },
+              "r4d_state": {
+                "exact": false,
+                "max_abs": 0.00795888900756836,
+                "relative_l2": 0.00017068569662095193
+              }
+            },
+            "unrounded_beta": {
+              "serial_output": {
+                "exact": false,
+                "max_abs": 0.000030517578125,
+                "relative_l2": 0.000012163194226773443
+              },
+              "serial_state": {
+                "exact": false,
+                "max_abs": 0.007959842681884766,
+                "relative_l2": 0.00017068746885884028
+              },
+              "r4d_output": {
+                "exact": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0
+              },
+              "r4d_state": {
+                "exact": false,
+                "max_abs": 0.000003814697265625,
+                "relative_l2": 8.367132327406719E-8
+              }
+            }
+          },
+          "serial_replay": {
+            "output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "r4d": {
+            "1": {
+              "verifier_output_exact": true,
+              "output_vs_native": {
+                "exact": false,
+                "max_abs": 0.000030517578125,
+                "relative_l2": 0.00001216319405576826
+              },
+              "state_vs_native": {
+                "exact": false,
+                "max_abs": 0.00795888900756836,
+                "relative_l2": 0.00017068231903075222
+              }
+            },
+            "4": {
+              "verifier_output_exact": true,
+              "output_vs_native": {
+                "exact": false,
+                "max_abs": 0.000030517578125,
+                "relative_l2": 0.00001216319405576826
+              },
+              "state_vs_native": {
+                "exact": false,
+                "max_abs": 0.00795888900756836,
+                "relative_l2": 0.00017068231903075222
+              }
+            }
+          },
+          "r4d_width_output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "r4d_width_state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}
