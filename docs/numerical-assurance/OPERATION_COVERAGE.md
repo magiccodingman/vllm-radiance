@@ -100,3 +100,12 @@ the effective entry state still matched. Layer 2 remained passive because
 the changed upstream result produced a new operand set. Any recurrence
 extension must qualify native output and next state independently before
 changing the serving slot.
+
+The [two-site joint live trial](../../benchmarks/results/20261208-ie-026/qwen38-pos15-family-joint-live.json)
+also recovered the complete layer-1 decoder boundary. After both sites
+aligned, the passive layer-2 convolution inputs matched the previously
+sealed verifier inputs on both ranks. This supplies the live input gate
+that the earlier replay lacked. A layer-2 trial can reference the existing
+verifier convolution output and independently check the actual serial
+cache update. Its recurrent path still needs the effective state and
+output verified after convolution alignment.
