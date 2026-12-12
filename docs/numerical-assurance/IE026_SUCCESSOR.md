@@ -166,3 +166,38 @@ a future isolated dispatch comparison, with no correctness result for
 the BF16 PLE, HC-up or recurrent descriptors here. No dependency change
 is supported by this focused refresh. Identify the actual differing
 layer-one operation before widening any candidate screen.
+
+## A12 upstream check for the layer-four MLP projection
+
+On December 11, 2026, the question was whether a merged change could
+restore the same BF16 HC-up result for the same focal post-SiLU rows on
+gfx1201 at M2164 and M2292, K256 and N8192. Both tested ranks reproduced
+the original stock output independently at each execution geometry.
+
+| Public repository | Change since the previous check |
+| --- | --- |
+| vLLM | [12 commits through 9514440](https://github.com/vllm-project/vllm/compare/46d586a3fd4a1cfbde1e340c85cb19b230c2d7de...9514440d4bf4d21cc298be91c129a650a9f0bb80) |
+| AITER | [2 commits through 4c2ce9d](https://github.com/ROCm/aiter/compare/3c05286b9f44b323b9deda159fa6aa75b04b290a...4c2ce9de7a8d8f47bc600e9649a19dc81dab865d) |
+| ROCm libraries | [12 commits through c249dea](https://github.com/ROCm/rocm-libraries/compare/63ee35e28de9dcaac38404f64392e738855dd24e...c249dea17f06dc142ef3cb54271631f245018471) |
+| Triton and Transformers | Heads remained at [04c0c16](https://github.com/triton-lang/triton/commit/04c0c16f55253485b3f3575e642e73387a9f6d73) and [228fb45](https://github.com/huggingface/transformers/commit/228fb4590c2bb124b01671631881fe1e2b120884). |
+
+The closest merged ROCm change removes Qwen4's torch.compile registration.
+Its large-M HyperConnection path still calls
+`rocm_unquantized_gemm_impl(lowrank, w_up)`. The fused HC-up kernel
+enabled above 32 rows by a separate change applies to NVIDIA SM12x.
+The processed-logprob fix changes sampler arithmetic after model execution.
+None of these changes establishes parity for the captured projection.
+[ROCm implementation at e3fd93c](https://github.com/vllm-project/vllm/commit/e3fd93ca17312c655fc8cdea560f22f44037385b)
+· [NVIDIA HC-up change](https://github.com/vllm-project/vllm/pull/73348)
+· [Processed-logprob fix](https://github.com/vllm-project/vllm/pull/68569)
+
+The open RDNA4 HC proposal admits at most four rows and depends on an
+open AITER kernel. The RDNA4 skinny-GEMM default proposal also concerns
+decode. The current batch-invariance guide lists AMD gfx90a, gfx942 and
+gfx950. Keep the experimental stack pinned and use the matched causal
+readback to measure the downstream effect on gfx1201. This source review
+made no hardware qualification claim.
+[vLLM HC proposal](https://github.com/vllm-project/vllm/pull/72088/commits/8ca823dd4a320bac665ef612741fe88e5e783668)
+· [AITER dependency](https://github.com/ROCm/aiter/pull/9307/commits/bd2b1b565c7d8936765142eae9fdd5d708fe7558)
+· [Skinny-GEMM proposal](https://github.com/vllm-project/vllm/pull/72063)
+· [vLLM batch-invariance support](https://github.com/vllm-project/vllm/blob/9514440d4bf4d21cc298be91c129a650a9f0bb80/docs/features/batch_invariance.md)
