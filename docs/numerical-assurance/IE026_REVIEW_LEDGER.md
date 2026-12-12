@@ -691,3 +691,32 @@ unmarked wire, per-layer stock/paged words and final hidden/logit/token
 evidence, stop on any missing or changed gate, and restore the original
 endpoint. The earlier two-layer intervention first diverged at layer 11 and
 lost 10/48 target tokens. It does not predict an all-layer serving pass.
+
+### Qwen4 layer-two QKVZ live discriminator preparation
+
+The [temporary hook](../../benchmarks/results/20261208-ie-026/dense_qkvz_substitution.py)
+is gated on the authenticated dense-HC trajectory from `MV5BUXLd`. It checks
+the complete packed BF16 input and stock output, rank-local weight bytes,
+TP2, geometry, focal placement and wave order before computing. The 512-row
+staged kernel and tail use the same descriptor and repair capacity as the
+offline replay. Candidate focal hashes must match the [full-word CPU
+reference](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-dense-cpu.json)
+before copying. The four-peer M2168 bypass executes neither the candidate nor
+a copy. Matched mixed waves retain the 128 stock peer rows. The no-op arm
+computes the same candidate and leaves every stock output word intact.
+
+For separate fresh no-op and intervention windows, use the [stager](../../benchmarks/results/20261208-ie-026/stage_dense_qkvz_substitution.py)
+with the original `MV5BUXLd/hooks/gdn.py` and mount the helper next to the
+existing observer. The staged GDN SHA-256 is
+`05bf56ec94902d69b2625f5a2dd8945b3b85cdfbea28fd74c1453ff056e529be`.
+Preserve the original observer, replay-verified package pins, same seven
+upstream interventions, native first-pair admission and endpoint guards.
+Enable the diagnostic after readiness with an expiring
+`observations/dense-qkvz-substitution.json` containing `mode` (`noop` or
+`apply`), both independent references in rank order under `reference`, and
+an integer `expires_unix` within the next 1,500 seconds. Each worker
+holds its original arm constant. Require all twelve rank/wave receipts.
+Existing raw top-level QKVZ observation is taken **before** substitution.
+Use post-copy and peer hashes and downstream recurrence, decoder and wire
+evidence for causality. Require frozen six-wire, boundary and schedule
+equivalence in the no-op arm before considering an intervention.
