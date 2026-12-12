@@ -114,6 +114,18 @@ history blocks affected. This is another witness for the same HC-up
 operation family. The live test still had 30 differing focal selected
 scores and two accepted mixed repeats out of three submissions.
 
+A shared HC-up diagnostic can test further sites without deriving a
+per-site word substitution in advance. Reuse the screened K16/N64
+partitioned exact operator behind one opt-in hook at the shared combine
+projection. Bind the manifest to the checkpoint weight, site, rank and
+observed focal packing. Require byte-identical focal-only and full-pack
+outputs, including padded tails, before using the focal-only route.
+Keep frozen peer, no-op and wrong-history controls. A passing isolated
+operator screen establishes numerical evidence and cost for the named
+descriptor. Graph execution, grouped admission and model-wide scores
+require their own evidence. The current packaged certified-prefill
+callback has separate admission and operator contracts.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
