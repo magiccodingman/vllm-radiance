@@ -34,3 +34,22 @@ endpoint's clean restoration used a different profile, so it cannot
 identify which graph, cache or speculation choice triggered the fault.
 Preserve the failed baseline and vary one setting at a time.
 [Matched base control](../../benchmarks/results/20261208-ie-026/base-startup-control.json).
+
+## A marked target and an ordinary target gave different answers
+
+On a 48-token Qwen3.8 fixture, the all-layer attention intervention
+recovered every ordinary target token. Selected-token scores still differed
+at 47 positions. Against the separately recorded instrumented target, the
+first two selected scores and top-five score maps matched, and the first
+score difference occurred at output index 2 (logical position 15). The
+instrumented target itself first differed from the ordinary target in token
+identity at index 39.
+
+Keep the ordinary target response, the instrumented target response, and
+the candidate response as separate artifacts. When comparing logits, align
+the logical position and consumed token history, accounting for rejected
+speculative rows. When comparing serving behavior, retain the whole wire
+response, including scores. The focal full-logit match at position 14
+established neither later-position parity nor equivalence to ordinary serving.
+[All-layer control](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-paged.json)
+and [position-aligned comparison](../../benchmarks/results/20261208-ie-026/qwen38-mtp-all-layer-tail.json).
