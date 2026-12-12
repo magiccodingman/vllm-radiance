@@ -3,9 +3,9 @@
 
 def band_site(prefix):
     f = ROLL.get()
-    if f is None or f["role"] != "mtp" or f["packet"] != [17, 18, 19, 20]:
+    if f is None or f["role"] != "mtp" or f["packet"] != BAND_PACKET:
         return None
-    if f["indices"] != [0, 1, 2, 3]:
+    if f["indices"] != BAND_SELECTED:
         raise ValueError("not a complete selected band")
     parts = prefix.split(".")
     if (
@@ -32,7 +32,7 @@ def band_before(prefix, storage, mixed, weight, bias, ssm, sidx, cu, accepted):
         or min(slots) <= 0
         or max(slots) >= min(len(ssm), len(storage))
         or cu.tolist() != [0, 4]
-        or accepted.flatten().tolist() != [3]
+        or accepted.flatten().tolist() != [BAND_ACCEPTED]
         or tuple(ssm.shape[1:]) != (24, 128, 128)
         or ssm.dtype != torch.float32
         or tuple(storage.shape[1:]) != (5120, 6)
@@ -43,8 +43,8 @@ def band_before(prefix, storage, mixed, weight, bias, ssm, sidx, cu, accepted):
         or "_band" in f
     ):
         raise ValueError("unbound packet entry")
-    conv, read_slot, _, column = locate_state(0, [0, 4], [slots], accepted=[3])
-    if column != 2 or (conv, read_slot) != (slots[0], slots[2]):
+    conv, read_slot, _, column = locate_state(0, [0, 4], [slots], accepted=[BAND_ACCEPTED])
+    if column != BAND_ACCEPTED - 1 or (conv, read_slot) != (slots[0], slots[column]):
         raise ValueError("unexpected native read selection")
 
     def cp(t):
@@ -81,7 +81,7 @@ def band_after(prefix, q, k, v, a, b, al, dt, ssm, out, sidx, cu, accepted, fuse
         or tuple(sidx.shape) != (1, 4)
         or sidx[0].tolist() != slots
         or cu.tolist() != [0, 4]
-        or accepted.flatten().tolist() != [3]
+        or accepted.flatten().tolist() != [BAND_ACCEPTED]
         or tuple(out.shape) != (4, 24, 128)
     ):
         raise ValueError("unstable packet or fused norm")
@@ -95,7 +95,7 @@ def band_after(prefix, q, k, v, a, b, al, dt, ssm, out, sidx, cu, accepted, fuse
     )
     if size > 2 * 1024**2 - 32768:
         raise ValueError("bounded packet allocation")
-    path = Path(f"/ie026-capture/packet17-20-layer{layer}-rank{r}.pt")
+    path = Path(f"/ie026-capture/packet{BAND_PACKET[0]}-{BAND_PACKET[-1]}-layer{layer}-rank{r}.pt")
     with os.fdopen(
         os.open(path, os.O_WRONLY | os.O_EXCL | os.O_CREAT, 0o600), "wb"
     ) as sink:
@@ -103,11 +103,11 @@ def band_after(prefix, q, k, v, a, b, al, dt, ssm, out, sidx, cu, accepted, fuse
             dict(
                 rank=r,
                 layer=layer,
-                packet=[17, 18, 19, 20],
-                accepted=3,
+                packet=BAND_PACKET,
+                accepted=BAND_ACCEPTED,
                 cu=[0, 4],
                 slots=slots,
-                read_slot=slots[2],
+                read_slot=slots[BAND_ACCEPTED - 1],
                 conv_slot=slots[0],
                 post=post,
                 values=vals,

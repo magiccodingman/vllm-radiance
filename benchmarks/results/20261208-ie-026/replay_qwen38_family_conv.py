@@ -139,7 +139,7 @@ def replay_position16_family(packet_root, joint_root, serial_root):
     result = []
     for cell in cells:
         rank, layer = cell["rank"], cell["layer"]
-        live, packet = load_graded(packet_root, cell)
+        live, packet = load_graded(packet_root, cell, start)
         entry = live["entry"]
         packed, pool = replay_verifier(packet, rank, verify_row=2)
         if (
@@ -202,19 +202,19 @@ def replay_position16_family(packet_root, joint_root, serial_root):
     return result
 
 
-def replay_committed_band(packet_root, joint_root, reference=None, capture_manifest=None):
+def replay_committed_band(packet_root, joint_root, reference=None, capture_manifest=None, start=17):
     """Compare compact GDN against each row of the admitted second packet."""
     from assess_qwen38_committed_packet_capture import grade, load_graded
     from assess_qwen38_conv_arithmetic import digest
     from assess_qwen38_later_family_live import assess
     from replay_qwen38_pos15_packet import verify_committed_packet
 
-    cells = grade(packet_root, reference, capture_manifest)["cells"]
+    cells = grade(packet_root, reference, capture_manifest, start)["cells"]
     assess(joint_root, "control", joint=True)
     templates = [load(joint_root, "control", 5, rank)[0] for rank in (0, 1)]
     result = []
     for cell in cells:
-        packet = load_graded(packet_root, cell)
+        packet = load_graded(packet_root, cell, start)
         rank, layer, accepted = (packet[k] for k in ("rank", "layer", "accepted"))
         v = packet["values"]
         dense, pool = verify_committed_packet(dict(packet, gated=False), rank, accepted, packet["post"])

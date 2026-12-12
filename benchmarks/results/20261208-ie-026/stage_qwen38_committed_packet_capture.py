@@ -8,7 +8,9 @@ from stage_qwen38_pos15_raw import once
 from assess_qwen38_packet_rollover import MANIFEST
 
 
-def stage(root, base=None, source_manifest=None):
+def stage(root, base=None, source_manifest=None, start=17):
+    geometries = {17: (3, [0, 1, 2, 3]), 21: (4, [0])}
+    accepted, selected = geometries[start]
     root = root.resolve()
     if (base is None) != (source_manifest is None):
         raise ValueError("an alternate verifier requires its exact manifest")
@@ -44,9 +46,9 @@ def stage(root, base=None, source_manifest=None):
     m = t / "radiance_gdn_observed.py"
     bs = (
         b.read_text()
-        + "\nBAND_LAYERS="
-        + repr(sites)
-        + "\n"
+        + f"\nBAND_LAYERS={sites!r}\n"
+        + f"BAND_PACKET={list(range(start, start + 4))!r}\n"
+        + f"BAND_ACCEPTED={accepted}\nBAND_SELECTED={selected!r}\n"
         + Path(__file__).with_name("qwen38_committed_packet_capture.py").read_text()
     )
     src = m.read_text()
@@ -91,4 +93,5 @@ if __name__ == "__main__":
     p.add_argument("root", type=Path)
     p.add_argument("--base", type=Path)
     p.add_argument("--source-manifest")
+    p.add_argument("--start", type=int, choices=(17, 21), default=17)
     print(stage(**vars(p.parse_args())))

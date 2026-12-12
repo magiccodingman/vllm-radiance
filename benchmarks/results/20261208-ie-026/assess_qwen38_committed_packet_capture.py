@@ -30,16 +30,18 @@ def check_slots(rec, layer_zero_slots):
     )
 
 
-def load_graded(root, receipt):
+def load_graded(root, receipt, start=17):
+    packet = list(range(start, start + 4))
+    accepted = {17: 3, 21: 4}[start]
     layer, rank = receipt["layer"], receipt["rank"]
     check(layer in GDN and rank in (0, 1), "unregistered descriptor")
-    path = root.resolve() / "capture/mtp" / f"packet17-20-layer{layer}-rank{rank}.pt"
+    path = root.resolve() / "capture/mtp" / f"packet{packet[0]}-{packet[-1]}-layer{layer}-rank{rank}.pt"
     private(path, LIMIT)
     check(checksum(path) == receipt["sha256"], "packet file changed")
     rec = torch.load(path, weights_only=True, map_location="cpu")
     check(
         (rec["rank"], rec["layer"], rec["packet"], rec["accepted"], rec["cu"])
-        == (rank, layer, PACKET, 3, [0, 4]),
+        == (rank, layer, packet, accepted, [0, 4]),
         "role or packet mismatch",
     )
     return rec
@@ -54,7 +56,11 @@ def bind_candidate(reference):
     return bound
 
 
-def grade(root, reference=None, capture_manifest=None):
+def grade(root, reference=None, capture_manifest=None, start=17):
+    packet = list(range(start, start + 4))
+    accepted, step = {17: (3, 2), 21: (4, 3)}[start]
+    observed = packet if start == 17 else packet[:1]
+    check(start == 17 or reference is not None, "later packet requires a sealed reference")
     root = root.resolve()
     check((reference is None) == (capture_manifest is None), "paired capture provenance")
     old = reference or root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ"
@@ -75,7 +81,7 @@ def grade(root, reference=None, capture_manifest=None):
     )
     cap, prior = root / "capture/mtp", old / "capture/mtp"
     check(read(root / "mtp.json") == read(old / "mtp.json"), "full wires")
-    names = {f"packet17-20-layer{l}-rank{r}.pt" for l in GDN for r in (0, 1)}
+    names = {f"packet{packet[0]}-{packet[-1]}-layer{l}-rank{r}.pt" for l in GDN for r in (0, 1)}
     for pattern, extra in (("*.pt", names), ("*.jsonl", set())):
         check(
             {p.name for p in cap.glob(pattern)}
@@ -93,13 +99,13 @@ def grade(root, reference=None, capture_manifest=None):
         (frame,) = [
             f
             for f in read(prior / f"rollover-rank{rank}.jsonl")
-            if f["packet"] == PACKET
+            if f["packet"] == packet
         ]
         check(
             all(
                 (committed[p]["step"], committed[p]["offset"], committed[p]["accepted"])
-                == (2, i, 3)
-                for i, p in enumerate(PACKET)
+                == (step, i, accepted)
+                for i, p in enumerate(observed)
             ),
             "commitment",
         )
@@ -110,10 +116,17 @@ def grade(root, reference=None, capture_manifest=None):
             ),
             "layer-zero successor ownership",
         )
+        if start == 21:
+            (wire,) = partition(read(prior / f"rank{rank}.jsonl"))
+            check(
+                [row["position"] for row in wire[step]["rows"]] == packet
+                and wire[step+1]["rows"][0]["position"] == packet[-1] + 1,
+                "full four-row commitment requires the following scheduler step",
+            )
         for l in GDN:
-            p = cap / f"packet17-20-layer{l}-rank{rank}.pt"
+            p = cap / f"packet{packet[0]}-{packet[-1]}-layer{l}-rank{rank}.pt"
             cell = dict(layer=l, rank=rank, sha256=checksum(p))
-            rec = load_graded(root, cell)
+            rec = load_graded(root, cell, start)
             v, slots = rec["values"], rec["slots"]
             check_slots(rec, frame["state"]["pre"]["slots"])
             shape = dict(
@@ -155,8 +168,9 @@ def grade(root, reference=None, capture_manifest=None):
                 "native layout",
             )
             if l == 0:
+                check(rec["post"] == frame["state"]["post"]["digests"], "layer-zero post state")
                 history = v["history"]
-                for i, pos in enumerate(PACKET):
+                for i, pos in enumerate(observed):
                     row = committed[pos]
                     check(
                         (row["entry"], row["next"])
@@ -183,7 +197,7 @@ def grade(root, reference=None, capture_manifest=None):
                     )
                     history = torch.cat((history[:, 1:], v["mixed"][i, :, None]), dim=1)
             cells.append(cell)
-    return dict(packet=PACKET, accepted=3, raw_bytes=total, cells=cells)
+    return dict(packet=packet, accepted=accepted, raw_bytes=total, cells=cells)
 
 
 if __name__ == "__main__":
@@ -191,4 +205,5 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--capture-manifest")
+    parser.add_argument("--start", type=int, choices=(17, 21), default=17)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
