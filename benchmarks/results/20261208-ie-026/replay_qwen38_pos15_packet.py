@@ -3,7 +3,6 @@
 import argparse, json
 from pathlib import Path
 import torch
-from assess_qwen38_pos15_recurrent import qualify, raw_name
 from assess_qwen38_conv_arithmetic import digest
 from radiance_gdn import recurrent_update
 from vllm.third_party.flash_linear_attention.ops import (
@@ -141,6 +140,8 @@ def verify_committed_packet(packet, rank, accepted, state_digests):
 
 
 def replay_segment(mtp, *, extra=(), manifest=None):
+    from assess_qwen38_pos15_recurrent import raw_name
+
     """Check the authenticated adjacent GDN site packets under the same native runtime."""
     from assess_qwen38_gdn_segment_packet import grade
 
@@ -157,6 +158,8 @@ def replay_segment(mtp, *, extra=(), manifest=None):
 
 
 def replay(control, mtp, rank, layer=0):
+    from assess_qwen38_pos15_recurrent import qualify, raw_name
+
     for mode, root in (("control", control), ("mtp", mtp)):
         qualify(root, mode, layer)
 

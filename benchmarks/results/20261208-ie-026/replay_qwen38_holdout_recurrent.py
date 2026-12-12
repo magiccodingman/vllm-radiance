@@ -1,0 +1,52 @@
+"""Replay the authenticated held-out packet and isolate its first recurrent update."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+
+from assess_qwen38_holdout_recurrent import grade, load, require
+from replay_qwen38_pos15_packet import replay_native_rows
+from replay_qwen38_recurrent import digest, replay, stats
+
+
+def run(root, serial, verifier):
+    authenticated = grade(root, serial, verifier)
+    outcomes = []
+    for row in authenticated["ranks"]:
+        rank = row["rank"]
+        torch.cuda.set_device(rank)
+        require(torch.cuda.get_device_properties(rank).gcnArchName.split(":")[0] == "gfx1201",
+                "native recurrence replay requires gfx1201")
+        require(all(exact for name, exact in row["operands_exact"].items() if name != "entry_state"),
+                "recurrent numerical replay requires matching convolution and gate operands")
+        control = load(root, serial, "control", rank)
+        mtp = load(root, verifier, "mtp", rank)
+        packet = {"values": mtp, "gated": False}
+        grouped, group_pool = replay_native_rows(packet, 0, 4, mtp["entry_state"])
+        require(digest(grouped) == digest(mtp["native_output"])
+                and digest(group_pool[1]) == digest(mtp["next_state"]),
+                "four-row native packet or focal next state did not reproduce")
+        focal, focal_pool = replay_native_rows(packet, 0, 1, mtp["entry_state"])
+        require(digest(focal[0]) == digest(grouped[0]) and digest(focal_pool[1]) == digest(group_pool[1]),
+                "isolating the first verifier row changed its recurrence")
+        reentry, reentry_pool = replay_native_rows(packet, 0, 1, control["entry_state"])
+        serial_result = replay(control, digest(grouped[0]))
+        outcomes.append({
+            "rank": rank,
+            "native_grouped_exact": True,
+            "first_grouped_row_isolation_exact": True,
+            "effective_entry_exact": row["operands_exact"]["entry_state"],
+            "grouped_with_serial_entry": {"output": stats(reentry[0], grouped[0]),
+                                          "next_state": stats(reentry_pool[1], group_pool[1])},
+            "serial_and_r4d": serial_result,
+        })
+    return {"capture": root.name, "ranks": outcomes}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "serial", "verifier"):
+        parser.add_argument(name, type=Path)
+    print(json.dumps(run(**vars(parser.parse_args())), indent=2, allow_nan=False))
