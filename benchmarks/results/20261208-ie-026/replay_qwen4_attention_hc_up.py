@@ -394,11 +394,18 @@ def main():
         parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank, args.site)
     if args.matched_pair and groups[3][0] == 2168:
-        leaf = args.capture / f"hc-up-unplanned-rank-{args.rank}.jsonl"
-        rows = [json.loads(line) for line in leaf.read_text().splitlines()]
-        if rows != [{"rank": args.rank, "rows": 2168, "start": groups[3][1],
-                     "status": "stock-unplanned"}]:
-            raise ValueError("M2168 was not sealed as an unplanned stock observation")
+        if args.site == "layer3-mlp":
+            if groups[3][1] != 4:
+                raise ValueError("unexpected focal placement for the unplanned M2168 wave")
+            # M2168 bypasses the preceding sealed QKV correction. Its stock
+            # output still has to replay exactly, but it cannot supply the
+            # matched-input oracle for this downstream projection.
+        else:
+            leaf = args.capture / f"hc-up-unplanned-rank-{args.rank}.jsonl"
+            rows = [json.loads(line) for line in leaf.read_text().splitlines()]
+            if rows != [{"rank": args.rank, "rows": 2168, "start": groups[3][1],
+                         "status": "stock-unplanned"}]:
+                raise ValueError("M2168 was not sealed as an unplanned stock observation")
     report = {"rank": args.rank, "site": args.site, "geometry": [group[:2] for group in groups]}
     if args.device is not None:
         if args.model is None:
