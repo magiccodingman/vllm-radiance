@@ -92,3 +92,11 @@ descriptor. Each live site still needs an authenticated input, output and
 state transition. The layer-2 replay tests arithmetic on two separate
 operand sets. Its result cannot establish equality of the live layer-2
 trajectories or qualify a recurrent correction at that layer.
+
+The [live layer-1 correction](../../benchmarks/results/20261208-ie-026/qwen38-pos15-family-conv-live.json)
+passed the verifier convolution and cache-update checks on both ranks.
+The first remaining difference moved to the recurrent core while BA and
+the effective entry state still matched. Layer 2 remained passive because
+the changed upstream result produced a new operand set. Any recurrence
+extension must qualify native output and next state independently before
+changing the serving slot.
