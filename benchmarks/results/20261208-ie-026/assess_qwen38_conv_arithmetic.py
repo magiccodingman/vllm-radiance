@@ -55,6 +55,12 @@ def load(root, mode, rank, position):
     hit, = [(frame, frame["positions"].index(position)) for frame in frames if position in frame["positions"]]
     frame, index = hit
     path = folder / f"conv-rank{rank}-pos{position}.pt"
+    return load_frame(path, frame, rank, position, index)
+
+
+def load_frame(path, frame, rank, position, index):
+    if frame["positions"][index] != position or path.is_symlink():
+        raise ValueError("private frame binding mismatch")
     if path.stat().st_size > 1024**2 or path.stat().st_mode & 0o077:
         raise ValueError("private convolution data outside the size or permission bound")
     sample = torch.load(path, map_location="cpu", weights_only=True)
