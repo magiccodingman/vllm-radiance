@@ -53,11 +53,63 @@ ATTENTION_HOOKS = '''
 '''
 
 
+CACHE_HOOK = """
+                        if site == "core":
+                            from vllm.model_executor.layers.attention.attention import get_attention_context
+                            from vllm.v1.attention.ops.paged_attn import PagedAttention
+                            from vllm.v1.attention.ops.chunked_prefill_paged_decode import chunked_prefill_paged_decode
+
+                            metadata, descriptor, cache, _ = get_attention_context(_module.layer_name)
+                            n = len(packet)
+                            end = 17 + n
+                            impl = _module.impl
+                            if (descriptor is not _module
+                                    or type(impl).__name__ != "RocmAttentionImpl"
+                                    or metadata.query_start_loc.tolist() != [0, n]
+                                    or metadata.seq_lens.tolist() != [end]
+                                    or metadata.max_query_len != n or not metadata.causal
+                                    or metadata.block_table.shape[0] != 1
+                                    or len(args) != 3 or args[0].dtype != torch.bfloat16
+                                    or output.dtype != torch.bfloat16
+                                    or args[0].shape[0] != n or output.shape[0] != n
+                                    or not impl.kv_cache_dtype.startswith("fp8")
+                                    or impl.alibi_slopes is not None or impl.sinks is not None
+                                    or impl.sliding_window[0] > 0):
+                                raise ValueError("committed replay attention descriptor changed")
+                            keys, values = PagedAttention.split_kv_cache(
+                                cache, impl.num_kv_heads, impl.head_size)
+                            if (keys.element_size() != 1 or values.element_size() != 1
+                                    or keys.shape[-2] != 2048 or values.shape[-1] != 2048):
+                                raise ValueError("committed replay FP8 cache layout changed")
+                            page = int(metadata.block_table[0, 0])
+                            if not 0 <= page < min(len(keys), len(values)):
+                                raise ValueError("committed replay invalid cache page")
+                            query = args[0].view(n, _module.num_heads, _module.head_size)
+                            result = torch.empty_like(output).view(n, _module.num_heads, _module.head_size_v)
+                            chunked_prefill_paged_decode(
+                                query=query, key=None, value=None, output=result,
+                                kv_cache_dtype=impl.kv_cache_dtype, key_cache=keys, value_cache=values,
+                                block_table=metadata.block_table.repeat(n, 1),
+                                query_start_loc=metadata.query_start_loc.new_tensor(list(range(n + 1))),
+                                seq_lens=metadata.seq_lens.new_tensor(list(range(18, end + 1))),
+                                max_seq_len=end, max_query_len=1,
+                                k_scale=_module._k_scale, v_scale=_module._v_scale,
+                                sliding_window=impl.sliding_window[0], sm_scale=impl.scale, causal=True,
+                            )
+                            stages[site]["cache"] = dict(
+                                length=18, scales=[_module._k_scale.item(), _module._v_scale.item()],
+                                keys=digest(keys.view(torch.uint8)[page, :, :, :18, :].contiguous()),
+                                values=digest(values.view(torch.uint8)[page, :, :, :18].contiguous()),
+                            )
+                            stages[site]["paged"] = fingerprints(result.reshape_as(output), [0])
+"""
+
+
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stage(role, root, verifier_manifest):
+def stage(role, root, verifier_manifest, cache_replay=False):
     source_name, expected = SOURCES[role]
     source = root.parent / source_name
     manifest = source / "target/inputs.sha256"
@@ -72,7 +124,11 @@ def stage(role, root, verifier_manifest):
     (root / f"capture/{role}").mkdir(parents=True, mode=0o700)
     boundary = root / "target/ie026_gdn_boundary.py"
     anchor = '            yield\n        if (\n            set(f["layers"]) != set(range(64))'
-    patched = once(boundary.read_text(), anchor, ATTENTION_HOOKS + anchor)
+    hooks = ATTENTION_HOOKS
+    if cache_replay:
+        site_anchor = '                        if site == "output":'
+        hooks = once(hooks, site_anchor, CACHE_HOOK + site_anchor)
+    patched = once(boundary.read_text(), anchor, hooks + anchor)
     compile(patched, str(boundary), "exec")
     entries = []
     for line in manifest.read_text().splitlines():
@@ -99,4 +155,5 @@ if __name__ == "__main__":
     parser.add_argument("role", choices=SOURCES)
     parser.add_argument("root", type=Path)
     parser.add_argument("verifier_manifest")
+    parser.add_argument("--cache-replay", action="store_true")
     print(stage(**vars(parser.parse_args())))
