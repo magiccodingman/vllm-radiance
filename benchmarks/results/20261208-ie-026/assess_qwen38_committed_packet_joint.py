@@ -1,0 +1,213 @@
+"""Grade all marked rank/site decisions, historical arms, decoder seams and committed scores."""
+
+import argparse
+import json
+from pathlib import Path
+from assess_qwen38_packet_rollover import (
+    bind,
+    grade as previous,
+    read,
+    check,
+    checksum,
+    partition,
+)
+from assess_qwen38_position16_family_joint import wire_panel, bind_p15_slots
+from assess_qwen38_position16_family_capture import GDN, private
+from stage_qwen38_committed_packet_joint import build_contract
+from assess_qwen38_committed_packet_capture import PACKET
+
+
+def grade(root, verifier, native, manifest):
+    base = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
+    previous(base, "control")
+    verify = previous(root.parent / "ie026-q38-packet1720-mtp-G8kx27VZ", "mtp")
+    refs = build_contract(verifier, json.loads(native.read_bytes()))
+    mf = root / "target/inputs.sha256"
+    check(checksum(mf) == manifest, "manifest")
+    for ln in mf.read_text().splitlines():
+        h, p = ln.split("  ", 1)
+        check(checksum(Path(p)) == h, "changed source")
+    cap = root / "capture/control"
+    old = base / "capture/control"
+    stream = json.loads((root / "restored-stream.json").read_bytes())
+    check(
+        (root / "exit-status.txt").read_text().strip() == "0"
+        and not (root / "watchdog-stop").exists()
+        and stream["done"]
+        and stream["finish_events"] == 1
+        and stream["content_chunks"] > 0,
+        "terminal and restored",
+    )
+    a, b = read(root / "control.json"), read(base / "control.json")
+    check(
+        len(a) == len(b) == 16
+        and a[:7] + a[9:] == b[:7] + b[9:]
+        and a[7] == a[8]
+        and a[7]["arm"] == "apply"
+        and a[7]["exact"],
+        "frozen wires/repeats",
+    )
+    for ext, extra in (
+        ("*.pt", set()),
+        ("*.jsonl", {f"correction-band-rank{r}.jsonl" for r in (0, 1)}),
+    ):
+        check(
+            {p.name for p in cap.glob(ext)} == {p.name for p in old.glob(ext)} | extra,
+            "inventory",
+        )
+    for p in old.glob("*.pt"):
+        private(cap / p.name, 8 * 1024**2 + 65536)
+        check(checksum(cap / p.name) == checksum(p), "prior raw changed")
+    report = []
+    for r in (0, 1):
+
+        def get(path, name):
+            return read(path / f"{name}{r}.jsonl")
+
+        for name in (
+            "layer1-rank",
+            "layer4-rank",
+            "position16-rank",
+            "correction16-rank",
+        ):
+            check(get(cap, name) == get(old, name), "frozen prefix " + name)
+        for typ in ("gdn0-rank", "layers-rank", "rank"):
+            a, b = partition(get(cap, typ)), partition(get(old, typ))
+            if typ == "gdn0-rank":
+                for idx in (0, 1):
+                    bind_p15_slots(a[6 + idx], cap, r, idx)
+                    bind_p15_slots(b[6 + idx], old, r, idx)
+            check(
+                len(a) == len(b) == 14
+                and a[:6] + a[8:] == b[:6] + b[8:]
+                and a[6] == a[7],
+                "historical controls " + typ,
+            )
+
+            def prefix(g):
+                return [
+                    x
+                    for x in g
+                    if max(
+                        [v["position"] for v in x["rows"]]
+                        if typ == "rank"
+                        else x["positions"]
+                    )
+                    <= 16
+                ]
+
+            check(
+                prefix(a[6]) == prefix(b[6]) and len(prefix(a[6])) >= 3,
+                "candidate prefix",
+            )
+        # 'rank' is the last transcript above.
+        refwire = partition(read(verifier / "capture/mtp" / f"rank{r}.jsonl"))[0]
+        wire = wire_panel(a[6], refwire)
+        check(all(p >= 17 for p in wire["first_mismatch"].values()), "prefix changed")
+        rr = get(cap, "rollover-rank")
+        oldrr = get(old, "rollover-rank")
+        check(len(rr) == len(oldrr) and len(rr) % 2 == 0, "repeat geometry")
+        decisions = get(cap, "correction-band-rank")
+        check([x["position"] for x in decisions] == PACKET * 2, "wrong band")
+        summaries = []
+        for idx in (0, 1):
+            slices = rr[idx * (len(rr) // 2) : (idx + 1) * (len(rr) // 2)]
+            live, _, trans = bind(slices, a[6 + idx], r, "control")
+            check(all(x["matched_state"] for x in trans), "serial state continuity")
+            bypos = {f["packet"][0]: f for f in slices}
+            check(bypos[16] == oldrr[idx * (len(rr) // 2)], "prior rollover frame")
+            for d in decisions[4 * idx : 4 * (idx + 1)]:
+                p = d["position"]
+                st = d["states"].copy()
+                order = st.pop("segment_admission")
+                conv = st.pop("family_pos16")
+                check(
+                    d["rank"] == r
+                    and list(order) == list(map(str, GDN))
+                    and set(order) == set(conv),
+                    "ordered descriptors",
+                )
+                for l in GDN:
+                    k = str(l)
+                    cr, rec = refs[p][k][r]["conv"], refs[p][k][r]["rec"]
+                    receipt = order[k]
+                    check(
+                        receipt
+                        == dict(
+                            rank=r,
+                            admitted=True,
+                            mismatch=[],
+                            blocked_by=None,
+                            conv={
+                                key: cr[key] for key in ("history", "current", "weight")
+                            },
+                            rec={
+                                key: rec[key]
+                                for key in ("entry_state", "a", "b", "A_log", "dt_bias")
+                            },
+                        ),
+                        "admission",
+                    )
+                    check(
+                        conv[k]
+                        == dict(
+                            rank=r,
+                            applied=True,
+                            target_inputs_exact=True,
+                            verifier_inputs_exact=True,
+                            output=cr["verifier_output"],
+                            next_state=cr["serial_next"],
+                        ),
+                        "conv update",
+                    )
+                    check(
+                        st.pop(f"position16_recurrent_layer{l}")
+                        == dict(
+                            rank=r,
+                            joint=True,
+                            entry=rec["entry_state"],
+                            next=rec["next_state"],
+                            output=rec["output"],
+                        ),
+                        "recurrence",
+                    )
+                    (slot,) = bypos[p]["state"]["pre"]["slots"]
+                    check(
+                        st.pop(f"layer{l}_joint_recurrent")
+                        == dict(
+                            slot=slot,
+                            packed=cr["verifier_output"],
+                            a=rec["a"],
+                            b=rec["b"],
+                            entry_state=rec["entry_state"],
+                            next_state=rec["next_state"],
+                            native_output=rec["output"],
+                        ),
+                        "actual slot and carried state",
+                    )
+                check(not st, "unknown state mutation")
+            rows = {}
+            for p in (*PACKET, 21):
+                x, y = live[p], verify[r][0][p]
+                check(x["wire"]["token"] == y["wire"]["token"], "token history")
+                rows[p] = dict(
+                    first_unequal_layer=next(
+                        (l for l in range(64) if x["layers"][l] != y["layers"][l]), None
+                    ),
+                    layer_zero_entry=x["entry"] == y["entry"],
+                    layer_zero_next=x["next"] == y["next"],
+                )
+            summaries.append(rows)
+        check(summaries[0] == summaries[1], "repeated downstream evidence")
+        report.append(
+            dict(rank=r, rows=summaries[0], committed=wire, sites_per_position=len(GDN))
+        )
+    return report
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for k in ("root", "verifier", "native"):
+        p.add_argument(k, type=Path)
+    p.add_argument("manifest")
+    print(json.dumps(grade(**vars(p.parse_args())), indent=2))
