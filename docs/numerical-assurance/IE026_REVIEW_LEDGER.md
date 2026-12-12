@@ -1354,3 +1354,18 @@ scored-output parity against serial are still open. The next guarded
 sequence recaptures all GDN sites on this family-corrected packet,
 replays the native recurrence, and permits the live serial comparison
 only after both prerequisites pass.
+
+The [composed family live rejection](../../benchmarks/results/20261208-ie-026/qwen38-committed17-family-live-rejection.json)
+followed a fresh, authenticated 96-site capture and all 384 exact native
+GDN replay comparisons from the all-layer paged verifier. The serial
+candidate reproduced all seven leading wire controls. At committed
+position 17, both decoder streams matched through layer 13 on both
+ranks. At layer 14, the first operand rejection was only recurrence B
+on rank 0 and recurrence A on rank 1. The checked convolution current,
+history and weight, recurrence entry, and the other gate fields
+remained exact. The guard prevented the mismatched update. Position 18
+was refused because position 17 did not complete. Endpoint health and
+streaming passed and the lease was reacquired. The next discriminator
+is a matched layer-14 gate projection trace and independent replay.
+The observed mismatch alone does not identify GEMM dispatch or justify
+changing the recurrent arithmetic.

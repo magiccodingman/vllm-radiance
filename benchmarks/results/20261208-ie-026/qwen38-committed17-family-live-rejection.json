@@ -1,0 +1,31 @@
+{
+  "status": "rejected",
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 17,
+      "rejected_at_layer": 14,
+      "mismatched_operands": [
+        "b"
+      ],
+      "first_unequal_layer": null
+    },
+    {
+      "rank": 1,
+      "position": 17,
+      "rejected_at_layer": 14,
+      "mismatched_operands": [
+        "a"
+      ],
+      "first_unequal_layer": null
+    }
+  ],
+  "run": "ie026-q38-full-attn-joint-0akvt2tK",
+  "manifest": "aae6a7ccd364bfd70932021f3006043d30887a67c58c320318824c71f6c9e463",
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}
