@@ -72,17 +72,21 @@ def boundary(root, frozen, rank, mode):
     return result
 
 
-def check(root, frozen, mode):
-    require(root.resolve()!=frozen.resolve(),"self reference")
-    for guard in (peer_history,resource_check,restore_check,workload_check):
-        guard(root)
-    archived=frames(frozen)
-    current=frames(root)
-    result={"scope":"Six-wave causal serving observation", "mode":mode,"ranks":{},"wire":{}}
+def receipt_inventory(root):
     for kind in ("substitution","consumer"):
         names={p.name for p in (root/"observations").glob(f"dense-qkvz-{kind}-rank*-wave*.json")}
         require(names=={f"dense-qkvz-{kind}-rank{rank}-wave{i}.json" for rank in (0,1) for i in range(6)},
                 "missing or unexpected per-wave receipts")
+
+
+def check(root, frozen, mode):
+    require(root.resolve()!=frozen.resolve(),"self reference")
+    for guard in (peer_history,resource_check,restore_check,workload_check):
+        guard(root)
+    receipt_inventory(root)
+    archived=frames(frozen)
+    current=frames(root)
+    result={"scope":"Six-wave causal serving observation", "mode":mode,"ranks":{},"wire":{}}
     for rank in (0,1):
         _,gold=archived[rank]
         _,new=current[rank]
