@@ -91,11 +91,11 @@ def replay_verifier(packet, rank):
     return dense, pool
 
 
-def replay_segment(mtp):
+def replay_segment(mtp, *, extra=(), manifest=None):
     """Check the authenticated adjacent GDN site packets under the same native runtime."""
     from assess_qwen38_gdn_segment_packet import grade
 
-    results = grade(mtp)
+    results = grade(mtp, extra=extra, manifest=manifest) if extra else grade(mtp)
     for row in results:
         layer, rank = row["layer"], row["rank"]
         packet = torch.load(

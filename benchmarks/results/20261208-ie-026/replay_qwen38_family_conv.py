@@ -61,19 +61,19 @@ if __name__ == "__main__":
     print(json.dumps(run(a.control, a.mtp, a.rank, a.layer4_contract), indent=2))
 
 
-def replay_segment_convolution(packet_root, joint_root):
+def replay_segment_convolution(packet_root, joint_root, *, extra=(), manifest=None):
     """Use authentic serial geometry and the frozen verifier's two adjacent layer operands."""
     from assess_qwen38_gdn_segment_packet import grade
     from assess_qwen38_later_family_live import assess
     from assess_qwen38_conv_arithmetic import digest
 
-    grade(packet_root)
+    grade(packet_root, extra=extra, manifest=manifest) if extra else grade(packet_root)
     assess(joint_root, "control", joint=True)
     out = []
     for rank in (0, 1):
         torch.cuda.set_device(rank)
         layout, prior_parts = load(joint_root, "control", 5, rank)
-        for layer in (5, 6):
+        for layer in extra or (5, 6):
             entry, parts = load(packet_root, "mtp", layer, rank)
             serial = dict(
                 layout,

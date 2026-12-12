@@ -112,19 +112,20 @@ def stage(root, tools, contract):
     return checksum(mf)
 
 
-def build_contract(packet, convolution, recurrence):
+def build_contract(packet, convolution, recurrence, *, extra=(), manifest=None):
     import torch
     from assess_qwen38_gdn_segment_packet import grade
     from assess_qwen38_family_conv import load
     from assess_qwen38_conv_arithmetic import digest
 
-    verified = grade(packet)
-    if recurrence != verified or len(convolution) != 4:
+    verified = grade(packet, extra=extra, manifest=manifest) if extra else grade(packet)
+    sites = extra or (5, 6)
+    if recurrence != verified or len(convolution) != 2 * len(sites):
         raise ValueError("native packet replay missed an authenticated cell")
-    contract = {"5": [None, None], "6": [None, None]}
+    contract = {str(i): [None, None] for i in sites}
     for row in convolution:
         l, r = row["layer"], row["rank"]
-        if l not in (5, 6) or r not in (0, 1) or contract[str(l)][r] is not None:
+        if l not in sites or r not in (0, 1) or contract[str(l)][r] is not None:
             raise ValueError("wrong convolution replay inventory")
         ce, parts = load(packet, "mtp", l, r)
         if (
