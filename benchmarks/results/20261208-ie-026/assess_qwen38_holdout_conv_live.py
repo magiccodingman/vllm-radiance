@@ -11,7 +11,7 @@ from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, stock):
+def grade(root, stock, joint=False):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -41,6 +41,9 @@ def grade(root, stock):
         applied = [step for step, frame in gdn[1].items()
                    if frame["states"].get("heldout_conv_applied") is True]
         require(applied == [1], "intervention was absent or applied outside its focal row")
+        joint_steps = [step for step, frame in gdn[1].items()
+                       if frame["states"].get("heldout_recurrent_applied") is True]
+        require(joint_steps == ([1] if joint else []), "wrong focal recurrence intervention")
         sites = [selected_sites(rows_by_step[1], position) for rows_by_step in gdn]
         require(all(set(STAGES).issubset(arm) and "convolution_operands" in arm for arm in sites),
                 "missing measured convolution or recurrent boundary")
@@ -51,12 +54,16 @@ def grade(root, stock):
                 "intervention did not reproduce the grouped convolution")
         left, right = (normalized_frame(frame[1], position)["layers"] for frame in frames[1:])
         require(list(left) == list(right) == list(range(64)), "decoder inventory changed")
+        stages = {stage: sites[1][stage] == sites[2][stage] for stage in STAGES}
+        if joint:
+            require(stages["core"], "guarded recurrence did not reproduce the observed core")
         reports.append({"rank": rank, "position": position, "logical_cache_update_verified": True,
-                        "stages_exact_to_mtp": {stage: sites[1][stage] == sites[2][stage] for stage in STAGES},
+                        "stages_exact_to_mtp": stages,
                         "first_unequal_decoder_layer": next((layer for layer in left if left[layer] != right[layer]), None),
                         "logits_exact_to_mtp": target_rows[1]["logits_sha256"] == target_rows[2]["logits_sha256"],
                         "logits_changed_from_stock": target_rows[1]["logits_sha256"] != target_rows[0]["logits_sha256"]})
     return {"run": root.name, "stock_run": stock.name, "wire": wire,
+            **({"joint_recurrence_verified": True} if joint else {}),
             "restored_stream": stream, "ranks": reports}
 
 
@@ -64,4 +71,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--joint", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
