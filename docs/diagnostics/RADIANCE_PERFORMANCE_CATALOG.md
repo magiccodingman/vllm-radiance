@@ -1039,3 +1039,32 @@ with 16 focal rows, then use the full 2,164. Record the BLAS build, thread
 count, memory limit, exact fallbacks and candidate operand custody for
 each new descriptor. The [contract](../numerical-assurance/NUMERICAL_CONTRACTS.md)
 explains the difference between full certification and sparse repair.
+
+## R-P65 · Staged integer center for checkpoint-backed HC-up diagnostics
+
+On workstation R9700 GPU 0, the staged nine-product integer center shortened the
+complete certified BF16 projection on deterministic synthetic activations and
+two authentic AMD checkpoint weights. Both experimental routes matched every
+word of the independent dense CPU reference. Six alternating warm GPU-event
+measurements included input packing, certificate evaluation and exact fallback.
+Weight preparation and persistent workspace allocation were outside timing.
+
+| Layer 2 site | Rows | Earlier partitioned K16/N64 | Staged K128 center | Stock linear (speed control) |
+|---|---:|---:|---:|---:|
+| Attention | 2,164 | 15.564 ms | 2.963 ms | ~0.4 ms |
+| Attention | 2,292 | 16.684 ms | 2.946 ms | ~0.4 ms |
+| MLP (held-out weight) | 2,164 | 15.911 ms | 2.966 ms | ~0.4 ms |
+
+The staged path adds 135.25–143.25 MiB of int64 output-shaped workspace at
+these geometries. All use K256/N8192 and synthetic BF16 inputs, seed 265701.
+The speedup is over an earlier experimental exact implementation. Stock was
+faster. Live activations, model throughput and other descriptors require their
+own measurements. See [raw timing samples, hashes, controls and provenance](../../benchmarks/results/20261208-ie-026/a12-workstation-hcup-candidate-screen.json)
+and the [screen driver](../../benchmarks/results/20261208-ie-026/screen_hcup_bounded_center.py)
+at Radiance revision `1f405ff0`. For reproduction, use the pinned checkpoint and
+workstation stack in the receipt, run the screen with `--backend mhm-staged`
+on the specified physical GPU, and preserve the preflight and dense oracle.
+The K256 application reuses [Matrix Hail Mary !108](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/108)
+at `bd12372c60945a5b024e1fe5c3e6370f41e19552`; consult its catalog for the
+underlying algorithms. Evaluate restored graphs, bounded workspace and authentic
+serving operands before proposing integration.
