@@ -159,3 +159,26 @@ fingerprints, dimensions and comparison outcomes. Retain tensors in
 private scratch. Interpret a replay on one role's operands as a
 controlled arithmetic comparison, even if the roles had different
 inputs in the live request.
+
+### Ordered GDN cohorts
+
+For a repeated GDN signature on the pinned TP2 position-15 fixture,
+capture several compatible sites in one verifier worker. The
+[packet grader](../../benchmarks/results/20261208-ie-026/assess_qwen38_gdn_segment_packet.py)
+authenticates the new packets against the frozen wire, exact historical
+traces, and each request's owned physical slots. Use `--next-cohort` for
+layers 8–10 and 12–14 or `--middle-cohort` for layers 16–18, 20–22,
+24–26 and 28–30. Each option selects a sealed capture and a pinned
+architecture list.
+
+Run `replay_segment` and `replay_segment_convolution` in the matching
+installed image against the admitted cohort. Retain the convolution
+and recurrence receipts separately. Confirm the native verifier,
+compact output, logical shift and recurrent next state at each site
+before assembling a live candidate. Use the same cohort option with
+`assess_qwen38_segment_joint.py` to grade the live target against its
+predecessor. Require both ranks to match the independently replayed
+operands before either writes the live cache. At the first rejection,
+retain the differing fields and preserve stock execution for later
+sites in that packet. Report both the per-site admissions and the
+first unequal decoder layer.
