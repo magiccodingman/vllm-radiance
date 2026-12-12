@@ -139,6 +139,18 @@ def sealed_norm_refs(capture):
     return refs
 
 
+def specialize_probe(body, position, layer):
+    """Bind and isolate one set of hooks in a shared rollover observer."""
+    gate_hook = HOOK.replace('("control", [17])', f'("control", [{position}])')
+    gate_hook = gate_hook.replace("int(match[1]) == 14", f"int(match[1]) == {layer}")
+    gate_hook = gate_hook.replace("gate17-l14", f"gate{position}-l{layer}")
+    body = body.replace("norm17-l14", f"norm{position}-l{layer}")
+    probe = gate_hook + body
+    for name in ("norm_inputs", "save_norm_inputs", "observe_norm", "observe_gate"):
+        probe = probe.replace(name, f"{name}_p{position}_l{layer}")
+    return probe
+
+
 def stage(root, source, manifest, role, norm=False, apply_reference=None, position=17, layer=14):
     if position not in range(17, 21) or layer not in range(64) or layer % 4 == 3:
         raise ValueError("probe requires a GDN site in the authenticated packet")
@@ -174,13 +186,7 @@ def stage(root, source, manifest, role, norm=False, apply_reference=None, positi
             ' -e ROCR_VISIBLE_DEVICES=0,1',
         ))
         additions.append(kernel)
-    gate_hook = HOOK.replace('("control", [17])', f'("control", [{position}])')
-    gate_hook = gate_hook.replace("int(match[1]) == 14", f"int(match[1]) == {layer}")
-    gate_hook = gate_hook.replace("gate17-l14", f"gate{position}-l{layer}")
-    body = body.replace("norm17-l14", f"norm{position}-l{layer}")
-    probe = gate_hook + body
-    for name in ("norm_inputs", "save_norm_inputs", "observe_norm", "observe_gate"):
-        probe = probe.replace(name, f"{name}_p{position}_l{layer}")
+    probe = specialize_probe(body, position, layer)
     staged = once(source_text, anchor, probe + anchor)
     compile(staged, str(file), "exec")
     file.write_text(staged)
