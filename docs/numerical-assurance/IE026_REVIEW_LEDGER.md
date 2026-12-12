@@ -956,3 +956,18 @@ require another clean run at review head. The cross-generation results
 documented above cover Qwen3.8. Flash-Next fresh-run fault attribution
 and packaged marked-speculation and cache-producer qualification remain
 distinct open review gates.
+
+The position-15 [layer-2 recurrent replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-recurrent-replay.json)
+verified the packet, its prefixes and serial behavior on both ranks. Equal
+entry states still produced different serial and verifier outputs and next
+states. In the [live layer-2 joint test](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-joint-live.json),
+the shared compact update matched the verifier output and next state and
+retained the earlier wire controls. Both ranks matched through decoder
+layer 3. The first unequal layer was 4 and the end-to-end wire differed.
+The experimental endpoint passed health and streaming checks and the
+lease was released.
+
+All 43 registered source PR checks passed at `7fbe4205` in a clean
+CPU-only archive on ai-deploy using the system Python. The environment
+with an unrelated installed vLLM cannot substitute for that source-only
+check or for qualification in the packaged candidate image.
