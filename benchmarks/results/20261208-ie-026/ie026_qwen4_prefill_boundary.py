@@ -35,7 +35,7 @@ _ple_count = 0
 _ple_internal_count = 0
 _mlp_mix_count = 0
 _layer1_mlp_mix_count = 0
-_moe_history_count = dict.fromkeys((0, 1, 2), 0)
+_moe_history_count = dict.fromkeys((0, 1, 2, 3), 0)
 
 
 def observe(layer, stage, value, positions, sequence_parallel):
@@ -89,7 +89,8 @@ def observe(layer, stage, value, positions, sequence_parallel):
             and (producers or stage in ("entry", "attention-input"))
             and (root / "qsa-layer0-history-enabled").is_file()):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
-    if mixed and layer_gdn and stage in ("attention-input", "attention-output"):
+    handoff = layer in (3, 4) and (root / "qsa-layer3-4-full-handoff-enabled").is_file()
+    if mixed and (handoff or (layer_gdn and stage in ("attention-input", "attention-output"))):
         record["history"] = history_fingerprints(value, start, mix_history_span(root))
     if mixed and (root / "qsa-layer1-mlp-mix-enabled").is_file() and (
         (layer == 1 and stage in ("mlp-hc-residual", "mlp-hc-injection", "mlp-input", "mlp-output"))
@@ -294,7 +295,7 @@ def observe_mix_history(stage, value, positions, *, layer=0):
 def observe_attention_family(stage, value, positions, *, layer, site="attention"):
     """Hash bounded attention or MLP combine stages without changing dispatch."""
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not directory or layer not in (2, 3) or site not in ("attention", "mlp", "qsa") or value is None:
+    if not directory or layer not in (2, 3, 4) or site not in ("attention", "mlp", "qsa") or value is None:
         return
     if site == "qsa" and layer != 3:
         return
@@ -313,7 +314,7 @@ def observe_attention_family(stage, value, positions, *, layer, site="attention"
     path = root / f"{site}-family-layer{layer}-rank-{rank}.jsonl"
     if path.exists() and path.stat().st_size >= 512 * 1024:
         raise ValueError("attention family trace exceeds receipt bound")
-    if (site != "qsa" and (layer == 2 or site == "attention")
+    if (site != "qsa" and (layer == 2 or (layer == 3 and site == "attention"))
             and stage in ("combine-silu", "combine-up")
             and (root / f"qsa-layer{layer}-{site}-combine-replay-enabled").is_file()):
         with path.open() as history:
@@ -608,7 +609,7 @@ def observe_ple_bridge(stage, value, positions, sequence_parallel):
 
 
 def observe_mlp_mix_history(stage, value, positions, *, layer=0, site="attention"):
-    if layer in (2, 3):
+    if layer in (2, 3, 4):
         observe_attention_family("combine-" + stage, value, positions, layer=layer, site=site)
         return
     """Fingerprint layer-zero's MLP combine-and-mix without rerouting."""
