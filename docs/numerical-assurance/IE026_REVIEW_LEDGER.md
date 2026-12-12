@@ -1097,3 +1097,15 @@ layers, duplicate or unordered sites, historical sites and an oversized
 cohort. All 19 related tests and
 [CI 19322](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19322)
 passed at `51965b34`.
+
+The [middle-cohort native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-middle-native.json)
+authenticated 24 rank/site packets across layers 16–18, 20–22, 24–26
+and 28–30 from one verifier worker. All 24 matched in compact
+convolution, expected cache shift, and the recurrent four-row, prefix
+and focal-row controls. Stock serial convolution differed from the
+verifier on the same operands in all 24 cells. The replay exited zero
+and restored health and streaming. The named twelve-site scope
+requires the exact ordered layer list and the pinned model config,
+with a 120 MiB aggregate capture bound. The CPU scope regression and
+[CI 19326](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19326)
+passed at `fad0a9e5`. Live admission remains a separate gate.
