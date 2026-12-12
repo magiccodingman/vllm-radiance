@@ -11,7 +11,7 @@ from vllm.third_party.flash_linear_attention.ops import (
 )
 
 
-def replay_verifier(packet, rank):
+def replay_verifier(packet, rank, *, verify_row=None):
     """Reproduce the four-row launch and independently replay its prefix and focal row."""
     v = packet["values"]
     torch.cuda.set_device(rank)
@@ -88,6 +88,21 @@ def replay_verifier(packet, rank):
     ):
         raise ValueError("isolated prefix or focal row failed to reproduce packet")
 
+    if verify_row is not None:
+        if verify_row not in (2, 3):
+            raise ValueError("additional verification requires a later packet row")
+        before, before_pool = run(0, verify_row, v["packet_entry"])
+        row, row_pool = run(verify_row, 1, pool[verify_row])
+        if any(
+            digest(x) != digest(y)
+            for x, y in (
+                (before, dense[:verify_row]),
+                (before_pool[verify_row], pool[verify_row]),
+                (row[0], dense[verify_row]),
+                (row_pool[1], pool[verify_row + 1]),
+            )
+        ):
+            raise ValueError("later packet prefix, focal output or state differs")
     return dense, pool
 
 
