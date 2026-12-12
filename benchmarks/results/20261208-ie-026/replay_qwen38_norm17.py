@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 import torch
+import triton
+import triton.language as tl
 from vllm import ir
 import vllm.kernels  # Register the installed IR kernel implementations.
 
@@ -17,6 +19,31 @@ def reference(x, residual, weight, eps, dtype):
     accumulated = x.to(dtype) + residual.to(dtype)
     scale = (accumulated.square().mean(dim=-1, keepdim=True) + eps).rsqrt()
     return (accumulated * scale * (1 + weight.to(dtype))).to(x.dtype), accumulated.to(x.dtype)
+
+
+@triton.jit
+def fixed_row_kernel(x, residual, weight, out, added, eps: tl.constexpr,
+                     width: tl.constexpr, block: tl.constexpr, use_double: tl.constexpr):
+    row = tl.program_id(0)
+    columns = tl.arange(0, block)
+    mask = columns < width
+    offsets = row * width + columns
+    dtype = tl.float64 if use_double else tl.float32
+    total = (tl.load(x + offsets, mask, other=0).to(dtype)
+             + tl.load(residual + offsets, mask, other=0).to(dtype))
+    gain = 1.0 + tl.load(weight + columns, mask, other=0).to(dtype)
+    scale = tl.rsqrt(tl.sum(total * total, axis=0) / width + eps)
+    tl.store(out + offsets, total * scale * gain, mask)
+    tl.store(added + offsets, total, mask)
+
+
+def fixed_row(x, residual, weight, eps, use_double):
+    out, added = torch.empty_like(x), torch.empty_like(x)
+    fixed_row_kernel[(x.shape[0],)](
+        x, residual, weight, out, added, eps, x.shape[1],
+        triton.next_power_of_2(x.shape[1]), use_double, num_warps=4,
+    )
+    return out, added
 
 
 def replay(root):
@@ -59,7 +86,10 @@ def replay(root):
         by_candidate = {}
         for name, operation in (
             ("stock", stock), ("explicit_fp32", native_fp32),
-            ("explicit_fp64", native_fp64), ("rounded_residual_negative", rounded_reference),
+            ("explicit_fp64", native_fp64),
+            ("fixed_row_fp32", lambda left, right: fixed_row(left, right, weight, eps, False)),
+            ("fixed_row_fp64", lambda left, right: fixed_row(left, right, weight, eps, True)),
+            ("rounded_residual_negative", rounded_reference),
         ):
             cases = []
             for order in ([0], [0, 1, 2, 3], [1, 2, 3, 0], [3, 2, 0, 1, 1, 2, 3, 0]):
