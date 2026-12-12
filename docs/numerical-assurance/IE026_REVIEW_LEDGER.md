@@ -2029,3 +2029,17 @@ and retained exact output and next state when given the serial
 entry. This supports testing the combined repair at layer one.
 The live convolution-only run still diverged at layer one and in
 raw logits. Both leases restored the experimental endpoint.
+
+The [held-out layer-one joint intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer1-joint.json)
+preserved exact layer zero, the initial output, and both unmarked
+stock wires. Both live layer-one convolution and recurrent writes
+passed their independently replayed output and state guards.
+Every measured layer-one GDN substage matched the frozen verifier
+on both ranks, including its output projection. The full decoder
+layer-one output and final logits still differed. The earliest
+observed discrepancy is now between the layer-one GDN return and
+the decoder output. A boundary trace across the residual,
+post-attention normalization and MLP can discriminate those sites.
+Widening the GDN repair by itself cannot explain this residual.
+The guarded run restored the experimental endpoint, passed health
+and streaming checks, and released the lease.
