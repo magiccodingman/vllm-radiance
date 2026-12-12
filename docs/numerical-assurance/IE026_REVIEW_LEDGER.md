@@ -1930,3 +1930,16 @@ earlier stock-serial versus R4D convolution signature on an
 independent history. It leaves packet-specific operand replay and
 the causal transfer of the earlier correction open. The experimental
 endpoint passed health and streaming restoration and the lease was free.
+
+The [held-out native convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-native-conv.json)
+reproduced both stock routes on every captured row at positions 12–14
+on both ranks. The native outputs differed by 2,610–2,755 of 5,120 BF16
+words per row on byte-matched consumed operands. The existing one-row
+R4D intervention matched the grouped verifier exactly across all
+30,720 words. It preserved the stock serial cache update and the
+logical history shift at all six rank-position pairs. The private
+captures stayed on ai-deploy. Both guarded runs restored the
+experimental service and released the lease. This establishes
+transfer of the convolution repair in isolated native replay.
+A guarded live substitution is still needed to measure its effect
+on recurrence, later layers, and raw logits.
