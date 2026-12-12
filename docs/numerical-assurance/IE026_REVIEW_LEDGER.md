@@ -1006,3 +1006,17 @@ restored the experimental endpoint with a streaming completion, and
 released their leases. The initial mismatch remains a failure and its
 cause is unresolved. The matched controls permit one fresh attempt at the
 full raw capture under the original wire and replay gates.
+
+The [authenticated native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-native-conv-replay.json)
+reproduced both captured stock routes before comparing arithmetic.
+At layer 4, identical operands differed in 2,637 of 5,120 BF16
+words on rank 0 and 2,568 on rank 1. Compact single-row R4D matched
+the verifier on every word. At layer 5 the roles already had
+different live inputs. Replaying either role's operands independently
+through both routes again gave exact compact-to-verifier agreement on
+both ranks. This is a second arithmetic witness and gives no live
+layer-5 parity claim. The replay manifest hash is
+`ca30748e04ddbdf319712cfe85af1af37de62efb6004a03f38faf30518024b5c`.
+Both capture workers and offline replay exited zero. The original
+experimental endpoint passed health and streaming, and the lease
+was released.

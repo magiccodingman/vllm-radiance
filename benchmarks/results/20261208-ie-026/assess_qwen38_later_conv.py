@@ -11,11 +11,11 @@ from assess_qwen38_position15 import read
 SCOPES = {
     "control": (
         "ie026-q38-l4-control-3hCwVYpF",
-        "86b3fd649653c7b20e72f5c0d94432ea3c049673182a7ae68d25a7f8f4a9dbd7",
+        "d6dfca47d220861d167bbbf426ad7f99d83fa364398e984acc67079323b37000",
     ),
     "mtp": (
         "ie026-q38-l4-mtp-3hCwVYpF",
-        "c6cadea6ba365e4df7368dbae1fa1583a870fc88aed4c23f91b3fa01fe28ef23",
+        "26ab659a051c0b068f3877fdcd274459c9e3617714be7eb4ce41325aaf5339b5",
     ),
 }
 
