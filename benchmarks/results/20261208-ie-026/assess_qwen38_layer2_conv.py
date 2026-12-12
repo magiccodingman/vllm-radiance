@@ -67,9 +67,14 @@ def assess(root):
             name = f"{kind}{rank}.jsonl"
             groups = partition(read(cap / name))
             oldg = partition(read(prior / name))
+            repeated = groups
+            if kind == "gdn0-rank" and len(groups) == 12:
+                repeated = deepcopy(groups)
+                for ordinal in (5, 6):
+                    view_at(repeated[ordinal], 15)["states"]["layer2_serial_recurrent"].pop("slot")
             if (
                 len(groups) != 12
-                or groups[:6] != list(reversed(groups[6:]))
+                or repeated[:6] != list(reversed(repeated[6:]))
                 or groups[:5] + groups[7:] != oldg
             ):
                 raise ValueError("stock or repeat native trace changed")
@@ -96,7 +101,8 @@ def assess(root):
                         "upstream state or conditioned layer2 commit differs"
                     )
                 ds = []
-                for suffix in (".pt", ".repeat.pt"):
+                for ordinal, suffix in ((5, ".pt"), (6, ".repeat.pt")):
+                    recurrence = view_at(groups[ordinal], 15)["states"]["layer2_serial_recurrent"]
                     p = cap / f"rec15-layer2-control-rank{rank}{suffix}"
                     if (
                         p.is_symlink()
