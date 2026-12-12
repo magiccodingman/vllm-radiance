@@ -1120,3 +1120,12 @@ zero and restored health and streaming before releasing the lease.
 The remaining cohort covers only the 24 config-verified GDN sites
 between layers 32 and 62. It retains the 240 MiB incremental raw cap
 and the first-rejection fence. Full-wire parity remains open.
+
+The committed-row check independently compared the repeated middle
+target against the verifier packet at positions 14 and 15. At position
+14, token, hidden state, full logits, top IDs and top scores matched
+on both ranks. At position 15, token and top IDs matched while hidden
+state, full logits and top scores differed. The comparison requires a
+following observed scheduler boundary to exclude tentative rows. Use
+the same check after the final cohort before interpreting any movement
+in the decoder boundary as a change in returned probabilities.
