@@ -202,14 +202,14 @@ def replay_position16_family(packet_root, joint_root, serial_root):
     return result
 
 
-def replay_committed_band(packet_root, joint_root):
+def replay_committed_band(packet_root, joint_root, reference=None, capture_manifest=None):
     """Compare compact GDN against each row of the admitted second packet."""
     from assess_qwen38_committed_packet_capture import grade, load_graded
     from assess_qwen38_conv_arithmetic import digest
     from assess_qwen38_later_family_live import assess
     from replay_qwen38_pos15_packet import verify_committed_packet
 
-    cells = grade(packet_root)["cells"]
+    cells = grade(packet_root, reference, capture_manifest)["cells"]
     assess(joint_root, "control", joint=True)
     templates = [load(joint_root, "control", 5, rank)[0] for rank in (0, 1)]
     result = []
