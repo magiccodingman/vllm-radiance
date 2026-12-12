@@ -95,3 +95,10 @@ state. That rules out a mismatched entry state for this witness and supports
 testing the already-used compact verifier update at layer 2. It does not
 establish live parity through that layer.
 [Layer-2 replay result](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-recurrent-replay.json).
+
+The same compact update subsequently matched the layer-2 verifier output
+and next state live, twice per rank, with all retained controls unchanged.
+The full-model trace agreed through layer 3 on both ranks. Layer 4 was the
+first remaining unequal layer at the same marked position. The resulting
+wire still differed from the frozen verifier, leaving end-to-end parity open.
+[Layer-2 live result](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-joint-live.json).
