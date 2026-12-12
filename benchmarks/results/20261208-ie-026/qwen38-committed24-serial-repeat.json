@@ -1,0 +1,30 @@
+{
+  "run": "ie026-q38-position24-serial-repeat-sUksTEFg",
+  "restoration_verified": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "wire_arms": 16,
+  "wire_exact": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "first_unequal_completed_layer": null,
+      "completed_layers": 64,
+      "rejection": null,
+      "logits_match_verifier": true,
+      "matched_serial_repeats": 2
+    },
+    {
+      "rank": 1,
+      "first_unequal_completed_layer": null,
+      "completed_layers": 64,
+      "rejection": null,
+      "logits_match_verifier": true,
+      "matched_serial_repeats": 2
+    }
+  ]
+}
