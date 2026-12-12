@@ -949,3 +949,10 @@ boundary at position 15 on both ranks. The first unequal decoder output
 was layer 1. Qualify the layer-1 inputs and internal boundaries before
 reusing the layer-0 intervention there. Preserve the historical stock and
 convolution-only controls. This result covers one row on one fixture.
+
+The clean PR profile passed all 43 registered checks at `eea1868e`.
+Subsequent GDN changes retain the dedicated conformance mapping and
+require another clean run at review head. The cross-generation results
+documented above cover Qwen3.8. Flash-Next fresh-run fault attribution
+and packaged marked-speculation and cache-producer qualification remain
+distinct open review gates.
