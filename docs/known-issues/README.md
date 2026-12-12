@@ -10,6 +10,7 @@
 | [HC-UP-PLACEMENT-001](HC-UP-PLACEMENT-001.md) | Layer-1 Qwen4 BF16 HyperConnection up projection, packed M1737/M1738, gfx1201 | Equal-input stock drift reproduced. Offline exact comparator verified on both devices. |
 | [HC-DOWN-PADDING-001](HC-DOWN-PADDING-001.md) | Qwen4 TP2 BF16 HC down projection at eager M1 and padded M20 | One-word causal witness and exact owned-row diagnostic. Wider parity open. |
 | [GDN-RECURRENCE-BETA-001](GDN-RECURRENCE-BETA-001.md) | Qwen3.8 FP8 TP2 eager serial and native verifier recurrence | Matched-state replay isolates the dominant sigmoid beta precision difference. |
+| [RMSNORM-BATCH-SHAPE-001](RMSNORM-BATCH-SHAPE-001.md) | Qwen3.8 TP2 GemmaRMSNorm at committed serial and verifier geometries | Exact diagnostic operation and live focal gate output. Wider parity is open. |
 | [ENGRAM-PIECEWISE-001](ENGRAM-PIECEWISE-001.md) | Qwen4 FP8 TP2 AMD Engram short convolution in breakable PIECEWISE graphs | Scoped boundary candidate restores short-chat raw parity. Broader qualification is open. |
 
 Use the [diagnostic workflow](../diagnostics/README.md) to bind the model,
