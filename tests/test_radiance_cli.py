@@ -110,6 +110,17 @@ class ChangedFilesTests(unittest.TestCase):
         self.assertEqual(areas, {"qwen4", "conformance"})
         self.assertIn("qwen4-dense-layer2-mlp-cpu", registry["profiles"]["pr"])
 
+    def test_qwen38_position15_changes_select_trace_gate(self):
+        registry = radiance.load()
+        for source in ("assess_qwen38_position15", "stage_qwen38_position15",
+                       "check_qwen38_position15_wire", "prepare_qwen38_position15_window",
+                       "prepare_qwen38_all_layer_window", "assess_qwen38_all_layer_window"):
+            with self.subTest(source=source):
+                path = f"benchmarks/results/20261208-ie-026/{source}.py"
+                self.assertEqual(radiance.areas_for_files(registry, [path]), {"conformance"})
+        selected = {test["id"] for test in radiance.select_area(registry, "conformance")}
+        self.assertIn("qwen38-attention-trace-cpu", selected)
+
     def test_local_runtime_file_selects_its_area(self):
         self.write("radiance_kv_offload.py", "local change\n")
         areas = radiance.areas_for_files(radiance.load(), radiance.changed_files(None))
