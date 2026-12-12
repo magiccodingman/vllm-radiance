@@ -12,9 +12,7 @@ from qwen_r9700_lab.bf16_dot_reference import exact_dot_bf16
 from replay_qwen4_attention_hc_up import frames, SITES
 
 
-def operand_weight(model, site, expected_hash):
-    _, _, module, _, layer = SITES[site]
-    key = f"model.language_model.layers.{layer}.{module}.input_mix_weight_up.weight"
+def checkpoint_bf16_words(model, key, shape):
     index = json.loads((model / "model.safetensors.index.json").read_bytes())["weight_map"]
     with (model / index[key]).open("rb") as handle:
         size, = struct.unpack("<Q", handle.read(8))
@@ -23,13 +21,21 @@ def operand_weight(model, site, expected_hash):
         header = json.loads(handle.read(size))
         tensor = header[key]
         first, stop = tensor["data_offsets"]
-        if (tensor["dtype"], tensor["shape"], stop-first) != ("BF16", [8192, 256], 8192*256*2):
+        if (first < 0 or stop - first > 16 * 1024**2
+                or (tensor["dtype"], tensor["shape"], stop-first) != ("BF16", list(shape), 2*shape[0]*shape[1])):
             raise ValueError("unexpected BF16 checkpoint weight geometry")
         handle.seek(8 + size + first)
         raw = handle.read(stop-first)
-    if sha256(raw).hexdigest() != expected_hash:
+    return np.frombuffer(raw, "<u2").reshape(shape)
+
+
+def operand_weight(model, site, expected_hash):
+    _, _, module, _, layer = SITES[site]
+    key = f"model.language_model.layers.{layer}.{module}.input_mix_weight_up.weight"
+    weight = checkpoint_bf16_words(model, key, (8192, 256))
+    if sha256(weight.tobytes()).hexdigest() != expected_hash:
         raise ValueError("captured checkpoint weight digest differs")
-    return key, np.frombuffer(raw, "<u2").reshape(8192, 256)
+    return key, weight
 
 
 def short_list(lhs, weight):

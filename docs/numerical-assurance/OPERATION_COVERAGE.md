@@ -18,3 +18,23 @@ for exact geometries and rank coverage.
 | Shared and routed experts | [Shared placement](../known-issues/MOE-SHARED-PLACEMENT-001.md), [captured router and collective](../../benchmarks/results/20261207-ie-025/quark-dynamic-router-captured-collective.json) | Separate expert math from routing and collective ordering. Assess native BF16-activation and quantized activation dispatch under their own contracts. |
 | BF16 MoE router, shared-down and scalar gate | [Layer-one operands](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-operands.json), [independent replay](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-projection-replay.json) | Compare each descriptor under identical focal operands and verify replicated or TP-sharded checkpoint weight identity. The router and shared-down can diverge independently while the scalar gate stays invariant. A router-score difference alone does not establish changed top-k selection, mixing weights, or TP placement. Compare those at native routing boundaries before attributing routed expert output drift. |
 | Device/host/NVMe KV and verifier | [Phase II backlog](../maintenance/QWEN4_PHASE_II_BACKLOG.md), [committed verifier history](../diagnostics/QWEN4_FORCED_HISTORY.md) | Validate state producer, state restore and downstream history separately. Broader memory placement qualification is paused. |
+
+### Layer-four MoE reference on equal focal inputs
+
+The [native replay](../../benchmarks/results/20261208-ie-026/a12-layer4-moe-exact-reference.json)
+reproduced the stock router, scalar gate and rank-local shared-down
+projection at M2164 and M2292. It found 15 router coordinates where
+stock disagreed across placements on each rank, and 543 and 495
+shared-down coordinates on ranks 0 and 1. The scalar gate was invariant.
+
+The [independent CPU certificate](../../benchmarks/results/20261208-ie-026/a12-layer4-moe-dense-cpu.json)
+checks every word of these three projections for the same focal inputs
+and checkpoint shards. All 2,164 scalar gate words were correctly
+rounded across the five measured waves on each rank. The router
+differed from exact in 29 solo or 28 mixed blocks of the 34 history
+blocks per rank. Shared down differed in all 34 blocks for both
+placements and both ranks. A block count establishes at least one
+difference in each counted block. It does not give an erroneous-word
+rate. The separately stored sparse and dense reference digests preserve
+both contracts. Router output differences require a separate selection
+and mixing-weight check before attributing changed expert assignments.
