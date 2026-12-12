@@ -12,7 +12,7 @@ from prepare_qwen38_position15_window import checksum
 from stage_qwen38_gdn_segment_joint import build_contract
 
 
-def grade(root, packet, contract, manifest):
+def grade(root, packet, contract, manifest, *, extra=()):
     root = root.resolve()
     old = root.parent / "ie026-q38-l4-joint-n2R9sP4w"
     assess(old, "control", joint=True)
@@ -42,6 +42,25 @@ def grade(root, packet, contract, manifest):
         and wire[7]["exact"] is True,
         "wire arms",
     )
+    sites = (5, 6, *extra)
+    if extra:
+        from stage_qwen38_gdn_cohort_joint import PREDECESSOR, PREVIOUS_MANIFEST
+
+        c5 = root.parent / "ie026-q38-gdn56-campaign-5eclZvgo/contract.json"
+        check(
+            checksum(c5)
+            == "f80b9f048eabdc274776a90afac841e47a922cb7c75f8212f04a18bcd5e2772a",
+            "inherited contract",
+        )
+        original = json.loads(c5.read_bytes())
+        predecessor = root.parent / PREDECESSOR
+        grade(
+            predecessor,
+            root.parent / "ie026-q38-gdn56-packet-6JPp7qmS",
+            original,
+            PREVIOUS_MANIFEST,
+        )
+        contract = {**original, **contract}
     verdict = {}
     result = []
     for rank in (0, 1):
@@ -75,8 +94,8 @@ def grade(root, packet, contract, manifest):
                 for i in (6, 7):
                     st = view_at(a[i], 15)["states"]
                     adm = st.pop("segment_admission")
-                    check(set(adm) == {"5", "6"}, "declared site inventory")
-                    for layer in (5, 6):
+                    check(list(adm) == list(map(str, sites)), "declared site inventory")
+                    for layer in sites:
                         key = str(layer)
                         ref = contract[key][rank]
                         row = adm[key]
@@ -96,14 +115,32 @@ def grade(root, packet, contract, manifest):
                         check(
                             mismatch == row["mismatch"], "incorrect mismatch diagnosis"
                         )
-                        verdict[rank, layer, i] = (row["admitted"], not mismatch)
+                        if layer in extra:
+                            blocking = next(
+                                (
+                                    str(k)
+                                    for k in sites
+                                    if k < layer and not verdict[rank, k, i][0]
+                                ),
+                                None,
+                            )
+                            check(
+                                "blocked_by" in row and row["blocked_by"] == blocking,
+                                "causal admission fence",
+                            )
+                        else:
+                            blocking = None
+                        verdict[rank, layer, i] = (
+                            row["admitted"],
+                            not mismatch and blocking is None,
+                        )
                         f = (
                             cap
                             / f"rec15-layer{layer}-control-rank{rank}.r4d{'.repeat' if i == 7 else ''}.pt"
                         )
                         if not row["admitted"]:
                             check(
-                                layer == 6
+                                layer != 5
                                 and not f.exists()
                                 and key not in st["family_pos15"]
                                 and f"position15_recurrent_layer{layer}" not in st
@@ -200,6 +237,17 @@ def grade(root, packet, contract, manifest):
                     ),
                     "frozen decoder through layer4",
                 )
+                if extra:
+                    frozen = view_at(
+                        partition(records(predecessor / "capture/control", kind))[6], 15
+                    )
+                    check(
+                        all(
+                            x["layers"][str(j)] == frozen["layers"][str(j)]
+                            for j in range(min(extra))
+                        ),
+                        "frozen predecessor layers before cohort",
+                    )
                 other = view_at(records(packet / "capture/mtp", kind), 15)
                 different = [
                     j
@@ -216,7 +264,7 @@ def grade(root, packet, contract, manifest):
                         unequal_layers=different,
                     )
                 )
-    for layer in (5, 6):
+    for layer in sites:
         for i in (6, 7):
             admitted = all(verdict[r, layer, i][1] for r in (0, 1))
             check(
@@ -231,6 +279,12 @@ def grade(root, packet, contract, manifest):
             len(list(cap.glob(f"rec15-layer{layer}-*.pt"))) == (4 if admitted else 0),
             "segment raw inventory",
         )
+    if extra:
+        return dict(
+            decoder=result,
+            admitted={j: verdict[0, j, 6][0] for j in sites},
+            wire=wire[7]["sha256"],
+        )
     return dict(
         decoder=result, layer6_admitted=verdict[0, 6, 6][0], wire=wire[7]["sha256"]
     )
@@ -241,10 +295,16 @@ if __name__ == "__main__":
     for name in ("root", "packet", "conv_json", "rec_json"):
         p.add_argument(name, type=Path)
     p.add_argument("manifest")
+    p.add_argument("--next-cohort", action="store_true")
     a = p.parse_args()
+    from assess_qwen38_gdn_segment_packet import COHORT_SHA, NEXT
+
+    extra = NEXT if a.next_cohort else ()
     c = build_contract(
         a.packet,
         json.loads(a.conv_json.read_bytes()),
         json.loads(a.rec_json.read_bytes()),
+        extra=extra,
+        manifest=COHORT_SHA if extra else None,
     )
-    print(json.dumps(grade(a.root, a.packet, c, a.manifest), indent=2))
+    print(json.dumps(grade(a.root, a.packet, c, a.manifest, extra=extra), indent=2))
