@@ -1521,3 +1521,17 @@ changed. Its recurrence output and next state changed at position 18,
 and the changed state propagated into positions 19 and 20. All
 convolution fingerprints stayed exact. The native run recovered the
 experimental endpoint before the queued live serial comparison.
+
+The first post-position-18 live serial run
+(`ie026-q38-post-norm18-joint-5ICLzQsK-target`) stopped on the
+unmarked before arm. Its digest was
+`8d03dd69b91395189b82cb54266b4ea31cd49d2b366e71ea6684447bbc85fdc3`
+instead of the frozen
+`b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4`.
+The pinned launch script, image identity and wire checker matched the
+previous serial run. No marked correction executed. Health, streaming
+and lease release passed. The fresh retry retains the exact frozen
+control and logs the affected token and score indices if it drifts
+again. A preliminary retry was stopped before GPU admission by the
+manifest check. The active fresh retry
+`ie026-q38-post-norm18-retry-VmsbvOg9` seals the instrumented checker.
