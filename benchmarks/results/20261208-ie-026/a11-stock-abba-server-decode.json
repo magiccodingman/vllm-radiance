@@ -1,0 +1,131 @@
+{
+  "run": "ie026-a11-stock-abba-TzhsZCgO",
+  "workload": {
+    "input_tokens": 2048,
+    "output_tokens": 128,
+    "concurrency": 1
+  },
+  "units": "seconds unless labeled otherwise",
+  "arms": {
+    "a1": [
+      {
+        "repeat": 1,
+        "snapshots": {
+          "a1/2048-c1-r0.prom": "bc269e47bd68482678c312a2470e1695e7609383b13a502ddf6100baff248192",
+          "a1/2048-c1-r1.prom": "cf712c378515eda10a5c998a5042bbf32b414cb02041a3dc9b9495005824f5ec"
+        },
+        "decode_s": 1.0999983700021403,
+        "prefill_s": 0.33224461099962355,
+        "queue_s": 3.2289997761836275e-05,
+        "draft_rounds": 32,
+        "observed_intervals": 32,
+        "at_most_25ms": 0,
+        "at_most_50ms": 31
+      },
+      {
+        "repeat": 2,
+        "snapshots": {
+          "a1/2048-c1-r1.prom": "cf712c378515eda10a5c998a5042bbf32b414cb02041a3dc9b9495005824f5ec",
+          "a1/2048-c1-r2.prom": "4062cc29cc31067af89a0088cb1b9f97fd48536ef544968062d0be789e86e7b1"
+        },
+        "decode_s": 1.1273422519989253,
+        "prefill_s": 0.3021337880018109,
+        "queue_s": 3.477000063867308e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 0,
+        "at_most_50ms": 32
+      }
+    ],
+    "b1": [
+      {
+        "repeat": 1,
+        "snapshots": {
+          "b1/2048-c1-r0.prom": "a02681d3d5546dc6274c6ccdb6e6df36ce65e489f2072b919e4e8a7b32e89c4b",
+          "b1/2048-c1-r1.prom": "56ec6f97221647abe15d9b6c3955f5574f6d9de5840d3cdc0fb349d22b2c5005"
+        },
+        "decode_s": 1.1267694620000839,
+        "prefill_s": 0.3385736479976913,
+        "queue_s": 3.66100030078087e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 0,
+        "at_most_50ms": 32
+      },
+      {
+        "repeat": 2,
+        "snapshots": {
+          "b1/2048-c1-r1.prom": "56ec6f97221647abe15d9b6c3955f5574f6d9de5840d3cdc0fb349d22b2c5005",
+          "b1/2048-c1-r2.prom": "03579e03c919531908dff90e949688861bef664f3c6017266cfca871d9a66707"
+        },
+        "decode_s": 1.1701403980005125,
+        "prefill_s": 0.3206081089992949,
+        "queue_s": 4.1908999264705926e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 0,
+        "at_most_50ms": 31
+      }
+    ],
+    "b2": [
+      {
+        "repeat": 1,
+        "snapshots": {
+          "b2/2048-c1-r0.prom": "20fc4035ea912e97dfc89a0e910b94b780bab7f63d3540016c9d34274866ff92",
+          "b2/2048-c1-r1.prom": "01d8147fbc0c404d3e856a5c6dde6b06c3e6dea56851db1585803bfb53f94bc2"
+        },
+        "decode_s": 1.1115985320029722,
+        "prefill_s": 0.3078407469984086,
+        "queue_s": 3.6999001167714596e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 0,
+        "at_most_50ms": 33
+      },
+      {
+        "repeat": 2,
+        "snapshots": {
+          "b2/2048-c1-r1.prom": "01d8147fbc0c404d3e856a5c6dde6b06c3e6dea56851db1585803bfb53f94bc2",
+          "b2/2048-c1-r2.prom": "b6f629b5bf2c5b7b2d12dfae8a0dbbbbfaa62923d49486bf92e8b6d88d4dc1e7"
+        },
+        "decode_s": 1.107933289000357,
+        "prefill_s": 0.3077264280000236,
+        "queue_s": 3.575899972929619e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 0,
+        "at_most_50ms": 33
+      }
+    ],
+    "a2": [
+      {
+        "repeat": 1,
+        "snapshots": {
+          "a2/2048-c1-r0.prom": "871986c3f3dac0fca5fcf3029abdad2dfea4742ade242d96dd176ade9cff713c",
+          "a2/2048-c1-r1.prom": "613f3aaa22661054c4f9b61a7c4d5afe5105e102b7a722f5daae0d8c31e3a678"
+        },
+        "decode_s": 0.8246299189995625,
+        "prefill_s": 0.3055448909981351,
+        "queue_s": 4.269900091458112e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 24,
+        "at_most_50ms": 33
+      },
+      {
+        "repeat": 2,
+        "snapshots": {
+          "a2/2048-c1-r1.prom": "613f3aaa22661054c4f9b61a7c4d5afe5105e102b7a722f5daae0d8c31e3a678",
+          "a2/2048-c1-r2.prom": "1146357cc9a381ebe4137b0158b5232f202bda57c9536ebc7838b31709a5d860"
+        },
+        "decode_s": 0.8251063589996193,
+        "prefill_s": 0.3054224740008067,
+        "queue_s": 4.48989994765725e-05,
+        "draft_rounds": 33,
+        "observed_intervals": 33,
+        "at_most_25ms": 24,
+        "at_most_50ms": 33
+      }
+    ]
+  }
+}

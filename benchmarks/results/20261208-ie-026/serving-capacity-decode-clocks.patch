@@ -1,0 +1,46 @@
+--- a/run_serving_capacity.py
++++ b/run_serving_capacity.py
+@@ -127,2 +127,4 @@
+             "chunks": chunks,
++            **({"decode_window_monotonic_s": [started + ttft, started + chunks[-1][0]]}
++               if args.clock_pci else {}),
+         }
+@@ -137,3 +139,3 @@
+ 
+-def sample_scheduler(endpoint, stop, samples, errors):
++def sample_scheduler(endpoint, stop, samples, errors, clock_inputs, clock_samples):
+     pattern = r"^vllm:num_requests_(running|waiting)(?:\{[^}]*\})?\s+(\S+)"
+@@ -143,2 +145,5 @@
+                 metrics = response.read().decode()
++            if clock_inputs:
++                from telemetry import sample_r9700_clocks
++                clock_samples.append(sample_r9700_clocks(clock_inputs))
+             pairs = re.findall(pattern, metrics, re.M)
+@@ -225,3 +230,13 @@
+     parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--clock-pci", action="append", metavar="BDF",
++                        help="Sample physical R9700 clocks within each request decode interval")
+     args = parser.parse_args()
++    clock_inputs = {}
++    clock_samples = []
++    if args.clock_pci:
++        from telemetry import r9700_clock_inputs, decode_clock_samples
++        try:
++            clock_inputs = r9700_clock_inputs(args.clock_pci)
++        except (ValueError, OSError) as error:
++            parser.error(str(error))
+     args.endpoint = args.endpoint.rstrip("/")
+@@ -255,3 +270,3 @@
+     stop = Event()
+-    sampler = Thread(target=sample_scheduler, args=(args.endpoint, stop, samples, errors))
++    sampler = Thread(target=sample_scheduler, args=(args.endpoint, stop, samples, errors, clock_inputs, clock_samples))
+     sampler.start()
+@@ -275,2 +290,8 @@
+     completed = [row for row in requests if "error" not in row]
++    if args.clock_pci:
++        for row in completed:
++            within = decode_clock_samples(clock_samples, *row["decode_window_monotonic_s"])
++            row["decode_clock_samples"] = within
++            if not within:
++                errors.append(f"No complete hardware clock sample in request {row['request']} decode window")
+     ttfts = sorted(row["ttft_s"] for row in completed)

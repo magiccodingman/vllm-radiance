@@ -918,6 +918,33 @@ launches, chosen collective route and clocks aligned to the measured
 decode interval. Counter and snapshot evidence alone do not establish
 a device-kernel cause.
 
+Archived server histograms localize the historical-image gap to repeated
+decode intervals. In A1 and A2 repeat two, each engine reported 33 draft
+rounds, 99 proposed tokens and 96 accepted. Server decode totaled 1.12734 s
+in A1 and 0.82511 s in A2. Of the 33 inter-output intervals, zero in A1
+and 24 in A2 were at most 25 ms. Queue time was 35 and 45 µs respectively.
+Prefill took 302 and 305 ms. The server and client both saw the speed
+difference. The archive has post-wave GPU snapshots, host memory samples
+and startup logs, but lacks decode-aligned clocks, physical I/O counters
+and attributed target, draft or collective timings.
+[Per-wave histogram deltas and source hashes](../../benchmarks/results/20261208-ie-026/a11-stock-abba-server-decode.json)
+
+For the next matched historical-image windows, apply the
+[opt-in clock patch](../../benchmarks/results/20261208-ie-026/serving-capacity-decode-clocks.patch)
+to a private copy of the archived capacity runner with SHA-256
+`8d7e47d0f63448cc0c269fdd1ad1e3487cf78c806a131132936295e6969cc3d9`.
+Make [telemetry.py](../../benchmarks/bin/telemetry.py) available on the
+runner's Python import path. On ai-deploy the two discrete cards in
+these archives use `--clock-pci 0000:03:00.0 --clock-pci 0000:06:00.0`.
+Verify BDF ownership for each run. The existing scheduler sampler reads
+sysfs graphics and memory frequencies in Hz at its nominal 200 ms cadence.
+Each retained read begins and ends between the first and last streamed
+output chunks on the same host monotonic clock. A request without such a
+sample fails the clock check. Use identical sampling in both comparison
+arms. Sparse driver-reported clocks can identify a correlation. Attributing
+the residual to target, draft, collective or Engram execution requires
+separate timing evidence.
+
 ## R-P61 · Authenticated merged PLE K/V stock baseline
 
 The [matched isolated replay](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-projection-replay.json)
