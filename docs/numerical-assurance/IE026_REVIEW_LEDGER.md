@@ -1513,3 +1513,11 @@ correctness across all boundary inputs. The older workstation Python
 stack could not initialize ROCm and contributed no evidence.
 [Reproduction driver](../../benchmarks/results/20261208-ie-026/screen_qwen38_norm_synthetic.py)
 takes the pinned `replay_qwen38_norm17.py` source as its argument.
+
+The [post-position-18 native replay](../../benchmarks/results/20261208-ie-026/qwen38-committed18-post-norm-replay.json)
+authenticated 96 captures and matched all 384 isolated GDN cells.
+Compared with the position-17-only correction, only rank 1 layer 10
+changed. Its recurrence output and next state changed at position 18,
+and the changed state propagated into positions 19 and 20. All
+convolution fingerprints stayed exact. The native run recovered the
+experimental endpoint before the queued live serial comparison.

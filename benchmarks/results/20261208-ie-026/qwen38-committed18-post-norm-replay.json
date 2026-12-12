@@ -1,0 +1,44 @@
+{
+  "replay": "ie026-q38-post-norm18-replay-1PvchEny",
+  "reference": "ie026-q38-post-norm-replay-makKaJQn",
+  "capture": "ie026-q38-post-norm18-capture-oz8HcKqY",
+  "capture_manifest": "0a59aa1d4efbf285be4ef22e27df30c23dcae91d76e46e5aee64e794082b499e",
+  "native_sha256": "2540f8e9f3deed3c6395ca15d3712c971f57d585e29987d74ef6e8b0001f4645",
+  "authenticated_sites": 96,
+  "exact_cells": 384,
+  "changed": [
+    {
+      "rank": 1,
+      "layer": 10,
+      "position": 18,
+      "fields": [
+        "recurrence_next",
+        "recurrence_output"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 10,
+      "position": 19,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 10,
+      "position": 20,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}
