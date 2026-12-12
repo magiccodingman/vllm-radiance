@@ -1,0 +1,91 @@
+{
+  "run": "ie026-flash-next-v2-roctx-retry-Hy1VY3u3",
+  "wires": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "selected": {
+    "fixture": "sequence-n9-continuous.json",
+    "equal": {
+      "token_ids": true,
+      "text": true,
+      "finish_reason": true,
+      "stop_reason": true,
+      "logprobs": true
+    },
+    "wire_passed": true
+  },
+  "paths": [
+    {
+      "rank": 0,
+      "step": 0,
+      "phase": "entered",
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    },
+    {
+      "rank": 0,
+      "step": 0,
+      "phase": "returned",
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    },
+    {
+      "rank": 1,
+      "step": 0,
+      "phase": "entered",
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    },
+    {
+      "rank": 1,
+      "step": 0,
+      "phase": "returned",
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    }
+  ],
+  "device_trace_files": 0,
+  "shutdown": {
+    "signal": 15,
+    "stop_timeout_seconds": 10,
+    "exit_code": 137,
+    "oom_killed": false
+  }
+}
