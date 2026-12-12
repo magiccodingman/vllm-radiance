@@ -894,7 +894,9 @@ The no-op (`okppxlix`) reproduced six archived responses, 54 observation
 streams, 12 consumer receipts and both ranks' native routes. In the apply
 arm (`08bo6cww`), the separately certified rank-local down projection made
 all focal post-sigmoid-gate bytes equal between solo and mixed execution on
-both ranks. The paired grader confirmed peer and held-out custody.
+both ranks. The paired grader confirmed peer and held-out custody. All 36
+native route receipts and raw matrices were byte-identical between the two
+arms, including expert IDs and normalized BF16 weights on both ranks.
 
 For solo wave 0 versus the first 2,292-row mixed wave, the selected log
 probabilities still differed at 30 of 32 output positions. Their maximum
