@@ -86,3 +86,12 @@ first binds each capture to its own runtime slot receipt. It then compares
 the logical operands and state across requests without requiring equal
 allocator IDs. All tensor and historical control checks still apply.
 [Retained layer-2 result](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-conv-live.json).
+
+The checkpoint-backed layer-2 replay reproduced the full four-row verifier
+packet, its prefixes, and the original one-row serial execution on both R9700
+ranks. The effective entry states matched. Substituting the verifier entry
+into the serial route still differed from the verifier in both output and next
+state. That rules out a mismatched entry state for this witness and supports
+testing the already-used compact verifier update at layer 2. It does not
+establish live parity through that layer.
+[Layer-2 replay result](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer2-recurrent-replay.json).
