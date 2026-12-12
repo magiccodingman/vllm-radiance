@@ -17,6 +17,14 @@ from stage_qwen38_committed_packet_joint import build_contract
 from assess_qwen38_committed_packet_capture import PACKET, bind_candidate
 
 
+def verify_manifest(root, manifest):
+    mf = root / "target/inputs.sha256"
+    check(checksum(mf) == manifest, "manifest")
+    for ln in mf.read_text().splitlines():
+        h, p = ln.split("  ", 1)
+        check(checksum(Path(p)) == h, "changed source")
+
+
 def grade(root, verifier, native, manifest, reference=None, capture_manifest=None):
     base = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
     previous(base, "control")
@@ -26,11 +34,7 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
         if reference is None
         else bind_candidate(reference)
     )
-    mf = root / "target/inputs.sha256"
-    check(checksum(mf) == manifest, "manifest")
-    for ln in mf.read_text().splitlines():
-        h, p = ln.split("  ", 1)
-        check(checksum(Path(p)) == h, "changed source")
+    verify_manifest(root, manifest)
     cap = root / "capture/control"
     old = base / "capture/control"
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -221,6 +225,38 @@ def grade(root, verifier, native, manifest, reference=None, capture_manifest=Non
     return report
 
 
+def inspect_rejection(root, manifest, reference):
+    """Localize a rejected row while keeping the full live gate failed."""
+    check(reference is not None, "need a sealed verifier for rejection comparison")
+    verify_manifest(root, manifest)
+    baseline = root.parent / "ie026-q38-packet1720-target-Kp7s3WmL"
+    wires = read(root / "control.json")
+    check(wires[:7] == read(baseline / "control.json")[:7], "frozen leading wire controls")
+    stream = json.loads((root / "restored-stream.json").read_bytes())
+    check(
+        (root / "exit-status.txt").read_text().strip() == "1"
+        and not (root / "watchdog-stop").exists()
+        and stream["done"] and stream["finish_events"] == 1 and stream["content_chunks"] > 0,
+        "diagnostic failure or endpoint restoration",
+    )
+    verifier = bind_candidate(reference)
+    report = []
+    for rank in (0, 1):
+        path = root / f"capture/control/rejected-band-rank{rank}.json"
+        private(path, 192 * 1024)
+        row = json.loads(path.read_bytes())
+        position, layer = row["position"], row["layer"]
+        completed = row["completed_layers"]
+        check(row["rank"] == rank and position in PACKET and layer in GDN
+              and set(completed) == {str(i) for i in range(layer)}, "rejection binding")
+        layers = verifier[rank][0][position]["layers"]
+        first = next((i for i in range(layer)
+                      if [v[0] for v in completed[str(i)]] != layers[i]), None)
+        report.append(dict(rank=rank, position=position, rejected_at_layer=layer,
+                           mismatched_operands=row["mismatch"], first_unequal_layer=first))
+    return dict(status="rejected", ranks=report)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("root", "verifier", "native"):
@@ -228,4 +264,11 @@ if __name__ == "__main__":
     p.add_argument("manifest")
     p.add_argument("--reference", type=Path)
     p.add_argument("--capture-manifest")
-    print(json.dumps(grade(**vars(p.parse_args())), indent=2))
+    p.add_argument("--inspect-rejection", action="store_true")
+    args = vars(p.parse_args())
+    inspect = args.pop("inspect_rejection")
+    if inspect:
+        result = inspect_rejection(args["root"], args["manifest"], args["reference"])
+    else:
+        result = grade(**args)
+    print(json.dumps(result, indent=2))
