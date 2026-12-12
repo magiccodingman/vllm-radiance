@@ -1071,3 +1071,16 @@ wire still differed. The run exited zero, restored health and streaming,
 and released the lease. This is one marked prompt-position witness.
 Before any broader claim, use one verifier capture for the next
 compatible GDN cohort and independently check each site's live operands.
+
+The [six-site native replay](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-cohort-native.json)
+qualified 12 rank/site cells across layers 8–10 and 12–14 from one
+frozen verifier run. The compact convolution matched native verifier
+output in every cell, while the stock serial output differed in all
+12 on those operands. Both compact and serial scratch updates matched
+the expected convolution shift. The recurrence packet, prefix, focal
+row and state checks passed in every cell. The offline replay exited
+zero and restored the original experimental endpoint. The first live
+staging attempt stopped before launch because its system Python
+lacked the required audit dependency. The guarded retry used the
+existing benchmark virtual environment. Live admission and decoder
+parity are separate gates.
