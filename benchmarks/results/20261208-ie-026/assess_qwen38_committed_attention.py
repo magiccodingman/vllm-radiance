@@ -55,7 +55,7 @@ def read_stage(root, role, rank):
     return row["stages"]
 
 
-def grade(campaign):
+def grade(campaign, reference_campaign=None):
     control = verify_lane(campaign, "control")
     verifier = verify_lane(campaign, "mtp")
     report = []
@@ -87,8 +87,20 @@ def grade(campaign):
             name: {part: a[name][part] == b[name][part] for part in ("inputs", "output")}
             for name in STAGES
         }
+        if reference_campaign is not None:
+            for role, observed in (("control", a), ("mtp", b)):
+                root = reference_campaign.with_name(f"{reference_campaign.name}-{role}")
+                frozen = read_stage(root, role, rank)
+                require(
+                    {
+                        site: {key: observed[site][key] for key in ("inputs", "output")}
+                        for site in STAGES
+                    } == frozen,
+                    f"cache replay altered the passive attention receipts: {role}, rank {rank}",
+                )
         result = dict(rank=rank, stages=stages)
         if "cache" in a["core"] or "cache" in b["core"]:
+            require(reference_campaign is not None, "cache replay requires frozen passive receipts")
             require(stages["core"]["inputs"], "cache comparison requires matched core inputs")
             result["fp8_cache"] = {
                 field: a["core"]["cache"][field] == b["core"]["cache"][field]
@@ -106,4 +118,5 @@ def grade(campaign):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
-    print(json.dumps(grade(parser.parse_args().campaign), indent=2))
+    parser.add_argument("--reference-campaign", type=Path)
+    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
