@@ -1210,3 +1210,15 @@ and as the first row of the next packet. Compare the committed
 occurrence with a following scheduler boundary to bind acceptance.
 At rollover, observe the actual read and written slots and accepted
 offsets before attributing any new difference to recurrence arithmetic.
+
+The [graded rollover comparison](../../benchmarks/results/20261208-ie-026/qwen38-packet1720-rollover.json)
+preserved both frozen wires and bound committed position 17 to the first
+row of the second verifier packet. The previous occurrence was tentative.
+At both ranks the verifier read the actual state written at position 16
+with accepted count three. Serial and verifier entry states and logical
+convolution operands matched exactly at committed position 17. Layer-zero
+split convolution differed first, followed by recurrent output and next
+state. The later serial state mismatches begin downstream of that event.
+The next native comparison covers the entire accepted position-17–20
+packet under its observed offset and slot layout. Both observer workers
+exited zero and restored the experimental endpoint and lease.
