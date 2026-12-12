@@ -1341,3 +1341,16 @@ The next comparison should test the existing common paged-attention
 policy across the full-attention family at this committed packet,
 with layer 7 as a held-out boundary. The layer-7 internals at this
 position have not yet been localized.
+
+The [full-attention family run](../../benchmarks/results/20261208-ie-026/qwen38-committed17-attention-family.json)
+applied the same four-row paged policy at all 16 full-attention sites.
+All 64 observed attention rows per rank changed relative to the stock
+output at that site within the candidate run. Retained serial
+fingerprints matched through the held-out layer 7 on both ranks.
+The predecessor packet and unmarked wire controls were exact and
+the endpoint recovered before lease release. The family candidate
+scored wire differs from the stock verifier wire. Full decoder and
+scored-output parity against serial are still open. The next guarded
+sequence recaptures all GDN sites on this family-corrected packet,
+replays the native recurrence, and permits the live serial comparison
+only after both prerequisites pass.
