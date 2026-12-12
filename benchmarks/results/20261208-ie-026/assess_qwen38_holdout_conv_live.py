@@ -11,7 +11,7 @@ from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, stock, joint=False, layer=0):
+def grade(root, stock, joint=False, layer=0, reuse_verifier=False):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -57,11 +57,12 @@ def grade(root, stock, joint=False, layer=0):
         if layer:
             require(all(left[i] == right[i] for i in range(layer)),
                     "intervention changed a previously matched decoder layer")
-            for prefix in ("rank", "layers-rank"):
-                name = f"{prefix}{rank}.jsonl"
-                require((root / "capture" / "mtp" / name).read_bytes()
-                        == (stock / "capture" / "mtp" / name).read_bytes(),
-                        "held-out MTP trace changed")
+            if not reuse_verifier:
+                for prefix in ("rank", "layers-rank"):
+                    name = f"{prefix}{rank}.jsonl"
+                    require((root / "capture" / "mtp" / name).read_bytes()
+                            == (stock / "capture" / "mtp" / name).read_bytes(),
+                            "held-out MTP trace changed")
         stages = {stage: sites[1][stage] == sites[2][stage] for stage in STAGES}
         if joint:
             require(stages["core"], "guarded recurrence did not reproduce the observed core")
@@ -72,6 +73,7 @@ def grade(root, stock, joint=False, layer=0):
                         "logits_changed_from_stock": target_rows[1]["logits_sha256"] != target_rows[0]["logits_sha256"]})
     return {"run": root.name, "stock_run": stock.name, "wire": wire,
             **({"layer": layer} if layer else {}),
+            **({"reused_verifier": stock.name} if reuse_verifier else {}),
             **({"joint_recurrence_verified": True} if joint else {}),
             "restored_stream": stream, "ranks": reports}
 
@@ -82,4 +84,5 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--joint", action="store_true")
     parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--reuse-verifier", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

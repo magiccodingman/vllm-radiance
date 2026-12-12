@@ -1,6 +1,7 @@
 """Stage the authenticated live layer-zero joint repair at context position 12."""
 
 import argparse
+import ast
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,15 +9,16 @@ from textwrap import indent
 
 from assess_qwen38_conv_arithmetic import digest
 from assess_qwen38_holdout_recurrent import load
-from stage_qwen38_holdout_recurrent import PINS
+from stage_qwen38_holdout_recurrent import PINS, replace
 
 
-def references(capture, native, verifier):
+def references(capture, native, verifier, *, layer=0):
     receipt = json.loads((native / "native.json").read_bytes())
-    grade = capture.resolve() / "grade-v2.json"
+    grade = capture.resolve() / ("recurrence.json" if layer else "grade-v2.json")
     manifest = (native / "target/inputs.sha256").read_text().splitlines()
     if ((native / "exit-status.txt").read_text().strip() != "0"
             or receipt["capture"] != "private"
+            or receipt.get("layer", 0) != layer
             or f"{sha256(grade.read_bytes()).hexdigest()}  {grade}" not in manifest
             or [row["rank"] for row in receipt["ranks"]] != [0, 1]):
         raise ValueError("wrong or unrestored native recurrence replay")
@@ -27,16 +29,29 @@ def references(capture, native, verifier):
                 or not all(v["exact"] for v in row["grouped_with_serial_entry"].values())
                 or not all(v["exact"] for v in row["serial_and_r4d"]["serial_replay"].values())):
             raise ValueError("native recurrence qualification is incomplete")
-        values = load(capture, verifier, "mtp", row["rank"])
+        values = load(capture, verifier, "mtp", row["rank"], layer=layer)
         refs[row["rank"]] = {key: digest(values[key]) for key in ("A_log", "dt_bias", "entry_state", "next_state")}
         refs[row["rank"]].update({key: digest(values[key][0]) for key in ("a", "b", "native_output")})
     return refs
 
 
-def stage(source, capture, native, verifier):
-    if sha256(source.read_bytes()).hexdigest() != PINS[source.name]:
+def stage(source, capture, native, verifier, layer=0):
+    pin = ("7453456cbb640a7b8f15ac0eca55bb71c5ccc8a629e120a5f8a6e30b3f333945"
+           if layer else PINS[source.name])
+    if sha256(source.read_bytes()).hexdigest() != pin:
         raise ValueError("held-out joint source drift")
     text = source.read_text()
+    if layer == 1:
+        old, = [line for line in text.splitlines() if line.startswith("            ref = {")
+                and line.endswith("}[rank]")]
+        refs = {0: ast.literal_eval(old.removeprefix("            ref = ").removesuffix("[rank]")),
+                1: references(capture, native, verifier, layer=1)}
+        text = replace(text, old, f'            ref = {refs!r}[frame["layer"]][rank]')
+        text = replace(text, '        if (frame is not None and frame["layer"] == 0\n',
+                       '        if (frame is not None and frame["layer"] in (0, 1)\n')
+        compile(text, str(source), "exec")
+        source.write_text(text)
+        return
     start = text.index("        fused_recurrent_gated_delta_rule_packed_decode(",
                        text.index('frame["states"]["heldout_conv_applied"] = True'))
     end = text.index("        return\n", start)
@@ -77,4 +92,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "capture", "native", "verifier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     stage(**vars(parser.parse_args()))
