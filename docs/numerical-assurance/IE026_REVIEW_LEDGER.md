@@ -1862,3 +1862,17 @@ HTTP 200, passed streaming inference, and the GPU lease was free after
 the run. This closes the exact reference check for one committed history
 at position 24 under guarded eager TP2. Held-out histories, unrestricted
 serving, graph dispatch and performance still require separate evidence.
+
+The [held-out stock prefix comparison](../../benchmarks/results/20261208-ie-026/qwen38-holdout-prefix.json)
+used the transaction-isolation history on the pinned eager TP2 image.
+Both natural requests reproduced their respective archived 48-token
+wires. Native MTP accepted 32 of 48 proposals. Both modes received the
+same token-ID prefixes and repeated exactly within mode. Their returned
+token IDs matched in all three comparisons. The returned top-five
+scores matched for one output token after offset one but differed for
+four outputs after offsets one and 24. This establishes a repeatable
+score difference on a second history under matched input. The output
+width and decoding mode do not alone identify the first affected
+kernel or prove per-step speculative dispatch. The diagnostic did not
+enable the earlier witness-specific corrections. The experimental
+endpoint passed health and streaming inference after restoration.
