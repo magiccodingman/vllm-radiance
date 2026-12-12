@@ -11,7 +11,7 @@ from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, stock, joint=False):
+def grade(root, stock, joint=False, layer=0):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -37,7 +37,7 @@ def grade(root, stock, joint=False):
         target_rows = [s[1]["rows"][0] for s in (base, candidate, verifier)]
         require(all(r["position"] == position and r["token"] == target_rows[0]["token"] for r in target_rows),
                 "intervention did not preserve matched focal history")
-        gdn = [rows(p, mode, rank) for p, mode in lanes]
+        gdn = [rows(p, mode, rank, layer=layer) for p, mode in lanes]
         applied = [step for step, frame in gdn[1].items()
                    if frame["states"].get("heldout_conv_applied") is True]
         require(applied == [1], "intervention was absent or applied outside its focal row")
@@ -54,6 +54,14 @@ def grade(root, stock, joint=False):
                 "intervention did not reproduce the grouped convolution")
         left, right = (normalized_frame(frame[1], position)["layers"] for frame in frames[1:])
         require(list(left) == list(right) == list(range(64)), "decoder inventory changed")
+        if layer:
+            require(all(left[i] == right[i] for i in range(layer)),
+                    "intervention changed a previously matched decoder layer")
+            for prefix in ("rank", "layers-rank"):
+                name = f"{prefix}{rank}.jsonl"
+                require((root / "capture" / "mtp" / name).read_bytes()
+                        == (stock / "capture" / "mtp" / name).read_bytes(),
+                        "held-out MTP trace changed")
         stages = {stage: sites[1][stage] == sites[2][stage] for stage in STAGES}
         if joint:
             require(stages["core"], "guarded recurrence did not reproduce the observed core")
@@ -63,6 +71,7 @@ def grade(root, stock, joint=False):
                         "logits_exact_to_mtp": target_rows[1]["logits_sha256"] == target_rows[2]["logits_sha256"],
                         "logits_changed_from_stock": target_rows[1]["logits_sha256"] != target_rows[0]["logits_sha256"]})
     return {"run": root.name, "stock_run": stock.name, "wire": wire,
+            **({"layer": layer} if layer else {}),
             **({"joint_recurrence_verified": True} if joint else {}),
             "restored_stream": stream, "ranks": reports}
 
@@ -72,4 +81,5 @@ if __name__ == "__main__":
     for name in ("root", "stock"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--joint", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

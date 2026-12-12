@@ -12,9 +12,9 @@ from assess_qwen38_holdout_decoder import require
 from assess_qwen38_holdout_gdn0 import selected_sites
 
 
-def load(root, reference, mode, rank):
+def load(root, reference, mode, rank, *, layer=0):
     folder, frozen = (p / "capture" / mode for p in (root, reference))
-    for prefix in ("rank", "layers-rank", "gdn0-rank"):
+    for prefix in ("rank", "layers-rank", f"gdn{layer}-rank"):
         key = f"{prefix}{rank}.jsonl"
         require((folder / key).read_bytes() == (frozen / key).read_bytes(),
                 f"{mode} rank {rank} frozen trace changed: {prefix}")
@@ -24,7 +24,7 @@ def load(root, reference, mode, rank):
     capture = torch.load(path, weights_only=True, map_location="cpu")
     require((capture["mode"], capture["rank"], capture["position"]) == (mode, rank, 12),
             "recurrence file identity changed")
-    frame = rows(root, mode, rank)[1]
+    frame = rows(root, mode, rank, layer=layer)[1]
     site = "native_serial" if mode == "control" else "r4d_verifier"
     values = capture["values"]
     entry = frame["states"][site]
@@ -75,7 +75,7 @@ def compare(control, mtp):
     return result
 
 
-def grade(root, serial, verifier):
+def grade(root, serial, verifier, layer=0):
     require((root / "exit-status.txt").read_text().strip() == "0" and not (root / "watchdog-stop").exists(),
             "guarded capture failed")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -86,8 +86,8 @@ def grade(root, serial, verifier):
                 f"{mode} wire changed")
     report = []
     for rank in (0, 1):
-        control = load(root, serial, "control", rank)
-        mtp = load(root, verifier, "mtp", rank)
+        control = load(root, serial, "control", rank, layer=layer)
+        mtp = load(root, verifier, "mtp", rank, layer=layer)
         report.append({"rank": rank, **compare(control, mtp)})
     return {"run": root.name, "serial_reference": serial.name, "verifier_reference": verifier.name,
             "restored_stream": stream, "ranks": report}
@@ -97,4 +97,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=(0, 1), default=0)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

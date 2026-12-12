@@ -9,8 +9,8 @@ from assess_qwen38_decoder_prefix import compare as compare_layers
 STAGES=("input","qkvz","ba","core","z","norm","output")
 
 
-def rows(root, mode, rank):
-    p=root/"capture"/mode/f"gdn0-rank{rank}.jsonl"
+def rows(root, mode, rank, *, layer=0):
+    p=root/"capture"/mode/f"gdn{layer}-rank{rank}.jsonl"
     records=[json.loads(x) for x in p.read_text().splitlines()]
     if any(r["rank"]!=rank for r in records) or len(records)!=len({r["step"] for r in records}):
         raise ValueError("invalid GDN rank/step binding")
