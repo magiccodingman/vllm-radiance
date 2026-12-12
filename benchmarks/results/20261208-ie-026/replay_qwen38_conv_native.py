@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_qwen38_conv_arithmetic import digest, load, round_finite_bf16
+from assess_qwen38_conv_arithmetic import digest, load, load_frame, round_finite_bf16
 
 
 def bounded_storage(shape, strides, *, dtype, device):
@@ -113,6 +113,47 @@ def single_row_experiment(root, entry, parts, rank, pos):
         "candidate_vs_stock_different": int((candidate.view(torch.int16) != stock.view(torch.int16)).sum()),
         "stock_state_equals_logical_next": digest(stock_state) == digest(logical_next),
         "candidate_state_equals_stock": digest(candidate_state) == digest(stock_state),
+    }
+
+
+def position15_replay(control_root, verifier_root, rank):
+    from assess_qwen38_pos15_raw import assess
+    from assess_qwen38_position15 import read
+
+    outputs = {}
+    for mode, root in (("control", control_root), ("mtp", verifier_root)):
+        assess(mode, root)
+        capture = root / "capture" / mode
+        frame = next(
+            frame for frame in read(capture / f"gdn0-rank{rank}.jsonl")
+            if 15 in frame["positions"]
+        )
+        path = capture / f"conv-rank{rank}-pos15.pt"
+        entry, expected = load_frame(path, frame, rank, 15, frame["positions"].index(15))
+        parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
+        stock, state = replay(entry, parts, mode, capture_state=True)
+        if digest(stock) != digest(expected):
+            raise ValueError(f"native {mode} replay differs for rank {rank}")
+        outputs[mode] = (entry, parts, stock, state)
+
+    entry, parts, serial, state = outputs["control"]
+    verifier_entry, _, verifier, _ = outputs["mtp"]
+    for key in ("history", "current", "weight", "bias"):
+        left, right = entry[key], verifier_entry[key]
+        if (left is None) != (right is None) or (left is not None and digest(left) != digest(right)):
+            raise ValueError(f"position-15 operand differs: {key}")
+    candidate, candidate_state = replay(
+        entry, parts, "control", single_row_r4d=True, capture_state=True,
+    )
+    expected_state = torch.cat((entry["history"][:, 1:], entry["current"][:, None]), dim=-1)
+    return {
+        "rank": rank,
+        "position": 15,
+        "native_replays_exact": True,
+        "candidate_vs_verifier_different": int((candidate.view(torch.int16) != verifier.view(torch.int16)).sum()),
+        "candidate_vs_serial_different": int((candidate.view(torch.int16) != serial.view(torch.int16)).sum()),
+        "serial_state_exact": digest(state) == digest(expected_state),
+        "candidate_state_exact": digest(candidate_state) == digest(expected_state),
     }
 
 
