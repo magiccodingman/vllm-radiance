@@ -23,7 +23,7 @@ def replay_operands(values):
     r4d, r4d_next = replay_conv(entry, parts, "control", single_row_r4d=True,
                                 capture_state=True)
     logical_next = torch.cat((values["history"][:, 1:], values["current"][:, None]), dim=1)
-    check(torch.equal(stock_next, r4d_next) and torch.equal(r4d_next, logical_next),
+    check(digest(stock_next) == digest(r4d_next) == digest(logical_next),
           "wrong compact convolution update")
     q, k, v = (part.cuda().reshape(1, -1, 128).contiguous()
                for part in r4d.split((1024, 1024, 3072)))
@@ -42,6 +42,7 @@ def replay_operands(values):
         check(torch.count_nonzero(compact[0]).item() == 0, "native recurrence touched sentinel")
         repeats.append({"output": digest(out), "next_state": digest(compact[1])})
     check(repeats[0] == repeats[1], "native recurrence was not repeatable")
+    return stock, r4d, r4d_next, out, compact[1], repeats
 
 
 def replay(root, receipt, cpu, rank):
@@ -57,7 +58,6 @@ def replay(root, receipt, cpu, rank):
           "wrong native replay operands")
     stock, r4d, r4d_next, out, r4d_state, repeats = replay_operands(values)
     check(digest(r4d_next) == analytical["next_conv"], "CPU next-convolution state drift")
-    recurrence = repeats[0]
     candidates = analytical["models"]
     recurrence = repeats[0]
     entry = dict(values, packed=r4d[None], a=values["a"][None],
