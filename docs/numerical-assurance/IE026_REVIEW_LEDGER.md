@@ -1412,3 +1412,16 @@ by 1,958 focal words. These are isolated correctness results.
 The FP64 route is a diagnostic reference pending a lower-cost screen
 and integrated evidence. The original experimental endpoint recovered
 and the exclusive lease was released.
+
+The [fused fixed-row screen](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
+ran at `ie026-q38-fixed-norm17-b96uyYxq`. The single fused FP64
+kernel matched every CPU FP64 panel word, the stock serial focal
+output and every returned residual word on both ranks at M1, M4
+and M8, including relocated focal rows. The fixed FP32 kernel
+returned one focal word different from stock serial at every
+geometry, including M1, so invariance alone is insufficient.
+The initial launcher left the current device on rank 0 and Triton
+rejected a pointer; explicit per-rank device selection resolved it.
+The experiment recovered the original endpoint and released the
+lease. No performance was measured. The fused FP64 route now has
+a compact candidate to time and to test in a guarded causal run.

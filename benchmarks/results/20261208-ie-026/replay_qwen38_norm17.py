@@ -50,6 +50,7 @@ def replay(root):
     results = []
     for rank in (0, 1):
         device = torch.device(f"cuda:{rank}")
+        torch.cuda.set_device(device)
         if torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("expected physical gfx1201 rank")
         records = [
