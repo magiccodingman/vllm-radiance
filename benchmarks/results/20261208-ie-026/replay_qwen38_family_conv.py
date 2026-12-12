@@ -59,3 +59,66 @@ if __name__ == "__main__":
     p.add_argument("--layer4-contract", type=Path)
     a = p.parse_args()
     print(json.dumps(run(a.control, a.mtp, a.rank, a.layer4_contract), indent=2))
+
+
+def replay_segment_convolution(packet_root, joint_root):
+    """Use authentic serial geometry and the frozen verifier's two adjacent layer operands."""
+    from assess_qwen38_gdn_segment_packet import grade
+    from assess_qwen38_later_family_live import assess
+    from assess_qwen38_conv_arithmetic import digest
+
+    grade(packet_root)
+    assess(joint_root, "control", joint=True)
+    out = []
+    for rank in (0, 1):
+        torch.cuda.set_device(rank)
+        layout, prior_parts = load(joint_root, "control", 5, rank)
+        for layer in (5, 6):
+            entry, parts = load(packet_root, "mtp", layer, rank)
+            serial = dict(
+                layout,
+                **{k: entry[k] for k in ("current", "history", "weight", "bias")},
+            )
+            expected = torch.cat(parts)
+            verifier = replay(entry, parts, "mtp")
+            stock, ss = replay(serial, parts, "control", capture_state=True)
+            one, cs = replay(
+                serial, parts, "control", single_row_r4d=True, capture_state=True
+            )
+            shifted = torch.cat(
+                (entry["history"][:, 1:], entry["current"][:, None]), dim=1
+            )
+            if any(
+                digest(a) != digest(b)
+                for a, b in (
+                    (verifier, expected),
+                    (one, expected),
+                    (cs, shifted),
+                    (ss, shifted),
+                )
+            ):
+                raise ValueError("convolution replay, narrow output or state mismatch")
+            if layer == 5 and (
+                any(
+                    digest(layout[k]) != digest(entry[k])
+                    for k in ("current", "history", "weight")
+                )
+                or digest(stock) != digest(torch.cat(prior_parts))
+            ):
+                raise ValueError("prior aligned target not reproduced")
+            out.append(
+                dict(
+                    layer=layer,
+                    rank=rank,
+                    current=digest(entry["current"]),
+                    history=digest(entry["history"]),
+                    weight=digest(entry["weight"]),
+                    stock_output=digest(stock),
+                    verifier_output=digest(verifier),
+                    single_row_output=digest(one),
+                    serial_next=digest(shifted),
+                    strides=list(layout["storage_strides"]),
+                    bias=None,
+                )
+            )
+    return out
