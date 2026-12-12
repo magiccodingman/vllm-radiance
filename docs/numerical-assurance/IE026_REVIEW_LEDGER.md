@@ -838,3 +838,39 @@ only one marked request per process. These data do not distinguish a repeat-orde
 effect from any observer effect. Position-15 cross-role numerical conclusions
 remain inadmissible. The independent follow-up repeats the same request order
 with all four marked probes disabled, retaining complete state comparisons.
+
+## Qwen3.8 repeat-only discriminator
+
+In fresh MTP process `1duokZXm`, all four marked requests ran with the
+position-15 probe disabled. The two unmarked brackets and all four marked
+score wires matched their original references. On both ranks the native
+verifier-logit and decoder-layer records matched their archived values on
+every request. At step 1 the complete pre-update GDN state matched history
+on marked request 1. Requests 2–4 all reproduced the same alternate full
+convolution-slot digest and recurrent-slot digests at indices 1–3. The
+complete verifier-state dictionary at each request ordinal matched the
+same ordinal from the previous off/on/on/off experiment on its rank.
+[Strict all-off comparison and ordinal state fingerprints](../../benchmarks/results/20261208-ie-026/qwen38-pos15-all-off-repeat.json).
+
+The recorded accepted count was one. At entry, the recurrent input at
+index zero and the marked position-14 logical convolution input matched.
+For the pinned width-four convolution the window covers columns 0–2 of
+the six stored columns. The storage evidence confines the convolution
+difference to columns 3–5 but does not resolve which of them changed.
+It does not establish the lifetime or reader set of those columns or the
+three other recurrent slots. The first-OFF observation is a usable
+historical-state control; the original four-call position-15 comparison
+still failed its complete-state gate.
+
+For an independent first-ordinal test, use the exact MTP source, fixture
+and settings from the all-off control. In each fresh worker run the same
+unmarked prelude, replace only the first marked request with a position-15
+probe-on request, then run the same unmarked postlude. Repeat the
+first-ON worker independently. Compare the ordinal-1 inherited fields
+against both available first-OFF controls and the frozen single-request
+archive. Require exact complete pre-update state including physical
+scratch, native logits and covered decoder layers, identical score wires,
+and agreement of the new position-15 observations across the two fresh
+ON workers. Only then compare the new focal row with the previously
+validated target-only trace. A difference on either worker rejects the
+test. The candidate launch remains separately coordinated.
