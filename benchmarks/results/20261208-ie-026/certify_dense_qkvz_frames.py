@@ -14,6 +14,26 @@ from replay_dense_qkvz_frames import frames
 from stage_dense_qkvz_retention import WEIGHTS
 
 
+def partition(reference, solo, mixed):
+    solo_bad = solo != reference
+    mixed_bad = mixed != reference
+    split = solo != mixed
+    tally = lambda mask: int(np.count_nonzero(mask))
+    cells = dict(all_equal=tally(~solo_bad & ~mixed_bad),
+                 stock_agree_both_wrong=tally(~split & solo_bad),
+                 only_solo_wrong=tally(solo_bad & ~mixed_bad),
+                 only_mixed_wrong=tally(~solo_bad & mixed_bad),
+                 all_three_distinct=tally(split & solo_bad & mixed_bad))
+    a, b, c = tally(solo_bad), tally(mixed_bad), tally(split)
+    if (sum(cells.values()) != reference.size
+            or a != cells["only_solo_wrong"] + cells["stock_agree_both_wrong"] + cells["all_three_distinct"]
+            or b != cells["only_mixed_wrong"] + cells["stock_agree_both_wrong"] + cells["all_three_distinct"]
+            or c != cells["only_solo_wrong"] + cells["only_mixed_wrong"] + cells["all_three_distinct"]):
+        raise ValueError("numerical agreement partition does not reconcile")
+    return dict(word_partition=cells, solo_word_differences=a, mixed_word_differences=b,
+                stock_solo_mixed_word_differences=c)
+
+
 def certify(root, count):
     if len(list(Path("/proc/self/task").iterdir())) != 1:
         raise ValueError("require single-thread runtime and BLAS")
@@ -44,9 +64,7 @@ def certify(root, count):
                             input_sha256=sha256(lhs).hexdigest(), words=count*6144,
                             dense_focal_sha256=sha256(result_words).hexdigest(),
                             integer_fallbacks=fallbacks, independent_samples=sampled,
-                            solo_word_differences=int(np.count_nonzero(result_words != native[0][:count])),
-                            mixed_word_differences=int(np.count_nonzero(result_words != native[1][:count])),
-                            stock_solo_mixed_word_differences=int(np.count_nonzero(native[0][:count] != native[1][:count])),
+                            **partition(result_words, native[0][:count], native[1][:count]),
                             elapsed_s=time.monotonic()-begin, peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                             as_limit_bytes=limit, threads=len(list(Path("/proc/self/task").iterdir())))
     return result
