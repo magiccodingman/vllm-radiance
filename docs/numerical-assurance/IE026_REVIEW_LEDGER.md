@@ -1033,3 +1033,17 @@ result supports a bounded live test of the shared compact verifier
 recurrence at layer 4. Whole-model parity remains open. All 43 source
 PR checks and [CI 19306](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19306)
 passed at `825cee11`.
+
+The [layer-4 joint live test](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer4-joint-live.json)
+matched the frozen verifier output and next state on both ranks and
+both repeats. All historical wire controls held. The complete decoder
+boundaries matched through layer 4 and first differed at layer 5.
+Its live current row, logical convolution history, and weight matched
+on both ranks, while the split output differed. That independently
+repeats the layer-4 convolution signature under aligned live inputs.
+The earlier isolated layer-5 comparison establishes arithmetic parity
+for its captured operands. The joint test still leaves full-wire parity
+open. The run exited zero, restored health and streaming, and released
+its lease. All 43 source PR checks and
+[CI 19311](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/19311)
+passed at `47b518cf`.
