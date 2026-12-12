@@ -144,6 +144,15 @@ is layer-four MLP input across 28 blocks. The two matched mixed
 responses preserved exact peers and focal generation, with all 32
 selected focal scores differing. The third pair ran separately.
 
+The [layer-four MLP HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer4-mlp-hc-full-reference.json)
+reproduced the stock output on all six captures per rank. With identical
+focal post-SiLU input and checkpoint weights, both M2292 repeats differed
+from M2164 at 1,255 BF16 coordinates across 34 history blocks per rank.
+67 differences were in the first 128 focal rows. The full-span reference
+plan gives the same expected focal output digest for both geometries and
+ranks. One submitted pair scheduled separately, so this result covers two
+matched mixed waves. Downstream score recovery requires a live test.
+
 ## Qwen3.8 full-attention discriminator
 
 The marked position-14 family replay authenticated the focal token, two
