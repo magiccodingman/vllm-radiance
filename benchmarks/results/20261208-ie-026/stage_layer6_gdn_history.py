@@ -52,6 +52,17 @@ def extend_layer8_observer(path):
     ))
 
 
+def extend_layer9_observer(path):
+    from stage_layer6_attention_hc import rewrite
+
+    rewrite(path, "d53432e2f362f4c09d5ca3f1738562a8dd7e7a4d95ab3df7b6227a0b93e54653", (
+        ("_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8), 0)",
+         "_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 9), 0)"),
+        ("layer_gdn = layer in (1, 2, 4, 5, 6, 8)",
+         "layer_gdn = layer in (1, 2, 4, 5, 6, 8, 9)"),
+    ))
+
+
 def stage(source, target, *, layer=6):
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-gdn-history-")):
@@ -62,18 +73,31 @@ def stage(source, target, *, layer=6):
         raise ValueError("HC-up candidate did not restore")
     assessment = json.loads((source / "assessment.json").read_bytes())
     if (assessment["run"] != source.name or assessment["mode"] != "candidate"
-            or assessment["site"] != f"layer{layer}-attention"
             or [rank["rank"] for rank in assessment["ranks"]] != [0, 1]
-            or any(len(rank["receipts"]) != 6 or any(
-                event["first_decoder_history_difference_vs_solo"] != f"{layer}:attention-output"
+            or len(assessment["wires"]) != 6):
+        raise ValueError("GDN source is not a complete matched candidate")
+    if layer == 9:
+        valid = all(
+            rank["readbacks"] == 10 and len(rank["waves"]) == 6 and all(
+                event["first_remaining_decoder_sample"] == "9:attention-output"
+                and not any(event["changed_blocks_vs_solo"].values())
+                for event in rank["waves"][4:]
+            ) for rank in assessment["ranks"]
+        )
+    else:
+        valid = assessment["site"] == f"layer{layer}-attention" and all(
+            len(rank["receipts"]) == 6 and all(
+                event["first_decoder_history_difference_vs_solo"] == f"{layer}:attention-output"
                 for event in rank["receipts"][4:]
-            ) for rank in assessment["ranks"])):
-        raise ValueError("layer-six GDN is not the authenticated open boundary")
+            ) for rank in assessment["ranks"]
+        )
+    if not valid:
+        raise ValueError("GDN is not the authenticated open boundary")
     inputs = copy_sealed_inputs(source, target)
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if observer not in inputs:
         raise ValueError("GDN trace observer is outside the sealed source")
-    (extend_layer8_observer if layer == 8 else extend_observer)(target / observer)
+    {6: extend_observer, 8: extend_layer8_observer, 9: extend_layer9_observer}[layer](target / observer)
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = path.read_text()
@@ -85,12 +109,14 @@ def stage(source, target, *, layer=6):
                 raise ValueError("unexpected GDN observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
         else:
-            marker = "layer8-boundary-history" if layer == 8 else "layer6-attention-history"
+            marker = "layer8-boundary-history" if layer in (8, 9) else "layer6-attention-history"
             anchor = f'touch "$r/observations/qsa-{marker}-enabled"\n'
             if code.count(anchor) != 1:
                 raise ValueError("ambiguous GDN activation anchor")
-            code = code.replace(anchor, anchor + f'touch "$r/observations/qsa-layer{layer}-gdn-history-enabled" '
-                                f'"$r/observations/qsa-layer{layer}-gdn-qkvz-operands-enabled"\n')
+            markers = f'"$r/observations/qsa-layer{layer}-gdn-history-enabled"'
+            if layer != 9:
+                markers += f' "$r/observations/qsa-layer{layer}-gdn-qkvz-operands-enabled"'
+            code = code.replace(anchor, anchor + f"touch {markers}\n")
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
@@ -101,6 +127,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 8), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 8, 9), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
