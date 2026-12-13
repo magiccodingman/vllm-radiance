@@ -12,7 +12,7 @@ POSITION = 12
 OPERANDS = ("current", "history", "weight", "bias")
 
 
-def contract(capture, replay, *, layer=0):
+def contract(capture, replay, *, layer=0, verifier=None):
     if layer == 5:
         receipt = json.loads((replay / "replay-sanitized.json").read_bytes())
         if receipt["layer"] != layer or receipt["position"] != POSITION:
@@ -38,10 +38,10 @@ def contract(capture, replay, *, layer=0):
                 or not candidate["candidate_state_equals_stock"]):
             raise ValueError(f"incomplete native repair qualification at rank {rank}")
         serial, _ = load(capture, "control", rank, POSITION, layer=layer)
-        verifier, qkv = load(capture, "mtp", rank, POSITION, layer=layer)
+        verifier_entry, qkv = load(verifier or capture, "mtp", rank, POSITION, layer=layer)
         operands = lambda entry: {k: digest(entry[k]) if entry[k] is not None else None for k in OPERANDS}
         expected[rank] = operands(serial)
-        if expected[rank] != operands(verifier):
+        if expected[rank] != operands(verifier_entry):
             raise ValueError("serial and verifier convolution operands differ")
         expected[rank]["qkv"] = digest(qkv)
     return expected

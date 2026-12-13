@@ -10,6 +10,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 
 SOURCES = {
+    10: ("5ffbed0f3d8acc452e013e0b12dacd741cb89272aba26f00f09bd890d1f7ab81", (0, 1, 2, 4, 5, 6, 8, 9), 9),
     9: ("9779b8c3a7b7a52402a8a992eed086c407b43dd4f6e074fd76577fce52dae043", (0, 1, 2, 4, 5, 6, 8), 8),
     2: ("f0907d54890794420bae119f36c96c2f3bdbf13165d4cd843d2945988d2246d3", (0, 1), 1),
     8: ("50ee862888a4fc8738e7c85c968a7279ca9c129003aef08f445dc7aa73614103", (0, 1, 2, 4, 5, 6), 6),
@@ -19,7 +20,7 @@ SOURCES = {
 }
 
 
-def stage(source, capture, replay, layer=2):
+def stage(source, capture, replay, layer=2, *, verifier=None):
     if layer not in SOURCES:
         raise ValueError("unsupported held-out convolution layer")
     pin, previous, previous_capture = SOURCES[layer]
@@ -33,7 +34,7 @@ def stage(source, capture, replay, layer=2):
     refs = ast.literal_eval(old.removeprefix(prefix).removesuffix(suffix))
     if set(refs) != set(previous):
         raise ValueError("prior convolution sites drifted")
-    refs[layer] = contract(capture, replay, layer=layer)
+    refs[layer] = contract(capture, replay, layer=layer, verifier=verifier)
     text = replace(text, old, prefix + repr(refs) + suffix)
     serial_scope = 'frame["layer"] in {} and frame["positions"] == [12]'
     text = replace(text, serial_scope.format(previous), serial_scope.format((*previous, layer)))
@@ -48,5 +49,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "capture", "replay"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--verifier", type=Path)
     parser.add_argument("--layer", type=int, choices=tuple(SOURCES), default=2)
     print(stage(**vars(parser.parse_args())), end="")
