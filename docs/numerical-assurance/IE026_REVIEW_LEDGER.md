@@ -3114,3 +3114,9 @@ rounded reference, so the plan had zero updates. The generic
 mutation guard rejected that extent. The scoped layer-seven retry
 accepts an identity plan only after validating the packed operand and
 both stock and exact output digests. Other mutation guards stay intact.
+
+The corrected [joint layer-seven MoE no-op](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-joint-noop.json)
+validated 15 sealed readbacks per rank, including the zero-update
+grouped scalar gate. All six wire responses, preceding QSA,
+raw MoE projections and decoder histories matched the frozen run.
+The same plans are ready for a joint causal serving comparison.
