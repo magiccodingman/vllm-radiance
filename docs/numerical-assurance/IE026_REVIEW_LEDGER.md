@@ -3145,3 +3145,9 @@ comparator matched the full focal output across geometries and row
 permutation and passed the independent disputed and held-out checks.
 The staged layer-eight serving site reuses the same sealed helper and
 preserves the preceding layer-seven MoE and attention evidence.
+
+The [layer-eight attention HC-up serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer8-attention-hcup-noop.json)
+passed six waves per rank. It preserved the frozen decoder and
+wire records, the held-out bypass, and the preceding layer-seven
+MoE and QSA traces. The focal-only comparator can be tested after
+verified endpoint restoration.
