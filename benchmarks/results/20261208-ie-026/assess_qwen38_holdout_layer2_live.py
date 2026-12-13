@@ -14,9 +14,9 @@ from assess_qwen38_holdout_recurrent import compare, load
 
 def grade(root, reference, layer=2):
     result = grade_convolution(root, reference, layer=layer, reuse_verifier=True)
-    archive_name = {4: "layer4-assessment.json", 5: "layer5-grade.json"}.get(layer)
+    archive_name = {4: "layer4-assessment.json", 5: "layer5-grade.json", 6: "layer6-assessment.json"}.get(layer)
     archived = json.loads((reference / archive_name).read_text()) if archive_name else None
-    archive_rows = archived["rows" if layer == 4 else "ranks"] if archived else ()
+    archive_rows = archived["rows" if layer in (4, 6) else "ranks"] if archived else ()
     for row in result["ranks"]:
         rank = row["rank"]
         position = row["position"]
@@ -59,5 +59,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "reference"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6), default=2)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
