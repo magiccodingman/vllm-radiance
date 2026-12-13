@@ -26,13 +26,15 @@ LAYER15_PINS = {
 }
 
 
-def stage(source, role, layer=7):
+def stage(source, role, layer=7, *, paged_shadow=False):
+    if paged_shadow and (layer, role) != (15, "mtp"):
+        raise ValueError("Layer-15 paged shadow requires the held-out verifier")
     raw = source.read_bytes()
     if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS}[layer][role]:
         raise ValueError("held-out successor attention source drifted")
     cache = CACHE_HOOK.replace("17 + n", "12 + n").replace("range(18, end + 1)", "range(13, end + 1)")
     cache = cache.replace("length=18", "length=13").replace(":18", ":13")
-    if role == "control" or layer == 15:
+    if role == "control" or (layer == 15 and not paged_shadow):
         start = cache.index("                            query =")
         end = cache.index('                            stages[site]["cache"]')
         cache = cache[:start] + cache[end:cache.index('                            stages[site]["paged"]')]
@@ -61,4 +63,5 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
     parser.add_argument("--layer", type=int, choices=(7, 11, 15), default=7)
+    parser.add_argument("--paged-shadow", action="store_true")
     print(stage(**vars(parser.parse_args())), end="")

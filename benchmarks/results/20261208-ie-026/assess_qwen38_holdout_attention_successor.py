@@ -11,7 +11,7 @@ from assess_qwen38_holdout_decoder import require
 SITES = ("qkv", "core", "output")
 
 
-def assess(root, serial, verifier, layer):
+def assess(root, serial, verifier, layer, *, paged_shadow=False):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded observer run failed")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -49,11 +49,19 @@ def assess(root, serial, verifier, layer):
         require(next((i for i in a if a[i] != b[i]), None) == layer,
                 "first decoder mismatch moved")
         a, b = (sites[mode] for mode in ("control", "mtp"))
-        ranks.append(dict(rank=rank, attention={site: {field: a[site][field] == b[site][field]
+        comparison = dict(rank=rank, attention={site: {field: a[site][field] == b[site][field]
                           for field in ("inputs", "output")} for site in SITES},
                           cache={field: a["core"]["cache"][field] == b["core"]["cache"][field]
                                  for field in ("keys", "values", "scales")},
-                          capture_sha256=hashes))
+                          capture_sha256=hashes)
+        if paged_shadow:
+            require(comparison["attention"]["core"]["inputs"] and all(comparison["cache"].values()),
+                    "paged shadow inputs or logical cache differ")
+            shadow = b["core"].get("paged")
+            require(shadow is not None, "missing paged shadow")
+            comparison["paged_shadow"] = dict(matches_serial=shadow == a["core"]["output"],
+                                               matches_verifier=shadow == b["core"]["output"])
+        ranks.append(comparison)
     return dict(run=root.name, serial_reference=serial.name, verifier_reference=verifier.name,
                 layer=layer, position=12, observer_fidelity=True, restored_stream=stream, ranks=ranks)
 
@@ -63,4 +71,5 @@ if __name__ == "__main__":
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--layer", type=int, required=True)
+    parser.add_argument("--paged-shadow", action="store_true")
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
