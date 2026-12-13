@@ -3841,3 +3841,16 @@ attention result before any further repair. All 45 registered CPU PR
 entries passed on this revision before receipt publication. The
 experimental endpoint passed restoration and its research lease
 was released.
+
+The [held-out layer-three attention shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-attention-fidelity-stop.json)
+was rejected at the strict frozen trace gate. The verifier wire and
+raw trace, serial wire, and both decoder traces matched. The serial
+raw full-logit hashes changed at each of the four observed positions
+on both ranks, including the position before either intervention.
+Other raw receipt fields matched. Within the rejected run, QKV and
+attention-core inputs and the FP8 cache prefix matched on both ranks.
+The single-row paged shadow matched the serial attention-core output
+from either arm, while grouped core output differed. This is the
+same diagnostic signature as the earlier attention case, but this
+pair cannot qualify a repair until the serial logit fidelity issue is
+resolved. The endpoint was restored and the lease was released.
