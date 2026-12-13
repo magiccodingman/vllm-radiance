@@ -1003,16 +1003,25 @@ def apply_grouped_shared_reference(plan_root, receipt_root, state, rank, operand
         blob = file.read(128 * 512 * 2 + 1)
     if len(blob) != 128 * 512 * 2 or hashlib.sha256(blob).hexdigest() != plan["exact_sha256"]:
         raise ValueError("held-out shared candidate reference changed")
-    before = mix_digest(projection[:focal.start]), mix_digest(projection[focal.stop:])
-    exact = torch.frombuffer(bytearray(blob), dtype=torch.bfloat16).reshape(128, 512)
-    projection[focal].copy_(exact.to(projection.device))
-    after = mix_digest(projection[:focal.start]), mix_digest(projection[focal.stop:])
-    if after != before or mix_digest(projection[focal]) != plan["exact_sha256"]:
-        raise ValueError("held-out shared candidate or peer words changed")
+    copy_heldout_exact_projection(projection, focal, blob, plan["exact_sha256"])
     path = receipt_root / f"heldout-shared-substitution-rank{rank}.jsonl"
     with path.open("a") as out:
         print(json.dumps(dict(request=state["request"], rows=rows, offset=focal.start,
                               reference_sha256=plan["exact_sha256"], peer_exact=True)), file=out)
+
+
+def copy_heldout_exact_projection(projection, focal, payload, expected):
+    """Replace the marked rows and verify the untouched packed peers."""
+    import torch
+
+    before = mix_digest(projection[:focal.start]), mix_digest(projection[focal.stop:])
+    exact = torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).reshape(
+        focal.stop - focal.start, projection.shape[1]
+    )
+    projection[focal].copy_(exact.to(projection.device))
+    after = mix_digest(projection[:focal.start]), mix_digest(projection[focal.stop:])
+    if after != before or mix_digest(projection[focal]) != expected:
+        raise ValueError("held-out exact candidate or packed peer words changed")
 
 def retain_packed_bf16(root, value, rank, case, stage, *, prefix="moe"):
     """Write bounded BF16 packed operands in small transfers to private scratch."""
@@ -1101,6 +1110,54 @@ def retain_heldout_ple_projection(operand, projection, weight):
     path = root / f"heldout-ple-rank{rank}-case{case}.json"
     with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
         json.dump(record, out)
+
+
+def apply_heldout_ple_reference(operand, projection, weight):
+    """Test the sealed PLE reference only on the authorized eager focal rows."""
+    directory = os.getenv("RADIANCE_GROUPED_HELDOUT_PLE_PLAN")
+    if not directory:
+        return
+
+    import torch
+    from vllm.radiance_certified_prefill import SCOPE
+
+    state = SCOPE.get()
+    if state is None:
+        return
+    rows, focal = state["rows"], state["focal"]
+    rank = torch.distributed.get_rank()
+    if (rank not in (0, 1) or state["graph_mode"] != "NONE" or rows not in (128, 256)
+            or focal.stop - focal.start != 128 or operand.shape != (rows, 2048)
+            or projection.shape != (rows, 10240) or weight.shape != (10240, 2048)
+            or not weight.is_contiguous() or torch.cuda.is_current_stream_capturing()
+            or any(x.dtype != torch.bfloat16 or x.device != projection.device for x in (operand, projection, weight))):
+        raise ValueError("held-out PLE reference descriptor changed")
+    root = Path(directory)
+    with (root / "plan.json").open("rb") as file:
+        payload = file.read(8193)
+    if len(payload) > 8192 or hashlib.sha256(payload).hexdigest() != os.environ.get(
+        "RADIANCE_GROUPED_HELDOUT_PLE_PLAN_SHA256"
+    ):
+        raise ValueError("held-out PLE reference plan authentication failed")
+    plan = json.loads(payload)
+    cells = [x for x in plan["cells"]
+             if (x["rank"], x["rows"], x["offset"]) == (rank, rows, focal.start)]
+    if len(cells) != 1:
+        raise ValueError("unrecognized held-out PLE reference cell")
+    cell, = cells
+    if (mix_digest(operand) != cell["operand"] or mix_digest(projection) != cell["projection"]
+            or mix_digest(weight) != plan["weight_sha256"]):
+        raise ValueError("held-out PLE reference operands differ from the sealed control")
+    size = 128 * 10240 * 2
+    with (root / "kv.raw").open("rb") as file:
+        payload = file.read(size + 1)
+    if len(payload) != size or hashlib.sha256(payload).hexdigest() != plan["exact_sha256"]:
+        raise ValueError("held-out PLE reference payload changed")
+    copy_heldout_exact_projection(projection, focal, payload, plan["exact_sha256"])
+    receipt = Path(os.environ["RADIANCE_GROUPED_HELDOUT_BOUNDARIES"]) / f"heldout-ple-reference-rank{rank}.jsonl"
+    with receipt.open("a") as out:
+        print(json.dumps(dict(request=state["request"], rows=rows, offset=focal.start,
+                              reference_sha256=plan["exact_sha256"], peer_exact=True)), file=out)
 
 def intervene_ple_projection(operand, output, weight, positions):
     """Apply the independently rounded PLE plan to its sealed focal prompt."""

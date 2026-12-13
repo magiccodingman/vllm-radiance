@@ -144,7 +144,9 @@ def patch_ple(payload):
     body = body.replace(projection, projection
                         + "        retain_heldout_ple_projection(embeddings, kv, self.kv_proj.weight)\n", 1)
     body = ("        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n"
-            "        from ie026_qwen4_prefill_boundary import retain_heldout_ple_projection\n\n" + body)
+            "        from ie026_qwen4_prefill_boundary import (\n"
+            "            apply_heldout_ple_reference, retain_heldout_ple_projection,\n"
+            "        )\n\n" + body)
     result = source[:start] + body + source[end:]
     compile(result, "ple_layer.py", "exec")
     return result
