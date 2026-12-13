@@ -4069,3 +4069,10 @@ reproduced the native grouped and serial controls. The first grouped
 row matched the verifier output and next state exactly from the serial
 entry state on both ranks. The endpoint passed restoration, and guarded
 joint validation began using the same frozen controls.
+
+The [joint layer-nine live run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-joint-live.json)
+matched all eight measured GDN stages and the recurrent next-state
+oracle on both ranks. Decoder equality extends through layer 9 on the
+held-out position-12 witness. Layer 10 is the first unequal decoder
+boundary and full logits still differ. The original endpoint passed
+restoration. The layer-ten serial capture reuses the retained verifier.
