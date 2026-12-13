@@ -3129,3 +3129,12 @@ input. Peer and short-peer response controls passed. Focal tokens,
 text and finish reasons agree, with 30 of 32 selected scores still
 differing and maximum absolute difference 0.0002545. This closes
 the measured layer-seven MoE boundary only.
+
+The [layer-eight attention HyperConnection capture](../../benchmarks/results/20261208-ie-026/a12-layer8-attention-hc-capture.json)
+preserved all six frozen wires and the prior MoE and QSA traces.
+The matched ranks and repeats agreed through pending operands,
+combine, normalization, down projection and SiLU. The up projection
+was the first difference, in 34 blocks, with 31 differing blocks
+at the GDN input. The [independent CPU replay](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-cpu.json)
+adjudicates the retained BF16 samples with the exact checkpoint
+reference. Full native replay remains a separate gate.
