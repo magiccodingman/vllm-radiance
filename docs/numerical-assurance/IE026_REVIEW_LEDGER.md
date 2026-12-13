@@ -3886,3 +3886,13 @@ despite matching projection and consumed-operand fingerprints. This
 is another occurrence of the previously isolated convolution family.
 Full logits remain unequal. The experimental endpoint passed
 restoration and its lease was released.
+
+The [layer-four native convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer4-native-conv.json)
+passed both frozen trace checks. Identical consumed operands yielded
+2,699 and 2,583 differing BF16 words out of 5,120. All four native
+rank and mode outputs replayed exactly. The single-row R4D candidate
+matched every verifier word and preserved the logical convolution
+state. Both verifier recurrence captures were authenticated during
+the same paired run. A live serial candidate and matching serial
+recurrence capture are still required to qualify the next boundary.
+The experimental endpoint was restored and its lease released.

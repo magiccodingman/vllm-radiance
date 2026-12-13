@@ -1,0 +1,138 @@
+{
+  "native_run": "ie026-q38-layer4-native.pnonu4pz",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "cpu": {
+    "run": "ie026-q38-layer4-capture.87o1y3oe",
+    "serial_reference": "ie026-q38-attention-passive.js_o9_ht",
+    "verifier_reference": "ie026-q38-position12-paged-causal.sfs7nnqj",
+    "frozen_trace_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "layer": 4,
+    "scope": "CPU arithmetic models, not device SiLU instruction reproduction",
+    "rows": [
+      {
+        "rank": 0,
+        "position": 12,
+        "channels": 5120,
+        "native_different_words": 2699,
+        "cpu_model_different_words": {
+          "bf16_products_fp32_division": {
+            "serial": 2735,
+            "verifier": 1546
+          },
+          "fp64_division": {
+            "serial": 2699,
+            "verifier": 0
+          },
+          "fp32_steps_division": {
+            "serial": 2699,
+            "verifier": 0
+          },
+          "fp32_steps_reciprocal": {
+            "serial": 2699,
+            "verifier": 0
+          },
+          "one_round_per_tap_division": {
+            "serial": 2699,
+            "verifier": 0
+          }
+        },
+        "captures": {
+          "control": "6088cd0de9dafa61598452fc54522e04f6a1b584e5118b220e0db695c46bc3a2",
+          "mtp": "e947621101d165b4280a2c1ae3fe7fbae5565b42e2f96ea249cc10b061f6eb17"
+        },
+        "verifier_recurrence_capture": "b6b2f62a3f887fe76d66a076c913e35554f55bade077ce5a1c9c48645bbfa403"
+      },
+      {
+        "rank": 1,
+        "position": 12,
+        "channels": 5120,
+        "native_different_words": 2583,
+        "cpu_model_different_words": {
+          "bf16_products_fp32_division": {
+            "serial": 2658,
+            "verifier": 1540
+          },
+          "fp64_division": {
+            "serial": 2583,
+            "verifier": 0
+          },
+          "fp32_steps_division": {
+            "serial": 2583,
+            "verifier": 0
+          },
+          "fp32_steps_reciprocal": {
+            "serial": 2583,
+            "verifier": 0
+          },
+          "one_round_per_tap_division": {
+            "serial": 2583,
+            "verifier": 0
+          }
+        },
+        "captures": {
+          "control": "9694522358de2aa3cb02a5ca5c6b11dda60d5ef0a26d89b14d42da55abb88308",
+          "mtp": "348114509c10853615f446c44728fbd5293722eecb47868acaf5a50eb083de7a"
+        },
+        "verifier_recurrence_capture": "fad56b35820468852ebb616a721235df7ce641118d6fc58e87106641117a6355"
+      }
+    ]
+  },
+  "native": [
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2699,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2583,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}
