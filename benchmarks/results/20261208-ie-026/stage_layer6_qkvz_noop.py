@@ -30,6 +30,22 @@ def extend_layer8_intervention(boundary, gdn):
     gdn.write_text(code)
 
 
+def extend_layer9_intervention(boundary, gdn):
+    rewrite(boundary, "0817c84e9d0011f8d7ce6b814b7d61332bbca14bf1615ecbd367f78979101df3", (
+        ('layer not in (4, 5, 6, 8) or', 'layer not in (4, 5, 6, 8, 9) or'),
+        ('if layer in (6, 8):\n        mode =', 'if layer in (6, 8, 9):\n        mode ='),
+        ('if layer in (6, 8) and (rank not in', 'if layer in (6, 8, 9) and (rank not in'),
+        ('if layer in (5, 6, 8) else {})', 'if layer in (5, 6, 8, 9) else {})'),
+    ))
+    anchor = 'if any(f".layers.{layer}." in "." + self.prefix for layer in (4, 5, 6, 8)):'
+    code = gdn.read_text()
+    if digest(gdn) != "d309be3f979b07066af5a1935f754b48be8e7b222dda535febb32ac8f340c48a" or code.count(anchor) != 2:
+        raise ValueError("unexpected installed layer-nine GDN hooks")
+    code = code.replace(anchor, anchor.replace("(4, 5, 6, 8)", "(4, 5, 6, 8, 9)"))
+    compile(code, str(gdn), "exec")
+    gdn.write_text(code)
+
+
 def stage(source, replay, target, *, layer=6):
     if (target.parent != source.parent or replay.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-qkvz-noop-")):
@@ -45,6 +61,8 @@ def stage(source, replay, target, *, layer=6):
     screen = replay / "results.json"
     if not 0 < screen.stat().st_size <= 1024 * 1024:
         raise ValueError("invalid QKVZ replay receipt size")
+    if layer == 9 and digest(screen) != "d7c156425b829e671b8b21741e3e6949cbc663636c66a96190e0b236c5aac062":
+        raise ValueError("layer-nine QKVZ replay differs from the sealed evidence")
     inputs = copy_sealed_inputs(source, target)
     seal(source, json.loads(screen.read_bytes()), target / "observations", layer)
     plans = [Path(f"observations/layer{layer}-gdn-qkvz-plan-rank-{rank}.json") for rank in (0, 1)]
@@ -54,7 +72,9 @@ def stage(source, replay, target, *, layer=6):
     gdn = Path("hooks/gdn.py")
     if not {boundary, gdn} <= set(inputs):
         raise ValueError("QKVZ observers are outside the sealed inputs")
-    if layer == 8:
+    if layer == 9:
+        extend_layer9_intervention(target / boundary, target / gdn)
+    elif layer == 8:
         extend_layer8_intervention(target / boundary, target / gdn)
     else:
         rewrite(target / boundary, "be08bde2670e02231ed1575679c604b170683cd9063add432a435f5f68aaba32", (
@@ -160,7 +180,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--replay", type=Path)
     mode.add_argument("--candidate", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(6, 8), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 8, 9), default=6)
     args = parser.parse_args()
     source, target = (path.resolve(strict=True) for path in (args.source, args.target))
     if args.candidate:
