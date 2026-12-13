@@ -4133,3 +4133,11 @@ both ranks. Decoder equality extends through layer 10 on the held-out
 position-12 witness. Layer 11 is the first unequal decoder boundary
 and full logits still differ. The original endpoint passed restoration,
 admitting the passive full-attention capture at the next boundary.
+
+The [layer-eleven attention capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer11-attention.json)
+preserved both frozen response and decoder traces. QKV, attention core
+inputs, and logical FP8 cache matched on both ranks. The grouped
+attention core output differed, while verifier-side paged single-row
+replay matched the serial core exactly. Endpoint restoration and lease
+release passed. This supports testing the existing focal paged
+intervention at layer 11 under the same ownership guards.
