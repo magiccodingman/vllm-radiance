@@ -68,6 +68,7 @@ class HeldoutPleStagerTests(unittest.TestCase):
         # The short-conv op consumes the gated result.
         return gated_output
 
+
 def qwen4_exp_amd_ple_ngram_ids():
     pass
 '''
