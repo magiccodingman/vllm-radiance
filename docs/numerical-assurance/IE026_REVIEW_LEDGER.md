@@ -3120,3 +3120,12 @@ validated 15 sealed readbacks per rank, including the zero-update
 grouped scalar gate. All six wire responses, preceding QSA,
 raw MoE projections and decoder histories matched the frozen run.
 The same plans are ready for a joint causal serving comparison.
+
+The [joint layer-seven MoE substitution](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-joint-candidate.json)
+equalized the three effective projections and the shared, expert
+runner, and final MoE outputs across both matched grouped repeats
+and ranks. The next sampled difference is layer-eight attention
+input. Peer and short-peer response controls passed. Focal tokens,
+text and finish reasons agree, with 30 of 32 selected scores still
+differing and maximum absolute difference 0.0002545. This closes
+the measured layer-seven MoE boundary only.
