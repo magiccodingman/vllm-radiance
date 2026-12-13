@@ -1242,3 +1242,36 @@ streaming checks, and released the guarded lease. The
 [trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto.json)
 preserves raw trace fingerprints and clock observations. Raw traces
 remain in the private ai-deploy run directory named in the receipt.
+
+### Native iteration timing reproduced both decode modes
+
+Two fresh sessions on the historical image used the packaged
+`--enable-logging-iteration-details` option. There was no Kineto
+session. Two measured requests per session matched the corresponding
+request in the other session in prompt IDs, output IDs, draft
+counters, and zero preemptions and cached prompt tokens.
+
+| Session | Decode TPS | Median four-token GPU iteration | Server decode |
+| --- | ---: | ---: | ---: |
+| A1 slow | 113.84–117.25 | 31.31–31.33 ms | 1.083–1.116 s |
+| A2 fast | 153.28–157.86 | 19.91–19.96 ms | 0.805–0.829 s |
+
+The worker places nonblocking stream events immediately before
+target execution and after sampling and draft submission. The
+11.35–11.41 ms median difference therefore appears inside that
+span, which can include gaps while the host submits work. It does
+not apportion time among target, draft, and communication. The
+grader groups records by the isolated request's 2048-token
+prefill, since completed GPU timing records may be delivered by
+the following engine step. Logged four-token iteration counts
+and speculative round counters are retained separately.
+
+A first split can reuse this timer with an additional stream
+event between target execution and sampling. That distinguishes
+the target region from the combined sampling/draft region with
+less instrumentation than the perturbed Kineto capture. Compare
+both paired modes with the exact counters and validate the
+extra event against the original two-event span.
+
+[Iteration receipt](../../benchmarks/results/20261208-ie-026/a12-stock-iteration-timing.json)
+and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_iteration_timing.py).

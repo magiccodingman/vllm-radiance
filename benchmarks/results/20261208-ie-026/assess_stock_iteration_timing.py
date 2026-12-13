@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Read native nonblocking iteration timings for the fixed Qwen4 2K/C1 panel."""
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from statistics import median
+
+from assess_stock_abba import load_wave
+from assess_stock_decode_clocks import server_phases
+
+ITERATION = re.compile(
+    r"Iteration\((\d+)\): (\d+) context requests, (\d+) context tokens, "
+    r"(\d+) generation requests, (\d+) generation tokens, "
+    r"iteration elapsed time: ([\d.]+) ms( \(dummy\))?,"
+)
+
+
+def decode_groups(log):
+    groups = []
+    previous_index = -1
+    for match in ITERATION.finditer(log):
+        index, context, context_tokens, generation, generation_tokens = map(int, match.groups()[:5])
+        elapsed = float(match[6])
+        if index <= previous_index:
+            raise ValueError("Worker iteration indices are out of order")
+        previous_index = index
+        if match[7]:
+            continue
+        if (context, context_tokens, generation, generation_tokens) == (1, 2048, 0, 0):
+            groups.append([])
+        elif (context, context_tokens, generation, generation_tokens) == (0, 0, 1, 4) and groups:
+            groups[-1].append({"index": index, "elapsed_ms": elapsed})
+        else:
+            raise ValueError(f"Unexpected non-dummy worker geometry in {match[0]}")
+    if len(groups) != 3 or any(not group for group in groups):
+        raise ValueError("Missing 2K prefill delimiters or decode records")
+    return groups
+
+
+def assess(run, archive):
+    arms = {}
+    for arm in ("a1", "a2"):
+        directory = run / arm
+        log = (directory / "server.log").read_bytes()
+        groups = decode_groups(log.decode())
+        rows = []
+        for repeat in (1, 2):
+            name = f"2048-c1-r{repeat}.json"
+            row = load_wave(directory / name)
+            reference = load_wave(archive / arm / name)
+            fields = ("prompt_ids", "output_ids", "counters")
+            row["archive_match"] = {field: row[field] == reference[field] for field in fields}
+            row["archive_sha256"] = reference["sha256"]
+            row["archive_decode_tps"] = reference["decode_tps"]
+            phases = server_phases(directory, repeat)
+            iterations = groups[repeat]
+            rows.append({
+                **row,
+                "server_phases": phases,
+                "observed_four_token_iterations": iterations,
+                "median_iteration_ms": median(i["elapsed_ms"] for i in iterations),
+            })
+        arms[arm] = {"server_log_sha256": hashlib.sha256(log).hexdigest(), "waves": rows}
+    return {"run": run.name, "archive": archive.name, "arms": arms}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path)
+    parser.add_argument("archive", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(assess(args.run, args.archive), indent=2))
+
+
+if __name__ == "__main__":
+    main()
