@@ -3376,3 +3376,14 @@ Both matched repeats on both ranks first differed at HC-up in all 34
 blocks. The HyperConnection output and the input to fused QSA disagreed
 in 33 blocks. The QSA projections require an equal-input witness before
 their independent contribution can be assessed.
+
+The [layer-eleven HC-up substitution](../../benchmarks/results/20261208-ie-026/a12-layer11-hcup-candidate.json)
+closed all 33 QSA input differences on both ranks in both repeats.
+Raw packed QKV still differed in all 34 output blocks. The
+[operand capture](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-retention.json)
+preserved all six responses and the complete QSA and decoder traces.
+The [checkpoint-backed replay](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-native.json)
+reproduced stock and certified invariant output for all 2,164 focal
+rows per rank. The [serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-noop.json)
+preserved all six frozen responses and verified five eligible output
+readbacks per rank. Focal QKV substitution is the next causal test.
