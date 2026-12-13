@@ -2464,3 +2464,13 @@ The corresponding no-op maximum was about 0.0007819138. This localizes
 the next boundary and leaves end-to-end numerical qualification open.
 Reuse the GDN operand/state capture to localize the layer-five linear
 attention mismatch inside that boundary.
+
+The [passive GDN run staging helper](../../benchmarks/results/20261208-ie-026/stage_layer5_gdn_run.py)
+copies the checksum-sealed, completed probe-off candidate into fresh
+scratch. It adds layer five to the existing GDN observation scope and
+enables only its history marker. The [GDN assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_gdn_history.py)
+requires exact probe-off response and decoder traces, then compares
+authenticated focal blocks through QKVZ, BA, convolution, recurrent core,
+gate and normalization. It verifies GDN input against the upstream decoder
+boundary and leaves the M2168 short-peer geometry in the report as its own
+stock-path observation.

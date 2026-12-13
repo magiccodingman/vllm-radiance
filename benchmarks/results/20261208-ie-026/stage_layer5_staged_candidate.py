@@ -12,6 +12,22 @@ def digest(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
+def copy_sealed_inputs(source, target):
+    relative_inputs = []
+    for line in (source / "target/inputs.sha256").read_text().splitlines():
+        expected, name = line.split(maxsplit=1)
+        path = Path(name)
+        relative = path.relative_to(source)
+        if path.resolve() != path or relative in relative_inputs or digest(path) != expected:
+            raise ValueError(f"serving source drift at {relative}")
+        relative_inputs.append(relative)
+    for relative in relative_inputs:
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / relative, destination)
+    return relative_inputs
+
+
 def stage(noop, target):
     if (target.parent != noop.parent or target == noop
             or not target.name.startswith("ie026-a12-layer5-staged-candidate-")
@@ -25,18 +41,7 @@ def stage(noop, target):
             or sorted(row["rank"] for row in assessment["ranks"]) != [0, 1]
             or any(len(row["receipts"]) != 6 for row in assessment["ranks"])):
         raise ValueError("no-op assessment identity or coverage failed")
-    relative_inputs = []
-    for line in (noop / "target/inputs.sha256").read_text().splitlines():
-        expected, name = line.split(maxsplit=1)
-        path = Path(name)
-        relative = path.relative_to(noop)
-        if not path.resolve().is_relative_to(noop) or digest(path) != expected:
-            raise ValueError(f"no-op source drift at {relative}")
-        relative_inputs.append(relative)
-    for relative in relative_inputs:
-        destination = target / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(noop / relative, destination)
+    relative_inputs = copy_sealed_inputs(noop, target)
     for name in ("target/compose.yml", "run.sh"):
         path = target / name
         text = path.read_text()

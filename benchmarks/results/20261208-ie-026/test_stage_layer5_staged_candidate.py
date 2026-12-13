@@ -40,6 +40,13 @@ class CandidateStagingTest(unittest.TestCase):
         self.assertFalse((self.target / "analysis").exists())
         self.assertFalse((self.target / "exit-status.txt").exists())
 
+    def test_noncanonical_input_path_is_rejected_before_copy(self):
+        source = self.noop / ".." / self.noop.name / "run.sh"
+        (self.noop / "target/inputs.sha256").write_text(f"{digest(source)}  {source}\n")
+        with self.assertRaisesRegex(ValueError, "source drift"):
+            stage(self.noop, self.target)
+        self.assertFalse(list(self.target.iterdir()))
+
     def test_drift_is_rejected_before_copy(self):
         (self.noop / "run.sh").write_text("changed")
         with self.assertRaisesRegex(ValueError, "source drift"):
