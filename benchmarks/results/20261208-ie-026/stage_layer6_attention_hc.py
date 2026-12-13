@@ -20,7 +20,7 @@ def rewrite(path, expected, anchors):
 
 
 def stage(source, target, *, replay=False, layer=6):
-    if layer not in (6, 7, 8):
+    if layer not in (6, 7, 8, 9):
         raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-attention-hc-")):
@@ -32,7 +32,14 @@ def stage(source, target, *, replay=False, layer=6):
     proof = json.loads((source / "assessment.json").read_bytes())
     if proof["run"] != source.name or [rank["rank"] for rank in proof["ranks"]] != [0, 1]:
         raise ValueError("attention evidence does not own the source run")
-    if layer == 7:
+    if layer == 9:
+        if replay or proof["exact_probe_off_wires"] != 6 or proof["exact_decoder_traces"] != 2 or any(
+            len(rank["waves"]) != 6 or any(
+                wave["first_difference"] != "input" for wave in rank["waves"][4:]
+            ) for rank in proof["ranks"]
+        ):
+            raise ValueError("layer-nine GDN input is not the authenticated open boundary")
+    elif layer == 7:
         if (len(proof["wire"]) != 2 or any(
             rank["native_weight_readbacks"] != 2 or len(rank["waves"]) != 2 or any(
                 wave["final_changed_ranges_vs_live_solo"]
@@ -60,7 +67,19 @@ def stage(source, target, *, replay=False, layer=6):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("attention sources are outside the sealed inputs")
-    if layer == 8:
+    if layer == 9:
+        rewrite(target / model, "84c0332c77f15755d6e05fd999de9b811391075b08bc36f631346fd84058b3bc", (
+            ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):',
+             '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8, 9):'),
+        ))
+        rewrite(target / observer, "d572ddb1a20ff6746c112d851bb61dd46861caca5a72806946f281b52545bcaf", (
+            ('layer not in (2, 3, 4, 5, 6, 7, 8) or site not in',
+             'layer not in (2, 3, 4, 5, 6, 7, 8, 9) or site not in'),
+            ('or (layer == 8 and (root / "qsa-layer8-boundary-history-enabled").is_file())',
+             'or (layer == 8 and (root / "qsa-layer8-boundary-history-enabled").is_file())\n'
+             '        or (layer == 9 and (root / "qsa-layer9-boundary-history-enabled").is_file())'),
+        ))
+    elif layer == 8:
         rewrite(target / model, "86977c28eadfd70eeb8f57b9b5e59545814113b282636190e41561691dc06852", (
             ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7):',
              '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):'),
@@ -109,15 +128,15 @@ def stage(source, target, *, replay=False, layer=6):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected source HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
-        elif replay or layer == 8:
+        elif replay or layer in (8, 9):
             marker = 'touch "$r/observations/qsa-attention-family-enabled"\n'
             if code.count(marker) != 1:
                 raise ValueError("ambiguous attention replay marker")
             extra = ""
             if replay:
                 extra += f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n'
-            if layer == 8:
-                extra += 'touch "$r/observations/qsa-layer8-boundary-history-enabled"\n'
+            if layer in (8, 9):
+                extra += f'touch "$r/observations/qsa-layer{layer}-boundary-history-enabled"\n'
             code = code.replace(marker, marker + extra)
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
@@ -130,6 +149,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(6, 7, 8), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer)
