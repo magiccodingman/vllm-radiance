@@ -26,6 +26,13 @@ def seal(capture, screen, destination, layer):
         if len(events) != 12:
             raise ValueError("QKVZ capture lacks six input/output pairs")
         geometry = {}
+        if layer == 5:
+            from assess_layer5_staged_live import SCHEDULE
+
+            observed = [(item["sample"], item["rows"], item["focal_start"])
+                        for item in result["observations"]]
+            if observed != [(wave, *placement) for wave, placement in enumerate(SCHEDULE)]:
+                raise ValueError("layer-five plan requires the complete frozen replay")
         for item in result["observations"]:
             if not item["exact_stock_replay"]:
                 raise ValueError("QKVZ stock replay failed")
@@ -39,6 +46,8 @@ def seal(capture, screen, destination, layer):
                        packed_input_sha256=operand["operand"]["sha256"], stock_history=stock["history"])
             if arm["start"] != item["focal_start"]:
                 raise ValueError("QKVZ focal placement differs from replay")
+            if layer == 5 and rows == 2168:
+                continue  # Preserve replay proof without adding a bypass geometry to the live plan.
             if geometry.setdefault(rows, arm) != arm:
                 raise ValueError("QKVZ packed input or stock output differs within geometry")
         if set(geometry) != {2164, 2292}:
@@ -54,6 +63,6 @@ if __name__ == "__main__":
     parser.add_argument("capture", type=Path)
     parser.add_argument("screen", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4), required=True)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5), required=True)
     args = parser.parse_args()
     seal(args.capture, json.loads(args.screen.read_text()), args.destination, args.layer)

@@ -2520,3 +2520,23 @@ and matched every serving response with the probe-off candidate. Both
 native weight descriptors were contiguous BF16 [6144, 2048]. The capture
 runner restored the experimental endpoint and passed streaming smoke
 before the replay acquired its own lease.
+
+The [layer-five checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer5-qkvz-certified.json)
+matched all six stock histories and authenticated both loaded rank weights.
+Stock packing changed 2,342 BF16 words on rank zero and 2,126 on rank one
+across 1,437 and 1,366 focal rows, respectively. Every Q/K/V/Z section had
+disagreements, with V the largest on both ranks. Of 128 disputed words
+independently adjudicated per rank, seven on rank zero and eight on rank
+one matched neither stock result. The installed tiled comparator produced
+byte-identical full focal outputs across matched shapes on each rank
+and matched all 192 and 190 independently checked words, respectively.
+The experimental endpoint passed health and streaming after restoration.
+
+The [plan sealer](../../benchmarks/results/20261208-ie-026/seal_gdn_qkvz_reference.py)
+retains M2168 as an exact stock replay while excluding it from live
+substitution. The [live stager](../../benchmarks/results/20261208-ie-026/stage_layer5_qkvz_live.py)
+reuses the installed focal tiled implementation and its 128 MiB
+workspace guard for a layer-five no-op and candidate trial. Its no-op
+checks the canonical result then requires the full frozen stock focal
+history and unchanged peers. The live candidate remains gated on the
+complete no-op run and downstream serving checks.
