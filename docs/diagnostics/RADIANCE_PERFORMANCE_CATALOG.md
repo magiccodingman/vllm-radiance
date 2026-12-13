@@ -1575,3 +1575,18 @@ faster exact candidates. The timings cover this isolated projection.
 at `20a1024a` and
 [matched rank receipts](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-native.json)
 at `db303ab3`.
+
+### Layer-eleven MLP HyperConnection up projection
+
+On dual ai-deploy R9700s, paired isolated medians were 7.56–7.97 ms
+for the partitioned exact comparator and 0.15–0.17 ms for stock
+at M2164 and M2292. The comparator matched the focal output across
+placements and row permutations. The independent reference checked
+2,519 disputed words and 64 held-out words per rank and shape, with
+zero mismatches. This is a correctness baseline for this descriptor.
+Integrated latency and faster exact implementations require separate
+measurements.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
+at `e0c5edbb) and
+[matched replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json)
+at `a09c8c44`.
