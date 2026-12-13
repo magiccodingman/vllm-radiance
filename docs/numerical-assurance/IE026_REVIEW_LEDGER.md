@@ -3621,3 +3621,14 @@ to agree with the existing position and span checks. CPU controls
 reject an initial chunk shorter than its request, prior computed
 tokens and a non-prefill row. This source hardening postdates the
 128-token image and therefore still needs a packaged run.
+
+The [observer comparison](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-operands.json)
+kept all solo, focal and peer response fields byte-equivalent to the
+metadata-guard control. Across both ranks, both offsets and all three
+modes, the full focal input and output fingerprints differed between
+solo and grouped at both packed projection taps. The certified
+arithmetic operates on different inputs in this witness. An exact
+projection implementation alone cannot establish end-to-end equality
+here. Locate the earliest differing producer with the maintained
+decoder-boundary observer, using worker-owned rows for the 128-token
+witness and checking the observer-off response again.
