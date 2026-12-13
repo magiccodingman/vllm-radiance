@@ -129,7 +129,14 @@ def stage_candidate(noop, target):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("source", "replay", "target"):
-        parser.add_argument(name, type=Path)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--replay", type=Path)
+    modes.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
-    stage(*(path.resolve(strict=True) for path in (args.source, args.replay, args.target)))
+    source, target = (path.resolve(strict=True) for path in (args.source, args.target))
+    if args.candidate:
+        stage_candidate(source, target)
+    else:
+        stage(source, args.replay.resolve(strict=True), target)
