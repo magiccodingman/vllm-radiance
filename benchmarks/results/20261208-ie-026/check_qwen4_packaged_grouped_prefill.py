@@ -72,6 +72,12 @@ def main(root):
     extent = min(len(focal), len(peer))
     focal, peer = focal[:extent], peer[:extent]
     require(focal != peer, "expected distinct focal and peer histories")
+    plan = root / "admission" / "ie024-paired-admission.json"
+    require(not plan.exists(), "use a fresh admission directory")
+    solo = {mode: complete(focal, f"ie026-mhm-{mode}-100")
+            for mode in ("stock", "check", "cert")}
+    require(solo["check"] == solo["cert"], "solo exact-check and certified wire disagree")
+    (root / "solo-serving.json").write_text(json.dumps(solo, indent=2) + "\n")
     rows = []
     for focal_first in (True, False):
         for mode in ("stock", "check", "cert"):
@@ -83,6 +89,13 @@ def main(root):
         stock, check, cert = rows[-3:]
         require(check["focal"] == cert["focal"], "exact-check and certified wire disagree")
         require(stock["peer"] == check["peer"] == cert["peer"], "unmarked peer wire changed")
+    comparisons = [
+        dict(mode=row["mode"], focal_first=row["focal_first"],
+             wire_exact=row["focal"] == solo[row["mode"]],
+             token_exact=row["focal"]["token_ids"] == solo[row["mode"]]["token_ids"])
+        for row in rows
+    ]
+    (root / "solo-grouped-comparison.json").write_text(json.dumps(comparisons, indent=2) + "\n")
 
 
 if __name__ == "__main__":
