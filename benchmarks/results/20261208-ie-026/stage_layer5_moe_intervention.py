@@ -77,19 +77,38 @@ def layer7_observer(path):
     ))
 
 
+def layer8_observer(path):
+    from stage_layer6_attention_hc import rewrite
+
+    rewrite(path, "e87b4fd9053cbb161510ddddceab3995c3beb0821c64bb00377244f152bc5786", (
+        ('if layer in (6, 7) and (path.is_symlink()', 'if layer in (6, 7, 8) and (path.is_symlink()'),
+        ('if layer in (1, 3, 4, 5, 6) else set()', 'if layer in (1, 3, 4, 5, 6, 8) else set()'),
+        ('if layer == 7:\n        mode = os.environ["RADIANCE_DIAGNOSTIC_LAYER7_MOE"]',
+         'if layer in (7, 8):\n        mode = os.environ[f"RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE"]'),
+        ('if layer == 7 and ((mode', 'if layer in (7, 8) and ((mode'),
+        ('if layer == 7 else {})}),', 'if layer in (7, 8) else {})}),'),
+        ('if layer == 7:\n            mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER7_MOE")',
+         'if layer in (7, 8):\n            mode = os.getenv(f"RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE")'),
+        ('layer in (1, 3, 4) and stage == "shared-gate"',
+         'layer in (1, 3, 4, 8) and stage == "shared-gate"'),
+        ('if layer == 7:\n                        tap(stage + "-effective", linear)',
+         'if layer in (7, 8):\n                        tap(stage + "-effective", linear)'),
+    ))
+
+
 def stage(source, target, replay, site, *, layer=5):
     expected_sites = (*SITES, "shared-gate") if layer == 7 else SITES
-    if (layer not in (5, 6, 7) or (layer == 6 and site != "shared-down_proj")
-            or (layer == 7 and site != "joint")):
+    if (layer not in (5, 6, 7, 8) or (layer == 6 and site != "shared-down_proj")
+            or (layer in (7, 8) and site != "joint")):
         raise ValueError("unsupported scoped projection intervention")
-    if ((layer != 7 and site not in SITES) or target.parent != source.parent or any(target.iterdir())
+    if ((layer not in (7, 8) and site not in SITES) or target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-moe-intervention-")):
         raise ValueError("intervention requires an explicit site and fresh sibling scratch")
     for run in (source, replay):
         if ((run / "exit-status.txt").read_text().strip() != "0"
                 or not (run / "restored-stream.json").stat().st_size):
             raise ValueError("prerequisite run did not restore")
-    evidence_file = "moe-assessment.json" if layer == 5 else "assessment.json"
+    evidence_file = "moe-assessment.json" if layer in (5, 8) else "assessment.json"
     evidence = json.loads((source / evidence_file).read_bytes())
     expected_source = evidence["run"] if layer == 6 else evidence["capture"]
     exact_wires = evidence["exact_wires"]
@@ -103,6 +122,9 @@ def stage(source, target, replay, site, *, layer=5):
     if layer == 7 and (evidence["layer"] != 7 or evidence["exact_decoder_traces"] != 2
                        or digest(replay_path) != "5ca3f29c64435fb9eb36df8ea1a6fe8b00bcaed7ae4c826c938449d1ecc90bf8"):
         raise ValueError("layer-seven MoE replay or capture identity changed")
+    if layer == 8 and (evidence["layer"] != 8 or evidence["exact_decoder_traces"] != 2
+                       or digest(replay_path) != "0eefb70f7c49a670fa131b82662a6a510a947fa597d3ad1f8c1fac17036f51a0"):
+        raise ValueError("layer-eight MoE replay or capture identity changed")
     remaining = replay_path.read_text().lstrip()
     decoder = json.JSONDecoder()
     inputs = copy_sealed_inputs(source, target)
@@ -115,13 +137,13 @@ def stage(source, target, replay, site, *, layer=5):
                 or len(plans) != len(expected_sites)
                 or any(not item["matched_focal_input_exact"] for item in plans)):
             raise ValueError("replayed plan rank, sites, or operand fidelity changed")
-        if layer == 7 and any(
+        if layer in (7, 8) and any(
             item["plan_status"] != "within-coordinate-bound"
             or {row["rows"] for row in item["full_intervention_plan"]} != {2164, 2292}
             or not all(case["stock_routes_matching"]["rocm-unquantized"] for case in item["cases"])
             for item in plans
         ):
-            raise ValueError("layer-seven MoE plan failed exact replay admission")
+            raise ValueError("joint MoE plan failed exact replay admission")
         relative = Path(f"observations/layer{layer}-moe-projection-plan-rank-{rank}.json")
         (target / relative).write_text(json.dumps({"rank": rank, "sites": plans}))
         inputs.append(relative)
@@ -136,6 +158,8 @@ def stage(source, target, replay, site, *, layer=5):
         layer6_observer(observer_path)
     elif layer == 7:
         layer7_observer(observer_path)
+    elif layer == 8:
+        layer8_observer(observer_path)
     else:
         if digest(observer_path) != "db4aac47b10d533ed028671d132a42f2b79ed2d153a14015edf882b89cb983c5":
             raise ValueError("stock observer differs from the authenticated capture")
@@ -215,11 +239,11 @@ def stage(source, target, replay, site, *, layer=5):
             code = code.replace(str(source) + "/", str(target) + "/")
             if str(source) + "/" in code:
                 raise ValueError("compose retains a stock scratch mount")
-            if layer in (6, 7):
+            if layer in (6, 7, 8):
                 anchor = "    environment:\n"
                 if code.count(anchor) != 1:
                     raise ValueError("ambiguous layer-six intervention environment")
-                mode = "noop" if layer == 7 else site
+                mode = "noop" if layer in (7, 8) else site
                 environment = f"      RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE: {mode}\n"
                 for rank, plan in enumerate(plan_paths):
                     environment += f"      RADIANCE_LAYER{layer}_MOE_PLAN_RANK{rank}: {digest(target / plan)}\n"
@@ -271,7 +295,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path)
     parser.add_argument("replay", type=Path)
     parser.add_argument("site", choices=(*SITES, "joint"))
-    parser.add_argument("--layer", type=int, choices=(5, 6, 7), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8), default=5)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True),
           args.replay.resolve(strict=True), args.site, layer=args.layer)
