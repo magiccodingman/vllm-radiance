@@ -27,7 +27,7 @@ def load_weight(checkpoint, receipt, site, rank, *, layer=0):
         weight = file.get_tensor(key)
     layout = "unsharded"
     target = tuple(receipt["shape"])
-    if layer in (4, 5, 6, 7, 8, 9, 10):
+    if layer in (4, 5, 6, 7, 8, 9, 10, 11):
         expected = {"router": (256, 2048), "shared-gate": (1, 2048), "shared-down_proj": (2048, 256)}[site]
         full = (2048, 512) if site == "shared-down_proj" else expected
         if target != expected or tuple(weight.shape) != full:
@@ -75,7 +75,7 @@ def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0, invento
             cpu_batch = batch.reshape(*operand["shape"])
             batch = cpu_batch.to(f"cuda:{device}")
             start = operand["focal_start"]
-            if layer in (5, 6, 7, 8, 9, 10):
+            if layer in (5, 6, 7, 8, 9, 10, 11):
                 focal_inputs.add(digest(cpu_batch[start:start + 2164]))
             frozen = group[site]["history"]
             routes = {}
@@ -92,11 +92,11 @@ def replay(root, checkpoint, rank, device, *, exact_plan=False, layer=0, invento
                           "stock_routes_matching": routes})
         result = {"site": site, "weight_sha256": receipt["sha256"], "weight_layout": layout,
                   "cases": cases}
-        if layer in (5, 6, 7, 8, 9, 10):
+        if layer in (5, 6, 7, 8, 9, 10, 11):
             result["matched_focal_input_exact"] = len(focal_inputs) == 1
         if inventory and len(arms) != len(MATCHED):
             result["plan_status"] = "stock-replay-mismatch"
-        elif inventory and layer in (5, 6, 7, 8, 9, 10) and len(focal_inputs) != 1:
+        elif inventory and layer in (5, 6, 7, 8, 9, 10, 11) and len(focal_inputs) != 1:
             result["plan_status"] = "focal-inputs-differ"
         elif inventory:
             baseline = arms[0][3].view(torch.int16)
@@ -126,10 +126,10 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--device", type=int, choices=(0, 1), required=True)
     parser.add_argument("--exact-plan", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), default=0)
     parser.add_argument("--inventory", action="store_true")
     args = parser.parse_args()
-    if args.layer in (5, 6, 7, 8, 9, 10) and not args.inventory:
+    if args.layer in (5, 6, 7, 8, 9, 10, 11) and not args.inventory:
         parser.error("late-layer replay requires inventory and equal-input admission")
     if args.inventory and not args.exact_plan:
         parser.error("--inventory requires --exact-plan")
