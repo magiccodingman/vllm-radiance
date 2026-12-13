@@ -20,13 +20,19 @@ LAYER11_PINS = {
 }
 
 
+LAYER15_PINS = {
+    "control": "0aebc2c73e1cab541557a22db39f7a208eac5597ae639a29f987c16af9cfb03d",
+    "mtp": "c46e6f5119d9e68fe706c77d96692227fee6cc41e852c724ef2c26c855f2a064",
+}
+
+
 def stage(source, role, layer=7):
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != (LAYER11_PINS if layer == 11 else PINS)[role]:
+    if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS}[layer][role]:
         raise ValueError("held-out successor attention source drifted")
     cache = CACHE_HOOK.replace("17 + n", "12 + n").replace("range(18, end + 1)", "range(13, end + 1)")
     cache = cache.replace("length=18", "length=13").replace(":18", ":13")
-    if role == "control":
+    if role == "control" or layer == 15:
         start = cache.index("                            query =")
         end = cache.index('                            stages[site]["cache"]')
         cache = cache[:start] + cache[end:cache.index('                            stages[site]["paged"]')]
@@ -36,7 +42,8 @@ def stage(source, role, layer=7):
                     '[12] if role == "control" else [12, 13, 14, 15]')
     hooks = replace(hooks, "int(match[1]) == 3", f"int(match[1]) == {layer}")
     hooks = replace(hooks, 'f"attention17-rank{rank}.jsonl"', f'f"attention12-layer{layer}-rank{{rank}}.jsonl"')
-    function = "observe_successor_attention" if layer == 7 else "observe_layer_eleven_attention"
+    function = {7: "observe_successor_attention", 11: "observe_layer_eleven_attention",
+                15: "observe_layer_fifteen_attention"}[layer]
     helper = f"\ndef {function}(runner, stack, packet, role, rank, folder):\n"
     helper += indent(dedent(hooks), "    ")
     registration = f'''            if step == 1:
@@ -53,5 +60,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
-    parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 11, 15), default=7)
     print(stage(**vars(parser.parse_args())), end="")
