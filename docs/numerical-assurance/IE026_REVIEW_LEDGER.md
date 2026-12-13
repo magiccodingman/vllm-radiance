@@ -3632,3 +3632,13 @@ projection implementation alone cannot establish end-to-end equality
 here. Locate the earliest differing producer with the maintained
 decoder-boundary observer, using worker-owned rows for the 128-token
 witness and checking the observer-off response again.
+
+The [held-out decoder boundary trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-decoder-boundary.json)
+matched the prior observer-off responses for all modes. The first
+sampled difference on both ranks and at both offsets is layer 0
+MLP input. Decoder entry, attention input and attention output match.
+Both 64-row blocks of the focal history differ at MLP input. The
+first differing operation is therefore bounded by the attention output
+and MLP input taps. Inspect the residual and injection entering the
+layer-0 MLP HyperConnection combine, then its normalized input,
+projections and gate if those incoming operands match.
