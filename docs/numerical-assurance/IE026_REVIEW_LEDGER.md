@@ -3265,3 +3265,12 @@ ranks. Both effective projections, the shared and combined expert
 outputs, and the final MLP output matched solo across the focal history.
 The strict wire and preceding GDN/QKVZ checks passed. The first remaining
 sampled decoder difference is layer-nine attention output.
+
+The [layer-nine passive GDN trace](../../benchmarks/results/20261208-ie-026/a12-layer9-gdn-history.json)
+preserved all six frozen wires, preceding layer-eight readbacks,
+and the existing decoder fields. The full focal history exposes
+33 unequal GDN input blocks on each rank in both matched repeats.
+The sparse decoder sample missed those input differences. QKVZ
+differs in 34 blocks, but the unequal input prevents attributing
+the layer-nine failure to QKVZ. Localize the upstream difference
+with full layer-nine entry and attention HyperConnection histories.

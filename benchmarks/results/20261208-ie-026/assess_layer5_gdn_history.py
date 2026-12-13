@@ -70,7 +70,7 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                 raise ValueError("GDN input and decoder attention-input differ")
             changes = {row["stage"]: len(compare_history(solo[row["stage"]], row, span=2164))
                        for row in panel}
-            if wave in (4, 5) and changes["input"]:
+            if layer != 9 and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched mixed GDN input diverged")
             summary = {"wave": wave, "rows": rows, "changes": changes, "unobserved": missing,
                        "first_difference": next((key for key, value in changes.items() if value), None)}
