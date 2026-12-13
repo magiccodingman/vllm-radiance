@@ -42,14 +42,18 @@ POST_LAYER15 = {
 PRIVATE_CAPTURE_PIN = "732f73670c2831fcbaa34179574585962b18a20bb0722c80c3bda0bba6a70fa8"
 
 
-def stage_private_capture(source, config):
+def stage_private_capture(source, config, *, after_layer15=False):
     """Reuse the authenticated, bounded convolution observer for the next cohort."""
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != PRIVATE_CAPTURE_PIN:
+    pin, prior, layers = (
+        ("47457345ac7fa28ba96a16350a6bf45bcb1cf87d8e4138398812e7abde409ca3",
+         (12, 13, 14), (16,))
+        if after_layer15 else (PRIVATE_CAPTURE_PIN, (9, 10), (12, 13, 14))
+    )
+    if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out private convolution source drifted")
-    layers = (12, 13, 14)
     validate_layers(config, layers)
-    selector = 'frame["layer"] in (9, 10)'
+    selector = f'frame["layer"] in {prior!r}'
     text = raw.decode()
     if text.count(selector) != 4:
         raise ValueError("private convolution capture selectors drifted")
@@ -97,9 +101,9 @@ if __name__ == "__main__":
     parser.add_argument("--private-capture", action="store_true")
     args = parser.parse_args()
     if args.private_capture:
-        if not args.after_layer11:
-            parser.error("--private-capture requires --after-layer11")
-        print(stage_private_capture(args.source, args.config), end="")
+        if not (args.after_layer11 or args.after_layer15):
+            parser.error("--private-capture requires a successor cohort")
+        print(stage_private_capture(args.source, args.config, after_layer15=args.after_layer15), end="")
     else:
         print(stage(args.source, args.mode, args.config, args.after_layer11,
                     after_layer15=args.after_layer15), end="")
