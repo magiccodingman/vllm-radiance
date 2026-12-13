@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from ie026_layer5_first_logits import PROMPT_END, WAVES
+from ie026_layer5_first_logits import HIDDEN_WIDTH, PROMPT_END, VOCABULARY, WAVES
 
 
 def private_bytes(path, limit):
@@ -47,7 +47,8 @@ def load(run, probe_off):
                         raise ValueError("unexpected score file name")
                     data = private_bytes(probes / filename, 2 * 1024**2)
                     width = {"torch.bfloat16": 2, "torch.float32": 4}[surface["dtype"]]
-                    if (surface["words"] * width != len(data)
+                    expected_words = VOCABULARY if name == "logits" else HIDDEN_WIDTH
+                    if (surface["words"] != expected_words or expected_words * width != len(data)
                             or sha256(data).hexdigest() != surface["sha256"]):
                         raise ValueError("private score file crossed its sealed descriptor")
                     result[(wave, role, rank, name)] = surface

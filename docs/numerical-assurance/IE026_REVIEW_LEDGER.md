@@ -2569,3 +2569,12 @@ waves without changing stock. The M2168 wave remained a stock bypass.
 The prepared focal route used 97,514,216 bytes per rank under the
 128 MiB workspace guard. Health and streaming smoke passed on the
 restored experimental endpoint before the candidate acquired its lease.
+
+The [first-logit run stager](../../benchmarks/results/20261208-ie-026/stage_layer5_first_logits_run.py)
+now clones the checksum-sealed probe-off arm into a fresh guarded
+experiment, installs the observer on the exact GPU runner, and binds
+each capture to its solo or grouped wave. The staged no-op inputs and
+Compose render passed on ai-deploy. The probe requires all 248,320
+vocabulary entries on rank zero and both 2,048-wide head rows, with
+mode-0600 raw artifacts. Live score capture and observer fidelity
+remain separate hardware checks.

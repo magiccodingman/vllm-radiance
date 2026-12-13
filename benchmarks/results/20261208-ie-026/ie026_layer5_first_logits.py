@@ -8,6 +8,8 @@ import re
 
 
 REQUEST = re.compile(r"cmpl-ie026-a11-mixed-(focal|peer)-[0-9a-f]{32}-0(?:-[0-9a-f]{8})?")
+VOCABULARY = 248320
+HIDDEN_WIDTH = 2048
 PROMPT_END = {"focal": 2163, "peer": 127}
 WAVES = frozenset(f"{arm}-{index}" for arm in ("solo", "grouped") for index in range(3))
 
@@ -29,13 +31,15 @@ def capture(batch, logits, hidden, sharded):
 
     import torch
 
-    if (sharded or torch.distributed.get_world_size() != 2 or logits is None
-            or logits.ndim != 2 or hidden.ndim != 2
-            or len(logits) != len(hidden) or len(logits) != len(batch.logits_indices)):
-        raise ValueError("private layer-five probe requires replicated TP2 sample rows")
     rank = torch.distributed.get_rank()
+    rows = len(batch.logits_indices)
+    if (sharded or torch.distributed.get_world_size() != 2 or rank not in (0, 1)
+            or tuple(hidden.shape) != (rows, HIDDEN_WIDTH)
+            or (rank == 0 and logits is None)
+            or (logits is not None and tuple(logits.shape) != (rows, VOCABULARY))):
+        raise ValueError("private layer-five probe requires full-vocabulary TP2 sample rows")
     splits = batch.cu_num_logits_np
-    if len(splits) != len(requests) + 1 or splits[0] != 0 or splits[-1] != len(logits):
+    if len(splits) != len(requests) + 1 or splits[0] != 0 or splits[-1] != rows:
         raise ValueError("private logit row ownership changed")
     for index, match in requests:
         if match is None:
