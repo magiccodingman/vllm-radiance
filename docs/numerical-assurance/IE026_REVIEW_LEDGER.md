@@ -4024,3 +4024,12 @@ layer 8. Layer 9 and full logits still differ. The original experimental
 endpoint passed its smoke checks and the lease was released. The GPU
 run produced intact captures, and the CPU grader was rerun after adding
 layer 8 to its command-line choices.
+
+The [layer-nine and layer-ten observer](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-10-successor.json)
+reused the verified joint layer-eight serial trace and reproduced the
+frozen verifier wire, logits, and decoder traces. On both ranks, layer
+9 first differs at split convolution despite matching consumed operands.
+Layer 10 already receives a different module input, although its
+consumed convolution operands still match. The experimental endpoint
+passed restoration and the lease was released. The CPU grader needed
+its existing stager import and was rerun against the saved captures.
