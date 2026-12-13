@@ -3603,3 +3603,21 @@ The result covers one deterministic greedy token, with the same prompt
 in each arm and the same two-site opt-in image. Longer prefill
 geometries, independent held-out requests and cached or speculative
 continuations still need separate evidence.
+
+The [128-token held-out receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-heldout128.json)
+preserves a larger negative control. The two admitted histories had
+128 tokens each. Exact QKV/GDN checks held on both ranks and at both
+offsets. The peer wire and each grouped focal wire were invariant to
+relocation. Solo-to-grouped preserved the greedy token but changed its
+log probability by 0.32802 in stock and 0.13409 in both certified
+arms. Retain this counterexample when interpreting the 15-token pass.
+A matched boundary capture must compare the focal operands entering
+the certified sites and earlier layer outputs before attributing the
+remaining difference to arithmetic after either projection.
+
+Separately, the grouped gate now requires the installed worker's
+computed-prefill counts, full prefill lengths and live prefill flags
+to agree with the existing position and span checks. CPU controls
+reject an initial chunk shorter than its request, prior computed
+tokens and a non-prefill row. This source hardening postdates the
+128-token image and therefore still needs a packaged run.
