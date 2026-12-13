@@ -23,8 +23,9 @@ def assess(run, frozen, site):
         records = read_lines(run, f"layer5-moe-rank-{rank}.jsonl")
         stock = stock_groups(frozen, rank, layer=5)
         panels = groups(records, len(records) // len(ROWS))
-        fixed = {"router", "shared-gate", "shared-gate_up_proj", "shared-down_proj",
-                 "shared-output" if site == "router" else "experts-output"}
+        fixed = {"router", "shared-gate", "shared-gate_up_proj", "shared-down_proj"}
+        if site == "router":
+            fixed.add("shared-output")
         details = []
         for wave, (old, new, old_moe, new_moe, rows) in enumerate(
             zip(prior, live, stock, panels, ROWS, strict=True)

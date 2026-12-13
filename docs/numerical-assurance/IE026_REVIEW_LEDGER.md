@@ -2744,9 +2744,20 @@ changed arm. No layer-five readback was produced by the rejected run.
 The [router-only intervention](../../benchmarks/results/20261208-ie-026/a12-layer5-moe-router-intervention.json)
 passed five ordered readbacks per rank. It substituted the 27 disputed
 router coordinates across the solo and mixed plans. At both mixed
-repeats and on both ranks, the routed-expert and final MoE histories
+repeats and on both ranks, the expert-wrapper and final MoE histories
 remained byte-identical to the untreated mixed control. The grouped
 focal still differed from its live solo reference on all 32 selected
 scores. The grouped peer selected scores were unchanged. This bounds
 the effect of this specific sparse router substitution, while leaving
 the separate shared-down and routed-expert execution hypotheses open.
+The expert-wrapper tap can already include the shared expert when it is
+owned by the fused MoE wrapper. Isolating the routed contribution requires
+a tap before that combination.
+
+The pinned AITER path has a pre-combination boundary at the output of
+the second `moe_gemm_a16w4` in
+`aiter_mxfp4_w4a16_moe.py:aiter_triton_kernel_w4a16_moe_forward`.
+The existing per-layer route scope also covers this return. A matched
+tap there can bind focal inputs and rank-local routed outputs before
+shared addition and downstream TP reduction. The wrapper-level
+`experts-output` digest alone cannot distinguish them.
