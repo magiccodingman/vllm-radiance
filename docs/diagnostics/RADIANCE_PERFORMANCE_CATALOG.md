@@ -1514,3 +1514,18 @@ Retain this route as the arithmetic comparator for the descriptor.
 See the [replay source](../../benchmarks/results/20261208-ie-026/replay_layer3_packed_qkv.py)
 at `77bcc4e5` and the [native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-qsa-qkv-native.json)
 for paired samples and checkpoint fingerprints.
+
+### Layer-seven MLP HC-up held-out descriptor
+
+The partitioned exact comparator took 7.41–7.87 ms median across the
+two ranks and matched M2164 and M2292 shapes, compared with
+0.15–0.16 ms for stock. These are isolated eager GPU-event timings.
+The weight is a separate MLP checkpoint tensor from the attention
+descriptor above. The complete focal output matched across
+placements and permutations, and 1,737 disputed plus 64 held-out
+words passed independent exact rounding checks in every cell.
+Use this result as a numerical comparator. A serving estimate needs
+integrated profiling.
+[Replay source](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
+at `5a5879bb` and
+[native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-native.json).
