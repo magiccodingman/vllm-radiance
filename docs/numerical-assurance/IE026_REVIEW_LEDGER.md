@@ -4192,3 +4192,12 @@ at layer 12 in the serial and verifier arms. The layer differs in
 Their later mismatches do not establish an independent arithmetic
 effect. Both capture arms reproduce their frozen traces, and the
 original experimental endpoint passed restoration smoke.
+
+The [native replay receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-native-conv.json)
+reproduces the stock serial and verifier outputs on both ranks. A
+single-row R4D convolution matches the verifier on all 5,120 words
+per rank, and its next convolution state matches the logical stock
+next state. This qualifies the isolated convolution substitution for
+this witness. The paired live run applies it only to the authenticated
+focal row and captures the subsequent recurrence. It must verify the
+unchanged preceding decoder layers and the frozen verifier trace.
