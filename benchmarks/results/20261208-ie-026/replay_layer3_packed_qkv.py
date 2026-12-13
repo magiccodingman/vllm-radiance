@@ -159,7 +159,7 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--screen-certified", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 11), default=3)
     args = parser.parse_args()
     if args.screen_certified and not args.native:
         parser.error("--screen-certified requires --native")

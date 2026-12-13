@@ -1,6 +1,7 @@
 """Verify the matched layer-seven QSA witness without changing runtime dispatch."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -13,8 +14,8 @@ FUSED = ("input", "raw-qkv", "effective-qkv", "attention-result", "projection-in
 DECOMPOSED = FUSED[:3] + ("query", "key", "value", "gate") + FUSED[3:]
 
 
-def assess(run, frozen, *, noop=False, layer=7):
-    if layer not in (7, 11) or (layer == 11 and noop):
+def assess(run, frozen, *, noop=False, layer=7, packed=False):
+    if layer not in (7, 11) or (layer == 11 and noop) or (packed and layer != 11):
         raise ValueError("unsupported QSA trace scope")
     for arm in ("solo", "grouped"):
         for repeat in range(3):
@@ -37,12 +38,31 @@ def assess(run, frozen, *, noop=False, layer=7):
         decoder_events = read_lines(run, name)
         comparable = [
             {key: value for key, value in row.items() if key != "history"}
-            if layer == 11 and row["layer"] == layer else row for row in decoder_events
+            if layer == 11 and not packed and row["layer"] == layer else row for row in decoder_events
         ]
         if comparable != read_lines(frozen, name):
             raise ValueError("QSA observer changed the frozen decoder trace")
         outer = groups(decoder_events, 280)
         events = read_lines(run, f"qsa-family-layer{layer}-rank-{rank}.jsonl")
+        retained = []
+        if packed:
+            if events != read_lines(frozen, f"qsa-family-layer{layer}-rank-{rank}.jsonl"):
+                raise ValueError("packed operand capture changed the internal QSA trace")
+            for rows in (2164, 2292):
+                base = run / "observations" / f"layer{layer}-qkv-rank{rank}-m{rows}"
+                manifest = json.loads(base.with_suffix(".json").read_bytes())
+                if (manifest["rank"], manifest["rows"], manifest["focal_start"]) != (
+                    rank, rows, rows - 2164
+                ):
+                    raise ValueError("packed capture ownership or placement changed")
+                for name, shape in (("operand", [rows, 2048]), ("output", [64, 4608])):
+                    payload = base.with_name(f"{base.name}-{name}.raw").read_bytes()
+                    if (manifest[name]["shape"] != shape or len(payload) != 2 * shape[0] * shape[1]
+                            or hashlib.sha256(payload).hexdigest() != manifest[name]["sha256"]):
+                        raise ValueError("packed capture shape or digest changed")
+                retained.append(manifest)
+            if retained[0]["weight_sha256"] != retained[1]["weight_sha256"]:
+                raise ValueError("packed weight changed between geometries")
         readbacks = []
         if noop:
             if events != read_lines(frozen, f"qsa-family-layer7-rank-{rank}.jsonl"):
@@ -80,7 +100,7 @@ def assess(run, frozen, *, noop=False, layer=7):
             solo = {event["stage"]: event for event in panels[0]}
             changes = {event["stage"]: len(compare_history(solo[event["stage"]], event, span=2164))
                        for event in panel if event["stage"] in solo}
-            if layer == 7 and wave in (4, 5) and changes["input"]:
+            if (layer == 7 or packed) and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched QSA inputs diverged")
             summary.append({"wave": wave, "rows": rows,
                             "path": "fused" if stages == FUSED else "decomposed",
@@ -88,7 +108,12 @@ def assess(run, frozen, *, noop=False, layer=7):
                             "first_difference": next((stage for stage, count in changes.items() if count), None)})
         if panels[0] != panels[1] or panels[0] != panels[2] or panels[4] != panels[5]:
             raise ValueError("within-geometry QSA trace changed")
-        ranks.append({"rank": rank, "waves": summary, **({"readbacks": readbacks} if noop else {})})
+        result = {"rank": rank, "waves": summary}
+        if noop:
+            result["readbacks"] = readbacks
+        if packed:
+            result["retained"] = retained
+        ranks.append(result)
     return {"run": run.name, "frozen": frozen.name, "wires_exact": 6, "ranks": ranks}
 
 
@@ -98,5 +123,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--noop", action="store_true")
     parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
+    parser.add_argument("--packed", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, noop=args.noop, layer=args.layer), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, noop=args.noop, layer=args.layer, packed=args.packed), indent=2))
