@@ -3936,3 +3936,11 @@ The verifier row initialized with the serial state matched its grouped
 output and next state exactly. The result supports the scoped R4D
 recurrence candidate. Integrated decoder and full-logit parity remain
 open. The experimental endpoint was restored and its lease released.
+
+The [joint layer-five live run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-joint-live.json)
+matched all eight measured GDN stages and the recurrent next-state
+oracle on both ranks. Decoder equality extends through layer 5 on
+the held-out position-12 witness. Layer 6 and full logits still differ.
+Both frozen outer controls and endpoint restoration passed. The
+research lease was released. The registered CPU PR suite passed all
+45 entries at `4dcda7bf`.
