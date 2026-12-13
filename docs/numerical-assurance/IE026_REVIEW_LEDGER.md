@@ -3914,3 +3914,15 @@ decoder boundary. Its GDN module input already differs even though
 QKVZ, B/A, Z and the consumed convolution operands match. The split
 convolution differs independently. The input boundary and convolution
 should be diagnosed separately. Full logits remain unequal.
+
+The [paired layer-five replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-native.json)
+passed both frozen traces. Split-convolution stock outputs differed
+by 2,723 and 2,606 BF16 words, while single-row R4D matched verifier
+output and preserved serial logical state on both ranks. Input
+normalization differed by one BF16 word per rank despite matching
+operands and added residual. A 100-digit direct-distance reference
+placed that word nearer the verifier value. The row-fixed FP64
+candidate disagrees with the existing CPU tensor-cast reference for
+that focal output and remains unqualified on this witness. Resolve the
+candidate's actual word directly before proposing a canonical live
+normalization route. Endpoint restoration and lease release passed.
