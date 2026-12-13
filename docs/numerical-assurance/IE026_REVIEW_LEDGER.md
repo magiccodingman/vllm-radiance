@@ -3207,3 +3207,10 @@ first difference on both ranks, in 34 blocks. The MLP input differed
 in 32 blocks. The [exact CPU receipt](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-cpu.json)
 adjudicates the retained disputed words using the native checkpoint
 weight. Full-stock and certified native replay are staged.
+
+The [layer-eight MLP native HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-native.json)
+reproduced all six stock histories per rank and passed the
+existing exact comparator's full focal, row-permutation,
+disputed-word, and held-out checks. The staged serving gate
+also verifies that the preceding GDN and sealed QKVZ output
+remain intact.

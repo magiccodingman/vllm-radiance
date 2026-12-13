@@ -9,6 +9,8 @@ from stage_layer6_attention_hc import rewrite
 
 
 SITES = {
+    "layer8-mlp": ("e3ca95fede48f6278228b5b7f716423bef1bcc4c9f413d7a81b56d0495354fed",
+                   "f0cc84c580b6f91ce62e7130c50e749ab97b321c39e801538ea1af4af38831c0"),
     "layer8-attention": ("471c21a9ce057c996ae0c66c0bc63889724243ef2f8a0c6e15a6294b37455dfa",
                          "3bc95cdba5676b22b180b556aaec0dee9c3f33f2f554fe5a284ce66b5243f9cf"),
     "layer7-mlp": ("4ff14455f07dd7226e3227c9efd6f113d8b07251b50aa57d4c71ee9d4b8ebcdc",
@@ -69,12 +71,12 @@ def stage(source, replay, target, *, site="layer6-attention"):
     evidence = json.loads((source / "assessment.json").read_bytes())
     if evidence["run"] != source.name or evidence["wires_exact"] != 6:
         raise ValueError("HC-up operand capture did not reproduce six wires")
-    if site == "layer7-mlp" and (len(evidence["ranks"]) != 2 or any(
+    if site in ("layer7-mlp", "layer8-mlp") and (len(evidence["ranks"]) != 2 or any(
         len(rank["waves"]) != 6 or any(
             wave["first_difference"] != "combine-up" for wave in rank["waves"][4:]
         ) for rank in evidence["ranks"]
     )):
-        raise ValueError("layer-seven MLP HC-up is not the authenticated open boundary")
+        raise ValueError(f"{site} HC-up is not the authenticated open boundary")
     if site == "layer8-attention" and (len(evidence["ranks"]) != 2 or any(
         len(rank["hc_waves"]) != 6 or any(
             wave["first_observed_difference"] != "combine-up" for wave in rank["hc_waves"][4:]
