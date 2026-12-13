@@ -4353,3 +4353,11 @@ change the observed output on this witness. A correction aimed at
 stock-wire equivalence therefore needs to address both effects or
 retain the stock producer for prefix reuse. Any separate canonical
 numerical contract still requires its own full qualification.
+
+The [live layer-14 convolution arm](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-live-conv.json)
+matched the verifier convolution and preserved the earlier corrected
+decoder boundaries. At position 12 the recurrent core differed in
+575 and 588 of 3,072 BF16 words on ranks 0 and 1. The paired verifier wire
+and captured convolution, gates, recurrence parameters and effective
+entry state all authenticated. The experimental endpoint passed its
+restoration smoke.
