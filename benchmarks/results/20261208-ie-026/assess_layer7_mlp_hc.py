@@ -18,8 +18,11 @@ def assess(run, frozen, *, layer=7):
     ranks = []
     for rank in (0, 1):
         seams = (f"qsa-family-layer7-rank-{rank}.jsonl", f"layer7-qkv-candidate-rank{rank}.jsonl")
-        if layer == 8:
-            seams = (f"layer8-mixed-gdn-rank-{rank}.jsonl", f"layer8-gdn-qkvz-intervention-rank-{rank}.jsonl")
+        if layer in (8, 9):
+            seams = (f"layer{layer}-mixed-gdn-rank-{rank}.jsonl",
+                     f"layer{layer}-gdn-qkvz-intervention-rank-{rank}.jsonl")
+        if layer == 9:
+            seams += (f"layer8-moe-projection-intervention-rank-{rank}.jsonl",)
         for name in (f"mixed-boundary-rank-{rank}.jsonl", *seams):
             if read_lines(run, name) != read_lines(frozen, name):
                 raise ValueError(f"MLP HC observer changed frozen trace {name}")
@@ -58,6 +61,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
-    parser.add_argument("--layer", type=int, choices=(7, 8), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 8, 9), default=7)
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, layer=args.layer), indent=2))
