@@ -13,7 +13,7 @@ from assess_qwen38_holdout_recurrent import compare, load
 
 
 def grade(root, reference, layer=2):
-    result = grade_convolution(root, reference, layer=layer, reuse_verifier=True)
+    result = grade_convolution(root, reference, layer=layer, reuse_verifier=layer != 9)
     archive_name = {4: "layer4-assessment.json", 5: "layer5-grade.json", 6: "layer6-assessment.json", 8: "layer8-grade.json"}.get(layer)
     archived = json.loads((reference / archive_name).read_text()) if archive_name else None
     archive_rows = archived["rows" if layer in (4, 6) else "ranks"] if archived else ()
@@ -44,6 +44,13 @@ def grade(root, reference, layer=2):
                                "output": target["input"][0], "residual_exact": True}
                     and row["stages_exact_to_mtp"]["input"], "normalization intervention did not reach the GDN input")
             row["canonical_normalization_verified"] = True
+        if layer == 9:
+            require((root / "mtp.json").read_bytes() == (reference / "mtp.json").read_bytes(),
+                    "layer-nine verifier wire changed")
+            verifier = load(root, reference, "mtp", rank, layer=layer)
+            private = root / "capture" / "mtp" / f"rec12-mtp-rank{rank}.pt"
+            row["verifier_recurrence_capture_sha256"] = sha256(private.read_bytes()).hexdigest()
+            row["recurrence_comparison"] = compare(serial, verifier)
         if archived is not None:
             verifier = load(reference, reference, "mtp", rank, layer=layer)
             private = reference / "capture" / "mtp" / f"rec12-mtp-rank{rank}.pt"
@@ -59,5 +66,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "reference"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9), default=2)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
