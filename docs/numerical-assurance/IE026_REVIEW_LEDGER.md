@@ -3418,3 +3418,14 @@ made the full MLP input exact in both grouped repeats on both ranks.
 The first remaining full-history difference is at the MoE output.
 This is a separate equal-input mismatch and leaves end-to-end
 serving parity open.
+
+The [layer-eleven MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-capture.json)
+preserved all six wires and both decoder traces. With the three
+projection inputs bitwise equal, 18 router, 34 shared down-projection,
+and one scalar-gate block differed on each rank in both grouped
+repeats. The upstream shared gate/up projection remained exact.
+The [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-replay.json)
+reproduced the stock outputs and generated bounded plans for all three
+projections. The scalar-gate plan applies one solo update and checks an
+identity plan at M2292 on each rank. Joint serving parity and the
+post-MoE boundary require live evidence.
