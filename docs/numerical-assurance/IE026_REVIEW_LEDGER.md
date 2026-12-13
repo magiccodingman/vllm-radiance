@@ -3072,3 +3072,9 @@ reproduced each stock result and full captured history. The existing
 partitioned comparator passed full focal invariance, row permutation,
 and independent dot-product checks on both ranks. Serving qualification
 uses the same staged HC-up helper with a site-specific immutable plan.
+
+The [layer-seven MLP HC-up serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-noop.json)
+passed all six waves on both ranks. The sealed candidate and stock
+readbacks, held-out bypass, six responses, and preceding QSA
+and decoder traces stayed exact. The matched substitution can
+proceed after endpoint restoration and a fresh preflight.
