@@ -83,6 +83,6 @@ if __name__ == "__main__":
     for name in ("root", "stock"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--joint", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8), default=0)
     parser.add_argument("--reuse-verifier", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

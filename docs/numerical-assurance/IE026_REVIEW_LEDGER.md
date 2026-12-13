@@ -4016,3 +4016,11 @@ row in isolation matched the grouped output and next state exactly
 when supplied the authenticated serial entry state, on both ranks.
 The experimental endpoint passed restoration. Joint live validation
 and downstream decoder and full-logit parity remain open.
+
+The [joint layer-eight live run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-joint-live.json)
+matched all eight measured GDN stages and the recurrent next-state
+oracle on both ranks. The held-out position-12 decoder matches through
+layer 8. Layer 9 and full logits still differ. The original experimental
+endpoint passed its smoke checks and the lease was released. The GPU
+run produced intact captures, and the CPU grader was rerun after adding
+layer 8 to its command-line choices.
