@@ -1,0 +1,84 @@
+"""Audit the staged layer-five causal serving test against the frozen capture."""
+
+import argparse
+import json
+from pathlib import Path
+
+from assess_attention_hc_up_intervention import compare_history, read_lines
+from assess_grouped_wire import comparisons
+from assess_layer3_qsa_family import groups
+from layer5_staged_live import read_reference
+
+SCHEDULE = ((2164, 0), (2164, 0), (2164, 0), (2168, 4), (2292, 128), (2292, 128))
+
+
+def compare_wires(run, frozen, mode):
+    solo = json.loads((run / "solo/0.json").read_bytes())["focal"]
+    changes = []
+    for wave, (rows, _) in enumerate(SCHEDULE):
+        arm, repeat = ("solo", wave) if wave < 3 else ("grouped", wave - 3)
+        path = Path(arm) / f"{repeat}.json"
+        current, stock = [json.loads((root / path).read_bytes()) for root in (run, frozen)]
+        if mode == "noop" or rows == 2168:
+            if current != stock:
+                raise ValueError(f"frozen wire changed at wave {wave}")
+        if "peer" in stock and current["peer"] != stock["peer"]:
+            raise ValueError(f"peer response changed at wave {wave}")
+        changes.append({"wave": wave, "rows": rows, "focal_vs_stock":
+                        comparisons([(stock["focal"], current["focal"])])[0],
+                        "focal_vs_solo": comparisons([(solo, current["focal"])])[0]})
+    return changes
+
+
+def assess(run, frozen, mode):
+    observations = run / "observations"
+    expected = observations / "layer5-staged-reference.json"
+    report = {"run": run.name, "frozen": frozen.name, "mode": mode,
+              "wires": compare_wires(run, frozen, mode), "ranks": []}
+    for rank in (0, 1):
+        receipts = sorted(observations.glob(f"layer5-staged-rank{rank}-*.json"))
+        if len(receipts) != len(SCHEDULE):
+            raise ValueError(f"incomplete staged receipt set for rank {rank}")
+        name = f"attention-family-layer5-rank-{rank}.jsonl"
+        current, stock = [groups(read_lines(root, name), 6)
+                          for root in (run, frozen)]
+        details = []
+        for wave, (path, history, baseline, (rows, start)) in enumerate(
+            zip(receipts, current, stock, SCHEDULE, strict=True)
+        ):
+            event = json.loads(path.read_bytes())
+            status = "stock-bypass" if rows == 2168 else mode
+            if (event["rank"], event["event"], event["rows"], event["start"],
+                event["mode"], event["status"]) != (rank, wave, rows, start, mode, status):
+                raise ValueError(f"staged receipt ownership mismatch at rank {rank} wave {wave}")
+            if rows == 2168:
+                if event["packed_before"] != event["packed_after"]:
+                    raise ValueError("short-peer packed bypass changed")
+            else:
+                _, plan, check = read_reference(expected, rank, rows, start)
+                focal = check["focal_candidate_sha256"] if mode == "candidate" else plan["gate_sha256"]
+                if (event["candidate"] != check["packed_candidate_sha256"]
+                        or event["stock_focal"] != plan["gate_sha256"]
+                        or event["focal_after"] != focal or event["workspace_bytes"] > 48 << 20):
+                    raise ValueError("staged receipt failed sealed reference or workspace check")
+            deltas = {a["stage"]: len(compare_history(a, b, span=2164))
+                      for a, b in zip(baseline, history, strict=True)}
+            downstream = deltas.pop("combine-output")
+            if any(deltas.values()) or (status != "candidate" and downstream):
+                raise ValueError("frozen stock history changed")
+            event["combine_output_changed_blocks_vs_stock"] = downstream
+            event["combine_output_changed_blocks_vs_solo"] = len(
+                compare_history(current[0][-1], history[-1], span=2164)
+            )
+            details.append(event)
+        report["ranks"].append({"rank": rank, "receipts": details})
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path)
+    parser.add_argument("frozen", type=Path)
+    parser.add_argument("mode", choices=("noop", "candidate"))
+    args = parser.parse_args()
+    print(json.dumps(assess(args.run, args.frozen, args.mode), indent=2))

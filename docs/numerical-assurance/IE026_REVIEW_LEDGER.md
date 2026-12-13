@@ -2419,3 +2419,12 @@ archived stock operand, weight and focal output hashes. M2168 continues
 through stock during this serving trial. Three CPU admission tests pass.
 The live no-op and candidate waves, peer-wire fidelity and downstream
 numerical effect still require a guarded serving run.
+
+The [serving assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_staged_live.py)
+compares each of the six waves with its frozen counterpart. It requires
+both ranks' staged receipts, compares the four upstream stage histories
+and stock up-projection history, and checks full peer response equality.
+For candidate waves it reports the change in the post-projection combine
+output and selected logprobs. The archived response format does not
+contain raw full-vocabulary logits, so this assessor cannot establish the
+full-logit gate.
