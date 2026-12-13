@@ -29,7 +29,9 @@ def assess(root):
                 page, = row["pages"]
                 if (row["rank"] != rank or row["phase"] != phase or row["prefix_tokens"] != 2176
                         or not row["request"].startswith(f"cmpl-{request}-0")
-                        or ".layers.2." not in page["layer"]):
+                        or ".layers.2." not in page["layer"]
+                        or page["selector"] != ("scheduled_mamba_checkpoint" if role == "primer"
+                                                else "mamba_precopy_source")):
                     raise ValueError("Unexpected cache page observation identity")
                 rows.append(page)
             after, before = rows

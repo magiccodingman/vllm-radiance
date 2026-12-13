@@ -32,7 +32,7 @@ def arm_for_batch(batch, phase):
     return req, arm, role
 
 
-def observe(runner, batch, block_tables, metadata, phase):
+def observe(runner, batch, block_tables, metadata, scheduler_output, phase):
     root = os.getenv("RADIANCE_CACHE_PAGE_OBSERVER_DIR")
     if not root or not (Path(root) / "enabled").is_file():
         return
@@ -54,7 +54,18 @@ def observe(runner, batch, block_tables, metadata, phase):
             if not isinstance(pages, (list, tuple)) or len(pages) != 2:
                 continue
             table = block_tables[group_id]
-            block = int(table[0, 0].item())
+            if role == "primer":
+                boundary, block = scheduler_output.mamba_prefill_checkpoints[group_id][req]
+                if boundary != _BLOCK:
+                    raise ValueError("Unexpected recurrent checkpoint position")
+                selector = "scheduled_mamba_checkpoint"
+            else:
+                batch_slot = int(batch.idx_mapping_np[0])
+                column = int(runner.model_state._mamba_src_col_gpu[batch_slot].item())
+                if not 0 <= column < table.shape[1]:
+                    raise ValueError("Prefix restore source column is outside the live table")
+                block = int(table[0, column].item())
+                selector = "mamba_precopy_source"
             if block <= 0 or any(block >= tensor.shape[0] for tensor in pages):
                 raise ValueError("Prefix state page is outside the observed pool")
             if sum(tensor[block].numel() * tensor.element_size() for tensor in pages) > _BYTE_LIMIT:
@@ -65,7 +76,7 @@ def observe(runner, batch, block_tables, metadata, phase):
                 raw = view.view(torch.uint8).cpu().numpy()
                 fingerprints[kind] = dict(shape=list(view.shape), dtype=str(view.dtype),
                                           sha256=hashlib.sha256(raw).hexdigest())
-            selected.append(dict(group=group_id, layer=name, block=block, tensors=fingerprints))
+            selected.append(dict(group=group_id, layer=name, block=block, selector=selector, tensors=fingerprints))
     if len(selected) != 1:
         raise ValueError("Expected one layer-2 recurrent prefix page")
     rank = dist.get_rank()

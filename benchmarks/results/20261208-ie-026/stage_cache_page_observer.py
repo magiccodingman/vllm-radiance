@@ -8,7 +8,7 @@ WORKER_SHA = "b5bde6b2a7f3db9bc9be6b8406907bd5c95d092d9a585c62cdb61c58fcf15a57"
 ANCHOR = "                        model_output = self.model(**model_inputs)\n"
 TAP = """                        if not dummy_run:
                             from vllm.v1.worker.gpu.radiance_cache_page_observer import observe
-                            observe(self, input_batch, block_tables, attn_metadata, "{phase}")
+                            observe(self, input_batch, block_tables, attn_metadata, scheduler_output, "{phase}")
 """
 
 
