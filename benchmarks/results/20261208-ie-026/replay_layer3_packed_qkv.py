@@ -122,11 +122,11 @@ def screen_certified(panels, weight, *, compare_row_tiles=False):
         inputs = packed[start:start + 257].cuda()
         untiled, untiled_ms, untiled_bytes = prepared_tile(inputs, weight)
         tiled, tiled_ms, tiled_bytes = prepared_rows(inputs, weight, untiled)
-        if digest(tiled) != digest(untiled):
+        if not torch.equal(tiled.view(torch.uint16), untiled.view(torch.uint16)):
             raise ValueError("row tiling changed the certified result")
         exact_check(inputs, weight, tiled)
         report["paired_row_tiles"] = dict(
-            rows=len(inputs), width=width, inner=inner, output_sha256=digest(tiled),
+            rows=len(inputs), width=width, inner=inner, output_sha256=digest(tiled.cpu()),
             untiled_gpu_ms=untiled_ms, tiled_kernel_gpu_ms=tiled_ms,
             untiled_workspace_bytes=untiled_bytes, tiled_workspace_bytes=tiled_bytes,
         )
