@@ -3970,3 +3970,10 @@ the recurrence output differed by 402 and 479 of 3,072 BF16 words.
 The native verifier row replayed exactly from the serial entry state,
 including its next-state update. Both guarded runs restored the
 experimental endpoint. Joint live parity remains open.
+
+The [live joint layer-six result](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer6-joint-live.json)
+matched all eight measured GDN stages and the recurrent next-state
+oracle on both ranks. The first unequal decoder boundary is now
+layer 7, a full-attention layer in the pinned checkpoint inventory.
+Full logits still differ. Both frozen controls passed, and the
+experimental endpoint was restored with its research lease released.
