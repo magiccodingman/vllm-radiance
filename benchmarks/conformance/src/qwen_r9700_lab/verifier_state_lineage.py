@@ -37,6 +37,15 @@ class StateVersion:
             raise ValueError("incomplete state version")
 
 
+@dataclass(frozen=True)
+class StateObservation:
+    """Fingerprint the state at a witnessed producer write or consumer read."""
+
+    layer: int
+    version: StateVersion
+    tensors: dict
+
+
 def require_state_lineage(spans, owner, row, produced, consumed, expected):
     """Confirm a trusted, witnessed state version and its intended consumer.
 
