@@ -260,9 +260,12 @@ def stage(source, target, replay, site, *, layer=5):
     )
 
 
-def stage_layer7_candidate(noop, target):
+def stage_joint_candidate(noop, target, *, layer=7):
+    if layer not in (7, 8):
+        raise ValueError("unsupported joint MoE candidate layer")
+    expected_readbacks = 15 if layer == 7 else 10
     if (noop.parent != target.parent or any(target.iterdir())
-            or not target.name.startswith("ie026-a12-layer7-moe-intervention-candidate-")):
+            or not target.name.startswith(f"ie026-a12-layer{layer}-moe-intervention-candidate-")):
         raise ValueError("joint candidate requires fresh sibling scratch")
     if (noop / "exit-status.txt").read_text().strip() != "0" or not (
         noop / "restored-stream.json"
@@ -271,15 +274,15 @@ def stage_layer7_candidate(noop, target):
     proof = json.loads((noop / "assessment.json").read_bytes())
     if ((proof["run"], proof["mode"]) != (noop.name, "noop")
             or len(proof["wires"]) != 6 or [row["rank"] for row in proof["ranks"]] != [0, 1]
-            or any(row["readbacks"] != 15 or len(row["waves"]) != 6 for row in proof["ranks"])):
+            or any(row["readbacks"] != expected_readbacks or len(row["waves"]) != 6 for row in proof["ranks"])):
         raise ValueError("joint MoE no-op did not prove serving fidelity")
     inputs = copy_sealed_inputs(noop, target)
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = replace_once(path.read_text(), noop.name + "-target", target.name + "-target")
         if name.endswith(".yml"):
-            code = replace_once(code, "RADIANCE_DIAGNOSTIC_LAYER7_MOE: noop",
-                                "RADIANCE_DIAGNOSTIC_LAYER7_MOE: candidate")
+            code = replace_once(code, f"RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE: noop",
+                                f"RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE: candidate")
             if code.count(str(noop) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected joint MoE observation mount")
             code = code.replace(str(noop) + "/", str(target) + "/")
@@ -287,6 +290,10 @@ def stage_layer7_candidate(noop, target):
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
     )
+
+
+def stage_layer7_candidate(noop, target):
+    return stage_joint_candidate(noop, target, layer=7)
 
 
 if __name__ == "__main__":
