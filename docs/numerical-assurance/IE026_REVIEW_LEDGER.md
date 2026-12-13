@@ -3396,3 +3396,13 @@ IDs and finish reason agreed, while 31 selected-token logprobs differed
 by up to 0.001718. The first remaining sampled decoder difference is
 the layer-eleven MLP input. Endpoint restoration and experimental lease
 release passed.
+
+The [layer-eleven MLP trace](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hc-capture.json)
+preserved all six frozen responses and the prior QSA readbacks.
+On both ranks and both matched repeats, all stages through SiLU
+agreed. HC-up first differed in 34 blocks, and the MLP input
+differed in 33. The first native replay hit the 2,048-coordinate
+diagnostic limit and restored the endpoint. The retry checks the
+count before allocating indices and permits up to 4,096 coordinates
+for this site alone (`e0c5edbb`). The original replay and restoration
+logs remain in their own scratch directory.
