@@ -215,6 +215,17 @@ def apply(site,inputs,stock,weight):
         report.update(certified_ms=kernel_ms, temporary_bytes=temporary_bytes,
                       exact_crosscheck=state["mode"] == "check")
     if receipt_dir := os.getenv("RADIANCE_CERTIFIED_PREFILL_RECEIPTS"):
+        if os.getenv("RADIANCE_CERTIFIED_PREFILL_OPERAND_HASHES") == "1":
+            if state["graph_mode"] != "NONE":
+                raise ValueError("certified prefill operand hashes require eager execution")
+            focal_inputs = inputs[focal].detach().contiguous()
+            focal_result = stock[focal] if result is stock else result
+            report.update(
+                focal_input_sha256=sha256(focal_inputs.view(torch.uint8).cpu().numpy()).hexdigest(),
+                focal_output_sha256=sha256(
+                    focal_result.detach().contiguous().view(torch.uint8).cpu().numpy()
+                ).hexdigest(),
+            )
         with (Path(receipt_dir) / f"rank{rank}.jsonl").open("a") as log:
             print(json.dumps(report), file=log)
     if result is not stock:
