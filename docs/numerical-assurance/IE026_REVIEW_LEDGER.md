@@ -3368,3 +3368,11 @@ equalized both effective projections, the shared and combined expert
 outputs, and the final MLP output in both matched repeats on both ranks.
 The sealed readbacks and six frozen response controls passed. The first
 remaining sampled decoder difference is layer-eleven attention output.
+
+The combined layer-eleven [HyperConnection](../../benchmarks/results/20261208-ie-026/a12-layer11-attention-hc-capture.json)
+and [QSA](../../benchmarks/results/20261208-ie-026/a12-layer11-qsa-capture.json)
+trace preserved all six frozen responses and preceding layer-ten evidence.
+Both matched repeats on both ranks first differed at HC-up in all 34
+blocks. The HyperConnection output and the input to fused QSA disagreed
+in 33 blocks. The QSA projections require an equal-input witness before
+their independent contribution can be assessed.
