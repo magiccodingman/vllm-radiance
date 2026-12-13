@@ -71,7 +71,14 @@ def retain_late_qkvz(path, layer):
     end = '    label = "mixed-gdn" if layer == 0 else f"layer{layer}-mixed-gdn"'
     if code.count(begin) != 1 or code.count(end) != 1:
         raise ValueError("unexpected layer-eight QKVZ capture anchor")
-    capture = code[code.index(begin):code.index(end)].replace("layer == 8", f"layer == {layer}").replace("layer8", f"layer{layer}")
+    source_start = code.index(begin)
+    source_stop = code.index(end)
+    existing = '    if layer == 9 and (root / "qsa-layer9-gdn-qkvz-operands-enabled").is_file():'
+    if layer == 10:
+        if code.count(existing) != 1 or not source_start < code.index(existing) < source_stop:
+            raise ValueError("unexpected layer-nine QKVZ capture placement")
+        source_stop = code.index(existing)
+    capture = code[source_start:source_stop].replace("layer == 8", f"layer == {layer}").replace("layer8", f"layer{layer}")
     expected = {
         9: "02af55ba9e5a338b3ff0768ea83cc7cdcf25fc441a5f97c2ff0b3906e48a94ef",
         10: "6d6b8fd4057b180b7848624306ee9c3db105eb162e6903137c8c84c239f5b675",
