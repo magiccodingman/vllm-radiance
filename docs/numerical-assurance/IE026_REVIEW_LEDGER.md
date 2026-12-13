@@ -3258,3 +3258,10 @@ shared result, and the layer-eight MLP output on both ranks.
 The first remaining decoder trace difference is layer-nine
 attention output on both ranks. The repeated-wave result and
 the complete wire gate still require a successful run.
+
+The [completed layer-eight joint candidate](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-candidate.json)
+repeated the causal result in both matched M2292 waves on both
+ranks. Both effective projections, the shared and combined expert
+outputs, and the final MLP output matched solo across the focal history.
+The strict wire and preceding GDN/QKVZ checks passed. The first remaining
+sampled decoder difference is layer-nine attention output.
