@@ -2327,3 +2327,20 @@ per rank across the matched geometries. The sealed plans make
 digest. M2168 reproduces stock and remains outside intervention.
 The next live run must authenticate the repaired MoE input and
 downstream scores while preserving the known gate and peer controls.
+
+The [dense live layer-four MLP correction](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-mlp-live.json)
+passed ten sealed HC-up readbacks and made full MoE input
+exact. The short-peer wire and both mixed peer outputs and
+scores stayed exact. Router and shared-down outputs still
+differed at 24 and 34 blocks with exact inputs. The scalar
+gate was invariant. Focal tokens, text and finish reason
+matched. All 32 selected scores differed, up to 0.0011818772.
+
+The [native exact replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-moe-replay.json)
+authenticated these packed operands and reproduced the stock
+history in all matched waves. Exact integer rounding resolved
+32 router coordinates per GPU and 551 and 533 shared-down
+coordinates on ranks zero and one. The scalar gate reproduced
+stock at both geometries with zero disputed words. A guarded
+live trial must retain this stock path and verify the actual
+expert outputs and peer controls. Serving parity remains open.
