@@ -27,6 +27,18 @@ POST_LAYER11 = {
 }
 
 
+POST_LAYER15 = {
+    "control": (
+        "cee83d1d47320a74164bea1465c0a54e8524d37b217842f5def06e39a34d358a",
+        "(*(0, 1, 2, 4, 5, *(6, 8, 9, 10)), *(12, 13, 14))",
+    ),
+    "mtp": (
+        "2ff6245afb3ed2faa678674838757a43634be9678e1082b31eb03f22852a3678",
+        "(*(0, 1, 2, 4, 5, 8, 9, 10), *(12, 13, 14))",
+    ),
+}
+
+
 PRIVATE_CAPTURE_PIN = "732f73670c2831fcbaa34179574585962b18a20bb0722c80c3bda0bba6a70fa8"
 
 
@@ -53,15 +65,22 @@ def validate_layers(config, layers):
         raise ValueError("held-out successor layer inventory drifted")
 
 
-def stage(source, mode, config, after_layer11=False):
+def stage(source, mode, config, after_layer11=False, *, after_layer15=False):
     raw = source.read_bytes()
-    layers = (12, 13, 14) if after_layer11 else LAYERS
-    pin, prior = POST_LAYER11[mode] if after_layer11 else (PINS[mode], "(0, *(1, 2, 4, 5))")
+    if after_layer15:
+        layers = (16, 17, 18)
+        pin, prior = POST_LAYER15[mode]
+    elif after_layer11:
+        layers = (12, 13, 14)
+        pin, prior = POST_LAYER11[mode]
+    else:
+        layers = LAYERS
+        pin, prior = PINS[mode], "(0, *(1, 2, 4, 5))"
     if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out successor source drifted")
     validate_layers(config, layers)
     anchor = "observed_layers = {} if step == 1 else (0,)"
-    extended = f"(*{prior}, *{layers!r})" if after_layer11 else f"(0, 1, 2, 4, 5, *{layers!r})"
+    extended = f"(*{prior}, *{layers!r})" if after_layer11 or after_layer15 else f"(0, 1, 2, 4, 5, *{layers!r})"
     text = replace(raw.decode(), anchor.format(prior), anchor.format(extended))
     compile(text, str(source), "exec")
     return text
@@ -72,7 +91,9 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("mode", choices=tuple(PINS))
     parser.add_argument("config", type=Path)
-    parser.add_argument("--after-layer11", action="store_true")
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument("--after-layer11", action="store_true")
+    cohort.add_argument("--after-layer15", action="store_true")
     parser.add_argument("--private-capture", action="store_true")
     args = parser.parse_args()
     if args.private_capture:
@@ -80,4 +101,5 @@ if __name__ == "__main__":
             parser.error("--private-capture requires --after-layer11")
         print(stage_private_capture(args.source, args.config), end="")
     else:
-        print(stage(args.source, args.mode, args.config, args.after_layer11), end="")
+        print(stage(args.source, args.mode, args.config, args.after_layer11,
+                    after_layer15=args.after_layer15), end="")
