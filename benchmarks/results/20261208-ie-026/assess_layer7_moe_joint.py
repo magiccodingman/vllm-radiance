@@ -26,14 +26,14 @@ def moe_waves(root, rank, layer):
 
 
 def assess(run, frozen, mode, *, layer=7):
-    if layer not in (7, 8):
+    if layer not in (7, 8, 9):
         raise ValueError("unsupported joint MoE trace layer")
-    sites = SITES if layer == 7 else SITES[:2]
+    sites = SITES[:2] if layer == 8 else SITES
     marked = tuple((rows, start, site) for rows, start in SCHEDULE if rows != 2168 for site in sites)
     preceding_traces = (
         ("qsa-family-layer7-rank-{rank}.jsonl", "layer7-qkv-candidate-rank{rank}.jsonl")
         if layer == 7 else
-        ("layer8-mixed-gdn-rank-{rank}.jsonl", "layer8-gdn-qkvz-intervention-rank-{rank}.jsonl")
+        (f"layer{layer}-mixed-gdn-rank-{{rank}}.jsonl", f"layer{layer}-gdn-qkvz-intervention-rank-{{rank}}.jsonl")
     )
     wires = compare_wires(run, frozen, mode)
     ranks = []
@@ -103,6 +103,6 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--layer", type=int, choices=(7, 8), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 8, 9), default=7)
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, layer=args.layer), indent=2))
