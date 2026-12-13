@@ -17,7 +17,7 @@ def read_lines(file):
     return [json.loads(line) for line in file.read_text().splitlines()]
 
 
-def assess(control, trial):
+def assess(control, trial, *, order=ORDER):
     baseline = read_json(control, "grouped-serving")
     actual = read_json(trial, "grouped-serving")
     solo = read_json(trial, "solo-serving")
@@ -59,11 +59,11 @@ def assess(control, trial):
                      matches[0]["other_words_exact"]) != (rows, offset, REFERENCE, True)):
                 raise ValueError(f"substitution receipt mismatch on rank {rank} for {owner}")
         waves = read_lines(trial / "capture" / f"heldout-boundary-rank{rank}.jsonl")
-        if len(waves) != 3 * len(ORDER):
+        if len(waves) != 3 * len(order):
             raise ValueError("missing or extra decoder trace stages")
-        reference = read_wave(waves, rank, 100, 128, 0, ORDER)
+        reference = read_wave(waves, rank, 100, 128, 0, order)
         for sequence, offset in ((2, 0), (5, 128)):
-            grouped = read_wave(waves, rank, sequence, 256, offset, ORDER)
+            grouped = read_wave(waves, rank, sequence, 256, offset, order)
             first = None
             for a, b in zip(reference, grouped, strict=True):
                 if (a["dtype"], a["row_shape"]) != (b["dtype"], b["row_shape"]):

@@ -8,7 +8,7 @@ HC_SHA = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
 MODEL_SHA = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
 
 
-def patch(payload, *, hc_inputs=False, hc_internal=False, moe=False):
+def patch(payload, *, hc_inputs=False, hc_internal=False, moe=False, ple_bridge=False):
     if sha256(payload).hexdigest() != MODEL_SHA:
         raise ValueError("grouped held-out model source drift")
     source = payload.decode()
@@ -50,6 +50,19 @@ def patch(payload, *, hc_inputs=False, hc_internal=False, moe=False):
         call = (" " * indent + f'observe(self.layer_idx, "{stage}", {value}, '
                 'positions, self.use_hc_sequence_parallel)\n')
         decoder = decoder.replace(anchor, call + anchor, 1)
+    if ple_bridge:
+        at_ple = "            hidden_states = self.ple(\n"
+        after_ple = "        # Fuse a pending combine with this HC module's mix when possible.\n"
+        if decoder.count(at_ple) != 1 or decoder.count(after_ple) != 1:
+            raise ValueError("missing or ambiguous PLE boundary")
+        decoder = decoder.replace(at_ple,
+            '            if self.layer_idx == 1:\n'
+            '                observe(self.layer_idx, "ple-input", hidden_states, positions, self.use_hc_sequence_parallel)\n'
+            + at_ple, 1)
+        decoder = decoder.replace(after_ple,
+            '        if self.layer_idx == 1 and self.ple is not None:\n'
+            '            observe(self.layer_idx, "ple-output", hidden_states, positions, self.use_hc_sequence_parallel)\n\n'
+            + after_ple, 1)
     if moe:
         call = "            mlp_out = self.mlp(block_input)\n"
         if decoder.count(call) != 1:
@@ -111,10 +124,11 @@ if __name__ == "__main__":
     parser.add_argument("--hc-source", type=Path)
     parser.add_argument("--hc-output", type=Path)
     parser.add_argument("--moe", action="store_true")
+    parser.add_argument("--ple-bridge", action="store_true")
     args = parser.parse_args()
     if bool(args.hc_source) != bool(args.hc_output) or (args.hc_source and not args.hc_inputs):
         parser.error("internal probes require --hc-inputs and both HyperConnection paths")
-    model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source), moe=args.moe)
+    model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source), moe=args.moe, ple_bridge=args.ple_bridge)
     hc = patch_hc(args.hc_source.read_bytes()) if args.hc_source else None
     with args.output.open("x") as file:
         file.write(model)

@@ -4,13 +4,17 @@ import argparse
 import json
 from pathlib import Path
 
-from assess_grouped_hc_down_causal import MODES, assess as assess_causal, read_lines
+from assess_grouped_hc_down_causal import MODES, ORDER, assess as assess_causal, read_lines
 from assess_grouped_moe_branches import REQUIRED, select
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 
-def assess(control, trial, reference):
-    report = assess_causal(control, trial)
+def assess(control, trial, reference, *, ple_bridge=False):
+    order = list(ORDER)
+    if ple_bridge:
+        index = order.index((1, "attention-input"))
+        order[index:index] = [(1, "ple-input"), (1, "ple-output")]
+    report = assess_causal(control, trial, order=order)
     plan = json.loads(reference.read_text())
     if [rank["rank"] for rank in plan["ranks"]] != [0, 1]:
         raise ValueError("shared reference lacks both ranks")
@@ -54,5 +58,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("control", "trial", "reference"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--ple-bridge", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.control, args.trial, args.reference), indent=2))
+    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge), indent=2))
