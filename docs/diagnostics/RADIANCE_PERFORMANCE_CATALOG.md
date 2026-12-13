@@ -1542,3 +1542,15 @@ layer-seven QSA site to a GDN input. The measurements cover the
 projection alone.
 [Native receipt and reproducibility metadata](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-native.json)
 at `364a108f`.
+
+### Layer-eight MLP HC-up held-out descriptor
+
+On both ai-deploy R9700s, matched medians at M2164 and M2292 were
+7.537–8.030 ms for the partitioned exact comparator and
+0.156–0.163 ms for stock. The comparator preserved the full focal
+output across placements and row permutation. Each rank and geometry
+passed 1,613 disputed plus 64 held-out exact word checks. The isolated
+timing includes the projection and its certificate path. Serving
+latency requires a separate matched measurement.
+[Native replay and checkpoint fingerprints](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-native.json)
+at `b4d8113e`.
