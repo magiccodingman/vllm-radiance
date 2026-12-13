@@ -19,7 +19,7 @@ def replace_once(text, old, new):
 
 
 def stage(reference, target, *, layer=5):
-    if layer not in (5, 6, 7, 8, 9, 10, 11):
+    if layer not in (5, 6, 7, 8, 9, 10, 11, 12):
         raise ValueError("unsupported scoped MoE capture layer")
     site = "mlp" if layer == 5 else f"layer{layer}-mlp"
     if (target.parent != reference.parent or any(target.iterdir())
@@ -108,6 +108,17 @@ def stage(reference, target, *, layer=5):
               ("capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10) and",
                "capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11) and"))),
         )
+    if layer == 12:
+        sources = (
+            ("hooks/model.py", "9aaa388133d4d2b704259b9267a105904b8e9e79d17b74938031a821b8411bc9",
+             (("if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):\n                mlp_out = self.mlp(",
+               "if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):\n                mlp_out = self.mlp("),)),
+            ("ie026_qwen4_prefill_boundary.py", "75c248bf356ad59358fa6c014113232f33576e1d4b4141a865f04e8d539f504e",
+             (("_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), 0)",
+               "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 0)"),
+              ("capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11) and",
+               "capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) and"))),
+        )
     for relative, expected, anchors in sources:
         path = target / relative
         payload = path.read_bytes()
@@ -137,6 +148,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9, 10, 11), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9, 10, 11, 12), default=5)
     args = parser.parse_args()
     stage(args.reference.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
