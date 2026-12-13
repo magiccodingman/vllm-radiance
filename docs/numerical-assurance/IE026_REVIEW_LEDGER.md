@@ -3495,3 +3495,15 @@ relative file references in the numerical assurance guides and
 performance catalog. The source-side MHM audit verified all 146
 path/blob mappings and the 65 first-parent commits in the pinned
 source history. Repeat these checks at the final review revision.
+
+The [layer-twelve QKVZ serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer12-qkvz-noop.json)
+preserved the six frozen responses and passed five sealed readbacks per
+rank. The [live substitution](../../benchmarks/results/20261208-ie-026/a12-layer12-qkvz-candidate.json)
+made post-convolution, recurrent core, gating, normalization and the full
+attention output exact across both matched repeats and ranks. The
+observer retains the raw stock QKVZ history before substitution. The
+first remaining full-history difference is the MLP input in 31 blocks.
+A sparse decoder sample instead first detected layer-thirteen attention
+input. This is a concrete false negative for sparse-only attribution.
+The grouped peer and short-peer control passed. Focal greedy output
+agreed, while 30 selected-token logprobs differed by up to 0.0003885.
