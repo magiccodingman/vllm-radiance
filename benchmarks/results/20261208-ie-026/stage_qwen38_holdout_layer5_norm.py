@@ -11,6 +11,10 @@ PINS = {
     "control": "5444152feb9ab550d3dda86a729bf9bead31c1ee9d466bb6763ff949fdac44d3",
     "mtp": "52e45c5b586068e220c35b114df073032bf60e7bbcad10075a53e22dd290344f",
 }
+SUCCESSOR_PINS = {
+    "control": "bf4ada27969dee2e5c52b069b9e5a9744eb2e06b2c69506a8d8fc50e832519ca",
+    "mtp": "1a3d4c16c3325ae0bbf6b47255c252df1a2b66554757c5ec35ba15f32a3c9b74",
+}
 HOOK = '''
             if step == 1:
                 packet = [pos for _, pos in targets]
@@ -46,12 +50,19 @@ HOOK = '''
 '''
 
 
-def stage(source, role):
+def stage(source, role, layer=5):
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != PINS[role]:
+    if sha256(raw).hexdigest() != (PINS if layer == 5 else SUCCESSOR_PINS)[role]:
         raise ValueError("held-out layer-five observer source drifted")
     anchor = "            for index,module in modules.items():\n"
-    text = replace(raw.decode(), anchor, HOOK + anchor)
+    text = raw.decode()
+    hook = HOOK
+    if layer == 8:
+        hook = hook.replace("layer_five", "layer_eight").replace("modules[5]", "modules[8]").replace("norm12-l5", "norm12-l8")
+        if role == "mtp":
+            text = replace(text, "observed_layers = (0, *(1, 2, 4, 5))",
+                           "observed_layers = (0, 1, 2, 4, 5, 8)")
+    text = replace(text, anchor, hook + anchor)
     compile(text, str(source), "exec")
     return text
 
@@ -60,4 +71,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
+    parser.add_argument("--layer", type=int, choices=(5, 8), default=5)
     print(stage(**vars(parser.parse_args())), end="")
