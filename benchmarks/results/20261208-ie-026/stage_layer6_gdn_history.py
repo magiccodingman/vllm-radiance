@@ -74,13 +74,14 @@ def retain_late_qkvz(path, layer):
     source_start = code.index(begin)
     source_stop = code.index(end)
     existing = '    if layer == 9 and (root / "qsa-layer9-gdn-qkvz-operands-enabled").is_file():'
-    if layer == 10:
+    if layer in (10, 12):
         if code.count(existing) != 1 or not source_start < code.index(existing) < source_stop:
             raise ValueError("unexpected layer-nine QKVZ capture placement")
         source_stop = code.index(existing)
     capture = code[source_start:source_stop].replace("layer == 8", f"layer == {layer}").replace("layer8", f"layer{layer}")
     expected = {
         9: "02af55ba9e5a338b3ff0768ea83cc7cdcf25fc441a5f97c2ff0b3906e48a94ef",
+        12: "3e4513a59a1a723945c1126925e2612f0228639a67caffc0038a45e4716644a7",
         10: "6d6b8fd4057b180b7848624306ee9c3db105eb162e6903137c8c84c239f5b675",
     }[layer]
     rewrite(path, expected, (
@@ -112,7 +113,7 @@ def extend_layer10_observers(boundary, model):
     ))
 
 
-def stage(source, target, *, layer=6):
+def stage(source, target, *, layer=6, retain_operands=False):
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-gdn-history-")):
         raise ValueError("GDN observer requires new sibling scratch")
@@ -121,35 +122,50 @@ def stage(source, target, *, layer=6):
     ).stat().st_size:
         raise ValueError("HC-up candidate did not restore")
     assessment = json.loads((source / "assessment.json").read_bytes())
-    if (assessment["run"] != source.name or assessment["mode"] != "candidate"
-            or [rank["rank"] for rank in assessment["ranks"]] != [0, 1]
-            or len(assessment["wires"]) != 6):
-        raise ValueError("GDN source is not a complete matched candidate")
-    retain = layer in (9, 10) and assessment.get("site") == f"layer{layer}-attention"
-    if retain:
-        valid = all(
-            len(rank["receipts"]) == 6 and all(
-                event["first_decoder_history_difference_vs_solo"] == f"{layer}:attention-output"
-                and event[f"layer{layer}_decoder_history_difference_vs_solo"][f"{layer}:attention-input"] == 0
-                and event["combine_output_changed_blocks_vs_solo"] == 0
-                for event in rank["receipts"][4:]
-            ) for rank in assessment["ranks"]
-        )
-    elif layer in (9, 10):
-        valid = all(
-            rank["readbacks"] == (15 if layer == 10 else 10) and len(rank["waves"]) == 6 and all(
-                event["first_remaining_decoder_sample"] == f"{layer}:attention-output"
-                and not any(event["changed_blocks_vs_solo"].values())
-                for event in rank["waves"][4:]
-            ) for rank in assessment["ranks"]
+    if retain_operands and layer != 12:
+        raise ValueError("explicit operand retention requires layer twelve")
+    if retain_operands:
+        retain = True
+        valid = (
+            assessment["run"] == source.name
+            and assessment["exact_probe_off_wires"] == 6
+            and assessment["exact_decoder_traces"] == 2
+            and [rank["rank"] for rank in assessment["ranks"]] == [0, 1]
+            and all(len(rank["waves"]) == 6 and all(
+                wave["first_difference"] == "qkvz" and wave["changes"]["input"] == 0
+                and wave["changes"]["ba"] == 0 for wave in rank["waves"][4:]
+            ) for rank in assessment["ranks"])
         )
     else:
-        valid = assessment["site"] == f"layer{layer}-attention" and all(
-            len(rank["receipts"]) == 6 and all(
-                event["first_decoder_history_difference_vs_solo"] == f"{layer}:attention-output"
-                for event in rank["receipts"][4:]
-            ) for rank in assessment["ranks"]
-        )
+        if (assessment["run"] != source.name or assessment["mode"] != "candidate"
+                or [rank["rank"] for rank in assessment["ranks"]] != [0, 1]
+                or len(assessment["wires"]) != 6):
+            raise ValueError("GDN source is not a complete matched candidate")
+        retain = layer in (9, 10) and assessment.get("site") == f"layer{layer}-attention"
+        if retain:
+            valid = all(
+                len(rank["receipts"]) == 6 and all(
+                    event["first_decoder_history_difference_vs_solo"] == f"{layer}:attention-output"
+                    and event[f"layer{layer}_decoder_history_difference_vs_solo"][f"{layer}:attention-input"] == 0
+                    and event["combine_output_changed_blocks_vs_solo"] == 0
+                    for event in rank["receipts"][4:]
+                ) for rank in assessment["ranks"]
+            )
+        elif layer in (9, 10):
+            valid = all(
+                rank["readbacks"] == (15 if layer == 10 else 10) and len(rank["waves"]) == 6 and all(
+                    event["first_remaining_decoder_sample"] == f"{layer}:attention-output"
+                    and not any(event["changed_blocks_vs_solo"].values())
+                    for event in rank["waves"][4:]
+                ) for rank in assessment["ranks"]
+            )
+        else:
+            valid = assessment["site"] == f"layer{layer}-attention" and all(
+                len(rank["receipts"]) == 6 and all(
+                    event["first_decoder_history_difference_vs_solo"] == f"{layer}:attention-output"
+                    for event in rank["receipts"][4:]
+                ) for rank in assessment["ranks"]
+            )
     if not valid:
         raise ValueError("GDN is not the authenticated open boundary")
     inputs = copy_sealed_inputs(source, target)
@@ -225,5 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--layer", type=int, choices=(6, 8, 9, 10, 12), default=6)
+    parser.add_argument("--retain-operands", action="store_true")
     args = parser.parse_args()
-    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer,
+          retain_operands=args.retain_operands)

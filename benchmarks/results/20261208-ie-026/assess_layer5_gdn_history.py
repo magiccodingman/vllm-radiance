@@ -66,7 +66,7 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
         events = read_lines(run, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl")
-        if layer in (9, 10) and retain_qkvz:
+        if layer in (9, 10, 12) and retain_qkvz:
             raw_free = [{key: value for key, value in row.items() if key not in ("operand", "focal_start")}
                         for row in events]
             if raw_free != read_lines(reference, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl"):
