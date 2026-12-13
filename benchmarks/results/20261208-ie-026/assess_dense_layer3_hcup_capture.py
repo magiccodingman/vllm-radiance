@@ -1,11 +1,11 @@
-"""Verify dense Qwen4 attention HC-up custody against the frozen serving observer."""
+"""Verify dense Qwen4 HC-up capture against the frozen serving observer."""
 
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
-from assess_dense_layer3_qsa_family import assess as assess_qsa
+from assess_dense_layer3_qsa_family import assess as assess_qsa, compare_history, groups
 from replay_qwen4_attention_hc_up import digest, exact_adjudication, frames, load_weight
 
 
@@ -14,7 +14,8 @@ def read_rows(path):
 
 
 def assess(run, frozen, probe_off, *, model=None, site="layer3-attention"):
-    layer = int(site.removeprefix("layer").split("-", 1)[0])
+    label, family = site.split("-", 1)
+    layer = int(label.removeprefix("layer"))
     boundary = assess_qsa(run, probe_off)
     if boundary["primary_witnesses"] != assess_qsa(frozen, probe_off)["primary_witnesses"]:
         raise ValueError("Raw capture changed the authenticated QSA witness")
@@ -22,10 +23,27 @@ def assess(run, frozen, probe_off, *, model=None, site="layer3-attention"):
     ranks = []
     weight = load_weight(model, site) if model else None
     for rank in (0, 1):
-        name = f"attention-family-layer{layer}-rank-{rank}.jsonl"
+        name = f"{family}-family-layer{layer}-rank-{rank}.jsonl"
         captured = read_rows(root / name)
         immutable = [{k: value for k, value in row.items() if k != "replay"} for row in captured]
-        if immutable != read_rows(control / name):
+        family_deltas = []
+        if family == "mlp":
+            stages = ("combine-combined", "combine-normalized", "combine-down",
+                      "combine-silu", "combine-up", "combine-output")
+            panels = groups(immutable, len(stages))
+            decoder = groups(read_rows(root / f"mixed-boundary-rank-{rank}.jsonl"), 280)
+            for wave, (panel, block) in enumerate(zip(panels, decoder, strict=True)):
+                boundary_row = next(e for e in block if (e["layer"], e["stage"]) == (layer, "mlp-input"))
+                if tuple(row["stage"] for row in panel) != stages or panel[-1]["history"] != boundary_row["history"]:
+                    raise ValueError(f"MLP combine does not match frozen decoder rank {rank} wave {wave}")
+                if wave in (4, 5):
+                    changes = {a["stage"]: len(compare_history(a, b, span=2164))
+                               for a, b in zip(panels[0], panel, strict=True)}
+                    first = next((stage for stage, count in changes.items() if count), None)
+                    if first != "combine-up":
+                        raise ValueError(f"MLP divergence precedes up projection: {first}")
+                    family_deltas.append({"wave": wave, "changed_blocks": changes})
+        elif immutable != read_rows(control / name):
             raise ValueError(f"Raw capture changed layer-{layer} attention HC boundaries on rank {rank}")
         qsa = f"qsa-family-layer3-rank-{rank}.jsonl"
         if read_rows(root / qsa) != read_rows(control / qsa):
@@ -59,6 +77,7 @@ def assess(run, frozen, probe_off, *, model=None, site="layer3-attention"):
             "held_out_operand_equal": held_out_equal,
             "rank": rank,
             "geometry": geometry,
+            **({"mlp_family_deltas": family_deltas} if family_deltas else {}),
             "frozen_attention_records": len(immutable),
             "frozen_qsa_records": len(read_rows(control / qsa)),
             "capture_manifest_sha256": hashlib.sha256((root / name).read_bytes()).hexdigest(),
@@ -74,6 +93,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     parser.add_argument("probe_off", type=Path)
     parser.add_argument("--model", type=Path)
-    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention"), default="layer3-attention")
+    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention", "layer4-mlp"), default="layer3-attention")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.probe_off, model=args.model, site=args.site), indent=2))

@@ -2310,3 +2310,20 @@ All 32 focal selected scores still differed, up to 0.0007042964.
 The preceding variant differed at 29 positions and had a larger
 maximum difference of 0.0008899516. Preserve the full-history
 MLP operands and gates before qualifying another repair.
+
+The [dense layer-four MLP capture and replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-mlp-full-reference.json)
+preserved all six frozen wires and authenticated 34 focal input
+blocks per wave. Both ranks match through the full SiLU output.
+The MLP HC-up projection differs in all 34 blocks, leaving
+28 differing blocks at the MLP input. The historical certified
+lane had zero matching operand blocks against the current lane.
+The independent first-128-row check found 77 disputed values
+on each rank and repeat, with two matching neither stock output.
+
+The full native replay reproduced all six stock histories on
+each GPU. Exact rounding adjudicated 1,236 disputed coordinates
+per rank across the matched geometries. The sealed plans make
+655 and 626 updates in M2164 and M2292 and yield the same output
+digest. M2168 reproduces stock and remains outside intervention.
+The next live run must authenticate the repaired MoE input and
+downstream scores while preserving the known gate and peer controls.
