@@ -4149,3 +4149,13 @@ rows, preceding raw trace, and unmarked wires passed. Decoder equality
 extends through layer 11 on the held-out position-12 witness. Layer 12
 is the first unequal boundary and full logits still differ. The
 original endpoint passed restoration, admitting the layers 12–14 cohort.
+
+The held-out witness now repeats the same matched-input recurrence
+mechanism at layers 8, 9 and 10. After convolution correction, their
+stock serial recurrence outputs differ from the grouped verifier by
+509/685, 522/627 and 421/647 BF16 words across the two ranks,
+respectively. Each isolated verifier replay matches the focal next
+state from the serial entry state, and each scoped joint substitution
+passes live. Cohort observations report history, weight and bias
+fingerprints first. A matched-input causal claim additionally requires
+the consumed current value, gate operands and effective entry state.
