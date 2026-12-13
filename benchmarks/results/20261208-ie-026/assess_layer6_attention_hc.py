@@ -37,7 +37,7 @@ def verify_handoff(run, frozen, layer):
         previous = read_lines(frozen, leaf)
         comparable = [
             {key: value for key, value in row.items() if key != "history"}
-            if row["layer"] == layer and (layer == 8 or row["stage"] not in
+            if row["layer"] == layer and (layer != 9 or row["stage"] not in
                                           ("attention-input", "attention-output"))
             else row for row in current
         ]
@@ -51,7 +51,7 @@ def verify_handoff(run, frozen, layer):
 
 
 def assess(run, frozen, *, trace_control=None, layer=6, retain=False):
-    if layer in (8, 9):
+    if layer in (8, 9, 10):
         proof = verify_handoff(run, frozen, layer)
     elif layer == 7:
         from assess_layer6_7_boundary_history import assess as assess_boundary
@@ -87,7 +87,7 @@ def assess(run, frozen, *, trace_control=None, layer=6, retain=False):
             raise ValueError(f"unexpected layer-six HC stage order: {layouts!r}")
         if panels[0] != panels[1] or panels[0] != panels[2] or panels[4] != panels[5]:
             raise ValueError("layer-six HC trace was not repeatable within geometry")
-        if layer in (8, 9):
+        if layer in (8, 9, 10):
             output = result.pop("attention_input")
             for panel, expected in zip(panels, output, strict=True):
                 if panel[-1]["stage"] == "combine-output" and panel[-1]["history"] != expected["history"]:
@@ -111,7 +111,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--trace-control", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9, 10), default=6)
     parser.add_argument("--retain", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, trace_control=args.trace_control,

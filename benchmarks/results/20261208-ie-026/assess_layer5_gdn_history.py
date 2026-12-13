@@ -12,7 +12,7 @@ STAGES = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
 
 
 def assess(run, reference, *, layer=5, retain_qkvz=False):
-    if layer not in (5, 6, 8, 9):
+    if layer not in (5, 6, 8, 9, 10):
         raise ValueError("unsupported GDN history layer")
     if retain_qkvz:
         from verify_layer0_moe_operands import verify_operand
@@ -45,6 +45,16 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                     if row["layer"] == 9 and row["stage"] in ("attention-input", "attention-output")
                     else row for row in live
                 ]
+        if layer == 10:
+            for stem in ("layer9-moe", "layer9-moe-projection-intervention",
+                         "layer9-mixed-gdn", "layer9-gdn-qkvz-intervention"):
+                trace = f"{stem}-rank-{rank}.jsonl"
+                if read_lines(run, trace) != read_lines(reference, trace):
+                    raise ValueError("layer-ten observer changed preceding layer-nine evidence")
+            comparable = [
+                {key: value for key, value in row.items() if key != "history"}
+                if row["layer"] == 10 else row for row in live
+            ]
         if comparable != probe_off:
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
@@ -76,7 +86,7 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                 raise ValueError("GDN input and decoder attention-input differ")
             changes = {row["stage"]: len(compare_history(solo[row["stage"]], row, span=2164))
                        for row in panel}
-            if (layer != 9 or retain_qkvz) and wave in (4, 5) and changes["input"]:
+            if (layer not in (9, 10) or retain_qkvz) and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched mixed GDN input diverged")
             summary = {"wave": wave, "rows": rows, "changes": changes, "unobserved": missing,
                        "first_difference": next((key for key, value in changes.items() if value), None)}
@@ -106,7 +116,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6, 8, 9), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 8, 9, 10), default=5)
     parser.add_argument("--retain-qkvz", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.reference, layer=args.layer, retain_qkvz=args.retain_qkvz), indent=2))
