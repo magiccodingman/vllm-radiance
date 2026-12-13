@@ -3876,3 +3876,13 @@ using the passive serial trace as its reference. The serial shadow
 configuration remains rejected. This result does not establish the
 mechanism that changed its logits. The experimental endpoint passed
 restoration checks and the research lease was released.
+
+The [verifier-only paged attention intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-paged-causal.json)
+matched the serial attention-core and output-projection fingerprints
+on both ranks. Peer attention rows, the preceding raw trace and both
+unmarked wires passed. Decoder equality now holds through layer 3.
+The layer-4 GDN split convolution remains the first measured mismatch
+despite matching projection and consumed-operand fingerprints. This
+is another occurrence of the previously isolated convolution family.
+Full logits remain unequal. The experimental endpoint passed
+restoration and its lease was released.

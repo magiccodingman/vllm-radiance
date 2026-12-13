@@ -6,6 +6,7 @@ from pathlib import Path
 
 from assess_qwen38_committed_attention import read_stage, require
 from assess_qwen38_decoder_prefix import normalized_frame, read_frames
+from assess_qwen38_holdout_gdn0 import STAGES as GDN_STAGES, rows, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
@@ -47,7 +48,13 @@ def grade(root, serial, shadow, frozen):
                 and all(a["layers"][i] == b["layers"][i] == c["layers"][i] for i in range(3)),
                 "upstream decoder layers changed")
         gap = [i for i in range(64) if a["layers"][i] != c["layers"][i]]
+        next_sites = [selected_sites(rows(p, mode, rank, layer=4)[1], 12)
+                      for p, mode in ((serial, "control"), (root, "mtp"))]
+        next_exact = {stage: next_sites[0][stage] == next_sites[1][stage] for stage in GDN_STAGES}
         outcomes.append({
+            "layer_four_gdn_exact": next_exact,
+            "layer_four_convolution_operands_exact":
+                next_sites[0]["convolution_operands"] == next_sites[1]["convolution_operands"],
             "rank": rank,
             "core_replacement_exact": True,
             "output_projection_exact": live["output"] == target["output"],
