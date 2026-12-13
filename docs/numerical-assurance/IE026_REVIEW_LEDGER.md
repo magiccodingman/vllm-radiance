@@ -4257,3 +4257,14 @@ of 5,120 BF16 output words on ranks 0 and 1. Layer 14 still consumed
 different current values. The run restored the experimental endpoint.
 This reuse strategy preserves arithmetic attribution for the first
 mismatch while avoiding a redundant speculative arm.
+
+The [layer-13 convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer13-native-conv.json)
+reproduces both captured paths and preserves the serial next convolution
+state while matching the verifier's output. The subsequent
+[live convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer13-live-conv.json)
+leaves 596 and 724 of 3,072 BF16 recurrence output words different on
+the two ranks with identical effective operands and entry state.
+The [native recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer13-native-recurrent.json)
+reproduces the verifier packet and its focal output and next state
+from the serial entry on both ranks. The joint live test is a separate
+gate. No full-logit parity is established by these layer-13 receipts.
