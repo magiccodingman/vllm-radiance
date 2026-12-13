@@ -4383,3 +4383,12 @@ from the serial entry state. It preserves the earlier witness and does
 not qualify the committed output or packet rollover at position 12.
 The next passive attention capture uses the existing layer-11 hook
 architecture, with both arms bound to the position-12 fixture.
+
+The [layer-15 live paged substitution](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer15-paged-causal.json)
+matched the serial attention core and output projection on both ranks,
+preserved the peer attention rows and earlier decoder boundaries, and
+moved the first decoder difference to layer 16 at held-out position 12.
+Raw full logits still differ. The experimental endpoint passed restoration.
+The passive layers 16–18 capture uses the corrected verifier as its
+control so downstream differences can be distinguished from the first
+unequal GDN operation.
