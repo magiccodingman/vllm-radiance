@@ -3299,3 +3299,11 @@ screen passed the matched focal output and invariance checks on both
 ranks. Private intervention plans remain in guarded scratch. This
 qualifies the isolated arithmetic witness and still requires a no-op
 and a live substitution to establish causality at this site.
+
+The [layer-nine HC-up serving candidate](../../benchmarks/results/20261208-ie-026/a12-layer9-hcup-candidate.json)
+equalized the combine output and full GDN input on both ranks in both
+matched repeats. The six response controls and upstream evidence passed.
+The retained GDN traces show QKVZ differing in 34 blocks despite equal
+inputs, with BA exact. All 32 focal selected-token scores still differ,
+with maximum absolute difference 0.0008600742. This directly identifies
+a second layer-nine operation for the existing QKVZ assurance path.
