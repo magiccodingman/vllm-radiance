@@ -4009,3 +4009,10 @@ yet the native outputs differed by 509 and 685 of 3,072 BF16 words.
 The normalized bias had the same values with different storage dtypes.
 This isolates a recurrence mismatch after the convolution correction.
 The original experimental endpoint passed its restoration checks.
+
+The [isolated layer-eight recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-recurrent-native.json)
+reproduced the native grouped and serial controls. The first grouped
+row in isolation matched the grouped output and next state exactly
+when supplied the authenticated serial entry state, on both ranks.
+The experimental endpoint passed restoration. Joint live validation
+and downstream decoder and full-logit parity remain open.

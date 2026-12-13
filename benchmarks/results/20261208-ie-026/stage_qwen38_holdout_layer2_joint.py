@@ -13,6 +13,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 SOURCES = {
     2: ("44b0b6858ed03324df63f45d7c579cfdfb20580d30bc6def51f6b1c8a2ebc918", (0, 1)),
+    8: ("a074e7673225e301d81c22ba7ed2f2064059e384eabc6774bfbbfaf6324b91f3", (0, 1, 2, 4, 5, 6)),
     6: ("4141bd49be497fcbc3bd78d45629223d0e1fcf1ef6934e1b1531e12fafa05799", (0, 1, 2, 4, 5)),
     5: ("239f87cb965f74ff3c241336364eeea5513d7279262436bcc9fc8e423bb76b83", (0, 1, 2, 4)),
     4: ("4503ecf06a5f48850530ac8edcf6815e398e95f546edd1e4009d1bdcc1a7e299", (0, 1, 2)),
@@ -27,21 +28,23 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
     if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out convolution source drifted")
     receipt = json.loads((native / "native.json").read_bytes())
-    if layer in (4, 5, 6) and serial is None:
+    if layer in (4, 5, 6, 8) and serial is None:
         raise ValueError("this layer requires the authenticated serial run")
     state_path = {
         2: verifier / "state-assessment.json",
         4: serial / "layer4-grade.json" if serial else None,
         5: serial / "layer5-live-grade.json" if serial else None,
         6: serial / "layer6-live-grade.json" if serial else None,
+        8: serial / "layer8-live-grade.json" if serial else None,
     }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
-    if layer in (4, 5, 6):
+    if layer in (4, 5, 6, 8):
         name, rows_key = {
             4: ("layer4-assessment.json", "rows"),
             5: ("layer5-grade.json", "ranks"),
             6: ("layer6-assessment.json", "rows"),
+            8: ("layer8-grade.json", "ranks"),
         }[layer]
         captured_rows = json.loads((verifier / name).read_text())[rows_key]
         if state["reused_verifier"] != verifier.name or frozen.resolve() != verifier.resolve():
