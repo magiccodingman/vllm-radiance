@@ -3190,3 +3190,12 @@ already present layer-six key. No diagnostic container started.
 The original endpoint passed health, inference, reasoning, tool,
 and streaming restoration checks. The retry preserves both keys
 and validates the rendered Compose configuration before launch.
+
+The [layer-eight focal QKVZ substitution](../../benchmarks/results/20261208-ie-026/a12-layer8-qkvz-candidate.json)
+restored all measured post-projection GDN stages and the entire
+attention output on both ranks and matched waves. The retained raw
+stock QKVZ still differs in all 34 blocks. The first remaining
+full-history difference is the layer-eight MLP input in 32 blocks,
+which the sparse decoder sample misses until layer nine. Peer and
+short-peer responses stayed exact. All 32 selected focal scores
+still differ even though tokens, text and finish reason match.
