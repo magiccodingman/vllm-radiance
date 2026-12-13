@@ -13,7 +13,13 @@ OPERANDS = ("current", "history", "weight", "bias")
 
 
 def contract(capture, replay, *, layer=0):
-    receipts = json.loads((replay / "native.json").read_bytes())
+    if layer == 5:
+        receipt = json.loads((replay / "replay-sanitized.json").read_bytes())
+        if receipt["layer"] != layer or receipt["position"] != POSITION:
+            raise ValueError("batched native replay site changed")
+        receipts = receipt["convolution"]
+    else:
+        receipts = json.loads((replay / "native.json").read_bytes())
     if (replay / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("unrestored native replay")
     expected = {}

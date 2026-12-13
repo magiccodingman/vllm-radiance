@@ -11,6 +11,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 SOURCES = {
     2: ("f0907d54890794420bae119f36c96c2f3bdbf13165d4cd843d2945988d2246d3", (0, 1), 1),
+    5: ("e985ac764705d609aabcc1dd150c7f2a32effd4a6c8cd2fac462b2f4ebfeab18", (0, 1, 2, 4), 4),
     4: ("3ba4aaf60096148309093a58db4b1f1ab0139010563bc077a7d46dd2c9e82693", (0, 1, 2), 2),
 }
 
