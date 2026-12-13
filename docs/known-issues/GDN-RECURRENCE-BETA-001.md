@@ -87,3 +87,14 @@ output and next state on both ranks. The
 [layer-2 live R4D intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-joint-live.json)
 then restored the measured GDN stages and decoder boundary. These are
 descriptor- and witness-scoped results.
+
+The [layer-14 position-12 live arm](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-live-conv.json)
+matched the verifier's convolution on both ranks while the retained
+recurrent core differed. Effective input states and recurrence operands
+matched. The [isolated native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-native-recurrent.json)
+reproduced the four-row packet and the first row in isolation. Substituting
+the serial entry preserved the verifier output and next-state bytes. This
+is another independent site with the same measured recurrence signature.
+It establishes a candidate for the layer-14 joint intervention. Full
+decoder parity for the held-out position and later rollover still require
+their separate gates.
