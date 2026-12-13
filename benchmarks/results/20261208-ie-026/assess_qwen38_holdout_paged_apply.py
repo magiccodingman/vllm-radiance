@@ -10,7 +10,7 @@ from assess_qwen38_holdout_gdn0 import STAGES as GDN_STAGES, rows, selected_site
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, serial, shadow, frozen):
+def grade(root, serial, shadow, frozen, *, layer=3):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     stream = json.loads((root / "restored-stream.json").read_text())
@@ -28,9 +28,12 @@ def grade(root, serial, shadow, frozen):
 
     outcomes = []
     for rank in (0, 1):
-        target = read_stage(serial, "control", rank, start=12)
-        expected = read_stage(shadow, "mtp", rank, start=12)
-        live = read_stage(root, "mtp", rank, start=12)
+        target = read_stage(serial, "control", rank, start=12, layer=None if layer == 3 else layer)
+        expected = read_stage(shadow, "mtp", rank, start=12, layer=None if layer == 3 else layer)
+        live = read_stage(root, "mtp", rank, start=12, layer=None if layer == 3 else layer)
+        if layer == 7:
+            require(read_stage(root, "mtp", rank, start=12)
+                    == read_stage(frozen, "mtp", rank, start=12), "prior layer-three paged receipt changed")
         core = live["core"]
         require({key: val for key, val in core.items() if key != "applied"} == expected["core"]
                 and live["qkv"] == expected["qkv"]
@@ -45,15 +48,15 @@ def grade(root, serial, shadow, frozen):
                 "focal row does not share committed history")
         a, b, c = (normalized_frame(lane[1], 12) for lane in frames)
         require(all(list(lane["layers"]) == list(range(64)) for lane in (a, b, c))
-                and all(a["layers"][i] == b["layers"][i] == c["layers"][i] for i in range(3)),
+                and all(a["layers"][i] == b["layers"][i] == c["layers"][i] for i in range(layer)),
                 "upstream decoder layers changed")
         gap = [i for i in range(64) if a["layers"][i] != c["layers"][i]]
-        next_sites = [selected_sites(rows(p, mode, rank, layer=4)[1], 12)
+        next_sites = [selected_sites(rows(p, mode, rank, layer=layer+1)[1], 12)
                       for p, mode in ((serial, "control"), (root, "mtp"))]
         next_exact = {stage: next_sites[0][stage] == next_sites[1][stage] for stage in GDN_STAGES}
         outcomes.append({
-            "layer_four_gdn_exact": next_exact,
-            "layer_four_convolution_operands_exact":
+            ("layer_four_gdn_exact" if layer == 3 else "layer_eight_gdn_exact"): next_exact,
+            ("layer_four_convolution_operands_exact" if layer == 3 else "layer_eight_convolution_operands_exact"):
                 next_sites[0]["convolution_operands"] == next_sites[1]["convolution_operands"],
             "rank": rank,
             "core_replacement_exact": True,
@@ -65,11 +68,12 @@ def grade(root, serial, shadow, frozen):
             "logits_exact": focal[0]["logits_sha256"] == focal[2]["logits_sha256"],
         })
     return {"run": root.name, "serial": serial.name, "shadow": shadow.name, "verifier": frozen.name,
-            "position": 12, "layer": 3, "restored_stream": stream, "ranks": outcomes}
+            "position": 12, "layer": layer, "restored_stream": stream, "ranks": outcomes}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "shadow", "frozen"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
