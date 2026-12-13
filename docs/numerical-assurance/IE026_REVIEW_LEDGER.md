@@ -3570,3 +3570,15 @@ existing sealed paired-admission helper against the same pinned image.
 Its only runtime source mounts are the diagnostic admission helper and
 the scheduler hook generated from the installed scheduler. Its
 certified projection implementation comes from the packaged image.
+
+The paired-admission follow-up recorded a real 31-row, two-request
+eager prefill. The marked 15 rows began at offset zero. The independent
+exact checks passed at QKV and GDN on both ranks. The check and
+certified focal response matched including token scores, and the peer
+response matched across stock, check and certified arms. The focal
+stock and certified score wires differed. In the relocation arm the
+worker sorted the 15-token focal prompt ahead of the 16-token peer
+regardless of scheduler admission order, so the offset check correctly
+stopped the run. The matching-length follow-up preserves distinct
+token histories and uses admission order only to break the runner's
+equal-length tie. See the [first-slot receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-first-slot.json).
