@@ -1,0 +1,75 @@
+"""Capture rank-local prefix page fingerprints for one eager synthetic fixture."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+
+_REQUEST = re.compile(r"cmpl-ie026-cache-(stock|cert)-(primer|resume)-0(?:-[0-9a-f]{8})?")
+_CERT_PRIMER = re.compile(r"cmpl-ie026-mhm-cert-1401-0(?:-[0-9a-f]{8})?")
+_BLOCK = 2176
+_BYTE_LIMIT = 16 * 1024 * 1024
+
+
+def arm_for_batch(batch, phase):
+    if len(batch.req_ids) != 1 or not batch.has_prefill:
+        return None
+    req = batch.req_ids[0]
+    match = _REQUEST.fullmatch(req)
+    if _CERT_PRIMER.fullmatch(req):
+        arm, role = "cert", "primer"
+    elif match:
+        arm, role = match.groups()
+    else:
+        return None
+    computed = int(batch.num_computed_prefill_tokens_np[0])
+    scheduled = int(batch.num_scheduled_tokens[0])
+    if (role, phase, computed, scheduled) not in {
+        ("primer", "after", 0, _BLOCK + 1), ("resume", "before", _BLOCK, 1),
+    }:
+        return None
+    return req, arm, role
+
+
+def observe(runner, batch, block_tables, metadata, phase):
+    root = os.getenv("RADIANCE_CACHE_PAGE_OBSERVER_DIR")
+    if not root or not (Path(root) / "enabled").is_file():
+        return
+    owner = arm_for_batch(batch, phase)
+    if owner is None:
+        return
+
+    import torch
+    import torch.distributed as dist
+
+    req, arm, role = owner
+    selected = []
+    for group_id, group in enumerate(runner.kv_cache_config.kv_cache_groups):
+        for name in group.layer_names:
+            if ".layers.2." not in name or name not in metadata:
+                continue
+            layer = runner.compilation_config.static_forward_context[name]
+            pages = layer.kv_cache
+            if not isinstance(pages, (list, tuple)) or len(pages) != 2:
+                continue
+            table = block_tables[group_id]
+            block = int(table[0, 0].item())
+            if block <= 0 or any(block >= tensor.shape[0] for tensor in pages):
+                raise ValueError("Prefix state page is outside the observed pool")
+            if sum(tensor[block].numel() * tensor.element_size() for tensor in pages) > _BYTE_LIMIT:
+                raise ValueError("Prefix observation exceeds bounded capture size")
+            fingerprints = {}
+            for kind, tensor in zip(("convolution", "recurrent"), pages, strict=True):
+                view = tensor[block].detach().contiguous()
+                raw = view.view(torch.uint8).cpu().numpy()
+                fingerprints[kind] = dict(shape=list(view.shape), dtype=str(view.dtype),
+                                          sha256=hashlib.sha256(raw).hexdigest())
+            selected.append(dict(group=group_id, layer=name, block=block, tensors=fingerprints))
+    if len(selected) != 1:
+        raise ValueError("Expected one layer-2 recurrent prefix page")
+    rank = dist.get_rank()
+    with (Path(root) / f"{arm}-{role}-rank{rank}.json").open("x") as out:
+        json.dump(dict(request=req, rank=rank, phase=phase, prefix_tokens=_BLOCK,
+                       pages=selected), out, sort_keys=True)
+        out.write("\n")
