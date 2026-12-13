@@ -2540,3 +2540,13 @@ workspace guard for a layer-five no-op and candidate trial. Its no-op
 checks the canonical result then requires the full frozen stock focal
 history and unchanged peers. The live candidate remains gated on the
 complete no-op run and downstream serving checks.
+
+The [live QKVZ assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_qkvz_live.py)
+requires ten sealed readbacks, six exact no-op responses and frozen
+decoder and GDN histories. The candidate arm must preserve peer
+responses, the short-peer bypass, and stock input, QKVZ and BA traces.
+It records downstream differences through GDN and layer five. The
+[candidate stager](../../benchmarks/results/20261208-ie-026/stage_layer5_qkvz_candidate.py)
+opens a fresh guarded run only from completed and restored no-op
+evidence. The CPU tests cover the sealed-mode transition, missing
+rank evidence and failed restoration.
