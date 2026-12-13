@@ -3159,3 +3159,11 @@ ranks. The GDN output is the first full-history difference, in all
 text and finish reason agree, with all 32 selected scores still
 different and maximum absolute difference 0.001656. This localizes
 the next check inside GDN on authenticated equal inputs.
+
+The [layer-eight GDN capture](../../benchmarks/results/20261208-ie-026/a12-layer8-gdn-capture.json)
+preserved all six wires and the prior numerical traces. With exact
+inputs and BA on both ranks, packed QKVZ was the first difference in
+all 34 focal blocks, preceding convolution and recurrence. Those
+downstream differences therefore cannot establish independent
+state-update defects. Both captured inputs and the rank-local QKVZ
+weight receipts are sealed for stock and certified replay.
