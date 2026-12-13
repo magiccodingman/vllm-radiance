@@ -13,7 +13,7 @@ FUSED = ("input", "raw-qkv", "effective-qkv", "attention-result", "projection-in
 DECOMPOSED = FUSED[:3] + ("query", "key", "value", "gate") + FUSED[3:]
 
 
-def assess(run, frozen):
+def assess(run, frozen, *, noop=False):
     for arm in ("solo", "grouped"):
         for repeat in range(3):
             path = Path(arm) / f"{repeat}.json"
@@ -28,6 +28,21 @@ def assess(run, frozen):
                 raise ValueError(f"QSA observer changed frozen trace {name}")
         outer = groups(read_lines(run, f"mixed-boundary-rank-{rank}.jsonl"), 280)
         events = read_lines(run, f"qsa-family-layer7-rank-{rank}.jsonl")
+        readbacks = []
+        if noop:
+            if events != read_lines(frozen, f"qsa-family-layer7-rank-{rank}.jsonl"):
+                raise ValueError("QKV no-op changed the frozen internal QSA trace")
+            readbacks = read_lines(run, f"layer7-qkv-noop-rank{rank}.jsonl")
+            expected_rows = [rows for rows in ROWS if rows in (2164, 2292)]
+            if [item["rows"] for item in readbacks] != expected_rows:
+                raise ValueError("QKV no-op did not cover the matched geometries only")
+            for item in readbacks:
+                plan_path = run / "observations" / f"layer7-qkv-plan-rank{rank}-m{item['rows']}.json"
+                plan = json.loads(plan_path.read_bytes())
+                if (item["rank"] != rank or item["start"] != item["rows"] - 2164
+                        or item["canonical_sha256"] != plan["canonical_sha256"]
+                        or item["before"] != item["after"]):
+                    raise ValueError("QKV no-op placement or packed readback changed")
         panels = []
         for event in events:
             if event["stage"] == "input":
@@ -58,7 +73,7 @@ def assess(run, frozen):
                             "first_difference": next((stage for stage, count in changes.items() if count), None)})
         if panels[0] != panels[1] or panels[0] != panels[2] or panels[4] != panels[5]:
             raise ValueError("within-geometry QSA trace changed")
-        ranks.append({"rank": rank, "waves": summary})
+        ranks.append({"rank": rank, "waves": summary, **({"readbacks": readbacks} if noop else {})})
     return {"run": run.name, "frozen": frozen.name, "wires_exact": 6, "ranks": ranks}
 
 
@@ -66,5 +81,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--noop", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, noop=args.noop), indent=2))
