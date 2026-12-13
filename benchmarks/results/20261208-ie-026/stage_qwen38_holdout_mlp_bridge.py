@@ -17,31 +17,72 @@ def stage(payload):
     if any(source.count(anchor) != 1 for anchor in (start, target, output)):
         raise ValueError("Qwen3.8 decoder observer anchors changed")
     source = source.replace(start, '''    bridge = {}
+    norm_capture = {}
+    capture_norm = os.getenv("RADIANCE_IE026_HOLDOUT_NORM_CAPTURE") == "1"
     def bridge_hook(stage):
         def capture(value):
             if stage in bridge:
                 raise ValueError(f"duplicate Qwen3.8 bridge tap: {stage}")
             bridge[stage] = fingerprints(value, indices)
         return capture
+    def norm_before(module, args, kwargs):
+        bridge_hook("post-attention-norm-input")((args, tuple(kwargs.values())))
+        if not capture_norm:
+            return
+        positional = args + tuple(kwargs.values())
+        if len(positional) != 2:
+            raise ValueError("expected Qwen3.8 fused residual normalization arguments")
+        hidden, residual = positional
+        weight = module.weight
+        rows = len(targets)
+        if (type(module).__name__ != "GemmaRMSNorm" or rows not in (1, 4)
+                or hidden.shape != residual.shape or hidden.shape[0] != rows
+                or hidden.ndim != 2 or hidden.shape[1:] != weight.shape
+                or any(v.dtype != torch.bfloat16 for v in (hidden, residual, weight))):
+            raise ValueError("held-out post-attention normalization descriptor changed")
+        norm_capture.update(hidden=hidden.detach().cpu().clone(),
+                            residual=residual.detach().cpu().clone(),
+                            weight=weight.detach().cpu().clone())
+    def norm_after(module, _args, result):
+        bridge_hook("post-attention-norm-output")(result)
+        if not capture_norm:
+            return
+        normalized, added = result
+        if any(v.dtype != torch.bfloat16 or v.shape != norm_capture["hidden"].shape
+               for v in (normalized, added)):
+            raise ValueError("held-out post-attention normalization output changed")
+        norm_capture.update(normalized=normalized.detach().cpu().clone(),
+                            added=added.detach().cpu().clone(), eps=float(module.variance_epsilon))
 ''' + start, 1)
     source = source.replace(target, target + '''            if step == 1:
                 decoder = modules[1]
-                for name, module in (("post-attention-norm", decoder.post_attention_layernorm),
-                                     ("mlp", decoder.mlp)):
-                    before = bridge_hook(f"{name}-input")
-                    after = bridge_hook(f"{name}-output")
-                    stack.callback(module.register_forward_pre_hook(
-                        lambda _mod, args, kwargs, tap=before: tap((args, tuple(kwargs.values()))),
-                        with_kwargs=True,
-                    ).remove)
-                    stack.callback(module.register_forward_hook(
-                        lambda _mod, _args, out, tap=after: tap(out),
-                    ).remove)
+                norm = decoder.post_attention_layernorm
+                stack.callback(norm.register_forward_pre_hook(norm_before, with_kwargs=True).remove)
+                stack.callback(norm.register_forward_hook(norm_after).remove)
+                before = bridge_hook("mlp-input")
+                after = bridge_hook("mlp-output")
+                stack.callback(decoder.mlp.register_forward_pre_hook(
+                    lambda _mod, args, kwargs: before((args, tuple(kwargs.values()))),
+                    with_kwargs=True,
+                ).remove)
+                stack.callback(decoder.mlp.register_forward_hook(
+                    lambda _mod, _args, out: after(out),
+                ).remove)
 ''', 1)
     source = source.replace(output, '''    if step == 1:
         expected = {"post-attention-norm-input", "post-attention-norm-output", "mlp-input", "mlp-output"}
         if set(bridge) != expected:
             raise ValueError("incomplete Qwen3.8 MLP bridge")
+        if capture_norm:
+            if set(norm_capture) != {"hidden", "residual", "weight", "normalized", "added", "eps"}:
+                raise ValueError("incomplete held-out normalization tensor capture")
+            role = "control" if row["positions"] == [12] else "mtp"
+            eps = norm_capture.pop("eps")
+            norm_path = Path(f"/ie026-capture/norm12-l1-rank{rank}.pt")
+            fd = os.open(norm_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                torch.save(dict(rank=rank, role=role, packet=row["positions"], eps=eps,
+                                operands=norm_capture), stream)
         bridge_path = Path(f"/ie026-capture/heldout-mlp-bridge-rank{rank}.json")
         fd = os.open(bridge_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as stream:
