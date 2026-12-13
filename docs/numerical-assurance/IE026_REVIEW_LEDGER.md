@@ -4284,3 +4284,13 @@ arithmetic matched the verifier on every word. The [isolated native replay](../.
 reproduced both stock paths and showed that the single-row comparator can
 match the verifier and preserve the stock serial next state on both ranks.
 Live combined behavior at layer 14 remains outside that isolated evidence.
+
+The [fresh Qwen4 certified cache producer gate](../../benchmarks/results/20261208-ie-026/qwen4-certified-cache-producer.json)
+observed a cold marked 2,177-token producer and an unmarked consumer
+with exactly 2,176 cached tokens. Token IDs, text and finish reason
+matched. Logprobs differed, so the strict gate failed. The wire comparison
+alone cannot attribute this difference to stored state, the consumer's
+execution geometry, or the arithmetic path taken by the unmarked arm.
+Preserve the witness and compare raw logits with matched execution
+geometry and authenticated per-rank cache state before drawing that
+conclusion.
