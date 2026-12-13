@@ -3078,3 +3078,13 @@ passed all six waves on both ranks. The sealed candidate and stock
 readbacks, held-out bypass, six responses, and preceding QSA
 and decoder traces stayed exact. The matched substitution can
 proceed after endpoint restoration and a fresh preflight.
+
+The [layer-seven MLP HC-up focal substitution](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-candidate.json)
+restored the complete MLP input on both ranks and matched waves.
+The first remaining full-history difference is the MLP output
+(31 of 34 blocks). The sparse sampled decoder trace first differs
+at layer-eight attention input, so the full-history evidence
+controls localization. Both grouped peers and the short-peer
+control stayed exact. All 32 selected focal scores still differ
+from the candidate's solo arm, with a 0.001004 maximum absolute
+difference. Focal tokens, text, and finish reason matched.
