@@ -1,0 +1,500 @@
+{
+  "run": "ie026-a12-layer10-hcup-noop-YRoWvbWR",
+  "frozen": "ie026-a12-layer10-attention-hc-replay-BlhiF8RC",
+  "mode": "noop",
+  "site": "layer10-attention",
+  "wires": [
+    {
+      "wave": 0,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 1,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 2,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 3,
+      "rows": 2168,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.00044196477392688394,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 4,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0005954906810075045,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 5,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0005954906810075045,
+        "exact_top": false
+      }
+    }
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "receipts": [
+        {
+          "rank": 0,
+          "event": 0,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 1,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 2,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 3,
+          "rows": 2168,
+          "start": 4,
+          "mode": "noop",
+          "status": "stock-bypass",
+          "packed_before": "5fde710cf0db07d196b43955f1720a2fe30172399c3c093927e42561dade9315",
+          "packed_after": "5fde710cf0db07d196b43955f1720a2fe30172399c3c093927e42561dade9315",
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "0:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "0:attention-input",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 34,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 34,
+            "10:mlp-hc-injection": 34,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 0,
+          "event": 4,
+          "rows": 2292,
+          "start": 128,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "8326c08f0229837c3a7bdd0beb2297b962e494970e09da5709740fde3ef5ac82",
+          "focal_after": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "peers": [
+            "896c4b1771bf843f99890e40286670cfb291a9e37704b031a0ef696fffc8f6b6",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "10:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "10:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 0,
+          "event": 5,
+          "rows": 2292,
+          "start": 128,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "8326c08f0229837c3a7bdd0beb2297b962e494970e09da5709740fde3ef5ac82",
+          "focal_after": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "peers": [
+            "896c4b1771bf843f99890e40286670cfb291a9e37704b031a0ef696fffc8f6b6",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "10:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "10:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "receipts": [
+        {
+          "rank": 1,
+          "event": 0,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 1,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 2,
+          "rows": 2164,
+          "start": 0,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "4074d9d419504730a85e51d645fdb9a0db442d162ae5a6c022cf0e1c63194b08",
+          "focal_after": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "e737afec796ba387dc11ef111bd2193e04b521b3c3d38d6d2c332e2761127c60",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 3,
+          "rows": 2168,
+          "start": 4,
+          "mode": "noop",
+          "status": "stock-bypass",
+          "packed_before": "5fde710cf0db07d196b43955f1720a2fe30172399c3c093927e42561dade9315",
+          "packed_after": "5fde710cf0db07d196b43955f1720a2fe30172399c3c093927e42561dade9315",
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "0:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "0:attention-input",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 34,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 34,
+            "10:mlp-hc-injection": 34,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 1,
+          "event": 4,
+          "rows": 2292,
+          "start": 128,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "8326c08f0229837c3a7bdd0beb2297b962e494970e09da5709740fde3ef5ac82",
+          "focal_after": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "peers": [
+            "896c4b1771bf843f99890e40286670cfb291a9e37704b031a0ef696fffc8f6b6",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "10:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "10:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 1,
+          "event": 5,
+          "rows": 2292,
+          "start": 128,
+          "mode": "noop",
+          "status": "noop",
+          "candidate": "8326c08f0229837c3a7bdd0beb2297b962e494970e09da5709740fde3ef5ac82",
+          "focal_after": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "peers": [
+            "896c4b1771bf843f99890e40286670cfb291a9e37704b031a0ef696fffc8f6b6",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "d1f46f3433d9d45475e16fc42d50efb3ef4bb74350bd913fa56401df87924bb9",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "10:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "10:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        }
+      ]
+    }
+  ]
+}
