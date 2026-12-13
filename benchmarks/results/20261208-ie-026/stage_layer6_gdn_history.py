@@ -80,6 +80,27 @@ def retain_layer9_qkvz(path):
     ))
 
 
+def extend_layer10_observers(boundary, model):
+    from stage_layer6_attention_hc import rewrite
+
+    rewrite(boundary, "c4a34df7c44351984cc4c3208be1f1c20051d3e0c67994ee1ebdb1ea54555ce2", (
+        ("_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 9), 0)",
+         "_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 9, 10), 0)"),
+        ("layer_gdn = layer in (1, 2, 4, 5, 6, 8, 9)", "layer_gdn = layer in (1, 2, 4, 5, 6, 8, 9, 10)"),
+        ('or (layer == 9 and (root / "qsa-layer9-boundary-history-enabled").is_file())',
+         'or (layer in (9, 10) and (root / f"qsa-layer{layer}-boundary-history-enabled").is_file())'),
+        ('layer not in (2, 3, 4, 5, 6, 7, 8, 9) or site not in',
+         'layer not in (2, 3, 4, 5, 6, 7, 8, 9, 10) or site not in'),
+        ('    if layer in (2, 3, 4, 5, 6, 7, 8, 9):\n        observe_attention_family("combine-"',
+         '    if layer in (2, 3, 4, 5, 6, 7, 8, 9, 10):\n        observe_attention_family("combine-"'),
+    ))
+    rewrite(model, "b23903ab362b9bcf3e6d17da81de0d13f02c9fa02e7d0c9255e0f3b9c66fa02a", (
+        ("if self.layer_idx in (2, 3, 6, 7, 8, 9):", "if self.layer_idx in (2, 3, 6, 7, 8, 9, 10):"),
+        ("mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9) else None,",
+         "mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9, 10) else None,"),
+    ))
+
+
 def stage(source, target, *, layer=6):
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-gdn-history-")):
@@ -103,10 +124,10 @@ def stage(source, target, *, layer=6):
                 for event in rank["receipts"][4:]
             ) for rank in assessment["ranks"]
         )
-    elif layer == 9:
+    elif layer in (9, 10):
         valid = all(
-            rank["readbacks"] == 10 and len(rank["waves"]) == 6 and all(
-                event["first_remaining_decoder_sample"] == "9:attention-output"
+            rank["readbacks"] == (15 if layer == 10 else 10) and len(rank["waves"]) == 6 and all(
+                event["first_remaining_decoder_sample"] == f"{layer}:attention-output"
                 and not any(event["changed_blocks_vs_solo"].values())
                 for event in rank["waves"][4:]
             ) for rank in assessment["ranks"]
@@ -124,10 +145,16 @@ def stage(source, target, *, layer=6):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if observer not in inputs:
         raise ValueError("GDN trace observer is outside the sealed source")
-    extend = retain_layer9_qkvz if retain else {
-        6: extend_observer, 8: extend_layer8_observer, 9: extend_layer9_observer,
-    }[layer]
-    extend(target / observer)
+    if layer == 10:
+        model = Path("hooks/model.py")
+        if model not in inputs:
+            raise ValueError("layer-ten model hook is outside the sealed source")
+        extend_layer10_observers(target / observer, target / model)
+    else:
+        extend = retain_layer9_qkvz if retain else {
+            6: extend_observer, 8: extend_layer8_observer, 9: extend_layer9_observer,
+        }[layer]
+        extend(target / observer)
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = path.read_text()
@@ -138,6 +165,12 @@ def stage(source, target, *, layer=6):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected GDN observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
+        elif layer == 10:
+            anchor = 'touch "$r/observations/qsa-layer9-gdn-history-enabled"\n'
+            if code.count(anchor) != 1:
+                raise ValueError("ambiguous layer-ten capture anchor")
+            code = code.replace(anchor, anchor + 'touch "$r/observations/qsa-layer10-gdn-history-enabled" '
+                                '"$r/observations/qsa-layer10-boundary-history-enabled"\n')
         elif retain:
             anchor = 'touch "$r/observations/qsa-layer9-gdn-history-enabled"\n'
             if code.count(anchor) != 1:
@@ -162,6 +195,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 8, 9), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 8, 9, 10), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
