@@ -8,9 +8,12 @@ from check_qwen38_mtp_forced_prefix import completion, metric_delta, post
 from qwen38_mtp_wire_capture import FIXTURES, digest, metric_counts
 
 
-def run(mode, output, archive, reference, intervention=False):
+def run(mode, output, archive, reference, intervention=False, verifier_intervention=False):
     if intervention and mode != "control":
         raise ValueError("convolution intervention requires a serial arm")
+    if verifier_intervention and mode != "mtp":
+        raise ValueError("normalization intervention requires a verifier arm")
+    intervention = intervention or verifier_intervention
     prompt = FIXTURES[2]
     key = digest(prompt)
     receipt = json.loads(reference.read_bytes())
@@ -55,4 +58,5 @@ if __name__ == "__main__":
     for name in ("output", "archive", "reference"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--intervention", action="store_true")
+    parser.add_argument("--verifier-intervention", action="store_true")
     run(**vars(parser.parse_args()))
