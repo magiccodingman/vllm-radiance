@@ -45,3 +45,10 @@ and verifier-only paged replay. QKV, attention-core inputs and the
 logical FP8 cache prefix matched on both ranks. The grouped attention
 output differed, and the verifier's paged shadow exactly matched the
 serial attention-core output. Live causality at layer 7 is still open.
+
+The [layer-15 passive trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer15-attention.json)
+reproduced the matching QKV and logical FP8 cache signature after
+the layer-14 GDN correction. The attention-core output was the first
+measured difference on both ranks. Both frozen wires and decoder
+traces survived observation. Layer 15 requires its own verifier-only
+shadow check before considering a live substitution.
