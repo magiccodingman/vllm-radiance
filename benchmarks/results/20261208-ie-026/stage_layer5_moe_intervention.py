@@ -73,6 +73,37 @@ def stage(source, target, replay, site):
         code = code.replace(original, replacement)
     compile(code, str(observer_path), "exec")
     observer_path.write_text(code)
+    guard = Path("shadow-helpers/hc_up_dense_live.py")
+    guard_path = target / guard
+    if (guard not in inputs
+            or digest(guard_path) != "ab4baacab284df09f16366b8363561f009ad661abd3fdc763004018a5ef21acd"):
+        raise ValueError("unexpected frozen causal-prefix guard")
+    plan_digests = (
+        "48e6989dd2b6c8300a766efc1dcfd42ef451ddd605b044959ed76a9811253592",
+        "9b11aeeeb26dbbedc325f97d934b41755acad2876fb55eb832be2c07f727f1bc",
+    )
+    for rank, expected in enumerate(plan_digests):
+        if digest(target / f"observations/layer5-moe-projection-plan-rank-{rank}.json") != expected:
+            raise ValueError("layer-five intervention plan differs from the authenticated replay")
+    code = guard_path.read_text()
+    anchor = '    layer5 = "qsa-layer5-gdn-qkvz-intervene-enabled"\n'
+    if code.count(anchor) != 1:
+        raise ValueError("ambiguous frozen causal-prefix guard anchor")
+    owned_marker = f"""    moe5 = "qsa-layer5-moe-projection-intervene-enabled"
+    if markers == PREFIX_CORRECTIONS | {{continuation, qkv, mlp, moe, layer4, qkvz, mlp4, moe4, layer5, moe5}}:
+        mode = root / moe5
+        if mode.is_symlink() or mode.stat().st_size > 32 or mode.read_text().strip() != {site!r}:
+            raise ValueError("unexpected layer-five projection intervention mode")
+        for rank, expected in enumerate({plan_digests!r}):
+            plan = root / f"layer5-moe-projection-plan-rank-{{rank}}.json"
+            if (plan.is_symlink() or not plan.is_file() or plan.stat().st_size > 128 * 1024
+                    or sha256(plan.read_bytes()).hexdigest() != expected):
+                raise ValueError("layer-five projection plan differs from the sealed recipe")
+        markers = markers - {{moe5}}
+"""
+    code = code.replace(anchor, anchor + owned_marker)
+    compile(code, str(guard_path), "exec")
+    guard_path.write_text(code)
     for relative in ("run.sh", "target/compose.yml"):
         path = target / relative
         code = path.read_text()

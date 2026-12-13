@@ -2732,3 +2732,11 @@ already verified against stock, for subsequent comparisons. The stager
 now rebases source mounts into each new arm and verifies the observer and
 writable mount anchors. Both replacement arms rendered with existing bind
 paths and passed their sealed-input checks.
+
+The first isolated router arm restored the endpoint after the existing
+causal-prefix guard rejected the additional marker at layer two. The
+updated stager admits exactly the original marker set plus the selected
+layer-five arm, checks both replay-derived plan digests, and still passes
+the preceding recipe through the original guard. A CPU check against the
+actual marker cohort admitted the sealed router recipe and rejected a
+changed arm. No layer-five readback was produced by the rejected run.
