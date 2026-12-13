@@ -4305,3 +4305,15 @@ arms differ as well. Every comparison preserved token IDs, text and
 finish reason. The strict logprob gate remains failed. The matched
 cache-hit result warrants comparison of the producer blocks and their
 first consuming operations on both ranks.
+
+The [layer-2 Qwen4 page capture](../../benchmarks/results/20261208-ie-026/qwen4-cache-page-fidelity.json)
+used the scheduler's 2,176-token recurrent checkpoint for the producer
+and the live pre-copy source column for the consumer. The observer
+preserved every measured wire digest and cache-hit count. On both ranks,
+recurrent and convolution page bytes matched from write to restore-source
+read within each arm, and matched across the stock and certified arms.
+The strict first-token logprob difference persisted. This rules out a
+difference in the observed layer-2 source pages on this fixture. Other
+GDN layers, attention caches and post-copy or downstream execution remain
+outside this measurement. The first observer attempt selected a null
+table column and was superseded by the scheduler-bound capture.
