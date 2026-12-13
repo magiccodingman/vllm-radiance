@@ -3777,3 +3777,9 @@ describes a related descriptor at a different position. The new
 capture path preserves the normalized result and returned residual
 separately so the existing replay can test the exact position-12
 operands without inferring equality across witnesses.
+
+### Qwen3.8 held-out layer-1 normalization replay at position 12
+
+The corrected serial and frozen native MTP captures retained their archived wire behavior. The hidden operand, residual, and weight words match on both ranks. The added residual matches too. Exactly one normalized BF16 word per rank differs at M=4 versus M=1. The position-17 replay tool now accepts these paired private captures directly. Its installed native IR control reproduced the discrepancy, including when the focal row moved to the end of the original packet. Explicit and fixed-row FP32 repeated the difference. Explicit and fixed-row FP64 matched the CPU high-precision reference over the complete exercised panels on both ranks, including the eight-row extension. The rounded-residual negative changed 2,791 focal words.
+
+The supported conclusion is an independent normalization defect on this held-out witness and a reusable isolated FP64 comparator. No scoped serving substitution or integrated parity has been established here. See [the raw numerical and timing receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-replay.json).

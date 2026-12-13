@@ -1652,3 +1652,7 @@ backends for their respective descriptors. Reproduce via
 `screen_grouped_exact_backends.py HC_CAPTURE SHARED_CAPTURE CHECKPOINT`
 in the pinned image under the sequential experiment lease.
 [Hardware receipt](../../benchmarks/results/20261208-ie-026/grouped-exact-backend-screen.json)
+
+### Qwen3.8 isolated fused add and RMSNorm reference
+
+On the authenticated Qwen3.8 layer-1 operands, the row-fixed FP64 Triton comparator took 12.0–12.1 µs over the paired M=1/4/8 timings across two R9700s. Explicit FP64 took 56.2–64.5 µs and the isolated installed native IR control took 42.0–43.8 µs. The isolated process used the native fallback IR priority. These timings establish a cheaper experimental comparator in that environment. Serving dispatch, graphs, wider geometry and end-to-end throughput remain unmeasured. The receipt includes the exact image, source, controls, repeats and [replay evidence](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-replay.json).
