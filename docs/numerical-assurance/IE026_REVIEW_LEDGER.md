@@ -2796,3 +2796,15 @@ does not establish where its full history first diverges. All 32 selected
 focal scores still differ from solo. The next discriminator is a
 full-history comparison spanning layer-six entry and attention, with
 the existing layer-five controls retained.
+
+The [layer-six full-history comparison](../../benchmarks/results/20261208-ie-026/a12-layer6-attention-history.json)
+preserved all six frozen wires, all sampled decoder records, and the
+layer-five readbacks. In both matched grouped repeats, all 34 layer-six
+entry blocks matched solo, while 33 of 34 attention-input blocks and
+all 34 attention-output blocks differed on both ranks. The unequal
+attention input precedes the GDN call. The pinned checkpoint enables
+PLE only at layer two. The next discriminator is the layer-six
+attention HyperConnection, including its pending combine operands and
+native fused or decomposed dispatch, before attributing defects to GDN.
+The short-peer control has a different history at entry and stays
+outside that matched-input conclusion.
