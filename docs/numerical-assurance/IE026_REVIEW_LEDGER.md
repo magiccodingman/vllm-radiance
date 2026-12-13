@@ -3332,3 +3332,10 @@ and scalar-gate differences on identical inputs. The
 reproduced every retained stock case and built bounded plans for all three
 projections. The scalar gate requires one solo update and a checked identity
 plan at M2292 on both ranks. Live substitution remains unqualified.
+
+The [layer-nine joint MoE candidate](../../benchmarks/results/20261208-ie-026/a12-layer9-moe-candidate.json)
+equalized all three effective projections, the shared and combined
+expert results, and the final MLP output in both matched waves on
+both ranks. All six response controls and 15 readbacks per rank passed.
+The first remaining sampled decoder difference is layer-ten attention
+output. The full operand history at layer ten has yet to be checked.
