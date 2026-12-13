@@ -205,6 +205,63 @@ def retain_grouped_hc_down(field, value, *, weight=None):
         with os.fdopen(os.open(path.with_suffix(suffix), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
             out.write(blob)
 
+
+def apply_grouped_hc_down_reference(normalized, packed, weight):
+    """Apply sealed exact words as a diagnostic to the marked focal slice."""
+    directory = os.getenv("RADIANCE_GROUPED_HELDOUT_HC_DOWN_PLAN")
+    if not directory or _HELDOUT_HC.get() is None:
+        return
+
+    import torch
+    from vllm.radiance_certified_prefill import SCOPE
+
+    state = SCOPE.get()
+    if state is None:
+        return
+    root = Path(directory)
+    rows, focal = state["rows"], state["focal"]
+    rank = torch.distributed.get_rank()
+    if (state["graph_mode"] != "NONE" or rows not in (128, 256)
+            or focal.stop - focal.start != 128 or rank not in (0, 1)
+            or normalized.shape != (rows, 8192) or packed.shape != (rows, 272)
+            or weight.shape != (272, 8192) or not weight.is_contiguous()
+            or any(x.dtype != torch.bfloat16 or x.device != packed.device for x in (normalized, packed, weight))
+            or torch.cuda.is_current_stream_capturing()):
+        raise ValueError("held-out HC-down substitution descriptor changed")
+    with (root / "plan.json").open("rb") as stream:
+        payload = stream.read(8193)
+    if len(payload) > 8192 or hashlib.sha256(payload).hexdigest() != os.environ.get(
+        "RADIANCE_GROUPED_HELDOUT_HC_DOWN_PLAN_SHA256"
+    ):
+        raise ValueError("held-out HC-down plan authentication failed")
+    plan = json.loads(payload)
+    cells = [cell for cell in plan["cells"]
+             if (cell["rank"], cell["rows"], cell["offset"]) == (rank, rows, focal.start)]
+    if len(cells) != 1:
+        raise ValueError("expected one held-out HC-down cell")
+    cell, = cells
+    if (mix_digest(normalized) != cell["normalized"] or mix_digest(packed) != cell["packed_output"]
+            or mix_digest(weight) != plan["weight_sha256"]):
+        raise ValueError("held-out HC-down operands differ from frozen control")
+    with (root / "low-rank.raw").open("rb") as stream:
+        payload = stream.read(128 * 256 * 2 + 1)
+    expected = plan["exact_low_rank_sha256"]
+    if len(payload) != 128 * 256 * 2 or hashlib.sha256(payload).hexdigest() != expected:
+        raise ValueError("held-out exact low-rank reference authentication failed")
+    peer = (mix_digest(packed[:focal.start]), mix_digest(packed[focal.stop:]),
+            mix_digest(packed[focal, 256:]))
+    output = packed[focal, :256]
+    replacement = torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).reshape(128, 256)
+    output.copy_(replacement.to(packed.device))
+    if (mix_digest(output) != expected or
+            peer != (mix_digest(packed[:focal.start]), mix_digest(packed[focal.stop:]),
+                     mix_digest(packed[focal, 256:]))):
+        raise ValueError("reference substitution changed a peer or injection word")
+    location = Path(os.environ["RADIANCE_GROUPED_HELDOUT_BOUNDARIES"])
+    with (location / f"heldout-hc-down-substitution-rank{rank}.jsonl").open("a") as file:
+        print(json.dumps(dict(request=state["request"], rows=rows, offset=focal.start,
+                              reference_sha256=expected, other_words_exact=True)), file=file)
+
 def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
     if _gdn_scope is None:
