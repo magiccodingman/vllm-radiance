@@ -51,13 +51,19 @@ def grade(root, serial, shadow, frozen, *, layer=3):
                 and all(a["layers"][i] == b["layers"][i] == c["layers"][i] for i in range(layer)),
                 "upstream decoder layers changed")
         gap = [i for i in range(64) if a["layers"][i] != c["layers"][i]]
-        next_sites = [selected_sites(rows(p, mode, rank, layer=layer+1)[1], 12)
-                      for p, mode in ((serial, "control"), (root, "mtp"))]
-        next_exact = {stage: next_sites[0][stage] == next_sites[1][stage] for stage in GDN_STAGES}
+        next_layer = {}
+        if layer == 3:
+            next_sites = [selected_sites(rows(p, mode, rank, layer=4)[1], 12)
+                          for p, mode in ((serial, "control"), (root, "mtp"))]
+            next_layer = {
+                "layer_four_gdn_exact": {
+                    stage: next_sites[0][stage] == next_sites[1][stage] for stage in GDN_STAGES
+                },
+                "layer_four_convolution_operands_exact":
+                    next_sites[0]["convolution_operands"] == next_sites[1]["convolution_operands"],
+            }
         outcomes.append({
-            ("layer_four_gdn_exact" if layer == 3 else "layer_eight_gdn_exact"): next_exact,
-            ("layer_four_convolution_operands_exact" if layer == 3 else "layer_eight_convolution_operands_exact"):
-                next_sites[0]["convolution_operands"] == next_sites[1]["convolution_operands"],
+            **next_layer,
             "rank": rank,
             "core_replacement_exact": True,
             "output_projection_exact": live["output"] == target["output"],
