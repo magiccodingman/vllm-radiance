@@ -3547,3 +3547,15 @@ focal request, unchanged peer output, foreign-owner and stale-producer
 negative controls, and a matched stock arm. This can test the packaged
 admission mechanism before adding more projection sites. Whole-model
 logprob, graph replay and performance gates remain open.
+
+The existing [canonical QSA projection scope](../../upstream/vllm-qwen4-engram/radiance_qsa_backend.py)
+already binds an allowlisted request to scheduler query starts and
+logical positions. Its [reference bundle resolver](../../benchmarks/conformance/src/qwen_r9700_lab/qsa_reference_bundle.py)
+also checks padding and graph mode. Reuse this admission boundary
+for the first grouped certified projection experiment. The
+[verifier lineage validator](../../benchmarks/conformance/src/qwen_r9700_lab/verifier_state_lineage.py)
+checks ownership and producer/consumer evidence at verifier rows.
+It is a separate control for cache-consumption experiments. The
+first projection-only trial can use a fresh prefill and explicitly
+require no cached-prefix consumption. The existing resolver and
+lineage test modules passed nine CPU checks in total.
