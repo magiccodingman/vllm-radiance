@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ def counts(a, b):
                 value=int(np.count_nonzero(a[:, 8192:] != b[:, 8192:])))
 
 
-def assess(stock, trace, observed, shared_reference, model):
+def assess(stock, trace, observed, shared_reference, model, plan_dir=None):
     wires = assess_wires(stock, observed, shared_reference, ple_bridge=True,
                          ple_internal=True, trace_control=trace)
     if len(wires["boundary_pairs"]) != 4 or any(
@@ -48,6 +49,7 @@ def assess(stock, trace, observed, shared_reference, model):
     fallback = 0
     capture = observed / "capture"
     result = []
+    cells = []
     for rank in (0, 1):
         file = capture / f"heldout-boundary-rank{rank}.jsonl"
         records = [json.loads(line) for line in file.read_text().splitlines()]
@@ -76,8 +78,19 @@ def assess(stock, trace, observed, shared_reference, model):
                 raise ValueError("normalized PLE focal inputs disagree")
             if case == 0:
                 solo = output
+            cells.append(dict(rank=rank, rows=rows, offset=offset, operand=receipt["operand"]["sha256"],
+                              projection=receipt["projection"]["sha256"]))
             result.append(dict(rank=rank, rows=rows, offset=offset,
                                stock_vs_solo=counts(output, solo), stock_vs_exact=counts(output, reference)))
+    if plan_dir is not None:
+        plan_dir.mkdir(mode=0o700, exist_ok=False)
+        exact = reference.tobytes()
+        plan = dict(source=observed.name, weight_sha256=weight_digest,
+                    exact_sha256=sha256(exact).hexdigest(), cells=cells)
+        for name, payload in (("kv.raw", exact), ("plan.json", json.dumps(plan).encode())):
+            fd = os.open(plan_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as file:
+                file.write(payload)
     return dict(run=observed.name, frozen_wires_exact=True, identical_focal_inputs=True,
                 weight_sha256=weight_digest, exact_sha256=sha256(reference.tobytes()).hexdigest(),
                 exact_words=reference.size, integer_fallback_words=fallback, panels=result)
@@ -87,5 +100,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock", "trace", "observed", "shared_reference", "model"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan-dir", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.stock, args.trace, args.observed, args.shared_reference, args.model), indent=2))
+    print(json.dumps(assess(args.stock, args.trace, args.observed, args.shared_reference, args.model, args.plan_dir), indent=2))
