@@ -2901,3 +2901,13 @@ MLP residual and the MLP injection all match. The layer-seven
 attention input already differs in all 34 blocks. The next capture
 uses the existing MLP HyperConnection hooks and bounded operand
 retention before investigating layer-seven QSA.
+
+The [layer-six MLP HyperConnection capture](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-capture.json)
+preserved all six frozen responses and the preceding traces. The
+combined state, normalization, down projection and SiLU operands
+matched on both ranks in both grouped repeats. The up projection
+differed in all 34 blocks. Independent checkpoint-backed CPU replay
+found 97 disputed words in the first 128 focal rows per rank and
+repeat. Exact rounding agreed with solo on 63, grouped on 26, and
+neither on eight. This confirms another instance of the HC-up
+arithmetic inconsistency under matched inputs.
