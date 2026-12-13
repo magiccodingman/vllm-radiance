@@ -3347,3 +3347,10 @@ On both ranks in both matched repeats, entry and all HyperConnection
 stages through SiLU were exact. HC-up was the first difference in all
 34 blocks, and all 34 GDN input blocks differed. QKVZ and BA cannot
 be independently adjudicated on these unequal operands.
+
+The [layer-ten QKVZ substitution](../../benchmarks/results/20261208-ie-026/a12-layer10-qkvz-candidate.json)
+passed all six frozen response checks. The sealed focal QKVZ readbacks
+agreed and downstream GDN stages through the full attention output were
+exact in both matched repeats on both ranks. The observer records raw stock
+QKVZ before substitution. The first remaining full-history difference is
+at the layer-ten MLP input in 32 blocks.
