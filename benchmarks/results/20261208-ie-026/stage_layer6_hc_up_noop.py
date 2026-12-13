@@ -9,6 +9,8 @@ from stage_layer6_attention_hc import rewrite
 
 
 SITES = {
+    "layer9-mlp": ("6cabda820974d004535cc18d0cf3cf1b7286188380eab3b1f737aa8075b5df00",
+                   "e25d0055391dffeda2d5e6c38294615a456ce16bfbc7f04a8fe3b48b144c2959"),
     "layer9-attention": ("63dd6c3f53b98f90b74fb9bb4b9a6692365708729b86c6848f075a1723366a9e",
                          "f2d67137c343b0faf78d499c68f3eefba4a03fd67d96ab19def04205d884266e"),
     "layer8-mlp": ("e3ca95fede48f6278228b5b7f716423bef1bcc4c9f413d7a81b56d0495354fed",
@@ -73,7 +75,7 @@ def stage(source, replay, target, *, site="layer6-attention"):
     evidence = json.loads((source / "assessment.json").read_bytes())
     if evidence["run"] != source.name or evidence["wires_exact"] != 6:
         raise ValueError("HC-up operand capture did not reproduce six wires")
-    if site in ("layer7-mlp", "layer8-mlp") and (len(evidence["ranks"]) != 2 or any(
+    if site in ("layer7-mlp", "layer8-mlp", "layer9-mlp") and (len(evidence["ranks"]) != 2 or any(
         len(rank["waves"]) != 6 or any(
             wave["first_difference"] != "combine-up" for wave in rank["waves"][4:]
         ) for rank in evidence["ranks"]
@@ -89,6 +91,10 @@ def stage(source, replay, target, *, site="layer6-attention"):
         "009cf61d0605ca061ee5c964c6ab04ff0855849ed5ad8ef1ae1a1b19c764add8"
     ):
         raise ValueError("layer-nine HC-up replay differs from the sealed evidence")
+    if site == "layer9-mlp" and digest(replay / "results.jsons") != (
+        "fa960202add0c0bb9fea148fde20c524085755ee081da6b3fee2e496ec963584"
+    ):
+        raise ValueError("layer-nine MLP HC-up replay differs from the sealed evidence")
     ranks = references(replay / "results.jsons", site)
     inputs = copy_sealed_inputs(source, target)
     relative = Path(f"observations/{site}-staged-reference.json")

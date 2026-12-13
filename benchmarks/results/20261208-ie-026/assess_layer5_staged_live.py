@@ -40,6 +40,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer7-attention": ("layer7-attention-staged", 7, "attention", 9),
         "layer8-attention": ("layer8-attention-staged", 8, "attention", 9),
         "layer9-attention": ("layer9-attention-staged", 9, "attention", 9),
+        "layer9-mlp": ("layer9-mlp-staged", 9, "mlp", 6),
         "layer8-mlp": ("layer8-mlp-staged", 8, "mlp", 6),
         "layer7-mlp": ("layer7-mlp-staged", 7, "mlp", 6),
     }[site]
@@ -54,6 +55,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer8-attention": ("entry",),
         "layer9-attention": ("entry",),
         "layer8-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
+        "layer9-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer7-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
@@ -89,8 +91,8 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                 leaf = f"{stem}-rank-{rank}.jsonl"
                 if read_lines(run, leaf) != read_lines(frozen, leaf):
                     raise ValueError("layer-nine intervention changed the preceding layer-eight evidence")
-        if site == "layer8-mlp":
-            for stem in ("layer8-mixed-gdn", "layer8-gdn-qkvz-intervention"):
+        if site in ("layer8-mlp", "layer9-mlp"):
+            for stem in (f"layer{layer}-mixed-gdn", f"layer{layer}-gdn-qkvz-intervention"):
                 name = f"{stem}-rank-{rank}.jsonl"
                 if read_lines(run, name) != read_lines(frozen, name):
                     raise ValueError("layer-eight MLP intervention changed preceding GDN evidence")
@@ -181,7 +183,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention", "layer9-mlp"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,
