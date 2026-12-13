@@ -47,6 +47,8 @@ def assess(run, frozen, site):
                 raise ValueError("incomplete MoE panel")
             if wave in (4, 5):
                 details.append({"wave": wave,
+                                "final_changed_ranges_vs_live_solo": compare_history(
+                                    panels[0][-1], outputs["final-output"], span=2164),
                                 "changed_blocks_vs_stock": {
                                     stage: len(compare_history(old_moe[stage], observed, span=2164))
                                     for stage, observed in outputs.items()

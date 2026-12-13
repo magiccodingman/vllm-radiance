@@ -2761,3 +2761,22 @@ The existing per-layer route scope also covers this return. A matched
 tap there can bind focal inputs and rank-local routed outputs before
 shared addition and downstream TP reduction. The wrapper-level
 `experts-output` digest alone cannot distinguish them.
+
+The [shared-down-only intervention](../../benchmarks/results/20261208-ie-026/a12-layer5-moe-shared-down-intervention.json)
+passed five ordered readbacks per rank and eliminated all 34 differing
+blocks in the shared-expert output. Final MoE differences fell from 34
+blocks to three on both ranks and both grouped repeats. Their starts
+(448, 1152, 1600) exactly match the blocks containing the three rows
+whose native mixing weights differ. All 32 grouped focal selected
+scores still differ from solo, and grouped peer selected scores agree
+with stock. Block coincidence identifies a sharper causal test, while
+the exact row-level source of the remaining final differences is open.
+
+The [native mix-weight plan builder](../../benchmarks/results/20261208-ie-026/plan_layer5_native_weights.py)
+authenticated both ranks and mixed repeats, verified unchanged expert
+IDs and order, and reduced the next test to 23 BF16 weight words in
+those three rows. The private plan SHA-256 is
+`f19430b58386ce9f7a22b3a3f9660e23ef7c4ebd1d4b6bf939bddcc8e46e14e2`.
+This plan uses the frozen solo weights as a causal intervention in the
+mixed path. It is neither a production correction nor a replacement
+for an independently qualified canonical router.
