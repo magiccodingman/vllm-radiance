@@ -3038,3 +3038,10 @@ stopped at the layer-two HC causal-prefix guard before returning any
 witness outputs. The new activation marker matched the guard's
 `*intervene-enabled` glob. The revised staging uses a separate
 diagnostic marker and leaves the frozen marker set and guard intact.
+
+The corrected [layer-seven QKV live no-op](../../benchmarks/results/20261208-ie-026/a12-layer7-qkv-noop.json)
+preserved all six response bodies and the full frozen decoder and QSA
+traces. Each rank matched five sealed full packed readbacks after the
+stock-value writeback, with the held-out 2168-row wave taking the
+stock bypass. Candidate launch remains gated on restoration and a
+fresh isolated preflight.
