@@ -56,9 +56,43 @@ def assess(root, *, layers):
     return dict(run=root.name, observer_wire_exact=True, prompt_sha256=on["prompt_sha256"], ranks=output)
 
 
+ATTENTION_STAGES = ("qkv-input", "qkv", "selection", "query", "projection-input", "projection-output")
+ATTENTION_ROWS = {"0", "1", "107", "875", "1423", "2174", "2175", "2176"}
+
+
+def assess_attention(root):
+    result = []
+    for rank in (0, 1):
+        stages = {}
+        for site in ATTENTION_STAGES:
+            stock, cert = (
+                json.loads((root / "pages" / f"attention-{arm}-{site}-rank{rank}.json").read_text())
+                for arm in ("stock", "cert")
+            )
+            for row, request in ((stock, "ie026-cache-stock-primer"), (cert, "ie026-mhm-cert-1401")):
+                if (row["rank"] != rank or row["site"] != site or row["rows"].keys() != ATTENTION_ROWS
+                        or not re.fullmatch(rf"cmpl-{request}-0(?:-[0-9a-f]{{8}})?", row["request"])
+                        or row["shape"][0] != 2177
+                        or any(not re.fullmatch(r"[0-9a-f]{64}", value) for value in row["rows"].values())):
+                    raise ValueError(f"Unexpected layer-3 {site} observation")
+            if any(stock[key] != cert[key] for key in ("shape", "dtype")):
+                raise ValueError(f"Layer-3 {site} descriptor changed")
+            unequal = [int(position) for position, value in stock["rows"].items()
+                       if value != cert["rows"][position]]
+            stages[site] = dict(shape=stock["shape"], dtype=stock["dtype"],
+                                unequal_positions=sorted(unequal), stock_sha256=stock["rows"],
+                                certified_sha256=cert["rows"])
+        result.append(dict(rank=rank, stages=stages))
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--layers", type=int, nargs="+", default=[2, 4, 24, 38])
+    parser.add_argument("--attention", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, layers=set(args.layers)), indent=2))
+    report = assess(args.run, layers=set(args.layers))
+    if args.attention:
+        report["layer3_attention"] = assess_attention(args.run)
+    print(json.dumps(report, indent=2))
