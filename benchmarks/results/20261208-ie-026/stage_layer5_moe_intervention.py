@@ -48,7 +48,13 @@ def layer7_observer(path):
         peer = mix_digest(output[:start]) if start else None
         if mode == "noop":
             target = output.clone()
-    actual = apply_sealed_projection(operand, target, plan, start, FOCAL_PROMPT_SPAN, full=True)
+    if layer == 7 and not plan["updates"]:
+        actual = mix_digest(output[start:start + FOCAL_PROMPT_SPAN])
+        if (mix_digest(operand) != plan["input_sha256"]
+                or actual != plan["gate_sha256"] or actual != plan["expected_gate_sha256"]):
+            raise ValueError("layer-seven identity plan differs from the sealed reference")
+    else:
+        actual = apply_sealed_projection(operand, target, plan, start, FOCAL_PROMPT_SPAN, full=True)
     if layer == 7 and ((mode == "noop" and mix_digest(output) != before)
                        or (start and mix_digest(output[:start]) != peer)):
         raise ValueError("layer-seven MoE trial changed the frozen stock or peer output")"""),

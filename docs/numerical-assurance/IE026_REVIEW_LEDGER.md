@@ -3107,3 +3107,10 @@ ranks zero and one. All comparisons use identical focal inputs.
 The sealed exact plans retain the disputed coordinates for a
 matched intervention. They do not by themselves establish routing,
 expert, or serving parity.
+
+The first joint MoE serving no-op stopped on the M2292 scalar-gate
+plan. Stock in that geometry already matched the independently
+rounded reference, so the plan had zero updates. The generic
+mutation guard rejected that extent. The scoped layer-seven retry
+accepts an identity plan only after validating the packed operand and
+both stock and exact output digests. Other mutation guards stay intact.
