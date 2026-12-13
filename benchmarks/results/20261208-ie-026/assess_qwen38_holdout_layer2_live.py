@@ -12,8 +12,12 @@ from assess_qwen38_holdout_decoder import require
 from assess_qwen38_holdout_recurrent import compare, load
 
 
-def grade(root, reference, layer=2):
-    result = grade_convolution(root, reference, layer=layer, reuse_verifier=layer != 9)
+def grade(root, reference, layer=2, verifier_ref=None):
+    verifier_ref = verifier_ref or reference
+    result = grade_convolution(root, reference, layer=layer, reuse_verifier=layer not in (9, 10),
+                               verifier_ref=verifier_ref)
+    if verifier_ref != reference:
+        result["verifier_reference"] = verifier_ref.name
     archive_name = {4: "layer4-assessment.json", 5: "layer5-grade.json", 6: "layer6-assessment.json", 8: "layer8-grade.json"}.get(layer)
     archived = json.loads((reference / archive_name).read_text()) if archive_name else None
     archive_rows = archived["rows" if layer in (4, 6) else "ranks"] if archived else ()
@@ -22,7 +26,7 @@ def grade(root, reference, layer=2):
         position = row["position"]
         before, after, verifier = (
             normalized_frame(read_frames(path, mode, rank)[1], position)
-            for path, mode in ((reference, "control"), (root, "control"), (reference, "mtp"))
+            for path, mode in ((reference, "control"), (root, "control"), (verifier_ref, "mtp"))
         )
         require(all(before["layers"][i] == after["layers"][i] == verifier["layers"][i]
                     for i in range(layer)), "earlier corrected layers changed")
@@ -44,10 +48,10 @@ def grade(root, reference, layer=2):
                                "output": target["input"][0], "residual_exact": True}
                     and row["stages_exact_to_mtp"]["input"], "normalization intervention did not reach the GDN input")
             row["canonical_normalization_verified"] = True
-        if layer == 9:
-            require((root / "mtp.json").read_bytes() == (reference / "mtp.json").read_bytes(),
-                    "layer-nine verifier wire changed")
-            verifier = load(root, reference, "mtp", rank, layer=layer)
+        if layer in (9, 10):
+            require((root / "mtp.json").read_bytes() == (verifier_ref / "mtp.json").read_bytes(),
+                    "paired verifier wire changed")
+            verifier = load(root, verifier_ref, "mtp", rank, layer=layer)
             private = root / "capture" / "mtp" / f"rec12-mtp-rank{rank}.pt"
             row["verifier_recurrence_capture_sha256"] = sha256(private.read_bytes()).hexdigest()
             row["recurrence_comparison"] = compare(serial, verifier)
@@ -66,5 +70,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "reference"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9, 10), default=2)
+    parser.add_argument("--verifier-ref", type=Path)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

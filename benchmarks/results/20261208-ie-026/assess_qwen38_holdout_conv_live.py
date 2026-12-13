@@ -11,7 +11,8 @@ from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, stock, joint=False, layer=0, reuse_verifier=False):
+def grade(root, stock, joint=False, layer=0, reuse_verifier=False, verifier_ref=None):
+    verifier_ref = verifier_ref or stock
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
     stream = json.loads((root / "restored-stream.json").read_bytes())
@@ -28,7 +29,7 @@ def grade(root, stock, joint=False, layer=0, reuse_verifier=False):
     require(position == 12, "wrong live intervention context")
     reports = []
     for rank in (0, 1):
-        lanes = ((stock, "control"), (root, "control"), (stock, "mtp"))
+        lanes = ((stock, "control"), (root, "control"), (verifier_ref, "mtp"))
         base, candidate, verifier = (load_steps(p, mode, rank) for p, mode in lanes)
         frames = [read_frames(p, mode, rank) for p, mode in lanes]
         require(base[0] == candidate[0]
@@ -61,7 +62,7 @@ def grade(root, stock, joint=False, layer=0, reuse_verifier=False):
                 for prefix in ("rank", "layers-rank"):
                     name = f"{prefix}{rank}.jsonl"
                     require((root / "capture" / "mtp" / name).read_bytes()
-                            == (stock / "capture" / "mtp" / name).read_bytes(),
+                            == (verifier_ref / "capture" / "mtp" / name).read_bytes(),
                             "held-out MTP trace changed")
         stages = {stage: sites[1][stage] == sites[2][stage] for stage in STAGES}
         if joint:
@@ -83,6 +84,6 @@ if __name__ == "__main__":
     for name in ("root", "stock"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--joint", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10), default=0)
     parser.add_argument("--reuse-verifier", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

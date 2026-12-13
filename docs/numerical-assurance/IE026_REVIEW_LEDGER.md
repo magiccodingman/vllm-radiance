@@ -4083,3 +4083,10 @@ bundle. With parity through layer 9, the current value now matches
 along with the other convolution operands on both ranks. Stock split
 convolution still differs by 2,726 and 2,683 words. The experimental
 endpoint passed restoration, and native replay was admitted.
+
+The [native layer-ten convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-native-conv.json)
+reproduced both stock modes exactly on both GPUs from separate serial and
+verifier captures. Single-row R4D matched the verifier and preserved the
+serial logical state. Endpoint restoration passed. A new guarded live
+run applies only the layer-ten convolution intervention and captures the
+paired recurrence for comparison.
