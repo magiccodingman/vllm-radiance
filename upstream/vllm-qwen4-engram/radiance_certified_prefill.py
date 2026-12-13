@@ -13,6 +13,7 @@ import torch
 from vllm.radiance_qsa_backend import live_graph_boundary
 
 REQUEST=re.compile(r"cmpl-ie026-mhm-(stock|cert|check)-[0-9]+-0(?:-[0-9a-f]{8})?")
+CACHE_DIAGNOSTIC = re.compile(r"cmpl-ie026-mhm-cert-(1402|1403)-0(?:-[0-9a-f]{8})?")
 SCOPE = ContextVar("radiance_certified_prefill", default=None)
 WEIGHTS={}
 MAX_ROWS=512
@@ -121,8 +122,13 @@ def scope(batch, graph_mode):
                 f"rows={num}, padded={batch.num_tokens_after_padding}, "
                 f"contiguous_positions={positions[:num]==list(range(num))}"
             )
+    diagnostic = CACHE_DIAGNOSTIC.fullmatch(marks[0][0])
+    if diagnostic and not cache_producer_prefill(batch, graph_mode):
+        raise ValueError("cache projection isolation requires the eager cache producer fixture")
+    isolated_site = {"1402": "main_qkv", "1403": "gdn_qkvz"}[diagnostic[1]] if diagnostic else None
     token = SCOPE.set({"mode": marks[0][1], "rows": num, "focal": focal,
-                       "request": marks[0][0], "sites": set(), "graph_mode": graph_mode})
+                       "request": marks[0][0], "sites": set(), "graph_mode": graph_mode,
+                       "isolated_site": isolated_site})
     try:
         yield
         if SCOPE.get()["sites"]!=set(WIDTHS):
@@ -219,9 +225,10 @@ def apply(site,inputs,stock,weight):
             if actual != expected[str(rank)][site]:
                 raise ValueError("held-out graph weight wrapper failed byte authentication")
     state["sites"].add(site)
-    report=dict(site=site,rank=rank,request=state["request"],mode=state["mode"],rows=rows,graph_mode=state["graph_mode"],
+    mode = state["mode"] if state.get("isolated_site") in (None, site) else "stock"
+    report=dict(site=site,rank=rank,request=state["request"],mode=mode,rows=rows,graph_mode=state["graph_mode"],
                 focal_start=focal.start,focal_rows=focal.stop-focal.start)
-    if state["mode"]=="stock":
+    if mode=="stock":
         result=stock
     else:
         if torch.cuda.is_current_stream_capturing():
@@ -244,7 +251,7 @@ def apply(site,inputs,stock,weight):
                 del tile
             temporary_bytes += result.numel() * result.element_size()
             report.update(tp_size=1, tile_widths=[tile_width, tile_width])
-        if state["mode"] == "check":
+        if mode == "check":
             exact_check(contiguous, weight, result)
         report.update(certified_ms=kernel_ms, temporary_bytes=temporary_bytes,
                       exact_crosscheck=state["mode"] == "check")

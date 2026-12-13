@@ -55,9 +55,9 @@ def probe(sentence, marker):
                 resumed_equals_cold={k: cached["stock"][k] == cold[k] for k in WIRE})
 
 
-def probe_certified_producer(root, sentence, *, matched_consumers=False):
+def probe_certified_producer(root, sentence, *, matched_consumers=False, projection="both"):
     block = 2176
-    marker = 1401
+    marker = {"both": 1401, "main_qkv": 1402, "gdn_qkvz": 1403}[projection]
     prompt = tokenize_fixture(post, sentence, block + 1)
     salt = uuid4().hex
     producer = completion(prompt, salt, OUTPUT_TOKENS, marker)
@@ -73,7 +73,8 @@ def probe_certified_producer(root, sentence, *, matched_consumers=False):
             if re.fullmatch(rf"cmpl-ie026-mhm-cert-{marker}-0(?:-[0-9a-f]{{8}})?", row["request"])
         ]
         if (len(selected) != 2 or {row["site"] for row in selected} != {"main_qkv", "gdn_qkvz"}
-                or any(row["rank"] != rank or row["mode"] != "cert"
+                or any(row["rank"] != rank
+                       or row["mode"] != ("cert" if projection in ("both", row["site"]) else "stock")
                        or row["graph_mode"] != "NONE" or row["rows"] != len(prompt)
                        or row["focal_start"] != 0 or row["focal_rows"] != len(prompt)
                        for row in selected)):
@@ -160,10 +161,14 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--certified-producer", action="store_true")
     parser.add_argument("--matched-consumers", action="store_true")
+    parser.add_argument("--projection", choices=("both", "main_qkv", "gdn_qkvz"), default="both")
     args = parser.parse_args()
+    if args.projection != "both" and not args.matched_consumers:
+        parser.error("--projection requires --matched-consumers")
     if args.matched_consumers and not args.certified_producer:
         parser.error("--matched-consumers requires --certified-producer")
     if args.certified_producer:
-        probe_certified_producer(args.root, PROMPTS[0], matched_consumers=args.matched_consumers)
+        probe_certified_producer(args.root, PROMPTS[0], matched_consumers=args.matched_consumers,
+                                 projection=args.projection)
     else:
         main(args.root)

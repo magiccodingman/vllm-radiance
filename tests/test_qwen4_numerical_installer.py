@@ -229,6 +229,24 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message), self.backend.scope(batch, mode):
                     self.fail("inadmissible grouped request entered the certified path")
 
+    @patch.dict("os.environ", {
+        "RADIANCE_CERTIFIED_PREFILL_CACHE_PRODUCER": "1", "RADIANCE_CERTIFIED_PREFILL_ROW_TILES": "1",
+    })
+    def test_cache_projection_isolation_requires_the_full_fresh_fixture(self):
+        for marker, site in ((1402, "main_qkv"), (1403, "gdn_qkvz")):
+            batch = self.batch(list(range(2177)))
+            batch.req_ids = [f"cmpl-ie026-mhm-cert-{marker}-0"]
+            self.set_grouped_metadata(batch, [0, 2177], [2177], computed=(0,), prefilling=(True,))
+            with self.backend.scope(batch, "NONE"):
+                frame = self.backend.SCOPE.get()
+                self.assertEqual(frame["isolated_site"], site)
+                frame["sites"].update(self.backend.WIDTHS)
+            batch = self.batch([0, 1])
+            batch.req_ids = [f"cmpl-ie026-mhm-cert-{marker}-0"]
+            with self.assertRaisesRegex(ValueError, "cache projection isolation"):
+                with self.backend.scope(batch, "NONE"):
+                    self.fail("projection isolation admitted a different prompt geometry")
+
     def test_nonzero_single_row_bypasses_and_grouped_suffix_fails(self):
         with self.backend.scope(self.batch([17]), "NONE"):
             self.assertIsNone(self.backend.SCOPE.get())
