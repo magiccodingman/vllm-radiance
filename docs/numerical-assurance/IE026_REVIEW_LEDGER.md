@@ -4294,3 +4294,14 @@ execution geometry, or the arithmetic path taken by the unmarked arm.
 Preserve the witness and compare raw logits with matched execution
 geometry and authenticated per-rank cache state before drawing that
 conclusion.
+
+The [matched cache controls](../../benchmarks/results/20261208-ie-026/qwen4-certified-cache-matched-consumers.json)
+show two repeatable effects on the fixed 2,177-token prompt. Stock
+cold and stock resume already disagree on first-token logprobs.
+The certified and stock producers also leave distinguishable effects
+in their unmarked consumers at the same 2,176-token cache hit. Each
+producer's repeated consumer matched all wire fields exactly. The cold
+arms differ as well. Every comparison preserved token IDs, text and
+finish reason. The strict logprob gate remains failed. The matched
+cache-hit result warrants comparison of the producer blocks and their
+first consuming operations on both ranks.
