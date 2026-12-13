@@ -3985,3 +3985,11 @@ rows, preceding raw trace, and unmarked wires passed. Decoder equality
 extends through layer 7. Layer 8 remains the first unequal boundary,
 and full logits still differ. The experimental endpoint was restored
 and its research lease released.
+
+The [layer-eight paired capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-capture.json)
+preserved both frozen wires and raw full-logit and decoder traces.
+The normalization operands, normalized output, and added residual
+matched exactly. Current values, convolution history, weights and
+bias also matched. Split-convolution outputs still differed by 2,630
+and 2,712 BF16 words on ranks 0 and 1. Verifier recurrence inputs and
+state were captured in the same pass. Endpoint restoration passed.
