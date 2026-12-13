@@ -4248,3 +4248,12 @@ next investigation to the same convolution family without another
 passive launch. A native arithmetic claim at layer 13 still requires
 the consumed current operand. The joint run restored the original
 experimental endpoint and released the lease.
+
+The [serial-only operand capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer13-14-operands.json)
+matched the frozen joint-run serial traces and reused the authenticated
+verifier frames without a second model load. Layer 13 consumed identical
+current values, history, weights and bias and differed in 2,670 and 2,646
+of 5,120 BF16 output words on ranks 0 and 1. Layer 14 still consumed
+different current values. The run restored the experimental endpoint.
+This reuse strategy preserves arithmetic attribution for the first
+mismatch while avoiding a redundant speculative arm.
