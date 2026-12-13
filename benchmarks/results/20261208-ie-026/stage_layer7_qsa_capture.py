@@ -76,9 +76,71 @@ def stage(source, target):
     )
 
 
+def stage_layer11(source, target):
+    if (target.parent != source.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer11-qsa-capture-")):
+        raise ValueError("layer-eleven trace requires fresh sibling scratch")
+    if ((source / "exit-status.txt").read_text().strip() != "0"
+            or not (source / "restored-stream.json").stat().st_size):
+        raise ValueError("layer-ten MoE candidate did not restore")
+    proof = json.loads((source / "assessment.json").read_bytes())
+    if ((proof["run"], proof["mode"]) != (source.name, "candidate")
+            or [rank["rank"] for rank in proof["ranks"]] != [0, 1]
+            or len(proof["wires"]) != 6
+            or any(rank["readbacks"] != 10 or len(rank["waves"]) != 6 or any(
+                wave["first_remaining_decoder_sample"] != "11:attention-output"
+                or any(wave["changed_blocks_vs_solo"].values())
+                for wave in rank["waves"][4:]
+            ) for rank in proof["ranks"])):
+        raise ValueError("layer-eleven attention is not the verified open boundary")
+    inputs = copy_sealed_inputs(source, target)
+    model = Path("hooks/model.py")
+    qsa = Path("hooks/qsa-layer3.py")
+    boundary = Path("ie026_qwen4_prefill_boundary.py")
+    if not {model, qsa, boundary} <= set(inputs):
+        raise ValueError("layer-eleven observer sources are outside the sealed inputs")
+    rewrite(target / model, "f17d8e3afd3a4c16a1e8b0e07ce2a7ca55ec73d46feac00dfad39395928fcdbc", (
+        ("if self.layer_idx in (2, 3, 6, 7, 8, 9, 10):", "if self.layer_idx in (2, 3, 6, 7, 8, 9, 10, 11):"),
+        ("mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9, 10) else None,",
+         "mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11) else None,"),
+    ))
+    rewrite(target / qsa, "a08ff85732378bdd0e4c9d2ade99f1b521da2f52a5d293b61db25a0b9986035e", (
+        ("for layer in (3, 7):", "for layer in (3, 7, 11):"),
+    ))
+    rewrite(target / boundary, "204a94f84f51dc667bb9ce5c1b0216cee4508c6f0f56188d1e1bd3fd953cc66a", (
+        ('layer not in (2, 3, 4, 5, 6, 7, 8, 9, 10) or site not in',
+         'layer not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11) or site not in'),
+        ('    if layer in (2, 3, 4, 5, 6, 7, 8, 9, 10):\n        observe_attention_family("combine-"',
+         '    if layer in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11):\n        observe_attention_family("combine-"'),
+        ('or (layer in (9, 10) and (root / f"qsa-layer{layer}-boundary-history-enabled").is_file())',
+         'or (layer in (9, 10, 11) and (root / f"qsa-layer{layer}-boundary-history-enabled").is_file())'),
+    ))
+    for name in ("run.sh", "target/compose.yml"):
+        path = target / name
+        code = path.read_text()
+        if code.count(source.name + "-target") != 1:
+            raise ValueError("unexpected layer-eleven runner identity")
+        code = code.replace(source.name + "-target", target.name + "-target")
+        if name.endswith(".yml"):
+            if code.count(str(source) + "/observations:/radiance-observer") != 1:
+                raise ValueError("unexpected layer-eleven observation mount")
+            code = code.replace(str(source) + "/", str(target) + "/")
+        else:
+            marker = 'touch "$r/observations/qsa-qsa-family-enabled"\n'
+            if code.count(marker) != 1:
+                raise ValueError("ambiguous layer-eleven trace activation")
+            code = code.replace(marker, marker + 'touch "$r/observations/qsa-layer11-boundary-history-enabled"\n')
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
     args = parser.parse_args()
-    stage(*(path.resolve(strict=True) for path in (args.source, args.target)))
+    run = stage if args.layer == 7 else stage_layer11
+    run(*(path.resolve(strict=True) for path in (args.source, args.target)))
