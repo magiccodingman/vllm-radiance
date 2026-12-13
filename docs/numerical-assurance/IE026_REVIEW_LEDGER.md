@@ -3866,3 +3866,13 @@ from the extra paged replay. Retain the strict full-logit gate and
 check passive serial taps without the replay before changing the
 serving path. The experimental endpoint was restored and its lease
 was released.
+
+The [passive-only serial attention run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-passive-fidelity.json)
+matched all eight frozen full-logit hashes, the decoder traces and
+the wire. Its QKV, core and output stage fingerprints also matched
+the earlier serial shadow run. Together with exact verifier fidelity
+in that run, this supports a guarded verifier-only paged intervention
+using the passive serial trace as its reference. The serial shadow
+configuration remains rejected. This result does not establish the
+mechanism that changed its logits. The experimental endpoint passed
+restoration checks and the research lease was released.
