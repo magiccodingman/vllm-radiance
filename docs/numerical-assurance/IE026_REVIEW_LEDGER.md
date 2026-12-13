@@ -2390,3 +2390,21 @@ M2168 capture lies outside the matched reference. See the
 and the [performance catalog](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md).
 This preserves an exact comparator with lower isolated cost while leaving
 serving behavior and the current full-logit gate unchanged.
+
+The [matched three-geometry follow-up](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-cross.json)
+validated the certificate exponent envelope before dispatch and reproduced
+both sealed reference hashes with a fresh partitioned projection. The
+short-peer M2168 input passed eager and graph comparison to its own
+partitioned result on each rank. Its focal input differs, so it provides
+independent coverage of partial-tile execution and remains outside the
+cross-placement serving equality contract. The 17–19× isolated cost
+relative to stock supports keeping staged as a comparator. A serving
+trial needs to exercise the descriptor scope and preserve the frozen
+peer controls and full-logit gate.
+
+For an integrated trial, prove stream and graph ownership of the prepared
+workspace before admission. The diagnostic reuses its staging buffers
+within one invocation stream and one captured graph. Interleaved requests
+or independently replayed graphs need exclusive workspace ownership or
+separate storage. Treat that lifetime check and the live certificate
+range contract as prerequisites to any serving timing.

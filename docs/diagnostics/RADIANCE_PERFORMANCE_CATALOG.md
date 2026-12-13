@@ -1451,3 +1451,14 @@ The 48 MiB prepared workspace budget admitted 377 rows per tile. Inputs,
 outputs and graph allocations are outside that budget. The timing excludes
 weight preparation and host transfers. Keep staged as an exact offline
 comparator. Serving correctness, integrated cost and throughput remain open.
+
+A [matched follow-up](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-cross.json)
+ran both exact implementations on the same checkpoint operands and added
+the short-peer M2168 capture. The staged and partitioned outputs agreed
+byte for byte, including staged graph permutation and restoration.
+Median staged eager was 2.81–3.18 ms versus 7.28–7.80 ms partitioned
+eager and 0.158–0.171 ms stock eager. Staged graph was 2.76–3.07 ms.
+Across matched cells, staged eager used 38–41% of partitioned eager time
+and was 17–19× slower than stock. M2168 used a freshly computed partitioned
+reference for its own inputs. The paired M2164/M2292 reference still
+defines the cross-geometry equality check for the shared focal operands.
