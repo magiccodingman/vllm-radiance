@@ -14,14 +14,16 @@ def grade(root, control, verifier):
     require(stream["done"] and stream["content_chunks"] > 0 and stream["finish_events"] == 1,
             "experimental endpoint restoration failed")
     arms = (("control", control), ("mtp", verifier))
+    fidelity = {}
     for mode, frozen in arms:
-        require((root / f"{mode}.json").read_bytes() == (frozen / f"{mode}.json").read_bytes(),
-                f"{mode} frozen wire changed")
+        fidelity[mode] = {
+            "wire": (root / f"{mode}.json").read_bytes() == (frozen / f"{mode}.json").read_bytes()
+        }
         for rank in (0, 1):
             for name in (f"rank{rank}.jsonl", f"layers-rank{rank}.jsonl"):
                 trace = Path("capture") / mode / name
-                require((root / trace).read_bytes() == (frozen / trace).read_bytes(),
-                        f"{mode} frozen trace changed: {name}")
+                fidelity[mode][name] = (root / trace).read_bytes() == (frozen / trace).read_bytes()
+    frozen_exact = all(all(arm.values()) for arm in fidelity.values())
     result = []
     for rank in (0, 1):
         a, b = (read_stage(root, mode, rank, start=12) for mode, _ in arms)
@@ -44,7 +46,7 @@ def grade(root, control, verifier):
             },
         })
     return {"run": root.name, "control": control.name, "verifier": verifier.name,
-            "frozen_trace_exact": True, "restored_stream": stream,
+            "frozen_trace_exact": frozen_exact, "fidelity": fidelity, "restored_stream": stream,
             "layer": 3, "position": 12, "ranks": result}
 
 
@@ -52,4 +54,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "verifier"):
         parser.add_argument(name, type=Path)
-    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
+    report = grade(**vars(parser.parse_args()))
+    print(json.dumps(report, indent=2))
+    if not report["frozen_trace_exact"]:
+        parser.exit(1, "frozen attention trace fidelity gate failed\n")
