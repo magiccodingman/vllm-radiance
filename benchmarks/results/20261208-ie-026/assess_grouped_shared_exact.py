@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -47,13 +48,15 @@ def verify_focal(history, focal):
             raise ValueError("captured focal matrix differs from prior trace")
 
 
-def assess(stock, causal, baseline, observed, model):
+def assess(stock, causal, baseline, observed, model, plan_dir=None):
     traced = assess_branches(stock, causal, observed)
     if not all(row["stages_exact"] == old["stages_exact"]
                for row, old in zip(traced["comparisons"], baseline["comparisons"], strict=True)):
         raise ValueError("capture changed the MoE branch trace")
     capture = observed / "capture"
     receipts = []
+    if plan_dir is not None:
+        plan_dir.mkdir(mode=0o700, exist_ok=False)
     for rank in (0, 1):
         weight = checkpoint_weight(model, rank)
         weight_hash = digest(weight)
@@ -61,6 +64,7 @@ def assess(stock, causal, baseline, observed, model):
         records = [json.loads(line) for line in (capture / f"layer0-moe-rank-{rank}.jsonl").read_text().splitlines()]
         reference = solo_input = solo_output = None
         panels = []
+        cells = []
         for case, (sequence, rows, offset) in enumerate(((100, 128, 0), (2, 256, 0), (5, 256, 128))):
             wave = select(records, rank, sequence, rows, offset)
             projection, = [row for row in wave if row["stage"] == "shared-gate_up_proj"]
@@ -78,9 +82,20 @@ def assess(stock, causal, baseline, observed, model):
                 fallback = sum(count for _, _, count in tiles)
             elif not np.array_equal(lhs, solo_input):
                 raise ValueError(f"shared projection input differs at rank {rank} offset {offset}")
+            cells.append(dict(rows=rows, offset=offset, operand=projection["operand"]["sha256"],
+                              projection=projection["projection"]["sha256"]))
             panels.append(dict(rows=rows, offset=offset,
                                stock_vs_solo_words=int(np.count_nonzero(output != solo_output)),
                                stock_vs_exact_words=int(np.count_nonzero(output != reference))))
+        if plan_dir is not None:
+            payload = reference.tobytes()
+            plan = dict(rank=rank, source=observed.name, weight_sha256=weight_hash,
+                        exact_sha256=sha256(payload).hexdigest(), cells=cells)
+            for filename, blob in ((f"rank{rank}.raw", payload),
+                                   (f"rank{rank}.json", json.dumps(plan).encode())):
+                fd = os.open(plan_dir / filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as out:
+                    out.write(blob)
         receipts.append(dict(rank=rank, weight_sha256=weight_hash, exact_words=reference.size,
                              integer_fallback_words=fallback, exact_sha256=sha256(reference.tobytes()).hexdigest(),
                              panels=panels))
@@ -91,8 +106,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock", "causal", "baseline", "observed", "model"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan-dir", type=Path)
     args = parser.parse_args()
     proof = json.loads((args.baseline / "moe-assessment.json").read_text())
     if proof["run"] != args.baseline.name or proof["frozen_wires_exact"] is not True:
         raise ValueError("missing frozen branch control")
-    print(json.dumps(assess(args.stock, args.causal, proof, args.observed, args.model), indent=2))
+    print(json.dumps(assess(args.stock, args.causal, proof, args.observed, args.model, args.plan_dir), indent=2))
