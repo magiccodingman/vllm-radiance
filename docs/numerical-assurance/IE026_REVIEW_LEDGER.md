@@ -3673,3 +3673,18 @@ canonical reference for this descriptor. A causal test can substitute
 only the verified focal low-rank words and check peer and injection
 integrity, then resample downstream boundaries before deciding on a
 live arithmetic implementation.
+
+The [sealed HC-down causal replay](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-hc-down-causal.json)
+applied the independent low-rank values in 18 authenticated rank/arm
+cells. Peer and injection words were unchanged, and all six peer
+response wires reproduced. The instrumented check arm now matches
+through layer-0 MLP input; the first remaining difference is its MLP
+output on both ranks and at both offsets. With stock downstream
+projections the same-token solo/grouped logprob gap decreased from
+0.32802 to 0.00498. With certified downstream projections the greedy
+token changed between solo and grouped, so the emitted logprob values
+describe different tokens. This establishes layer-0 HC-down causality
+and exposes a separate MLP difference. The sealed replacement is a
+diagnostic, not a qualified live implementation. Reuse the existing
+layer-0 MoE branch taps to separate the router, shared expert and
+routed expert before choosing another intervention.
