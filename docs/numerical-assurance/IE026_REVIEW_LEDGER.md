@@ -2550,3 +2550,14 @@ It records downstream differences through GDN and layer five. The
 opens a fresh guarded run only from completed and restored no-op
 evidence. The CPU tests cover the sealed-mode transition, missing
 rank evidence and failed restoration.
+
+The [first QKVZ no-op](../../benchmarks/results/20261208-ie-026/a12-layer5-qkvz-noop-prefix-stop.json)
+stopped before the first readback. The earlier HyperConnection guard
+correctly rejected an unfamiliar downstream marker. The retry stages
+one explicit extension to the complete predecessor-marker set and
+checks both sealed layer-five plan hashes and the mode. The prior
+layer-four and earlier checks still run. Dry checks against the actual
+staged guard accepted the unchanged predecessor, no-op and candidate
+marker sets, and rejected an invalid mode and a modified rank plan.
+The failed arm restored and the retry uses fresh scratch and its own
+guarded lease.

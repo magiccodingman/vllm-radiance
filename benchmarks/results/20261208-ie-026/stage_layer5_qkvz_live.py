@@ -8,6 +8,7 @@ import re
 from stage_layer5_gdn_history import stage as stage_boundary
 
 
+PREFIX_SOURCE = "1bd86a08795302c0a59f3232901b012059651dbd640abd5194b21d4c7caafb45"
 GDN_SOURCE = "d79dea93421d33213cad77ca0311f465089d36b31ab2b1a7dfb31937d1a61ae6"
 BEGIN = "def intervene_dense_layer4_qkvz("
 END = "\n\ndef history_fingerprints("
@@ -17,6 +18,30 @@ def replace_once(text, old, new):
     if text.count(old) != 1:
         raise ValueError(f"ambiguous QKVZ anchor: {old!r}")
     return text.replace(old, new)
+
+
+def stage_prefix_guard(source):
+    if sha256(source).hexdigest() != PREFIX_SOURCE:
+        raise ValueError("layer-five QKVZ needs the frozen predecessor guard")
+    anchor = "    if markers == PREFIX_CORRECTIONS | {continuation, qkv, mlp, moe, layer4, qkvz, mlp4, moe4}:"
+    checked = '''    layer5 = "qsa-layer5-gdn-qkvz-intervene-enabled"
+    if markers == PREFIX_CORRECTIONS | {continuation, qkv, mlp, moe, layer4, qkvz, mlp4, moe4, layer5}:
+        mode = root / layer5
+        if mode.is_symlink() or mode.stat().st_size > 16 or mode.read_text().strip() not in ("noop", "candidate"):
+            raise ValueError("invalid sealed layer-five QKVZ mode")
+        for rank, digest in enumerate((
+            "9c3efb27995ba5e974a893d787af688e4b95f99a8cdff902f28d7124cc151597",
+            "4d2cb4b2d41ef9379632b7472b8e05c2a4e2ce688d062e76343350d55c9c402b",
+        )):
+            plan = root / f"layer5-gdn-qkvz-plan-rank-{rank}.json"
+            if (plan.is_symlink() or not plan.is_file() or plan.stat().st_size > 64 * 1024
+                    or sha256(plan.read_bytes()).hexdigest() != digest):
+                raise ValueError("dense live layer-five QKVZ plan differs from the sealed recipe")
+        markers = markers - {layer5}
+'''
+    result = replace_once(source.decode(), anchor, checked + anchor)
+    compile(result, "hc_up_dense_live.py", "exec")
+    return result
 
 
 def stage(boundary_source, gdn_source):
@@ -69,10 +94,12 @@ def stage(boundary_source, gdn_source):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("boundary", "gdn", "destination"):
+    for name in ("boundary", "gdn", "prefix_guard", "destination"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    outputs = stage(args.boundary.read_bytes(), args.gdn.read_bytes())
-    for name, text in zip(("ie026_qwen4_prefill_boundary.py", "gdn.py"), outputs, strict=True):
+    outputs = (*stage(args.boundary.read_bytes(), args.gdn.read_bytes()),
+               stage_prefix_guard(args.prefix_guard.read_bytes()))
+    names = ("ie026_qwen4_prefill_boundary.py", "gdn.py", "hc_up_dense_live.py")
+    for name, text in zip(names, outputs, strict=True):
         with (args.destination / name).open("x") as path:
             path.write(text)
