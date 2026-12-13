@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 
-def instrument(source):
+def instrument(source, *, boundary_only=False):
     anchor = '        qkv, _ = self.qkv_proj(hidden_states)\n'
     if source.count(anchor) != 1:
         raise ValueError("ambiguous QSA projection anchor")
@@ -23,6 +23,8 @@ def instrument(source):
             retain_layer3_qsa_replay(hidden_states, qkv, self.qkv_proj.weight, positions)
             intervene_layer3_qkv(hidden_states, qkv, self.qkv_proj.weight, positions)
 '''
+    if boundary_only:
+        capture = '        observe_qsa("raw-qkv", qkv)\n'
     body = observations + body.replace(anchor, anchor + capture, 1)
     anchor = "        num_tokens = hidden_states.shape[0]\n"
     body = body.replace(anchor, '        observe_qsa("effective-qkv", qkv)\n' + anchor, 1)
@@ -60,6 +62,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--boundary-only", action="store_true")
     args = parser.parse_args()
     with args.output.open("x") as stream:
-        stream.write(instrument(args.source.read_text()))
+        stream.write(instrument(args.source.read_text(), boundary_only=args.boundary_only))

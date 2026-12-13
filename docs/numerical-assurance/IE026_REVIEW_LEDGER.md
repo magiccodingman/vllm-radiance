@@ -2073,3 +2073,28 @@ Those boundaries can distinguish a layer-2 discrepancy if one survives
 in a different witness. The primary dense-live comparison gives
 priority to layer 3, since the current registered checkpoints do not
 show a layer-2 MLP output difference at its six sampled positions.
+
+### Full-history observation refines the six-position dense boundary
+
+The [read-only layer-3 QSA replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qsa-boundary.json)
+matched all six frozen serving wires and all 1,680 registered
+decoder records per rank from the shared-down apply arm. A full
+2,164-row comparison revealed the limit of the six sampled positions.
+Across both M2292 repeats and both ranks, the attention HyperConnection
+matched through the SiLU output. Its up projection differed in all 34
+history blocks. The resulting QSA input differed in 31 blocks, and
+raw QKV differed in all 34. This run rejects same-input QKV
+attribution for the current dense witness.
+
+The first actionable operation is the layer-3 attention
+HyperConnection up projection. The older certified lane already
+qualified an exact reference for this site. Before reusing it, bind
+the complete current SiLU operands, checkpoint weight and descriptor
+to the archived reference. Preserve the short-peer wave and exact
+wire controls. Revisit QSA once the full attention input passes.
+
+A readback against the older QSA panel confirmed matching SiLU dtype
+and row shape. None of its 34 focal history blocks matched the current
+dense lane at either geometry on either rank. Reuse the reference
+generator and admission method with fresh operands. The archived
+correction payload fails operand admission for this witness.
