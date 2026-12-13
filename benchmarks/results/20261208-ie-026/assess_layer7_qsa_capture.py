@@ -13,7 +13,9 @@ FUSED = ("input", "raw-qkv", "effective-qkv", "attention-result", "projection-in
 DECOMPOSED = FUSED[:3] + ("query", "key", "value", "gate") + FUSED[3:]
 
 
-def assess(run, frozen, *, noop=False):
+def assess(run, frozen, *, noop=False, layer=7):
+    if layer not in (7, 11) or (layer == 11 and noop):
+        raise ValueError("unsupported QSA trace scope")
     for arm in ("solo", "grouped"):
         for repeat in range(3):
             path = Path(arm) / f"{repeat}.json"
@@ -21,13 +23,26 @@ def assess(run, frozen, *, noop=False):
                 raise ValueError(f"QSA observer changed the frozen response {path}")
     ranks = []
     for rank in (0, 1):
-        for stem in ("mixed-boundary", "qsa-family-layer3", "layer6-mixed-gdn",
-                     "layer6-gdn-qkvz-intervention", "layer6-moe"):
+        stems = (
+            ("qsa-family-layer3", "layer6-mixed-gdn", "layer6-gdn-qkvz-intervention", "layer6-moe")
+            if layer == 7 else
+            ("layer10-moe", "layer10-moe-projection-intervention",
+             "layer10-mixed-gdn", "layer10-gdn-qkvz-intervention")
+        )
+        for stem in stems:
             name = f"{stem}-rank-{rank}.jsonl"
             if read_lines(run, name) != read_lines(frozen, name):
                 raise ValueError(f"QSA observer changed frozen trace {name}")
-        outer = groups(read_lines(run, f"mixed-boundary-rank-{rank}.jsonl"), 280)
-        events = read_lines(run, f"qsa-family-layer7-rank-{rank}.jsonl")
+        name = f"mixed-boundary-rank-{rank}.jsonl"
+        decoder_events = read_lines(run, name)
+        comparable = [
+            {key: value for key, value in row.items() if key != "history"}
+            if layer == 11 and row["layer"] == layer else row for row in decoder_events
+        ]
+        if comparable != read_lines(frozen, name):
+            raise ValueError("QSA observer changed the frozen decoder trace")
+        outer = groups(decoder_events, 280)
+        events = read_lines(run, f"qsa-family-layer{layer}-rank-{rank}.jsonl")
         readbacks = []
         if noop:
             if events != read_lines(frozen, f"qsa-family-layer7-rank-{rank}.jsonl"):
@@ -54,10 +69,10 @@ def assess(run, frozen, *, noop=False):
         for wave, (panel, decoder, rows) in enumerate(zip(panels, outer, ROWS, strict=True)):
             stages = tuple(event["stage"] for event in panel)
             if (stages not in (FUSED, DECOMPOSED)
-                    or any((event["layer"], event["rank"], event["rows"]) != (7, rank, rows) for event in panel)):
+                    or any((event["layer"], event["rank"], event["rows"]) != (layer, rank, rows) for event in panel)):
                 raise ValueError("QSA geometry, rank or stage order changed")
             for inner, outer_stage in ((panel[0], "attention-input"), (panel[-1], "attention-output")):
-                boundary = next(x for x in decoder if (x["layer"], x["stage"]) == (7, outer_stage))
+                boundary = next(x for x in decoder if (x["layer"], x["stage"]) == (layer, outer_stage))
                 if inner["history"] != boundary["history"]:
                     raise ValueError("QSA internal trace differs from the authenticated external boundary")
             if panel[1]["history"] != panel[2]["history"]:
@@ -65,7 +80,7 @@ def assess(run, frozen, *, noop=False):
             solo = {event["stage"]: event for event in panels[0]}
             changes = {event["stage"]: len(compare_history(solo[event["stage"]], event, span=2164))
                        for event in panel if event["stage"] in solo}
-            if wave in (4, 5) and changes["input"]:
+            if layer == 7 and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched QSA inputs diverged")
             summary.append({"wave": wave, "rows": rows,
                             "path": "fused" if stages == FUSED else "decomposed",
@@ -82,5 +97,6 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--noop", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, noop=args.noop), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, noop=args.noop, layer=args.layer), indent=2))
