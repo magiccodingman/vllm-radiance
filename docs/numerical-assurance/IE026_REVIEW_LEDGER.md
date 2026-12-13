@@ -3944,3 +3944,13 @@ the held-out position-12 witness. Layer 6 and full logits still differ.
 Both frozen outer controls and endpoint restoration passed. The
 research lease was released. The registered CPU PR suite passed all
 45 entries at `4dcda7bf`.
+
+The [bounded successor cohort](../../benchmarks/results/20261208-ie-026/qwen38-holdout-successor-family.json)
+preserved both frozen wires, full-logit traces and decoder traces.
+The first measured difference in layer 6 is split convolution on both
+ranks. At layers 8–10 the GDN module inputs already differ, but every
+site retains identical consumed convolution histories, weights and bias.
+A combined operand capture can test all eligible convolution sites in
+one pass. Claims about recurrence and later decoder boundaries still
+require their own matched operands. The experimental endpoint was
+restored and the lease was released.
