@@ -1,0 +1,103 @@
+"""Stage a single layer-five MoE projection substitution from sealed evidence."""
+
+import argparse
+import json
+from pathlib import Path
+
+from stage_layer5_staged_candidate import copy_sealed_inputs, digest
+
+
+SITES = ("router", "shared-down_proj")
+
+
+def stage(source, target, replay, site):
+    if (site not in SITES or target.parent != source.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer5-moe-intervention-")):
+        raise ValueError("intervention requires an explicit site and fresh sibling scratch")
+    for run in (source, replay):
+        if ((run / "exit-status.txt").read_text().strip() != "0"
+                or not (run / "restored-stream.json").stat().st_size):
+            raise ValueError("prerequisite run did not restore")
+    evidence = json.loads((source / "moe-assessment.json").read_bytes())
+    if evidence["capture"] != source.name or evidence["exact_wires"] != 6:
+        raise ValueError("stock witness did not reproduce six wires")
+    if (replay / "results.jsons").stat().st_size > 512 * 1024:
+        raise ValueError("oversized projection replay")
+    remaining = (replay / "results.jsons").read_text().lstrip()
+    decoder = json.JSONDecoder()
+    inputs = copy_sealed_inputs(source, target)
+    for rank in (0, 1):
+        record, end = decoder.raw_decode(remaining)
+        remaining = remaining[end:].lstrip()
+        plans = [item for item in record["sites"] if item["site"] in SITES]
+        if (record["rank"] != rank or {item["site"] for item in plans} != set(SITES)
+                or len(plans) != len(SITES)
+                or any(not item["matched_focal_input_exact"] for item in plans)):
+            raise ValueError("replayed plan rank, sites, or operand fidelity changed")
+        relative = Path(f"observations/layer5-moe-projection-plan-rank-{rank}.json")
+        (target / relative).write_text(json.dumps({"rank": rank, "sites": plans}))
+        inputs.append(relative)
+    if remaining:
+        raise ValueError("unexpected additional rank replay")
+    observer = Path("ie026_qwen4_prefill_boundary.py")
+    if observer not in inputs:
+        raise ValueError("stock observer is outside the sealed inputs")
+    observer_path = target / observer
+    if digest(observer_path) != "db4aac47b10d533ed028671d132a42f2b79ed2d153a14015edf882b89cb983c5":
+        raise ValueError("stock observer differs from the authenticated capture")
+    code = observer_path.read_text()
+    anchors = (
+        ('if layer in (1, 3, 4) else set()', 'if layer in (1, 3, 4, 5) else set()'),
+        (
+            '        intervene = layer in (0, 1, 3, 4) and '
+            '(root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()',
+            """        marker = root / f"qsa-layer{layer}-moe-projection-intervene-enabled"
+        intervene = layer in (0, 1, 3, 4, 5) and marker.is_file()
+        selected_site = None
+        if layer == 5 and intervene:
+            if marker.stat().st_size > 32 or torch.distributed.get_world_size() != 2:
+                raise ValueError("layer-five MoE intervention requires bounded TP2")
+            selected_site = marker.read_text().strip()
+            if selected_site not in {"router", "shared-down_proj"}:
+                raise ValueError("layer-five MoE intervention requires one selected site")""",
+        ),
+        (
+            '                if (capture and stage in MOE_PROJECTION_SHAPES) or substitute:',
+            '                substitute = substitute and (selected_site is None or stage == selected_site)\n'
+            '                if (capture and stage in MOE_PROJECTION_SHAPES) or substitute:',
+        ),
+    )
+    for original, replacement in anchors:
+        if code.count(original) != 1:
+            raise ValueError("sealed observer intervention anchor changed")
+        code = code.replace(original, replacement)
+    compile(code, str(observer_path), "exec")
+    observer_path.write_text(code)
+    for relative in ("run.sh", "target/compose.yml"):
+        path = target / relative
+        code = path.read_text()
+        old_name = source.name + "-target"
+        if code.count(old_name) != 1:
+            raise ValueError("ambiguous stock container identity")
+        code = code.replace(old_name, target.name + "-target")
+        if relative == "run.sh":
+            anchor = 'touch "$r/observations/qsa-layer5-moe-operands-enabled"'
+            if code.count(anchor) != 1:
+                raise ValueError("ambiguous stock capture marker")
+            marker = '$r/observations/qsa-layer5-moe-projection-intervene-enabled'
+            code = code.replace(anchor, f'echo {site} > "{marker}"')
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("replay", type=Path)
+    parser.add_argument("site", choices=SITES)
+    args = parser.parse_args()
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True),
+          args.replay.resolve(strict=True), args.site)
