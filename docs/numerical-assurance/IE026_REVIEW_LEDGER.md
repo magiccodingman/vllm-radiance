@@ -4328,3 +4328,17 @@ On this fixture the sampled restore reads preserve it. The first
 differing operation and the isolated effect of any one page on logits
 remain open. The next targeted localization is the layer-3 attention
 path and the input to layer 4.
+
+The [layer-3 QSA trace](../../benchmarks/results/20261208-ie-026/qwen4-cache-qsa-fidelity.json)
+preserved wire parity with the observer disabled. All eight sampled
+input rows matched across the two producers on both ranks. The first
+sampled difference was the packed QKV output at the certified projection
+boundary. The sampled selector rows matched. Query and output projection
+rows differed, and both ranks had differing attention outputs at the
+2,175 checkpoint row and 2,176 continuation row. The stock and certified
+recurrent page difference again appeared at layer 4 with exact write/read
+parity in each arm. The projection is a concrete causal intervention
+point. A projection-only arm and a GDN-only arm are needed to separate
+their effects and determine whether a matched producer/consumer arithmetic
+contract restores strict logits. This trace does not establish a universal
+holdout guarantee or attribute every logit difference to QSA.
