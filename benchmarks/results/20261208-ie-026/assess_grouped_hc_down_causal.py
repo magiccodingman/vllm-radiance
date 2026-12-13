@@ -35,9 +35,14 @@ def assess(control, trial):
                      - baseline_solo[mode]["logprobs"]["token_logprobs"][0])
         after = abs(new["focal"]["logprobs"]["token_logprobs"][0]
                     - solo[mode]["logprobs"]["token_logprobs"][0])
-        serving.append(dict(mode=mode, offset=0 if first else 128, token_exact=new["focal"]["token_ids"] == solo[mode]["token_ids"],
-                            full_wire_exact=new["focal"] == solo[mode], emitted_logprob_delta_before=before,
-                            emitted_logprob_delta_after=after))
+        token_exact = new["focal"]["token_ids"] == solo[mode]["token_ids"]
+        same_before = old["focal"]["token_ids"] == baseline_solo[mode]["token_ids"]
+        serving.append(dict(mode=mode, offset=0 if first else 128, token_exact=token_exact,
+                            full_wire_exact=new["focal"] == solo[mode],
+                            same_token_logprob_delta_before=before if same_before else None,
+                            same_token_logprob_delta_after=after if token_exact else None,
+                            solo_tokens=solo[mode]["token_ids"],
+                            grouped_tokens=new["focal"]["token_ids"]))
     pairs = []
     for rank in (0, 1):
         records = read_lines(trial / "capture" / f"heldout-hc-down-substitution-rank{rank}.jsonl")
