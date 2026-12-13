@@ -2293,3 +2293,20 @@ word checks. The isolated 512-row tile workspace was
 164,606,412 bytes. The live path has a 128 MiB bound and
 must use the smaller verified focal plan before substitution.
 The short-peer case was outside this native QKVZ replay.
+
+The [dense live layer-four QKVZ substitution](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-qkvz-live.json)
+passed ten sealed readbacks using 256-row focal tiles. The
+measured plan used 97,514,216 workspace bytes per rank, within
+the 128 MiB live bound. Raw QKVZ histories and B/A remained
+identical to their same-wave stock references before the
+correction. The live correction made convolution, recurrent
+core, gate, normalization and attention output exact across
+both primary placements and ranks. The short-peer wire and
+primary peer tokens and scores stayed exact.
+
+Layer-four MLP input is the next recorded difference, spanning
+28 blocks. Focal tokens, text and finish reason matched.
+All 32 focal selected scores still differed, up to 0.0007042964.
+The preceding variant differed at 29 positions and had a larger
+maximum difference of 0.0008899516. Preserve the full-history
+MLP operands and gates before qualifying another repair.

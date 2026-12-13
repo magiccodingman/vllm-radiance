@@ -43,6 +43,15 @@ def assess(run, frozen, *, intervention=False, qkvz=False, dense=False):
             if plan["rank"] != rank or receipts != expected_receipts:
                 raise ValueError("layer-four HC readback differs from its sealed plan")
         qkvz_receipts = []
+        if qkvz and dense:
+            raw = ("input", "qkvz", "ba")
+            archived = [row for row in read_lines(frozen, f"layer4-mixed-gdn-rank-{rank}.jsonl")
+                        if row["stage"] in raw]
+            observed = [row for row in events if row["stage"] in raw]
+            comparable = [{k: value for k, value in row.items() if k not in ("operand", "focal_start")}
+                          for row in archived]
+            if len(comparable) != 18 or observed != comparable:
+                raise ValueError("Dense QKVZ stock projections or inputs changed before substitution")
         if qkvz:
             name = f"layer4-gdn-qkvz-plan-rank-{rank}.json"
             plan = json.loads((run / "observations" / name).read_text())
@@ -115,6 +124,13 @@ def assess(run, frozen, *, intervention=False, qkvz=False, dense=False):
         prior = json.loads((frozen / leaf).read_text())
         wire.append(dict(sample=sample, focal=comparisons([(solo, actual["focal"])])[0],
                          peer=comparisons([(prior["peer"], actual["peer"])])[0]))
+    if dense:
+        for row in wire:
+            peer = row["peer"]
+            if peer["changed_selected"] or not all(
+                peer[key] for key in ("exact_tokens", "exact_text", "exact_finish", "exact_top")
+            ):
+                raise ValueError(f"Dense layer-four peer response changed in wave {row['sample']}")
     return {"ranks": result, "wire": wire}
 
 
