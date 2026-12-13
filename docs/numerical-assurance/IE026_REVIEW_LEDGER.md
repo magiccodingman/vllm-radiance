@@ -3214,3 +3214,8 @@ existing exact comparator's full focal, row-permutation,
 disputed-word, and held-out checks. The staged serving gate
 also verifies that the preceding GDN and sealed QKVZ output
 remain intact.
+
+The [layer-eight MLP HC-up serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-noop.json)
+passed all six waves per rank. The frozen outputs, decoder and
+GDN histories, QKVZ readbacks, and held-out bypass were exact.
+The matched focal substitution is gated on restoration.
