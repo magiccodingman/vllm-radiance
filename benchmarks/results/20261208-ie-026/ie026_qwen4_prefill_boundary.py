@@ -112,6 +112,34 @@ def observe(layer, stage, value, positions, sequence_parallel):
     _count += 1
 
 
+
+def observe_grouped_heldout(layer, stage, value, positions, sequence_parallel):
+    """Reuse the bounded history digest on scheduler-owned held-out rows."""
+    location = os.getenv("RADIANCE_GROUPED_HELDOUT_BOUNDARIES")
+    if not location or layer not in range(4):
+        return
+
+    import torch
+    from vllm.radiance_certified_prefill import SCOPE
+
+    state = SCOPE.get()
+    if state is None or state["mode"] != "check":
+        return
+    focal = state["focal"]
+    if (state["graph_mode"] != "NONE" or sequence_parallel
+            or torch.cuda.is_current_stream_capturing()
+            or value.shape[0] != state["rows"] or positions.shape[-1] != state["rows"]
+            or focal.stop - focal.start != 128 or state["rows"] not in (128, 256)):
+        raise ValueError("unexpected held-out decoder boundary geometry")
+    rank = torch.distributed.get_rank()
+    record = dict(request=state["request"], rank=rank, layer=layer, stage=stage,
+                  rows=state["rows"], focal_start=focal.start, dtype=str(value.dtype),
+                  row_shape=list(value.shape[1:]),
+                  history=history_fingerprints(value, focal.start, 128))
+    path = Path(location) / f"heldout-boundary-rank{rank}.jsonl"
+    with path.open("a") as out:
+        print(json.dumps(record, sort_keys=True), file=out)
+
 def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
     if _gdn_scope is None:
