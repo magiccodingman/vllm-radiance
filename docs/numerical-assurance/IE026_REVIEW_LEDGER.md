@@ -3322,3 +3322,13 @@ normalization, and the full decoder attention output. The QKVZ trace
 continues to record the raw stock projection before substitution.
 The first remaining full-history mismatch is the layer-nine MLP input,
 with 32 differing blocks. The sparse sample misses this boundary.
+
+The [layer-nine MLP HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer9-mlp-hcup-candidate.json)
+closed the MLP input, leaving 31 unequal output blocks on both ranks.
+The [MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer9-moe-capture.json)
+preserved the frozen wires and localized independent router, shared-down,
+and scalar-gate differences on identical inputs. The
+[checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer9-moe-replay.json)
+reproduced every retained stock case and built bounded plans for all three
+projections. The scalar gate requires one solo update and a checked identity
+plan at M2292 on both ranks. Live substitution remains unqualified.
