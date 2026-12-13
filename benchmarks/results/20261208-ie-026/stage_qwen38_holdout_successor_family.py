@@ -27,16 +27,39 @@ POST_LAYER11 = {
 }
 
 
+PRIVATE_CAPTURE_PIN = "732f73670c2831fcbaa34179574585962b18a20bb0722c80c3bda0bba6a70fa8"
+
+
+def stage_private_capture(source, config):
+    """Reuse the authenticated, bounded convolution observer for the next cohort."""
+    raw = source.read_bytes()
+    if sha256(raw).hexdigest() != PRIVATE_CAPTURE_PIN:
+        raise ValueError("held-out private convolution source drifted")
+    layers = (12, 13, 14)
+    validate_layers(config, layers)
+    selector = 'frame["layer"] in (9, 10)'
+    text = raw.decode()
+    if text.count(selector) != 4:
+        raise ValueError("private convolution capture selectors drifted")
+    text = text.replace(selector, f'frame["layer"] in {layers!r}')
+    compile(text, str(source), "exec")
+    return text
+
+
+def validate_layers(config, layers):
+    model = json.loads(config.read_text())
+    descriptor = model.get("text_config", model)
+    if any(descriptor["layer_types"][layer] != "linear_attention" for layer in layers):
+        raise ValueError("held-out successor layer inventory drifted")
+
+
 def stage(source, mode, config, after_layer11=False):
     raw = source.read_bytes()
     layers = (12, 13, 14) if after_layer11 else LAYERS
     pin, prior = POST_LAYER11[mode] if after_layer11 else (PINS[mode], "(0, *(1, 2, 4, 5))")
     if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out successor source drifted")
-    model = json.loads(config.read_text())
-    descriptor = model.get("text_config", model)
-    if any(descriptor["layer_types"][layer] != "linear_attention" for layer in layers):
-        raise ValueError("held-out successor layer inventory drifted")
+    validate_layers(config, layers)
     anchor = "observed_layers = {} if step == 1 else (0,)"
     extended = f"(*{prior}, *{layers!r})" if after_layer11 else f"(0, 1, 2, 4, 5, *{layers!r})"
     text = replace(raw.decode(), anchor.format(prior), anchor.format(extended))
@@ -50,4 +73,11 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=tuple(PINS))
     parser.add_argument("config", type=Path)
     parser.add_argument("--after-layer11", action="store_true")
-    print(stage(**vars(parser.parse_args())), end="")
+    parser.add_argument("--private-capture", action="store_true")
+    args = parser.parse_args()
+    if args.private_capture:
+        if not args.after_layer11:
+            parser.error("--private-capture requires --after-layer11")
+        print(stage_private_capture(args.source, args.config), end="")
+    else:
+        print(stage(args.source, args.mode, args.config, args.after_layer11), end="")
