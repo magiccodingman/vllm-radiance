@@ -2661,3 +2661,14 @@ still match. Returned selected scores differ at 30 of 32 positions,
 with maximum absolute difference 0.00104424 versus 0.00119464 in the
 previous no-op. This leaves numerical serving qualification open and
 admits the matching-input MoE diagnostic after endpoint restoration.
+
+The MLP candidate restored the endpoint and passed health and streaming
+smoke before the gated MoE capture acquired its lease. The checkpoint
+headers confirm that layer five shares layer four's BF16 projection
+geometries, with replicated router and scalar gate and the same
+column-sharded shared down projection. The
+[shared replay inventory](../../benchmarks/results/20261208-ie-026/replay_layer0_moe_projections.py)
+extends that descriptor to layer five and independently checks each
+loaded rank shard against the checkpoint. It preserves native replay
+results for all three projections and withholds intervention plans
+for any projection whose matched focal inputs differ.
