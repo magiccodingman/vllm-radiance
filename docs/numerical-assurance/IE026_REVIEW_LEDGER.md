@@ -3559,3 +3559,14 @@ It is a separate control for cache-consumption experiments. The
 first projection-only trial can use a fresh prefill and explicitly
 require no cached-prefix consumption. The existing resolver and
 lineage test modules passed nine CPU checks in total.
+
+The grouped certified-prefill package built offline from `ca41f8f7`.
+The first guarded TP2 run, `ie026-grouped-tp2.pZCzNv4E`, passed
+startup smoke and manifest admission. Its test driver received zero in
+the waiting gauge while the engine was paused and stopped before
+admitting a pair. This run supplies no grouped projection evidence.
+The staged follow-up, `ie026-grouped-admission.6Fonct3G`, uses the
+existing sealed paired-admission helper against the same pinned image.
+Its only runtime source mounts are the diagnostic admission helper and
+the scheduler hook generated from the installed scheduler. Its
+certified projection implementation comes from the packaged image.
