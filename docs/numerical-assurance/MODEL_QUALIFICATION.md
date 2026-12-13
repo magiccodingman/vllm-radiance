@@ -1185,3 +1185,14 @@ formats. A smaller launch flag alone cannot fit that profile within
 qualification. The same-profile paths to investigate are certified
 chunk continuation or a bounded producer spanning at least one
 effective hybrid block.
+
+The existing exact cross-check already partitions rows in groups
+of 128. The serving callback currently prepares its staged workspace
+for the entire focal row span. A one-block diagnostic can reuse the
+same BF16 descriptors and cap temporary allocation by tiling focal
+rows, keeping each output's full K reduction and the authenticated
+weight view. Compare tiled and untiled outputs at the already admitted
+geometries before using that route at a block boundary. Then verify
+both projection receipts and the actual cache write for the larger
+request. This isolates cache readiness from the separate problem of
+carrying certified state across scheduler chunks.
