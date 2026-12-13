@@ -1320,3 +1320,26 @@ two-phase timer remains the validated source for the paired gap.
 
 [Graph split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-split.json)
 and [source overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-split.patch).
+
+### Cached code audit of matched fast and slow sessions
+
+The two sessions with the matched target-phase split retained 248
+compiled binaries each, including 243 GPU code objects. All GPU code
+objects and four of the five shared objects were byte-identical by
+basename and SHA-256, including occurrence counts. The remaining
+Triton `hip_utils` shared object had identical executable text and
+initialized data. Its read-only data matched after normalizing one
+embedded temporary source directory name.
+
+The startup audit covered 11 historical-image sessions. Every rank
+reported three seconds for graph capture at log precision. The
+same rounded 0.61/0.67 GiB capture footprint, ignoring rank ordering,
+appeared in both fast and slow sessions. Even the rank-specific
+0.67/0.61 GiB footprint included both outcomes. Neither the
+cached device binary inventory for the matched pair nor the
+rounded capture footprint discriminates the speed regimes.
+The actual launch sequence, graph edges, chosen collective
+algorithms and kernel durations remain unobserved in a matched
+fast/slow trace. Prioritize those over another compilation sweep.
+
+[Capture and artifact audit](../../benchmarks/results/20261208-ie-026/a12-stock-capture-artifact-audit.json).
