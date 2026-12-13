@@ -19,7 +19,7 @@ def rewrite(path, expected, anchors):
     path.write_text(code)
 
 
-def stage(source, target, *, replay=False, layer=6):
+def stage(source, target, *, replay=False, layer=6, trace_control=None):
     if layer not in (6, 7, 8, 9):
         raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
@@ -33,12 +33,26 @@ def stage(source, target, *, replay=False, layer=6):
     if proof["run"] != source.name or [rank["rank"] for rank in proof["ranks"]] != [0, 1]:
         raise ValueError("attention evidence does not own the source run")
     if layer == 9:
-        if replay or proof["exact_probe_off_wires"] != 6 or proof["exact_decoder_traces"] != 2 or any(
+        if proof["exact_probe_off_wires"] != 6 or proof["exact_decoder_traces"] != 2 or any(
             len(rank["waves"]) != 6 or any(
                 wave["first_difference"] != "input" for wave in rank["waves"][4:]
             ) for rank in proof["ranks"]
         ):
             raise ValueError("layer-nine GDN input is not the authenticated open boundary")
+        if replay:
+            if trace_control is None or trace_control.parent != source.parent:
+                raise ValueError("layer-nine operand capture requires a passive trace control")
+            trace = json.loads((trace_control / "assessment.json").read_bytes())
+            if ((trace_control / "exit-status.txt").read_text().strip() != "0"
+                    or not (trace_control / "restored-stream.json").stat().st_size
+                    or (trace["run"], trace["frozen"], trace["wires_exact"])
+                    != (trace_control.name, source.name, 6)
+                    or [rank["rank"] for rank in trace["ranks"]] != [0, 1]
+                    or any(len(rank["hc_waves"]) != 6 or any(
+                        wave["first_observed_difference"] != "combine-up"
+                        for wave in rank["hc_waves"][4:]
+                    ) for rank in trace["ranks"])):
+                raise ValueError("layer-nine passive trace did not establish the HC-up boundary")
     elif layer == 7:
         if (len(proof["wire"]) != 2 or any(
             rank["native_weight_readbacks"] != 2 or len(rank["waves"]) != 2 or any(
@@ -153,6 +167,8 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument("--trace-control", type=Path)
     parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9), default=6)
     args = parser.parse_args()
-    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer)
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer,
+          trace_control=args.trace_control.resolve(strict=True) if args.trace_control else None)
