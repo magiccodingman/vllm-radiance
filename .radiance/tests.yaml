@@ -238,6 +238,14 @@ tests:
   automatic: true
   ci: true
   description: Keep the state of colocated committed-row gate and normalization probes separate.
+- id: qwen38-heldout-norm-invariance-cpu
+  class: contract
+  hardware: cpu
+  areas: [conformance]
+  command: python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_qwen38_norm_invariance.py
+  automatic: true
+  ci: true
+  description: Validate frozen normalization replay evidence across ranks, focal layouts, and peer rows.
 - id: qwen38-attention-trace-cpu
   class: contract
   hardware: cpu
