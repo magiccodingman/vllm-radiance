@@ -1587,7 +1587,7 @@ zero mismatches. This is a correctness baseline for this descriptor.
 Integrated latency and faster exact implementations require separate
 measurements.
 [Replay implementation](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
-at `e0c5edbb) and
+at `e0c5edbb` and
 [matched replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json)
 at `a09c8c44`.
 
@@ -1615,3 +1615,18 @@ attention and MLP descriptors makes serving overhead a separate
 qualification gate.
 [Replay and raw timing receipts](../../benchmarks/results/20261208-ie-026/a12-layer12-mlp-hcup-native.json)
 at `85deb48e`.
+
+### Packaged QKV and GDN with a grouped peer
+
+Source `ca41f8f7`, result `c5b86773`. The packaged TP2 callback
+computed only the 15 marked rows in a 30-row eager prefill. The
+certificate-mode GPU-event samples were 0.090–0.109 ms for QKV and
+0.068–0.074 ms for GDN, with reported temporary storage of 29,240,428
+and 38,956,396 bytes per rank respectively. The check arm independently
+verified the exact results on both ranks and at both row offsets. The
+peer response matched across modes. The stock arm has no corresponding
+projection event, so these timings cannot establish a speedup over stock
+or quantify the effect on request latency. Keep this geometry as a
+regression panel for row placement. Reproduce with the exact image and
+paired-admission driver linked from the review ledger.
+[Relocation receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-both-slots.json)
