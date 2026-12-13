@@ -19,8 +19,8 @@ def stage(source, passive, shadow, layer=3):
             for rank in comparison["ranks"]
         ) and all(assessment["fidelity"]["mtp"].values())
     else:
-        assessment = json.loads((shadow / "attention-assessment.json").read_text())
-        eligible = (layer == 7 and passive.resolve() == shadow.resolve()
+        assessment = json.loads((shadow / ("attention-grade.json" if layer == 11 else "attention-assessment.json")).read_text())
+        eligible = (layer in (7, 11) and passive.resolve() == shadow.resolve()
                     and assessment["frozen_trace_exact"] and assessment["layer"] == layer
                     and all(all(row["fp8_cache_exact"].values()) for row in assessment["ranks"]))
     if not eligible:
@@ -41,11 +41,12 @@ def stage(source, passive, shadow, layer=3):
         raise ValueError("shadow observer source drifted")
     from textwrap import dedent, indent
 
-    prefix, editable = ("", text) if layer == 3 else text.split("\ndef observe_successor_attention", 1)
+    helper = "\ndef " + ("observe_layer_eleven_attention" if layer == 11 else "observe_successor_attention")
+    prefix, editable = ("", text) if layer == 3 else text.split(helper, 1)
     anchor, = (line for line in editable.splitlines()
                if line.lstrip() == 'stages[site]["paged"] = fingerprints(result.reshape_as(output), [0])')
     whitespace = anchor[:len(anchor) - len(anchor.lstrip())]
-    reference = "HOLDOUT_PAGED_REFS" if layer == 3 else "HOLDOUT_PAGED_LAYER7_REFS"
+    reference = "HOLDOUT_PAGED_REFS" if layer == 3 else f"HOLDOUT_PAGED_LAYER{layer}_REFS"
     apply = '''
                                 if role != "mtp" or packet != [12, 13, 14, 15]:
                                     raise ValueError("unexpected paged intervention owner")
@@ -60,7 +61,7 @@ def stage(source, passive, shadow, layer=3):
                                 return replacement'''
     replacement = anchor + "\n" + indent(dedent(apply).replace("HOLDOUT_PAGED_REFS", reference), whitespace).rstrip()
     editable = replace(editable, anchor, replacement)
-    text = editable if layer == 3 else prefix + "\ndef observe_successor_attention" + editable
+    text = editable if layer == 3 else prefix + helper + editable
     text += f"\n{reference} = {refs!r}\n"
     compile(text, str(source), "exec")
     return text
@@ -70,5 +71,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "passive", "shadow"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 11), default=3)
     print(stage(**vars(parser.parse_args())), end="")

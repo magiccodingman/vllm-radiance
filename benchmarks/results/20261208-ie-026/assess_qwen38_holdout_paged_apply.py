@@ -34,6 +34,11 @@ def grade(root, serial, shadow, frozen, *, layer=3):
         if layer == 7:
             require(read_stage(root, "mtp", rank, start=12)
                     == read_stage(frozen, "mtp", rank, start=12), "prior layer-three paged receipt changed")
+        if layer == 11:
+            for prior_layer in (None, 7):
+                require(read_stage(root, "mtp", rank, start=12, layer=prior_layer)
+                        == read_stage(frozen, "mtp", rank, start=12, layer=prior_layer),
+                        "prior paged receipt changed")
         core = live["core"]
         require({key: val for key, val in core.items() if key != "applied"} == expected["core"]
                 and live["qkv"] == expected["qkv"]
@@ -81,5 +86,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "shadow", "frozen"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 11), default=3)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
