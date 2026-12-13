@@ -1,0 +1,205 @@
+{
+  "scope": "isolated M128 GPU-event timings, no serving or TP collective",
+  "ranks": [
+    {
+      "rank": 0,
+      "device": "AMD Radeon AI PRO R9700",
+      "panels": [
+        {
+          "site": "hc-down",
+          "shape": [
+            128,
+            8192,
+            256
+          ],
+          "stock_output_width": 272,
+          "stock_ms": [
+            0.025919999927282333,
+            0.056699998676776886,
+            0.047029998153448105,
+            0.047141000628471375,
+            0.04628099873661995
+          ],
+          "stock_median_ms": 0.047029998153448105,
+          "candidates": [
+            {
+              "policy": "exact-two-limb-k128",
+              "exact": true,
+              "output_sha256": "41e937353dd09a55851f5f0ba2183302126a263fb2f976d5cd176f23cf96298e",
+              "workspace_bytes": 41943040,
+              "milliseconds": [
+                2.3012030124664307,
+                2.0640010833740234,
+                2.0367400646209717,
+                2.013000011444092,
+                1.9907000064849854
+              ],
+              "median_ms": 2.0367400646209717
+            },
+            {
+              "policy": "exact-fused-span63",
+              "exact": true,
+              "output_sha256": "41e937353dd09a55851f5f0ba2183302126a263fb2f976d5cd176f23cf96298e",
+              "workspace_bytes": 0,
+              "milliseconds": [
+                9.027900695800781,
+                8.981220245361328,
+                8.820089340209961,
+                8.76048755645752,
+                8.767348289489746
+              ],
+              "median_ms": 8.820089340209961
+            }
+          ]
+        },
+        {
+          "site": "shared-gate-up",
+          "shape": [
+            128,
+            2048,
+            512
+          ],
+          "stock_output_width": 512,
+          "stock_ms": [
+            0.0552700012922287,
+            0.04193999990820885,
+            0.04123099893331528,
+            0.033969998359680176,
+            0.03412000089883804
+          ],
+          "stock_median_ms": 0.04123099893331528,
+          "candidates": [
+            {
+              "policy": "exact-certified-nine-k128",
+              "exact": true,
+              "output_sha256": "54444a3b4448ec66cf8490a62e1b65df0f6a9de2a045feb83fa20df163b9c7e6",
+              "workspace_bytes": 4488196,
+              "milliseconds": [
+                0.2823620140552521,
+                0.1020210012793541,
+                0.10092099756002426,
+                0.09804099798202515,
+                0.09160099923610687
+              ],
+              "median_ms": 0.10092099756002426
+            },
+            {
+              "policy": "exact-fused-span63",
+              "exact": true,
+              "output_sha256": "54444a3b4448ec66cf8490a62e1b65df0f6a9de2a045feb83fa20df163b9c7e6",
+              "workspace_bytes": 0,
+              "milliseconds": [
+                0.8638880252838135,
+                0.820277988910675,
+                0.8098179697990417,
+                0.8040480017662048,
+                0.8007680177688599
+              ],
+              "median_ms": 0.8098179697990417
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "device": "AMD Radeon AI PRO R9700",
+      "panels": [
+        {
+          "site": "hc-down",
+          "shape": [
+            128,
+            8192,
+            256
+          ],
+          "stock_output_width": 272,
+          "stock_ms": [
+            0.025919999927282333,
+            0.05962099879980087,
+            0.04682999849319458,
+            0.045239999890327454,
+            0.04505100101232529
+          ],
+          "stock_median_ms": 0.045239999890327454,
+          "candidates": [
+            {
+              "policy": "exact-two-limb-k128",
+              "exact": true,
+              "output_sha256": "41e937353dd09a55851f5f0ba2183302126a263fb2f976d5cd176f23cf96298e",
+              "workspace_bytes": 41943040,
+              "milliseconds": [
+                2.3287360668182373,
+                2.0691230297088623,
+                2.0407729148864746,
+                2.0265820026397705,
+                1.9759819507598877
+              ],
+              "median_ms": 2.0407729148864746
+            },
+            {
+              "policy": "exact-fused-span63",
+              "exact": true,
+              "output_sha256": "41e937353dd09a55851f5f0ba2183302126a263fb2f976d5cd176f23cf96298e",
+              "workspace_bytes": 0,
+              "milliseconds": [
+                8.723326683044434,
+                8.636615753173828,
+                8.63228702545166,
+                8.648536682128906,
+                8.63405704498291
+              ],
+              "median_ms": 8.636615753173828
+            }
+          ]
+        },
+        {
+          "site": "shared-gate-up",
+          "shape": [
+            128,
+            2048,
+            512
+          ],
+          "stock_output_width": 512,
+          "stock_ms": [
+            0.04846100136637688,
+            0.036070000380277634,
+            0.028680000454187393,
+            0.02868100069463253,
+            0.02879999950528145
+          ],
+          "stock_median_ms": 0.02879999950528145,
+          "candidates": [
+            {
+              "policy": "exact-certified-nine-k128",
+              "exact": true,
+              "output_sha256": "344844879f2e4f71f2a42c496e851ccef1459ae13ff2a5f7dfd13b4d3c7e85d8",
+              "workspace_bytes": 4488196,
+              "milliseconds": [
+                0.11799100041389465,
+                0.08883100003004074,
+                0.08675999939441681,
+                0.08244100213050842,
+                0.08062099665403366
+              ],
+              "median_ms": 0.08675999939441681
+            },
+            {
+              "policy": "exact-fused-span63",
+              "exact": true,
+              "output_sha256": "344844879f2e4f71f2a42c496e851ccef1459ae13ff2a5f7dfd13b4d3c7e85d8",
+              "workspace_bytes": 0,
+              "milliseconds": [
+                0.8417900204658508,
+                0.8261989951133728,
+                0.8182899951934814,
+                0.8138089776039124,
+                0.8096089959144592
+              ],
+              "median_ms": 0.8182899951934814
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

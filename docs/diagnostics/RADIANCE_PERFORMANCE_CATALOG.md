@@ -1630,3 +1630,25 @@ or quantify the effect on request latency. Keep this geometry as a
 regression panel for row placement. Reproduce with the exact image and
 paired-admission driver linked from the review ledger.
 [Relocation receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-both-slots.json)
+
+### Exact packed-backend screen on authenticated held-out projection inputs
+
+The screen at `89b8fdf3` used image
+`sha256:33dfb4acd3ce9e12da90042d1a7b91b90b95f79df1807ddd0db70bd96e693f6f`
+and the sealed layer-0 M128 operands on both physical R9700s.
+For K8192/N256 HC-down, exact tiled took 2.037–2.041 ms and
+exact fused 8.637–8.820 ms. Stock took 0.045–0.047 ms with
+N272, including the injection and padding columns. For K2048/N512
+shared gate/up, the staged certificate took 0.087–0.101 ms,
+exact fused 0.810–0.818 ms and stock 0.029–0.041 ms. Each exact
+output matched the independent checkpoint-backed BF16 reference
+on each rank. The receipts retain individual GPU-event samples and
+workspace estimates. The container recorded the ROCm queue fallback
+under profiling. These isolated timings exclude serving,
+communication and one-time plan creation. The screened HC-down
+implementations are too expensive to nominate as default serving
+kernels on this evidence. Retain exact tiled and staged as reference
+backends for their respective descriptors. Reproduce via
+`screen_grouped_exact_backends.py HC_CAPTURE SHARED_CAPTURE CHECKPOINT`
+in the pinned image under the sequential experiment lease.
+[Hardware receipt](../../benchmarks/results/20261208-ie-026/grouped-exact-backend-screen.json)
