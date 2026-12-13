@@ -1,4 +1,4 @@
-"""Extend the sealed single-row convolution repair to the held-out layer-two site."""
+"""Extend the sealed single-row convolution repair to the authenticated held-out site."""
 
 import argparse
 import ast
@@ -9,27 +9,33 @@ from stage_qwen38_holdout_conv_live import contract
 from stage_qwen38_holdout_recurrent import replace
 
 
-SOURCE = "f0907d54890794420bae119f36c96c2f3bdbf13165d4cd843d2945988d2246d3"
+SOURCES = {
+    2: ("f0907d54890794420bae119f36c96c2f3bdbf13165d4cd843d2945988d2246d3", (0, 1), 1),
+    4: ("3ba4aaf60096148309093a58db4b1f1ab0139010563bc077a7d46dd2c9e82693", (0, 1, 2), 2),
+}
 
 
-def stage(source, capture, replay):
+def stage(source, capture, replay, layer=2):
+    if layer not in SOURCES:
+        raise ValueError("unsupported held-out convolution layer")
+    pin, previous, previous_capture = SOURCES[layer]
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != SOURCE:
+    if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out serial joint source drifted")
     text = raw.decode()
     prefix = "            expected = "
     suffix = '[frame["layer"]][rank]'
     old, = (line for line in text.splitlines() if line.startswith(prefix) and line.endswith(suffix))
     refs = ast.literal_eval(old.removeprefix(prefix).removesuffix(suffix))
-    if set(refs) != {0, 1}:
+    if set(refs) != set(previous):
         raise ValueError("prior convolution sites drifted")
-    refs[2] = contract(capture, replay, layer=2)
+    refs[layer] = contract(capture, replay, layer=layer)
     text = replace(text, old, prefix + repr(refs) + suffix)
-    text = replace(text, 'frame["layer"] in (0, 1) and frame["positions"] == [12]',
-                   'frame["layer"] in (0, 1, 2) and frame["positions"] == [12]')
-    # Observe the new recurrence boundary without extending the layer 0/1 substitutions.
-    text = replace(text, 'frame.get("layer") == 1 and frame["states"].get("heldout_conv_applied")',
-                   'frame.get("layer") == 2 and frame["states"].get("heldout_conv_applied")')
+    serial_scope = 'frame["layer"] in {} and frame["positions"] == [12]'
+    text = replace(text, serial_scope.format(previous), serial_scope.format((*previous, layer)))
+    # Capture native serial recurrence at the new site after applying convolution only.
+    recurrence_scope = 'frame.get("layer") == {} and frame["states"].get("heldout_conv_applied")'
+    text = replace(text, recurrence_scope.format(previous_capture), recurrence_scope.format(layer))
     ast.parse(text)
     return text
 
@@ -38,4 +44,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "capture", "replay"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=tuple(SOURCES), default=2)
     print(stage(**vars(parser.parse_args())), end="")
