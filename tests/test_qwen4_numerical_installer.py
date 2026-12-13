@@ -316,3 +316,57 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
                 load({"0": sites}, "0")
             with self.assertRaisesRegex(ValueError, "pinned projection weights"):
                 load({"0": sites, "1": sites}, "1")
+
+
+class CertifiedRowTilingTests(unittest.TestCase):
+    def test_tail_and_workspace_bound_preserve_focal_row_order(self):
+        import os
+
+        import numpy as np
+
+        class Buffer:
+            def __init__(self, values):
+                self.values = values
+
+            def __len__(self):
+                return len(self.values)
+
+            def __getitem__(self, rows):
+                return Buffer(self.values[rows])
+
+            def copy_(self, other):
+                self.values[:] = other.values
+
+            def numel(self):
+                return self.values.size
+
+            def element_size(self):
+                return self.values.itemsize
+
+        row_counts = []
+
+        def tile(inputs, weight):
+            row_counts.append(len(inputs))
+            result = Buffer(inputs.values @ weight.values.T)
+            return result, float(len(inputs)), len(inputs) * 20
+
+        path = PATH.with_name("radiance_certified_prefill.py")
+        function, = (node for node in ast.parse(path.read_text()).body
+                     if isinstance(node, ast.FunctionDef) and node.name == "prepared_rows")
+        scope = dict(os=os, prepared_tile=tile, torch=SimpleNamespace(
+            empty_like=lambda output: Buffer(np.empty_like(output.values))))
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"), scope)
+        inputs = Buffer(np.arange(770).reshape(385, 2))
+        weights = Buffer(np.arange(6).reshape(3, 2))
+        output = Buffer(np.empty((385, 3), dtype=np.int64))
+        flag = "RADIANCE_CERTIFIED_PREFILL_ROW_TILES"
+        with patch.dict(os.environ, {flag: "0"}):
+            baseline, _, _ = scope["prepared_rows"](inputs, weights, output)
+        self.assertEqual(row_counts, [385])
+        row_counts.clear()
+        with patch.dict(os.environ, {flag: "1"}):
+            actual, elapsed, peak = scope["prepared_rows"](inputs, weights, output)
+        self.assertEqual(row_counts, [128, 128, 128, 1])
+        np.testing.assert_array_equal(actual.values, baseline.values)
+        self.assertEqual(elapsed, 385)
+        self.assertEqual(peak, 128 * 20 + actual.values.nbytes)
