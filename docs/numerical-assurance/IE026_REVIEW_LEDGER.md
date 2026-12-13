@@ -3088,3 +3088,12 @@ controls localization. Both grouped peers and the short-peer
 control stayed exact. All 32 selected focal scores still differ
 from the candidate's solo arm, with a 0.001004 maximum absolute
 difference. Focal tokens, text, and finish reason matched.
+
+The [layer-seven MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-capture.json)
+preserved all six frozen wires and both QSA and decoder histories.
+Across both matched repeats and ranks, equal operands reached the
+router, shared-down and shared scalar gate. Their outputs differed
+in 23, 34 and one block respectively. Shared gate/up remained exact.
+The experts and final MoE output differed in 31 blocks. The
+checkpoint-backed inventory will determine which stock projections
+replay and which qualify for an independent exact arithmetic check.
