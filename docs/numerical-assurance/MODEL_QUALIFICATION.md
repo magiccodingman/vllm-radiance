@@ -1130,3 +1130,25 @@ the differences between stock and certified prefill. The original
 runner's pinned assessor failed to normalize rank keys after reading
 JSON. The corrected assessor verified the retained capture without
 rerunning inference.
+
+### Grouped Qwen4 prefill qualification boundary
+
+The opt-in TP2 package now has stable scheduler-owned focal placement
+for fresh, complete eager prefills. The 15-token solo and two-request
+controls matched within each mode. At 128 input tokens, the two
+certified projections independently matched their numerical reference
+while the full response scores still varied with batch shape. The
+peer response stayed exact. See the [short witness](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-solo-parity.json)
+and [held-out counterexample](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-heldout128.json).
+
+The held-out diagnostic isolated three distinct projection sites:
+layer-zero HyperConnection down, layer-zero shared-expert gate/up,
+and layer-one PLE KV. Each had identical operands and unequal stock
+results between M128 and M256. Sealed exact substitutions preserved
+unchanged peer responses and restored the corresponding local
+boundaries. Greedy tokens still differed in the final integrated
+diagnostic. These substitutions establish causal evidence at their
+measured sites. Serving promotion still requires matched token and
+score evidence under normal admission, graph replay, cache
+restoration, speculative verification, and sustained workload gates.
+[Joint PLE replay](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-causal.json)
