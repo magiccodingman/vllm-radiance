@@ -77,6 +77,27 @@ routed contribution itself, retain its output before addition at the runner
 tuple-unpack or native weighted scatter return. Subtracting the shared branch
 from an already rounded sum cannot recover the original BF16 words.
 
+## Layer-seven MoE after exact attention and MLP inputs
+
+The [QKV substitution](../../benchmarks/results/20261208-ie-026/a12-layer7-qkv-candidate.json)
+closed the full layer-seven QSA output. The
+[MLP HyperConnection substitution](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-candidate.json)
+then closed the full MLP input. The
+[MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-capture.json)
+and [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-replay.json)
+identified independent router, shared-down, and scalar-gate differences
+on equal operands. The scalar gate differs here even though it was
+invariant at layer four. Carry the scalar gate as a separate descriptor
+when extending model coverage.
+
+The [joint serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-joint-noop.json)
+validated both rank plans and all six frozen responses. Its grouped
+scalar-gate plan has zero writes because stock already matches the
+independent rounding for those coordinates. Validate packed input and
+stock and canonical output digests even when there are no updates.
+The no-op covers only this pinned M2164/M2292 witness and its M2168
+control.
+
 ## Qwen3.8 convolution across GDN layers
 
 At the marked position-15 row, [layer 1](../../benchmarks/results/20261208-ie-026/qwen38-pos15-layer1-probe.json)
