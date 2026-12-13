@@ -47,6 +47,10 @@ def grade(root, serial, verifier, *, layer=5):
     for rank in (0, 1):
         for role, frozen in (("control", serial), ("mtp", verifier)):
             names = (f"rank{rank}.jsonl", f"layers-rank{rank}.jsonl", f"gdn{layer}-rank{rank}.jsonl")
+            if layer == 8 and role == "mtp":
+                # The frozen verifier did not observe this GDN site. Authenticate
+                # the new private data against its new site trace below.
+                names = names[:2]
             paths = [Path(f"{role}.json"), *(Path("capture") / role / name for name in names)]
             require(all((root / file).read_bytes() == (frozen / file).read_bytes() for file in paths),
                     f"{role} observer fidelity changed on rank {rank}")
