@@ -4124,6 +4124,26 @@ arithmetic difference and a difference inherited from an earlier
 site. The position-16 parity result applies within its recorded row
 and boundaries, and the position-12 result has its own full-logit gate.
 
+
+The held-out position-12 receipts distinguish the matched-input
+recurrence defect from downstream divergence. Counts below are BF16
+output words out of 3,072 per rank, after the convolution correction.
+Both ranks match the effective recurrence operands and entry state
+at each site.
+
+| GDN layer | Rank 0 differing words | Rank 1 differing words | First unequal decoder layer after both corrections | Full logits |
+| --- | ---: | ---: | ---: | --- |
+| 8 | 509 | 685 | 9 | Differ |
+| 9 | 522 | 627 | 10 | Differ |
+| 10 | 421 | 647 | 11 | Differ |
+| 12 | 399 | 815 | 13 | Differ |
+
+These results support reusing the same convolution and recurrence
+comparators across compatible GDN sites. The effective operands at
+later layers can still change with upstream corrections. Keep
+per-site operand and state checks, plus the independent attention
+and full-logit controls, when widening the trial.
+
 The [live layer-ten convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-live-conv.json)
 matched the verifier's convolution output. Recurrence inputs and entry
 state matched on both ranks. Native recurrence still differed by 421
