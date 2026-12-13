@@ -44,7 +44,7 @@ def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_
                                    serial_site["convolution_operands"] == verifier_site["convolution_operands"]
                                )))
         if private_convolution:
-            from assess_qwen38_conv_arithmetic import capture_path, compare
+            from assess_qwen38_conv_arithmetic import capture_path, compare_operands, digest, load
 
             for site in results:
                 layer = site["layer"]
@@ -53,7 +53,13 @@ def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_
                     relative = Path("capture") / role / f"gdn{layer}-rank{rank}.jsonl"
                     require((captured / relative).read_bytes() == (frozen / relative).read_bytes(),
                             f"{role} layer {layer} frozen GDN trace changed on rank {rank}")
-                site["private_convolution"] = compare(root, rank, 12, layer=layer)
+                serial_entry, serial_output = load(root, "control", rank, 12, layer=layer)
+                verifier_entry, verifier_output = load(root, "mtp", rank, 12, layer=layer)
+                site["current_operand_exact"] = digest(serial_entry["current"]) == digest(verifier_entry["current"])
+                if site["current_operand_exact"]:
+                    site["private_convolution"] = compare_operands(
+                        serial_entry, serial_output, verifier_entry, verifier_output, rank, 12,
+                    )
                 site["capture_hashes"] = {
                     role: sha256(capture_path(root / "capture" / role, layer, rank, 12).read_bytes()).hexdigest()
                     for role, _, _ in arms

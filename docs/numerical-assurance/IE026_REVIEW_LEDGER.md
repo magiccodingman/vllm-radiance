@@ -4033,3 +4033,11 @@ Layer 10 already receives a different module input, although its
 consumed convolution operands still match. The experimental endpoint
 passed restoration and the lease was released. The CPU grader needed
 its existing stager import and was rerun against the saved captures.
+
+The [paired private operand capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-10-operands.json)
+distinguishes the consumed current value from the history, weight and
+bias fingerprints. Layer 9 matched every operand and differed at 2,662
+and 2,674 BF16 words. Layer 10 matched history, weight and bias, but its
+current value differed on both ranks. The initial CPU grade correctly
+rejected that comparison. The revised grader preserves both findings
+and admits only layer 9 to the isolated same-operand replay.
