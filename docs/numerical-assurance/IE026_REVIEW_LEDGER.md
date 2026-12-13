@@ -3747,3 +3747,21 @@ intervention attempt. The corrected stager inserts the call between
 the packed capture and KV output observer. The retry preflight checked
 the generated AST for the call and its position, and the result grader
 requires all 18 substitution receipts.
+
+The [linked PLE reference replay](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-causal.json)
+passed all 18 substitution guards and preserved all six peer responses.
+With the layer-0 corrections retained, solo and grouped execution
+matched through the PLE output. The first remaining difference was
+layer-1 attention input on both ranks and at both offsets. All three
+modes still chose different solo and grouped greedy tokens. The stock
+downstream arm also lost the prior same-token result after exact PLE
+substitution. The canonical arithmetic is validated at this isolated
+site and still fails the integrated contract.
+
+The Qwen3.8 held-out joint GDN evidence has a distinct open boundary
+between the matching layer-one GDN return and the decoder layer output.
+It provides a useful cross-generation comparison for separating
+projection batch sensitivity from recurrent-state repair. Preserve
+the verified joint GDN intervention and its frozen verifier wire.
+Capture the residual, post-attention normalization and MLP boundaries
+before choosing any new Qwen3.8 intervention.
