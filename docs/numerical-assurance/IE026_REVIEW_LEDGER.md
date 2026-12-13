@@ -3783,3 +3783,14 @@ operands without inferring equality across witnesses.
 The corrected serial and frozen native MTP captures retained their archived wire behavior. The hidden operand, residual, and weight words match on both ranks. The added residual matches too. Exactly one normalized BF16 word per rank differs at M=4 versus M=1. The position-17 replay tool now accepts these paired private captures directly. Its installed native IR control reproduced the discrepancy, including when the focal row moved to the end of the original packet. Explicit and fixed-row FP32 repeated the difference. Explicit and fixed-row FP64 matched the CPU high-precision reference over the complete exercised panels on both ranks, including the eight-row extension. The rounded-residual negative changed 2,791 focal words.
 
 The supported conclusion is an independent normalization defect on this held-out witness and a reusable isolated FP64 comparator. No scoped serving substitution or integrated parity has been established here. See [the raw numerical and timing receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-replay.json).
+
+The [live held-out normalization intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-causal.json)
+restored the serial MLP input and output on both ranks. The two unmarked
+wires, scheduler counts, initial trace, peer normalization rows and
+returned residual passed the frozen checks. Layer 2 is now the first
+unequal decoder layer on both ranks. Its GDN input, QKVZ, B/A and
+convolution history, weight and bias fingerprints match the serial
+arm. The first measured unequal operation is the split convolution,
+which points back to the previously qualified convolution replay
+method. Full logits remain unequal. The original experimental
+endpoint passed restoration and the lease was released.

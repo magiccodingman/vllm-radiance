@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 from assess_qwen38_decoder_prefix import normalized_frame, read_frames
+from assess_qwen38_gdn0 import rows as gdn_rows
 from assess_qwen38_holdout_decoder import require
+from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_holdout_mlp_bridge import ORDER, focal, read
 from assess_qwen38_native_verifier import load_steps
 
@@ -65,7 +67,23 @@ def grade(root, reference):
                 "upstream layer or embedding changed")
         unequal = [layer for layer, value in candidate_frame["layers"].items()
                    if value != serial_frame["layers"][layer]]
+        sites = [selected_sites(gdn_rows(path, mode, rank, layer=2)[1], 12)
+                 for path, mode in arms]
+        require(all(set(STAGES).issubset(site) for site in sites), "incomplete layer-two GDN trace")
+        stage_exact = {stage: sites[2][stage] == sites[0][stage] for stage in STAGES}
+        conv_operands = [site["convolution_operands"] for site in sites]
+        require(all(len(values) == 3 for values in conv_operands),
+                "incomplete layer-two convolution operands")
         report.append(dict(rank=rank, position=12,
+                           layer_two_convolution_operands_exact={
+                               key: a == b for key, a, b in
+                               zip(("history", "weight", "bias"), conv_operands[0],
+                                   conv_operands[2], strict=True)},
+
+                           layer_two_gdn_exact=stage_exact,
+                           first_unequal_gdn_stage=next(
+                               (stage for stage in STAGES if not stage_exact[stage]), None),
+
                            mlp_input_exact=observed["mlp-input"] == serial["mlp-input"],
                            mlp_output_exact=observed["mlp-output"] == serial["mlp-output"],
                            first_unequal_layer=unequal[0] if unequal else None,
