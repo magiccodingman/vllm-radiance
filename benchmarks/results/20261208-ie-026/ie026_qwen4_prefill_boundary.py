@@ -884,7 +884,7 @@ def moe_history_trace(block, positions, *, layer=0, heldout=False):
         path = root / f"layer{layer}-moe-rank-{rank}.jsonl"
         seen = set()
 
-        def tap(stage, value, *, operand=False):
+        def tap(stage, value, *, operand=False, extra=None):
             if stage in seen or len(seen) >= 14 or value.shape[0] != rows:
                 raise ValueError("invalid MoE trace event or row geometry")
             seen.add(stage)
@@ -899,6 +899,8 @@ def moe_history_trace(block, positions, *, layer=0, heldout=False):
                 record["focal_start"] = start
             elif capture and stage == "shared-gate-input":
                 record["packed_sha256"] = mix_digest(value)
+            if extra is not None:
+                record.update(extra)
             with path.open("a") as out:
                 print(json.dumps(record, sort_keys=True), file=out)
 
@@ -926,7 +928,22 @@ def moe_history_trace(block, positions, *, layer=0, heldout=False):
                             print(json.dumps({"rank": rank, "stage": stage, "dtype": str(weight.dtype),
                                               "shape": list(weight.shape), "stride": list(weight.stride()),
                                               "sha256": mix_digest(weight)}, sort_keys=True), file=out)
-                tap(stage, linear)
+                extra = None
+                if (heldout and stage == "shared-gate_up_proj"
+                        and os.getenv("RADIANCE_GROUPED_HELDOUT_SHARED_CAPTURE") == "1"):
+                    operands = args[:1] or tuple(value for value in kwargs.values() if torch.is_tensor(value))
+                    operand, = operands
+                    weight = module.weight
+                    if (operand.shape != (rows, 2048) or linear.shape != (rows, 512)
+                            or weight.shape != (512, 2048) or weight.dtype != torch.bfloat16
+                            or not weight.is_contiguous()):
+                        raise ValueError("held-out shared gate/up descriptor differs")
+                    extra = dict(
+                        operand=retain_packed_bf16(root, operand, rank, case, "input", prefix="heldout-shared"),
+                        projection=retain_packed_bf16(root, linear, rank, case, "output", prefix="heldout-shared"),
+                        weight_sha256=mix_digest(weight),
+                    )
+                tap(stage, linear, extra=extra)
                 if substitute:
                     intervene_moe_projection(root, stage, module, operand, linear, rank, rows, start, layer=layer)
             return observe

@@ -3688,3 +3688,13 @@ and exposes a separate MLP difference. The sealed replacement is a
 diagnostic, not a qualified live implementation. Reuse the existing
 layer-0 MoE branch taps to separate the router, shared expert and
 routed expert before choosing another intervention.
+
+The [held-out MoE branch trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-moe-branches.json)
+matched the causal run's responses. Layer-0 MoE input, router output and
+shared-expert gate matched at both offsets on both ranks. The shared
+gate/up projection is the first observed differing tensor on the
+shared branch. Shared down projection and shared-expert output differ
+downstream. Routed-expert arithmetic was not observed. This differs
+from the earlier large-prefill witness and requires a separate
+checkpoint-backed comparison of the shared gate/up operation before
+testing a repair.
