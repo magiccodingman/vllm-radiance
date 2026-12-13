@@ -3235,3 +3235,9 @@ on both ranks. Shared gate/up and the scalar gate matched exactly.
 The final MLP output differed in 31 blocks. This independently
 reproduces two projection failure mechanisms at a new site and
 narrows the checkpoint-backed replay to the router and shared-down.
+
+The [layer-eight checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-replay.json)
+reproduced all captured stock projection cases on both ranks. The
+bounded exact plans cover the router and shared-expert down
+projection at both matched geometries. The scalar gate was
+stock-invariant, so it needs no substitution for this witness.
