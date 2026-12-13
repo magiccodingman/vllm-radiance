@@ -1602,3 +1602,16 @@ rank and layout. These are isolated GPU-event timings. Retain the
 route as a numerical comparator for the authenticated descriptor.
 [Checkpoint-backed replay and timing receipt](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-native.json)
 at `6bf25ec5`.
+
+### Layer-twelve MLP HyperConnection up projection
+
+The checkpoint-backed partitioned exact comparator took 6.929–7.349 ms
+median versus 0.149–0.160 ms for paired stock on the two ai-deploy
+R9700s at M2164 and M2292. It passed 1,456 disputed and 64 held-out
+word checks per rank and layout and matched the focal output across
+both layouts and row permutations. This is an isolated arithmetic
+baseline for evaluating faster exact routes. The repeated cost across
+attention and MLP descriptors makes serving overhead a separate
+qualification gate.
+[Replay and raw timing receipts](../../benchmarks/results/20261208-ie-026/a12-layer12-mlp-hcup-native.json)
+at `85deb48e`.
