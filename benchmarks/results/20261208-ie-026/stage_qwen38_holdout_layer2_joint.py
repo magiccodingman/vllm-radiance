@@ -13,6 +13,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 SOURCES = {
     2: ("44b0b6858ed03324df63f45d7c579cfdfb20580d30bc6def51f6b1c8a2ebc918", (0, 1)),
+    5: ("239f87cb965f74ff3c241336364eeea5513d7279262436bcc9fc8e423bb76b83", (0, 1, 2, 4)),
     4: ("4503ecf06a5f48850530ac8edcf6815e398e95f546edd1e4009d1bdcc1a7e299", (0, 1, 2)),
 }
 
@@ -25,16 +26,20 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
     if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out convolution source drifted")
     receipt = json.loads((native / "native.json").read_bytes())
-    if layer == 4 and serial is None:
-        raise ValueError("layer four requires the authenticated serial run")
-    state_path = (serial / "layer4-grade.json" if layer == 4
-                  else verifier / "state-assessment.json").resolve()
+    if layer in (4, 5) and serial is None:
+        raise ValueError("this layer requires the authenticated serial run")
+    state_path = {
+        2: verifier / "state-assessment.json",
+        4: serial / "layer4-grade.json" if serial else None,
+        5: serial / "layer5-live-grade.json" if serial else None,
+    }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
-    if layer == 4:
-        captured_rows = json.loads((verifier / "layer4-assessment.json").read_text())["rows"]
+    if layer in (4, 5):
+        name, rows_key = ("layer4-assessment.json", "rows") if layer == 4 else ("layer5-grade.json", "ranks")
+        captured_rows = json.loads((verifier / name).read_text())[rows_key]
         if state["reused_verifier"] != verifier.name or frozen.resolve() != verifier.resolve():
-            raise ValueError("wrong retained layer-four verifier")
+            raise ValueError("wrong retained verifier")
         captures = {
             row["rank"]: row["verifier_recurrence_capture"] for row in captured_rows
         }
