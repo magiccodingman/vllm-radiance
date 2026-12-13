@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import stat
 
@@ -26,6 +27,7 @@ def private_bytes(path, limit, *, size=None):
 def tensors(root, rank, sequence, rows, offset, weight_digest):
     owner = f"ie026-mhm-check-{sequence}"
     result = []
+    packed_digests = {}
     for field, width in (("normalized", 8192), ("packed_output", 272)):
         paths = list(root.glob(f"rank{rank}-cmpl-{owner}-0*-{field}.json"))
         if len(paths) != 1:
@@ -42,8 +44,9 @@ def tensors(root, rank, sequence, rows, offset, weight_digest):
         payload = private_bytes(path.with_suffix(".raw"), size, size=size)
         if sha256(payload).hexdigest() != receipt["sha256"]:
             raise ValueError(f"capture hash changed in {path.name}")
+        packed_digests[field] = receipt["sha256"]
         result.append(np.frombuffer(payload, dtype="<u2").reshape(rows, width)[offset:offset + 128])
-    return result
+    return (*result, packed_digests)
 
 
 def partition_counts(left, right):
@@ -51,7 +54,7 @@ def partition_counts(left, right):
             for name, band in PARTS.items()}
 
 
-def assess(root, model):
+def assess(root, model, plan_dir=None):
     prior = json.loads((root / "decoder-assessment.json").read_text())
     if (prior["run"] != root.name or prior["wires_exact"] is not True
             or len(prior["boundary_pairs"]) != 4
@@ -62,11 +65,12 @@ def assess(root, model):
     weight_digest = digest(weight)
     words = weight.view(__import__("torch").uint16).numpy()
     observations = []
+    cells = []
     reference = None
     inputs = None
     fallback = None
     for rank in (0, 1):
-        solo, stock = tensors(root / "capture", rank, 100, 128, 0, weight_digest)
+        solo, stock, solo_seal = tensors(root / "capture", rank, 100, 128, 0, weight_digest)
         if reference is None:
             inputs = solo
             tiles = list(certified_tiles(solo, words))
@@ -74,14 +78,25 @@ def assess(root, model):
             fallback = sum(count for _, _, count in tiles)
         if not np.array_equal(inputs, solo):
             raise ValueError("replicated solo operands differ across ranks")
+        cells.append(dict(rank=rank, rows=128, offset=0, **solo_seal))
         for sequence, offset in ((2, 0), (5, 128)):
-            mixed, output = tensors(root / "capture", rank, sequence, 256, offset, weight_digest)
+            mixed, output, grouped_seal = tensors(root / "capture", rank, sequence, 256, offset, weight_digest)
             if not np.array_equal(mixed, solo):
                 raise ValueError("focal operand changed between solo and grouped")
+            cells.append(dict(rank=rank, rows=256, offset=offset, **grouped_seal))
             observations.append(dict(rank=rank, offset=offset,
                                      stock_solo_vs_grouped=partition_counts(stock, output),
                                      exact_vs_stock_solo=partition_counts(reference, stock),
                                      exact_vs_stock_grouped=partition_counts(reference, output)))
+    if plan_dir is not None:
+        plan_dir.mkdir(mode=0o700, exist_ok=False)
+        candidate = reference[:, PARTS["low_rank"]].copy().tobytes()
+        manifest = dict(source=root.name, weight_sha256=weight_digest,
+                        exact_low_rank_sha256=sha256(candidate).hexdigest(), cells=cells)
+        for name, payload in (("low-rank.raw", candidate), ("plan.json", json.dumps(manifest).encode())):
+            fd = os.open(plan_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as file:
+                file.write(payload)
     return dict(run=root.name, packed_weight_sha256=weight_digest, components=components,
                 exact_reference_sha256=sha256(reference.tobytes()).hexdigest(),
                 exact_reference_words=reference.size, integer_fallback_words=fallback,
@@ -92,5 +107,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("model", type=Path)
+    parser.add_argument("--plan-dir", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.root, args.model), indent=2))
+    print(json.dumps(assess(args.root, args.model, args.plan_dir), indent=2))
