@@ -3720,3 +3720,12 @@ serving parity remains open. The two independently actionable
 descriptors now have captured operand/weight references. Screen the
 existing exact backends on both descriptors before extending the live
 policy beyond the sealed diagnostic.
+
+The [layer-one PLE bridge trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-bridge.json)
+preserved the joint-correction responses exactly. The tensor entering
+PLE matched across solo and grouped arms. The PLE result was the first
+changed boundary on both ranks and at both offsets, before the
+attention HyperConnection. The subsequent guarded trace uses the same
+verified PLE source as the earlier long-prefill investigation and adds
+bounded fingerprints for token IDs, lookup, dequantization, KV
+projection, gate and short convolution on the 128-token witness.
