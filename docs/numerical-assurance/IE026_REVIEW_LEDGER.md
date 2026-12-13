@@ -36,7 +36,10 @@ reports a conflict against the older cached MR head
 Draft status has been restored. Review must use the verified source
 revision until the MR head and its associated checks agree.
 
-The current cross-generation checkpoint is [IE-026-R62](https://docs.google.com/document/d/1HvrbDoF_HIVhlDLeleETstlYsvhJknEU/edit).
+The current cross-generation checkpoint is
+[IE-026-R63](https://docs.google.com/document/d/1h-aZiOo5E3tLJ2nVwowb2m7lbW6BZcLy/edit).
+The prior [IE-026-R62 checkpoint](https://docs.google.com/document/d/1HvrbDoF_HIVhlDLeleETstlYsvhJknEU/edit)
+recorded parity through layer 8.
 The Qwen3.8 held-out position-12 [joint live trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-joint-live.json)
 matches through layer 8 and still differs at layer 9 and full logits.
 The [layer-nine native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-native-conv.json)
