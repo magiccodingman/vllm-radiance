@@ -3151,3 +3151,11 @@ passed six waves per rank. It preserved the frozen decoder and
 wire records, the held-out bypass, and the preceding layer-seven
 MoE and QSA traces. The focal-only comparator can be tested after
 verified endpoint restoration.
+
+The [layer-eight attention HC-up substitution](../../benchmarks/results/20261208-ie-026/a12-layer8-attention-hcup-candidate.json)
+restored the complete GDN input in both matched mixed waves on both
+ranks. The GDN output is the first full-history difference, in all
+34 blocks. Peer and short-peer wire controls passed. Focal tokens,
+text and finish reason agree, with all 32 selected scores still
+different and maximum absolute difference 0.001656. This localizes
+the next check inside GDN on authenticated equal inputs.
