@@ -1,0 +1,39 @@
+# ATTENTION-PAGED-FIDELITY-001 — Qwen3.8 grouped attention and observer fidelity
+
+The Qwen3.8 FP8 TP2 eager held-out verifier at context position 12
+produced a different layer-3 attention-core output than serial decode.
+QKV projections, attention-core inputs, FP8 scales and the first 13
+logical cache entries agreed across both ranks. The paged single-row
+shadow returned the same focal output on both arms.
+
+The serial shadow process changed full-logit hashes at four positions
+on both ranks, including a position before the marked correction.
+Hidden values, decoder fingerprints and scored wire responses agreed.
+A sealed observer-off repeat and a passive-only repeat preserved every
+original logit hash. The experiment establishes the fidelity boundary
+for these observer configurations. The reason the serial shadow changed
+raw logits is unresolved.
+
+## Diagnostic procedure
+
+1. Freeze the input token history, graph mode, scheduler geometry, and
+   full-logit traces before adding any attention observer.
+2. Collect serial projection and attention fingerprints with passive
+   taps. Require exact wire, decoder, and full-logit agreement.
+3. Compare QKV and FP8 logical cache prefix against a grouped verifier
+   shadow whose frozen trace also passes. Keep rejected shadow traces
+   as diagnostic evidence and keep the strict gate.
+4. In an isolated causal test, guard the focal replacement by the
+   original grouped outputs, cache and serial reference. Check both
+   ranks, peer rows, preceding raw trace and unmarked responses.
+
+The scoped verifier replacement restored exact attention output and
+decoder parity through layer 3. The next mismatch occurred at the
+layer-4 GDN split convolution. Full-logit and serving qualification
+remain open. The verified scope is one held-out row on the pinned
+dual-R9700 image in the linked receipts.
+
+- [Rejected serial shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-attention-fidelity-stop.json)
+- [Observer-off repeat](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-observer-off-fidelity.json)
+- [Passive-only fidelity](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-passive-fidelity.json)
+- [Verifier-only causal test](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-paged-causal.json)

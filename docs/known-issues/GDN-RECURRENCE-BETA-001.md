@@ -77,3 +77,13 @@ separate passive observer for that row so the established position-14
 and position-15 wire controls remain reproducible. Compare the logical
 convolution history and the verifier's actual post-position-15 state
 before attributing any position-16 difference to recurrence arithmetic.
+
+The held-out position-12 results reproduced the matched-state signature
+at both [layer 2](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-recurrent-native.json)
+and [layer 4](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer4-recurrent-native.json)
+after correcting the independent split-convolution mismatch. The native
+verifier row entered with the serial state and reproduced the grouped
+output and next state on both ranks. The
+[layer-2 live R4D intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-joint-live.json)
+then restored the measured GDN stages and decoder boundary. These are
+descriptor- and witness-scoped results.
