@@ -3283,3 +3283,12 @@ capture omitted internal combine stages because the model-side
 observer did not forward layer-nine history into the combine hook.
 The harness now forwards that history and retains the strict stage
 inventory check. The first differing internal operation is still open.
+
+The [full layer-nine attention trace](../../benchmarks/results/20261208-ie-026/a12-layer9-attention-hc-capture.json)
+preserved the six frozen responses, the preceding MoE and GDN
+traces, and the decoder comparisons. In both matched repeats on
+both ranks, entry, pending operands, combine, normalization,
+down projection, and SiLU matched exactly. The up projection
+was the first unequal stage, in all 34 focal blocks. The combine
+output and GDN input differed in 33 blocks. This reproduces the
+attention HC-up failure family at layer nine with identical operands.
