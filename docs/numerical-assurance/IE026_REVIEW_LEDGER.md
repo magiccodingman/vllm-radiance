@@ -3518,3 +3518,32 @@ sealed the two affected sites and kept the scalar gate on stock.
 Treat the layer-eleven scalar-gate difference and layer-twelve identity
 as distinct checkpoints for the same operation family. The presence
 of one affected projection does not admit substitutions at its peers.
+
+The [layer-twelve joint MoE no-op](../../benchmarks/results/20261208-ie-026/a12-layer12-moe-noop.json)
+passed all six frozen responses and ten readbacks per rank. The
+[joint substitution](../../benchmarks/results/20261208-ie-026/a12-layer12-moe-candidate.json)
+equalized both effective projections and the final MoE output.
+The first remaining sampled difference is layer-thirteen attention
+input. All 32 selected-token logprobs still differed, with a maximum
+absolute difference of 0.00042325. The original experimental endpoint
+passed restoration checks and the lease was released.
+
+### Packaged concurrency admission
+
+The layer-eleven and layer-twelve interventions use sealed focal row
+placements and preserve peer controls. The installed certified prefill
+module still admits an exclusive marked request. Its weight cache is
+keyed by site name and the current manifest binds one loaded weight per
+site and rank. Extending that route to multiple checkpoint layers needs
+layer-specific weight identity. Extending it to concurrent requests
+also needs scheduler-owned row mapping and a verified cache producer
+contract. The focal placement and operand receipts in this ledger are
+experimental controls for those requirements.
+
+A useful first packaged discriminator would bind one verified
+descriptor to scheduler-owned focal rows and compare solo and grouped
+execution against the independent reference. Include a relocated
+focal request, unchanged peer output, foreign-owner and stale-producer
+negative controls, and a matched stock arm. This can test the packaged
+admission mechanism before adding more projection sites. Whole-model
+logprob, graph replay and performance gates remain open.
