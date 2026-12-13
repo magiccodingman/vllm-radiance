@@ -4126,3 +4126,10 @@ next state from the serial entry state on both ranks. The original
 endpoint passed restoration. The first joint staging attempt stopped
 before GPU admission because the grader path table lacked layer 10.
 The corrected stager uses the authenticated paired grade.
+
+The [joint layer-ten live run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-joint-live.json)
+matched all eight GDN stages and the recurrent next-state oracle on
+both ranks. Decoder equality extends through layer 10 on the held-out
+position-12 witness. Layer 11 is the first unequal decoder boundary
+and full logits still differ. The original endpoint passed restoration,
+admitting the passive full-attention capture at the next boundary.
