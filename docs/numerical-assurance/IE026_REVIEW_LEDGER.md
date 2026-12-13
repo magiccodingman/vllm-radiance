@@ -2490,3 +2490,13 @@ geometry as layer four, respectively 8192 × 2048 and 4096 × 2048 before
 TP sharding. The staging helper can enable bounded operand retention for
 a checkpoint-backed replay. Loaded TP shard identity and exact rounding
 remain to be verified for layer five.
+
+The [layer-five QKVZ capture verifier](../../benchmarks/results/20261208-ie-026/verify_layer5_qkvz_capture.py)
+compares the raw-capture run against both the passive GDN trace and the
+probe-off candidate. It authenticates all twelve packed inputs and the two
+native weight descriptors before replay. The
+[shared QKVZ replay](../../benchmarks/results/20261208-ie-026/replay_qkvz_family.py)
+reconstructs checkpoint rank shards, replays all six stock packed waves
+and checks focal history hashes. M2168 is kept as a stock replay control.
+Exact comparison and the independent integer-rounding panel use only the
+authenticated equal-input placements at M2164 and M2292.

@@ -164,10 +164,18 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
             raise ValueError("unexpected layer-four QKVZ panel")
         if geometry[3] == 2292:
             matched = tuple(range(6))
+    if layer == 5:
+        from assess_layer5_staged_live import SCHEDULE
+
+        if tuple(group["input"]["rows"] for group in groups) != tuple(rows for rows, _ in SCHEDULE):
+            raise ValueError("unexpected layer-five QKVZ panel")
+        matched = tuple(range(len(SCHEDULE)))
     for sample in matched:
         input_record, stock = (groups[sample][stage] for stage in ("input", "qkvz"))
         verified = verify_operand(captures, rank, sample, input_record, prefix=f"layer{layer}-gdn")
         rows = 2164 if sample < 3 else 2292
+        if layer == 5:
+            rows = SCHEDULE[sample][0]
         start = verified["focal_start"]
         if (verified["shape"] != [rows, 2048] or stock["rows"] != rows
                 or stock["dtype"] != "torch.bfloat16" or stock["row_shape"] != [6144]
@@ -180,6 +188,9 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
         for block in stock["history"]:
             if sha(output[block["start"]:block["stop"]]) != block["sha256"]:
                 raise ValueError(f"QKVZ checkpoint replay differs from frozen stock at sample {sample}")
+        reports.append({"sample": sample, "rows": rows, "focal_start": start, "exact_stock_replay": True})
+        if layer == 5 and rows == 2168:
+            continue  # Replay the short-peer stock control without asserting equal focal inputs.
         words = output.view(torch.int16)
         if baseline is None:
             baseline, focal_input = words, inputs
@@ -190,7 +201,6 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
         masks[rows] = words
         if certified_tiled and rows not in candidate_inputs:
             candidate_inputs[rows] = (cpu, start)
-        reports.append({"sample": sample, "rows": rows, "focal_start": start, "exact_stock_replay": True})
     mixed = masks[2292]
     coordinates = (baseline != mixed).nonzero()
     count = len(coordinates)
@@ -257,12 +267,14 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("captures", type=Path)
     parser.add_argument("--profile", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(2,4), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--matched-focal", action="store_true")
     parser.add_argument("--certified-tiled", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(4)
+    if args.layer == 5 and not args.matched_focal:
+        parser.error("layer-five replay uses the matched focal capture")
     if args.certified_tiled and not args.matched_focal:
         parser.error("--certified-tiled requires --matched-focal")
     if args.matched_focal:
