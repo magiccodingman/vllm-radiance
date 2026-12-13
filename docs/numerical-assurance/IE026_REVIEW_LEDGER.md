@@ -3226,3 +3226,12 @@ on both ranks. The first remaining full-history difference is
 the layer-eight MLP output, in 31 blocks per wave per rank.
 This identifies the next capture boundary. It does not qualify
 integrated parity.
+
+The [layer-eight MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-capture.json)
+preserved six frozen response wires and both ranks' decoder histories.
+With identical operands, the router and shared-expert down projection
+differed in 22 and 34 blocks respectively, in both matched repeats
+on both ranks. Shared gate/up and the scalar gate matched exactly.
+The final MLP output differed in 31 blocks. This independently
+reproduces two projection failure mechanisms at a new site and
+narrows the checkpoint-backed replay to the router and shared-down.
