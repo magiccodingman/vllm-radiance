@@ -45,3 +45,13 @@ unmeasured.
 at `78c517cd` · [Fixed-row replay](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
 at `cb22a1ae` · [Live focal intervention](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-causal.json)
 at `3d5f4b97` · [Performance and reproduction](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p66--fused-gemmarsmnorm-for-the-retained-qwen38-rows).
+
+A second real midpoint case occurred at Qwen3.8 layer 5, held-out
+position 12. With identical inputs and residuals, the serial path and
+CPU tensor cast selected BF16 word 15910 at column 2455. The native
+verifier and row-fixed FP64 candidate selected word 15909. A 100-digit
+direct calculation placed the unrounded value closer to word 15909.
+This held for both ranks, M1, M4, relocated focal placement, and both
+focal copies in M8. The replay checks the disputed words directly.
+Further live and broader rounding qualification remains open.
+[Layer-five midpoint receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-norm-rounding.json)
