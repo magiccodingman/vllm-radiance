@@ -3339,3 +3339,11 @@ expert results, and the final MLP output in both matched waves on
 both ranks. All six response controls and 15 readbacks per rank passed.
 The first remaining sampled decoder difference is layer-ten attention
 output. The full operand history at layer ten has yet to be checked.
+
+The combined layer-ten [HyperConnection](../../benchmarks/results/20261208-ie-026/a12-layer10-attention-hc-capture.json)
+and [GDN](../../benchmarks/results/20261208-ie-026/a12-layer10-gdn-history.json)
+capture preserved all six frozen responses and preceding layer-nine traces.
+On both ranks in both matched repeats, entry and all HyperConnection
+stages through SiLU were exact. HC-up was the first difference in all
+34 blocks, and all 34 GDN input blocks differed. QKVZ and BA cannot
+be independently adjudicated on these unequal operands.
