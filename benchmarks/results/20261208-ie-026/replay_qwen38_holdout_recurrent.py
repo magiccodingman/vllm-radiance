@@ -12,7 +12,7 @@ from replay_qwen38_recurrent import digest, replay, stats
 
 
 def run(root, serial, verifier, layer=0, *, frozen_serial=None, frozen_verifier=None):
-    if layer in (4, 5, 6):
+    if layer in (4, 5, 6, 8):
         from assess_qwen38_holdout_layer2_live import grade as grade_scoped
 
         live = grade_scoped(root, verifier, layer=layer)
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8), default=0)
     parser.add_argument("--frozen-serial", type=Path)
     parser.add_argument("--frozen-verifier", type=Path)
     print(json.dumps(run(**vars(parser.parse_args())), indent=2, allow_nan=False))
