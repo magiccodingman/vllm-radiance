@@ -2173,3 +2173,13 @@ on 26 and 20, and with neither on three and two. This bounds the
 same-input QKV defect to the captured slice. Native full-history
 replay and the existing certified packed backend are the next
 gates before live substitution.
+
+The [current full packed QKV replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qkv-full-certified.json)
+reproduced all 34 raw-stock output blocks at M2164 and M2292 on
+both ranks. The certified backend matched the independent exact
+route on every focal row and produced the same focal output
+bytes across placements for each rank. Four sealed live plans
+bind the result to packed operands, weights and the full
+stock history. The staged witness applies only to the admitted
+geometries. The M2168 control remains stock. Live readback and
+downstream score parity still require validation.

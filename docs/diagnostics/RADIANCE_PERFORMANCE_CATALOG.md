@@ -1405,3 +1405,15 @@ observer caused it. This pair cannot support matched phase timing.
 
 [GPU-only receipt](../../benchmarks/results/20261208-ie-026/a12-stock-device-profile.json)
 and [observer admission grader](../../benchmarks/results/20261208-ie-026/assess_stock_device_profile.py).
+
+### Certified packed QKV on the current dense serving operands
+
+The [current QKV replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qkv-full-certified.json)
+matched independent exact outputs across all 2,164 focal rows,
+both packed geometries and both ranks. Excluding the first timing
+sample per cell, paired runs took 2.44–2.84 ms for certified
+projection and 0.372–0.418 ms for stock. Prepared workspace
+was 34,225,156 bytes per rank. A first-use outlier reached
+651 ms and is retained in the receipt. These are isolated
+device-event timings. The exact route remains useful for
+correctness attribution while serving overhead is unmeasured.

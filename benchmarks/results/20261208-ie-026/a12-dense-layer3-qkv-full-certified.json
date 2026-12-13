@@ -1,0 +1,114 @@
+{
+  "run": "ie026-a12-dense-layer3-qkv-full-0QJzF4xH",
+  "capture": "ie026-a12-dense-layer3-qkv-capture-djq5Y9pI",
+  "staged_live_apply": "ie026-a12-dense-layer3-qkv-apply-hvQgRPu5",
+  "ranks": [
+    {
+      "rank": 0,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+      "native_stock_replayed": true,
+      "disputed_words": 51,
+      "exact_reference_agreement": {
+        "solo": 22,
+        "mixed": 26,
+        "neither": 3
+      },
+      "certified_screen": {
+        "tile_rows": 128,
+        "independently_checked_rows": 2164,
+        "focal_sha256": "96d3592684282558a90e547981f02a2db749938ab7d742a736bbc60e3ef32f0e",
+        "isolated_gpu_event_ms": [
+          [
+            650.9561157226562,
+            2.7223060131073,
+            2.435352087020874
+          ],
+          [
+            3.608603000640869,
+            2.634434938430786,
+            2.573913097381592
+          ]
+        ],
+        "stock_gpu_event_ms": [
+          [
+            0.5738850235939026,
+            0.39738398790359497,
+            0.3754729926586151
+          ],
+          [
+            0.5807849764823914,
+            0.40201300382614136,
+            0.396822988986969
+          ]
+        ],
+        "workspace_bytes": 34225156
+      }
+    },
+    {
+      "rank": 1,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+      "native_stock_replayed": true,
+      "disputed_words": 44,
+      "exact_reference_agreement": {
+        "solo": 22,
+        "mixed": 20,
+        "neither": 2
+      },
+      "certified_screen": {
+        "tile_rows": 128,
+        "independently_checked_rows": 2164,
+        "focal_sha256": "90bc481ef63ab0d21d46daec891dcf9fe51be8c227582e4d97bb24690c5c2ff7",
+        "isolated_gpu_event_ms": [
+          [
+            16.259227752685547,
+            2.8410489559173584,
+            2.449115037918091
+          ],
+          [
+            2.46801495552063,
+            2.599807024002075,
+            2.501185894012451
+          ]
+        ],
+        "stock_gpu_event_ms": [
+          [
+            0.5365849733352661,
+            0.3902739882469177,
+            0.37232398986816406
+          ],
+          [
+            0.5697659850120544,
+            0.4184440076351166,
+            0.38525399565696716
+          ]
+        ],
+        "workspace_bytes": 34225156
+      }
+    }
+  ],
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "results_sha256": "1175dc705e4ef539cf44efb6411f9f5d29b833eaed9d7334d830b586a005a398",
+  "sealed_plan_sha256": {
+    "layer3-qkv-plan-rank0-m2164.json": "063aee6262dc30dc7b3c7e2ff65f47c764938730d1af3b71f2aca47538b778fb",
+    "layer3-qkv-plan-rank0-m2292.json": "2c317e92b6fa36166a783a6a59c4369d04a738881fdec2c21453c64a37406369",
+    "layer3-qkv-plan-rank1-m2164.json": "7260137e6ab858c009992385c1de85307614ad449231a6342b0990e637e2bf79",
+    "layer3-qkv-plan-rank1-m2292.json": "699df432903488021927b6fca52bdd1b63cbdedbf6680a73450667eacb23b118"
+  },
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-OCHmMGNs"
+  }
+}
