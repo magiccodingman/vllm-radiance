@@ -1343,3 +1343,24 @@ algorithms and kernel durations remain unobserved in a matched
 fast/slow trace. Prioritize those over another compilation sweep.
 
 [Capture and artifact audit](../../benchmarks/results/20261208-ie-026/a12-stock-capture-artifact-audit.json).
+
+### Host-side graph submission in slow sessions
+
+Two additional historical-image sessions ran at 111.01–118.58 TPS.
+The median FULL graph stream span was 26.48–26.84 ms. Inside the
+host call, the median prior-offloader synchronization took 0.001 ms
+and graph enqueue returned in 0.146–0.150 ms. These measurements
+show that the slow-mode stream span was spent predominantly after
+host submission. They do not distinguish device compute, collective
+wait, graph scheduling, or GPU-side dependencies.
+
+All four prompt and output fingerprints matched the earlier phase
+split. Two waves matched its speculative counters. One terminal
+worker timing was logged after the last iteration reported by the
+frontend. All three raw records for that index are retained in the
+receipt and omitted from the frontend-joined aggregates. There
+was no fast-session comparison in this run. Further repeated host
+splits have low diagnostic value relative to a bounded device trace.
+
+[Host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-host.json)
+and [incremental observer patch](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-host.patch).

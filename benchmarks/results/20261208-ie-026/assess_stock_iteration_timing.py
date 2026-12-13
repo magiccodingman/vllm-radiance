@@ -66,6 +66,28 @@ def apply_graph_splits(log, groups):
         raise ValueError("Graph split records without matching worker iterations")
 
 
+GRAPH_HOST = re.compile(
+    r"Radiance graph host iteration\((\d+)\): offloader_sync=([\d.]+) ms, "
+    r"graph_enqueue=([\d.]+) ms"
+)
+HOST_PHASES = ("offloader_sync", "graph_enqueue")
+
+
+def apply_host_splits(log, groups):
+    parts = {}
+    for match in GRAPH_HOST.finditer(log):
+        index = int(match[1])
+        if index in parts:
+            raise ValueError(f"Duplicate graph host split for iteration {index}")
+        parts[index] = tuple(map(float, match.groups()[1:]))
+    for group in groups:
+        for row in group:
+            times = parts.pop(row["index"])
+            row.update({f"{phase}_ms": t for phase, t in zip(HOST_PHASES, times, strict=True)})
+    if parts:
+        raise ValueError("Graph host records without matching worker iterations")
+
+
 def decode_groups(log):
     groups = []
     previous_index = -1
@@ -88,19 +110,34 @@ def decode_groups(log):
     return groups
 
 
-def assess(run, archive, *, split=False, graph_split=False):
+def assess(run, archive, *, split=False, graph_split=False, host_split=False):
+    graph_split = graph_split or host_split
     arms = {}
     for arm in ("a1", "a2"):
         directory = run / arm
         log = (directory / "server.log").read_bytes()
-        groups = decode_groups(log.decode())
+        trace = log.decode()
+        groups = decode_groups(trace)
+        trailing = groups[-1][-1]["index"] + 1
+        trailing_patterns = (SPLIT, GRAPH, GRAPH_HOST) if host_split else ()
+        trailing_records = [
+            match[0] for pattern in trailing_patterns for match in pattern.finditer(trace)
+            if int(match[1]) == trailing
+        ]
+        if len(trailing_records) == len(trailing_patterns) == 3:
+            for record in trailing_records:
+                trace = trace.replace(record, "", 1)
+        elif trailing_records:
+            raise ValueError("Incomplete trailing worker-only split receipt")
         if split or graph_split:
-            apply_splits(log.decode(), groups)
+            apply_splits(trace, groups)
         if graph_split:
-            apply_graph_splits(log.decode(), groups)
+            apply_graph_splits(trace, groups)
+        if host_split:
+            apply_host_splits(trace, groups)
         phases_to_summarize = (
             ("target", "sample_and_draft") if split or graph_split else ()
-        ) + (GRAPH_PHASES if graph_split else ())
+        ) + (GRAPH_PHASES if graph_split else ()) + (HOST_PHASES if host_split else ())
         rows = []
         for repeat in (1, 2):
             name = f"2048-c1-r{repeat}.json"
@@ -120,7 +157,8 @@ def assess(run, archive, *, split=False, graph_split=False):
                 **({f"median_{phase}_ms": median(i[f"{phase}_ms"] for i in iterations)
                     for phase in phases_to_summarize}),
             })
-        arms[arm] = {"server_log_sha256": hashlib.sha256(log).hexdigest(), "waves": rows}
+        arms[arm] = {"server_log_sha256": hashlib.sha256(log).hexdigest(),
+                     "trailing_worker_only_records": trailing_records, "waves": rows}
     return {"run": run.name, "archive": archive.name, "arms": arms}
 
 
@@ -130,8 +168,11 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--split", action="store_true")
     parser.add_argument("--graph-split", action="store_true")
+    parser.add_argument("--host-split", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.archive, split=args.split, graph_split=args.graph_split), indent=2))
+    report = assess(args.run, args.archive, split=args.split, graph_split=args.graph_split,
+                    host_split=args.host_split)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
