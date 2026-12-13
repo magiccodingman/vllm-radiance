@@ -53,8 +53,8 @@ def grade(root, serial, verifier):
         a, b = [norm(root, role, rank) for role in ("control", "mtp")]
         left, right = [frame["operands"] for frame, _ in (a, b)]
         require(a[0]["eps"] > 0 and a[0]["eps"] == b[0]["eps"]
-                and all(torch.equal(left[key][0], right[key][0]) for key in ("hidden", "residual"))
-                and torch.equal(left["weight"], right["weight"]), "norm inputs differ")
+                and all(digest(left[key][0]) == digest(right[key][0]) for key in ("hidden", "residual"))
+                and digest(left["weight"]) == digest(right["weight"]), "norm inputs differ")
         differences = {key: int((left[key][0].view(torch.int16) != right[key][0].view(torch.int16)).sum())
                        for key in ("normalized", "added")}
         require(differences["normalized"] > 0, "no reproduced normalization discrepancy")
