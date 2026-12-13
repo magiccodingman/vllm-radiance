@@ -12,7 +12,7 @@ STAGES = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
 
 
 def assess(run, reference, *, layer=5, retain_qkvz=False):
-    if layer not in (5, 6, 8, 9) or (layer == 9 and retain_qkvz):
+    if layer not in (5, 6, 8, 9):
         raise ValueError("unsupported GDN history layer")
     if retain_qkvz:
         from verify_layer0_moe_operands import verify_operand
@@ -39,15 +39,21 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                          f"layer8-mixed-gdn-rank-{rank}.jsonl"):
                 if read_lines(run, leaf) != read_lines(reference, leaf):
                     raise ValueError("GDN observer changed the preceding numerical witness")
-            comparable = [
-                {key: value for key, value in row.items() if key != "history"}
-                if row["layer"] == 9 and row["stage"] in ("attention-input", "attention-output")
-                else row for row in live
-            ]
+            if not retain_qkvz:
+                comparable = [
+                    {key: value for key, value in row.items() if key != "history"}
+                    if row["layer"] == 9 and row["stage"] in ("attention-input", "attention-output")
+                    else row for row in live
+                ]
         if comparable != probe_off:
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
         events = read_lines(run, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl")
+        if layer == 9 and retain_qkvz:
+            raw_free = [{key: value for key, value in row.items() if key not in ("operand", "focal_start")}
+                        for row in events]
+            if raw_free != read_lines(reference, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl"):
+                raise ValueError("QKVZ operand retention changed the passive GDN trace")
         starts = [index for index, event in enumerate(events) if event["stage"] == "input"]
         if len(starts) != len(SCHEDULE) or starts[0] != 0:
             raise ValueError("incomplete GDN wave coverage")
@@ -70,7 +76,7 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                 raise ValueError("GDN input and decoder attention-input differ")
             changes = {row["stage"]: len(compare_history(solo[row["stage"]], row, span=2164))
                        for row in panel}
-            if layer != 9 and wave in (4, 5) and changes["input"]:
+            if (layer != 9 or retain_qkvz) and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched mixed GDN input diverged")
             summary = {"wave": wave, "rows": rows, "changes": changes, "unobserved": missing,
                        "first_difference": next((key for key, value in changes.items() if value), None)}

@@ -63,6 +63,23 @@ def extend_layer9_observer(path):
     ))
 
 
+def retain_layer9_qkvz(path):
+    from stage_layer6_attention_hc import rewrite
+
+    code = path.read_text()
+    begin = '    if layer == 8 and (root / "qsa-layer8-gdn-qkvz-operands-enabled").is_file():'
+    end = '    label = "mixed-gdn" if layer == 0 else f"layer{layer}-mixed-gdn"'
+    if code.count(begin) != 1 or code.count(end) != 1:
+        raise ValueError("unexpected layer-eight QKVZ capture anchor")
+    capture = code[code.index(begin):code.index(end)].replace("layer == 8", "layer == 9").replace("layer8", "layer9")
+    rewrite(path, "02af55ba9e5a338b3ff0768ea83cc7cdcf25fc441a5f97c2ff0b3906e48a94ef", (
+        (end, capture + end),
+        ("_layer8_gdn_operand_case = 0", "_layer8_gdn_operand_case = 0\n_layer9_gdn_operand_case = 0"),
+        ("global _layer2_gdn_operand_case, _layer4_gdn_operand_case, _layer6_gdn_operand_case, _layer8_gdn_operand_case",
+         "global _layer2_gdn_operand_case, _layer4_gdn_operand_case, _layer6_gdn_operand_case, _layer8_gdn_operand_case, _layer9_gdn_operand_case"),
+    ))
+
+
 def stage(source, target, *, layer=6):
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-gdn-history-")):
@@ -76,7 +93,17 @@ def stage(source, target, *, layer=6):
             or [rank["rank"] for rank in assessment["ranks"]] != [0, 1]
             or len(assessment["wires"]) != 6):
         raise ValueError("GDN source is not a complete matched candidate")
-    if layer == 9:
+    retain = layer == 9 and assessment.get("site") == "layer9-attention"
+    if retain:
+        valid = all(
+            len(rank["receipts"]) == 6 and all(
+                event["first_decoder_history_difference_vs_solo"] == "9:attention-output"
+                and event["layer9_decoder_history_difference_vs_solo"]["9:attention-input"] == 0
+                and event["combine_output_changed_blocks_vs_solo"] == 0
+                for event in rank["receipts"][4:]
+            ) for rank in assessment["ranks"]
+        )
+    elif layer == 9:
         valid = all(
             rank["readbacks"] == 10 and len(rank["waves"]) == 6 and all(
                 event["first_remaining_decoder_sample"] == "9:attention-output"
@@ -97,7 +124,10 @@ def stage(source, target, *, layer=6):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if observer not in inputs:
         raise ValueError("GDN trace observer is outside the sealed source")
-    {6: extend_observer, 8: extend_layer8_observer, 9: extend_layer9_observer}[layer](target / observer)
+    extend = retain_layer9_qkvz if retain else {
+        6: extend_observer, 8: extend_layer8_observer, 9: extend_layer9_observer,
+    }[layer]
+    extend(target / observer)
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = path.read_text()
@@ -108,6 +138,11 @@ def stage(source, target, *, layer=6):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected GDN observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
+        elif retain:
+            anchor = 'touch "$r/observations/qsa-layer9-gdn-history-enabled"\n'
+            if code.count(anchor) != 1:
+                raise ValueError("ambiguous layer-nine capture marker")
+            code = code.replace(anchor, anchor + 'touch "$r/observations/qsa-layer9-gdn-qkvz-operands-enabled"\n')
         else:
             marker = "layer8-boundary-history" if layer in (8, 9) else "layer6-attention-history"
             anchor = f'touch "$r/observations/qsa-{marker}-enabled"\n'
