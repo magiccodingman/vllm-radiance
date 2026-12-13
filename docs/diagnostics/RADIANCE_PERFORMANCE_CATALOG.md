@@ -1517,7 +1517,7 @@ for paired samples and checkpoint fingerprints.
 
 ### Layer-seven MLP HC-up held-out descriptor
 
-The partitioned exact comparator took 7.41–7.87 ms median across the
+The partitioned exact comparator took 7.42–7.87 ms median across the
 two ranks and matched M2164 and M2292 shapes, compared with
 0.15–0.16 ms for stock. These are isolated eager GPU-event timings.
 The weight is a separate MLP checkpoint tensor from the attention
