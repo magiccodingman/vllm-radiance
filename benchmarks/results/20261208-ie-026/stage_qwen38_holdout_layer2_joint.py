@@ -12,6 +12,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 
 SOURCES = {
+    10: ("6a37ecbec88c4599dd61478ae0934621d230451026224e7285b2bc70ed7c025d", (0, 1, 2, 4, 5, 6, 8, 9)),
     9: ("2ae006f56d406d7dc0cc8b47353ef613767a9a8df4d652a8e00bc99f394cf73b", (0, 1, 2, 4, 5, 6, 8)),
     2: ("44b0b6858ed03324df63f45d7c579cfdfb20580d30bc6def51f6b1c8a2ebc918", (0, 1)),
     8: ("a074e7673225e301d81c22ba7ed2f2064059e384eabc6774bfbbfaf6324b91f3", (0, 1, 2, 4, 5, 6)),
@@ -41,9 +42,10 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
     }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
-    if layer == 9:
-        if verifier.resolve() != serial.resolve() or state["stock_run"] != frozen.name:
-            raise ValueError("wrong paired layer-nine verifier")
+    if layer in (9, 10):
+        frozen_name = state["stock_run"] if layer == 9 else state["verifier_reference"]
+        if verifier.resolve() != serial.resolve() or frozen_name != frozen.name:
+            raise ValueError("wrong paired verifier")
         captures = {row["rank"]: row["verifier_recurrence_capture_sha256"] for row in state["ranks"]}
         operands = [row["recurrence_comparison"]["operands_exact"] for row in state["ranks"]]
     elif layer in (4, 5, 6, 8):
