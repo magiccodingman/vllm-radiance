@@ -148,6 +148,22 @@ def prepared_tile(inputs, weight):
     return result, start.elapsed_time(end), plan.workspace_bytes + result.numel() * result.element_size()
 
 
+def prepared_rows(inputs, weight, output):
+    """Bound the staged workspace without changing any row's reduction."""
+    if os.getenv("RADIANCE_CERTIFIED_PREFILL_ROW_TILES") != "1" or len(inputs) <= 128:
+        return prepared_tile(inputs, weight)
+    result = torch.empty_like(output)
+    elapsed = peak = 0
+    for start in range(0, len(inputs), 128):
+        stop = min(start + 128, len(inputs))
+        tile, tile_ms, tile_bytes = prepared_tile(inputs[start:stop], weight)
+        result[start:stop].copy_(tile)
+        elapsed += tile_ms
+        peak = max(peak, tile_bytes)
+        del tile
+    return result, elapsed, peak + result.numel() * result.element_size()
+
+
 @live_graph_boundary
 def apply(site,inputs,stock,weight):
     state=SCOPE.get()
@@ -196,14 +212,16 @@ def apply(site,inputs,stock,weight):
             raise ValueError("certified prefill callback must run outside native capture")
         contiguous = inputs[focal].contiguous()
         if world == 2:
-            result, kernel_ms, temporary_bytes = prepared_tile(contiguous, weight)
+            result, kernel_ms, temporary_bytes = prepared_rows(contiguous, weight, stock[focal])
         else:
             # Split output columns only. Each output retains the full K reduction.
             result = torch.empty_like(stock[focal])
             kernel_ms = temporary_bytes = 0
             for start in range(0, width, tile_width):
                 stop = start + tile_width
-                tile, elapsed, allocated = prepared_tile(contiguous, weight[start:stop])
+                tile, elapsed, allocated = prepared_rows(
+                    contiguous, weight[start:stop], stock[focal, start:stop],
+                )
                 result[:, start:stop].copy_(tile)
                 kernel_ms += elapsed
                 temporary_bytes = max(temporary_bytes, allocated)
