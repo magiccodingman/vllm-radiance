@@ -19,7 +19,12 @@ def contract(capture, replay, *, layer=0):
             raise ValueError("batched native replay site changed")
         receipts = receipt["convolution"]
     else:
-        receipts = json.loads((replay / "native.json").read_bytes())
+        raw = (replay / "native.json").read_bytes()
+        if layer == 9:
+            header, _, raw = raw.partition(b"\n")
+            if header != b"layer 9":
+                raise ValueError("native replay site changed")
+        receipts = json.loads(raw)
     if (replay / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("unrestored native replay")
     expected = {}

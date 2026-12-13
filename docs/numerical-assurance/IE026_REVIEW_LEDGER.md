@@ -4041,3 +4041,9 @@ and 2,674 BF16 words. Layer 10 matched history, weight and bias, but its
 current value differed on both ranks. The initial CPU grade correctly
 rejected that comparison. The revised grader preserves both findings
 and admits only layer 9 to the isolated same-operand replay.
+
+The [native layer-nine convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-native-conv.json)
+reproduced both stock modes on both ranks. Single-row R4D matched
+the verifier exactly and preserved the serial logical convolution
+state. The experimental endpoint passed restoration. A guarded live
+convolution-only run then began with paired recurrence observers.

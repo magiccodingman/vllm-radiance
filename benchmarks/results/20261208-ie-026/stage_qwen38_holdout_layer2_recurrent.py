@@ -11,13 +11,15 @@ SOURCE = "90d7119fe9d39809654421d0ff92b2d5ed5852bd12a719787dd20949d067866c"
 
 
 def stage(source, layer=2):
-    if layer not in (2, 4, 5, 6, 8):
+    if layer not in (2, 4, 5, 6, 8, 9):
         raise ValueError("unsupported held-out recurrence layer")
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != SOURCE:
+    pin = "8289e8fc77ec99f7d41216eacf252d8524bb0776f5469bb0decc0276762ad7f3" if layer == 9 else SOURCE
+    if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out verifier source drifted")
-    old = 'frame.get("layer") == 1 and frame["positions"] == [12, 13, 14, 15]'
-    text = replace(raw.decode(), old, old.replace('== 1', f'== {layer}'))
+    previous = 8 if layer == 9 else 1
+    anchor = 'frame.get("layer") == {} and frame["positions"] == [12, 13, 14, 15]'
+    text = replace(raw.decode(), anchor.format(previous), anchor.format(layer))
     compile(text, str(source), "exec")
     return text
 
@@ -25,5 +27,5 @@ def stage(source, layer=2):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9), default=2)
     print(stage(**vars(parser.parse_args())), end="")
