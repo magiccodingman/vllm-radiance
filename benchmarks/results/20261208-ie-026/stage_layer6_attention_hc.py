@@ -19,7 +19,7 @@ def rewrite(path, expected, anchors):
     path.write_text(code)
 
 
-def stage(source, target):
+def stage(source, target, *, replay=False):
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith("ie026-a12-layer6-attention-hc-")):
         raise ValueError("layer-six HC trace needs fresh sibling scratch")
@@ -59,6 +59,12 @@ def stage(source, target):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected source HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
+        elif replay:
+            marker = 'touch "$r/observations/qsa-attention-family-enabled"\n'
+            if code.count(marker) != 1:
+                raise ValueError("ambiguous attention replay marker")
+            code = code.replace(marker, marker
+                                + 'touch "$r/observations/qsa-layer6-attention-combine-replay-enabled"\n')
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
@@ -69,5 +75,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    stage(args.source.resolve(strict=True), args.target.resolve(strict=True))
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay)
