@@ -14,9 +14,15 @@ PINS = {
 }
 
 
-def stage(source, role):
+LAYER11_PINS = {
+    "control": "d57fbf0e464d69bbe69d8441fcedc6330790924cc3071490316fabd62d1ee1c2",
+    "mtp": "4dd65076edd1d82dd897231c9a8db3d2c093055823b2b29c76b85baffea91c74",
+}
+
+
+def stage(source, role, layer=7):
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != PINS[role]:
+    if sha256(raw).hexdigest() != (LAYER11_PINS if layer == 11 else PINS)[role]:
         raise ValueError("held-out successor attention source drifted")
     cache = CACHE_HOOK.replace("17 + n", "12 + n").replace("range(18, end + 1)", "range(13, end + 1)")
     cache = cache.replace("length=18", "length=13").replace(":18", ":13")
@@ -28,12 +34,13 @@ def stage(source, role):
     hooks = replace(ATTENTION_HOOKS, anchor, cache + anchor)
     hooks = replace(hooks, '[17] if role == "control" else [17, 18, 19, 20]',
                     '[12] if role == "control" else [12, 13, 14, 15]')
-    hooks = replace(hooks, "int(match[1]) == 3", "int(match[1]) == 7")
-    hooks = replace(hooks, 'f"attention17-rank{rank}.jsonl"', 'f"attention12-layer7-rank{rank}.jsonl"')
-    helper = "\ndef observe_successor_attention(runner, stack, packet, role, rank, folder):\n"
+    hooks = replace(hooks, "int(match[1]) == 3", f"int(match[1]) == {layer}")
+    hooks = replace(hooks, 'f"attention17-rank{rank}.jsonl"', f'f"attention12-layer{layer}-rank{{rank}}.jsonl"')
+    function = "observe_successor_attention" if layer == 7 else "observe_layer_eleven_attention"
+    helper = f"\ndef {function}(runner, stack, packet, role, rank, folder):\n"
     helper += indent(dedent(hooks), "    ")
     registration = f'''            if step == 1:
-                observe_successor_attention(runner, stack, [pos for _, pos in targets],
+                {function}(runner, stack, [pos for _, pos in targets],
                                             {role!r}, torch.distributed.get_rank(), Path("/ie026-capture"))
 '''
     entry = "            for index,module in modules.items():\n"
@@ -46,4 +53,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
+    parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
     print(stage(**vars(parser.parse_args())), end="")
