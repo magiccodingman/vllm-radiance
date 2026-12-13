@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [RAD-NUM-001, batch-shape-dependent verifier divergence](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/f5da24a903f3d5b4b336f82af787ace645bc40c1/docs/known-issues/RAD-NUM-001.md) | Historical Qwen4 Phase II prefill and verification | Historical cross-family investigation |
 | [QSA-K-PLACEMENT-001](QSA-K-PLACEMENT-001.md) | Qwen4 BF16 selector projections with AMD MXFP4 weights on gfx1201 | Stock geometry dependence reproduced. Canonical results and cost bounded to their fixtures. |
+| [PREFIX-PRODUCER-ARITHMETIC-001](PREFIX-PRODUCER-ARITHMETIC-001.md) | Qwen4 device prefix reuse after certified eager prefill | Producer arithmetic changes cached state and first-token logprobs on the matched fixture. Strict parity is open. |
 | [QSA-PIECEWISE-WIDTH-001](QSA-PIECEWISE-WIDTH-001.md) | Qwen4 long cached PIECEWISE prefill on TP2 gfx1201 | A live-metadata callback restores exact selector and committed outputs on the sealed panel. |
 | [GDN-PROJECTION-STOCK-001](GDN-PROJECTION-STOCK-001.md) | BF16 GDN output projection under authenticated small TP2 verifier geometry | Exact experimental M8 serving-graph substitution on the sealed verifier panel. Wider serving coverage remains open. |
 | [GDN-QKVZ-PLACEMENT-001](GDN-QKVZ-PLACEMENT-001.md) | BF16 GDN input projection under matched solo and grouped prefill | Native disagreement reproduced from exact focal inputs. Tiled exact replay passed at the tested shapes. |
