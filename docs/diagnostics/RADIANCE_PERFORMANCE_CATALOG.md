@@ -1474,3 +1474,14 @@ evidence to a separate checkpoint weight. These timings exclude
 end-to-end serving and do not establish the cost of the lower-cost
 staged MLP route.
 [Receipt](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-certified.json)
+
+### Layer-six Qwen4 attention HC-up exact comparator
+
+At M2164 and M2292 on ai-deploy R9700s, isolated eager GPU events measured
+approximately 7.1–7.6 ms for the partitioned exact comparator and
+0.12–0.21 ms for the matched stock operation. The exact route preserved
+the complete focal output across geometries and row permutation and
+passed the independent word checks. Treat it as a correctness comparator
+for this descriptor. The receipt contains the exact checkpoint weight
+fingerprint, geometry, paired repetitions, and reproduction inputs.
+[Native replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-native.json).

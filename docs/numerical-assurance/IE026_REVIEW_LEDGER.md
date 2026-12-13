@@ -2829,3 +2829,14 @@ neither on eight. The short-peer wave stayed outside the matched
 reference because it has different upstream operands. This evidence
 supports an independent exact comparator for the descriptor. Native
 full-span stock replay and device qualification are still required.
+
+The [layer-six native arithmetic replay](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-native.json)
+reproduced all six stock executions on both ranks, including their
+full focal histories. The partitioned exact comparator produced
+identical complete focal outputs at M2164 and M2292, preserved its
+output under row permutation, and passed 1,908 disputed plus 64
+held-out independent integer checks per geometry and rank. It took
+about 7.1–7.6 ms per isolated eager projection compared with about
+0.12–0.21 ms for stock. This cost and evidence justify a staged
+diagnostic comparison. Serving overhead and downstream parity remain
+unmeasured for this site.

@@ -15,13 +15,13 @@ def read_reference(path, rank, rows, start, *, expected_sha256=RECEIPT):
         raise ValueError("oversized HC-up reference receipt")
     raw = path.read_bytes()
     if sha256(raw).hexdigest() != expected_sha256:
-        raise ValueError("layer-five HC-up reference identity changed")
+        raise ValueError("staged HC-up reference identity changed")
     refs = json.loads(raw)["ranks"]
     reference = next(r for r in refs if r["rank"] == rank)
     plan = next(p for p in reference["plans"] if (p["rows"], p["start"]) == (rows, start))
     check = next(c for c in reference["screen"]["comparisons"] if c["rows"] == rows)
     if plan["span"] != 2164 or check["exact_word_mismatches"] or check["held_out_mismatches"]:
-        raise ValueError("invalid layer-five reference contract")
+        raise ValueError("invalid staged HC-up reference contract")
     return reference["weight_sha256"], plan, check
 
 
@@ -34,8 +34,12 @@ def apply(lowrank, gate, weight, positions, *, site="attention"):
         prefix = "layer5-mlp-staged"
         mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED")
         reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_REFERENCE")
+    elif site == "layer6-attention":
+        prefix = "layer6-attention-staged"
+        mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER6_ATTENTION_STAGED")
+        reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER6_ATTENTION_REFERENCE")
     else:
-        raise ValueError("unsupported layer-five HC-up site")
+        raise ValueError("unsupported staged HC-up site")
     if not mode:
         return
     if mode not in ("noop", "candidate") or not reference_hash or len(reference_hash) != 64:
