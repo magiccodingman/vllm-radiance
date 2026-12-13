@@ -229,6 +229,35 @@ def stage(source, target, replay, site, *, layer=5):
     )
 
 
+def stage_layer7_candidate(noop, target):
+    if (noop.parent != target.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer7-moe-intervention-candidate-")):
+        raise ValueError("joint candidate requires fresh sibling scratch")
+    if (noop / "exit-status.txt").read_text().strip() != "0" or not (
+        noop / "restored-stream.json"
+    ).stat().st_size:
+        raise ValueError("joint MoE no-op did not restore")
+    proof = json.loads((noop / "assessment.json").read_bytes())
+    if ((proof["run"], proof["mode"]) != (noop.name, "noop")
+            or len(proof["wires"]) != 6 or [row["rank"] for row in proof["ranks"]] != [0, 1]
+            or any(row["readbacks"] != 15 or len(row["waves"]) != 6 for row in proof["ranks"])):
+        raise ValueError("joint MoE no-op did not prove serving fidelity")
+    inputs = copy_sealed_inputs(noop, target)
+    for name in ("run.sh", "target/compose.yml"):
+        path = target / name
+        code = replace_once(path.read_text(), noop.name + "-target", target.name + "-target")
+        if name.endswith(".yml"):
+            code = replace_once(code, "RADIANCE_DIAGNOSTIC_LAYER7_MOE: noop",
+                                "RADIANCE_DIAGNOSTIC_LAYER7_MOE: candidate")
+            if code.count(str(noop) + "/observations:/radiance-observer") != 1:
+                raise ValueError("unexpected joint MoE observation mount")
+            code = code.replace(str(noop) + "/", str(target) + "/")
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
