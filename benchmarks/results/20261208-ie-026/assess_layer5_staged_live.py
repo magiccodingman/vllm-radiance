@@ -38,6 +38,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer6-attention": ("layer6-attention-staged", 6, "attention", 9),
         "layer6-mlp": ("layer6-mlp-staged", 6, "mlp", 6),
         "layer7-attention": ("layer7-attention-staged", 7, "attention", 9),
+        "layer7-mlp": ("layer7-mlp-staged", 7, "mlp", 6),
     }[site]
     expected = observations / f"{prefix}-reference.json"
     if site != "attention" and not reference_hash:
@@ -47,6 +48,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "attention": ("entry",),
         "layer6-attention": ("entry",),
         "layer7-attention": ("entry",),
+        "layer7-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
     }
@@ -60,11 +62,15 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             gdn = f"layer5-mixed-gdn-rank-{rank}.jsonl"
             if read_lines(run, gdn) != read_lines(frozen, gdn):
                 raise ValueError("MLP intervention changed the upstream layer-five GDN trace")
-        if site in ("layer6-mlp", "layer7-attention"):
+        if site in ("layer6-mlp", "layer7-attention", "layer7-mlp"):
             for stem in ("layer6-mixed-gdn", "layer6-gdn-qkvz-intervention"):
                 name = f"{stem}-rank-{rank}.jsonl"
                 if read_lines(run, name) != read_lines(frozen, name):
                     raise ValueError("HC intervention changed the qualified upstream GDN evidence")
+        if site == "layer7-mlp":
+            for name in (f"qsa-family-layer7-rank-{rank}.jsonl", f"layer7-qkv-candidate-rank{rank}.jsonl"):
+                if read_lines(run, name) != read_lines(frozen, name):
+                    raise ValueError("MLP intervention changed preceding layer-seven QSA evidence")
         if layer == 7:
             for wave in (4, 5):
                 path = Path("observations") / f"layer6-weight-substitution-rank{rank}-wave{wave}.json"
@@ -152,7 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,

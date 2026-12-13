@@ -3066,3 +3066,9 @@ all 34 focal blocks, with 32 blocks still differing at MLP input.
 This adds a distinct MLP checkpoint descriptor to the existing
 HC-up failure family. The retained operands support independent
 checkpoint-backed replay before any live substitution.
+
+The [layer-seven MLP native HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-native.json)
+reproduced each stock result and full captured history. The existing
+partitioned comparator passed full focal invariance, row permutation,
+and independent dot-product checks on both ranks. Serving qualification
+uses the same staged HC-up helper with a site-specific immutable plan.
