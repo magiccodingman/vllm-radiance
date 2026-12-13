@@ -4183,3 +4183,12 @@ to be verified before attributing the difference to arithmetic.
 Layers 13 and 14 differ at GDN entry, so this cohort cannot establish
 independent defects at those sites. The original experimental image
 passed restoration smoke and the guarded lease was released.
+
+The [authenticated operand receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-14-operands.json)
+establishes identical current operands, history, weights and bias
+at layer 12 in the serial and verifier arms. The layer differs in
+2,669 and 2,676 of 5,120 BF16 output words on ranks 0 and 1. Layers
+13 and 14 use different current operands in this matched request.
+Their later mismatches do not establish an independent arithmetic
+effect. Both capture arms reproduce their frozen traces, and the
+original experimental endpoint passed restoration smoke.
