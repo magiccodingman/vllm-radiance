@@ -59,6 +59,10 @@ def grade(root, serial, verifier):
                        for key in ("normalized", "added")}
         require(differences["normalized"] > 0, "no reproduced normalization discrepancy")
         conv = compare(root, rank, 12, layer=5)
+        conv["captures"] = {
+            role: sha256((root / "capture" / role / f"conv-rank{rank}-pos12.pt").read_bytes()).hexdigest()
+            for role in ("control", "mtp")
+        }
         load(root, verifier, "mtp", rank, layer=5)
         path = root / "capture" / "mtp" / f"rec12-mtp-rank{rank}.pt"
         report.append(dict(rank=rank, normalization_differences=differences,
