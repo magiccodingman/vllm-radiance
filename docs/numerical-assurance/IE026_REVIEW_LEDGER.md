@@ -2500,3 +2500,16 @@ reconstructs checkpoint rank shards, replays all six stock packed waves
 and checks focal history hashes. M2168 is kept as a stock replay control.
 Exact comparison and the independent integer-rounding panel use only the
 authenticated equal-input placements at M2164 and M2292.
+
+For layer five, the replay also reports disputed words by rank-local Q,
+K, V and Z section and counts the affected focal rows. The independent
+sample checks up to 32 disputed coordinates per section before evaluating
+the tiled comparator. The captured operands and native weight manifests
+remain private; the durable receipt records their verified digests.
+
+Reproduce the CPU admission with
+`sudo -n python3 -B verify_layer5_qkvz_capture.py <capture> <passive> <candidate>`
+on ai-deploy. The root-owned retention files stay mode 0600. For the
+guarded, offline GPU pass, the pinned container runs
+`python3 -B replay_qkvz_family.py /checkpoint /witness --layer 5 --native --matched-focal --certified-tiled`
+after CPU admission and experimental endpoint restoration.

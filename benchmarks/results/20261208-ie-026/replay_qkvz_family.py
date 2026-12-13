@@ -209,7 +209,19 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
     rhs = weight_cpu.view(torch.uint16)
     agreements = {"solo": 0, "mixed": 0, "neither": 0}
     exact_panel = {}
-    for row, col in coordinates[::max(1, (count + 127) // 128)].tolist():
+    sample = coordinates[::max(1, (count + 127) // 128)]
+    section_counts = {}
+    if layer == 5:
+        # Q/K/V/Z are contiguous rank-local sections of the checkpoint shard.
+        splits = (0, 1024, 2048, 4096, 6144)
+        panels = []
+        channel = coordinates[:, 1]
+        for name, left, right in zip(("q", "k", "v", "z"), splits[:-1], splits[1:], strict=True):
+            part = coordinates[(channel >= left) & (channel < right)]
+            section_counts[name] = len(part)
+            panels.append(part[::max(1, (len(part) + 31) // 32)])
+        sample = torch.cat(panels)
+    for row, col in sample.tolist():
         exact = exact_dot_bf16(focal_input[row].tolist(), rhs[col].tolist())
         exact_panel[row, col] = exact
         key = "solo" if int(baseline[row, col]) & 65535 == exact else (
@@ -217,6 +229,9 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
         agreements[key] += 1
     result = {"layer": layer, "rank": rank, "weight_sha256": receipt["sha256"], "observations": reports,
               "disputed_coordinates": count, "independent_disputed_panel": agreements}
+    if layer == 5:
+        result["disputed_coordinates_by_section"] = section_counts
+        result["disputed_focal_rows"] = int(torch.count_nonzero(torch.any(baseline != mixed, dim=1)))
     if certified_tiled:
         for i in range(64):
             row, col = i * 31, (i * 127 + 17) % weight_cpu.shape[0]
