@@ -2926,3 +2926,11 @@ geometries, with stock preserved for the short-peer wave. All six
 responses, the decoder evidence, the upstream GDN history, and the
 prior QKVZ readbacks remained exact. The focal-only MLP intervention
 is now admissible under the same frozen controls.
+
+The [layer-six MLP HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-up-candidate.json)
+cleared all 31 differing MLP-input blocks on both ranks and both
+matched mixed repeats. Layer-six MLP output still differed in 33
+blocks, and 31 of 32 selected focal scores differed. The upstream
+GDN traces, QKVZ readbacks, frozen peer output, and short-peer response
+passed. The next passive capture examines the native MoE branches on
+those now-matched inputs.
