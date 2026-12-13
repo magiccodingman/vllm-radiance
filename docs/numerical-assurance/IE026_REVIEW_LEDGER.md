@@ -3167,3 +3167,11 @@ all 34 focal blocks, preceding convolution and recurrence. Those
 downstream differences therefore cannot establish independent
 state-update defects. Both captured inputs and the rank-local QKVZ
 weight receipts are sealed for stock and certified replay.
+
+The [layer-eight native QKVZ replay](../../benchmarks/results/20261208-ie-026/a12-layer8-qkvz-native.json)
+reproduced all six frozen stock histories per rank, with 2,278 and
+2,009 disputed focal coordinates on ranks zero and one. The installed
+certified comparator produced identical full focal outputs at M2164
+and M2292. All 189 independent checks per rank and geometry passed.
+The serving comparator retains its separate workspace guard and
+no-op fidelity gate.
