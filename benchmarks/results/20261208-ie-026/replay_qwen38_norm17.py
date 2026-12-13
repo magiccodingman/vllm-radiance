@@ -81,7 +81,7 @@ def load_capture(root, role, position, layer, rank):
     return torch.load(path, map_location="cpu", weights_only=True)
 
 
-def replay(root, timing=False, position=17, layer=14, *, combined_capture=False):
+def replay(root, timing=False, position=17, layer=14, *, combined_capture=False, resolve_rounding=False):
     results = []
     for rank in (0, 1):
         device = torch.device(f"cuda:{rank}")
@@ -158,6 +158,38 @@ def replay(root, timing=False, position=17, layer=14, *, combined_capture=False)
                 ))
             by_candidate[name] = cases
         result = dict(rank=rank, candidates=by_candidate)
+        if resolve_rounding:
+            from rmsnorm_reference import norm_word_distances
+
+            def compare_rounding(order):
+                left, right = x[order], residual[order]
+                actual = fixed_row(left, right, weight, eps, True)[0].cpu()
+                rounded = reference(left.cpu(), right.cpu(), weight.cpu(), eps, torch.float64)[0]
+                decisions = []
+                for row in range(len(order)):
+                    indices = (actual[row].view(torch.int16) != rounded[row].view(torch.int16)).nonzero().flatten().tolist()
+                    if not indices:
+                        continue
+                    if len(indices) > 16:
+                        raise ValueError("normalization differences exceeded midpoint investigation bound")
+                    values = {i: (actual[row, i], rounded[row, i]) for i in indices}
+                    distances = norm_word_distances(left[row].cpu(), right[row].cpu(),
+                                                    weight.cpu(), eps, values)
+                    for i, (gpu_distance, cpu_distance) in distances.items():
+                        decisions.append(dict(
+                            row=row, column=i,
+                            gpu_word=int(actual[row, i].view(torch.int16)) & 0xffff,
+                            cpu_cast_word=int(rounded[row, i].view(torch.int16)) & 0xffff,
+                            stock_serial_word=int(serial[i].view(torch.int16)) & 0xffff if order[row] == focal_row else None,
+                            stock_verifier_word=int(b["normalized"][order[row], i].view(torch.int16)) & 0xffff,
+                            gpu_distance=str(gpu_distance), cpu_distance=str(cpu_distance),
+                            nearer="gpu" if gpu_distance < cpu_distance else "cpu" if cpu_distance < gpu_distance else "tie",
+                        ))
+                return dict(rows=len(order), decisions=decisions)
+
+            result["rounding"] = [compare_rounding(order) for order in (
+                [focal_row], [0, 1, 2, 3], relocated, [3, 2, 0, 1, 1, 2, 3, 0]
+            )]
         if timing:
             operations = {
                 "stock": stock,
@@ -179,5 +211,6 @@ if __name__ == "__main__":
     parser.add_argument("--position", type=int, default=17)
     parser.add_argument("--layer", type=int, default=14)
     parser.add_argument("--combined-capture", action="store_true")
+    parser.add_argument("--resolve-rounding", action="store_true")
     with torch.inference_mode():
         print(json.dumps(replay(**vars(parser.parse_args())), indent=2))
