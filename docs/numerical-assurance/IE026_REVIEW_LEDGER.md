@@ -2650,3 +2650,14 @@ checks exact probe-off wire and decoder histories, rank-specific
 weight descriptors, packed operand custody and the actual router
 operand against the model boundary. No MoE projection substitution
 is enabled by this capture.
+
+The [live MLP HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-live-candidate.json)
+authenticated its focal substitutions and preserved the upstream GDN
+traces, grouped peers, and short-peer bypass. In both primary repeats
+and on both ranks, the full layer-five MLP input is now byte-identical
+to solo. The first remaining decoder mismatch is layer-five MLP output,
+across all 34 focal blocks. Greedy focal tokens, text and finish reasons
+still match. Returned selected scores differ at 30 of 32 positions,
+with maximum absolute difference 0.00104424 versus 0.00119464 in the
+previous no-op. This leaves numerical serving qualification open and
+admits the matching-input MoE diagnostic after endpoint restoration.
