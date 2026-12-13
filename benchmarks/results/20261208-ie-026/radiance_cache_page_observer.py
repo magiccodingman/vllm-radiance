@@ -1,5 +1,6 @@
 """Capture rank-local prefix page fingerprints for one eager synthetic fixture."""
 
+from contextvars import ContextVar
 import hashlib
 import json
 import os
@@ -92,4 +93,39 @@ def observe(runner, batch, block_tables, metadata, scheduler_output, phase):
     with (Path(root) / f"{arm}-{role}-rank{rank}.json").open("x") as out:
         json.dump(dict(request=req, rank=rank, phase=phase, prefix_tokens=_BLOCK,
                        pages=[selected[number] for number in sorted(selected)]), out, sort_keys=True)
+        out.write("\n")
+
+
+_ATTENTION_SCOPE = ContextVar("cache_attention_probe", default=None)
+_ATTENTION_ROWS = (0, 1, 107, 875, 1423, 2174, 2175, 2176)
+
+
+def mark_attention_scope(batch, phase):
+    _ATTENTION_SCOPE.set(None)
+    root = os.getenv("RADIANCE_CACHE_PAGE_OBSERVER_DIR")
+    if phase == "before" and root and (Path(root) / "attention-enabled").is_file():
+        owner = arm_for_batch(batch, "after")
+        if owner is not None and owner[2] == "primer":
+            _ATTENTION_SCOPE.set((Path(root), owner))
+
+
+def attention_tap(name, site, value):
+    scope = _ATTENTION_SCOPE.get()
+    if scope is None or ".layers.3." not in name:
+        return
+    if value.ndim < 2 or value.shape[0] != _BLOCK + 1:
+        raise ValueError(f"Unexpected layer-3 attention witness shape at {site}")
+    import torch
+    import torch.distributed as dist
+
+    root, (request, arm, _) = scope
+    rank = dist.get_rank()
+    rows = value.detach()[list(_ATTENTION_ROWS)].contiguous()
+    if rows.numel() * rows.element_size() > _BYTE_LIMIT:
+        raise ValueError("Attention observation exceeds its byte bound")
+    raw = rows.view(torch.uint8).cpu().numpy()
+    with (root / f"attention-{arm}-{site}-rank{rank}.json").open("x") as out:
+        json.dump(dict(request=request, rank=rank, site=site, shape=list(value.shape),
+                       dtype=str(value.dtype), rows={pos: hashlib.sha256(row).hexdigest()
+                                                     for pos, row in zip(_ATTENTION_ROWS, raw, strict=True)}), out)
         out.write("\n")
