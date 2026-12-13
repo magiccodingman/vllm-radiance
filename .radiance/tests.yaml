@@ -215,7 +215,8 @@ tests:
     python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_stage_layer5_staged_candidate.py &&
     python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_assess_layer5_gdn_history.py &&
     python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_layer5_first_logits.py &&
-    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_stage_layer5_qkvz_candidate.py
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_stage_layer5_qkvz_candidate.py &&
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_stage_layer5_moe_capture.py
   automatic: true
   ci: true
   description: Check actual mixed-wave geometry, rank agreement and HC projection operand custody.

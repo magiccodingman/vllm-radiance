@@ -2640,3 +2640,13 @@ staged projection in each of the five active waves while preserving
 stock. The short-peer wave passed its stock bypass. After successful
 health and streaming restoration, the separately guarded MLP
 substitution arm started from the sealed no-op inputs.
+
+The [layer-five MoE capture stager](../../benchmarks/results/20261208-ie-026/stage_layer5_moe_capture.py)
+extends the existing read-only router and shared-expert observer only
+after the MLP candidate proves that layer-five MoE output is the first
+remaining mismatch on both ranks and both primary repeats. The
+[assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_moe_capture.py)
+checks exact probe-off wire and decoder histories, rank-specific
+weight descriptors, packed operand custody and the actual router
+operand against the model boundary. No MoE projection substitution
+is enabled by this capture.

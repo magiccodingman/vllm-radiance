@@ -1,0 +1,77 @@
+"""Observe layer-five MoE only after the staged MLP output has been localized."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from stage_layer5_staged_candidate import copy_sealed_inputs, digest
+
+
+MODEL = "126a52942f09a3407a4ba7099eb02b6c6eb2c045ba4a1549e871c63e1563b507"
+BOUNDARY = "c595d1fe7860572e3f9cedda8d281223e016c914ffa9b1c8499ed1b950353697"
+
+
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError(f"ambiguous layer-five MoE trace anchor: {old!r}")
+    return text.replace(old, new)
+
+
+def stage(reference, target):
+    if (target.parent != reference.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer5-moe-capture-")):
+        raise ValueError("layer-five MoE capture needs fresh sibling scratch")
+    if ((reference / "exit-status.txt").read_text().strip() != "0"
+            or not (reference / "restored-stream.json").stat().st_size):
+        raise ValueError("layer-five MLP serving candidate did not restore")
+    report = json.loads((reference / "assessment.json").read_bytes())
+    if (report["run"] != reference.name or report["mode"] != "candidate" or report["site"] != "mlp"
+            or len(report["wires"]) != 6 or [row["rank"] for row in report["ranks"]] != [0, 1]
+            or any(len(arm["receipts"]) != 6 for arm in report["ranks"])):
+        raise ValueError("incomplete layer-five MLP candidate assessment")
+    for rank in report["ranks"]:
+        for wave in rank["receipts"][4:]:
+            if wave["first_decoder_history_difference_vs_solo"] != "5:mlp-output":
+                raise ValueError("matched-input layer-five MoE is not the first open boundary")
+    inputs = copy_sealed_inputs(reference, target)
+    sources = (
+        ("hooks/model.py", MODEL,
+         (("if self.layer_idx in (0, 1, 2, 3, 4):\n                mlp_out = self.mlp(",
+           "if self.layer_idx in (0, 1, 2, 3, 4, 5):\n                mlp_out = self.mlp("),)),
+        ("ie026_qwen4_prefill_boundary.py", BOUNDARY,
+         (("_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4), 0)",
+           "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5), 0)"),
+          ("capture = layer in (0, 1, 3, 4) and", "capture = layer in (0, 1, 3, 4, 5) and"))),
+    )
+    for relative, expected, anchors in sources:
+        path = target / relative
+        payload = path.read_bytes()
+        if sha256(payload).hexdigest() != expected:
+            raise ValueError(f"layer-five MoE capture requires pinned source: {relative}")
+        code = payload.decode()
+        for old, new in anchors:
+            code = replace_once(code, old, new)
+        compile(code, relative, "exec")
+        path.write_text(code)
+    for relative in ("target/compose.yml", "run.sh"):
+        path = target / relative
+        source = replace_once(path.read_text(), reference.name + "-target", target.name + "-target")
+        source = source.replace(str(reference), str(target))
+        if relative == "run.sh":
+            marker = 'touch "$r/observations/qsa-layer5-mlp-combine-replay-enabled"\n'
+            source = replace_once(source, marker, marker +
+                                  'touch "$r/observations/qsa-layer5-moe-history-enabled"\n'
+                                  'touch "$r/observations/qsa-layer5-moe-operands-enabled"\n')
+        path.write_text(source)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    stage(args.reference.resolve(strict=True), args.target.resolve(strict=True))
