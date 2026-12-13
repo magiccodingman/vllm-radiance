@@ -1492,3 +1492,10 @@ medians of 0.15–0.17 ms across M2164 and M2292 on both ai-deploy R9700s.
 The exact comparator passed the independent word checks and complete
 focal invariance checks for this MLP descriptor. These timings cover
 isolated projections. The live no-op separately checks serving fidelity.
+
+The [layer-seven attention HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-native.json)
+measured isolated medians of 7.08–7.57 ms for the partitioned exact
+comparator versus 0.15–0.18 ms for stock, across M2164 and M2292 on both
+ai-deploy R9700s. It reproduced full focal exactness across geometries
+and permutation and passed the independent word panel. Serving cost
+and downstream parity remain separate measurements.

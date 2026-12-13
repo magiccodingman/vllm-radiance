@@ -9,6 +9,8 @@ from stage_layer6_attention_hc import rewrite
 
 
 SITES = {
+    "layer7-attention": ("7af857dff7f82a162f982b451a76f6f94eff15e1d222386f9aa9c1ba36b6091c",
+                         "4bc199a3f9598e64e86b12593966b3771d83b542f8fabcafd1ca894fbaca7f79"),
     "layer6-attention": ("9851528d1b4850245b239d4e6f7d02d9306eac2bb05551457c3133f28331af42",
                          "22f0b2b6f5233c1cfd0a14ceb166c818d5f587de16b1de346ed6423e6f00377c"),
     "layer6-mlp": ("0583428c94d359692776fd3011e3b61967c68d4f56678317158505b077419a4a",
@@ -50,8 +52,9 @@ def references(path, site):
 
 
 def stage(source, replay, target, *, site="layer6-attention"):
-    family = site.split("-", 1)[1]
-    lane = "layer6-hcup" if family == "attention" else "layer6-mlp-hcup"
+    label, family = site.split("-", 1)
+    layer = int(label.removeprefix("layer"))
+    lane = f"{label}-hcup" if family == "attention" else f"{site}-hcup"
     environment = "RADIANCE_DIAGNOSTIC_" + site.replace("-", "_").upper()
     if (target.parent != source.parent or replay.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-{lane}-noop-")):
@@ -75,7 +78,7 @@ def stage(source, replay, target, *, site="layer6-attention"):
     anchor = '            if mlp_history_layer == 5 and history_site == "attention":'
     rewrite(target / hook, SITES[site][1], ((
         anchor,
-        f'''            if mlp_history_layer == 6 and history_site == {family!r}:
+        f'''            if mlp_history_layer == {layer} and history_site == {family!r}:
                 from layer5_staged_live import apply
                 apply(lowrank, gate, self.input_mix_weight_up.weight, mlp_history_positions, site={site!r})
 ''' + anchor,
@@ -102,7 +105,8 @@ def stage(source, replay, target, *, site="layer6-attention"):
 
 
 def stage_candidate(noop, target, *, site="layer6-attention"):
-    lane = "layer6-hcup" if site == "layer6-attention" else "layer6-mlp-hcup"
+    label, family = site.split("-", 1)
+    lane = f"{label}-hcup" if family == "attention" else f"{site}-hcup"
     environment = "RADIANCE_DIAGNOSTIC_" + site.replace("-", "_").upper()
     if (target.parent != noop.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-{lane}-candidate-")):

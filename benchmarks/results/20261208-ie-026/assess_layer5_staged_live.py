@@ -37,6 +37,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "mlp": ("layer5-mlp-staged", 5, "mlp", 6),
         "layer6-attention": ("layer6-attention-staged", 6, "attention", 9),
         "layer6-mlp": ("layer6-mlp-staged", 6, "mlp", 6),
+        "layer7-attention": ("layer7-attention-staged", 7, "attention", 9),
     }[site]
     expected = observations / f"{prefix}-reference.json"
     if site != "attention" and not reference_hash:
@@ -45,6 +46,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
     admissible_changes = {
         "attention": ("entry",),
         "layer6-attention": ("entry",),
+        "layer7-attention": ("entry",),
         "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
     }
@@ -58,11 +60,16 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             gdn = f"layer5-mixed-gdn-rank-{rank}.jsonl"
             if read_lines(run, gdn) != read_lines(frozen, gdn):
                 raise ValueError("MLP intervention changed the upstream layer-five GDN trace")
-        if site == "layer6-mlp":
+        if site in ("layer6-mlp", "layer7-attention"):
             for stem in ("layer6-mixed-gdn", "layer6-gdn-qkvz-intervention"):
                 name = f"{stem}-rank-{rank}.jsonl"
                 if read_lines(run, name) != read_lines(frozen, name):
-                    raise ValueError("MLP intervention changed the qualified upstream GDN evidence")
+                    raise ValueError("HC intervention changed the qualified upstream GDN evidence")
+        if layer == 7:
+            for wave in (4, 5):
+                path = Path("observations") / f"layer6-weight-substitution-rank{rank}-wave{wave}.json"
+                if (run / path).read_bytes() != (frozen / path).read_bytes():
+                    raise ValueError("layer-seven intervention changed preceding MoE weight readback")
         name = f"{family}-family-layer{layer}-rank-{rank}.jsonl"
         current, stock = [groups(read_lines(root, name), panel_width)
                           for root in (run, frozen)]
@@ -92,7 +99,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                     raise ValueError("staged receipt failed sealed reference or workspace check")
             expected_stages = ("combine-combined", "combine-normalized", "combine-down",
                                "combine-silu", "combine-up", "combine-output")
-            if site == "layer6-attention":
+            if site in ("layer6-attention", "layer7-attention"):
                 expected_stages = ("entry", "pending-output", "pending-injection") + expected_stages
             if (tuple(row["stage"] for row in baseline) != expected_stages
                     or tuple(row["stage"] for row in history) != expected_stages):
@@ -121,7 +128,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["first_decoder_history_difference_vs_solo"] = next(
                 (key for key, count in cross_placement.items() if count), None
             )
-            if layer == 6:
+            if layer in (6, 7):
                 event["first_sampled_decoder_difference_vs_solo"] = next(
                     (f'{solo["layer"]}:{solo["stage"]}'
                      for solo, mixed in zip(decoder[0], decoder[wave], strict=True)
@@ -145,7 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,

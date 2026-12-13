@@ -2989,3 +2989,11 @@ first to differ on both ranks and repeats. Integer CPU replay found
 74 disputed words in the first 128 focal rows per rank and repeat.
 Solo matched exact rounding on 38, mixed on 33, and neither on three.
 The same operand capture supplies the full-span native replay.
+
+The [layer-seven native HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-native.json)
+reproduced every stock execution on both ranks. The exact partitioned
+comparator preserved the full focal result across the two geometries
+and row permutation. Each rank and geometry passed 1,664 disputed and
+64 held-out independent integer checks. The staged no-op reuses the
+existing HC-up helper with a separate layer-seven plan and verifies
+the preceding layer-six GDN and MoE readbacks.
