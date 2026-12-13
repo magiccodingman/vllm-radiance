@@ -6,10 +6,20 @@ from pathlib import Path
 
 from assess_grouped_hc_down_causal import MODES, ORDER, assess as assess_causal, read_lines
 from assess_grouped_moe_branches import REQUIRED, select
+from assess_grouped_projection_operands import read_json
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 
-def assess(control, trial, reference, *, ple_bridge=False):
+def assess(control, trial, reference, *, ple_bridge=False, trace_control=None):
+    if trace_control is not None:
+        if read_json(trace_control, "solo-serving") != read_json(trial, "solo-serving"):
+            raise ValueError("the additional observer changed the solo response")
+        prior, current = (read_json(path, "grouped-serving") for path in (trace_control, trial))
+        if len(prior) != 6 or len(current) != 6 or any(
+            any(a[key] != b[key] for key in ("mode", "focal_first", "focal", "peer"))
+            for a, b in zip(prior, current, strict=True)
+        ):
+            raise ValueError("the additional observer changed a grouped response")
     order = list(ORDER)
     if ple_bridge:
         index = order.index((1, "attention-input"))
@@ -59,5 +69,6 @@ if __name__ == "__main__":
     for field in ("control", "trial", "reference"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--ple-bridge", action="store_true")
+    parser.add_argument("--trace-control", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge), indent=2))
+    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge, trace_control=args.trace_control), indent=2))
