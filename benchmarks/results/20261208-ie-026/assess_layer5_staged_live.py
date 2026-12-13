@@ -82,6 +82,17 @@ def assess(run, frozen, mode):
                     if first_change is None:
                         first_change = key
             event["first_decoder_change_vs_stock"] = first_change
+            cross_placement = {}
+            for solo, mixed in zip(decoder[0], decoder[wave], strict=True):
+                if "history" in solo:
+                    key = f'{solo["layer"]}:{solo["stage"]}'
+                    cross_placement[key] = len(compare_history(solo, mixed, span=2164))
+            event["first_decoder_history_difference_vs_solo"] = next(
+                (key for key, count in cross_placement.items() if count), None
+            )
+            event["layer5_decoder_history_difference_vs_solo"] = {
+                key: count for key, count in cross_placement.items() if key.startswith("5:")
+            }
             event["combine_output_changed_blocks_vs_stock"] = downstream
             event["combine_output_changed_blocks_vs_solo"] = len(
                 compare_history(current[0][-1], history[-1], span=2164)

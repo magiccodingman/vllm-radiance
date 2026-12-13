@@ -2449,3 +2449,18 @@ stager compiled against the actual pinned candidate GPU runner. The
 observer is still unexercised on hardware. Its scope is the first score
 row for each request. Decode-wide and speculative verification parity
 remain distinct gates.
+
+The [live staged candidate](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-candidate.json)
+sealed ten focal substitutions across both ranks and preserved the
+short-peer bypass. Both primary mixed repeats now match solo through
+layer-five attention input and the HyperConnection combine output.
+The next captured cross-placement difference is layer-five linear
+attention output, with all 34 focal blocks differing on both ranks.
+The primary grouped peers, focal tokens, text and finish reasons match
+their frozen controls. Within the candidate arm, both primary mixed
+repeats still differ from solo at 31 of 32 selected scores, from the
+first generated token, with a maximum absolute delta of 0.0010658144.
+The corresponding no-op maximum was about 0.0007819138. This localizes
+the next boundary and leaves end-to-end numerical qualification open.
+Reuse the GDN operand/state capture to localize the layer-five linear
+attention mismatch inside that boundary.
