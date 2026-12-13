@@ -2136,3 +2136,27 @@ geometry bypass. It must still demonstrate readback and exact QSA
 entry, preserve the short-peer wire and controls, and report the
 next downstream mismatch or full serving parity. No serving or
 performance claim follows from the isolated projection result.
+
+The first live apply stopped before serving its first wave. The
+layer-2 guard correctly rejected the new layer-3 marker because
+it was outside the frozen marker set. The scoped successor
+guard requires either the original marker set or that same set
+plus the one layer-3 marker and both exact plan fingerprints.
+A CPU negative control verified rejection of a changed plan.
+
+The [guarded live retry](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-hcup-live.json)
+verified all ten sealed projection readbacks, exact upstream
+decoder prefixes, an unchanged short-peer wire, and unchanged
+peer tokens and scores in both primary grouped repeats. All 34
+focal QSA input blocks now match per rank and placement. Raw QKV
+is the first remaining difference and changes all 34 blocks.
+Both primary focal responses still match in tokens, text, and
+finish reason, while 31 of 32 selected log probabilities differ
+with maximum absolute difference 0.0009801074. The live gate
+does not pass strict score parity.
+
+The corrected QSA input matches the archived panel in dtype
+and row shape, but zero of its 34 focal blocks on either rank
+and geometry. Reuse the packed QKV capture and proof method
+with this live input and checkpoint, while preserving the exact
+pre-QKV history, primary repeats and wrong-input control.
