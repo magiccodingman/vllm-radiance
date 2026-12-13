@@ -1180,3 +1180,35 @@ PYNCCL for the TP and EP groups, the same io_uring Engram configuration,
 and the same rounded graph capture time and memory. The startup
 messages describe configured routes. Request-level graph and collective
 timings are still needed to explain the recurring per-round difference.
+
+### Phase-attribution preflight
+
+The historical image `sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8`
+contains `/usr/local/bin/rocprofv3` and the ROCm SDK profiler
+libraries under Python site-packages. A CPU-only container using
+that image ran `rocprofv3 --help`, which exposes kernel dispatch,
+HIP graph launch, HIP event and ROCTx tracing, including bounded
+collection periods. The root filesystem was read-only, the
+network was disabled, and no GPU device was passed through.
+
+The same image reports PyTorch `2.14.0+rocm10.1.0`, HIP
+`7.16.26385`, and Kineto available. A bounded CPU profiler smoke
+recorded `aten::add`. The device-less container exposed CPU
+activity only. GPU activity and graph-to-kernel attribution
+remain unverified. The packaged vLLM profiler router supports
+`/start_profile` and `/stop_profile` when profiling is configured,
+including per-session iteration limits and delayed collection.
+
+For a guarded trace, first use the existing 2K/C1 request with
+profiling disabled and an unchanged graph, target and drafter
+configuration. With the same image and loopback-only binding,
+use bounded CPU and GPU profiling around the decode rounds.
+Verify the profiled request's exact prompt/output IDs and counters
+against the unprofiled arm. Check per-rank graph correlations and
+whether collective kernels can be identified before assigning
+time to any stage. If Kineto does not retain graph correlation,
+the already packaged ROCm profiler is the fallback. Preserve
+profiling overhead separately from the unprofiled TPS. A slow-only
+trace can characterize the slow path. Attributing the historical
+gap requires a fast trace or a matched intervention that changes
+the observed decode regime.
