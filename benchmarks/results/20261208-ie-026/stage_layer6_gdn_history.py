@@ -32,9 +32,29 @@ def extend_observer(path):
     path.write_text(code)
 
 
-def stage(source, target):
+def extend_layer8_observer(path):
+    from stage_layer6_attention_hc import rewrite
+
+    code = path.read_text()
+    begin = '    if layer == 6 and (root / "qsa-layer6-gdn-qkvz-operands-enabled").is_file():'
+    end = '    label = "mixed-gdn" if layer == 0 else f"layer{layer}-mixed-gdn"'
+    if code.count(begin) != 1 or code.count(end) != 1:
+        raise ValueError("layer-six QKVZ capture source differs")
+    capture = code[code.index(begin):code.index(end)].replace("layer == 6", "layer == 8").replace("layer6", "layer8")
+    rewrite(path, "d9b313ee5d267698f5101aa9cbd0bcd3523b03bd69c6ae65d489b32c0592854f", (
+        (end, capture + end),
+        ("_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6), 0)",
+         "_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8), 0)"),
+        ("layer_gdn = layer in (1, 2, 4, 5, 6)", "layer_gdn = layer in (1, 2, 4, 5, 6, 8)"),
+        ("_layer6_gdn_operand_case = 0", "_layer6_gdn_operand_case = 0\n_layer8_gdn_operand_case = 0"),
+        ("global _layer2_gdn_operand_case, _layer4_gdn_operand_case, _layer6_gdn_operand_case",
+         "global _layer2_gdn_operand_case, _layer4_gdn_operand_case, _layer6_gdn_operand_case, _layer8_gdn_operand_case"),
+    ))
+
+
+def stage(source, target, *, layer=6):
     if (target.parent != source.parent or any(target.iterdir())
-            or not target.name.startswith("ie026-a12-layer6-gdn-history-")):
+            or not target.name.startswith(f"ie026-a12-layer{layer}-gdn-history-")):
         raise ValueError("GDN observer requires new sibling scratch")
     if (source / "exit-status.txt").read_text().strip() != "0" or not (
         source / "restored-stream.json"
@@ -42,10 +62,10 @@ def stage(source, target):
         raise ValueError("HC-up candidate did not restore")
     assessment = json.loads((source / "assessment.json").read_bytes())
     if (assessment["run"] != source.name or assessment["mode"] != "candidate"
-            or assessment["site"] != "layer6-attention"
+            or assessment["site"] != f"layer{layer}-attention"
             or [rank["rank"] for rank in assessment["ranks"]] != [0, 1]
             or any(len(rank["receipts"]) != 6 or any(
-                event["first_decoder_history_difference_vs_solo"] != "6:attention-output"
+                event["first_decoder_history_difference_vs_solo"] != f"{layer}:attention-output"
                 for event in rank["receipts"][4:]
             ) for rank in assessment["ranks"])):
         raise ValueError("layer-six GDN is not the authenticated open boundary")
@@ -53,7 +73,7 @@ def stage(source, target):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if observer not in inputs:
         raise ValueError("GDN trace observer is outside the sealed source")
-    extend_observer(target / observer)
+    (extend_layer8_observer if layer == 8 else extend_observer)(target / observer)
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = path.read_text()
@@ -65,11 +85,12 @@ def stage(source, target):
                 raise ValueError("unexpected GDN observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
         else:
-            anchor = 'touch "$r/observations/qsa-layer6-attention-history-enabled"\n'
+            marker = "layer8-boundary-history" if layer == 8 else "layer6-attention-history"
+            anchor = f'touch "$r/observations/qsa-{marker}-enabled"\n'
             if code.count(anchor) != 1:
                 raise ValueError("ambiguous GDN activation anchor")
-            code = code.replace(anchor, anchor + 'touch "$r/observations/qsa-layer6-gdn-history-enabled" '
-                                '"$r/observations/qsa-layer6-gdn-qkvz-operands-enabled"\n')
+            code = code.replace(anchor, anchor + f'touch "$r/observations/qsa-layer{layer}-gdn-history-enabled" '
+                                f'"$r/observations/qsa-layer{layer}-gdn-qkvz-operands-enabled"\n')
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
