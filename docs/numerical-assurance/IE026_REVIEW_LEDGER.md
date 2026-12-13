@@ -4141,3 +4141,11 @@ attention core output differed, while verifier-side paged single-row
 replay matched the serial core exactly. Endpoint restoration and lease
 release passed. This supports testing the existing focal paged
 intervention at layer 11 under the same ownership guards.
+
+The [live layer-eleven paged intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer11-paged-causal.json)
+matched the serial attention core and output projection on both ranks.
+The existing layer-three and layer-seven intervention receipts, peer
+rows, preceding raw trace, and unmarked wires passed. Decoder equality
+extends through layer 11 on the held-out position-12 witness. Layer 12
+is the first unequal boundary and full logits still differ. The
+original endpoint passed restoration, admitting the layers 12–14 cohort.
