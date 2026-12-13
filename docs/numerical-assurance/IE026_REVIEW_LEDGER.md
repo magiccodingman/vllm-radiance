@@ -3582,3 +3582,15 @@ regardless of scheduler admission order, so the offset check correctly
 stopped the run. The matching-length follow-up preserves distinct
 token histories and uses admission order only to break the runner's
 equal-length tie. See the [first-slot receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-first-slot.json).
+
+The [matched relocation receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-both-slots.json)
+verifies the same distinct pair of 15-token prompts with the marked
+request at offsets 0 and 15. The independent arithmetic agreed at both
+sites on both TP2 ranks at both offsets. Each mode reproduced both
+request wires across offsets. The peer wire matched across modes.
+Stock and certified emitted the same focal token, with different
+scores. This is an eager, fresh-prefill, one-output-token result with
+deterministic diagnostic admission. The matched solo comparison and
+cached, graph, natural-admission and broader serving gates are open.
+The [driver](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_grouped_prefill.py)
+and maintained paired-admission helper preserve the relocation procedure.
