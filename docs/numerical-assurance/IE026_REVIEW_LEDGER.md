@@ -2681,3 +2681,13 @@ with unequal focal operands separately. This adjudicates stock
 arithmetic independently of the GPU replay and sparse repair plan.
 The bounded CPU run is sequenced after native replay and endpoint
 restoration.
+
+The [layer-five native MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer5-moe-capture.json)
+preserved all six probe-off responses and both full decoder traces.
+Both primary grouped repeats have exact router and shared-down inputs on
+both ranks. Router outputs differ in 23 focal blocks and shared-down
+outputs differ in 34. Shared gate and gate/up outputs remain exact.
+Both shared and routed expert outputs differ in all 34 blocks.
+The router drift alone cannot establish changed expert membership,
+slot order or normalized mixing weights. Compare native selection
+readbacks and expert dispatch before attributing the routed difference.
