@@ -1144,3 +1144,27 @@ with the sealed operand capture and `--timing`. See the
 and [numerical control](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
 at revision `d543d999`. Evaluate graph and full-model parity before
 promoting the operation beyond the experimental descriptor.
+
+## Historical Qwen4 stock image with decode-aligned clocks
+
+Two fresh sessions repeated the historical AMD Quark MXFP4 TP2 image
+with FP8 KV, FP8 DFlash2 width three, BF16 disk Engram, and the same
+2048-input / 128-output single-request corpus. After one warmup per
+session, measured decode rates were **115.75 and 115.46 TPS** in A1
+and **118.51 and 117.67 TPS** in A2. All measured prompt and output
+fingerprints matched the corresponding archived crossover requests.
+All current waves accepted 96 of 96 draft tokens. Three of four waves
+differed from their archive's proposal or verification counters.
+
+Each measured wave had five complete samples during decode. Median
+graphics clocks were 3.102–3.111 GHz at PCI 0000:03:00.0 and
+3.081–3.102 GHz at PCI 0000:06:00.0. Both memory clocks read 1.258 GHz.
+These observations characterize the slower mode with sustained high
+reported clocks. The historical 154 TPS mode did not recur, so the
+comparison cannot rank clocks against device work, collectives, or
+storage as the explanation for the speed difference. Preserve both
+the exact clock observations and the frozen fast archive for a
+future trace with phase attribution.
+
+[Clock results](../../benchmarks/results/20261208-ie-026/a12-stock-decode-clocks.json)
+and [receipt grader](../../benchmarks/results/20261208-ie-026/assess_stock_decode_clocks.py).
