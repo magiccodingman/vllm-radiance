@@ -1554,3 +1554,24 @@ timing includes the projection and its certificate path. Serving
 latency requires a separate matched measurement.
 [Native replay and checkpoint fingerprints](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-native.json)
 at `b4d8113e`.
+
+### Layer-eleven QSA packed QKV certified comparator
+
+The same installed 128-row staged comparator used for layer seven
+matched the independent exact checker for all 2,164 focal rows on
+each rank and placement at M2164 and M2292, N4608, K2048. The warmed
+isolated GPU-event samples were 2.44–2.72 ms for the certified
+comparator and 0.37–0.41 ms for stock. Prepared workspace was
+34,225,156 bytes per rank. First-use samples are retained in the
+receipt and excluded from these ranges.
+
+The native replay reproduced 34 and 31 stock differences in the
+first 64 focal rows on ranks 0 and 1. Exact rounding agreed with
+different stock placements at different words, and with neither at
+two rank-0 words. Retain the staged route as the independent
+arithmetic comparator and use its cost as a baseline when screening
+faster exact candidates. The timings cover this isolated projection.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_layer3_packed_qkv.py)
+at `20a1024a` and
+[matched rank receipts](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-native.json)
+at `db303ab3`.
