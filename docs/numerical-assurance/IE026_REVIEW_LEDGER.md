@@ -3440,3 +3440,13 @@ greedy tokens, text, and finish reason, but all 32 selected-token
 logprobs differed by up to 0.000621. The experimental endpoint was
 restored, and all seven focused MoE CPU checks passed in the pinned
 image with GPUs hidden.
+
+The [layer-twelve passive attention trace](../../benchmarks/results/20261208-ie-026/a12-layer12-attention-hc-capture.json)
+preserved all six responses and the preceding layer-eleven MoE and
+QSA controls. Entry, pending output and injection, and the combine
+stages through SiLU matched in both grouped repeats on both ranks.
+HC-up independently differed in 34 blocks and its output differed
+in 32 blocks at the attention input. This extends the recurring HC-up
+signature to layer twelve. The capture establishes the first
+difference for this witness. Checkpoint replay and held-out numerical
+checks determine whether the existing exact comparator applies.
