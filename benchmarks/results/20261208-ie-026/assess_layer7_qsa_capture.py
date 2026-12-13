@@ -15,7 +15,7 @@ DECOMPOSED = FUSED[:3] + ("query", "key", "value", "gate") + FUSED[3:]
 
 
 def assess(run, frozen, *, noop=False, layer=7, packed=False):
-    if layer not in (7, 11) or (layer == 11 and noop) or (packed and layer != 11):
+    if layer not in (7, 11) or (packed and layer != 11):
         raise ValueError("unsupported QSA trace scope")
     for arm in ("solo", "grouped"):
         for repeat in range(3):
@@ -38,7 +38,7 @@ def assess(run, frozen, *, noop=False, layer=7, packed=False):
         decoder_events = read_lines(run, name)
         comparable = [
             {key: value for key, value in row.items() if key != "history"}
-            if layer == 11 and not packed and row["layer"] == layer else row for row in decoder_events
+            if layer == 11 and not packed and not noop and row["layer"] == layer else row for row in decoder_events
         ]
         if comparable != read_lines(frozen, name):
             raise ValueError("QSA observer changed the frozen decoder trace")
@@ -65,14 +65,14 @@ def assess(run, frozen, *, noop=False, layer=7, packed=False):
                 raise ValueError("packed weight changed between geometries")
         readbacks = []
         if noop:
-            if events != read_lines(frozen, f"qsa-family-layer7-rank-{rank}.jsonl"):
+            if events != read_lines(frozen, f"qsa-family-layer{layer}-rank-{rank}.jsonl"):
                 raise ValueError("QKV no-op changed the frozen internal QSA trace")
-            readbacks = read_lines(run, f"layer7-qkv-noop-rank{rank}.jsonl")
+            readbacks = read_lines(run, f"layer{layer}-qkv-noop-rank{rank}.jsonl")
             expected_rows = [rows for rows in ROWS if rows in (2164, 2292)]
             if [item["rows"] for item in readbacks] != expected_rows:
                 raise ValueError("QKV no-op did not cover the matched geometries only")
             for item in readbacks:
-                plan_path = run / "observations" / f"layer7-qkv-plan-rank{rank}-m{item['rows']}.json"
+                plan_path = run / "observations" / f"layer{layer}-qkv-plan-rank{rank}-m{item['rows']}.json"
                 plan = json.loads(plan_path.read_bytes())
                 if (item["rank"] != rank or item["start"] != item["rows"] - 2164
                         or item["canonical_sha256"] != plan["canonical_sha256"]
@@ -100,7 +100,7 @@ def assess(run, frozen, *, noop=False, layer=7, packed=False):
             solo = {event["stage"]: event for event in panels[0]}
             changes = {event["stage"]: len(compare_history(solo[event["stage"]], event, span=2164))
                        for event in panel if event["stage"] in solo}
-            if (layer == 7 or packed) and wave in (4, 5) and changes["input"]:
+            if (layer == 7 or packed or noop) and wave in (4, 5) and changes["input"]:
                 raise ValueError("matched QSA inputs diverged")
             summary.append({"wave": wave, "rows": rows,
                             "path": "fused" if stages == FUSED else "decomposed",
