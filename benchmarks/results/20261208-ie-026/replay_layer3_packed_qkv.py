@@ -35,16 +35,25 @@ def load(root, rank, rows, weight):
         payload.append(torch.frombuffer(bytearray(data), dtype=torch.bfloat16).reshape(shape))
     trace = root / f"qsa-family-layer3-rank-{rank}.jsonl"
     records = [json.loads(line) for line in trace.read_text().splitlines()]
-    for name, tensor in (("input", payload[0][start:start + 64]), ("raw-qkv", payload[1])):
-        matching = [record for record in records if record["rows"] == rows and record["stage"] == name]
-        if not matching or any(record["history"][0]["sha256"] != digest(tensor) for record in matching):
-            raise ValueError(f"{name} payload differs from frozen stage history")
+    expected = [(offset, min(offset + 64, 2164)) for offset in range(0, 2164, 64)]
+    inputs = [record["history"] for record in records
+              if record["rows"] == rows and record["stage"] == "input"]
+    focal = payload[0][start:start + 2164]
+    if not inputs or any(
+        [(block["start"], block["stop"]) for block in history] != expected
+        or any(digest(focal[block["start"]:block["stop"]]) != block["sha256"]
+               for block in history)
+        for history in inputs
+    ):
+        raise ValueError("packed operand differs from the full frozen input history")
     histories = [record["history"] for record in records
                  if record["rows"] == rows and record["stage"] == "raw-qkv"]
+    if not histories:
+        raise ValueError("missing raw-QKV history")
     history = histories[0]
     if (any(other != history for other in histories)
             or [(block["start"], block["stop"]) for block in history]
-            != [(offset, min(offset + 64, 2164)) for offset in range(0, 2164, 64)]):
+            != expected or history[0]["sha256"] != digest(payload[1])):
         raise ValueError("raw-QKV history is incomplete or nonrepeatable")
     return (*payload, start, history)
 
@@ -105,7 +114,7 @@ def screen_certified(panels, weight):
 def replay(root, model, rank, native, certified=False):
     weight = checkpoint_qkv(model, rank)
     panels = [load(root, rank, rows, weight) for rows in GEOMETRIES]
-    left, right = (packed[start:start + 64].view(torch.uint16) for packed, _, start, _ in panels)
+    left, right = (packed[start:start + 2164].view(torch.uint16) for packed, _, start, _ in panels)
     if not torch.equal(left, right):
         raise ValueError("focal operands differ")
     if native:

@@ -2160,3 +2160,16 @@ and row shape, but zero of its 34 focal blocks on either rank
 and geometry. Reuse the packed QKV capture and proof method
 with this live input and checkpoint, while preserving the exact
 pre-QKV history, primary repeats and wrong-input control.
+
+The [current packed QKV capture](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qkv-capture.json)
+retained the exact six serving wires and eight frozen observation
+streams across decoder, attention family, QSA and correction
+readback. The strengthened replay admitted all 2,164 focal
+input rows per rank using all 34 frozen blocks, and authenticated
+the first 64 raw output rows with the rank-local checkpoint weights.
+CPU exact rounding adjudicated 51 disputed words on rank 0 and
+44 on rank 1. It agreed with solo on 22 words per rank, with mixed
+on 26 and 20, and with neither on three and two. This bounds the
+same-input QKV defect to the captured slice. Native full-history
+replay and the existing certified packed backend are the next
+gates before live substitution.
