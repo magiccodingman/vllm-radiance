@@ -2600,3 +2600,13 @@ decoder traces, earlier layer-three QSA, and every retained SiLU
 history block. An offline checkpoint replay is admitted only when both
 ranks and both primary repeats first differ at HC-up and the capture
 runner has restored the experimental endpoint.
+
+The [layer-five MLP capture](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-capture.json)
+matched all six QKVZ-candidate responses, both decoder traces, and the
+earlier layer-three QSA evidence. The MLP combine, normalization, down
+projection and SiLU agreed on all focal blocks in both primary mixed
+repeats on both ranks. HC-up differed in all 34 blocks and the resulting
+combine output differed in 28. This is the same operation family as the
+layer-five attention HC-up witness, with a distinct checkpoint weight
+and authenticated packed operands. The next replay uses this new
+descriptor as a held-out case for the existing exact operator.
