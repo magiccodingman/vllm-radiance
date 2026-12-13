@@ -2120,3 +2120,19 @@ output slice. A full-span stock replay must authenticate the other
 rows and supply all disputed coordinates before generating a
 live correction. The experimental endpoint was restored and the
 GPU lease was released before CPU adjudication.
+
+The [full-span native replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-hcup-full-replay.json)
+reproduced all 34 stock output blocks for each of the six waves
+on each R9700. Across matched M2164 and M2292, independent integer
+rounding adjudicated 1,099 disputed coordinates per rank. Applying
+those words produced the same full focal digest at both geometries
+and on both ranks. The two stock arms required 567 and 566 changes,
+respectively. M2168 replayed its own stock output and supplies the
+wrong-input control. Its output is outside the correction plan.
+
+The source-fingerprinted live bundle is staged with the existing
+sealed projection guard at layer-3 attention and the held-out
+geometry bypass. It must still demonstrate readback and exact QSA
+entry, preserve the short-peer wire and controls, and report the
+next downstream mismatch or full serving parity. No serving or
+performance claim follows from the isolated projection result.
