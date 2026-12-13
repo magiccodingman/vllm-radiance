@@ -114,7 +114,7 @@ def main():
     parser.add_argument("run_root", type=Path)
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4), default=0)
     args = parser.parse_args()
     positions = args.position or (14, 26)
     if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
