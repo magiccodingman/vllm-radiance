@@ -3138,3 +3138,10 @@ was the first difference, in 34 blocks, with 31 differing blocks
 at the GDN input. The [independent CPU replay](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-cpu.json)
 adjudicates the retained BF16 samples with the exact checkpoint
 reference. Full native replay remains a separate gate.
+
+The [layer-eight native HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-native.json)
+reproduced all six stock histories per rank. The partitioned exact
+comparator matched the full focal output across geometries and row
+permutation and passed the independent disputed and held-out checks.
+The staged layer-eight serving site reuses the same sealed helper and
+preserves the preceding layer-seven MoE and attention evidence.
