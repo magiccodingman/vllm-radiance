@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 
+PLE_SHA = "81c716e0207715a306300babb6c66e49ca49202644fa20d9a43619a953bc0d56"
 HC_SHA = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
 MODEL_SHA = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
 
@@ -116,6 +117,33 @@ def patch_hc(payload):
     return result
 
 
+def patch_ple(payload):
+    if sha256(payload).hexdigest() != PLE_SHA:
+        raise ValueError("held-out PLE source drift")
+    source = payload.decode()
+    start = source.index("        input_ids = input_ids.reshape(-1)\n", source.index("class Qwen4ExpPLELayer"))
+    end = source.index("\n\ndef qwen4_exp_amd_ple_ngram_ids(", start)
+    body = source[start:end]
+    for anchor, stage, value in (
+        ("        embeddings = self.ple_embedding(input_ids, query_start_loc, ngram_context)\n", "ple-token-ids", "input_ids"),
+        ("        embeddings = self.ple_embedding.ngram_embedding.dequantize(\n", "ple-lookup", "embeddings"),
+        ("        kv, _ = self.kv_proj(embeddings)\n", "ple-dequantized", "embeddings"),
+        ("        key, value = kv.split(self.kv_proj.output_sizes, dim=-1)\n", "ple-kv-projection", "kv"),
+        ("        # The short-conv op", "ple-gate", "gated_output"),
+        ("        return gated_output\n", "ple-conv-residual-output", "gated_output"),
+    ):
+        if body.count(anchor) != 1:
+            raise ValueError(f"missing or ambiguous {stage} tap")
+        call = f'        observe(1, "{stage}", {value}, input_ids, self.use_sequence_parallel)\n'
+        if stage == "ple-gate":
+            call += '        observe(1, "ple-conv-input", conv_input, input_ids, self.use_sequence_parallel)\n'
+        body = body.replace(anchor, call + anchor, 1)
+    body = "        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n\n" + body
+    result = source[:start] + body + source[end:]
+    compile(result, "ple_layer.py", "exec")
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -125,13 +153,21 @@ if __name__ == "__main__":
     parser.add_argument("--hc-output", type=Path)
     parser.add_argument("--moe", action="store_true")
     parser.add_argument("--ple-bridge", action="store_true")
+    parser.add_argument("--ple-source", type=Path)
+    parser.add_argument("--ple-output", type=Path)
     args = parser.parse_args()
+    if bool(args.ple_source) != bool(args.ple_output) or (args.ple_source and not args.ple_bridge):
+        parser.error("internal PLE probes require --ple-bridge and both PLE paths")
     if bool(args.hc_source) != bool(args.hc_output) or (args.hc_source and not args.hc_inputs):
         parser.error("internal probes require --hc-inputs and both HyperConnection paths")
     model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source), moe=args.moe, ple_bridge=args.ple_bridge)
     hc = patch_hc(args.hc_source.read_bytes()) if args.hc_source else None
+    ple = patch_ple(args.ple_source.read_bytes()) if args.ple_source else None
     with args.output.open("x") as file:
         file.write(model)
     if hc is not None:
         with args.hc_output.open("x") as file:
             file.write(hc)
+    if ple is not None:
+        with args.ple_output.open("x") as file:
+            file.write(ple)

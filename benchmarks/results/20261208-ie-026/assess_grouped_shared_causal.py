@@ -10,7 +10,7 @@ from assess_grouped_projection_operands import read_json
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 
-def assess(control, trial, reference, *, ple_bridge=False, trace_control=None):
+def assess(control, trial, reference, *, ple_bridge=False, ple_internal=False, trace_control=None):
     if trace_control is not None:
         if read_json(trace_control, "solo-serving") != read_json(trial, "solo-serving"):
             raise ValueError("the additional observer changed the solo response")
@@ -23,7 +23,9 @@ def assess(control, trial, reference, *, ple_bridge=False, trace_control=None):
     order = list(ORDER)
     if ple_bridge:
         index = order.index((1, "attention-input"))
-        order[index:index] = [(1, "ple-input"), (1, "ple-output")]
+        internal = ("ple-token-ids", "ple-lookup", "ple-dequantized", "ple-kv-projection",
+                    "ple-gate", "ple-conv-input", "ple-conv-residual-output") if ple_internal else ()
+        order[index:index] = [(1, stage) for stage in ("ple-input", *internal, "ple-output")]
     report = assess_causal(control, trial, order=order)
     plan = json.loads(reference.read_text())
     if [rank["rank"] for rank in plan["ranks"]] != [0, 1]:
@@ -70,5 +72,8 @@ if __name__ == "__main__":
         parser.add_argument(field, type=Path)
     parser.add_argument("--ple-bridge", action="store_true")
     parser.add_argument("--trace-control", type=Path)
+    parser.add_argument("--ple-internal", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge, trace_control=args.trace_control), indent=2))
+    if args.ple_internal and not args.ple_bridge:
+        parser.error("--ple-internal requires --ple-bridge")
+    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge, ple_internal=args.ple_internal, trace_control=args.trace_control), indent=2))
