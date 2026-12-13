@@ -4317,3 +4317,14 @@ difference in the observed layer-2 source pages on this fixture. Other
 GDN layers, attention caches and post-copy or downstream execution remain
 outside this measurement. The first observer attempt selected a null
 table column and was superseded by the scheduler-bound capture.
+
+The [four-layer prefix capture](../../benchmarks/results/20261208-ie-026/qwen4-cache-depth-fidelity.json)
+preserved observer-off wire digests and reproduced the strict logprob
+difference. Every sampled recurrent and convolution source page matched
+its own producer write on both ranks. Stock and certified page contents
+matched at layer 2 and differed for both tensor kinds at layers 4, 24
+and 38. The difference is present when the producer writes the page.
+On this fixture the sampled restore reads preserve it. The first
+differing operation and the isolated effect of any one page on logits
+remain open. The next targeted localization is the layer-3 attention
+path and the input to layer 4.
