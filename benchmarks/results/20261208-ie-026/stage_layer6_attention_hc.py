@@ -20,7 +20,7 @@ def rewrite(path, expected, anchors):
 
 
 def stage(source, target, *, replay=False, layer=6):
-    if layer not in (6, 7):
+    if layer not in (6, 7, 8):
         raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-attention-hc-")):
@@ -41,6 +41,15 @@ def stage(source, target, *, replay=False, layer=6):
             ) for rank in proof["ranks"]
         )):
             raise ValueError("layer-seven attention input is not the authenticated open boundary")
+    elif layer == 8:
+        if (proof["mode"] != "candidate" or len(proof["wires"]) != 6 or any(
+            rank["readbacks"] != 15 or len(rank["waves"]) != 6 or any(
+                wave["changed_blocks_vs_solo"]["final-output"]
+                or wave["first_remaining_decoder_sample"] != "8:attention-input"
+                for wave in rank["waves"][4:]
+            ) for rank in proof["ranks"]
+        )):
+            raise ValueError("layer-eight attention input is not the authenticated open boundary")
     elif (proof["wires_exact"] != 6 or any(
         wave["entry"] or not wave["attention-input"]
         for rank in proof["ranks"] for wave in rank["waves"][4:]
@@ -51,7 +60,22 @@ def stage(source, target, *, replay=False, layer=6):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("attention sources are outside the sealed inputs")
-    if layer == 7:
+    if layer == 8:
+        rewrite(target / model, "86977c28eadfd70eeb8f57b9b5e59545814113b282636190e41561691dc06852", (
+            ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7):',
+             '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):'),
+            ('mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7) else None,',
+             'mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8) else None,'),
+        ))
+        rewrite(target / observer, "111b7b556f5b306e6156b3ff59f972847b5f46455014d523c2e0ff3d3cf9b484", (
+            ('layer not in (2, 3, 4, 5, 6, 7) or site not in', 'layer not in (2, 3, 4, 5, 6, 7, 8) or site not in'),
+            ('    if layer in (2, 3, 4, 5, 6, 7):\n        observe_attention_family("combine-"',
+             '    if layer in (2, 3, 4, 5, 6, 7, 8):\n        observe_attention_family("combine-"'),
+            ('        layer in (6, 7) and (root / "qsa-layer6-7-boundary-history-enabled").is_file()',
+             '        (layer in (6, 7) and (root / "qsa-layer6-7-boundary-history-enabled").is_file())\n'
+             '        or (layer == 8 and (root / "qsa-layer8-boundary-history-enabled").is_file())'),
+        ))
+    elif layer == 7:
         rewrite(target / model, "440e58b4db36d923a5ae463dfbd19252b67a23a1f358b1bf952e47ddd6266aaa", (
             ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6):',
              '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7):'),
@@ -85,12 +109,16 @@ def stage(source, target, *, replay=False, layer=6):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected source HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
-        elif replay:
+        elif replay or layer == 8:
             marker = 'touch "$r/observations/qsa-attention-family-enabled"\n'
             if code.count(marker) != 1:
                 raise ValueError("ambiguous attention replay marker")
-            code = code.replace(marker, marker
-                                + f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n')
+            extra = ""
+            if replay:
+                extra += f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n'
+            if layer == 8:
+                extra += 'touch "$r/observations/qsa-layer8-boundary-history-enabled"\n'
+            code = code.replace(marker, marker + extra)
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
@@ -102,6 +130,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(6, 7), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer)
