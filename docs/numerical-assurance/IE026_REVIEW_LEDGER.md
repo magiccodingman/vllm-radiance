@@ -2098,3 +2098,25 @@ and row shape. None of its 34 focal history blocks matched the current
 dense lane at either geometry on either rank. Reuse the reference
 generator and admission method with fresh operands. The archived
 correction payload fails operand admission for this witness.
+
+### Dense layer-3 HC-up operand capture and exact adjudication
+
+The [fresh operands receipt](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-hcup-capture.json)
+matched six frozen serving wires, 66 layer-3 attention records and
+36 QSA records per rank. The grader verified every one of the 34
+focal SiLU blocks against the retained bytes in each packed wave
+and authenticated the first 128 focal HC-up output rows. The whole
+M2164 and M2292 focal inputs are exact on both ranks. The M2168
+negative control has a different input and remains outside
+same-input adjudication.
+
+Within the first 128 focal rows, each M2292 repeat differs from
+M2164 at the same count of 63 BF16 output words on each rank.
+Independent integer-product rounding agreed with mixed stock on
+32 disputed words, with solo stock on 29 and with neither on two.
+This rules out treating either geometry's stock output as the exact
+reference for the admitted slice. The result covers the captured
+output slice. A full-span stock replay must authenticate the other
+rows and supply all disputed coordinates before generating a
+live correction. The experimental endpoint was restored and the
+GPU lease was released before CPU adjudication.
