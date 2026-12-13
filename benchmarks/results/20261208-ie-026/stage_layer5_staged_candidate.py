@@ -1,0 +1,62 @@
+"""Clone only sealed no-op inputs into a new layer-five candidate run."""
+
+import argparse
+from hashlib import file_digest
+import json
+from pathlib import Path
+import shutil
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def stage(noop, target):
+    if (target.parent != noop.parent or target == noop
+            or not target.name.startswith("ie026-a12-layer5-staged-candidate-")
+            or any(target.iterdir())):
+        raise ValueError("candidate needs a new empty sibling scratch directory")
+    if (noop / "exit-status.txt").read_text().strip() != "0":
+        raise ValueError("no-op runner did not exit cleanly")
+    assessment = json.loads((noop / "analysis/noop-assessment.json").read_bytes())
+    if (assessment["run"] != noop.name or assessment["mode"] != "noop"
+            or len(assessment["wires"]) != 6
+            or sorted(row["rank"] for row in assessment["ranks"]) != [0, 1]
+            or any(len(row["receipts"]) != 6 for row in assessment["ranks"])):
+        raise ValueError("no-op assessment identity or coverage failed")
+    relative_inputs = []
+    for line in (noop / "target/inputs.sha256").read_text().splitlines():
+        expected, name = line.split(maxsplit=1)
+        path = Path(name)
+        relative = path.relative_to(noop)
+        if not path.resolve().is_relative_to(noop) or digest(path) != expected:
+            raise ValueError(f"no-op source drift at {relative}")
+        relative_inputs.append(relative)
+    for relative in relative_inputs:
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(noop / relative, destination)
+    for name in ("target/compose.yml", "run.sh"):
+        path = target / name
+        text = path.read_text()
+        if text.count(noop.name + "-target") != 1:
+            raise ValueError(f"ambiguous no-op container name in {name}")
+        text = text.replace(noop.name, target.name)
+        if name.endswith(".yml"):
+            marker = "RADIANCE_DIAGNOSTIC_LAYER5_STAGED: noop"
+            if text.count(marker) != 1:
+                raise ValueError("ambiguous no-op mode")
+            text = text.replace(marker, "RADIANCE_DIAGNOSTIC_LAYER5_STAGED: candidate")
+        path.write_text(text)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / name)}  {target / name}\n" for name in relative_inputs)
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("noop", type=Path)
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    stage(args.noop.resolve(strict=True), args.target.resolve(strict=True))

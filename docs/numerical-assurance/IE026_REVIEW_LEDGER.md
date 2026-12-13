@@ -2428,3 +2428,12 @@ For candidate waves it reports the change in the post-projection combine
 output and selected logprobs. The archived response format does not
 contain raw full-vocabulary logits, so this assessor cannot establish the
 full-logit gate.
+
+The [live no-op](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-noop.json) replayed six serving waves from the frozen
+layer-five capture. All three solo responses and all three grouped
+responses matched exactly, including selected logprobs, top-logprobs
+and peer outputs. Both ranks recorded five validated staged executions
+without substitution and one M2168 stock bypass. Frozen decoder and
+HyperConnection histories matched. This establishes observer fidelity
+for this workload. The candidate arm clones only checksum-sealed inputs
+using the [candidate staging helper](../../benchmarks/results/20261208-ie-026/stage_layer5_staged_candidate.py).
