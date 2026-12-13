@@ -19,7 +19,7 @@ def replace_once(text, old, new):
 
 
 def stage(reference, target, *, layer=5):
-    if layer not in (5, 6, 7, 8, 9):
+    if layer not in (5, 6, 7, 8, 9, 10):
         raise ValueError("unsupported scoped MoE capture layer")
     site = "mlp" if layer == 5 else f"layer{layer}-mlp"
     if (target.parent != reference.parent or any(target.iterdir())
@@ -87,6 +87,16 @@ def stage(reference, target, *, layer=5):
                "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), 0)"),
               ("capture = layer in (0, 1, 3, 4, 5, 6, 7, 8) and", "capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9) and"))),
         )
+    if layer == 10:
+        sources = (
+            ("hooks/model.py", "effeb1f25638e2f1f311b9d8f49e641fce3f909d3a400947f79f079a4cec2350",
+             (("if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):\n                mlp_out = self.mlp(",
+               "if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):\n                mlp_out = self.mlp("),)),
+            ("ie026_qwen4_prefill_boundary.py", "1576d6c57ed13050201779d8ef5379e43d6cc0b6cbd7f5c803d06b7b042d0aae",
+             (("_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), 0)",
+               "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), 0)"),
+              ("capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9) and", "capture = layer in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10) and"))),
+        )
     for relative, expected, anchors in sources:
         path = target / relative
         payload = path.read_bytes()
@@ -116,6 +126,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9, 10), default=5)
     args = parser.parse_args()
     stage(args.reference.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
