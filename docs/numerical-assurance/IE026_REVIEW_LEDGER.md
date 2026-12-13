@@ -2848,3 +2848,12 @@ bypass on each rank. Packed comparator digests, stock readbacks, peer
 rows, traced histories and the six frozen wires passed. A separate
 focal-only candidate can now test downstream causality within the same
 witness and resource envelope.
+
+The [layer-six focal-only HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-candidate.json)
+restored all 34 attention-input blocks on both ranks in both matched
+mixed waves. All 34 attention-output blocks still differed. The
+control peer responses remained exact and the short-peer wave retained
+its frozen stock result. The primary matched repeats still differed on
+31 of 32 selected focal scores. The remaining attention difference
+therefore warrants the existing GDN stage and packed-QKVZ observer
+under matched full inputs.

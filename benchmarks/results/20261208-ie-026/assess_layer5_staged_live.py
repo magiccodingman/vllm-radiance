@@ -114,6 +114,13 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["first_decoder_history_difference_vs_solo"] = next(
                 (key for key, count in cross_placement.items() if count), None
             )
+            if site == "layer6-attention":
+                event["first_sampled_decoder_difference_vs_solo"] = next(
+                    (f'{solo["layer"]}:{solo["stage"]}'
+                     for solo, mixed in zip(decoder[0], decoder[wave], strict=True)
+                     if solo["row_sha256"] != mixed["row_sha256"]),
+                    None,
+                )
             event[f"layer{layer}_decoder_history_difference_vs_solo"] = {
                 key: count for key, count in cross_placement.items() if key.startswith(f"{layer}:")
             }
