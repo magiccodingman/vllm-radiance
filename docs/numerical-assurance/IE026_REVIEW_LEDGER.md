@@ -3739,3 +3739,11 @@ the earlier large-prefill investigation. It supplies no evidence of
 Engram lookup corruption in this witness. A bounded private capture
 now binds the native packed projection inputs and outputs to their
 loaded weight digest for checkpoint adjudication.
+
+The first sealed PLE intervention attempt completed serving but emitted
+zero PLE substitution receipts. Inspection found that the generated
+source imported the helper without invoking it. This is an invalid
+intervention attempt. The corrected stager inserts the call between
+the packed capture and KV output observer. The retry preflight checked
+the generated AST for the call and its position, and the result grader
+requires all 18 substitution receipts.

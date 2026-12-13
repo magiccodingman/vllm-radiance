@@ -142,7 +142,8 @@ def patch_ple(payload):
     if body.count(projection) != 1:
         raise ValueError("missing or ambiguous PLE KV projection")
     body = body.replace(projection, projection
-                        + "        retain_heldout_ple_projection(embeddings, kv, self.kv_proj.weight)\n", 1)
+                        + "        retain_heldout_ple_projection(embeddings, kv, self.kv_proj.weight)\n"
+                          "        apply_heldout_ple_reference(embeddings, kv, self.kv_proj.weight)\n", 1)
     body = ("        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n"
             "        from ie026_qwen4_prefill_boundary import (\n"
             "            apply_heldout_ple_reference, retain_heldout_ple_projection,\n"
