@@ -1,0 +1,10 @@
+{
+  "source": "ca41f8f7",
+  "base_image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "image": "sha256:84d4c4d37ad7644d6e4ce9931bc6626ddb4ad8385ba670dd66adb0627be9ac53",
+  "dockerfile": "upstream/vllm-qwen4-engram/Dockerfile.certified-prefill",
+  "build_network": "none",
+  "installed_import": "passed without GPU devices or runtime source mounts",
+  "default_manifest_absent": "passed",
+  "grouped_serving": "pending"
+}
