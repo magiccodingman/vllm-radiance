@@ -1529,3 +1529,16 @@ integrated profiling.
 [Replay source](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
 at `5a5879bb` and
 [native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-native.json).
+
+### Layer-eight attention HC-up before GDN
+
+Paired isolated eager GPU-event medians on dual ai-deploy R9700s
+were 7.147–7.603 ms for the partitioned exact comparator and
+0.155–0.163 ms for stock across M2164 and M2292. The comparator
+matched the full focal output across placements and row permutations
+and passed 1,888 disputed plus 64 held-out exact checks per rank
+and geometry. This extends the same HC-up comparator from the
+layer-seven QSA site to a GDN input. The measurements cover the
+projection alone.
+[Native receipt and reproducibility metadata](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-native.json)
+at `364a108f`.
