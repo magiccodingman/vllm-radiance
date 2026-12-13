@@ -1174,3 +1174,14 @@ geometry for a supported smaller block that fits the certified prefill
 bound. If none exists, qualify explicit chunk continuation or a larger
 bounded producer before attempting a certified cache hit. Preserve the
 128-token counterexample for the broader numerical gate.
+
+The installed platform sizing code for the archived cache test requires
+each attention page to hold the largest recurrent-state page and
+aligns the cache block to the attention kernels and prefill checkpoint
+boundaries. The recorded 3.82% recurrent-page padding at 2,176 tokens
+puts the unaligned capacity floor near 2,096 tokens for those page
+formats. A smaller launch flag alone cannot fit that profile within
+512 certified rows. Treat a different page format as a separate cache
+qualification. The same-profile paths to investigate are certified
+chunk continuation or a bounded producer spanning at least one
+effective hybrid block.
