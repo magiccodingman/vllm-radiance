@@ -1212,3 +1212,33 @@ profiling overhead separately from the unprofiled TPS. A slow-only
 trace can characterize the slow path. Attributing the historical
 gap requires a fast trace or a matched intervention that changes
 the observed decode regime.
+
+### Historical fast mode recurred during bounded profiler qualification
+
+The same historical image produced 157.14 TPS on warmup and 158.10
+TPS on the measured unprofiled request. Decode-aligned graphics
+clocks had per-card medians near 2.73 GHz with 1.258 GHz memory
+clocks. Both the previous slow session and this fast session had a
+2K request with the same corpus, 32 speculative rounds and 96/96
+accepted tokens. The faster session ran at lower sampled graphics
+clocks, which rules out a simple low graphics clock explanation
+for the measured slow session.
+
+Bounded Kineto capture covered four decode rounds on both ranks.
+Each trace retained 7,872 GPU kernel events, 380 identified NCCL
+kernels and eight HIP graph launches. Four launches were inside
+the target execution annotations. The other four need independent
+draft attribution. The NCCL kernel duration sum was 9.33 and
+9.61 ms per rank across the four rounds. These durations can
+overlap other GPU work and do not measure exposed collective
+time. The traced request retained exact prompt and output IDs,
+but dropped to 122.07 TPS and recorded 33 rounds, with 99
+verified and 96 accepted. Treat its timings as perturbed. An
+instrumented fast-versus-slow comparison still needs a lighter
+observer and matched counters.
+
+The experimental endpoint was restored, passed health and
+streaming checks, and released the guarded lease. The
+[trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto.json)
+preserves raw trace fingerprints and clock observations. Raw traces
+remain in the private ai-deploy run directory named in the receipt.
