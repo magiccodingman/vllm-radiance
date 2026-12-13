@@ -12,7 +12,7 @@ STAGES = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
 
 
 def assess(run, reference, *, layer=5, retain_qkvz=False):
-    if layer not in (5, 6, 8):
+    if layer not in (5, 6, 8, 9) or (layer == 9 and retain_qkvz):
         raise ValueError("unsupported GDN history layer")
     if retain_qkvz:
         from verify_layer0_moe_operands import verify_operand
@@ -31,7 +31,20 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                     raise ValueError("GDN observer changed the preceding numerical witness")
         decoder = f"mixed-boundary-rank-{rank}.jsonl"
         live = read_lines(run, decoder)
-        if live != read_lines(reference, decoder):
+        probe_off = read_lines(reference, decoder)
+        comparable = live
+        if layer == 9:
+            for leaf in (f"layer8-moe-rank-{rank}.jsonl",
+                         f"layer8-moe-projection-intervention-rank-{rank}.jsonl",
+                         f"layer8-mixed-gdn-rank-{rank}.jsonl"):
+                if read_lines(run, leaf) != read_lines(reference, leaf):
+                    raise ValueError("GDN observer changed the preceding numerical witness")
+            comparable = [
+                {key: value for key, value in row.items() if key != "history"}
+                if row["layer"] == 9 and row["stage"] in ("attention-input", "attention-output")
+                else row for row in live
+            ]
+        if comparable != probe_off:
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
         events = read_lines(run, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl")
@@ -87,7 +100,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6, 8), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 8, 9), default=5)
     parser.add_argument("--retain-qkvz", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.reference, layer=args.layer, retain_qkvz=args.retain_qkvz), indent=2))
