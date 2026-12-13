@@ -19,9 +19,9 @@ def replace_once(text, old, new):
 
 
 def stage(reference, target, *, layer=5):
-    if layer not in (5, 6):
+    if layer not in (5, 6, 7):
         raise ValueError("unsupported scoped MoE capture layer")
-    site = "mlp" if layer == 5 else "layer6-mlp"
+    site = "mlp" if layer == 5 else f"layer{layer}-mlp"
     if (target.parent != reference.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-moe-capture-")):
         raise ValueError("layer-five MoE capture needs fresh sibling scratch")
@@ -57,6 +57,16 @@ def stage(reference, target, *, layer=5):
                "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6), 0)"),
               ("capture = layer in (0, 1, 3, 4, 5) and", "capture = layer in (0, 1, 3, 4, 5, 6) and"))),
         )
+    if layer == 7:
+        sources = (
+            ("hooks/model.py", "0b1bfd654e448fe8b27e6995e3f8652c1475fb9fc7e2f9727663e5d60989abae",
+             (("if self.layer_idx in (0, 1, 2, 3, 4, 5, 6):\n                mlp_out = self.mlp(",
+               "if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7):\n                mlp_out = self.mlp("),)),
+            ("ie026_qwen4_prefill_boundary.py", "b9f6477066a2eb6985d1a0fd30b73cc0a0f28973558b360d93219f24914421f9",
+             (("_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6), 0)",
+               "_moe_history_count = dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7), 0)"),
+              ("capture = layer in (0, 1, 3, 4, 5, 6) and", "capture = layer in (0, 1, 3, 4, 5, 6, 7) and"))),
+        )
     for relative, expected, anchors in sources:
         path = target / relative
         payload = path.read_bytes()
@@ -86,6 +96,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7), default=5)
     args = parser.parse_args()
     stage(args.reference.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)

@@ -14,7 +14,7 @@ PROJECTIONS = ("router", "shared-down_proj", "shared-gate")
 
 
 def assess(capture, frozen, *, layer=5):
-    if layer not in (5, 6):
+    if layer not in (5, 6, 7):
         raise ValueError("unsupported late-layer MoE capture")
     for arm in ("solo", "grouped"):
         for repeat in range(3):
@@ -28,6 +28,11 @@ def assess(capture, frozen, *, layer=5):
         decoder = read_lines(capture, trace)
         if decoder != read_lines(frozen, trace):
             raise ValueError("MoE capture changed frozen decoder trace")
+        if layer == 7:
+            for trace in (f"qsa-family-layer7-rank-{rank}.jsonl",
+                          f"layer7-qkv-candidate-rank{rank}.jsonl"):
+                if read_lines(capture, trace) != read_lines(frozen, trace):
+                    raise ValueError("MoE observer changed preceding QSA evidence")
         cells = groups(capture, rank, layer=layer)
         if verify_layer4_groups(cells, rank) != [rows for rows, _ in SCHEDULE]:
             raise ValueError("layer-five MoE geometry changed")
@@ -67,6 +72,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("frozen", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7), default=5)
     args = parser.parse_args()
     print(json.dumps(assess(args.capture, args.frozen, layer=args.layer), indent=2))
