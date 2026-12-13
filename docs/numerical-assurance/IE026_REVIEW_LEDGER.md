@@ -2408,3 +2408,14 @@ within one invocation stream and one captured graph. Interleaved requests
 or independently replayed graphs need exclusive workspace ownership or
 separate storage. Treat that lifetime check and the live certificate
 range contract as prerequisites to any serving timing.
+
+The [layer-five serving adapter](../../benchmarks/results/20261208-ie-026/layer5_staged_live.py)
+and [source staging command](../../benchmarks/results/20261208-ie-026/stage_layer5_staged_live.py)
+prepare the live no-op/candidate comparison. Staging was checked against
+the frozen ai-deploy HyperConnection source. The adapter validates the
+entire staged packed result before writing only the focal slice. It uses
+invocation-local workspace, rejects graph capture, and requires the
+archived stock operand, weight and focal output hashes. M2168 continues
+through stock during this serving trial. Three CPU admission tests pass.
+The live no-op and candidate waves, peer-wire fidelity and downstream
+numerical effect still require a guarded serving run.
