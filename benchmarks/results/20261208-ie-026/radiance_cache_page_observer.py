@@ -10,6 +10,8 @@ _REQUEST = re.compile(r"cmpl-ie026-cache-(stock|cert)-(primer|resume)-0(?:-[0-9a
 _CERT_PRIMER = re.compile(r"cmpl-ie026-mhm-cert-1401-0(?:-[0-9a-f]{8})?")
 _BLOCK = 2176
 _BYTE_LIMIT = 16 * 1024 * 1024
+_LAYERS = {2, 4, 24, 38}
+_LAYER = re.compile(r"\.layers\.(\d+)\.")
 
 
 def arm_for_batch(batch, phase):
@@ -44,11 +46,14 @@ def observe(runner, batch, block_tables, metadata, scheduler_output, phase):
     import torch.distributed as dist
 
     req, arm, role = owner
-    selected = []
+    selected = {}
+    copied_bytes = 0
     for group_id, group in enumerate(runner.kv_cache_config.kv_cache_groups):
         for name in group.layer_names:
-            if ".layers.2." not in name or name not in metadata:
+            match = _LAYER.search(name)
+            if match is None or int(match[1]) not in _LAYERS or name not in metadata:
                 continue
+            number = int(match[1])
             layer = runner.compilation_config.static_forward_context[name]
             pages = layer.kv_cache
             if not isinstance(pages, (list, tuple)) or len(pages) != 2:
@@ -68,7 +73,8 @@ def observe(runner, batch, block_tables, metadata, scheduler_output, phase):
                 selector = "mamba_precopy_source"
             if block <= 0 or any(block >= tensor.shape[0] for tensor in pages):
                 raise ValueError("Prefix state page is outside the observed pool")
-            if sum(tensor[block].numel() * tensor.element_size() for tensor in pages) > _BYTE_LIMIT:
+            copied_bytes += sum(tensor[block].numel() * tensor.element_size() for tensor in pages)
+            if copied_bytes > _BYTE_LIMIT:
                 raise ValueError("Prefix observation exceeds bounded capture size")
             fingerprints = {}
             for kind, tensor in zip(("convolution", "recurrent"), pages, strict=True):
@@ -76,11 +82,14 @@ def observe(runner, batch, block_tables, metadata, scheduler_output, phase):
                 raw = view.view(torch.uint8).cpu().numpy()
                 fingerprints[kind] = dict(shape=list(view.shape), dtype=str(view.dtype),
                                           sha256=hashlib.sha256(raw).hexdigest())
-            selected.append(dict(group=group_id, layer=name, block=block, selector=selector, tensors=fingerprints))
-    if len(selected) != 1:
-        raise ValueError("Expected one layer-2 recurrent prefix page")
+            if number in selected:
+                raise ValueError("Duplicate recurrent prefix layer")
+            selected[number] = dict(group=group_id, layer=name, block=block,
+                                    selector=selector, tensors=fingerprints)
+    if selected.keys() != _LAYERS:
+        raise ValueError("Recurrent prefix observation is missing planned layers")
     rank = dist.get_rank()
     with (Path(root) / f"{arm}-{role}-rank{rank}.json").open("x") as out:
         json.dump(dict(request=req, rank=rank, phase=phase, prefix_tokens=_BLOCK,
-                       pages=selected), out, sort_keys=True)
+                       pages=[selected[number] for number in sorted(selected)]), out, sort_keys=True)
         out.write("\n")
