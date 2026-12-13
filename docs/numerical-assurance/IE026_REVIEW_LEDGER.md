@@ -2808,3 +2808,13 @@ attention HyperConnection, including its pending combine operands and
 native fused or decomposed dispatch, before attributing defects to GDN.
 The short-peer control has a different history at entry and stays
 outside that matched-input conclusion.
+
+The [layer-six attention HC receipt](../../benchmarks/results/20261208-ie-026/a12-layer6-attention-hc.json)
+preserved all six frozen wires and prior layer-five readbacks. Both
+geometries used the decomposed combine path. The pending output and
+injection, combined state, normalization, down projection and SiLU
+operands matched across all 34 blocks on both ranks. The first
+difference was the HC up projection (34 blocks), and 33 blocks remained
+different in the attention input. This is another matched-input HC-up
+witness. Reuse the staged HC-up arithmetic checks with the authenticated
+layer-six checkpoint weight and native operands before any substitution.
