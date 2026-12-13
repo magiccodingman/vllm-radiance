@@ -1152,3 +1152,18 @@ measured sites. Serving promotion still requires matched token and
 score evidence under normal admission, graph replay, cache
 restoration, speculative verification, and sustained workload gates.
 [Joint PLE replay](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-causal.json)
+
+For the next packaged cache test, distinguish producer and consumer
+identity. The installed grouped guard requires two complete uncomputed
+prefills, and the existing cached-marker receipt starts with a stock
+producer. Neither run establishes what a certified producer wrote or
+which request consumed it. Start with one exact certified producer
+and one consumer, using the maintained
+[verifier state-lineage validator](../../benchmarks/conformance/src/qwen_r9700_lab/verifier_state_lineage.py).
+Require the actual producer identity, focal logical span, state and
+cache fingerprints, and an unchanged peer. Pair the read with a fresh
+recompute and retain stale-producer and foreign-owner negative controls.
+Keep speculation separate until this eager producer/consumer check is
+graded. Use the existing measured 15-token geometry for the first
+ownership check and retain the 128-token counterexample for the broader
+numerical gate.
