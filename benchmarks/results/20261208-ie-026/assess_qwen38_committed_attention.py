@@ -40,8 +40,9 @@ def verify_lane(campaign, role, source=None):
     return root
 
 
-def read_stage(root, role, rank, start=17):
-    path = root / f"capture/{role}/attention{start}-rank{rank}.jsonl"
+def read_stage(root, role, rank, start=17, *, layer=None):
+    suffix = f"-layer{layer}" if layer is not None else ""
+    path = root / f"capture/{role}/attention{start}{suffix}-rank{rank}.jsonl"
     rows = json_lines(path)
     require(rows and len(rows) <= 4 and all(row == rows[0] for row in rows), "unstable stage receipts")
     row = rows[0]
