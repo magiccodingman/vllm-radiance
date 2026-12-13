@@ -3698,3 +3698,12 @@ downstream. Routed-expert arithmetic was not observed. This differs
 from the earlier large-prefill witness and requires a separate
 checkpoint-backed comparison of the shared gate/up operation before
 testing a repair.
+
+The [shared gate/up exact comparison](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-shared-exact.json)
+reconstructed both TP2 weight shards from the pinned checkpoint and
+matched the installed weight fingerprints. At both offsets, identical
+focal inputs produced 21 different stock BF16 words on rank 0 and
+19 on rank 1. The independent certificate checked all 65,536 words
+per rank. Stock M128 disagreed with this reference at 29 and 20 words,
+and M256 at 25 and 27 respectively. Both ranks' exact focal words and
+packed controls are sealed separately for a guarded substitution.
