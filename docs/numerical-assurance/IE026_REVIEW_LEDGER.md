@@ -3292,3 +3292,10 @@ down projection, and SiLU matched exactly. The up projection
 was the first unequal stage, in all 34 focal blocks. The combine
 output and GDN input differed in 33 blocks. This reproduces the
 attention HC-up failure family at layer nine with identical operands.
+
+The [layer-nine native HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer9-hcup-native.json)
+reproduced all six stock histories per rank. The partitioned exact
+screen passed the matched focal output and invariance checks on both
+ranks. Private intervention plans remain in guarded scratch. This
+qualifies the isolated arithmetic witness and still requires a no-op
+and a live substitution to establish causality at this site.
