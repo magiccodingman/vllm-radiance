@@ -25,6 +25,17 @@ profile ran all 32 registered entries at
 `fde9598936e55c3baf3d3b298bcad27abe731281`, including the new
 attention evidence and certified admission cases.
 
+### Draft source and target reconciliation
+
+Git confirms that main at `eb98eb0f02221d053b969c428f8540f0c086746e`
+is an ancestor of the reviewed source at
+`a981ce616518d25e7ef8af506adb3f1635ee8349`. A virtual merge of those
+two exact revisions produces the source tree unchanged. GitLab still
+reports a conflict against the older cached MR head
+`dbda86ed3d6926158fb001fc00725c8b6a5d1126`, with no head pipeline.
+Draft status has been restored. Review must use the verified source
+revision until the MR head and its associated checks agree.
+
 The current cross-generation checkpoint is [IE-026-R62](https://docs.google.com/document/d/1HvrbDoF_HIVhlDLeleETstlYsvhJknEU/edit).
 The Qwen3.8 held-out position-12 [joint live trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-joint-live.json)
 matches through layer 8 and still differs at layer 9 and full logits.
