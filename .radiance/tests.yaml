@@ -13,7 +13,7 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
-- pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_(?:conv_arithmetic|holdout_conv_live)|(?:assess|stage)_qwen38_holdout_layer2_[a-z0-9_]+|replay_qwen38_(?:conv_native|holdout_recurrent))\.py$'
+- pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_(?:conv_arithmetic|holdout_conv_live)|(?:assess|stage)_qwen38_holdout_(?:layer2_[a-z0-9_]+|successor_family)|replay_qwen38_(?:conv_native|holdout_recurrent))\.py$'
   areas: [conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:(?:assess|test)_qwen38_norm_invariance|assess_qwen38_holdout_norm_(?:capture|causal)|stage_qwen38_holdout_norm12|replay_qwen38_norm17|check_qwen38_holdout_decoder_wire)\.py$'
   areas: [conformance]
