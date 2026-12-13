@@ -9,6 +9,8 @@ from stage_layer6_attention_hc import rewrite
 
 
 SITES = {
+    "layer11-attention": ("75c66e05f0bb875b4bb7793804e39877d719812546c89183f039d6bf8c33d7f1",
+                          "0c5f21107cab245ab2d27df510345dcc4b0bfd54a2e8de905234d6b646eb9624"),
     "layer10-mlp": ("04ac6a9a6b00a1a76c678515fafa493c8dd22fc6813cc9fee0289d8a98d67101",
                     "a7c702d5da1b466a2676c193f583c3ae65e8cb18e6bfc75f9b3738b5f80a280e"),
     "layer10-attention": ("b178644d7e1e47396d522175693aa3e2e638fab5e0e04e8e3854d3fb01b1873a",
@@ -85,7 +87,7 @@ def stage(source, replay, target, *, site="layer6-attention"):
         ) for rank in evidence["ranks"]
     )):
         raise ValueError(f"{site} HC-up is not the authenticated open boundary")
-    if site in ("layer8-attention", "layer9-attention", "layer10-attention") and (len(evidence["ranks"]) != 2 or any(
+    if site in ("layer8-attention", "layer9-attention", "layer10-attention", "layer11-attention") and (len(evidence["ranks"]) != 2 or any(
         len(rank["hc_waves"]) != 6 or any(
             wave["first_observed_difference"] != "combine-up" for wave in rank["hc_waves"][4:]
         ) for rank in evidence["ranks"]
@@ -107,6 +109,10 @@ def stage(source, replay, target, *, site="layer6-attention"):
         "cd75389f5d998baec0933cabd94b983dddbff34cfa824af99238522338f9732b"
     ):
         raise ValueError("layer-ten MLP HC-up replay differs from the sealed evidence")
+    if site == "layer11-attention" and digest(replay / "results.jsons") != (
+        "0fbbf722fc40ba1d07cc70849810f1fcd24617cf686202e848a5f6d45b131a38"
+    ):
+        raise ValueError("layer-eleven HC-up replay differs from the sealed evidence")
     ranks = references(replay / "results.jsons", site)
     inputs = copy_sealed_inputs(source, target)
     relative = Path(f"observations/{site}-staged-reference.json")
