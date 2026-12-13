@@ -4063,3 +4063,9 @@ entry state matched on both ranks, but native recurrence still differed
 by 522 and 627 of 3,072 BF16 words. The paired verifier preserved its
 frozen response, raw logits, decoder and GDN traces. Endpoint
 restoration passed, and the isolated recurrence replay was admitted.
+
+The [isolated layer-nine recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-recurrent-native.json)
+reproduced the native grouped and serial controls. The first grouped
+row matched the verifier output and next state exactly from the serial
+entry state on both ranks. The endpoint passed restoration, and guarded
+joint validation began using the same frozen controls.
