@@ -40,9 +40,12 @@ def assess(run, frozen, probe_off, *, model=None, site="layer3-attention"):
                     changes = {a["stage"]: len(compare_history(a, b, span=2164))
                                for a, b in zip(panels[0], panel, strict=True)}
                     first = next((stage for stage, count in changes.items() if count), None)
-                    if first != "combine-up":
+                    if first != "combine-up" and (site != "layer5-mlp" or model is not None):
                         raise ValueError(f"MLP divergence precedes up projection: {first}")
-                    family_deltas.append({"wave": wave, "changed_blocks": changes})
+                    report = {"wave": wave, "changed_blocks": changes}
+                    if site == "layer5-mlp":
+                        report["first_difference"] = first
+                    family_deltas.append(report)
         elif immutable != read_rows(control / name):
             raise ValueError(f"Raw capture changed layer-{layer} attention HC boundaries on rank {rank}")
         qsa = f"qsa-family-layer3-rank-{rank}.jsonl"
@@ -93,6 +96,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     parser.add_argument("probe_off", type=Path)
     parser.add_argument("--model", type=Path)
-    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention", "layer4-mlp", "layer5-attention"), default="layer3-attention")
+    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention", "layer4-mlp", "layer5-attention", "layer5-mlp"), default="layer3-attention")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.probe_off, model=args.model, site=args.site), indent=2))

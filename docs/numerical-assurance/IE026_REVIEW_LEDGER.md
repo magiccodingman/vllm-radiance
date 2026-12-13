@@ -2592,3 +2592,11 @@ Layer-five MLP residual and injection are exact, while its input differs
 in 28 of 34 blocks. The
 [MLP capture stager](../../benchmarks/results/20261208-ie-026/stage_layer5_mlp_capture.py)
 extends the existing combine observer to that next boundary.
+
+The shared [HC-up capture assessor](../../benchmarks/results/20261208-ie-026/assess_dense_layer3_hcup_capture.py)
+now accepts layer-five MLP capture and reports its first differing
+combine operation. It authenticates all six responses, both complete
+decoder traces, earlier layer-three QSA, and every retained SiLU
+history block. An offline checkpoint replay is admitted only when both
+ranks and both primary repeats first differ at HC-up and the capture
+runner has restored the experimental endpoint.
