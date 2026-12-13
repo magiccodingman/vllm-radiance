@@ -3386,4 +3386,13 @@ The [checkpoint-backed replay](../../benchmarks/results/20261208-ie-026/a12-laye
 reproduced stock and certified invariant output for all 2,164 focal
 rows per rank. The [serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-noop.json)
 preserved all six frozen responses and verified five eligible output
-readbacks per rank. Focal QKV substitution is the next causal test.
+readbacks per rank.
+
+The [live QKV substitution](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-candidate.json)
+equalized effective QKV and every observed downstream QSA stage through
+the attention output in both matched waves on both ranks. The grouped
+peer and short-peer control were unchanged. The focal greedy text, token
+IDs and finish reason agreed, while 31 selected-token logprobs differed
+by up to 0.001718. The first remaining sampled decoder difference is
+the layer-eleven MLP input. Endpoint restoration and experimental lease
+release passed.
