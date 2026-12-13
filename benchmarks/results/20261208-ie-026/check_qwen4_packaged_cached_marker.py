@@ -53,7 +53,7 @@ def probe(sentence, marker):
                 resumed_equals_cold={k: cached["stock"][k] == cold[k] for k in WIRE})
 
 
-def probe_certified_producer(root, sentence):
+def probe_certified_producer(root, sentence, *, matched_consumers=False):
     block = 2176
     marker = 1401
     prompt = tokenize_fixture(post, sentence, block + 1)
@@ -79,7 +79,14 @@ def probe_certified_producer(root, sentence):
         receipts.extend(selected)
 
     resumed = completion(prompt, salt, OUTPUT_TOKENS)
-    cold = completion(prompt, uuid4().hex, OUTPUT_TOKENS)
+    stock_salt = uuid4().hex
+    cold = completion(prompt, stock_salt, OUTPUT_TOKENS)
+    if matched_consumers:
+        if resumed["cached"] != block or cold["cached"] != 0:
+            raise ValueError("Required certified cache hit and stock primer were not observed")
+        compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts)
+        return
+
     with (root / "certified-cache-producer.json").open("x") as out:
         arms = dict(producer=producer, resumed=resumed, cold_stock=cold)
         parity = {field: producer[field] == resumed[field] for field in WIRE}
@@ -96,6 +103,43 @@ def probe_certified_producer(root, sentence):
         raise ValueError("Resumed request differs from the fresh certified producer")
 
 
+def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts):
+    stock_resume = completion(prompt, stock_salt, OUTPUT_TOKENS)
+    certified_repeat = completion(prompt, salt, OUTPUT_TOKENS)
+    stock_repeat = completion(prompt, stock_salt, OUTPUT_TOKENS)
+    arms = dict(certified_cold=producer, certified_resume=resumed,
+                certified_repeat=certified_repeat, stock_cold=cold,
+                stock_resume=stock_resume, stock_repeat=stock_repeat)
+    pairs = (
+        ("certified_cold", "stock_cold"),
+        ("certified_cold", "certified_resume"),
+        ("stock_cold", "stock_resume"),
+        ("certified_resume", "stock_resume"),
+        ("certified_resume", "certified_repeat"),
+        ("stock_resume", "stock_repeat"),
+    )
+    comparisons = {}
+    for left, right in pairs:
+        a, b = arms[left], arms[right]
+        comparisons[f"{left}__{right}"] = {
+            "exact": {field: a[field] == b[field] for field in WIRE},
+            "first_logprob_difference": {
+                field: next((i for i, (x, y) in enumerate(zip(values, b["logprobs"][field], strict=True))
+                             if x != y), None)
+                for field, values in a["logprobs"].items()
+            },
+        }
+    with (root / "certified-cache-matched-consumers.json").open("x") as out:
+        json.dump(dict(prompt_tokens=len(prompt), prompt_sha256=digest(prompt),
+                       cached_tokens={name: row["cached"] for name, row in arms.items()},
+                       comparisons=comparisons, projection_receipts=receipts), out, indent=2)
+        out.write("\n")
+    if any(row["cached"] != (0 if name.endswith("_cold") else block) for name, row in arms.items()):
+        raise ValueError("Matched consumer cache geometry changed")
+    if not all(all(comparison["exact"].values()) for comparison in comparisons.values()):
+        raise ValueError("Matched cache producer comparison detected a strict wire difference")
+
+
 def main(root):
     cases = [probe(sentence, i) for i, sentence in enumerate(PROMPTS, 1201)]
     with (root / "cached-marker.json").open("x") as out:
@@ -109,8 +153,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--certified-producer", action="store_true")
+    parser.add_argument("--matched-consumers", action="store_true")
     args = parser.parse_args()
+    if args.matched_consumers and not args.certified_producer:
+        parser.error("--matched-consumers requires --certified-producer")
     if args.certified_producer:
-        probe_certified_producer(args.root, PROMPTS[0])
+        probe_certified_producer(args.root, PROMPTS[0], matched_consumers=args.matched_consumers)
     else:
         main(args.root)
