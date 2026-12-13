@@ -15,28 +15,35 @@ DECOMPOSED = ("combine-combined", "combine-normalized", "combine-down",
 FUSED = ("combine-fused-route",)
 
 
-def assess(run, frozen, *, trace_control=None):
-    proof = assess_attention(run, frozen)
+def assess(run, frozen, *, trace_control=None, layer=6, retain=False):
+    if layer == 7:
+        from assess_layer6_7_boundary_history import assess as assess_boundary
+        proof = assess_boundary(run, frozen)
+    elif layer == 6:
+        proof = assess_attention(run, frozen)
+    else:
+        raise ValueError("unsupported attention HyperConnection layer")
     for rank, result in enumerate(proof["ranks"]):
+        trace = f"attention-family-layer{layer}-rank-{rank}.jsonl"
         panels = []
-        for record in read_lines(run, f"attention-family-layer6-rank-{rank}.jsonl"):
+        for record in read_lines(run, trace):
             if record["stage"] == "entry":
                 panels.append([])
             panel = panels[-1]
             wave = len(panels) - 1
-            if wave >= len(ROWS) or (record["layer"], record["rank"], record["rows"]) != (6, rank, ROWS[wave]):
+            if wave >= len(ROWS) or (record["layer"], record["rank"], record["rows"]) != (layer, rank, ROWS[wave]):
                 raise ValueError("layer-six HC trace has unexpected rank, layer, or geometry")
             panel.append({key: value for key, value in record.items() if key != "replay"})
         if len(panels) != len(ROWS):
             raise ValueError("incomplete layer-six HC trace")
         if trace_control is not None:
+            if [record for panel in panels for record in panel] != read_lines(trace_control, trace):
+                raise ValueError("operand retention changed the attention HC trace")
+        if retain or trace_control is not None:
             from replay_qwen4_attention_hc_up import frames
 
-            expected = read_lines(trace_control, f"attention-family-layer6-rank-{rank}.jsonl")
-            if [record for panel in panels for record in panel] != expected:
-                raise ValueError("operand retention changed the layer-six HC trace")
             result["operand_capture_shapes"] = [
-                [rows, start] for rows, start, _, _ in frames(run / "observations", rank, "layer6-attention")
+                [rows, start] for rows, start, _, _ in frames(run / "observations", rank, f"layer{layer}-attention")
             ]
         layouts = [tuple(record["stage"] for record in panel) for panel in panels]
         if any(layout not in (OPERANDS + DECOMPOSED, OPERANDS + FUSED) for layout in layouts):
@@ -62,5 +69,8 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--trace-control", type=Path)
+    parser.add_argument("--layer", type=int, choices=(6, 7), default=6)
+    parser.add_argument("--retain", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, trace_control=args.trace_control), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, trace_control=args.trace_control,
+                            layer=args.layer, retain=args.retain), indent=2))

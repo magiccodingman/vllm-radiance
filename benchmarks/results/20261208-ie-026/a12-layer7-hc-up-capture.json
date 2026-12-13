@@ -1,0 +1,1393 @@
+{
+  "run": "ie026-a12-layer7-attention-hc-ATNu8y89",
+  "frozen": "ie026-a12-layer6-native-weights-6sawZDgB",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "first_difference": "6:entry",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              448,
+              512
+            ],
+            [
+              512,
+              576
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              640,
+              704
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              1984,
+              2048
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 34,
+            "6:attention-input": 34,
+            "6:attention-output": 34,
+            "6:mlp-hc-residual": 34,
+            "6:mlp-hc-injection": 34,
+            "6:mlp-input": 34,
+            "6:mlp-output": 34,
+            "7:entry": 34,
+            "7:attention-input": 34,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 34,
+            "7:mlp-hc-injection": 34,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "first_difference": "7:attention-input",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "first_difference": "7:attention-input",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        }
+      ],
+      "operand_capture_shapes": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "hc_waves": [
+        {
+          "wave": 0,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "path": "decomposed",
+          "first_observed_difference": "entry",
+          "changed_block_counts_vs_solo": {
+            "entry": 34,
+            "pending-output": 34,
+            "pending-injection": 34,
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "path": "decomposed",
+          "first_observed_difference": "combine-up",
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          }
+        },
+        {
+          "wave": 5,
+          "path": "decomposed",
+          "first_observed_difference": "combine-up",
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          }
+        }
+      ],
+      "cpu": {
+        "rank": 0,
+        "site": "layer7-attention",
+        "geometry": [
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2168,
+            4
+          ],
+          [
+            2292,
+            128
+          ],
+          [
+            2292,
+            128
+          ]
+        ],
+        "weight_sha256": "7af857dff7f82a162f982b451a76f6f94eff15e1d222386f9aa9c1ba36b6091c",
+        "exact_reference": [
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 74,
+            "exact_reference_agreement": {
+              "mixed": 33,
+              "solo": 38,
+              "neither": 3
+            }
+          },
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 74,
+            "exact_reference_agreement": {
+              "mixed": 33,
+              "solo": 38,
+              "neither": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "first_changed_ranges": [],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 0,
+            "7:attention-output": 0,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 0,
+            "7:mlp-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "first_difference": "6:entry",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              448,
+              512
+            ],
+            [
+              512,
+              576
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              640,
+              704
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              1984,
+              2048
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 34,
+            "6:attention-input": 34,
+            "6:attention-output": 34,
+            "6:mlp-hc-residual": 34,
+            "6:mlp-hc-injection": 34,
+            "6:mlp-input": 34,
+            "6:mlp-output": 34,
+            "7:entry": 34,
+            "7:attention-input": 34,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 34,
+            "7:mlp-hc-injection": 34,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "first_difference": "7:attention-input",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "first_difference": "7:attention-input",
+          "first_changed_ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              128
+            ],
+            [
+              128,
+              192
+            ],
+            [
+              192,
+              256
+            ],
+            [
+              256,
+              320
+            ],
+            [
+              320,
+              384
+            ],
+            [
+              384,
+              448
+            ],
+            [
+              576,
+              640
+            ],
+            [
+              704,
+              768
+            ],
+            [
+              768,
+              832
+            ],
+            [
+              832,
+              896
+            ],
+            [
+              896,
+              960
+            ],
+            [
+              960,
+              1024
+            ],
+            [
+              1024,
+              1088
+            ],
+            [
+              1088,
+              1152
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1216,
+              1280
+            ],
+            [
+              1280,
+              1344
+            ],
+            [
+              1344,
+              1408
+            ],
+            [
+              1408,
+              1472
+            ],
+            [
+              1472,
+              1536
+            ],
+            [
+              1536,
+              1600
+            ],
+            [
+              1600,
+              1664
+            ],
+            [
+              1664,
+              1728
+            ],
+            [
+              1728,
+              1792
+            ],
+            [
+              1792,
+              1856
+            ],
+            [
+              1856,
+              1920
+            ],
+            [
+              1920,
+              1984
+            ],
+            [
+              2048,
+              2112
+            ],
+            [
+              2112,
+              2164
+            ]
+          ],
+          "changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          }
+        }
+      ],
+      "operand_capture_shapes": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "hc_waves": [
+        {
+          "wave": 0,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "path": "decomposed",
+          "first_observed_difference": null,
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "path": "decomposed",
+          "first_observed_difference": "entry",
+          "changed_block_counts_vs_solo": {
+            "entry": 34,
+            "pending-output": 34,
+            "pending-injection": 34,
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "path": "decomposed",
+          "first_observed_difference": "combine-up",
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          }
+        },
+        {
+          "wave": 5,
+          "path": "decomposed",
+          "first_observed_difference": "combine-up",
+          "changed_block_counts_vs_solo": {
+            "entry": 0,
+            "pending-output": 0,
+            "pending-injection": 0,
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          }
+        }
+      ],
+      "cpu": {
+        "rank": 1,
+        "site": "layer7-attention",
+        "geometry": [
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2168,
+            4
+          ],
+          [
+            2292,
+            128
+          ],
+          [
+            2292,
+            128
+          ]
+        ],
+        "weight_sha256": "7af857dff7f82a162f982b451a76f6f94eff15e1d222386f9aa9c1ba36b6091c",
+        "exact_reference": [
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 74,
+            "exact_reference_agreement": {
+              "mixed": 33,
+              "solo": 38,
+              "neither": 3
+            }
+          },
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 74,
+            "exact_reference_agreement": {
+              "mixed": 33,
+              "solo": 38,
+              "neither": 3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2980,3 +2980,12 @@ the solo focal weights. Both grouped repeats still differ in 30 of
 layer-seven attention input (30 blocks), while layer-seven entry
 matches. The next capture targets the attention HyperConnection and
 retains its packed replay operands in the same pass.
+
+The [layer-seven attention HC capture](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-capture.json)
+preserved all six responses and the sealed layer-six GDN readbacks.
+Both geometries took the decomposed path. Pending inputs, combine,
+normalization, down projection and SiLU matched. Up projection was
+first to differ on both ranks and repeats. Integer CPU replay found
+74 disputed words in the first 128 focal rows per rank and repeat.
+Solo matched exact rounding on 38, mixed on 33, and neither on three.
+The same operand capture supplies the full-span native replay.
