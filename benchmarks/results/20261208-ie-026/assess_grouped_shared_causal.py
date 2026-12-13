@@ -1,0 +1,58 @@
+"""Grade a sealed rank-local shared gate/up substitution on the held-out wire."""
+
+import argparse
+import json
+from pathlib import Path
+
+from assess_grouped_hc_down_causal import MODES, assess as assess_causal, read_lines
+from assess_grouped_moe_branches import REQUIRED, select
+from qwen_r9700_lab.natural_telemetry import exact_native_id
+
+
+def assess(control, trial, reference):
+    report = assess_causal(control, trial)
+    plan = json.loads(reference.read_text())
+    if [rank["rank"] for rank in plan["ranks"]] != [0, 1]:
+        raise ValueError("shared reference lacks both ranks")
+    cases = [(100, 128, 0, mode) for mode in MODES] + [
+        (i + 1, 256, 0 if i < 3 else 128, MODES[i % 3]) for i in range(6)
+    ]
+    report["shared_stages"] = []
+    report["shared_substitutions"] = 0
+    for rank in (0, 1):
+        root = trial / "capture"
+        applied = read_lines(root / f"heldout-shared-substitution-rank{rank}.jsonl")
+        if len(applied) != len(cases):
+            raise ValueError("missing or extra shared substitution receipts")
+        for sequence, rows, offset, mode in cases:
+            owner = f"ie026-mhm-{mode}-{sequence}"
+            records = [x for x in applied if exact_native_id(x["request"], owner)]
+            if len(records) != 1 or (records[0]["rows"], records[0]["offset"],
+                                      records[0]["reference_sha256"], records[0]["peer_exact"]) != (
+                rows, offset, plan["ranks"][rank]["exact_sha256"], True
+            ):
+                raise ValueError(f"shared reference did not apply cleanly for {owner} rank {rank}")
+            report["shared_substitutions"] += 1
+        records = read_lines(root / f"layer0-moe-rank-{rank}.jsonl")
+        if len(records) != 3 * len(REQUIRED):
+            raise ValueError("missing or extra shared branch receipts")
+        solo = select(records, rank, 100, 128, 0)
+        for sequence, offset in ((2, 0), (5, 128)):
+            mixed = select(records, rank, sequence, 256, offset)
+            stages = {}
+            for left, right in zip(solo, mixed, strict=True):
+                if any(left[k] != right[k] for k in ("stage", "dtype", "row_shape")):
+                    raise ValueError("shared branch descriptor changed")
+                stage = ("stock-gate-up-before-substitution"
+                         if left["stage"] == "shared-gate_up_proj" else left["stage"])
+                stages[stage] = left["history"] == right["history"]
+            report["shared_stages"].append(dict(rank=rank, offset=offset, stages_exact=stages))
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for field in ("control", "trial", "reference"):
+        parser.add_argument(field, type=Path)
+    args = parser.parse_args()
+    print(json.dumps(assess(args.control, args.trial, args.reference), indent=2))
