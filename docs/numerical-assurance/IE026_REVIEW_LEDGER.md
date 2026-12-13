@@ -2943,3 +2943,11 @@ in all 34. Shared gate/up and the scalar gate remain exact. The
 final MoE output differs in 33 blocks. Native checkpoint replay
 now tests the two projection differences and the unchanged scalar
 as separate controls within one bounded lease.
+
+The [layer-six MoE checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer6-moe-replay.json)
+reproduced every matched native stock output from authenticated
+checkpoint weights. Both ranks had 24 differing router coordinates.
+Shared-down had 513 and 534 on ranks 0 and 1 respectively. The scalar
+gate had zero. This gives bounded independent integer substitution
+plans for the differences, while consumed expert IDs and mixing
+weights remain a separate native observation.

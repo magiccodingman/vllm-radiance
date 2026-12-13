@@ -12,8 +12,8 @@ from native_layer4_routes import digest, token_slot_weights
 
 SCOPE=ContextVar("layer2_route_capture",default=None)
 MARKER="dense-layer2-native-routes-enabled"
-_waves = {2: 0, 5: 0}
-MARKERS = {2: MARKER, 5: "layer5-native-routes-enabled"}
+_waves = {2: 0, 5: 0, 6: 0}
+MARKERS = {2: MARKER, 5: "layer5-native-routes-enabled", 6: "layer6-native-routes-enabled"}
 
 
 @contextmanager
@@ -61,12 +61,12 @@ def observed(root,rows,rank,wave,word_hash,ids,weights,on_input):
     write_receipt(root, 2, rows, rank, wave, word_hash, ids, weights, on_input)
 
 
-def observe_layer5(root, rows, rank, wave, logits, ids, weights, on_input):
+def observe_late_layer(root, rows, rank, wave, logits, ids, weights, on_input, *, layer=5):
     if (rank not in (0, 1) or wave not in range(len(ROWS)) or rows != ROWS[wave]
             or logits.shape != (rows, 256) or str(logits.dtype) != "uint16"):
         raise ValueError("invalid layer-five native routing frame")
-    path = root / "layer5-native-router-history.json"
-    expected = os.environ.get("RADIANCE_LAYER5_ROUTE_SHA256", "")
+    path = root / f"layer{layer}-native-router-history.json"
+    expected = os.environ.get(f"RADIANCE_LAYER{layer}_ROUTE_SHA256", "")
     if not re.fullmatch("[0-9a-f]{64}", expected) or path.is_symlink() or path.stat().st_size > 128 * 1024:
         raise ValueError("unsealed layer-five native router history")
     raw = path.read_bytes()
@@ -78,7 +78,7 @@ def observe_layer5(root, rows, rank, wave, logits, ids, weights, on_input):
                "sha256": digest(focal[start:start + 64])} for start in range(0, 2164, 64)]
     if row != {"rank": rank, "wave": wave, "rows": rows, "history": blocks} or on_input is not False:
         raise ValueError("consumed layer-five router logits differ from frozen capture")
-    write_receipt(root, 5, rows, rank, wave, digest(logits), ids, weights, on_input,
+    write_receipt(root, layer, rows, rank, wave, digest(logits), ids, weights, on_input,
                   focal_logits_sha256=digest(focal), router_history_sha256=expected)
 
 
@@ -174,10 +174,11 @@ def observe_native_route(logits,data,gather,scatter,*,topk,renormalize,expert_ma
     ids=cpu(data.topk_ids)
     weights=token_slot_weights(ids,cpu(data.gate_scal.view(torch.uint16)),cpu(gather),cpu(scatter),cpu(data.expt_hist))
     words = cpu(logits.view(torch.uint16))
-    if state["layer"] == 5:
-        observe_layer5(state["root"], rows, state["rank"], state["wave"], words, ids, weights, on_input)
+    if state["layer"] in (5, 6):
+        observe_late_layer(state["root"], rows, state["rank"], state["wave"],
+                           words, ids, weights, on_input, layer=state["layer"])
         checksum = os.environ.get("RADIANCE_LAYER5_WEIGHT_PLAN_SHA256")
-        if checksum and state["wave"] in (4, 5):
+        if state["layer"] == 5 and checksum and state["wave"] in (4, 5):
             substitute_layer5_weights(state, ids, weights, data, gather, scatter, checksum)
     else:
         observed(state["root"],rows,state["rank"],state["wave"],digest(words),ids,weights,on_input)

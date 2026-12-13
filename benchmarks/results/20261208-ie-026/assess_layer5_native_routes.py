@@ -14,23 +14,23 @@ from native_layer4_routes import digest
 from replay_layer4_native_routes import compare_rows
 
 
-def assess(run, frozen, reference_hash):
+def assess(run, frozen, reference_hash, *, layer=5):
     for arm in ("solo", "grouped"):
         for repeat in range(3):
             path = Path(arm) / f"{repeat}.json"
             if (run / path).read_bytes() != (frozen / path).read_bytes():
                 raise ValueError(f"route observer changed the frozen response at {path}")
     obs = run / "observations"
-    if sha256((obs / "layer5-native-router-history.json").read_bytes()).hexdigest() != reference_hash:
+    if sha256((obs / f"layer{layer}-native-router-history.json").read_bytes()).hexdigest() != reference_hash:
         raise ValueError("native route reference identity changed")
     rank_payloads, comparisons = [], []
     for rank in (0, 1):
-        for name in (f"mixed-boundary-rank-{rank}.jsonl", f"layer5-moe-rank-{rank}.jsonl"):
+        for name in (f"mixed-boundary-rank-{rank}.jsonl", f"layer{layer}-moe-rank-{rank}.jsonl"):
             if read_lines(run, name) != read_lines(frozen, name):
                 raise ValueError(f"route observer changed frozen trace {name}")
         frames = []
         for wave, rows in enumerate(ROWS):
-            stem = f"native-layer5-route-rank{rank}-wave{wave}"
+            stem = f"native-layer{layer}-route-rank{rank}-wave{wave}"
             path = obs / f"{stem}.json"
             if path.is_symlink() or path.stat().st_mode & 0o077 or not 0 < path.stat().st_size <= 4096:
                 raise ValueError("invalid native route receipt custody")
@@ -57,5 +57,6 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("reference_hash")
+    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, args.reference_hash), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, args.reference_hash, layer=args.layer), indent=2))
