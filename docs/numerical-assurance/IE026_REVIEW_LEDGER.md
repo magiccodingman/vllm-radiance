@@ -2513,3 +2513,10 @@ on ai-deploy. The root-owned retention files stay mode 0600. For the
 guarded, offline GPU pass, the pinned container runs
 `python3 -B replay_qkvz_family.py /checkpoint /witness --layer 5 --native --matched-focal --certified-tiled`
 after CPU admission and experimental endpoint restoration.
+
+The [admitted layer-five QKVZ capture](../../benchmarks/results/20261208-ie-026/a12-layer5-gdn-qkvz-capture.json)
+verified all twelve retained packed operands against their GDN history
+and matched every serving response with the probe-off candidate. Both
+native weight descriptors were contiguous BF16 [6144, 2048]. The capture
+runner restored the experimental endpoint and passed streaming smoke
+before the replay acquired its own lease.
