@@ -13,7 +13,9 @@ def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3, selected_s
     sites = {"router", "shared-down_proj"}
     if not dense:
         sites.add("shared-gate")
-    if plan["rank"] != rank or {site["site"] for site in plan["sites"]} != sites:
+    if (plan["rank"] != rank or len(plan["sites"]) != len(sites)
+            or {site["site"] for site in plan["sites"]} != sites
+            or (selected_site is not None and selected_site not in sites)):
         raise ValueError(f"unexpected layer-{layer} MoE plan scope")
     expected = []
     for rows in geometry:
@@ -28,8 +30,12 @@ def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3, selected_s
                                  stock_output_sha256=arm["gate_sha256"],
                                  canonical_output_sha256=arm["expected_gate_sha256"]))
     actual = read_lines(run, f"{prefix}-intervention-rank-{rank}.jsonl")
-    if sorted(json.dumps(row, sort_keys=True) for row in actual) != sorted(
-            json.dumps(row, sort_keys=True) for row in expected):
+    if selected_site is None:
+        matches = sorted(json.dumps(row, sort_keys=True) for row in actual) == sorted(
+            json.dumps(row, sort_keys=True) for row in expected)
+    else:
+        matches = actual == expected
+    if not matches:
         raise ValueError(f"layer-{layer} MoE readback differs from its sealed plan")
     return actual
 
