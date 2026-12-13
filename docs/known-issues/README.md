@@ -6,6 +6,7 @@
 | [QSA-K-PLACEMENT-001](QSA-K-PLACEMENT-001.md) | Qwen4 BF16 selector projections with AMD MXFP4 weights on gfx1201 | Stock geometry dependence reproduced. Canonical results and cost bounded to their fixtures. |
 | [QSA-PIECEWISE-WIDTH-001](QSA-PIECEWISE-WIDTH-001.md) | Qwen4 long cached PIECEWISE prefill on TP2 gfx1201 | A live-metadata callback restores exact selector and committed outputs on the sealed panel. |
 | [GDN-PROJECTION-STOCK-001](GDN-PROJECTION-STOCK-001.md) | BF16 GDN output projection under authenticated small TP2 verifier geometry | Exact experimental M8 serving-graph substitution on the sealed verifier panel. Wider serving coverage remains open. |
+| [GDN-QKVZ-PLACEMENT-001](GDN-QKVZ-PLACEMENT-001.md) | BF16 GDN input projection under matched solo and grouped prefill | Native disagreement reproduced from exact focal inputs. Tiled exact replay passed at the tested shapes. |
 | [MOE-SHARED-PLACEMENT-001](MOE-SHARED-PLACEMENT-001.md) | Layer-zero shared expert, eager Qwen4 TP1 M256 | Equal expert inputs and routed outputs. Shared output differs with owner placement. |
 | [HC-UP-PLACEMENT-001](HC-UP-PLACEMENT-001.md) | Layer-1 Qwen4 BF16 HyperConnection up projection, packed M1737/M1738, gfx1201 | Equal-input stock drift reproduced. Offline exact comparator verified on both devices. |
 | [HC-DOWN-PADDING-001](HC-DOWN-PADDING-001.md) | Qwen4 TP2 BF16 HC down projection at eager M1 and padded M20 | One-word causal witness and exact owned-row diagnostic. Wider parity open. |
