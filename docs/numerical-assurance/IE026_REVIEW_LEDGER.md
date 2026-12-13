@@ -3926,3 +3926,13 @@ candidate disagrees with the existing CPU tensor-cast reference for
 that focal output and remains unqualified on this witness. Resolve the
 candidate's actual word directly before proposing a canonical live
 normalization route. Endpoint restoration and lease release passed.
+
+The [live layer-five normalization and convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-recurrent-native.json)
+matched the full verifier normalization row, the GDN input and the
+split-convolution result on both ranks. With matching effective entry
+states and gate operands, recurrence outputs differed by 756 and 559
+BF16 words out of 3,072. Isolated replay reproduced both native arms.
+The verifier row initialized with the serial state matched its grouped
+output and next state exactly. The result supports the scoped R4D
+recurrence candidate. Integrated decoder and full-logit parity remain
+open. The experimental endpoint was restored and its lease released.
