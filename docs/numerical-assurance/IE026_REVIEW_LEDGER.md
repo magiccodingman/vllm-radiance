@@ -2578,3 +2578,17 @@ Compose render passed on ai-deploy. The probe requires all 248,320
 vocabulary entries on rank zero and both 2,048-wide head rows, with
 mode-0600 raw artifacts. Live score capture and observer fidelity
 remain separate hardware checks.
+
+The [live QKVZ candidate](../../benchmarks/results/20261208-ie-026/a12-layer5-qkvz-live-candidate.json)
+authenticated ten focal substitutions across both ranks. In both primary
+grouped repeats, post-convolution, recurrent core, gate, normalization and
+the full layer-five attention output matched solo. The recorded stock
+QKVZ taps still differ because they run before substitution. Peer
+responses and the short-peer bypass stayed exact. Focal tokens, text and
+finish reasons agreed. Selected scores still differed at 31 of 32
+positions from the first generated token, with a maximum absolute
+difference of 0.00119464 versus 0.00106581 in the previous no-op.
+Layer-five MLP residual and injection are exact, while its input differs
+in 28 of 34 blocks. The
+[MLP capture stager](../../benchmarks/results/20261208-ie-026/stage_layer5_mlp_capture.py)
+extends the existing combine observer to that next boundary.
