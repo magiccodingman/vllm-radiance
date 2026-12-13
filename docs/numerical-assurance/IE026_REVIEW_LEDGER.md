@@ -2632,3 +2632,11 @@ combine history, exact peer responses, and the short-peer bypass. The
 requires complete no-op readbacks and restored streaming evidence and
 changes only the MLP mode after the prior attention mode is sealed.
 The CPU PR plan passed all 44 entries.
+
+The [MLP serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-live-noop.json)
+passed all six frozen responses, both full decoder traces and the
+upstream layer-five GDN traces. Both ranks matched the complete sealed
+staged projection in each of the five active waves while preserving
+stock. The short-peer wave passed its stock bypass. After successful
+health and streaming restoration, the separately guarded MLP
+substitution arm started from the sealed no-op inputs.
