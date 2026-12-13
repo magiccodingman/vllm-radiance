@@ -1,5 +1,6 @@
 """Contract checks for the independently installed Qwen4 experimental hooks."""
 
+import ast
 import importlib.util
 import json
 from hashlib import sha256
@@ -48,6 +49,37 @@ def qwen4_exp_qsa_prepare_with_output(a: int, b: int) -> None:
 PLE = """def qwen4_exp_ple_short_conv(a: int):
     return a
 """
+
+
+class HeldoutPleStagerTests(unittest.TestCase):
+    def test_staged_ple_invokes_reference_before_observing_kv(self):
+        path = PATH.parents[2] / "benchmarks/results/20261208-ie-026/stage_grouped_heldout_boundaries.py"
+        stager = load_installer("heldout_ple_stager", path)
+        fixture = b'''class Qwen4ExpPLELayer:
+    def forward(self, hidden_states, input_ids, query_start_loc, ngram_context):
+        input_ids = input_ids.reshape(-1)
+        embeddings = self.ple_embedding(input_ids, query_start_loc, ngram_context)
+        embeddings = self.ple_embedding.ngram_embedding.dequantize(
+            embeddings, hidden_states.dtype
+        )
+        kv, _ = self.kv_proj(embeddings)
+        key, value = kv.split(self.kv_proj.output_sizes, dim=-1)
+        gated_output, conv_input = key, value
+        # The short-conv op consumes the gated result.
+        return gated_output
+
+def qwen4_exp_amd_ple_ngram_ids():
+    pass
+'''
+        with patch.object(stager, "PLE_SHA", sha256(fixture).hexdigest()):
+            patched = ast.parse(stager.patch_ple(fixture))
+        function = patched.body[0].body[0]
+        calls = [node.value for node in function.body if isinstance(node, ast.Expr)
+                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)]
+        applied, = [i for i, call in enumerate(calls) if call.func.id == "apply_heldout_ple_reference"]
+        self.assertEqual(calls[applied - 1].func.id, "retain_heldout_ple_projection")
+        self.assertEqual(calls[applied + 1].func.id, "observe")
+        self.assertEqual(calls[applied + 1].args[1].value, "ple-kv-projection")
 
 
 class InstallerTests(unittest.TestCase):
