@@ -4098,3 +4098,17 @@ verifier captures. Single-row R4D matched the verifier and preserved the
 serial logical state. Endpoint restoration passed. A new guarded live
 run applies only the layer-ten convolution intervention and captures the
 paired recurrence for comparison.
+
+### Held-out family qualification
+
+The position-16 family receipts above already provide the all-site
+replay and live grading pattern. Their operand and state references
+are specific to position 16. The position-12 witness has its own
+matched-input convolution and recurrence evidence and separately
+verified normalization and paged-attention interventions. For the
+next set of GDN sites, reuse the family capture and replay in a bounded
+cohort. Bind each site's consumed current value, history, and logical
+entry state. Retain distinct classifications for a matched-input
+arithmetic difference and a difference inherited from an earlier
+site. The position-16 parity result applies within its recorded row
+and boundaries, and the position-12 result has its own full-logit gate.
