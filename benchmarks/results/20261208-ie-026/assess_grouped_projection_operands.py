@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
@@ -16,7 +17,10 @@ def read_json(root, name):
 
 def read_receipts(root, rank):
     path = root / "capture" / f"rank{rank}.jsonl"
-    return [json.loads(line) for line in path.read_text().splitlines()]
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+    if any(row["rank"] != rank for row in records):
+        raise ValueError(f"foreign rank in rank {rank} projection log")
+    return records
 
 
 def resolve(records, site, owner, rows, focal_rows, offset):
@@ -29,6 +33,9 @@ def resolve(records, site, owner, rows, focal_rows, offset):
         "NONE", rows, focal_rows, offset
     ):
         raise ValueError(f"geometry changed for {site} {owner}")
+    for field in ("focal_input_sha256", "focal_output_sha256"):
+        if not re.fullmatch(r"[a-f0-9]{64}", row.get(field, "")):
+            raise ValueError(f"invalid {field} for {site} {owner}")
     return row
 
 
@@ -53,6 +60,9 @@ def assess(control, observed):
             for site in SITES:
                 solo = resolve(records, site, f"ie026-mhm-{mode}-100", 128, 128, 0)
                 paired = resolve(records, site, f"ie026-mhm-{mode}-{i}", 256, 128, 0 if first else 128)
+                if any(row["mode"] != mode or row.get("exact_crosscheck", False) != (mode == "check")
+                       for row in (solo, paired)):
+                    raise ValueError(f"projection mode changed for {site} {mode}")
                 result.append(dict(
                     rank=rank, site=site, mode=mode, offset=paired["focal_start"],
                     input_exact=solo["focal_input_sha256"] == paired["focal_input_sha256"],
