@@ -202,3 +202,27 @@ class LateLayerRoutes(unittest.TestCase):
                 receipt = json.loads((root / f"native-layer{layer}-route-rank0-wave0.json").read_bytes())
                 self.assertEqual(receipt["focal_logits_sha256"], digest(words))
                 self.assertEqual((root / receipt["weights"]["file"]).stat().st_mode & 0o777, 0o600)
+
+    def test_layer_six_weight_replay_preserves_peers_and_rejects_stale_words(self):
+        from native_layer2_routes import digest, weight_substitution
+
+        ids = np.tile(np.arange(8, dtype=np.int16), (2292, 1))
+        weights = np.full((2292, 8), 0x3e00, dtype=np.uint16)
+        gather = np.argsort(ids.ravel(), kind="stable")
+        scatter = np.argsort(gather).astype(np.uint16)
+        expected = weights.copy()
+        expected[2174, :2] = [0x3dff, 0x3e01]
+        plan = {"rows": 2292, "start": 128, "ids_sha256": digest(ids),
+                "stock_weights_sha256": digest(weights),
+                "solo_focal_weights_sha256": digest(expected[128:]),
+                "updates": [[2046, 0, 0, 0x3e00, 0x3dff],
+                            [2046, 1, 1, 0x3e00, 0x3e01]]}
+        indices, words, target = weight_substitution(plan, ids, weights, scatter, layer=6)
+        packed = weights.ravel()[gather].copy()
+        packed[indices] = words
+        np.testing.assert_array_equal(packed[scatter].reshape(2292, 8), target)
+        np.testing.assert_array_equal(target[:128], weights[:128])
+        self.assertEqual(np.count_nonzero(target != weights), 2)
+        plan["updates"][0][3] = 0x3e02
+        with self.assertRaisesRegex(ValueError, "differs from the frozen route"):
+            weight_substitution(plan, ids, weights, scatter, layer=6)

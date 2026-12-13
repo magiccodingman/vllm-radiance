@@ -2970,3 +2970,13 @@ The independently authenticated native plan contains two BF16
 weight changes on that row, under SHA-256
 `d96493e688b9b58ae6dc3f4424bdeb5ffffd12cbb7b49aac133e5334ee9d0e7e`.
 The next causal check substitutes those two words only.
+
+The [two-weight layer-six intervention](../../benchmarks/results/20261208-ie-026/a12-layer6-native-weight-intervention.json)
+cleared the final MoE block and restored complete layer-six decoder
+history on both ranks in both matched grouped waves. The four
+native readbacks preserved the full peer weight vector and reproduced
+the solo focal weights. Both grouped repeats still differ in 30 of
+32 selected scores. Full history establishes the next difference at
+layer-seven attention input (30 blocks), while layer-seven entry
+matches. The next capture targets the attention HyperConnection and
+retains its packed replay operands in the same pass.

@@ -19,36 +19,62 @@ def rewrite(path, expected, anchors):
     path.write_text(code)
 
 
-def stage(source, target, *, replay=False):
+def stage(source, target, *, replay=False, layer=6):
+    if layer not in (6, 7):
+        raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
-            or not target.name.startswith("ie026-a12-layer6-attention-hc-")):
+            or not target.name.startswith(f"ie026-a12-layer{layer}-attention-hc-")):
         raise ValueError("layer-six HC trace needs fresh sibling scratch")
     if (source / "exit-status.txt").read_text().strip() != "0" or not (
         source / "restored-stream.json"
     ).stat().st_size:
         raise ValueError("layer-six boundary control did not restore")
     proof = json.loads((source / "assessment.json").read_bytes())
-    if (proof["run"] != source.name or proof["wires_exact"] != 6
-            or [rank["rank"] for rank in proof["ranks"]] != [0, 1]
-            or any(wave["entry"] or not wave["attention-input"]
-                   for rank in proof["ranks"] for wave in rank["waves"][4:])):
+    if proof["run"] != source.name or [rank["rank"] for rank in proof["ranks"]] != [0, 1]:
+        raise ValueError("attention evidence does not own the source run")
+    if layer == 7:
+        if (len(proof["wire"]) != 2 or any(
+            rank["native_weight_readbacks"] != 2 or len(rank["waves"]) != 2 or any(
+                wave["final_changed_ranges_vs_live_solo"]
+                or wave["first_complete_history_difference"] != "7:attention-input"
+                for wave in rank["waves"]
+            ) for rank in proof["ranks"]
+        )):
+            raise ValueError("layer-seven attention input is not the authenticated open boundary")
+    elif (proof["wires_exact"] != 6 or any(
+        wave["entry"] or not wave["attention-input"]
+        for rank in proof["ranks"] for wave in rank["waves"][4:]
+    )):
         raise ValueError("layer-six HC is not the authenticated open boundary")
     inputs = copy_sealed_inputs(source, target)
     model = Path("hooks/model.py")
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
-        raise ValueError("layer-six sources are outside the sealed inputs")
-    rewrite(target / model, "ad9154a412d4ad89c6a3029539e97c27427979338a2243f37ea9c3fc54819c6e", (
-        ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3):',
-         '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6):'),
-        ('mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5) else None,',
-         'mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6) else None,'),
-    ))
-    rewrite(target / observer, "db823a370dc407d30f14405674643265ec79b4ef4bfbf158cc677791e095f8a0", (
-        ('layer not in (2, 3, 4, 5) or site not in', 'layer not in (2, 3, 4, 5, 6) or site not in'),
-        ('    if layer in (2, 3, 4, 5):\n        observe_attention_family("combine-"',
-         '    if layer in (2, 3, 4, 5, 6):\n        observe_attention_family("combine-"'),
-    ))
+        raise ValueError("attention sources are outside the sealed inputs")
+    if layer == 7:
+        rewrite(target / model, "440e58b4db36d923a5ae463dfbd19252b67a23a1f358b1bf952e47ddd6266aaa", (
+            ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6):',
+             '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7):'),
+            ('mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6) else None,',
+             'mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7) else None,'),
+        ))
+        rewrite(target / observer, "d219802eebfd16fb69dea04be4048a589c6a3f6c09bcead2789b733e2c16222d", (
+            ('layer not in (2, 3, 4, 5, 6) or site not in', 'layer not in (2, 3, 4, 5, 6, 7) or site not in'),
+            ('    if layer in (2, 3, 4, 5, 6):\n        observe_attention_family("combine-"',
+             '    if layer in (2, 3, 4, 5, 6, 7):\n        observe_attention_family("combine-"'),
+        ))
+    else:
+        rewrite(target / model, "ad9154a412d4ad89c6a3029539e97c27427979338a2243f37ea9c3fc54819c6e", (
+            ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3):',
+             '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6):'),
+            ('mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5) else None,',
+             'mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6) else None,'),
+        ))
+        rewrite(target / observer, "db823a370dc407d30f14405674643265ec79b4ef4bfbf158cc677791e095f8a0", (
+            ('layer not in (2, 3, 4, 5) or site not in', 'layer not in (2, 3, 4, 5, 6) or site not in'),
+            ('    if layer in (2, 3, 4, 5):\n        observe_attention_family("combine-"',
+             '    if layer in (2, 3, 4, 5, 6):\n        observe_attention_family("combine-"'),
+        ))
     for name in ("run.sh", "target/compose.yml"):
         path = target / name
         code = path.read_text()
@@ -64,7 +90,7 @@ def stage(source, target, *, replay=False):
             if code.count(marker) != 1:
                 raise ValueError("ambiguous attention replay marker")
             code = code.replace(marker, marker
-                                + 'touch "$r/observations/qsa-layer6-attention-combine-replay-enabled"\n')
+                                + f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n')
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
@@ -76,5 +102,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(6, 7), default=6)
     args = parser.parse_args()
-    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay)
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer)

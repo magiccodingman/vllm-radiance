@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from assess_attention_hc_up_intervention import read_lines
+from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 from assess_layer5_moe_intervention import assess as assess_projection
 from dense_layer2_moe_capture import ROWS
@@ -55,6 +55,16 @@ def assess(run, native, shared, *, layer=5):
                     raise ValueError("the shared-down arm changed upstream of the focal substitution")
         for detail in result["waves"]:
             wave = detail["wave"]
+            if layer == 6:
+                histories = {
+                    f'{a["layer"]}:{a["stage"]}': len(compare_history(a, b, span=2164))
+                    for a, b in zip(live[0], live[wave], strict=True)
+                    if a["layer"] in (6, 7) and "history" in a
+                }
+                detail["downstream_complete_history_changed_blocks"] = histories
+                detail["first_complete_history_difference"] = next(
+                    (site for site, count in histories.items() if count), None
+                )
             detail["first_different_sampled_decoder_rows"] = next(
                 ({"layer": a["layer"], "stage": a["stage"]}
                  for a, b in zip(live[0], live[wave], strict=True) if a["row_sha256"] != b["row_sha256"]),
