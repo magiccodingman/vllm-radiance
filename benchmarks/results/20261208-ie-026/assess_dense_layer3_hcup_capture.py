@@ -1,4 +1,4 @@
-"""Verify dense Qwen4 HC-up capture custody against the frozen serving observer."""
+"""Verify dense Qwen4 attention HC-up custody against the frozen serving observer."""
 
 import argparse
 import hashlib
@@ -13,23 +13,24 @@ def read_rows(path):
     return [json.loads(line) for line in path.read_bytes().splitlines()]
 
 
-def assess(run, frozen, probe_off, *, model=None):
+def assess(run, frozen, probe_off, *, model=None, site="layer3-attention"):
+    layer = int(site.removeprefix("layer").split("-", 1)[0])
     boundary = assess_qsa(run, probe_off)
     if boundary["primary_witnesses"] != assess_qsa(frozen, probe_off)["primary_witnesses"]:
         raise ValueError("Raw capture changed the authenticated QSA witness")
     root, control = run / "observations", frozen / "observations"
     ranks = []
-    weight = load_weight(model, "layer3-attention") if model else None
+    weight = load_weight(model, site) if model else None
     for rank in (0, 1):
-        name = f"attention-family-layer3-rank-{rank}.jsonl"
+        name = f"attention-family-layer{layer}-rank-{rank}.jsonl"
         captured = read_rows(root / name)
         immutable = [{k: value for k, value in row.items() if k != "replay"} for row in captured]
         if immutable != read_rows(control / name):
-            raise ValueError(f"Raw capture changed layer-3 Attention HC boundaries on rank {rank}")
+            raise ValueError(f"Raw capture changed layer-{layer} attention HC boundaries on rank {rank}")
         qsa = f"qsa-family-layer3-rank-{rank}.jsonl"
         if read_rows(root / qsa) != read_rows(control / qsa):
             raise ValueError(f"Raw capture changed QSA boundaries on rank {rank}")
-        group = frames(root, rank, site="layer3-attention")
+        group = frames(root, rank, site=site)
         geometry = [(rows, start) for rows, start, _, _ in group]
         if geometry != [(2164, 0)] * 3 + [(2168, 4)] + [(2292, 128)] * 2:
             raise ValueError(f"Unexpected packed capture geometry on rank {rank}: {geometry}")
@@ -63,7 +64,7 @@ def assess(run, frozen, probe_off, *, model=None):
             "capture_manifest_sha256": hashlib.sha256((root / name).read_bytes()).hexdigest(),
             "retained_bytes": sum(len(inp) + len(out) for _, _, inp, out in group),
         })
-    return {"run": run.name, "frozen": frozen.name, "probe_off": probe_off.name,
+    return {"run": run.name, "frozen": frozen.name, "probe_off": probe_off.name, "site": site,
             "exact_full_wires": boundary["exact_full_wires"], "ranks": ranks}
 
 
@@ -73,5 +74,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     parser.add_argument("probe_off", type=Path)
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention"), default="layer3-attention")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, args.probe_off, model=args.model), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, args.probe_off, model=args.model, site=args.site), indent=2))

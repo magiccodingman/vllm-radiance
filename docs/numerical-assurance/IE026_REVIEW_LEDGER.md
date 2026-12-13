@@ -2260,3 +2260,19 @@ each rank. Focal tokens still match, but 31 of 32 selected
 scores differ, up to 0.0014119435. The live trace checked
 consumed expert outputs. Native top-eight IDs and weights
 at layer three were outside this observer's scope.
+
+The [dense layer-four attention HC-up capture and replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-hcup-full-reference.json)
+preserved all six wires and the frozen layer-four combine
+stages. It authenticated all 34 focal input blocks per wave,
+including the separately held-out M2168 packed wave. Its
+inputs differ from the older certified-lane reference.
+The new first-128-row CPU slice found 91 disputed words per
+rank and repeat, including six where neither stock placement
+matched exact rounding.
+
+The full native replay reproduced all six stock histories on
+both ranks. Exact rounding adjudicated 1,331 disputed words
+per rank. The sealed plan needs 681 updates at M2164 and 719
+at M2292, and gives the same full focal result in both layouts.
+M2168 reproduced its own stock result and remains held out.
+Live GDN input readback and the downstream wire are pending.
