@@ -36,6 +36,16 @@ reports a conflict against the older cached MR head
 Draft status has been restored. Review must use the verified source
 revision until the MR head and its associated checks agree.
 
+The later exact source `b599a2a0f95bf3af8e5a41f7be94b9ed346335f8`
+passed all 45 registered local PR checks and control-plane validation.
+Its virtual merge with the same current main revision reproduces tree
+`31c069baf7c327d2ea768cf874dac1fe30895fb5` unchanged. GitLab's
+`refs/merge-requests/110/head` still points to `dbda86ed`, while its
+source branch points to `b599a2a0`. The [green pipeline 20123](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/20123)
+covers the older MR revision. The existing CI workflow admits MR events
+and release pushes. A manual API pipeline on the draft branch cannot
+supply MR CI under that workflow. Exact-head hosted CI remains open.
+
 The current cross-generation checkpoint is
 [IE-026-R63](https://docs.google.com/document/d/1h-aZiOo5E3tLJ2nVwowb2m7lbW6BZcLy/edit).
 The prior [IE-026-R62 checkpoint](https://docs.google.com/document/d/1HvrbDoF_HIVhlDLeleETstlYsvhJknEU/edit)
