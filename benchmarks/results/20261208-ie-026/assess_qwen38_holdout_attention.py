@@ -54,7 +54,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "verifier"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 11), default=3)
     report = grade(**vars(parser.parse_args()))
     print(json.dumps(report, indent=2))
     if not report["frozen_trace_exact"]:
