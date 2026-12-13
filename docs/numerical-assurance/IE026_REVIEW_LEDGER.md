@@ -3032,3 +3032,9 @@ packed placements. The final isolated GPU-event samples were
 preparation and do not measure serving overhead. The next live
 discriminator is a sealed no-op to validate the placement and
 readback before any focal substitution.
+
+The first live QKV no-op attempt (`ie026-a12-layer7-qkv-noop-GCqtFXGt`)
+stopped at the layer-two HC causal-prefix guard before returning any
+witness outputs. The new activation marker matched the guard's
+`*intervene-enabled` glob. The revised staging uses a separate
+diagnostic marker and leaves the frozen marker set and guard intact.
