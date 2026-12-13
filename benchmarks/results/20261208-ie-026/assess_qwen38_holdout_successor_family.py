@@ -9,7 +9,7 @@ from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
 from stage_qwen38_holdout_successor_family import LAYERS
 
 
-def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_convolution=False):
+def grade(root, serial, verifier, *, reuse_serial=False, reuse_verifier=False, layers=LAYERS, private_convolution=False):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded successor capture failed")
     restored = json.loads((root / "restored-stream.json").read_text())
@@ -23,7 +23,12 @@ def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_
                 and all(row["first_unequal_decoder_layer"] == layers[0]
                         for row in serial_grade["ranks"]),
                 "reused serial trace does not establish the successor boundary")
-    arms = (("control", serial, serial if reuse_serial else root), ("mtp", verifier, root))
+    if reuse_verifier:
+        require((verifier / "exit-status.txt").read_text().strip() == "0"
+                and not (verifier / "watchdog-stop").exists(),
+                "reused verifier did not exit cleanly")
+    arms = (("control", serial, serial if reuse_serial else root),
+            ("mtp", verifier, verifier if reuse_verifier else root))
     ranks = []
     for rank in (0, 1):
         for role, frozen, captured in arms:
@@ -54,20 +59,21 @@ def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_
                     require((captured / relative).read_bytes() == (frozen / relative).read_bytes(),
                             f"{role} layer {layer} frozen GDN trace changed on rank {rank}")
                 serial_entry, serial_output = load(root, "control", rank, 12, layer=layer)
-                verifier_entry, verifier_output = load(root, "mtp", rank, 12, layer=layer)
+                verifier_entry, verifier_output = load(arms[1][2], "mtp", rank, 12, layer=layer)
                 site["current_operand_exact"] = digest(serial_entry["current"]) == digest(verifier_entry["current"])
                 if site["current_operand_exact"]:
                     site["private_convolution"] = compare_operands(
                         serial_entry, serial_output, verifier_entry, verifier_output, rank, 12,
                     )
                 site["capture_hashes"] = {
-                    role: sha256(capture_path(root / "capture" / role, layer, rank, 12).read_bytes()).hexdigest()
-                    for role, _, _ in arms
+                    role: sha256(capture_path(captured / "capture" / role, layer, rank, 12).read_bytes()).hexdigest()
+                    for role, _, captured in arms
                 }
         ranks.append(dict(rank=rank, layers=results))
     return dict(run=root.name, serial=serial.name, verifier=verifier.name,
                 frozen_trace_exact=True, position=12,
                 **({"reused_serial": True} if reuse_serial else {}),
+                **({"reused_verifier": True} if reuse_verifier else {}),
                 restored_stream=restored, ranks=ranks)
 
 
@@ -76,6 +82,7 @@ if __name__ == "__main__":
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--reuse-serial", action="store_true")
+    parser.add_argument("--reuse-verifier", action="store_true")
     parser.add_argument("--private-convolution", action="store_true")
     parser.add_argument("--layers", type=int, nargs="+", default=LAYERS)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
