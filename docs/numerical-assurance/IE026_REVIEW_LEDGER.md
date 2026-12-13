@@ -2740,3 +2740,13 @@ layer-five arm, checks both replay-derived plan digests, and still passes
 the preceding recipe through the original guard. A CPU check against the
 actual marker cohort admitted the sealed router recipe and rejected a
 changed arm. No layer-five readback was produced by the rejected run.
+
+The [router-only intervention](../../benchmarks/results/20261208-ie-026/a12-layer5-moe-router-intervention.json)
+passed five ordered readbacks per rank. It substituted the 27 disputed
+router coordinates across the solo and mixed plans. At both mixed
+repeats and on both ranks, the routed-expert and final MoE histories
+remained byte-identical to the untreated mixed control. The grouped
+focal still differed from its live solo reference on all 32 selected
+scores. The grouped peer selected scores were unchanged. This bounds
+the effect of this specific sparse router substitution, while leaving
+the separate shared-down and routed-expert execution hypotheses open.
