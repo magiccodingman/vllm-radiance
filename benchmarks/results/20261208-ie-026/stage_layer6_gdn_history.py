@@ -101,5 +101,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--layer", type=int, choices=(6, 8), default=6)
     args = parser.parse_args()
-    stage(*(path.resolve(strict=True) for path in (args.source, args.target)))
+    stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
