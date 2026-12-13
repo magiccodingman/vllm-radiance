@@ -1,8 +1,10 @@
 from dataclasses import replace
 import unittest
 
+from qwen_r9700_lab.diagnostic_contract import DiagnosticError
+from qwen_r9700_lab.state_producer_trace import compare_cache_hit_state
 from qwen_r9700_lab.verifier_row_ownership import query_spans
-from qwen_r9700_lab.verifier_state_lineage import StateLifetime, StateVersion, require_state_lineage
+from qwen_r9700_lab.verifier_state_lineage import StateLifetime, StateObservation, StateVersion, require_state_lineage
 
 
 class VerifierStateLineageTest(unittest.TestCase):
@@ -34,3 +36,36 @@ class VerifierStateLineageTest(unittest.TestCase):
     def test_wrong_row_owner(self):
         with self.assertRaisesRegex(ValueError, "owned logit row"):
             self.check(self.state, owner="peer")
+
+
+class MatchedCacheHitStateTest(unittest.TestCase):
+    def test_separates_content_from_allocator_identity(self):
+        key = (1, 0, "kv")
+        stock_version = StateVersion(StateLifetime("image", "checkpoint", 1, 0, 5, 2),
+                                     "kv", "prefix", 2175, 0, "stock")
+        cert_version = replace(stock_version, lifetime=replace(stock_version.lifetime, block=6),
+                               arithmetic="certified")
+
+        def observed(version, word):
+            return StateObservation(0, version, {"kv": {"shape": [4], "dtype": "fp8", "sha256": word * 64}})
+
+        stock = observed(stock_version, "a")
+        cert = observed(cert_version, "b")
+
+        def compare(write, read, expected=cert_version):
+            return compare_cache_hit_state({key: (stock, stock, stock_version)},
+                                           {key: (write, read, expected)}, required={key})
+
+        self.assertFalse(compare(cert, cert)[key]["kv"]["equal"])
+        with self.assertRaisesRegex(DiagnosticError, "write and read"):
+            compare(cert, observed(cert_version, "c"))
+        stale = replace(cert_version, lifetime=replace(cert_version.lifetime, generation=1))
+        with self.assertRaisesRegex(DiagnosticError, "lifetime"):
+            compare(cert, observed(stale, "b"))
+        wrong_position = replace(cert_version, position=2174)
+        with self.assertRaisesRegex(DiagnosticError, "prefix identities"):
+            observation = observed(wrong_position, "b")
+            compare(observation, observation, wrong_position)
+
+        with self.assertRaisesRegex(DiagnosticError, "layer"):
+            compare(cert, replace(cert, layer=1))
