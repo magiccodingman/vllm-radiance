@@ -2276,3 +2276,20 @@ per rank. The sealed plan needs 681 updates at M2164 and 719
 at M2292, and gives the same full focal result in both layouts.
 M2168 reproduced its own stock result and remains held out.
 Live GDN input readback and the downstream wire are pending.
+
+The [dense live layer-four HC-up correction](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-hcup-live.json)
+passed ten sealed readbacks. Both ranks matched the full GDN
+input and B/A projection. Raw QKVZ was the first unequal GDN
+stage in all 34 blocks. The short-peer control and primary
+peer outputs stayed exact. Focal tokens matched with 29 of
+32 selected scores still different, up to 0.0008899516.
+
+The [current native QKVZ replay and certified screen](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-qkvz-certified.json)
+reproduced each admitted stock history at M2164 and M2292.
+Ranks zero and one differed at 2,710 and 2,375 stock
+coordinates. The tiled exact candidate was byte-identical
+across placements per rank and passed all 377 independent
+word checks. The isolated 512-row tile workspace was
+164,606,412 bytes. The live path has a 128 MiB bound and
+must use the smaller verified focal plan before substitution.
+The short-peer case was outside this native QKVZ replay.

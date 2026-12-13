@@ -7,13 +7,17 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def assess(run, frozen, *, intervention=False, qkvz=False):
+def assess(run, frozen, *, intervention=False, qkvz=False, dense=False):
+    if dense and (run / "grouped/0.json").read_bytes() != (frozen / "grouped/0.json").read_bytes():
+        raise ValueError("Dense layer-four short-peer wire changed")
     result = []
     for rank in (0, 1):
         decoder_name = f"mixed-boundary-rank-{rank}.jsonl"
         decoder = groups(read_lines(run, decoder_name), 280)
-        reference = {block[0]["rows"]: block
-                     for block in groups(read_lines(frozen, decoder_name), 280)}
+        control = groups(read_lines(frozen, decoder_name), 280)
+        reference = {block[0]["rows"]: block for block in control}
+        if dense and (len(decoder) != 6 or len(control) != 6 or decoder[3] != control[3]):
+            raise ValueError("Dense layer-four short-peer decoder trace changed")
         events = read_lines(run, f"layer4-mixed-gdn-rank-{rank}.jsonl")
         starts = [i for i, event in enumerate(events) if event["stage"] == "input"]
         if len(starts) != len(decoder) or starts[0] != 0:
@@ -58,7 +62,7 @@ def assess(run, frozen, *, intervention=False, qkvz=False):
                 raise ValueError("GDN stage ownership mismatch")
             if rows != 2292:
                 continue
-            baseline = reference[rows]
+            baseline = control[sample] if dense else reference[rows]
             for a, b in zip(baseline, block, strict=True):
                 if a["layer"] == 4 and a["stage"] in ("attention-input", "attention-output") and "history" not in a:
                     b = {key: value for key, value in b.items() if key != "history"}
@@ -78,6 +82,8 @@ def assess(run, frozen, *, intervention=False, qkvz=False):
             model_input_changes = len(compare_history(left_input, right_input, span=2164))
             if model_input_changes != changes["input"]:
                 raise ValueError("GDN operand differs from the model attention input")
+            if dense and intervention and changes["input"]:
+                raise ValueError("Dense layer-four HC correction did not align full GDN input")
             if len(changes) != len(expected):
                 raise ValueError("GDN stage sequence differs")
             first = next((stage for stage, count in changes.items()
@@ -94,7 +100,7 @@ def assess(run, frozen, *, intervention=False, qkvz=False):
         if len(witnesses) < 2:
             raise ValueError("missing repeated mixed GDN witness")
         result.append(dict(rank=rank, witnesses=witnesses, hc_readback=receipts, qkvz_readback=qkvz_receipts))
-    if not qkvz:
+    if not qkvz and not dense:
         return result
     from assess_grouped_wire import comparisons
 
@@ -119,5 +125,6 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hc-intervention", action="store_true")
     mode.add_argument("--qkvz-intervention", action="store_true")
+    parser.add_argument("--dense", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, intervention=args.hc_intervention, qkvz=args.qkvz_intervention), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, intervention=args.hc_intervention, qkvz=args.qkvz_intervention, dense=args.dense), indent=2))
