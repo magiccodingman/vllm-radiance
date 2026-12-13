@@ -2934,3 +2934,12 @@ blocks, and 31 of 32 selected focal scores differed. The upstream
 GDN traces, QKVZ readbacks, frozen peer output, and short-peer response
 passed. The next passive capture examines the native MoE branches on
 those now-matched inputs.
+
+The [layer-six MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer6-moe-capture.json)
+preserved all six responses and both complete decoder traces.
+Router inputs and shared-down inputs match solo in both grouped
+repeats. Router output differs in 16 blocks and shared-down output
+in all 34. Shared gate/up and the scalar gate remain exact. The
+final MoE output differs in 33 blocks. Native checkpoint replay
+now tests the two projection differences and the unchanged scalar
+as separate controls within one bounded lease.

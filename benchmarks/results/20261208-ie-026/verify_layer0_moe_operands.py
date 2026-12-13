@@ -50,10 +50,10 @@ def groups(root, rank, *, layer=0):
             pending = []
     if pending or len(result) != 6:
         raise ValueError("incomplete MoE capture")
-    if layer in (4, 5):
+    if layer in (4, 5, 6):
         schedule = verify_layer4_groups(result, rank)
-        if layer == 5 and schedule != [2164, 2164, 2164, 2168, 2292, 2292]:
-            raise ValueError("layer-five MoE capture does not match the frozen schedule")
+        if layer in (5, 6) and schedule != [2164, 2164, 2164, 2168, 2292, 2292]:
+            raise ValueError("late-layer MoE capture does not match the frozen schedule")
     return result
 
 
