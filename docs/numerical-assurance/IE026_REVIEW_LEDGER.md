@@ -4268,3 +4268,10 @@ The [native recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-h
 reproduces the verifier packet and its focal output and next state
 from the serial entry on both ranks. The joint live test is a separate
 gate. No full-logit parity is established by these layer-13 receipts.
+
+The [combined layer-13 live grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer13-joint-live.json)
+confirms decoder parity through layer 13 on both ranks and moves the
+first decoder mismatch to layer 14. Full logits still differ. The
+retained layer-14 taps match at GDN entry, QKVZ and B/A, then differ
+at split convolution. Current-input authentication remains a separate
+gate. The original experimental endpoint passed restoration.
