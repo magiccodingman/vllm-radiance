@@ -4201,3 +4201,15 @@ next state. This qualifies the isolated convolution substitution for
 this witness. The paired live run applies it only to the authenticated
 focal row and captures the subsequent recurrence. It must verify the
 unchanged preceding decoder layers and the frozen verifier trace.
+
+The [paired live convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-live-conv.json)
+preserves decoder parity through layer 11 and matches the verifier's
+layer-12 convolution output. With the same packed QKV, gates, effective
+bias and entry state, the recurrence differs in 399 and 815 of 3,072
+BF16 output words across the two ranks. The next state also differs.
+The [native recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-native-recurrent.json)
+reproduces the verifier packet, isolates its first row, and reproduces
+the verifier's output and next state starting from the serial entry.
+This repeats the previously verified convolution and recurrence
+mechanisms at a new layer. The combined live intervention and full
+logit parity remain separate gates.
