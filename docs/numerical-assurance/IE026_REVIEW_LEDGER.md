@@ -3805,3 +3805,14 @@ on both ranks. This isolates the same dispatch-dependent convolution
 difference at a second held-out site. Its effect on live recurrence
 and full logits is still open. The experimental endpoint passed
 health, chat, reasoning, tool and streaming checks after restoration.
+
+The [live layer-two convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-conv-live.json)
+matched the full observed split convolution and its logical cache
+update on both ranks. Earlier corrected layers and the frozen outer
+wire controls held. The first remaining difference is the layer-two
+recurrent core on both ranks, and full logits remain unequal. The
+serial effective-entry capture is bound to the new live trace. A
+matching verifier-state capture is required before attributing the
+new difference to recurrence arithmetic or proposing another joint
+substitution. The experimental endpoint passed restoration checks and
+the research lease was released.
