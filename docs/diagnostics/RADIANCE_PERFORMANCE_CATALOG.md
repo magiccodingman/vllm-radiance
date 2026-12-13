@@ -1364,3 +1364,27 @@ splits have low diagnostic value relative to a bounded device trace.
 
 [Host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-host.json)
 and [incremental observer patch](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-host.patch).
+
+### Graph-associated kernel and NCCL accounting
+
+The retained Kineto window supports exact per-rank joins from
+`hipGraphLaunch` correlation IDs to GPU kernel dispatches. Each
+of the four target-scope graph launches per rank contributed 1,608
+kernels across two streams, including 81 NCCL kernels. Each of
+the four launches outside the target scope contributed 281
+kernels on one stream, including 13 NCCL kernels. Another 316
+kernel events per rank did not join to a graph launch and are
+kept outside these totals.
+
+Within those target graph launches, first-to-last kernel
+spans were 17.41–18.44 ms, union-of-kernel intervals was
+11.62–12.55 ms, and union of NCCL kernel intervals was
+1.87–2.25 ms. Kernel unions merge overlap across the included
+streams. Neither the difference between the span and union
+nor the NCCL union proves critical-path latency. These are
+four rounds from the previously perturbed trace. The result
+establishes usable graph attribution for a matched comparison
+without attributing the historical fast-versus-slow difference.
+
+[Graph-attributed receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto-graph-attribution.json)
+and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_kineto_graphs.py).
