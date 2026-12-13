@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from stage_layer5_staged_candidate import copy_sealed_inputs, digest
+from stage_layer5_moe_capture import replace_once
 
 
 SITES = ("router", "shared-down_proj")
