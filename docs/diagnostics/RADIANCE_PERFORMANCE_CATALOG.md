@@ -1590,3 +1590,15 @@ measurements.
 at `e0c5edbb) and
 [matched replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json)
 at `a09c8c44`.
+
+### Layer-twelve attention HyperConnection up projection
+
+The partitioned exact comparator on dual ai-deploy R9700s took
+6.893–7.303 ms median across M2164 and M2292. Matched stock
+medians were 0.151–0.162 ms. The exact route reproduced the focal
+output across both layouts and row permutations and passed the
+independent check for 1,580 disputed plus 64 held-out words per
+rank and layout. These are isolated GPU-event timings. Retain the
+route as a numerical comparator for the authenticated descriptor.
+[Checkpoint-backed replay and timing receipt](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-native.json)
+at `6bf25ec5`.
