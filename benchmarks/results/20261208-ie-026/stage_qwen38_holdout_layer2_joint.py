@@ -19,9 +19,14 @@ def stage(source, verifier, frozen, native):
     if sha256(raw).hexdigest() != SOURCE:
         raise ValueError("held-out layer-two convolution source drifted")
     receipt = json.loads((native / "native.json").read_bytes())
-    state = json.loads((verifier / "state-assessment.json").read_bytes())
+    state_path = verifier.resolve() / "state-assessment.json"
+    state_bytes = state_path.read_bytes()
+    state = json.loads(state_bytes)
+    pinned_state = f"{sha256(state_bytes).hexdigest()}  {state_path}"
+    manifest = (native / "target" / "inputs.sha256").read_text().splitlines()
     if ((native / "exit-status.txt").read_text().strip() != "0"
-            or receipt["capture"] != verifier.name or receipt["layer"] != 2
+            or receipt["capture"] != "private" or receipt["layer"] != 2
+            or pinned_state not in manifest or state["verifier"] != verifier.name
             or state["layer"] != 2 or [row["rank"] for row in receipt["ranks"]] != [0, 1]
             or [row["rank"] for row in state["ranks"]] != [0, 1]):
         raise ValueError("wrong or unrestored native recurrence replay")
