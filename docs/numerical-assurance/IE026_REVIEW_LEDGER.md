@@ -2712,3 +2712,12 @@ ordering. The [route assessor](../../benchmarks/results/20261208-ie-026/assess_l
 requires unchanged probe-off responses and histories before comparing
 membership, slot order and weights. That read-only trial is separate
 from any live projection substitution.
+
+The [native layer-five route receipt](../../benchmarks/results/20261208-ie-026/a12-layer5-native-routes.json)
+preserved all six response wires and both ranks' decoder and MoE traces.
+All 2,164 focal rows retained identical eight-expert membership and slot
+order. The native kernel consumed differing BF16 mixing weights at only
+three rows (470, 1157, 1610), all within the 26 focal rows containing the
+27 disputed router projection words in the checkpoint replay. These are
+observed route differences. Their downstream contribution and the
+independent shared-down contribution still require causal isolation.
