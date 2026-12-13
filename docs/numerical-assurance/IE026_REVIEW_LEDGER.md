@@ -2183,3 +2183,21 @@ bind the result to packed operands, weights and the full
 stock history. The staged witness applies only to the admitted
 geometries. The M2168 control remains stock. Live readback and
 downstream score parity still require validation.
+
+The [dense live QKV substitution](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qkv-live.json)
+passed ten sealed readbacks, held the short-peer control exact,
+and preserved the primary peers' tokens and scores. The full
+effective QKV, attention result and output projection histories
+were byte-identical across the primary placements on both ranks.
+Focal tokens, text and finish reason matched. Selected scores
+still differed at all 32 positions, with maximum absolute
+difference 0.0005462922 versus 0.0009801074 after the preceding
+HC-up correction alone.
+
+The next unequal sampled decoder boundary is layer-four
+attention output. Earlier certified-lane evidence showed the
+same sampled result while the full history first diverged at
+the layer-three MLP HyperConnection up projection. Reuse the
+existing inter-layer observer to compare full histories before
+assigning the dense discrepancy to an independent layer-four
+GDN operation.
