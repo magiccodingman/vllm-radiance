@@ -1,4 +1,4 @@
-"""Compare independently rounded layer-four BF16 MoE projections to captured history."""
+"""Compare independently rounded BF16 MoE projections to captured history."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,11 +12,11 @@ from replay_layer0_moe_projections import TENSOR_KEYS
 from verify_layer0_moe_operands import MATCHED, PROJECTIONS, groups, verify_operand
 
 
-def compare_reference(capture, model, rank, site):
-    records = groups(capture, rank, layer=4)
-    receipt = json.loads((capture / "observations" / f"layer4-moe-weight-{site}-rank-{rank}.json").read_bytes())
+def compare_reference(capture, model, rank, site, *, layer=4):
+    records = groups(capture, rank, layer=layer)
+    receipt = json.loads((capture / "observations" / f"layer{layer}-moe-weight-{site}-rank-{rank}.json").read_bytes())
     shape = {"router": (256, 2048), "shared-down_proj": (2048, 512), "shared-gate": (1, 2048)}[site]
-    weight = checkpoint_bf16_words(model, "model.language_model.layers.4.mlp." + TENSOR_KEYS[site], shape)
+    weight = checkpoint_bf16_words(model, f"model.language_model.layers.{layer}.mlp." + TENSOR_KEYS[site], shape)
     if site == "shared-down_proj":
         weight = np.ascontiguousarray(weight[:, 256*rank:256*(rank+1)])
     if (receipt["rank"] != rank or receipt["stage"] != site or receipt["dtype"] != "torch.bfloat16"
@@ -26,9 +26,10 @@ def compare_reference(capture, model, rank, site):
     source = "shared-down_proj-input" if site == "shared-down_proj" else "router-input"
     histories = []
     lhs = None
+    unequal_samples = []
     for i in MATCHED:
         record = records[i][source]
-        operand = verify_operand(capture, rank, i, record, prefix="layer4-moe")
+        operand = verify_operand(capture, rank, i, record, prefix=f"layer{layer}-moe")
         raw = (capture / "observations" / record["operand"]["file"]).read_bytes()
         packed = np.frombuffer(raw, "<u2").reshape(operand["shape"])
         start = operand["focal_start"]
@@ -36,10 +37,16 @@ def compare_reference(capture, model, rank, site):
         if lhs is None:
             lhs = focal.copy()
         if not np.array_equal(lhs, focal):
-            raise ValueError("different focal operand histories")
+            if layer != 5:
+                raise ValueError("different focal operand histories")
+            unequal_samples.append(i)
         if site == "shared-gate" and records[i]["shared-gate-input"]["packed_sha256"] != operand["sha256"]:
             raise ValueError("scalar gate input differs from router input")
         histories.append(records[i][site]["history"])
+    if unequal_samples:
+        return {"rank": rank, "site": site, "weight_sha256": receipt["sha256"],
+                "status": "focal-inputs-differ", "baseline_sample": MATCHED[0],
+                "different_input_samples": unequal_samples}
     block_digests = []
     dense = sha256()
     fallbacks = 0
@@ -63,6 +70,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("model", type=Path)
+    parser.add_argument("--layer", type=int, choices=(4, 5), default=4)
     args = parser.parse_args()
-    print(json.dumps([compare_reference(args.capture,args.model,rank,site)
+    print(json.dumps([compare_reference(args.capture, args.model, rank, site, layer=args.layer)
                       for rank in (0,1) for site in PROJECTIONS],indent=2))

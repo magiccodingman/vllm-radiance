@@ -2672,3 +2672,12 @@ extends that descriptor to layer five and independently checks each
 loaded rank shard against the checkpoint. It preserves native replay
 results for all three projections and withholds intervention plans
 for any projection whose matched focal inputs differ.
+
+The [independent CPU MoE certificate](../../benchmarks/results/20261208-ie-026/certify_moe_projection_history.py)
+now accepts the matching layer-five layout. It reconstructs each rank's
+BF16 checkpoint shard and compares complete correctly rounded focal
+blocks against the captured native histories. It reports projections
+with unequal focal operands separately. This adjudicates stock
+arithmetic independently of the GPU replay and sparse repair plan.
+The bounded CPU run is sequenced after native replay and endpoint
+restoration.
