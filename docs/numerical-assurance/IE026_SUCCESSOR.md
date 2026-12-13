@@ -311,3 +311,24 @@ Expert 165 at row 842 occupies ranks 5–6 and expert 228 at row 1594
 occupies ranks 3–4, counting all equal BF16 logits. Each of the other
 13 disputed experts has at least 26 strictly higher logits. Compare
 the actual expert weights at these two rows during native validation.
+
+## A12 layer-seven completion and layer-eight checkpoint
+
+The pinned TP2 M2164 solo and M2292 mixed witnesses now agree through
+the full layer-seven MoE output after separate checked interventions
+at attention HC-up, packed QKV, MLP HC-up, and three MoE projections.
+The short-peer M2168 control and the matched peer responses remained
+exact. The layer-seven result left 30 of 32 selected focal scores
+different. The emitted focal tokens, text, and finish reasons matched.
+[Layer-seven joint evidence](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-joint-candidate.json)
+
+At layer eight, the native replay and isolated exact comparator verified
+the same HC-up arithmetic mechanism on the GDN handoff. A serving no-op
+preserved all six response bodies. The subsequent focal substitution
+made the complete GDN input exact, but all 34 output history blocks and
+all 32 selected focal scores differed. The next test traces packed QKVZ,
+BA, convolution, recurrence and normalization under identical GDN inputs.
+The checkpoint-backed, descriptor-scoped interventions support causal
+localization. They leave a reusable packaged policy, end-to-end
+score parity, and supported serving geometries as separate review gates.
+[Layer-eight causal evidence](../../benchmarks/results/20261208-ie-026/a12-layer8-attention-hcup-candidate.json)
