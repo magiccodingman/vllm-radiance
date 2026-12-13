@@ -4076,3 +4076,10 @@ oracle on both ranks. Decoder equality extends through layer 9 on the
 held-out position-12 witness. Layer 10 is the first unequal decoder
 boundary and full logits still differ. The original endpoint passed
 restoration. The layer-ten serial capture reuses the retained verifier.
+
+The [layer-ten serial-only capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-operands.json)
+preserved the corrected serial control and reused the existing verifier
+bundle. With parity through layer 9, the current value now matches
+along with the other convolution operands on both ranks. Stock split
+convolution still differs by 2,726 and 2,683 words. The experimental
+endpoint passed restoration, and native replay was admitted.
