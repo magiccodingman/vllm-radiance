@@ -13,9 +13,12 @@ from replay_qsa3_qkv import checkpoint_qkv, digest
 GEOMETRIES = (2164, 2292)
 
 
-def load(root, rank, rows, weight):
-    stem = root / f"layer3-qkv-rank{rank}-m{rows}"
-    meta = json.loads(stem.with_suffix(".json").read_text())
+def load(root, rank, rows, weight, *, layer=3):
+    stem = root / f"layer{layer}-qkv-rank{rank}-m{rows}"
+    metadata = stem.with_suffix(".json")
+    if metadata.is_symlink() or not 0 < metadata.stat().st_size <= 8192:
+        raise ValueError("invalid packed QKV metadata custody")
+    meta = json.loads(metadata.read_bytes())
     start = rows - 2164
     if ([meta[key] for key in ("rank", "rows", "focal_start")] != [rank, rows, start]
             or meta["weight_sha256"] != digest(weight)
@@ -33,7 +36,7 @@ def load(root, rank, rows, weight):
                 or hashlib.sha256(data).hexdigest() != meta[name]["sha256"]):
             raise ValueError(f"invalid {name} receipt")
         payload.append(torch.frombuffer(bytearray(data), dtype=torch.bfloat16).reshape(shape))
-    trace = root / f"qsa-family-layer3-rank-{rank}.jsonl"
+    trace = root / f"qsa-family-layer{layer}-rank-{rank}.jsonl"
     records = [json.loads(line) for line in trace.read_text().splitlines()]
     expected = [(offset, min(offset + 64, 2164)) for offset in range(0, 2164, 64)]
     inputs = [record["history"] for record in records
@@ -111,9 +114,9 @@ def screen_certified(panels, weight):
                 workspace_bytes=plan.workspace_bytes)
 
 
-def replay(root, model, rank, native, certified=False):
-    weight = checkpoint_qkv(model, rank)
-    panels = [load(root, rank, rows, weight) for rows in GEOMETRIES]
+def replay(root, model, rank, native, certified=False, *, layer=3):
+    weight = checkpoint_qkv(model, rank, layer=layer)
+    panels = [load(root, rank, rows, weight, layer=layer) for rows in GEOMETRIES]
     left, right = (packed[start:start + 2164].view(torch.uint16) for packed, _, start, _ in panels)
     if not torch.equal(left, right):
         raise ValueError("focal operands differ")
@@ -141,7 +144,7 @@ def replay(root, model, rank, native, certified=False):
         choice = "solo" if int(solo[row, col]) == expected else (
             "mixed" if int(mixed[row, col]) == expected else "neither")
         counts[choice] += 1
-    report = dict(rank=rank, geometries=GEOMETRIES, focal_rows=64,
+    report = dict(rank=rank, layer=layer, geometries=GEOMETRIES, focal_rows=64,
                 weight_sha256=digest(weight), native_stock_replayed=native,
                 disputed_words=len(disputed), exact_reference_agreement=counts)
     if certified:
@@ -156,8 +159,9 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--screen-certified", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
     args = parser.parse_args()
     if args.screen_certified and not args.native:
         parser.error("--screen-certified requires --native")
     torch.set_num_threads(1)
-    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.native, args.screen_certified), indent=2))
+    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.native, args.screen_certified, layer=args.layer), indent=2))

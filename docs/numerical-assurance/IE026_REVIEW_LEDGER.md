@@ -3012,3 +3012,13 @@ repeats and both ranks. All 34 attention-output blocks and all
 the short-peer stock wire remained exact. The new QSA capture uses
 the existing internal observation points and retains the bounded
 packed QKV witness in the same pass.
+
+The [layer-seven QSA capture](../../benchmarks/results/20261208-ie-026/a12-layer7-qsa-qkv-capture.json)
+preserved all six frozen wires. The packed QKV projection was the
+first unequal stage in both matched mixed waves on both ranks, despite
+equal focal inputs and the same fused path. All 34 raw-QKV blocks
+differed. Independent exact arithmetic over the first 64 focal rows
+found 43 disputed words on rank zero and 31 on rank one. Solo and
+mixed each matched 33 disputed words across both ranks. Neither matched
+the remaining eight. Full-span stock reproduction and certified
+candidate screening are separate gates.
