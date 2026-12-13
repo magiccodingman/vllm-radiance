@@ -133,7 +133,7 @@ def load_weight(model, site="attention"):
     return weight
 
 
-def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=None, matched_pair=False):
+def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=None, matched_pair=False, max_coordinates=2048):
     import torch
 
     device_weight = weight.to(device)
@@ -198,7 +198,8 @@ def replay(groups, weight, gemm, device, *, frozen_histories=None, full_plan=Non
 
         observations.append(receipt)
     if full_plan is not None:
-        full_plan.extend(make_full_plan(full_arms, weight, matched_pair=matched_pair))
+        full_plan.extend(make_full_plan(full_arms, weight, matched_pair=matched_pair,
+                                        max_coordinates=max_coordinates))
     return observations
 
 
@@ -222,9 +223,10 @@ def make_full_plan(arms, weight, *, matched_pair=False, max_coordinates=2048):
         if not torch.equal(focal, batch[start:start + span].view(torch.uint16)):
             raise ValueError(f"matched full HC-up input differs at M={rows}")
         mask |= history.view(torch.int16) != reference.view(torch.int16)
+    coordinate_count = int(mask.count_nonzero())
+    if not 0 < coordinate_count <= max_coordinates:
+        raise ValueError(f"full HC-up disputed coordinate count {coordinate_count} exceeds bound {max_coordinates}")
     indices = mask.nonzero()
-    if not 0 < len(indices) <= max_coordinates:
-        raise ValueError("full HC-up disputed coordinate set exceeds its bound")
     coords = indices.cpu().tolist()
     row_ids, col_ids = indices.unbind(1)
     rhs = weight.view(torch.uint16)
@@ -470,7 +472,8 @@ def main():
         report.update(weight_sha256=digest(weight),
                       observations=replay(groups, weight, rocm_unquantized_gemm_impl,
                                           f"cuda:{args.device}", frozen_histories=frozen,
-                                          full_plan=plan, matched_pair=args.matched_pair))
+                                          full_plan=plan, matched_pair=args.matched_pair,
+                                          max_coordinates=4096 if args.site == "layer11-mlp" else 2048))
         if plan is not None:
             report["full_intervention_plan"] = plan
         if args.screen_batch_invariant:
