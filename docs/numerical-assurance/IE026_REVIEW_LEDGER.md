@@ -3729,3 +3729,13 @@ attention HyperConnection. The subsequent guarded trace uses the same
 verified PLE source as the earlier long-prefill investigation and adds
 bounded fingerprints for token IDs, lookup, dequantization, KV
 projection, gate and short convolution on the 128-token witness.
+
+The [PLE operation trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-ops.json)
+preserved the joint-correction wires at both offsets. Token IDs,
+embedding lookup and dequantized projection inputs matched. The first
+unequal output was the layer-1 PLE KV projection on both ranks and
+both offsets. This reproduces the same projection family observed in
+the earlier large-prefill investigation. It supplies no evidence of
+Engram lookup corruption in this witness. A bounded private capture
+now binds the native packed projection inputs and outputs to their
+loaded weight digest for checkpoint adjudication.

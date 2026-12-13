@@ -1068,6 +1068,40 @@ def observe_ple_operation(stage, value, positions, sequence_parallel, *, weight=
     _ple_internal_count += 1
 
 
+
+def retain_heldout_ple_projection(operand, projection, weight):
+    """Seal packed PLE KV operands privately for the fixed held-out witness."""
+    directory = os.getenv("RADIANCE_GROUPED_HELDOUT_PLE_CAPTURE")
+    if not directory:
+        return
+
+    import re
+    import torch
+    from vllm.radiance_certified_prefill import SCOPE
+
+    state = SCOPE.get()
+    if state is None or state["mode"] != "check":
+        return
+    owner, rows, focal = state["request"], state["rows"], state["focal"]
+    parsed = re.fullmatch(r"cmpl-ie026-mhm-check-(100|2|5)-0(?:-[0-9a-f]{8})?", owner)
+    rank = torch.distributed.get_rank()
+    if (parsed is None or rank not in (0, 1) or state["graph_mode"] != "NONE"
+            or rows not in (128, 256) or focal.stop - focal.start != 128
+            or operand.shape != (rows, 2048) or projection.shape != (rows, 10240)
+            or weight.shape != (10240, 2048) or not weight.is_contiguous()
+            or any(x.dtype != torch.bfloat16 for x in (operand, projection, weight))
+            or torch.cuda.is_current_stream_capturing()):
+        raise ValueError("held-out PLE KV projection descriptor changed")
+    root = Path(directory)
+    case = {"100": 0, "2": 1, "5": 2}[parsed[1]]
+    record = dict(request=owner, rows=rows, focal_start=focal.start, rank=rank,
+                  operand=retain_packed_bf16(root, operand, rank, case, "input", prefix="heldout-ple"),
+                  projection=retain_packed_bf16(root, projection, rank, case, "output", prefix="heldout-ple"),
+                  weight_sha256=mix_digest(weight))
+    path = root / f"heldout-ple-rank{rank}-case{case}.json"
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+        json.dump(record, out)
+
 def intervene_ple_projection(operand, output, weight, positions):
     """Apply the independently rounded PLE plan to its sealed focal prompt."""
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")

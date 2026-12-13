@@ -138,7 +138,13 @@ def patch_ple(payload):
         if stage == "ple-gate":
             call += '        observe(1, "ple-conv-input", conv_input, input_ids, self.use_sequence_parallel)\n'
         body = body.replace(anchor, call + anchor, 1)
-    body = "        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n\n" + body
+    projection = "        kv, _ = self.kv_proj(embeddings)\n"
+    if body.count(projection) != 1:
+        raise ValueError("missing or ambiguous PLE KV projection")
+    body = body.replace(projection, projection
+                        + "        retain_heldout_ple_projection(embeddings, kv, self.kv_proj.weight)\n", 1)
+    body = ("        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n"
+            "        from ie026_qwen4_prefill_boundary import retain_heldout_ple_projection\n\n" + body)
     result = source[:start] + body + source[end:]
     compile(result, "ple_layer.py", "exec")
     return result
