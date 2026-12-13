@@ -52,3 +52,14 @@ the layer-14 GDN correction. The attention-core output was the first
 measured difference on both ranks. Both frozen wires and decoder
 traces survived observation. Layer 15 requires its own verifier-only
 shadow check before considering a live substitution.
+
+The [verifier-only layer-15 replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer15-paged-shadow.json)
+matched the serial attention output on both ranks, with exact query,
+logical FP8 cache bytes and scales. The frozen speculative response
+and traces remained exact. To reproduce it, use
+`stage_qwen38_holdout_attention_successor.py SOURCE mtp --layer 15 --paged-shadow`
+against the pinned worker overlay. Replay the position-12 held-out
+request, retain the passive serial reference, and grade with
+`assess_qwen38_holdout_attention_successor.py RUN SERIAL VERIFIER --layer 15 --paged-shadow`.
+The replay establishes an isolated attention result. The live
+focal replacement and downstream full-logit comparisons are separate.
