@@ -3097,3 +3097,13 @@ in 23, 34 and one block respectively. Shared gate/up remained exact.
 The experts and final MoE output differed in 31 blocks. The
 checkpoint-backed inventory will determine which stock projections
 replay and which qualify for an independent exact arithmetic check.
+
+The [layer-seven MoE checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer7-moe-replay.json)
+reconstructed the loaded BF16 weights, including the separate input
+column shards, and replayed each frozen projection on both ranks.
+It found 30 disputed router coordinates and one scalar-gate
+coordinate per rank, plus 477 and 525 shared-down coordinates on
+ranks zero and one. All comparisons use identical focal inputs.
+The sealed exact plans retain the disputed coordinates for a
+matched intervention. They do not by themselves establish routing,
+expert, or serving parity.
