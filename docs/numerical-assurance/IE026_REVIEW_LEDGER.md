@@ -3816,3 +3816,16 @@ matching verifier-state capture is required before attributing the
 new difference to recurrence arithmetic or proposing another joint
 substitution. The experimental endpoint passed restoration checks and
 the research lease was released.
+
+The [paired layer-two recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-recurrent-native.json)
+authenticated the effective entry state and matching convolution and
+gate operands on both ranks. Serial and verifier outputs differed by
+663 and 997 BF16 words out of 3,072. Both native traces replayed
+exactly. The isolated verifier row entered with the serial state and
+matched the full verifier output and next state exactly. Independent
+FP64 evaluation reproduced the serial output with rounded beta and
+the verifier output with unrounded beta, as in the earlier witnesses.
+Neither FP64 model substitutes for native state bitwise. The existing
+R4D recurrence is the next scoped live candidate. Full decoder and
+logit parity remain unqualified. Both jobs restored the experimental
+endpoint and released the research lease.
