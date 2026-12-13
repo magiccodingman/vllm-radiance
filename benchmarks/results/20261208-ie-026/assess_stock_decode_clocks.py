@@ -2,6 +2,8 @@
 """Grade repeated historical-image decode waves with physical clock receipts."""
 
 import argparse
+import hashlib
+import math
 import json
 from pathlib import Path
 from statistics import median
@@ -9,6 +11,39 @@ from statistics import median
 from assess_stock_abba import load_wave
 
 DEVICES = {"0000:03:00.0", "0000:06:00.0"}
+
+
+def counter_delta(before, after, metric, *, bucket=None):
+    name = f"vllm:{metric}{{"
+
+    def read(snapshot):
+        rows = [line.rsplit(maxsplit=1)[-1] for line in snapshot.splitlines()
+                if line.startswith(name) and (bucket is None or f'le="{bucket}"' in line)]
+        if len(rows) != 1:
+            raise ValueError(f"Missing or ambiguous {metric} bucket={bucket}")
+        return float(rows[0])
+
+    delta = read(after) - read(before)
+    if not math.isfinite(delta) or delta < 0:
+        raise ValueError(f"Invalid counter delta for {metric}: {delta}")
+    return delta
+
+
+def server_phases(directory, repeat):
+    paths = [directory / f"2048-c1-r{i}.prom" for i in (repeat - 1, repeat)]
+    before, after = [path.read_text() for path in paths]
+    result = {}
+    for phase in ("queue", "prefill", "decode"):
+        metric = f"request_{phase}_time_seconds"
+        if counter_delta(before, after, f"{metric}_count") != 1:
+            raise ValueError(f"Expected one completed request for {metric}")
+        result[f"{phase}_s"] = counter_delta(before, after, f"{metric}_sum")
+    result["draft_rounds"] = counter_delta(before, after, "spec_decode_num_drafts_total")
+    result["observed_intervals"] = counter_delta(before, after, "inter_token_latency_seconds_count")
+    for bucket, label in (("0.025", "at_most_25ms"), ("0.05", "at_most_50ms")):
+        result[label] = counter_delta(before, after, "inter_token_latency_seconds_bucket", bucket=bucket)
+    result["snapshot_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    return result
 
 
 def assess(run, archive):
@@ -42,6 +77,8 @@ def assess(run, archive):
                          for clock in ("sclk", "mclk")}
                 for device in sorted(DEVICES)
             }
+            row["server_phases"] = server_phases(path.parent, repeat)
+            row["archive_server_phases"] = server_phases(archive / arm, repeat)
             rows.append(row)
         arms[arm] = rows
     return {"run": run.name, "archive": archive.name, "arms": arms}

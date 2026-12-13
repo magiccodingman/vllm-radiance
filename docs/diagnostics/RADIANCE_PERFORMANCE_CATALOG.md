@@ -1168,3 +1168,15 @@ future trace with phase attribution.
 
 [Clock results](../../benchmarks/results/20261208-ie-026/a12-stock-decode-clocks.json)
 and [receipt grader](../../benchmarks/results/20261208-ie-026/assess_stock_decode_clocks.py).
+
+The server metrics confirm the new slow samples were slow within
+decode. All four waves completed 32 speculative rounds in
+1.072–1.100 seconds of server decode. Zero of 128 inter-output
+intervals were at most 25 ms. The two archived fast waves completed
+33 rounds per wave in 0.825 seconds, with 24 of 33 intervals at most
+25 ms in each. Queue time stayed below 46 µs and prefill was
+0.305–0.332 seconds across these six waves. Startup logs reported
+PYNCCL for the TP and EP groups, the same io_uring Engram configuration,
+and the same rounded graph capture time and memory. The startup
+messages describe configured routes. Request-level graph and collective
+timings are still needed to explain the recurring per-round difference.
