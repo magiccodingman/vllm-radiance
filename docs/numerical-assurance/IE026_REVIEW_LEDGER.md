@@ -2377,3 +2377,16 @@ matched. This exercises the shared operator on an independent
 live checkpoint site without per-row replacement. Its cost
 supports use as a reference. Integrated qualification of a
 lower-cost candidate remains open.
+
+### A12 layer-5 HC-up staged replay
+
+The existing bounded staged diagnostic passed exact full-output hashes
+against the previously screened K16/N64 reference on both ranks and both
+matched geometries. Eager, reversed graph replay and restored graph replay
+agreed. This reuses the archived exact reference and its independent
+selected-word checks. No new full CPU oracle was computed. The distinct
+M2168 capture lies outside the matched reference. See the
+[run receipt](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-live.json)
+and the [performance catalog](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md).
+This preserves an exact comparator with lower isolated cost while leaving
+serving behavior and the current full-logit gate unchanged.

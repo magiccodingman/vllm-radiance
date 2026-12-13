@@ -1430,3 +1430,24 @@ stock. These measurements exclude model serving and prepared
 weight allocation. Preserve the operator as an exact reference.
 The staged integer center remains the lower-cost lead and
 needs authentic-operand and serving checks for this site.
+
+### Held-out layer-5 attention HC-up, staged exact replay
+
+On ai-deploy, the existing K128 staged certificate and exact repair reproduced
+the sealed K16/N64 full-output hashes on both captured ranks at M2164 and
+M2292. The BF16 K256/N8192 test used the captured operands and verified
+checkpoint tensor. Graph replay checked natural order, full row reversal
+(with output order restored before hashing), then natural order again.
+Destination buffers were poisoned before each replay. See
+[raw timing and hashes](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-live.json)
+and [replay command](../../benchmarks/results/20261208-ie-026/check_hcup_staged_live.py).
+
+Across the four rank/geometry cells, median isolated GPU event time was
+3.046–3.347 ms staged eager and 2.975–3.320 ms staged graph. Paired stock
+eager was 0.152–0.155 ms. The preceding separate K16/N64 exact screen took
+about 7.30–7.73 ms. Staged eager roughly halved that experimental cost across
+runs, while remaining about 20–22× slower than the paired stock operation.
+The 48 MiB prepared workspace budget admitted 377 rows per tile. Inputs,
+outputs and graph allocations are outside that budget. The timing excludes
+weight preparation and host transfers. Keep staged as an exact offline
+comparator. Serving correctness, integrated cost and throughput remain open.
