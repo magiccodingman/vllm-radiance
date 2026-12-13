@@ -15,16 +15,31 @@ PINS = {
 LAYERS = (6, 8, 9, 10)
 
 
-def stage(source, mode, config):
+POST_LAYER11 = {
+    "control": (
+        "2794ff8b5aa1371c18cde2773c39ae1fe78a84e763c0e96c186c538375667fdb",
+        "(0, 1, 2, 4, 5, *(6, 8, 9, 10))",
+    ),
+    "mtp": (
+        "7ab654c33f676a7e10453336e2baec92c49e4fa2b0ff5375c0c21dd205edf163",
+        "(0, 1, 2, 4, 5, 8, 9, 10)",
+    ),
+}
+
+
+def stage(source, mode, config, after_layer11=False):
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != PINS[mode]:
+    layers = (12, 13, 14) if after_layer11 else LAYERS
+    pin, prior = POST_LAYER11[mode] if after_layer11 else (PINS[mode], "(0, *(1, 2, 4, 5))")
+    if sha256(raw).hexdigest() != pin:
         raise ValueError("held-out successor source drifted")
     model = json.loads(config.read_text())
     descriptor = model.get("text_config", model)
-    if any(descriptor["layer_types"][layer] != "linear_attention" for layer in LAYERS):
+    if any(descriptor["layer_types"][layer] != "linear_attention" for layer in layers):
         raise ValueError("held-out successor layer inventory drifted")
-    old = "observed_layers = (0, *(1, 2, 4, 5)) if step == 1 else (0,)"
-    text = replace(raw.decode(), old, f"observed_layers = (0, 1, 2, 4, 5, *{LAYERS!r}) if step == 1 else (0,)")
+    anchor = "observed_layers = {} if step == 1 else (0,)"
+    extended = f"(*{prior}, *{layers!r})" if after_layer11 else f"(0, 1, 2, 4, 5, *{layers!r})"
+    text = replace(raw.decode(), anchor.format(prior), anchor.format(extended))
     compile(text, str(source), "exec")
     return text
 
@@ -34,4 +49,5 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("mode", choices=tuple(PINS))
     parser.add_argument("config", type=Path)
+    parser.add_argument("--after-layer11", action="store_true")
     print(stage(**vars(parser.parse_args())), end="")
