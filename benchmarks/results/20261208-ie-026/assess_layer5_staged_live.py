@@ -6,7 +6,7 @@ from pathlib import Path
 
 from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_grouped_wire import comparisons
-from assess_layer3_qsa_family import groups
+from assess_layer3_qsa_family import STAGES, groups
 from layer5_staged_live import read_reference
 
 SCHEDULE = ((2164, 0), (2164, 0), (2164, 0), (2168, 4), (2292, 128), (2292, 128))
@@ -120,6 +120,14 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                                    for root in (run, frozen)]
         if len(decoder) != len(SCHEDULE) or len(frozen_decoder) != len(SCHEDULE):
             raise ValueError("incomplete decoder history")
+        qsa_panels = None
+        if site == "layer11-attention":
+            name = f"qsa-family-layer11-rank-{rank}.jsonl"
+            qsa_panels, qsa_control = [
+                groups(read_lines(root, name), len(STAGES)) for root in (run, frozen)
+            ]
+            if len(qsa_panels) != len(SCHEDULE) or len(qsa_control) != len(SCHEDULE):
+                raise ValueError("incomplete layer 11 QSA history")
         details = []
         for wave, (path, history, baseline, (rows, start)) in enumerate(
             zip(receipts, current, stock, SCHEDULE, strict=True)
@@ -184,6 +192,26 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["combine_output_changed_blocks_vs_solo"] = len(
                 compare_history(current[0][-1], history[-1], span=2164)
             )
+            if qsa_panels is not None:
+                panel = qsa_panels[wave]
+                if tuple(record["stage"] for record in panel) != STAGES or any(
+                    (record["rank"], record["layer"], record["rows"]) != (rank, layer, rows)
+                    for record in panel
+                ):
+                    raise ValueError("layer 11 QSA ownership or order changed")
+                boundary = {record["stage"]: record["history"] for record in decoder[wave]
+                            if record["layer"] == layer and record["stage"] in
+                            ("attention-input", "attention-output")}
+                if (panel[0]["history"], panel[-1]["history"]) != (
+                    boundary["attention-input"], boundary["attention-output"]
+                ):
+                    raise ValueError("layer 11 QSA trace disagrees with the decoder")
+                if status != "candidate" and panel != qsa_control[wave]:
+                    raise ValueError("frozen layer 11 QSA control changed")
+                event["layer11_qsa_changed_blocks_vs_solo"] = {
+                    solo["stage"]: len(compare_history(solo, mixed, span=2164))
+                    for solo, mixed in zip(qsa_panels[0], panel, strict=True)
+                }
             details.append(event)
         report["ranks"].append({"rank": rank, "receipts": details})
     return report

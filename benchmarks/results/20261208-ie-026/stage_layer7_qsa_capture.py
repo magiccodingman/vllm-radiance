@@ -136,11 +136,64 @@ def stage_layer11(source, target):
     )
 
 
+def stage_layer11_packed(source, target):
+    if (target.parent != source.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer11-qkv-retention-")):
+        raise ValueError("packed QKV capture requires fresh sibling scratch")
+    if ((source / "exit-status.txt").read_text().strip() != "0"
+            or not (source / "restored-stream.json").stat().st_size):
+        raise ValueError("layer-eleven HC-up candidate did not restore")
+    proof = json.loads((source / "assessment.json").read_bytes())
+    if ((proof["run"], proof["mode"], proof["site"]) !=
+            (source.name, "candidate", "layer11-attention")
+            or [rank["rank"] for rank in proof["ranks"]] != [0, 1]
+            or len(proof["wires"]) != 6
+            or any(len(rank["receipts"]) != 6 or any(
+                wave["layer11_qsa_changed_blocks_vs_solo"]["input"] != 0
+                or wave["layer11_qsa_changed_blocks_vs_solo"]["raw-qkv"] == 0
+                for wave in rank["receipts"][4:]
+            ) for rank in proof["ranks"])):
+        raise ValueError("packed QKV is not the authenticated open boundary")
+    inputs = copy_sealed_inputs(source, target)
+    qsa = Path("hooks/qsa-layer3.py")
+    if qsa not in inputs:
+        raise ValueError("QSA hook is outside the sealed inputs")
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    rewrite(target / qsa, "285fc59e2506ca3683dd1a18a6e36833d6dbcbe58fa54c1135ed5bb92100681f", (
+        (anchor, anchor + '''        if ".layers.11." in self.layer_name:
+            from ie026_qwen4_prefill_boundary import retain_layer3_qsa_replay
+            retain_layer3_qsa_replay(hidden_states, qkv, self.qkv_proj.weight, positions, layer=11)
+'''),
+    ))
+    for name in ("run.sh", "target/compose.yml"):
+        path = target / name
+        code = path.read_text()
+        if code.count(source.name + "-target") != 1:
+            raise ValueError("unexpected packed QKV runner identity")
+        code = code.replace(source.name + "-target", target.name + "-target")
+        if name.endswith(".yml"):
+            if code.count(str(source) + "/observations:/radiance-observer") != 1:
+                raise ValueError("unexpected packed QKV observation mount")
+            code = code.replace(str(source) + "/", str(target) + "/")
+        else:
+            marker = 'touch "$r/observations/qsa-layer11-boundary-history-enabled"\n'
+            if code.count(marker) != 1:
+                raise ValueError("ambiguous packed QKV capture activation")
+            code = code.replace(marker, marker + 'touch "$r/observations/qsa-layer11-packed-replay-enabled"\n')
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
+    parser.add_argument("--packed", action="store_true")
     args = parser.parse_args()
-    run = stage if args.layer == 7 else stage_layer11
+    if args.packed and args.layer != 11:
+        parser.error("--packed requires --layer 11")
+    run = {7: stage, 11: stage_layer11_packed if args.packed else stage_layer11}[args.layer]
     run(*(path.resolve(strict=True) for path in (args.source, args.target)))
