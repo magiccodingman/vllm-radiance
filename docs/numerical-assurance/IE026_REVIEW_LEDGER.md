@@ -3465,3 +3465,12 @@ blocks. The greedy output matched. All 32 selected-token logprobs
 still differed by up to 0.000988 in the measured panel. An equal-input GDN
 trace is required to separate projection effects from state or later
 attention arithmetic.
+
+The [equal-input layer-twelve GDN trace](../../benchmarks/results/20261208-ie-026/a12-layer12-gdn-history.json)
+identified packed QKVZ as the first differing stage in all 34 blocks
+in each grouped repeat and on both ranks. The input and separate BA
+projection were exact. Convolution, recurrent output, Z gating and
+normalization all subsequently differed. Those downstream differences
+require another matched comparison after correcting QKVZ before they
+can be attributed to independent defects. All six frozen responses
+and upstream traces passed.
