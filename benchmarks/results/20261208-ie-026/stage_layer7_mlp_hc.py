@@ -17,15 +17,15 @@ def stage(source, target, *, layer=7):
     ).stat().st_size:
         raise ValueError("QKV candidate did not restore")
     proof = json.loads((source / "assessment.json").read_bytes())
-    if layer == 8:
-        if ((proof["run"], proof["layer"], proof["mode"]) != (source.name, 8, "candidate")
+    if layer in (8, 9):
+        if ((proof["run"], proof["layer"], proof["mode"]) != (source.name, layer, "candidate")
                 or len(proof["wires"]) != 6 or [rank["rank"] for rank in proof["ranks"]] != [0, 1]
                 or any(len(rank["readbacks"]) != 5 or len(rank["downstream"]) != 6 or any(
-                    wave["layer8_decoder_blocks_vs_solo"]["attention-output"]
-                    or not wave["layer8_decoder_blocks_vs_solo"]["mlp-input"]
+                    wave[f"layer{layer}_decoder_blocks_vs_solo"]["attention-output"]
+                    or not wave[f"layer{layer}_decoder_blocks_vs_solo"]["mlp-input"]
                     for wave in rank["downstream"][4:]
                 ) for rank in proof["ranks"])):
-            raise ValueError("layer-eight MLP input is not the authenticated open boundary")
+            raise ValueError("MLP input is not the authenticated open boundary")
     elif (proof["run"] != source.name or not proof["held_out_wire_exact"]
             or set(proof["ranks"]) != {"0", "1"} or any(
                 rank["readbacks"] != 5 or len(rank["primary_mixed"]) != 2 or any(
@@ -40,7 +40,16 @@ def stage(source, target, *, layer=7):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("MLP HC observer sources are outside the sealed inputs")
-    if layer == 8:
+    if layer == 9:
+        rewrite(target / model, "0440e0c1dee291f046816dbf04b38ab408335d7cc6dbf375fbc8efa0043c5219", (
+            ("mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8) else None,",
+             "mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9) else None,"),
+        ))
+        rewrite(target / observer, "69bc0db334b077a6f549740716ea621e1253f0e26f6f4ac96c16169d42e5dd57", (
+            ('(layer in (3, 4, 5, 6, 7, 8) and site == "mlp")',
+             '(layer in (3, 4, 5, 6, 7, 8, 9) and site == "mlp")'),
+        ))
+    elif layer == 8:
         rewrite(target / model, "4e3dbddc9bda88a6520462fab4f6908b5c614fc18d7bc45df941d37f91599d7b", (
             ("mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7) else None,",
              "mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8) else None,"),
@@ -69,7 +78,7 @@ def stage(source, target, *, layer=7):
                 raise ValueError("unexpected MLP HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
         else:
-            name = "layer8-boundary-history" if layer == 8 else "layer7-packed-trial"
+            name = f"layer{layer}-boundary-history" if layer in (8, 9) else "layer7-packed-trial"
             marker = f'touch "$r/observations/qsa-{name}-enabled"\n'
             if code.count(marker) != 1:
                 raise ValueError("unexpected layer-seven QKV activation")
@@ -84,6 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "target"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(7, 8), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 8, 9), default=7)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
