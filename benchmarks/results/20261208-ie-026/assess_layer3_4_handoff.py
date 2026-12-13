@@ -7,14 +7,14 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def verify_moe_readback(run, rank, geometry, *, dense=False):
-    prefix = "layer3-moe-projection"
+def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3):
+    prefix = f"layer{layer}-moe-projection"
     plan = json.loads((run / "observations" / f"{prefix}-plan-rank-{rank}.json").read_text())
     sites = {"router", "shared-down_proj"}
     if not dense:
         sites.add("shared-gate")
     if plan["rank"] != rank or {site["site"] for site in plan["sites"]} != sites:
-        raise ValueError("unexpected layer-three MoE plan scope")
+        raise ValueError(f"unexpected layer-{layer} MoE plan scope")
     expected = []
     for rows in geometry:
         if rows == 2168:
@@ -28,7 +28,7 @@ def verify_moe_readback(run, rank, geometry, *, dense=False):
     actual = read_lines(run, f"{prefix}-intervention-rank-{rank}.jsonl")
     if sorted(json.dumps(row, sort_keys=True) for row in actual) != sorted(
             json.dumps(row, sort_keys=True) for row in expected):
-        raise ValueError("layer-three MoE readback differs from its sealed plan")
+        raise ValueError(f"layer-{layer} MoE readback differs from its sealed plan")
     return actual
 
 

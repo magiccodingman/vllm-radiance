@@ -2344,3 +2344,22 @@ coordinates on ranks zero and one. The scalar gate reproduced
 stock at both geometries with zero disputed words. A guarded
 live trial must retain this stock path and verify the actual
 expert outputs and peer controls. Serving parity remains open.
+
+The [dense live layer-four MoE correction](../../benchmarks/results/20261208-ie-026/a12-dense-layer4-moe-live.json)
+verified twenty sealed router and shared-down readbacks. The
+stock projection histories and scalar gate matched the frozen
+run before correction. All full layer-four decoder boundaries
+now agree across primary placements on both ranks, including
+shared, expert and final MoE outputs. The short-peer control
+and both primary peer outputs and scores were exact. Focal
+tokens matched. All 32 selected scores still differed, up to
+0.0007819138.
+
+Layer-five attention HyperConnection matches through SiLU and
+differs at its up projection in all 34 blocks. This repeats the
+same family observed at layer-three attention/MLP and layer-four
+attention/MLP. Use layer five as a held-out descriptor for the
+shared exact projection route. Measure eligible geometry, exact
+output and startup/serving cost on the unchanged scope before
+considering broader activation. Existing sealed word patches
+are causal controls tied to one request corpus.
