@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -61,7 +62,7 @@ def load(root, rank, rows, weight, *, layer=3):
     return (*payload, start, history)
 
 
-def screen_certified(panels, weight):
+def screen_certified(panels, weight, *, compare_row_tiles=False):
     """Screen the installed backend on both packed layouts in 128-row tiles."""
     from vllm.radiance_certified_prefill import exact_check
     from bf16_experimental_backend import PreparedProjection
@@ -109,12 +110,30 @@ def screen_certified(panels, weight):
         stock_timings.append(stock_elapsed)
     if digest(focal_outputs[0]) != digest(focal_outputs[1]):
         raise ValueError("certified output differs across packed placements")
-    return dict(tile_rows=tile_rows, independently_checked_rows=2164,
-                focal_sha256=digest(focal_outputs[0]), isolated_gpu_event_ms=timings, stock_gpu_event_ms=stock_timings,
-                workspace_bytes=plan.workspace_bytes)
+    report = dict(tile_rows=tile_rows, independently_checked_rows=2164,
+                  focal_sha256=digest(focal_outputs[0]), isolated_gpu_event_ms=timings,
+                  stock_gpu_event_ms=stock_timings, workspace_bytes=plan.workspace_bytes)
+    if compare_row_tiles:
+        from vllm.radiance_certified_prefill import prepared_rows, prepared_tile
+
+        if os.getenv("RADIANCE_CERTIFIED_PREFILL_ROW_TILES") != "1":
+            raise ValueError("paired row tile check requires the installed opt-in")
+        packed, _, start, _ = panels[0]
+        inputs = packed[start:start + 257].cuda()
+        untiled, untiled_ms, untiled_bytes = prepared_tile(inputs, weight)
+        tiled, tiled_ms, tiled_bytes = prepared_rows(inputs, weight, untiled)
+        if digest(tiled) != digest(untiled):
+            raise ValueError("row tiling changed the certified result")
+        exact_check(inputs, weight, tiled)
+        report["paired_row_tiles"] = dict(
+            rows=len(inputs), width=width, inner=inner, output_sha256=digest(tiled),
+            untiled_gpu_ms=untiled_ms, tiled_kernel_gpu_ms=tiled_ms,
+            untiled_workspace_bytes=untiled_bytes, tiled_workspace_bytes=tiled_bytes,
+        )
+    return report
 
 
-def replay(root, model, rank, native, certified=False, *, layer=3):
+def replay(root, model, rank, native, certified=False, *, layer=3, compare_row_tiles=False):
     weight = checkpoint_qkv(model, rank, layer=layer)
     panels = [load(root, rank, rows, weight, layer=layer) for rows in GEOMETRIES]
     left, right = (packed[start:start + 2164].view(torch.uint16) for packed, _, start, _ in panels)
@@ -148,7 +167,9 @@ def replay(root, model, rank, native, certified=False, *, layer=3):
                 weight_sha256=digest(weight), native_stock_replayed=native,
                 disputed_words=len(disputed), exact_reference_agreement=counts)
     if certified:
-        report["certified_screen"] = screen_certified(panels, gpu_weight)
+        report["certified_screen"] = screen_certified(
+            panels, gpu_weight, compare_row_tiles=compare_row_tiles,
+        )
     return report
 
 
@@ -159,9 +180,15 @@ if __name__ == "__main__":
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--screen-certified", action="store_true")
+    parser.add_argument("--compare-row-tiles", action="store_true")
     parser.add_argument("--layer", type=int, choices=(3, 7, 11), default=3)
     args = parser.parse_args()
     if args.screen_certified and not args.native:
         parser.error("--screen-certified requires --native")
+    if args.compare_row_tiles and not args.screen_certified:
+        parser.error("--compare-row-tiles requires --screen-certified")
     torch.set_num_threads(1)
-    print(json.dumps(replay(args.capture, args.checkpoint, args.rank, args.native, args.screen_certified, layer=args.layer), indent=2))
+    print(json.dumps(replay(
+        args.capture, args.checkpoint, args.rank, args.native, args.screen_certified,
+        layer=args.layer, compare_row_tiles=args.compare_row_tiles,
+    ), indent=2))
