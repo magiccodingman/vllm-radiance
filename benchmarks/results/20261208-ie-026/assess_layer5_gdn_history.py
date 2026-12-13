@@ -12,7 +12,7 @@ STAGES = ("input", "qkvz", "ba", "post-conv", "core", "gate-z", "normalized")
 
 
 def assess(run, reference, *, layer=5, retain_qkvz=False):
-    if layer not in (5, 6, 8, 9, 10):
+    if layer not in (5, 6, 8, 9, 10, 12):
         raise ValueError("unsupported GDN history layer")
     if retain_qkvz:
         from verify_layer0_moe_operands import verify_operand
@@ -29,6 +29,12 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                          f"attention-family-layer8-rank-{rank}.jsonl"):
                 if read_lines(run, leaf) != read_lines(reference, leaf):
                     raise ValueError("GDN observer changed the preceding numerical witness")
+        if layer == 12:
+            for stem in ("layer11-moe", "layer11-moe-projection-intervention",
+                         "qsa-family-layer11", "attention-family-layer12"):
+                leaf = f"{stem}-rank-{rank}.jsonl"
+                if read_lines(run, leaf) != read_lines(reference, leaf):
+                    raise ValueError("layer-twelve GDN probe changed a frozen upstream trace")
         decoder = f"mixed-boundary-rank-{rank}.jsonl"
         live = read_lines(run, decoder)
         probe_off = read_lines(reference, decoder)
@@ -117,7 +123,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--layer", type=int, choices=(5, 6, 8, 9, 10), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 8, 9, 10, 12), default=5)
     parser.add_argument("--retain-qkvz", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.reference, layer=args.layer, retain_qkvz=args.retain_qkvz), indent=2))

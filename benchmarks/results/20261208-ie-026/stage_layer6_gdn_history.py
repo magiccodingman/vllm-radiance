@@ -158,6 +158,15 @@ def stage(source, target, *, layer=6):
         raise ValueError("GDN trace observer is outside the sealed source")
     if retain:
         retain_late_qkvz(target / observer, layer)
+    elif layer == 12:
+        from stage_layer6_attention_hc import rewrite
+
+        rewrite(target / observer, "05fcb8deabc4c18115a8b6d56fb04aa10e757bf88167fc447fb97834c1b46754", (
+            ("_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 9, 10), 0)",
+             "_gdn_count = dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 9, 10, 12), 0)"),
+            ("layer_gdn = layer in (1, 2, 4, 5, 6, 8, 9, 10)",
+             "layer_gdn = layer in (1, 2, 4, 5, 6, 8, 9, 10, 12)"),
+        ))
     elif layer == 10:
         model = Path("hooks/model.py")
         if model not in inputs:
@@ -185,6 +194,11 @@ def stage(source, target, *, layer=6):
             line_end = code.index("\n", code.index(anchor))
             marker = f'\ntouch "$r/observations/qsa-layer{layer}-gdn-qkvz-operands-enabled"'
             code = code[:line_end] + marker + code[line_end:]
+        elif layer == 12:
+            anchor = 'touch "$r/observations/qsa-layer12-boundary-history-enabled"\n'
+            if code.count(anchor) != 1:
+                raise ValueError("ambiguous layer-twelve GDN activation")
+            code = code.replace(anchor, anchor + 'touch "$r/observations/qsa-layer12-gdn-history-enabled"\n')
         elif layer == 10:
             anchor = 'touch "$r/observations/qsa-layer9-gdn-history-enabled"\n'
             if code.count(anchor) != 1:
@@ -210,6 +224,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 8, 9, 10), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 8, 9, 10, 12), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
