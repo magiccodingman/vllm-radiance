@@ -9,13 +9,14 @@ from assess_grouped_projection_operands import assess as assess_projections
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 STAGES = ("entry", "attention-input", "attention-output", "mlp-input", "mlp-output")
+HC_STAGES = (*STAGES[:3], "mlp-hc-residual-in", "mlp-hc-injection-in", "mlp-hc-residual-out", *STAGES[3:])
 ORDER = [(layer, stage) for layer in range(4) for stage in STAGES]
 
 
-def read_wave(records, rank, sequence, rows, offset):
+def read_wave(records, rank, sequence, rows, offset, order=ORDER):
     owner = f"ie026-mhm-check-{sequence}"
     wave = [row for row in records if exact_native_id(row["request"], owner)]
-    if [(row["layer"], row["stage"]) for row in wave] != ORDER:
+    if [(row["layer"], row["stage"]) for row in wave] != order:
         raise ValueError(f"unexpected layer or stage sequence for {owner}")
     for row in wave:
         if (row["rank"], row["rows"], row["focal_start"]) != (rank, rows, offset):
@@ -27,17 +28,18 @@ def read_wave(records, rank, sequence, rows, offset):
     return wave
 
 
-def assess(control, observed):
+def assess(control, observed, *, hc_inputs=False):
+    order = [(layer, stage) for layer in range(4) for stage in (HC_STAGES if hc_inputs else STAGES)]
     projections = assess_projections(control, observed)
     compared = []
     for rank in (0, 1):
         file = observed / "capture" / f"heldout-boundary-rank{rank}.jsonl"
         records = [json.loads(line) for line in file.read_text().splitlines()]
-        if len(records) != 3 * len(ORDER):
+        if len(records) != 3 * len(order):
             raise ValueError(f"unexpected trace size on rank {rank}")
-        solo = read_wave(records, rank, 100, 128, 0)
+        solo = read_wave(records, rank, 100, 128, 0, order)
         for sequence, offset in ((2, 0), (5, 128)):
-            grouped = read_wave(records, rank, sequence, 256, offset)
+            grouped = read_wave(records, rank, sequence, 256, offset, order)
             first = None
             for left, right in zip(solo, grouped, strict=True):
                 if (left["dtype"], left["row_shape"]) != (right["dtype"], right["row_shape"]):
@@ -56,5 +58,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("control", type=Path)
     parser.add_argument("observed", type=Path)
+    parser.add_argument("--hc-inputs", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.control, args.observed), indent=2))
+    print(json.dumps(assess(args.control, args.observed, hc_inputs=args.hc_inputs), indent=2))
