@@ -1,0 +1,156 @@
+{
+  "run": "ie026-a12-dense-layer3-qkv-capture-djq5Y9pI",
+  "frozen": "ie026-a12-dense-layer3-hcup-retry-9yR1uCcX",
+  "fidelity": {
+    "wires": 6,
+    "frozen_observation_streams": 8
+  },
+  "capture_manifests": {
+    "layer3-qkv-rank0-m2164.json": {
+      "manifest_sha256": "4c145dbd6a9dbeb0ba2f336da9ca189bff38a3e704ba7d63c622a98b22955996",
+      "rank": 0,
+      "rows": 2164,
+      "focal_start": 0,
+      "weight_sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+      "weight_strides": [
+        2048,
+        1
+      ],
+      "operand": {
+        "sha256": "8f8ddb72a08fe53cd43f72a7a9c5b759701214216cbc3469e5bb9a9fc7305a21",
+        "shape": [
+          2164,
+          2048
+        ]
+      },
+      "output": {
+        "sha256": "d5befdfa71351f97741e80557f04e60222e77cbb9180029521489cfba88697af",
+        "shape": [
+          64,
+          4608
+        ]
+      }
+    },
+    "layer3-qkv-rank0-m2292.json": {
+      "manifest_sha256": "7e36a9463571e5469fe48c159a7a1bfa00348a8b33cd9546e1c0846ad51492e8",
+      "rank": 0,
+      "rows": 2292,
+      "focal_start": 128,
+      "weight_sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+      "weight_strides": [
+        2048,
+        1
+      ],
+      "operand": {
+        "sha256": "b2db7e8e95b8be32e546ec58c3d590709444847e3c96407d1e96a26e8a0ee613",
+        "shape": [
+          2292,
+          2048
+        ]
+      },
+      "output": {
+        "sha256": "eb1b53f92449bc88b5b31528548877275cc87245bb08ed0bdf98514b5ddf661e",
+        "shape": [
+          64,
+          4608
+        ]
+      }
+    },
+    "layer3-qkv-rank1-m2164.json": {
+      "manifest_sha256": "4db6110859a5960c673ca4c4985bd26c93fd0fcbad61113a33d59ed762af57f3",
+      "rank": 1,
+      "rows": 2164,
+      "focal_start": 0,
+      "weight_sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+      "weight_strides": [
+        2048,
+        1
+      ],
+      "operand": {
+        "sha256": "8f8ddb72a08fe53cd43f72a7a9c5b759701214216cbc3469e5bb9a9fc7305a21",
+        "shape": [
+          2164,
+          2048
+        ]
+      },
+      "output": {
+        "sha256": "f1e4121af001325a9fc752ecc7c67dfc121b3b312f528a18461f2017b19831f8",
+        "shape": [
+          64,
+          4608
+        ]
+      }
+    },
+    "layer3-qkv-rank1-m2292.json": {
+      "manifest_sha256": "19079bba551ba88dd16e12841aebff7234a4bdfc6b866db86dd5efdadfd48443",
+      "rank": 1,
+      "rows": 2292,
+      "focal_start": 128,
+      "weight_sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+      "weight_strides": [
+        2048,
+        1
+      ],
+      "operand": {
+        "sha256": "b2db7e8e95b8be32e546ec58c3d590709444847e3c96407d1e96a26e8a0ee613",
+        "shape": [
+          2292,
+          2048
+        ]
+      },
+      "output": {
+        "sha256": "aae28bbca7ff7f40c523f36209ab1066953132bae33fdeb1ae6da85e91fdee09",
+        "shape": [
+          64,
+          4608
+        ]
+      }
+    }
+  },
+  "matched_input_rows_per_rank": 2164,
+  "exact_reference": [
+    {
+      "rank": 0,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+      "native_stock_replayed": false,
+      "disputed_words": 51,
+      "exact_reference_agreement": {
+        "solo": 22,
+        "mixed": 26,
+        "neither": 3
+      }
+    },
+    {
+      "rank": 1,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+      "native_stock_replayed": false,
+      "disputed_words": 44,
+      "exact_reference_agreement": {
+        "solo": 22,
+        "mixed": 20,
+        "neither": 2
+      }
+    }
+  ],
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "lease_reacquired": true,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}
