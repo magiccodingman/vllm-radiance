@@ -3022,3 +3022,13 @@ found 43 disputed words on rank zero and 31 on rank one. Solo and
 mixed each matched 33 disputed words across both ranks. Neither matched
 the remaining eight. Full-span stock reproduction and certified
 candidate screening are separate gates.
+
+The [layer-seven native QKV replay](../../benchmarks/results/20261208-ie-026/a12-layer7-qsa-qkv-native.json)
+reproduced the full frozen stock history on both ranks. The certified
+comparator matched independent exact checking on all 2,164 focal
+rows per rank and geometry, with identical bytes across the two
+packed placements. The final isolated GPU-event samples were
+2.47–2.65 ms certified and 0.37–0.39 ms stock. These samples exclude
+preparation and do not measure serving overhead. The next live
+discriminator is a sealed no-op to validate the placement and
+readback before any focal substitution.
