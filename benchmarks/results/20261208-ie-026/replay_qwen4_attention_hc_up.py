@@ -23,6 +23,8 @@ SITES = {
                          "attn_hyper_connection", "combine-", 4),
     "layer5-attention": ("attention-family-layer5", "layer5-attention-combine",
                          "attn_hyper_connection", "combine-", 5),
+    "layer8-mlp": ("mlp-family-layer8", "layer8-mlp-combine",
+                   "mlp_hyper_connection", "combine-", 8),
     "layer8-attention": ("attention-family-layer8", "layer8-attention-combine",
                          "attn_hyper_connection", "combine-", 8),
     "layer7-attention": ("attention-family-layer7", "layer7-attention-combine",
@@ -81,7 +83,7 @@ def frames(root, rank, site="attention"):
         blocks = row["history"][:2]
         if [(block["start"], block["stop"]) for block in blocks] != [(0, 64), (64, 128)]:
             raise ValueError("incomplete frozen focal block coverage")
-        if stage == "hc-silu" and site in ("layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention"):
+        if stage == "hc-silu" and layer >= 6:
             blocks = row["history"]
             if [(block["start"], block["stop"]) for block in blocks] != [
                 (offset, min(2164, offset + 64)) for offset in range(0, 2164, 64)
@@ -423,7 +425,7 @@ def main():
         parser.error("--exact-reference requires --model and executes on CPU")
     groups = frames(args.capture, args.rank, args.site)
     if args.matched_pair and groups[3][0] == 2168:
-        if args.site in ("layer3-mlp", "layer4-attention", "layer4-mlp", "layer5-attention", "layer5-mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention"):
+        if args.site == "layer3-mlp" or SITES[args.site][-1] >= 4:
             if groups[3][1] != 4:
                 raise ValueError("unexpected focal placement for the unplanned M2168 wave")
             # M2168 bypasses the preceding sealed QKV correction. Its stock
@@ -474,7 +476,7 @@ def main():
         plan = [] if args.intervention_plan else None
         report.update(weight_sha256=digest(weight),
                       exact_reference=exact_adjudication(
-                          groups, weight, plan=plan, skip_unplanned=args.site in ("layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention")))
+                          groups, weight, plan=plan, skip_unplanned=SITES[args.site][-1] >= 6))
         if args.intervention_plan:
             report["intervention_plan"] = plan
     print(json.dumps(report, indent=2))
