@@ -146,7 +146,7 @@ def stage_candidate(noop, target, *, layer=6):
             if code.count(str(noop) + "/observations:/radiance-observer") != 1 or code.count(mode) != 1:
                 raise ValueError("unexpected layer-six QKVZ mounts or mode")
             code = code.replace(str(noop) + "/", str(target) + "/")
-            code = code.replace(mode, "RADIANCE_DIAGNOSTIC_LAYER6_QKVZ: candidate")
+            code = code.replace(mode, f"RADIANCE_DIAGNOSTIC_LAYER{layer}_QKVZ: candidate")
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)

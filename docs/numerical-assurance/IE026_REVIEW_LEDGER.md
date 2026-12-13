@@ -3183,3 +3183,10 @@ decoder and GDN histories, and preceding attention and MoE
 evidence matched. The live tiling stayed within the 128 MiB
 planned workspace guard. The exact focal substitution is gated
 on endpoint restoration.
+
+The first layer-eight QKVZ candidate stopped at Compose parsing.
+The stage command replaced the layer-eight no-op key with the
+already present layer-six key. No diagnostic container started.
+The original endpoint passed health, inference, reasoning, tool,
+and streaming restoration checks. The retry preserves both keys
+and validates the rendered Compose configuration before launch.
