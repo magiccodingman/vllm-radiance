@@ -3199,3 +3199,11 @@ full-history difference is the layer-eight MLP input in 32 blocks,
 which the sparse decoder sample misses until layer nine. Peer and
 short-peer responses stayed exact. All 32 selected focal scores
 still differ even though tokens, text and finish reason match.
+
+The [layer-eight MLP HC trace](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hc-capture.json)
+preserved the six frozen wires, decoder trace, and upstream GDN
+and QKVZ readbacks. On equal operands, the MLP up projection was the
+first difference on both ranks, in 34 blocks. The MLP input differed
+in 32 blocks. The [exact CPU receipt](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-cpu.json)
+adjudicates the retained disputed words using the native checkpoint
+weight. Full-stock and certified native replay are staged.
