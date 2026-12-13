@@ -41,6 +41,23 @@ def manifest():
     return data
 
 
+def grouped_prefill_rows(batch, graph_mode, marked, positions):
+    """Resolve one marked fresh prefill in a bounded two-request batch."""
+    rows = batch.num_tokens
+    starts = batch.query_start_loc.tolist()
+    if (graph_mode != "NONE" or len(marked) != 2 or len(set(batch.req_ids)) != 2
+            or rows != batch.num_tokens_after_padding or rows != len(positions)
+            or len(starts) != 3 or starts[0] != 0 or starts[-1] != rows
+            or any(not 0 < right - left <= MAX_ROWS
+                   for left, right in zip(starts, starts[1:]))):
+        raise ValueError("unsupported grouped certified prefill geometry")
+    if any(positions[left:right] != list(range(right - left))
+           for left, right in zip(starts, starts[1:])):
+        raise ValueError("grouped certified prefill requires two fresh contiguous prompts")
+    slot = next(i for i, marker in enumerate(marked) if marker is not None)
+    return slice(starts[slot], starts[slot + 1])
+
+
 @contextmanager
 def scope(batch, graph_mode):
     if manifest() is None:
@@ -62,24 +79,29 @@ def scope(batch, graph_mode):
     if allow_stock_full_decode:
         yield
         return
-    if len(marked)!=1 or graph_mode not in {"NONE","PIECEWISE"}:
-        raise ValueError("certified held-out prefill requires exclusive eager or PIECEWISE execution")
-    if len(positions)<num or num<1:
-        raise ValueError("invalid held-out token metadata")
-    if positions[0]>0:
-        if num!=1:
-            raise ValueError("unexpected grouped decode or second prefill in held-out experiment")
-        yield
-        return
-    mode=marks[0][1]
-    if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))
-            or (graph_mode == "PIECEWISE" and os.getenv("RADIANCE_QWEN4_LIVE_GRAPH_METADATA") != "1")):
-        raise ValueError(
-            f"held-out prefill geometry rejected: mode={graph_mode}, "
-            f"rows={num}, padded={batch.num_tokens_after_padding}, "
-            f"contiguous_positions={positions[:num]==list(range(num))}"
-        )
-    token=SCOPE.set({"mode":mode,"rows":num,"request":marks[0][0],"sites":set(),"graph_mode":graph_mode})
+    focal = slice(0, num)
+    if (len(marked) == 2 and len(marks) == 1
+            and os.getenv("RADIANCE_CERTIFIED_PREFILL_GROUPED") == "1"):
+        focal = grouped_prefill_rows(batch, graph_mode, marked, positions)
+    else:
+        if len(marked)!=1 or graph_mode not in {"NONE","PIECEWISE"}:
+            raise ValueError("certified held-out prefill requires exclusive eager or PIECEWISE execution")
+        if len(positions)<num or num<1:
+            raise ValueError("invalid held-out token metadata")
+        if positions[0]>0:
+            if num!=1:
+                raise ValueError("unexpected grouped decode or second prefill in held-out experiment")
+            yield
+            return
+        if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))
+                or (graph_mode == "PIECEWISE" and os.getenv("RADIANCE_QWEN4_LIVE_GRAPH_METADATA") != "1")):
+            raise ValueError(
+                f"held-out prefill geometry rejected: mode={graph_mode}, "
+                f"rows={num}, padded={batch.num_tokens_after_padding}, "
+                f"contiguous_positions={positions[:num]==list(range(num))}"
+            )
+    token = SCOPE.set({"mode": marks[0][1], "rows": num, "focal": focal,
+                       "request": marks[0][0], "sites": set(), "graph_mode": graph_mode})
     try:
         yield
         if SCOPE.get()["sites"]!=set(WIDTHS):
@@ -127,6 +149,7 @@ def apply(site,inputs,stock,weight):
     if state is None:
         return
     rows=state["rows"]
+    focal = state["focal"]
     tile_width = WIDTHS[site]
     rank = torch.distributed.get_rank()
     world = torch.distributed.get_world_size()
@@ -159,18 +182,19 @@ def apply(site,inputs,stock,weight):
             if actual != expected[str(rank)][site]:
                 raise ValueError("held-out graph weight wrapper failed byte authentication")
     state["sites"].add(site)
-    report=dict(site=site,rank=rank,request=state["request"],mode=state["mode"],rows=rows,graph_mode=state["graph_mode"])
+    report=dict(site=site,rank=rank,request=state["request"],mode=state["mode"],rows=rows,graph_mode=state["graph_mode"],
+                focal_start=focal.start,focal_rows=focal.stop-focal.start)
     if state["mode"]=="stock":
         result=stock
     else:
         if torch.cuda.is_current_stream_capturing():
             raise ValueError("certified prefill callback must run outside native capture")
-        contiguous = inputs.contiguous()
+        contiguous = inputs[focal].contiguous()
         if world == 2:
             result, kernel_ms, temporary_bytes = prepared_tile(contiguous, weight)
         else:
             # Split output columns only. Each output retains the full K reduction.
-            result = torch.empty_like(stock)
+            result = torch.empty_like(stock[focal])
             kernel_ms = temporary_bytes = 0
             for start in range(0, width, tile_width):
                 stop = start + tile_width
@@ -182,11 +206,11 @@ def apply(site,inputs,stock,weight):
             temporary_bytes += result.numel() * result.element_size()
             report.update(tp_size=1, tile_widths=[tile_width, tile_width])
         if state["mode"] == "check":
-            exact_check(inputs, weight, result)
+            exact_check(contiguous, weight, result)
         report.update(certified_ms=kernel_ms, temporary_bytes=temporary_bytes,
                       exact_crosscheck=state["mode"] == "check")
     if receipt_dir := os.getenv("RADIANCE_CERTIFIED_PREFILL_RECEIPTS"):
         with (Path(receipt_dir) / f"rank{rank}.jsonl").open("a") as log:
             print(json.dumps(report), file=log)
     if result is not stock:
-        stock.copy_(result)
+        stock[focal].copy_(result)

@@ -150,6 +150,31 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
                     with self.backend.scope(batch, mode):
                         self.fail("inadmissible batch entered the certified route")
 
+    @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
+    def test_grouped_prefill_resolves_only_the_marked_rows(self):
+        batch = self.batch([0, 1, 0, 1, 2], peer=True)
+        batch.query_start_loc = SimpleNamespace(tolist=lambda: [0, 2, 5])
+        for expected in (slice(0, 2), slice(2, 5)):
+            with self.backend.scope(batch, "NONE"):
+                frame = self.backend.SCOPE.get()
+                self.assertEqual(frame["focal"], expected)
+                frame["sites"].update(self.backend.WIDTHS)
+            self.assertIsNone(self.backend.SCOPE.get())
+            batch.req_ids.reverse()
+
+    @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
+    def test_grouped_prefill_rejects_cached_positions_padding_and_graphs(self):
+        for positions, padded, mode, message in (
+            ([1, 2, 0], 3, "NONE", "fresh contiguous"),
+            ([0, 1, 0], 4, "NONE", "geometry"),
+            ([0, 1, 0], 3, "PIECEWISE", "geometry"),
+        ):
+            with self.subTest(positions=positions, padded=padded, mode=mode):
+                batch = self.batch(positions, peer=True, padded=padded)
+                batch.query_start_loc = SimpleNamespace(tolist=lambda: [0, 2, 3])
+                with self.assertRaisesRegex(ValueError, message), self.backend.scope(batch, mode):
+                    self.fail("inadmissible grouped request entered the certified path")
+
     def test_nonzero_single_row_bypasses_and_grouped_suffix_fails(self):
         with self.backend.scope(self.batch([17]), "NONE"):
             self.assertIsNone(self.backend.SCOPE.get())
