@@ -11,10 +11,17 @@ PLAN = Path("/width-layer-captures/ie024-paired-admission.json")
 def validate_pair(owners):
     """Check the admission contract before a request can reach the scheduler."""
     if (not isinstance(owners, list) or len(owners) != 2
-            or any(not isinstance(owner, str) or not re.fullmatch(
-                r"(?:ie004-[a-f0-9]{16}|ie023-[a-f0-9]{32})", owner
-            ) for owner in owners) or len(set(owners)) != 2):
+            or any(not isinstance(owner, str) for owner in owners)
+            or len(set(owners)) != 2):
         raise ValueError("invalid diagnostic admission pair")
+    if all(re.fullmatch(r"(?:ie004-[a-f0-9]{16}|ie023-[a-f0-9]{32})", owner)
+           for owner in owners):
+        return
+    for marked, peer in (owners, reversed(owners)):
+        match = re.fullmatch(r"ie026-mhm-(?:stock|cert|check)-([0-9]+)", marked)
+        if match and peer == f"grouped-peer-{match[1]}":
+            return
+    raise ValueError("invalid diagnostic admission pair")
 
 
 def admit(scheduler, request, stock_add):

@@ -31,3 +31,17 @@ def test_truncated_natural_pair_fails_before_admission(monkeypatch):
 
     with pytest.raises(ValueError, match="invalid diagnostic admission pair"):
         validate_pair(["ie023-" + "a" * 24, "ie023-" + "b" * 32])
+
+
+def test_grouped_projection_admission_requires_one_marked_and_one_matching_peer(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "native" / "stock_order"))
+    from paired_admission import validate_pair
+
+    marked = "ie026-mhm-check-7"
+    peer = "grouped-peer-7"
+    validate_pair([marked, peer])
+    validate_pair([peer, marked])
+    for invalid in ([marked, "grouped-peer-8"], [marked, "ie026-mhm-stock-7"],
+                    [peer, "grouped-peer-8"], [marked, "ie023-" + "a" * 32]):
+        with pytest.raises(ValueError, match="invalid diagnostic admission pair"):
+            validate_pair(invalid)
