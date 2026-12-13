@@ -8,7 +8,7 @@ HC_SHA = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
 MODEL_SHA = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
 
 
-def patch(payload, *, hc_inputs=False, hc_internal=False):
+def patch(payload, *, hc_inputs=False, hc_internal=False, moe=False):
     if sha256(payload).hexdigest() != MODEL_SHA:
         raise ValueError("grouped held-out model source drift")
     source = payload.decode()
@@ -50,6 +50,16 @@ def patch(payload, *, hc_inputs=False, hc_internal=False):
         call = (" " * indent + f'observe(self.layer_idx, "{stage}", {value}, '
                 'positions, self.use_hc_sequence_parallel)\n')
         decoder = decoder.replace(anchor, call + anchor, 1)
+    if moe:
+        call = "            mlp_out = self.mlp(block_input)\n"
+        if decoder.count(call) != 1:
+            raise ValueError("missing or ambiguous MLP MoE call")
+        decoder = decoder.replace(call,
+            "            with moe_history_trace(self.mlp, positions, layer=self.layer_idx, heldout=True) as tap:\n"
+            "                tap(\"input\", block_input)\n"
+            "                mlp_out = self.mlp(block_input)\n"
+            "                tap(\"output\", mlp_out)\n", 1)
+        decoder = "        from ie026_qwen4_prefill_boundary import moe_history_trace\n" + decoder
     decoder = ("        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n\n"
                + decoder)
     if hc_internal:
@@ -100,10 +110,11 @@ if __name__ == "__main__":
     parser.add_argument("--hc-inputs", action="store_true")
     parser.add_argument("--hc-source", type=Path)
     parser.add_argument("--hc-output", type=Path)
+    parser.add_argument("--moe", action="store_true")
     args = parser.parse_args()
     if bool(args.hc_source) != bool(args.hc_output) or (args.hc_source and not args.hc_inputs):
         parser.error("internal probes require --hc-inputs and both HyperConnection paths")
-    model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source))
+    model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source), moe=args.moe)
     hc = patch_hc(args.hc_source.read_bytes()) if args.hc_source else None
     with args.output.open("x") as file:
         file.write(model)

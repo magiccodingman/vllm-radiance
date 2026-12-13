@@ -832,22 +832,31 @@ def observe_decode(root, layer, stage, value, positions, sequence_parallel):
     _decode_count += 1
 
 
-def moe_history_trace(block, positions, *, layer=0):
+def moe_history_trace(block, positions, *, layer=0, heldout=False):
     """Observe native router and shared-expert modules when they execute."""
     from contextlib import contextmanager
 
     @contextmanager
     def trace():
-        directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-        if not directory or positions is None:
+        state = None
+        if heldout:
+            directory = os.getenv("RADIANCE_GROUPED_HELDOUT_MOE")
+            if directory and layer == 0:
+                from vllm.radiance_certified_prefill import SCOPE
+
+                state = SCOPE.get()
+            enabled = state is not None and state["mode"] == "check"
+        else:
+            directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+            enabled = directory and positions is not None and layer in _moe_history_count
+            enabled = enabled and positions.shape[-1] in MIXED_ROWS and (
+                Path(directory) / f"qsa-layer{layer}-moe-history-enabled"
+            ).is_file()
+        if not enabled:
             yield lambda stage, value: None
             return
         root = Path(directory)
         rows = positions.shape[-1]
-        if (layer not in _moe_history_count or rows not in MIXED_ROWS
-                or not (root / f"qsa-layer{layer}-moe-history-enabled").is_file()):
-            yield lambda stage, value: None
-            return
         import torch
 
         if block.is_sequence_parallel or torch.cuda.is_current_stream_capturing():
@@ -856,14 +865,21 @@ def moe_history_trace(block, positions, *, layer=0):
             raise ValueError("native MoE witness exceeds its event bound")
         case = _moe_history_count[layer]
         _moe_history_count[layer] += 1
-        capture = (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
-        intervene = (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
+        capture = not heldout and (root / f"qsa-layer{layer}-moe-operands-enabled").is_file()
+        intervene = not heldout and (root / f"qsa-layer{layer}-moe-projection-intervene-enabled").is_file()
         if layer == 4 and (intervene or torch.distributed.get_world_size() != 2
                            or torch.distributed.get_rank() not in (0, 1)):
             raise ValueError("layer-four MoE trace requires passive TP2")
         if capture and intervene:
             raise ValueError("MoE operand capture and substitution require separate runs")
-        start = focal_prefill_start(positions, rows)
+        span = FOCAL_PROMPT_SPAN
+        if heldout:
+            focal = state["focal"]
+            if state["graph_mode"] != "NONE" or rows != state["rows"] or focal.stop - focal.start != 128:
+                raise ValueError("invalid held-out MoE geometry")
+            start, span = focal.start, 128
+        else:
+            start = focal_prefill_start(positions, rows)
         rank = torch.distributed.get_rank()
         path = root / f"layer{layer}-moe-rank-{rank}.jsonl"
         seen = set()
@@ -874,7 +890,9 @@ def moe_history_trace(block, positions, *, layer=0):
             seen.add(stage)
             record = {"rank": rank, "rows": rows, "stage": stage, "dtype": str(value.dtype),
                       "row_shape": list(value.shape[1:]),
-                      "history": history_fingerprints(value, start, FOCAL_PROMPT_SPAN)}
+                      "history": history_fingerprints(value, start, span)}
+            if heldout:
+                record.update(request=state["request"], focal_start=start)
             if operand:
                 record["operand"] = retain_packed_bf16(root, value, rank, case, stage,
                                                        prefix="moe" if layer == 0 else f"layer{layer}-moe")
