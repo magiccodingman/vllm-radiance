@@ -3219,3 +3219,10 @@ The [layer-eight MLP HC-up serving no-op](../../benchmarks/results/20261208-ie-0
 passed all six waves per rank. The frozen outputs, decoder and
 GDN histories, QKVZ readbacks, and held-out bypass were exact.
 The matched focal substitution is gated on restoration.
+
+The [layer-eight MLP HC-up focal substitution](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-candidate.json)
+made the MLP input byte-identical to solo in both selected waves
+on both ranks. The first remaining full-history difference is
+the layer-eight MLP output, in 31 blocks per wave per rank.
+This identifies the next capture boundary. It does not qualify
+integrated parity.
