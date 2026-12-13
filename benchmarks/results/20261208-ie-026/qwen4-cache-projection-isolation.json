@@ -1,0 +1,318 @@
+{
+  "run": "ie026-qwen4-cache-factorial.xHZ7DRLx",
+  "prompt_sha256": "38e1475e395f4b58a6e4b346342d1c7974350e30bdcdb168a97661d90895d47a",
+  "stock_control_exact": true,
+  "comparisons": {
+    "both": {
+      "certified_cold": {
+        "exact_stock": false,
+        "exact_both": true,
+        "sha256": "f2d2c5c033a1e653aff4fdca4a85850b9df901c7f837861a72513ab80e4ab396"
+      },
+      "certified_resume": {
+        "exact_stock": false,
+        "exact_both": true,
+        "sha256": "07c2a1f9be69dd83e491a39d40bcb7139c739582fdb04991d65e4498dd9da849"
+      },
+      "certified_repeat": {
+        "exact_stock": false,
+        "exact_both": true,
+        "sha256": "07c2a1f9be69dd83e491a39d40bcb7139c739582fdb04991d65e4498dd9da849"
+      }
+    },
+    "main_qkv": {
+      "certified_cold": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "6fcb4df0860cfcf6a75ae301905717bdef7d07675833131ebe674d6f7eb1962c"
+      },
+      "certified_resume": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "bf25400f71eb8fa0e08abcaedbea359303ce609fa23acbfe4b32f1ae7c8ce412"
+      },
+      "certified_repeat": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "bf25400f71eb8fa0e08abcaedbea359303ce609fa23acbfe4b32f1ae7c8ce412"
+      }
+    },
+    "gdn_qkvz": {
+      "certified_cold": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "392a818869d72c670b76ffd06ab9e4d656bf47bde9d48c9ed1959dd17aa69fad"
+      },
+      "certified_resume": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "b01583fb12891d3b9ed7434d252a01994aca35b1aee18b5151832c1e74177b81"
+      },
+      "certified_repeat": {
+        "exact_stock": false,
+        "exact_both": false,
+        "sha256": "b01583fb12891d3b9ed7434d252a01994aca35b1aee18b5151832c1e74177b81"
+      }
+    }
+  },
+  "wire_comparisons": {
+    "both": {
+      "certified_cold__stock_cold": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_cold__certified_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "stock_cold__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__certified_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      },
+      "stock_resume__stock_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      }
+    },
+    "main_qkv": {
+      "certified_cold__stock_cold": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_cold__certified_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "stock_cold__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__certified_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      },
+      "stock_resume__stock_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      }
+    },
+    "gdn_qkvz": {
+      "certified_cold__stock_cold": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_cold__certified_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "stock_cold__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__stock_resume": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": 0,
+          "tokens": null,
+          "top_logprobs": 0
+        }
+      },
+      "certified_resume__certified_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      },
+      "stock_resume__stock_repeat": {
+        "exact": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "first_logprob_difference": {
+          "text_offset": null,
+          "token_logprobs": null,
+          "tokens": null,
+          "top_logprobs": null
+        }
+      }
+    }
+  }
+}

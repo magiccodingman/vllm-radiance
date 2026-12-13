@@ -4342,3 +4342,14 @@ point. A projection-only arm and a GDN-only arm are needed to separate
 their effects and determine whether a matched producer/consumer arithmetic
 contract restores strict logits. This trace does not establish a universal
 holdout guarantee or attribute every logit difference to QSA.
+
+The [projection isolation run](../../benchmarks/results/20261208-ie-026/qwen4-cache-projection-isolation.json)
+held stock wire outputs exact across all three arms and repeated each
+cache consumer exactly. Certifying only main QKV or only GDN QKVZ
+changed both cold and resumed wire hashes relative to stock. Neither
+single-projection arm reproduced the combined arm. The strict logprob
+gate failed in each arm. Both projection routes can independently
+change the observed output on this witness. A correction aimed at
+stock-wire equivalence therefore needs to address both effects or
+retain the stock producer for prefix reuse. Any separate canonical
+numerical contract still requires its own full qualification.
