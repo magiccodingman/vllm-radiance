@@ -3474,3 +3474,14 @@ normalization all subsequently differed. Those downstream differences
 require another matched comparison after correcting QKVZ before they
 can be attributed to independent defects. All six frozen responses
 and upstream traces passed.
+
+The [layer-twelve QKVZ operand capture](../../benchmarks/results/20261208-ie-026/a12-layer12-qkvz-capture.json)
+matched all six responses and the complete passive trace. The
+[checkpoint-backed replay](../../benchmarks/results/20261208-ie-026/a12-layer12-qkvz-native.json)
+reproduced stock and found 2,199 and 2,207 disputed words on ranks
+zero and one. The certified comparator used tiles of at most 512
+rows and a planned workspace of 164,606,412 bytes per rank. It matched
+across M2164 and M2292 and passed all 191 and 189 independently
+checked words per layout on the respective ranks. This verifies the
+projection reference on the sealed witness. Serving state and output
+parity still require the live substitution.
