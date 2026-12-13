@@ -41,6 +41,31 @@ def apply_splits(log, groups):
         raise ValueError("Phase split records without matching worker iterations")
 
 
+GRAPH = re.compile(
+    r"Radiance graph iteration\((\d+)\): preparation=([\d.]+) ms, "
+    r"replay=([\d.]+) ms, target_tail=([\d.]+) ms"
+)
+GRAPH_PHASES = ("preparation", "replay", "target_tail")
+
+
+def apply_graph_splits(log, groups):
+    parts = {}
+    for match in GRAPH.finditer(log):
+        index = int(match[1])
+        times = tuple(map(float, match.groups()[1:]))
+        if index in parts or min(times) < 0:
+            raise ValueError(f"Invalid graph split for iteration {index}")
+        parts[index] = times
+    for group in groups:
+        for row in group:
+            times = parts.pop(row["index"])
+            if abs(sum(times) - row["target_ms"]) > 0.02:
+                raise ValueError(f"Graph split disagrees with target span at iteration {row['index']}")
+            row.update({f"{phase}_ms": t for phase, t in zip(GRAPH_PHASES, times, strict=True)})
+    if parts:
+        raise ValueError("Graph split records without matching worker iterations")
+
+
 def decode_groups(log):
     groups = []
     previous_index = -1
@@ -63,14 +88,19 @@ def decode_groups(log):
     return groups
 
 
-def assess(run, archive, *, split=False):
+def assess(run, archive, *, split=False, graph_split=False):
     arms = {}
     for arm in ("a1", "a2"):
         directory = run / arm
         log = (directory / "server.log").read_bytes()
         groups = decode_groups(log.decode())
-        if split:
+        if split or graph_split:
             apply_splits(log.decode(), groups)
+        if graph_split:
+            apply_graph_splits(log.decode(), groups)
+        phases_to_summarize = (
+            ("target", "sample_and_draft") if split or graph_split else ()
+        ) + (GRAPH_PHASES if graph_split else ())
         rows = []
         for repeat in (1, 2):
             name = f"2048-c1-r{repeat}.json"
@@ -88,7 +118,7 @@ def assess(run, archive, *, split=False):
                 "observed_four_token_iterations": iterations,
                 "median_iteration_ms": median(i["elapsed_ms"] for i in iterations),
                 **({f"median_{phase}_ms": median(i[f"{phase}_ms"] for i in iterations)
-                    for phase in ("target", "sample_and_draft")} if split else {}),
+                    for phase in phases_to_summarize}),
             })
         arms[arm] = {"server_log_sha256": hashlib.sha256(log).hexdigest(), "waves": rows}
     return {"run": run.name, "archive": archive.name, "arms": arms}
@@ -99,8 +129,9 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--split", action="store_true")
+    parser.add_argument("--graph-split", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.archive, split=args.split), indent=2))
+    print(json.dumps(assess(args.run, args.archive, split=args.split, graph_split=args.graph_split), indent=2))
 
 
 if __name__ == "__main__":

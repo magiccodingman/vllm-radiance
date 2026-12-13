@@ -1298,3 +1298,25 @@ Engram retrieval and submission delay.
 
 [Phase receipt](../../benchmarks/results/20261208-ie-026/a12-stock-phase-split.json)
 and [diagnostic overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-phase-split.patch).
+
+### Target graph timing characterized the slower mode
+
+With read-only diagnostic overlays on the historical image, two
+fresh sessions yielded 113.06–116.79 TPS. The per-wave median
+target span was 27.32–27.38 ms. Within that span, 0.84–0.90 ms
+preceded the FULL graph replay call, 26.43–26.53 ms was inside
+the graph replay span, and 0.005 ms followed it. The grader
+verified reconciliation with the existing target timing for
+each retained four-token iteration. All four prompt and output
+fingerprints matched the preceding experiment, with speculative
+counters matching in two waves.
+
+This split covers the entire graph call, including its existing
+pre-replay offloader synchronization, graph enqueue, kernels and
+collectives. It measures where the slow request spent its time.
+The fast mode did not recur in this window, so the slow-versus-fast
+difference cannot yet be attributed to that graph span. The prior
+two-phase timer remains the validated source for the paired gap.
+
+[Graph split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-split.json)
+and [source overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-split.patch).
