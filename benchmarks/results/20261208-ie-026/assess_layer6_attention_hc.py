@@ -15,7 +15,7 @@ DECOMPOSED = ("combine-combined", "combine-normalized", "combine-down",
 FUSED = ("combine-fused-route",)
 
 
-def assess(run, frozen):
+def assess(run, frozen, *, trace_control=None):
     proof = assess_attention(run, frozen)
     for rank, result in enumerate(proof["ranks"]):
         panels = []
@@ -26,9 +26,18 @@ def assess(run, frozen):
             wave = len(panels) - 1
             if wave >= len(ROWS) or (record["layer"], record["rank"], record["rows"]) != (6, rank, ROWS[wave]):
                 raise ValueError("layer-six HC trace has unexpected rank, layer, or geometry")
-            panel.append(record)
+            panel.append({key: value for key, value in record.items() if key != "replay"})
         if len(panels) != len(ROWS):
             raise ValueError("incomplete layer-six HC trace")
+        if trace_control is not None:
+            from replay_qwen4_attention_hc_up import frames
+
+            expected = read_lines(trace_control, f"attention-family-layer6-rank-{rank}.jsonl")
+            if [record for panel in panels for record in panel] != expected:
+                raise ValueError("operand retention changed the layer-six HC trace")
+            result["operand_capture_shapes"] = [
+                [rows, start] for rows, start, _, _ in frames(run / "observations", rank, "layer6-attention")
+            ]
         layouts = [tuple(record["stage"] for record in panel) for panel in panels]
         if any(layout not in (OPERANDS + DECOMPOSED, OPERANDS + FUSED) for layout in layouts):
             raise ValueError(f"unexpected layer-six HC stage order: {layouts!r}")
@@ -52,5 +61,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--trace-control", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, trace_control=args.trace_control), indent=2))

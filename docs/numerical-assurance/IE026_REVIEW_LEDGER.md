@@ -2818,3 +2818,14 @@ difference was the HC up projection (34 blocks), and 33 blocks remained
 different in the attention input. This is another matched-input HC-up
 witness. Reuse the staged HC-up arithmetic checks with the authenticated
 layer-six checkpoint weight and native operands before any substitution.
+
+The [layer-six HC-up CPU adjudication](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-cpu.json)
+used captured native operands, the exact pinned checkpoint weight, and
+the independent integer BF16 dot reference. All six wires and the
+previous HC and decoder traces matched while retaining the operands.
+In each rank and repeat, 129 words differed within the first 128 focal
+rows. Exact rounding agreed with solo on 69, grouped on 52, and
+neither on eight. The short-peer wave stayed outside the matched
+reference because it has different upstream operands. This evidence
+supports an independent exact comparator for the descriptor. Native
+full-span stock replay and device qualification are still required.
