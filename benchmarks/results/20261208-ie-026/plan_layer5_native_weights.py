@@ -11,18 +11,19 @@ from assess_native_layer2_routes import matrix
 from native_layer4_routes import digest
 
 
-def plan(run, assessment):
+def plan(run, assessment, *, layer=5):
+    witness_rows = {5: [470, 1157, 1610], 6: [2046]}[layer]
     if assessment["run"] != run.name or assessment["exact_wires"] != 6:
         raise ValueError("native routing assessment does not own the capture")
     obs = run / "observations"
     expected_sha = assessment["reference_sha256"]
-    if sha256((obs / "layer5-native-router-history.json").read_bytes()).hexdigest() != expected_sha:
+    if sha256((obs / f"layer{layer}-native-router-history.json").read_bytes()).hexdigest() != expected_sha:
         raise ValueError("native routing history identity changed")
     plans = []
     for rank in (0, 1):
         frames = []
         for wave, rows in ((0, 2164), (4, 2292), (5, 2292)):
-            stem = f"native-layer5-route-rank{rank}-wave{wave}"
+            stem = f"native-layer{layer}-route-rank{rank}-wave{wave}"
             file = obs / f"{stem}.json"
             if file.is_symlink() or file.stat().st_mode & 0o077 or not 0 < file.stat().st_size <= 4096:
                 raise ValueError("native route receipt custody changed")
@@ -42,7 +43,7 @@ def plan(run, assessment):
             raise ValueError("native expert IDs or slot order changed")
         changed = np.argwhere(solo != focal_weights)
         expected_rows = assessment["stock_solo_vs_mixed"]["changed_focal_rows"]["shared_expert_weights"]
-        if sorted(set(changed[:, 0].tolist())) != expected_rows or expected_rows != [470, 1157, 1610]:
+        if sorted(set(changed[:, 0].tolist())) != expected_rows or expected_rows != witness_rows:
             raise ValueError("native changes exceed the authenticated witness")
         plans.append({
             "ids_sha256": digest(ids), "stock_weights_sha256": digest(weights),
@@ -60,5 +61,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("assessment", type=Path)
+    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
     args = parser.parse_args()
-    print(json.dumps(plan(args.run, json.loads(args.assessment.read_bytes())), indent=2))
+    print(json.dumps(plan(args.run, json.loads(args.assessment.read_bytes()), layer=args.layer), indent=2))

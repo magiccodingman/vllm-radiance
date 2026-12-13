@@ -12,16 +12,16 @@ from dense_layer2_moe_capture import ROWS
 from verify_layer0_moe_operands import groups as stock_groups
 
 
-def assess(run, frozen, site):
+def assess(run, frozen, site, *, layer=5):
     if (run / "grouped/0.json").read_bytes() != (frozen / "grouped/0.json").read_bytes():
         raise ValueError("unmodified short-peer wire changed")
     ranks = []
     for rank in (0, 1):
-        receipts = verify_moe_readback(run, rank, ROWS, dense=True, layer=5, selected_site=site)
+        receipts = verify_moe_readback(run, rank, ROWS, dense=True, layer=layer, selected_site=site)
         trace = f"mixed-boundary-rank-{rank}.jsonl"
         prior, live = (groups(read_lines(root, trace), 280) for root in (frozen, run))
-        records = read_lines(run, f"layer5-moe-rank-{rank}.jsonl")
-        stock = stock_groups(frozen, rank, layer=5)
+        records = read_lines(run, f"layer{layer}-moe-rank-{rank}.jsonl")
+        stock = stock_groups(frozen, rank, layer=layer)
         panels = groups(records, len(records) // len(ROWS))
         fixed = {"router", "shared-gate", "shared-gate_up_proj", "shared-down_proj"}
         if site == "router":
@@ -33,7 +33,7 @@ def assess(run, frozen, site):
             for before, after in zip(old, new, strict=True):
                 if after["rank"] != rank or after["rows"] != rows:
                     raise ValueError("decoder geometry or rank changed")
-                if wave != 3 and (after["layer"], after["stage"]) == (5, "mlp-output"):
+                if wave != 3 and (after["layer"], after["stage"]) == (layer, "mlp-output"):
                     break
                 if before != after:
                     raise ValueError("frozen decoder input changed")
@@ -74,5 +74,6 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("site", choices=("router", "shared-down_proj"))
+    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, args.site), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, args.site, layer=args.layer), indent=2))

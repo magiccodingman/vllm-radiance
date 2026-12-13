@@ -2960,3 +2960,13 @@ intervention corrects the shared-down projection alone under an
 explicit site and per-rank sealed plan, while repeating the unmodified
 native routing observer. This separates shared-expert effects from
 that single routed row.
+
+The [layer-six shared-down candidate](../../benchmarks/results/20261208-ie-026/a12-layer6-shared-down.json)
+passed all ten ordered projection readbacks and preserved all twelve
+native route receipts. Shared-expert output matched solo across the
+full 2,164 rows. The final MoE difference shrank to the single
+1984–2048 block containing focal row 2046 on both ranks and repeats.
+The independently authenticated native plan contains two BF16
+weight changes on that row, under SHA-256
+`d96493e688b9b58ae6dc3f4424bdeb5ffffd12cbb7b49aac133e5334ee9d0e7e`.
+The next causal check substitutes those two words only.

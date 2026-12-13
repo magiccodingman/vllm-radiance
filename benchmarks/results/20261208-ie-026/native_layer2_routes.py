@@ -95,10 +95,11 @@ def write_receipt(root, layer, rows, rank, wave, word_hash, ids, weights, on_inp
         json.dump(rec,stream)
 
 
-def weight_substitution(plan, ids, weights, scatter):
+def weight_substitution(plan, ids, weights, scatter, *, layer=5):
     """Return expert-major indices and words for the sealed mixed focal rows."""
     import numpy as np
 
+    witness_rows, word_count = {5: ({470, 1157, 1610}, 23), 6: ({2046}, 2)}[layer]
     if (ids.shape != (2292, 8) or weights.shape != ids.shape
             or ids.dtype != np.int16 or weights.dtype != np.uint16
             or scatter.shape != (ids.size,) or scatter.dtype != np.uint16
@@ -111,7 +112,7 @@ def weight_substitution(plan, ids, weights, scatter):
     coordinates = set()
     for row, slot, expert, before, after in plan["updates"]:
         key = row, slot
-        if (row not in (470, 1157, 1610) or not 0 <= slot < 8 or key in coordinates
+        if (row not in witness_rows or not 0 <= slot < 8 or key in coordinates
                 or not 0 <= after <= 0x3f80 or before == after
                 or ids[128 + row, slot] != expert or weights[128 + row, slot] != before):
             raise ValueError("native weight update differs from the frozen route")
@@ -119,18 +120,18 @@ def weight_substitution(plan, ids, weights, scatter):
         expected[128 + row, slot] = after
         indices.append(int(scatter[(128 + row) * 8 + slot]))
         replacement.append(after)
-    if (len(indices) != 23 or len(set(indices)) != 23
-            or {row for row, _ in coordinates} != {470, 1157, 1610}
+    if (len(indices) != word_count or len(set(indices)) != word_count
+            or {row for row, _ in coordinates} != witness_rows
             or digest(expected[128:]) != plan["solo_focal_weights_sha256"]):
         raise ValueError("native weight plan does not reproduce the complete solo vector")
     return indices, replacement, expected
 
 
-def substitute_layer5_weights(state, ids, weights, data, gather, scatter, checksum):
+def substitute_native_weights(state, ids, weights, data, gather, scatter, checksum):
     import torch
 
-    root, wave, rank = (state[key] for key in ("root", "wave", "rank"))
-    path = root / "layer5-consumed-weight-plan.json"
+    root, wave, rank, layer = (state[key] for key in ("root", "wave", "rank", "layer"))
+    path = root / f"layer{layer}-consumed-weight-plan.json"
     if (not re.fullmatch("[0-9a-f]{64}", checksum) or path.is_symlink()
             or not 0 < path.stat().st_size <= 8192):
         raise ValueError("unsealed native weight substitution")
@@ -138,10 +139,10 @@ def substitute_layer5_weights(state, ids, weights, data, gather, scatter, checks
     if sha256(raw).hexdigest() != checksum:
         raise ValueError("native weight substitution plan identity changed")
     plan = json.loads(raw)
-    if plan["reference_sha256"] != os.environ.get("RADIANCE_LAYER5_ROUTE_SHA256"):
+    if plan["reference_sha256"] != os.environ.get(f"RADIANCE_LAYER{layer}_ROUTE_SHA256"):
         raise ValueError("native weight plan is detached from the frozen router history")
     scatter_cpu = scatter.detach().contiguous().cpu().numpy()
-    indices, replacement, expected = weight_substitution(plan, ids, weights, scatter_cpu)
+    indices, replacement, expected = weight_substitution(plan, ids, weights, scatter_cpu, layer=layer)
     if not data.gate_scal.is_contiguous() or data.gate_scal.ndim != 1:
         raise ValueError("native weight buffer is not a contiguous view")
     index = torch.tensor(indices, dtype=torch.int64, device=data.gate_scal.device)
@@ -151,7 +152,7 @@ def substitute_layer5_weights(state, ids, weights, data, gather, scatter, checks
                                 gather.cpu().numpy(), scatter_cpu, data.expt_hist.cpu().numpy())
     if digest(actual) != digest(expected):
         raise ValueError("native weight substitution failed full buffer readback")
-    leaf = root / f"layer5-weight-substitution-rank{rank}-wave{wave}.json"
+    leaf = root / f"layer{layer}-weight-substitution-rank{rank}-wave{wave}.json"
     with leaf.open("x") as stream:
         json.dump({"rank": rank, "wave": wave, "plan": checksum, "words": len(indices),
                    "focal_sha256": digest(actual[128:]), "peer_sha256": digest(actual[:128])}, stream)
@@ -177,9 +178,9 @@ def observe_native_route(logits,data,gather,scatter,*,topk,renormalize,expert_ma
     if state["layer"] in (5, 6):
         observe_late_layer(state["root"], rows, state["rank"], state["wave"],
                            words, ids, weights, on_input, layer=state["layer"])
-        checksum = os.environ.get("RADIANCE_LAYER5_WEIGHT_PLAN_SHA256")
-        if state["layer"] == 5 and checksum and state["wave"] in (4, 5):
-            substitute_layer5_weights(state, ids, weights, data, gather, scatter, checksum)
+        checksum = os.environ.get(f'RADIANCE_LAYER{state["layer"]}_WEIGHT_PLAN_SHA256')
+        if checksum and state["wave"] in (4, 5):
+            substitute_native_weights(state, ids, weights, data, gather, scatter, checksum)
     else:
         observed(state["root"],rows,state["rank"],state["wave"],digest(words),ids,weights,on_input)
     state["seen"]=True
