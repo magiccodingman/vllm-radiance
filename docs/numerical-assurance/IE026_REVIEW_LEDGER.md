@@ -2721,3 +2721,14 @@ three rows (470, 1157, 1610), all within the 26 focal rows containing the
 27 disputed router projection words in the checkpoint replay. These are
 observed route differences. Their downstream contribution and the
 independent shared-down contribution still require causal isolation.
+
+The first router-only launch, `ie026-a12-layer5-moe-intervention-hN3NyqoY`,
+stopped before reaching layer five. Its cloned Compose file still mounted
+the source observation directory and source observer. The existing
+exclusive-write guard rejected a layer-two receipt collision. The failed
+run appended a partial decoder wave to the source directory. Use the
+independent native-route capture, whose six complete decoder waves were
+already verified against stock, for subsequent comparisons. The stager
+now rebases source mounts into each new arm and verifies the observer and
+writable mount anchors. Both replacement arms rendered with existing bind
+paths and passed their sealed-input checks.

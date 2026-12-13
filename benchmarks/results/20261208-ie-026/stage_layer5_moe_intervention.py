@@ -80,6 +80,16 @@ def stage(source, target, replay, site):
         if code.count(old_name) != 1:
             raise ValueError("ambiguous stock container identity")
         code = code.replace(old_name, target.name + "-target")
+        if relative == "target/compose.yml":
+            for mount in (
+                "/observations:/radiance-observer",
+                "/ie026_qwen4_prefill_boundary.py:/usr/local/lib/python3.14/dist-packages/ie026_qwen4_prefill_boundary.py:ro",
+            ):
+                if code.count(str(source) + mount) != 1:
+                    raise ValueError(f"unexpected sealed mount {mount}")
+            code = code.replace(str(source) + "/", str(target) + "/")
+            if str(source) + "/" in code:
+                raise ValueError("compose retains a stock scratch mount")
         if relative == "run.sh":
             anchor = 'touch "$r/observations/qsa-layer5-moe-operands-enabled"'
             if code.count(anchor) != 1:
