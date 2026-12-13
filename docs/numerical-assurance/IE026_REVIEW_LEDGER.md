@@ -2561,3 +2561,11 @@ staged guard accepted the unchanged predecessor, no-op and candidate
 marker sets, and rejected an invalid mode and a modified rank plan.
 The failed arm restored and the retry uses fresh scratch and its own
 guarded lease.
+
+The [corrected serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer5-qkvz-live-noop.json)
+passed all six frozen responses and both rank decoder and GDN traces.
+Each rank computed and authenticated the canonical candidate in five
+waves without changing stock. The M2168 wave remained a stock bypass.
+The prepared focal route used 97,514,216 bytes per rank under the
+128 MiB workspace guard. Health and streaming smoke passed on the
+restored experimental endpoint before the candidate acquired its lease.
