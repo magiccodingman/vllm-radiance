@@ -2881,3 +2881,14 @@ plans. All six stock responses, both decoder traces and the GDN
 histories were preserved. The short-peer wave remained on stock. The
 candidate uses the same sealed inputs with only the layer-six
 projection mode changed.
+
+The [layer-six live QKVZ candidate](../../benchmarks/results/20261208-ie-026/a12-layer6-qkvz-candidate.json)
+matched the sealed canonical projection readbacks and cleared every
+observed downstream GDN block through decoder attention output in both
+matched repeats and on both ranks. The QKVZ digest is taken before
+substitution and therefore still records the stock difference. The
+frozen peer responses and the short-peer wire remained exact. All 32
+selected grouped focal scores still differed from solo. The first
+sampled decoder difference moved to layer-seven attention output.
+Full histories across layer-six MLP and layer-seven attention are
+needed before attributing that difference to the attention kernel.

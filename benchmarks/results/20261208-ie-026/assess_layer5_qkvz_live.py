@@ -95,9 +95,16 @@ def assess(run, control, proof, mode, *, layer=5):
             decoder_delta = {a["stage"]: len(compare_history(a, b, span=2164))
                              for a, b in zip(live[0], live[wave], strict=True)
                              if a["layer"] == layer and "history" in a}
-            downstream.append({"wave": wave, "rows": rows, "first_decoder_change_vs_control": first,
-                               "compared_gdn_blocks_vs_solo": gdn_delta,
-                               f"layer{layer}_decoder_blocks_vs_solo": decoder_delta})
+            detail = {"wave": wave, "rows": rows, "first_decoder_change_vs_control": first,
+                      "compared_gdn_blocks_vs_solo": gdn_delta,
+                      f"layer{layer}_decoder_blocks_vs_solo": decoder_delta}
+            if layer == 6:
+                detail["first_sampled_decoder_difference_vs_solo"] = next(
+                    ([a["layer"], a["stage"]] for a, b in zip(live[0], live[wave], strict=True)
+                     if a["row_sha256"] != b["row_sha256"]),
+                    None,
+                )
+            downstream.append(detail)
         if len(daemon) != len(SCHEDULE) or len(live) != len(SCHEDULE):
             raise ValueError("decoder trace has unexpected wave coverage")
         result["ranks"].append({"rank": rank, "readbacks": readbacks, "downstream": downstream})
