@@ -3962,3 +3962,11 @@ by 2,573 and 2,719 BF16 words. Single-row R4D matched every verifier
 word and preserved the serial logical state on both ranks. The next
 check is the live serial recurrence after fixing only the convolution.
 The experimental endpoint passed restoration and its lease was released.
+
+The [live layer-six convolution and recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer6-recurrent-native.json)
+matched the split-convolution outputs in serving. The effective entry
+state, normalized bias and gate operands matched on both ranks, while
+the recurrence output differed by 402 and 479 of 3,072 BF16 words.
+The native verifier row replayed exactly from the serial entry state,
+including its next-state update. Both guarded runs restored the
+experimental endpoint. Joint live parity remains open.
