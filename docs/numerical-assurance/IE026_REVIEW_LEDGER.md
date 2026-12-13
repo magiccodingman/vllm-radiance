@@ -3251,3 +3251,10 @@ This is a scheduling-gate failure and yields no complete candidate
 result. The original endpoint returned HTTP 200 and passed the
 restoration stream check. A fresh run uses the same sealed no-op
 source and strict schedule checks.
+
+The one complete matched grouped wave from that interrupted run
+has exact focal histories at both effective projections, the
+shared result, and the layer-eight MLP output on both ranks.
+The first remaining decoder trace difference is layer-nine
+attention output on both ranks. The repeated-wave result and
+the complete wire gate still require a successful run.
