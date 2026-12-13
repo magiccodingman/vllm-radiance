@@ -4056,3 +4056,10 @@ reproduced both stock modes on both ranks. Single-row R4D matched
 the verifier exactly and preserved the serial logical convolution
 state. The experimental endpoint passed restoration. A guarded live
 convolution-only run then began with paired recurrence observers.
+
+The [live layer-nine convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-live-conv.json)
+matched the verifier split output. Its recurrence inputs and effective
+entry state matched on both ranks, but native recurrence still differed
+by 522 and 627 of 3,072 BF16 words. The paired verifier preserved its
+frozen response, raw logits, decoder and GDN traces. Endpoint
+restoration passed, and the isolated recurrence replay was admitted.
