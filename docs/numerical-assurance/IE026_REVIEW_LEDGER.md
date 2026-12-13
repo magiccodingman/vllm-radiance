@@ -4213,3 +4213,15 @@ the verifier's output and next state starting from the serial entry.
 This repeats the previously verified convolution and recurrence
 mechanisms at a new layer. The combined live intervention and full
 logit parity remain separate gates.
+
+The [combined position-12 grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-joint-live.json)
+verifies recurrence and decoder parity through layer 12 on both ranks.
+Layer 13 is the first unequal decoder boundary and full logits still
+differ. The already collected successor taps in the same run show that
+layer 13 matches at GDN entry, QKVZ and B/A on both ranks and first
+differs at split convolution. Its history, weight and bias fingerprints
+match. Layer 14 still receives a different input. This narrows the
+next investigation to the same convolution family without another
+passive launch. A native arithmetic claim at layer 13 still requires
+the consumed current operand. The joint run restored the original
+experimental endpoint and released the lease.
