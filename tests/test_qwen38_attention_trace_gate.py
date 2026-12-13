@@ -619,3 +619,45 @@ class PacketRolloverTests(unittest.TestCase):
             frames[1]["state"][phase]["read_slot"] = 11
         with self.assertRaisesRegex(ValueError, "native slot selection"):
             bind(frames, events, 0, "mtp")
+
+
+class HoldoutAttentionSuccessorTests(unittest.TestCase):
+    def test_detects_core_difference_and_rejects_changed_reference(self):
+        from assess_qwen38_holdout_attention_successor import assess
+
+        with TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root, serial, verifier = (base / name for name in ("live", "serial", "verifier"))
+            root.mkdir()
+            (root / "exit-status.txt").write_text("0\n")
+            (root / "restored-stream.json").write_text(json.dumps(
+                dict(done=True, finish_events=1, content_chunks=2)))
+            for mode, frozen, packet in (("control", serial, [12]), ("mtp", verifier, [12, 13, 14, 15])):
+                live = root / "capture" / mode
+                archived = frozen / "capture" / mode
+                live.mkdir(parents=True)
+                archived.mkdir(parents=True)
+                for path in (root, frozen):
+                    (path / f"{mode}.json").write_text(json.dumps(dict(mode=mode)))
+                for rank in (0, 1):
+                    frame = dict(rank=rank, step=1, positions=packet, embedding=["embedding"] * len(packet),
+                                 layers={str(i): ["same" if i < 15 else mode] * len(packet)
+                                         for i in range(64)})
+                    for path in (live, archived):
+                        (path / f"rank{rank}.jsonl").write_text(json.dumps(dict(rank=rank)))
+                        (path / f"layers-rank{rank}.jsonl").write_text(json.dumps(frame))
+                    stages = {site: dict(inputs=["same"], output=["same" if site == "qkv" else mode])
+                              for site in ("qkv", "core", "output")}
+                    stages["core"]["cache"] = dict(length=13, keys="same", values="same", scales=[1, 1])
+                    (live / f"attention12-layer15-rank{rank}.jsonl").write_text(json.dumps(
+                        dict(rank=rank, role=mode, packet=packet, stages=stages)))
+
+            report = assess(root, serial, verifier, 15)
+            for row in report["ranks"]:
+                self.assertEqual(row["attention"]["qkv"], dict(inputs=True, output=True))
+                self.assertEqual(row["attention"]["core"], dict(inputs=True, output=False))
+                self.assertTrue(all(row["cache"].values()))
+
+            (root / "capture/mtp/layers-rank1.jsonl").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "mtp frozen trace changed"):
+                assess(root, serial, verifier, 15)
