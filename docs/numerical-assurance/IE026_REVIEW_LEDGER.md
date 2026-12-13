@@ -25,6 +25,15 @@ profile ran all 32 registered entries at
 `fde9598936e55c3baf3d3b298bcad27abe731281`, including the new
 attention evidence and certified admission cases.
 
+The current cross-generation checkpoint is [IE-026-R62](https://docs.google.com/document/d/1HvrbDoF_HIVhlDLeleETstlYsvhJknEU/edit).
+The Qwen3.8 held-out position-12 [joint live trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-joint-live.json)
+matches through layer 8 and still differs at layer 9 and full logits.
+The [layer-nine native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-native-conv.json)
+qualifies the isolated convolution correction. [Paired capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-10-operands.json)
+shows that layer 10 receives a different current operand. The packaged
+backend still requires its own peer, marked speculation, and cache
+producer evidence.
+
 A verified cell covers only the named image, descriptors, geometry,
 and reference. Record failures, admission limitations, and untested
 cells explicitly in the management handoff.
