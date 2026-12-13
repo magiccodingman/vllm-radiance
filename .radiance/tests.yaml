@@ -210,7 +210,11 @@ tests:
   command: >-
     python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_assess_qwen4_prefill_boundary.py &&
     python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_hc_readback.py &&
-    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_grouped_wire_comparison.py
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_grouped_wire_comparison.py &&
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_layer5_staged_live.py &&
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_stage_layer5_staged_candidate.py &&
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_assess_layer5_gdn_history.py &&
+    python -m unittest discover -s benchmarks/results/20261208-ie-026 -p test_layer5_first_logits.py
   automatic: true
   ci: true
   description: Check actual mixed-wave geometry, rank agreement and HC projection operand custody.
