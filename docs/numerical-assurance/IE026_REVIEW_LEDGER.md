@@ -2610,3 +2610,16 @@ combine output differed in 28. This is the same operation family as the
 layer-five attention HC-up witness, with a distinct checkpoint weight
 and authenticated packed operands. The next replay uses this new
 descriptor as a held-out case for the existing exact operator.
+
+The [layer-five MLP checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-certified.json)
+reproduced all six stock packed histories on both ranks. The partitioned
+exact operator matched the full focal outputs across the two primary
+geometries and the full packed outputs under row reversal. Each rank
+matched all 1,110 disputed coordinates and 64 additional independent
+checks, with zero mismatches at either geometry. The replay restored
+the experimental endpoint and released its lease. The
+[live MLP stager](../../benchmarks/results/20261208-ie-026/stage_layer5_mlp_live_run.py)
+reuses the staged HC-up implementation for a distinct MLP reference
+and preserves the existing layer-five attention hook. Its serving
+no-op must reproduce the full packed exact reference and preserve the
+frozen wire before substitution.

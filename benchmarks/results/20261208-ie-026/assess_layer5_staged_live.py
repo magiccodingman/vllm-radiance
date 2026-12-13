@@ -30,16 +30,24 @@ def compare_wires(run, frozen, mode):
     return changes
 
 
-def assess(run, frozen, mode):
+def assess(run, frozen, mode, *, site="attention", reference_hash=None):
     observations = run / "observations"
-    expected = observations / "layer5-staged-reference.json"
+    prefix = "layer5-staged" if site == "attention" else "layer5-mlp-staged"
+    expected = observations / f"{prefix}-reference.json"
+    if site == "mlp" and not reference_hash:
+        raise ValueError("missing sealed MLP HC-up reference identity")
+    reference = {"expected_sha256": reference_hash} if reference_hash else {}
+    admissible_changes = {
+        "attention": ("entry",),
+        "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
+    }
     report = {"run": run.name, "frozen": frozen.name, "mode": mode,
               "wires": compare_wires(run, frozen, mode), "ranks": []}
     for rank in (0, 1):
-        receipts = sorted(observations.glob(f"layer5-staged-rank{rank}-*.json"))
+        receipts = sorted(observations.glob(f"{prefix}-rank{rank}-*.json"))
         if len(receipts) != len(SCHEDULE):
             raise ValueError(f"incomplete staged receipt set for rank {rank}")
-        name = f"attention-family-layer5-rank-{rank}.jsonl"
+        name = f"{site}-family-layer5-rank-{rank}.jsonl"
         current, stock = [groups(read_lines(root, name), 6)
                           for root in (run, frozen)]
         name = f"mixed-boundary-rank-{rank}.jsonl"
@@ -60,7 +68,7 @@ def assess(run, frozen, mode):
                 if event["packed_before"] != event["packed_after"]:
                     raise ValueError("short-peer packed bypass changed")
             else:
-                _, plan, check = read_reference(expected, rank, rows, start)
+                _, plan, check = read_reference(expected, rank, rows, start, **reference)
                 focal = check["focal_candidate_sha256"] if mode == "candidate" else plan["gate_sha256"]
                 if (event["candidate"] != check["packed_candidate_sha256"]
                         or event["stock_focal"] != plan["gate_sha256"]
@@ -77,7 +85,7 @@ def assess(run, frozen, mode):
                 if key != (after["layer"], after["stage"]):
                     raise ValueError("decoder operation order changed")
                 if before != after:
-                    if status != "candidate" or key[0] < 5 or key == (5, "entry"):
+                    if status != "candidate" or key[0] < 5 or (key[0] == 5 and key[1] in admissible_changes[site]):
                         raise ValueError(f"frozen decoder control changed at {key}")
                     if first_change is None:
                         first_change = key
@@ -107,5 +115,8 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
+    parser.add_argument("--site", choices=("attention", "mlp"), default="attention")
+    parser.add_argument("--reference-sha256")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen, args.mode), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,
+                            reference_hash=args.reference_sha256), indent=2))

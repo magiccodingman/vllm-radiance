@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from layer5_staged_live import read_reference
-from stage_layer5_staged_live import ANCHOR, stage
+from stage_layer5_staged_live import ANCHOR, HOOK, stage
 
 
 class LayerFiveStagedTest(unittest.TestCase):
@@ -35,6 +35,14 @@ class LayerFiveStagedTest(unittest.TestCase):
             rendered = stage(source)
         self.assertIn(ANCHOR + '            if mlp_history_layer == 5 and history_site == "attention":', rendered)
         self.assertEqual(rendered.count("from layer5_staged_live import apply"), 1)
+
+    def test_mlp_stage_preserves_existing_attention_hook(self):
+        source = ("def operation():\n    if True:\n        if True:\n" + ANCHOR + HOOK).encode()
+        with patch("stage_layer5_staged_live.ATTENTION_STAGED", sha256(source).hexdigest()):
+            result = stage(source, mlp=True)
+        self.assertIn(HOOK, result)
+        self.assertIn('history_site == "mlp"', result)
+        self.assertIn('mlp_history_positions, site="mlp")', result)
 
 
 if __name__ == "__main__":

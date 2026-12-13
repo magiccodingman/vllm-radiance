@@ -1462,3 +1462,15 @@ Across matched cells, staged eager used 38–41% of partitioned eager time
 and was 17–19× slower than stock. M2168 used a freshly computed partitioned
 reference for its own inputs. The paired M2164/M2292 reference still
 defines the cross-geometry equality check for the shared focal operands.
+
+### Held-out layer-five MLP HyperConnection up projection
+
+On authentic M2164 and M2292 captures, the existing partitioned exact
+operator matched across focal placement and passed the independent
+rounding panel on both ai-deploy R9700s. Median isolated eager GPU
+time was 6.91–7.37 ms for partitioned exact versus 0.155–0.166 ms
+for paired stock. The new MLP descriptor extends the reference
+evidence to a separate checkpoint weight. These timings exclude
+end-to-end serving and do not establish the cost of the lower-cost
+staged MLP route.
+[Receipt](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-certified.json)

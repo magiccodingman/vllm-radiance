@@ -10,11 +10,11 @@ RECEIPT = "c245039988bd3583c1380e98a6cc1f18885642b66598876616fd8b927c8159f2"
 SHAPES = ((2164, 0), (2168, 4), (2292, 128))
 
 
-def read_reference(path, rank, rows, start):
+def read_reference(path, rank, rows, start, *, expected_sha256=RECEIPT):
     if path.stat().st_size > 2 * 1024**2:
         raise ValueError("oversized HC-up reference receipt")
     raw = path.read_bytes()
-    if sha256(raw).hexdigest() != RECEIPT:
+    if sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("layer-five HC-up reference identity changed")
     refs = json.loads(raw)["ranks"]
     reference = next(r for r in refs if r["rank"] == rank)
@@ -25,12 +25,21 @@ def read_reference(path, rank, rows, start):
     return reference["weight_sha256"], plan, check
 
 
-def apply(lowrank, gate, weight, positions):
-    mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_STAGED")
+def apply(lowrank, gate, weight, positions, *, site="attention"):
+    if site == "attention":
+        prefix = "layer5-staged"
+        mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_STAGED")
+        reference_hash = RECEIPT
+    elif site == "mlp":
+        prefix = "layer5-mlp-staged"
+        mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED")
+        reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_REFERENCE")
+    else:
+        raise ValueError("unsupported layer-five HC-up site")
     if not mode:
         return
-    if mode not in ("noop", "candidate"):
-        raise ValueError("invalid layer-five diagnostic mode")
+    if mode not in ("noop", "candidate") or not reference_hash or len(reference_hash) != 64:
+        raise ValueError("invalid layer-five diagnostic mode or reference identity")
 
     import torch
     from ie026_qwen4_prefill_boundary import focal_prefill_start, mix_digest
@@ -53,7 +62,7 @@ def apply(lowrank, gate, weight, positions):
     start = focal_prefill_start(positions, rows)
     if (rows, start) not in SHAPES:
         raise ValueError("unexpected layer-five focal placement")
-    event = len(list(root.glob(f"layer5-staged-rank{rank}-*.json")))
+    event = len(list(root.glob(f"{prefix}-rank{rank}-*.json")))
     if event >= 6:
         raise ValueError("layer-five trial exceeds the six permitted waves")
     record = dict(rank=rank, event=event, rows=rows, start=start, mode=mode,
@@ -61,8 +70,8 @@ def apply(lowrank, gate, weight, positions):
     if rows == 2168:
         record["packed_before"] = record["packed_after"] = mix_digest(gate)
     else:
-        weight_hash, plan, check = read_reference(root / "layer5-staged-reference.json",
-                                                  rank, rows, start)
+        weight_hash, plan, check = read_reference(root / f"{prefix}-reference.json", rank, rows, start,
+                                                  expected_sha256=reference_hash)
         end = start + plan["span"]
         focal = gate[start:end]
         if (mix_digest(lowrank) != plan["input_sha256"] or mix_digest(weight) != weight_hash
@@ -90,5 +99,5 @@ def apply(lowrank, gate, weight, positions):
             raise ValueError("layer-five focal readback or peer rows changed")
         record.update(candidate=packed, focal_after=readback, peers=peers,
                       stock_focal=plan["gate_sha256"], workspace_bytes=operation.workspace_bytes)
-    with (root / f"layer5-staged-rank{rank}-{event}.json").open("x") as out:
+    with (root / f"{prefix}-rank{rank}-{event}.json").open("x") as out:
         json.dump(record, out)
