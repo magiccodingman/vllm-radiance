@@ -4000,3 +4000,12 @@ every verifier value and preserved the serial logical convolution state
 on both GPUs. This qualifies the isolated candidate on the authenticated
 row. Live recurrence and decoder parity remain open. The experimental
 endpoint was restored and the lease was released.
+
+The [live layer-eight convolution intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-live-conv.json)
+matched the verifier convolution and preserved the preceding corrected
+decoder layers. Both unmarked controls matched the stock wire. The
+recurrence inputs and effective entry state matched on both ranks,
+yet the native outputs differed by 509 and 685 of 3,072 BF16 words.
+The normalized bias had the same values with different storage dtypes.
+This isolates a recurrence mismatch after the convolution correction.
+The original experimental endpoint passed its restoration checks.
