@@ -40,6 +40,29 @@ class CandidateStagingTest(unittest.TestCase):
         self.assertFalse((self.target / "analysis").exists())
         self.assertFalse((self.target / "exit-status.txt").exists())
 
+    def test_mlp_candidate_preserves_the_prior_attention_mode(self):
+        target = self.target.parent / "ie026-a12-layer5-mlp-candidate-fixture"
+        target.mkdir()
+        (self.noop / "restored-stream.json").write_text("{}")
+        assessment = self.noop / "analysis/noop-assessment.json"
+        result = json.loads(assessment.read_text())
+        compose = self.noop / "target/compose.yml"
+        compose.write_text(f"container_name: {self.noop.name}-target\n"
+                           "RADIANCE_DIAGNOSTIC_LAYER5_STAGED: candidate\n"
+                           "RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED: noop\n")
+        (self.noop / "target/inputs.sha256").write_text("".join(
+            f"{digest(path)}  {path}\n" for path in (self.noop / "run.sh", compose)
+        ))
+        with self.assertRaisesRegex(ValueError, "assessment identity"):
+            stage(self.noop, target, site="mlp")
+        self.assertFalse(list(target.iterdir()))
+        result["site"] = "mlp"
+        assessment.write_text(json.dumps(result))
+        stage(self.noop, target, site="mlp")
+        rendered = (target / "target/compose.yml").read_text()
+        self.assertIn("RADIANCE_DIAGNOSTIC_LAYER5_STAGED: candidate", rendered)
+        self.assertIn("RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED: candidate", rendered)
+
     def test_noncanonical_input_path_is_rejected_before_copy(self):
         source = self.noop / ".." / self.noop.name / "run.sh"
         (self.noop / "target/inputs.sha256").write_text(f"{digest(source)}  {source}\n")

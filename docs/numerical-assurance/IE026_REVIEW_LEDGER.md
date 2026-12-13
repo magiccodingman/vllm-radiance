@@ -2623,3 +2623,12 @@ reuses the staged HC-up implementation for a distinct MLP reference
 and preserves the existing layer-five attention hook. Its serving
 no-op must reproduce the full packed exact reference and preserve the
 frozen wire before substitution.
+
+The shared [staged HC-up assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_staged_live.py)
+now admits the MLP witness separately from attention. It requires the
+sealed MLP reference, unchanged upstream GDN evidence, complete MLP
+combine history, exact peer responses, and the short-peer bypass. The
+[candidate stager](../../benchmarks/results/20261208-ie-026/stage_layer5_staged_candidate.py)
+requires complete no-op readbacks and restored streaming evidence and
+changes only the MLP mode after the prior attention mode is sealed.
+The CPU PR plan passed all 44 entries.

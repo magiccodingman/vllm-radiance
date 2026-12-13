@@ -41,12 +41,16 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "attention": ("entry",),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
     }
-    report = {"run": run.name, "frozen": frozen.name, "mode": mode,
+    report = {"run": run.name, "frozen": frozen.name, "mode": mode, "site": site,
               "wires": compare_wires(run, frozen, mode), "ranks": []}
     for rank in (0, 1):
         receipts = sorted(observations.glob(f"{prefix}-rank{rank}-*.json"))
         if len(receipts) != len(SCHEDULE):
             raise ValueError(f"incomplete staged receipt set for rank {rank}")
+        if site == "mlp":
+            gdn = f"layer5-mixed-gdn-rank-{rank}.jsonl"
+            if read_lines(run, gdn) != read_lines(frozen, gdn):
+                raise ValueError("MLP intervention changed the upstream layer-five GDN trace")
         name = f"{site}-family-layer5-rank-{rank}.jsonl"
         current, stock = [groups(read_lines(root, name), 6)
                           for root in (run, frozen)]
@@ -74,6 +78,11 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                         or event["stock_focal"] != plan["gate_sha256"]
                         or event["focal_after"] != focal or event["workspace_bytes"] > 48 << 20):
                     raise ValueError("staged receipt failed sealed reference or workspace check")
+            expected_stages = ("combine-combined", "combine-normalized", "combine-down",
+                               "combine-silu", "combine-up", "combine-output")
+            if site == "mlp" and (tuple(row["stage"] for row in baseline) != expected_stages
+                                  or tuple(row["stage"] for row in history) != expected_stages):
+                raise ValueError("MLP combine stage sequence differs")
             deltas = {a["stage"]: len(compare_history(a, b, span=2164))
                       for a, b in zip(baseline, history, strict=True)}
             downstream = deltas.pop("combine-output")
