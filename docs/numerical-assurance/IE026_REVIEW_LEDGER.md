@@ -2201,3 +2201,24 @@ the layer-three MLP HyperConnection up projection. Reuse the
 existing inter-layer observer to compare full histories before
 assigning the dense discrepancy to an independent layer-four
 GDN operation.
+
+The [dense inter-layer handoff](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-4-handoff.json)
+preserved all six wires and 1,680 original decoder records per
+rank. Both primary waves first differ at layer-three MLP input
+when full histories are compared. The MLP HyperConnection
+matches through SiLU and differs in all 34 blocks at its up
+projection. Layer four already receives unequal history.
+The current SiLU blocks differ from every corresponding block
+in the archived certified-lane witness, so only the method and
+checkpoint weight apply. Exact integer rounding of the first
+128 focal output rows found 58 disputed words per rank, with 35
+matching solo, 20 matching mixed and three matching neither.
+
+The [full native replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-mlp-full-reference.json)
+reproduced all 34 stock blocks in all six waves per rank and
+adjudicated 1,066 disputed coordinates across the matched
+placements. The exact correction required 549 updates at M2164
+and 555 at M2292 and gave the same full digest on both ranks.
+M2168 reproduced its own stock history and remains held out.
+Live readback at the MoE input and downstream score parity
+remain separate gates.
