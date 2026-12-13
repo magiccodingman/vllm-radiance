@@ -3954,3 +3954,11 @@ A combined operand capture can test all eligible convolution sites in
 one pass. Claims about recurrence and later decoder boundaries still
 require their own matched operands. The experimental endpoint was
 restored and the lease was released.
+
+The [layer-six native split-convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer6-native-conv.json)
+preserved both frozen traces and authenticated the verifier recurrence
+capture. With identical consumed operands the stock outputs differed
+by 2,573 and 2,719 BF16 words. Single-row R4D matched every verifier
+word and preserved the serial logical state on both ranks. The next
+check is the live serial recurrence after fixing only the convolution.
+The experimental endpoint passed restoration and its lease was released.
