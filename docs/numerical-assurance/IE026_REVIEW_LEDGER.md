@@ -3362,3 +3362,9 @@ and [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer10-moe
 reproduced equal-input divergence in the router and shared-down
 projection. The scalar gate was stock-invariant in this witness.
 The bounded plans cover both affected projections at M2164 and M2292.
+
+The [layer-ten joint MoE candidate](../../benchmarks/results/20261208-ie-026/a12-layer10-moe-candidate.json)
+equalized both effective projections, the shared and combined expert
+outputs, and the final MLP output in both matched repeats on both ranks.
+The sealed readbacks and six frozen response controls passed. The first
+remaining sampled decoder difference is layer-eleven attention output.
