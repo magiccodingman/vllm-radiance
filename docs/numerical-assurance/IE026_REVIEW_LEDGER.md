@@ -3406,3 +3406,15 @@ diagnostic limit and restored the endpoint. The retry checks the
 count before allocating indices and permits up to 4,096 coordinates
 for this site alone (`e0c5edbb`). The original replay and restoration
 logs remain in their own scratch directory.
+
+The [bounded retry](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json)
+reproduced the six stock observations per rank. The exact comparator
+matched across both layouts and row permutation. Independent checks
+covered 2,519 disputed and 64 held-out words per rank and layout.
+The [live no-op](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-noop.json)
+preserved all six responses and the frozen QSA evidence. The
+[serving substitution](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-candidate.json)
+made the full MLP input exact in both grouped repeats on both ranks.
+The first remaining full-history difference is at the MoE output.
+This is a separate equal-input mismatch and leaves end-to-end
+serving parity open.
