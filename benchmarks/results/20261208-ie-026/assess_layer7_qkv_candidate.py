@@ -38,6 +38,10 @@ def assess(run, frozen):
         after = panel(run, rank, "mixed-boundary", 280)
         qsa_before = panel(frozen, rank, "qsa-family-layer7", len(FUSED))
         qsa_after = panel(run, rank, "qsa-family-layer7", len(FUSED))
+        if (after[0] != after[1] or after[0] != after[2] or after[4] != after[5]
+                or qsa_after[0] != qsa_after[1] or qsa_after[0] != qsa_after[2]
+                or qsa_after[4] != qsa_after[5]):
+            raise ValueError(f"Within-geometry candidate traces changed on rank {rank}")
         cases = []
         for wave, (a, b, q0, q1, rows) in enumerate(zip(
             before, after, qsa_before, qsa_after, ROWS, strict=True
@@ -69,10 +73,15 @@ def assess(run, frozen):
             )
             cases.append({"wave": wave, "qsa_changed_blocks": diffs, "first_later_sampled_boundary": later})
         ranks[str(rank)] = {"readbacks": len(reads), "primary_mixed": cases}
+    if (any(response(run, wave) != response(run, 0) for wave in (1, 2))
+            or response(run, 4) != response(run, 5)):
+        raise ValueError("Within-geometry candidate responses changed")
     wires = [
         {"wave": i,
          "peer": comparisons([(response(frozen, i)["peer"], response(run, i)["peer"])])[0],
-         "focal": comparisons([(response(run, 0)["focal"], response(run, i)["focal"])])[0]}
+         "focal": comparisons([(response(run, 0)["focal"], response(run, i)["focal"])])[0],
+         "frozen_focal": comparisons([(response(frozen, 0)["focal"], response(frozen, i)["focal"])])[0],
+         "candidate_vs_frozen": comparisons([(response(frozen, i)["focal"], response(run, i)["focal"])])[0]}
         for i in (4, 5)
     ]
     for wave in wires:
