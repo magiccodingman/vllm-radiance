@@ -658,6 +658,20 @@ class HoldoutAttentionSuccessorTests(unittest.TestCase):
                 self.assertEqual(row["attention"]["core"], dict(inputs=True, output=False))
                 self.assertTrue(all(row["cache"].values()))
 
+            for rank in (0, 1):
+                path = root / "capture" / "mtp" / f"attention12-layer15-rank{rank}.jsonl"
+                receipt = json.loads(path.read_text())
+                receipt["stages"]["core"]["paged"] = ["control"]
+                path.write_text(json.dumps(receipt))
+            shadow = assess(root, serial, verifier, 15, paged_shadow=True)
+            self.assertTrue(all(row["paged_shadow"]["matches_serial"] for row in shadow["ranks"]))
+            self.assertFalse(any(row["paged_shadow"]["matches_verifier"] for row in shadow["ranks"]))
+
+            receipt["stages"]["core"]["cache"]["keys"] = "changed"
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "paged shadow inputs or logical cache differ"):
+                assess(root, serial, verifier, 15, paged_shadow=True)
+
             (root / "capture/mtp/layers-rank1.jsonl").write_text("{}")
             with self.assertRaisesRegex(ValueError, "mtp frozen trace changed"):
                 assess(root, serial, verifier, 15)
