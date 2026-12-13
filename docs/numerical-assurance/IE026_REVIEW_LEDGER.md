@@ -2919,3 +2919,10 @@ and after row permutation. It passed 1,728 disputed and 64 held-out
 integer checks per rank and geometry. The existing staged helper now
 accepts the independently sealed MLP site alongside the already tested
 layer-six attention site.
+
+The [layer-six MLP HC-up serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-up-noop.json)
+passed the sealed candidate and stock readbacks for both matched
+geometries, with stock preserved for the short-peer wave. All six
+responses, the decoder evidence, the upstream GDN history, and the
+prior QKVZ readbacks remained exact. The focal-only MLP intervention
+is now admissible under the same frozen controls.

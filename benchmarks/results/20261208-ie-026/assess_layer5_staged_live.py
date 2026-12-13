@@ -20,7 +20,7 @@ def compare_wires(run, frozen, mode):
         path = Path(arm) / f"{repeat}.json"
         current, stock = [json.loads((root / path).read_bytes()) for root in (run, frozen)]
         if mode == "noop" or rows == 2168:
-            if current != stock:
+            if (run / path).read_bytes() != (frozen / path).read_bytes():
                 raise ValueError(f"frozen wire changed at wave {wave}")
         if "peer" in stock and current["peer"] != stock["peer"]:
             raise ValueError(f"peer response changed at wave {wave}")
@@ -58,6 +58,11 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             gdn = f"layer5-mixed-gdn-rank-{rank}.jsonl"
             if read_lines(run, gdn) != read_lines(frozen, gdn):
                 raise ValueError("MLP intervention changed the upstream layer-five GDN trace")
+        if site == "layer6-mlp":
+            for stem in ("layer6-mixed-gdn", "layer6-gdn-qkvz-intervention"):
+                name = f"{stem}-rank-{rank}.jsonl"
+                if read_lines(run, name) != read_lines(frozen, name):
+                    raise ValueError("MLP intervention changed the qualified upstream GDN evidence")
         name = f"{family}-family-layer{layer}-rank-{rank}.jsonl"
         current, stock = [groups(read_lines(root, name), panel_width)
                           for root in (run, frozen)]
@@ -116,7 +121,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["first_decoder_history_difference_vs_solo"] = next(
                 (key for key, count in cross_placement.items() if count), None
             )
-            if site == "layer6-attention":
+            if layer == 6:
                 event["first_sampled_decoder_difference_vs_solo"] = next(
                     (f'{solo["layer"]}:{solo["stage"]}'
                      for solo, mixed in zip(decoder[0], decoder[wave], strict=True)
