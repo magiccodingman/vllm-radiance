@@ -51,15 +51,16 @@ def assess(run, reference, *, layer=5, retain_qkvz=False):
                 trace = f"{stem}-rank-{rank}.jsonl"
                 if read_lines(run, trace) != read_lines(reference, trace):
                     raise ValueError("layer-ten observer changed preceding layer-nine evidence")
-            comparable = [
-                {key: value for key, value in row.items() if key != "history"}
-                if row["layer"] == 10 else row for row in live
-            ]
+            if not retain_qkvz:
+                comparable = [
+                    {key: value for key, value in row.items() if key != "history"}
+                    if row["layer"] == 10 else row for row in live
+                ]
         if comparable != probe_off:
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
         events = read_lines(run, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl")
-        if layer == 9 and retain_qkvz:
+        if layer in (9, 10) and retain_qkvz:
             raw_free = [{key: value for key, value in row.items() if key not in ("operand", "focal_start")}
                         for row in events]
             if raw_free != read_lines(reference, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl"):
