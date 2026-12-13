@@ -17,6 +17,29 @@ ITERATION = re.compile(
     r"iteration elapsed time: ([\d.]+) ms( \(dummy\))?,"
 )
 
+SPLIT = re.compile(
+    r"Radiance split iteration\((\d+)\): target=([\d.]+) ms, "
+    r"sample_and_draft=([\d.]+) ms, full=([\d.]+) ms"
+)
+
+
+def apply_splits(log, groups):
+    parts = {}
+    for match in SPLIT.finditer(log):
+        index = int(match[1])
+        target, sample_and_draft, full = map(float, match.groups()[1:])
+        if index in parts or min(target, sample_and_draft) <= 0 or abs(target + sample_and_draft - full) > 0.02:
+            raise ValueError(f"Invalid phase split for iteration {index}")
+        parts[index] = (target, sample_and_draft, full)
+    for group in groups:
+        for row in group:
+            target, sample_and_draft, full = parts.pop(row["index"])
+            if abs(full - row["elapsed_ms"]) > 0.02:
+                raise ValueError(f"Phase split disagrees with full timer at iteration {row['index']}")
+            row.update(target_ms=target, sample_and_draft_ms=sample_and_draft)
+    if parts:
+        raise ValueError("Phase split records without matching worker iterations")
+
 
 def decode_groups(log):
     groups = []
@@ -40,12 +63,14 @@ def decode_groups(log):
     return groups
 
 
-def assess(run, archive):
+def assess(run, archive, *, split=False):
     arms = {}
     for arm in ("a1", "a2"):
         directory = run / arm
         log = (directory / "server.log").read_bytes()
         groups = decode_groups(log.decode())
+        if split:
+            apply_splits(log.decode(), groups)
         rows = []
         for repeat in (1, 2):
             name = f"2048-c1-r{repeat}.json"
@@ -62,6 +87,8 @@ def assess(run, archive):
                 "server_phases": phases,
                 "observed_four_token_iterations": iterations,
                 "median_iteration_ms": median(i["elapsed_ms"] for i in iterations),
+                **({f"median_{phase}_ms": median(i[f"{phase}_ms"] for i in iterations)
+                    for phase in ("target", "sample_and_draft")} if split else {}),
             })
         arms[arm] = {"server_log_sha256": hashlib.sha256(log).hexdigest(), "waves": rows}
     return {"run": run.name, "archive": archive.name, "arms": arms}
@@ -71,8 +98,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--split", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.archive), indent=2))
+    print(json.dumps(assess(args.run, args.archive, split=args.split), indent=2))
 
 
 if __name__ == "__main__":

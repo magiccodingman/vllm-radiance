@@ -1275,3 +1275,26 @@ extra event against the original two-event span.
 
 [Iteration receipt](../../benchmarks/results/20261208-ie-026/a12-stock-iteration-timing.json)
 and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_iteration_timing.py).
+
+### One additional stream event localized the decode gap to target execution
+
+The historical image reproduced both modes with a source-fingerprinted,
+read-only diagnostic overlay adding one event when target execution
+returns. The grader joins records by worker iteration index and
+checks each split against the original full event interval.
+
+| Session | Decode TPS | Median target span | Median sampling/draft span |
+| --- | ---: | ---: | ---: |
+| A1 slow | 115.47–117.03 | 27.53–27.60 ms | 3.314 ms |
+| A2 fast | 155.14–158.82 | 16.23–16.37 ms | 3.326–3.327 ms |
+
+The target span accounts for the approximately 11.3 ms gap for
+the first matched measured pair. Prompt and output IDs matched
+for both pairs. The second pair differed in speculative counters.
+The target interval includes host submission and can include
+collective time. The observation still needs a target-internal
+split to distinguish graph replay and device work from host
+Engram retrieval and submission delay.
+
+[Phase receipt](../../benchmarks/results/20261208-ie-026/a12-stock-phase-split.json)
+and [diagnostic overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-phase-split.patch).
