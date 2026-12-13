@@ -3057,3 +3057,12 @@ repeats passed. Focal tokens, text and finish reason matched, but all
 difference increased from 0.0003211 to 0.0010499 on this panel.
 The result isolates the QKV cause for this attention site and leaves
 end-to-end score parity open.
+
+The [layer-seven MLP HyperConnection capture](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hc-capture.json)
+preserved all six wires and the frozen decoder and QSA records.
+Combine, normalization, down projection and SiLU matched across
+M2164 and M2292 on both ranks. Up projection was first to differ in
+all 34 focal blocks, with 32 blocks still differing at MLP input.
+This adds a distinct MLP checkpoint descriptor to the existing
+HC-up failure family. The retained operands support independent
+checkpoint-backed replay before any live substitution.
