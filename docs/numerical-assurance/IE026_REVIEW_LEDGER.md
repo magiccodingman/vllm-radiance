@@ -3241,3 +3241,13 @@ reproduced all captured stock projection cases on both ranks. The
 bounded exact plans cover the router and shared-expert down
 projection at both matched geometries. The scalar gate was
 stock-invariant, so it needs no substitution for this witness.
+
+The first layer-eight joint candidate stopped on the final grouped
+submission. The retained layer-two observer saw 2164 rows where
+the frozen schedule requires 2292, before the corresponding
+layer-eight intervention. Eight readbacks per rank were retained
+from the three solo waves and the first matched grouped wave.
+This is a scheduling-gate failure and yields no complete candidate
+result. The original endpoint returned HTTP 200 and passed the
+restoration stream check. A fresh run uses the same sealed no-op
+source and strict schedule checks.
