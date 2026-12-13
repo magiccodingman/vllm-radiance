@@ -14,8 +14,9 @@ from assess_qwen38_holdout_recurrent import compare, load
 
 def grade(root, reference, layer=2):
     result = grade_convolution(root, reference, layer=layer, reuse_verifier=True)
-    archived = (json.loads((reference / "layer4-assessment.json").read_text())
-                if layer == 4 else None)
+    archive_name = {4: "layer4-assessment.json", 5: "layer5-grade.json"}.get(layer)
+    archived = json.loads((reference / archive_name).read_text()) if archive_name else None
+    archive_rows = archived["rows" if layer == 4 else "ranks"] if archived else ()
     for row in result["ranks"]:
         rank = row["rank"]
         position = row["position"]
@@ -34,10 +35,19 @@ def grade(root, reference, layer=2):
         serial = load(root, root, "control", rank, layer=layer)
         path = root / "capture" / "control" / f"rec12-control-rank{rank}.pt"
         row["serial_recurrence_capture_sha256"] = sha256(path.read_bytes()).hexdigest()
+        if layer == 5:
+            from assess_qwen38_holdout_gdn0 import selected_sites
+
+            record = json.loads((root / "capture" / "control" / f"norm12-l5-applied-rank{rank}.json").read_text())
+            target = selected_sites(rows(reference, "mtp", rank, layer=5)[1], position)
+            require(record == {"rank": rank, "layer": 5, "position": position,
+                               "output": target["input"][0], "residual_exact": True}
+                    and row["stages_exact_to_mtp"]["input"], "normalization intervention did not reach the GDN input")
+            row["canonical_normalization_verified"] = True
         if archived is not None:
             verifier = load(reference, reference, "mtp", rank, layer=layer)
             private = reference / "capture" / "mtp" / f"rec12-mtp-rank{rank}.pt"
-            captured = archived["rows"][rank]
+            captured = archive_rows[rank]
             require(captured["rank"] == rank and archived["frozen_trace_exact"]
                     and captured["verifier_recurrence_capture"] == sha256(private.read_bytes()).hexdigest(),
                     "verifier state changed since frozen trace validation")
@@ -49,5 +59,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "reference"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
