@@ -33,9 +33,8 @@ def check_dispatch_scope():
         experts_per_token=8, moe_parallel_config=SimpleNamespace(tp_size=2),
         is_lora_enabled=False,
     )
-    config = SimpleNamespace(model_config=SimpleNamespace(
-        hf_config=SimpleNamespace(model_type="qwen3_5_moe"),
-    ))
+    model = SimpleNamespace(model_type="qwen3_5_moe")
+    config = SimpleNamespace(model_config=SimpleNamespace(hf_config=model))
     dispatch = quark_moe._radiance_quark_mxfp4_moe
     with patch.dict("os.environ", {"RADIANCE_QUARK_MXFP4_MOE": "1"}), patch.object(
         quark_moe.current_platform, "is_rocm", return_value=True,
@@ -43,6 +42,11 @@ def check_dispatch_scope():
         experts, "_radiance_rdna4_w4a16_enabled", return_value=True,
     ):
         assert dispatch(moe)
+        # vLLM loads Qwen4 checkpoints (config model_type qwen4_moe) as qwen4_exp.
+        for model_type, supported in (("qwen4_exp", True), ("qwen4_moe", False), ("qwen3_moe", False)):
+            model.model_type = model_type
+            assert dispatch(moe) is supported, model_type
+        model.model_type = "qwen3_5_moe"
         for changes in (
             {"activation": MoEActivation.SWIGLUOAI},
             {"moe_backend": "triton"},
