@@ -39,6 +39,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer6-mlp": ("layer6-mlp-staged", 6, "mlp", 6),
         "layer7-attention": ("layer7-attention-staged", 7, "attention", 9),
         "layer8-attention": ("layer8-attention-staged", 8, "attention", 9),
+        "layer9-attention": ("layer9-attention-staged", 9, "attention", 9),
         "layer8-mlp": ("layer8-mlp-staged", 8, "mlp", 6),
         "layer7-mlp": ("layer7-mlp-staged", 7, "mlp", 6),
     }[site]
@@ -51,6 +52,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer6-attention": ("entry",),
         "layer7-attention": ("entry",),
         "layer8-attention": ("entry",),
+        "layer9-attention": ("entry",),
         "layer8-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer7-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
@@ -81,6 +83,12 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                          f"qsa-family-layer7-rank-{rank}.jsonl"):
                 if read_lines(run, leaf) != read_lines(frozen, leaf):
                     raise ValueError("layer-eight intervention changed preceding layer-seven evidence")
+        if layer == 9:
+            for stem in ("layer8-moe", "layer8-moe-projection-intervention",
+                         "layer8-mixed-gdn", "layer8-gdn-qkvz-intervention"):
+                leaf = f"{stem}-rank-{rank}.jsonl"
+                if read_lines(run, leaf) != read_lines(frozen, leaf):
+                    raise ValueError("layer-nine intervention changed the preceding layer-eight evidence")
         if site == "layer8-mlp":
             for stem in ("layer8-mixed-gdn", "layer8-gdn-qkvz-intervention"):
                 name = f"{stem}-rank-{rank}.jsonl"
@@ -120,7 +128,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                     raise ValueError("staged receipt failed sealed reference or workspace check")
             expected_stages = ("combine-combined", "combine-normalized", "combine-down",
                                "combine-silu", "combine-up", "combine-output")
-            if site in ("layer6-attention", "layer7-attention", "layer8-attention"):
+            if site in ("layer6-attention", "layer7-attention", "layer8-attention", "layer9-attention"):
                 expected_stages = ("entry", "pending-output", "pending-injection") + expected_stages
             if (tuple(row["stage"] for row in baseline) != expected_stages
                     or tuple(row["stage"] for row in history) != expected_stages):
@@ -149,7 +157,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["first_decoder_history_difference_vs_solo"] = next(
                 (key for key, count in cross_placement.items() if count), None
             )
-            if layer in (6, 7, 8):
+            if layer in (6, 7, 8, 9):
                 event["first_sampled_decoder_difference_vs_solo"] = next(
                     (f'{solo["layer"]}:{solo["stage"]}'
                      for solo, mixed in zip(decoder[0], decoder[wave], strict=True)
@@ -173,7 +181,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,
