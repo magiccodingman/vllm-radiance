@@ -7,7 +7,7 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3):
+def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3, selected_site=None):
     prefix = f"layer{layer}-moe-projection"
     plan = json.loads((run / "observations" / f"{prefix}-plan-rank-{rank}.json").read_text())
     sites = {"router", "shared-down_proj"}
@@ -20,6 +20,8 @@ def verify_moe_readback(run, rank, geometry, *, dense=False, layer=3):
         if rows == 2168:
             continue
         for site in plan["sites"]:
+            if selected_site is not None and site["site"] != selected_site:
+                continue
             arm, = [arm for arm in site["full_intervention_plan"] if arm["rows"] == rows]
             expected.append(dict(rank=rank, rows=rows, start=arm["start"], stage=site["site"],
                                  updated_words=len(arm["updates"]), weight_sha256=site["weight_sha256"],
