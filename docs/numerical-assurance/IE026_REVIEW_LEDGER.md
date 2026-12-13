@@ -3896,3 +3896,12 @@ state. Both verifier recurrence captures were authenticated during
 the same paired run. A live serial candidate and matching serial
 recurrence capture are still required to qualify the next boundary.
 The experimental endpoint was restored and its lease released.
+
+The [live layer-four convolution and native recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer4-recurrent-native.json)
+matched the verifier convolution in serving and authenticated matching
+effective entry states and gate operands. The live recurrent outputs
+differed in 774 and 483 of 3,072 BF16 words. Isolated replay reproduced
+both native paths, and the verifier row initialized with the serial
+state matched the grouped output and next state on both ranks. Live
+joint recurrence and full-logit parity remain open. The experimental
+endpoint passed restoration and its research lease was released.
