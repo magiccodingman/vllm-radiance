@@ -94,9 +94,51 @@ def stage(source, replay, target):
     (target / "plan-proof.json").write_text(json.dumps({"sealed_plan_sha256_by_rank": plan_digests}))
 
 
+def stage_candidate(noop, target):
+    if (target.parent != noop.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer6-qkvz-candidate-")):
+        raise ValueError("QKVZ candidate requires fresh sibling scratch")
+    if (noop / "exit-status.txt").read_text().strip() != "0" or not (
+        noop / "restored-stream.json"
+    ).stat().st_size:
+        raise ValueError("QKVZ no-op did not restore")
+    proof = json.loads((noop / "assessment.json").read_bytes())
+    if (proof["run"] != noop.name or (proof["layer"], proof["mode"]) != (6, "noop")
+            or len(proof["wires"]) != 6 or [rank["rank"] for rank in proof["ranks"]] != [0, 1]
+            or any(len(rank["readbacks"]) != 5 or len(rank["downstream"]) != 6
+                   or any(w["first_decoder_change_vs_control"] is not None for w in rank["downstream"])
+                   for rank in proof["ranks"])):
+        raise ValueError("layer-six QKVZ no-op did not prove fidelity")
+    inputs = copy_sealed_inputs(noop, target)
+    (target / "plan-proof.json").write_bytes((noop / "plan-proof.json").read_bytes())
+    for name in ("run.sh", "target/compose.yml"):
+        path = target / name
+        code = path.read_text()
+        if code.count(noop.name + "-target") != 1:
+            raise ValueError("unexpected QKVZ no-op runner identity")
+        code = code.replace(noop.name + "-target", target.name + "-target")
+        if name.endswith(".yml"):
+            mode = "RADIANCE_DIAGNOSTIC_LAYER6_QKVZ: noop"
+            if code.count(str(noop) + "/observations:/radiance-observer") != 1 or code.count(mode) != 1:
+                raise ValueError("unexpected layer-six QKVZ mounts or mode")
+            code = code.replace(str(noop) + "/", str(target) + "/")
+            code = code.replace(mode, "RADIANCE_DIAGNOSTIC_LAYER6_QKVZ: candidate")
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("source", "replay", "target"):
-        parser.add_argument(name, type=Path)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--replay", type=Path)
+    mode.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
-    stage(*(path.resolve(strict=True) for path in (args.source, args.replay, args.target)))
+    source, target = (path.resolve(strict=True) for path in (args.source, args.target))
+    if args.candidate:
+        stage_candidate(source, target)
+    else:
+        stage(source, args.replay.resolve(strict=True), target)

@@ -28,8 +28,8 @@ def wires(run, control, mode):
     return report
 
 
-def gdn_waves(root, rank):
-    events = read_lines(root, f"layer5-mixed-gdn-rank-{rank}.jsonl")
+def gdn_waves(root, rank, layer):
+    events = read_lines(root, f"layer{layer}-mixed-gdn-rank-{rank}.jsonl")
     starts = [index for index, event in enumerate(events) if event["stage"] == "input"]
     if len(starts) != len(SCHEDULE) or starts[0] != 0:
         raise ValueError("incomplete live QKVZ GDN traces")
@@ -42,18 +42,24 @@ def gdn_waves(root, rank):
     return panels
 
 
-def assess(run, control, proof, mode):
-    result = {"run": run.name, "control": control.name, "mode": mode,
+def assess(run, control, proof, mode, *, layer=5):
+    result = {"run": run.name, "control": control.name, "mode": mode, "layer": layer,
               "wires": wires(run, control, mode), "ranks": []}
+    if layer == 6 and mode == "noop":
+        for arm in ("solo", "grouped"):
+            for repeat in range(3):
+                leaf = Path(arm) / f"{repeat}.json"
+                if (run / leaf).read_bytes() != (control / leaf).read_bytes():
+                    raise ValueError(f"sealed layer-six no-op wire changed: {leaf}")
     for rank in (0, 1):
-        raw_plan = (run / "observations" / f"layer5-gdn-qkvz-plan-rank-{rank}.json").read_bytes()
+        raw_plan = (run / "observations" / f"layer{layer}-gdn-qkvz-plan-rank-{rank}.json").read_bytes()
         if sha256(raw_plan).hexdigest() != proof["sealed_plan_sha256_by_rank"][rank]:
             raise ValueError("live QKVZ plan differs from offline proof")
         plan = json.loads(raw_plan)
         if plan["rank"] != rank:
             raise ValueError("live QKVZ plan rank changed")
         canonical = plan["canonical_focal_sha256"]
-        readbacks = read_lines(run, f"layer5-gdn-qkvz-intervention-rank-{rank}.jsonl")
+        readbacks = read_lines(run, f"layer{layer}-gdn-qkvz-intervention-rank-{rank}.jsonl")
         expected = [entry for entry in SCHEDULE if entry[0] != 2168]
         for receipt, (rows, start) in zip(readbacks, expected, strict=True):
             if ((receipt["rank"], receipt["rows"], receipt["start"], receipt["mode"],
@@ -63,7 +69,7 @@ def assess(run, control, proof, mode):
                 raise ValueError("invalid live QKVZ readback")
         name = f"mixed-boundary-rank-{rank}.jsonl"
         daemon, live = [groups(read_lines(root, name), 280) for root in (control, run)]
-        old_gdn, new_gdn = [gdn_waves(root, rank) for root in (control, run)]
+        old_gdn, new_gdn = [gdn_waves(root, rank, layer) for root in (control, run)]
         downstream = []
         for wave, (rows, _) in enumerate(SCHEDULE):
             strict_stock = mode == "noop" or rows == 2168
@@ -78,7 +84,7 @@ def assess(run, control, proof, mode):
                 if key != (after["layer"], after["stage"]):
                     raise ValueError("decoder operation sequence changed")
                 if before != after:
-                    if strict_stock or key[0] < 5 or key in ((5, "entry"), (5, "attention-input")):
+                    if strict_stock or key[0] < layer or key in ((layer, "entry"), (layer, "attention-input")):
                         raise ValueError(f"frozen decoder input changed at {key}")
                     if first is None:
                         first = key
@@ -88,10 +94,10 @@ def assess(run, control, proof, mode):
                              for a, b in zip(new_gdn[0], current, strict=True)}
             decoder_delta = {a["stage"]: len(compare_history(a, b, span=2164))
                              for a, b in zip(live[0], live[wave], strict=True)
-                             if a["layer"] == 5 and "history" in a}
+                             if a["layer"] == layer and "history" in a}
             downstream.append({"wave": wave, "rows": rows, "first_decoder_change_vs_control": first,
                                "compared_gdn_blocks_vs_solo": gdn_delta,
-                               "layer5_decoder_blocks_vs_solo": decoder_delta})
+                               f"layer{layer}_decoder_blocks_vs_solo": decoder_delta})
         if len(daemon) != len(SCHEDULE) or len(live) != len(SCHEDULE):
             raise ValueError("decoder trace has unexpected wave coverage")
         result["ranks"].append({"rank": rank, "readbacks": readbacks, "downstream": downstream})
@@ -103,5 +109,7 @@ if __name__ == "__main__":
     for name in ("run", "control", "proof"):
         parser.add_argument(name, type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
+    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.control, json.loads(args.proof.read_bytes()), args.mode), indent=2))
+    print(json.dumps(assess(args.run, args.control, json.loads(args.proof.read_bytes()), args.mode,
+                            layer=args.layer), indent=2))

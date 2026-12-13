@@ -2874,3 +2874,10 @@ comparator produced identical complete focal outputs across M2164 and
 M2292 on each rank and agreed with all 191 and 189 independent sampled
 words, respectively, at both geometries. This qualifies the isolated
 arithmetic witness and supplies checksums for a serving no-op.
+
+The [layer-six live QKVZ no-op](../../benchmarks/results/20261208-ie-026/a12-layer6-qkvz-noop.json)
+passed ten ordered projection readbacks against both sealed rank
+plans. All six stock responses, both decoder traces and the GDN
+histories were preserved. The short-peer wave remained on stock. The
+candidate uses the same sealed inputs with only the layer-six
+projection mode changed.
