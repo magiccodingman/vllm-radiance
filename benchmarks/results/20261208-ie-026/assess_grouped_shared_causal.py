@@ -10,7 +10,7 @@ from assess_grouped_projection_operands import read_json
 from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 
-def assess(control, trial, reference, *, ple_bridge=False, ple_internal=False, trace_control=None):
+def assess(control, trial, reference, *, ple_bridge=False, ple_internal=False, trace_control=None, ple_reference=None):
     if trace_control is not None:
         if read_json(trace_control, "solo-serving") != read_json(trial, "solo-serving"):
             raise ValueError("the additional observer changed the solo response")
@@ -35,6 +35,9 @@ def assess(control, trial, reference, *, ple_bridge=False, ple_internal=False, t
     ]
     report["shared_stages"] = []
     report["shared_substitutions"] = 0
+    if ple_reference is not None:
+        ple = json.loads(ple_reference.read_text())
+        report["ple_substitutions"] = 0
     for rank in (0, 1):
         root = trial / "capture"
         applied = read_lines(root / f"heldout-shared-substitution-rank{rank}.jsonl")
@@ -49,6 +52,19 @@ def assess(control, trial, reference, *, ple_bridge=False, ple_internal=False, t
             ):
                 raise ValueError(f"shared reference did not apply cleanly for {owner} rank {rank}")
             report["shared_substitutions"] += 1
+        if ple_reference is not None:
+            applied_ple = read_lines(root / f"heldout-ple-reference-rank{rank}.jsonl")
+            if len(applied_ple) != len(cases) or ple.get("frozen_wires_exact") is not True:
+                raise ValueError("missing PLE substitutions or independent reference evidence")
+            for sequence, rows, offset, mode in cases:
+                owner = f"ie026-mhm-{mode}-{sequence}"
+                matches = [record for record in applied_ple if exact_native_id(record["request"], owner)]
+                if len(matches) != 1 or (matches[0]["rows"], matches[0]["offset"],
+                                         matches[0]["reference_sha256"], matches[0]["peer_exact"]) != (
+                    rows, offset, ple["exact_sha256"], True
+                ):
+                    raise ValueError(f"PLE substitution receipt changed for {owner} rank {rank}")
+                report["ple_substitutions"] += 1
         records = read_lines(root / f"layer0-moe-rank-{rank}.jsonl")
         if len(records) != 3 * len(REQUIRED):
             raise ValueError("missing or extra shared branch receipts")
@@ -73,7 +89,8 @@ if __name__ == "__main__":
     parser.add_argument("--ple-bridge", action="store_true")
     parser.add_argument("--trace-control", type=Path)
     parser.add_argument("--ple-internal", action="store_true")
+    parser.add_argument("--ple-reference", type=Path)
     args = parser.parse_args()
     if args.ple_internal and not args.ple_bridge:
         parser.error("--ple-internal requires --ple-bridge")
-    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge, ple_internal=args.ple_internal, trace_control=args.trace_control), indent=2))
+    print(json.dumps(assess(args.control, args.trial, args.reference, ple_bridge=args.ple_bridge, ple_internal=args.ple_internal, trace_control=args.trace_control, ple_reference=args.ple_reference), indent=2))
