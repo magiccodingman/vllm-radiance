@@ -9,6 +9,8 @@ from stage_layer6_attention_hc import rewrite
 
 
 SITES = {
+    "layer12-mlp": ("9fa663c6cd09d99c3446ef2489ba65f70959dd88fb0749d215c204ed854e593e",
+                    "751a8e461c1610535269b13c3f51fe3167e8de57369c738f3d645ec05639ffe4"),
     "layer12-attention": ("2dc42cd8a15fd79a16ca69b68ae3403403e5644f1d4eddfe7d7c2337b70cb8d4",
                           "1a286930f20eb5dd9d179a9ddb0e155332f8134dc41687cac3ac7fd2b9060713"),
     "layer11-mlp": ("bfebc66d2de86256b38d188e331b4e849e01a87954eef87fb15e9bf2bb47e48a",
@@ -85,7 +87,7 @@ def stage(source, replay, target, *, site="layer6-attention"):
     evidence = json.loads((source / "assessment.json").read_bytes())
     if evidence["run"] != source.name or evidence["wires_exact"] != 6:
         raise ValueError("HC-up operand capture did not reproduce six wires")
-    if site in ("layer7-mlp", "layer8-mlp", "layer9-mlp", "layer10-mlp", "layer11-mlp") and (len(evidence["ranks"]) != 2 or any(
+    if site in ("layer7-mlp", "layer8-mlp", "layer9-mlp", "layer10-mlp", "layer11-mlp", "layer12-mlp") and (len(evidence["ranks"]) != 2 or any(
         len(rank["waves"]) != 6 or any(
             wave["first_difference"] != "combine-up" for wave in rank["waves"][4:]
         ) for rank in evidence["ranks"]
@@ -121,6 +123,8 @@ def stage(source, replay, target, *, site="layer6-attention"):
         raise ValueError("layer-eleven MLP HC-up replay differs from the sealed evidence")
     if site == "layer12-attention" and digest(replay / "results.jsons") != "c7bfc598fd97ce00ec79306f51c4d303e5df6774e3f16a9c028fb3e5076eed5e":
         raise ValueError("layer-twelve HC-up replay differs from the sealed evidence")
+    if site == "layer12-mlp" and digest(replay / "results.jsons") != "22266e520460411e9a5b91d764fe7017298e9b1b65aa1070e3f27e437d236199":
+        raise ValueError("layer-twelve MLP HC-up replay differs from the sealed evidence")
     ranks = references(replay / "results.jsons", site)
     inputs = copy_sealed_inputs(source, target)
     relative = Path(f"observations/{site}-staged-reference.json")
