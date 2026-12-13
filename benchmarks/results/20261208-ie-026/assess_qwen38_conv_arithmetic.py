@@ -9,7 +9,8 @@ import numpy as np
 import torch
 
 
-CAPTURED_LAYERS = (0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14)
+LAYER_NAMED_CAPTURES = (9, 10, 12, 13, 14)
+CAPTURED_LAYERS = (0, 1, 2, 4, 5, 6, 8, *LAYER_NAMED_CAPTURES)
 
 
 def digest(value):
@@ -53,7 +54,7 @@ def arithmetic(window, weight, bias):
 
 
 def capture_path(folder, layer, rank, position):
-    prefix = f"conv-layer{layer}" if layer in (9, 10) else "conv"
+    prefix = f"conv-layer{layer}" if layer in LAYER_NAMED_CAPTURES else "conv"
     return folder / f"{prefix}-rank{rank}-pos{position}.pt"
 
 
