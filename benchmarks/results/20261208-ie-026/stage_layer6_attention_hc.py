@@ -20,7 +20,7 @@ def rewrite(path, expected, anchors):
 
 
 def stage(source, target, *, replay=False, layer=6, trace_control=None):
-    if layer not in (6, 7, 8, 9, 10):
+    if layer not in (6, 7, 8, 9, 10, 11):
         raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-attention-hc-")):
@@ -29,18 +29,18 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
         source / "restored-stream.json"
     ).stat().st_size:
         raise ValueError("layer-six boundary control did not restore")
-    proof_name = "hc-assessment.json" if layer == 10 else "assessment.json"
+    proof_name = "hc-assessment.json" if layer in (10, 11) else "assessment.json"
     proof = json.loads((source / proof_name).read_bytes())
     if proof["run"] != source.name or [rank["rank"] for rank in proof["ranks"]] != [0, 1]:
         raise ValueError("attention evidence does not own the source run")
-    if layer == 10:
+    if layer in (10, 11):
         if (not replay or proof["wires_exact"] != 6 or any(
             len(rank["hc_waves"]) != 6 or any(
                 wave["first_observed_difference"] != "combine-up"
                 for wave in rank["hc_waves"][4:]
             ) for rank in proof["ranks"]
         )):
-            raise ValueError("layer-ten operand retention requires the verified combined trace")
+            raise ValueError("late-layer operand retention requires the verified combined trace")
     elif layer == 9:
         if proof["exact_probe_off_wires"] != 6 or proof["exact_decoder_traces"] != 2 or any(
             len(rank["waves"]) != 6 or any(
@@ -90,9 +90,13 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("attention sources are outside the sealed inputs")
-    if layer == 10:
-        if digest(target / observer) != "6d6b8fd4057b180b7848624306ee9c3db105eb162e6903137c8c84c239f5b675":
-            raise ValueError("layer-ten capture observer differs from the verified source")
+    if layer in (10, 11):
+        expected = {
+            10: "6d6b8fd4057b180b7848624306ee9c3db105eb162e6903137c8c84c239f5b675",
+            11: "06a5caed8cced728b538b05501193036b875d28533b61f15cb67d43bdfaffde0",
+        }[layer]
+        if digest(target / observer) != expected:
+            raise ValueError("late-layer capture observer differs from the verified source")
     elif layer == 9:
         rewrite(target / model, "84c0332c77f15755d6e05fd999de9b811391075b08bc36f631346fd84058b3bc", (
             ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):',
@@ -180,7 +184,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--trace-control", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9, 10), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9, 10, 11), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer,
           trace_control=args.trace_control.resolve(strict=True) if args.trace_control else None)
