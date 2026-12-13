@@ -3993,3 +3993,10 @@ matched exactly. Current values, convolution history, weights and
 bias also matched. Split-convolution outputs still differed by 2,630
 and 2,712 BF16 words on ranks 0 and 1. Verifier recurrence inputs and
 state were captured in the same pass. Endpoint restoration passed.
+
+The [native layer-eight convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer8-native-conv.json)
+reproduced all four stock rank and mode outputs. Single-row R4D matched
+every verifier value and preserved the serial logical convolution state
+on both GPUs. This qualifies the isolated candidate on the authenticated
+row. Live recurrence and decoder parity remain open. The experimental
+endpoint was restored and the lease was released.
