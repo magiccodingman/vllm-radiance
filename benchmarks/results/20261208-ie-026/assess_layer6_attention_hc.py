@@ -15,8 +15,36 @@ DECOMPOSED = ("combine-combined", "combine-normalized", "combine-down",
 FUSED = ("combine-fused-route",)
 
 
+
+def verify_layer8_handoff(run, frozen):
+    for lane in ("solo", "grouped"):
+        for repeat in range(3):
+            path = Path(lane) / f"{repeat}.json"
+            if (run / path).read_bytes() != (frozen / path).read_bytes():
+                raise ValueError("layer-eight observer changed a frozen response")
+    proof = {"run": run.name, "frozen": frozen.name, "wires_exact": 6, "ranks": []}
+    for rank in (0, 1):
+        for leaf in (f"layer7-moe-rank-{rank}.jsonl", f"layer7-moe-projection-intervention-rank-{rank}.jsonl",
+                     f"qsa-family-layer7-rank-{rank}.jsonl"):
+            if read_lines(run, leaf) != read_lines(frozen, leaf):
+                raise ValueError("layer-eight observer changed the layer-seven handoff")
+        leaf = f"mixed-boundary-rank-{rank}.jsonl"
+        current = read_lines(run, leaf)
+        previous = read_lines(frozen, leaf)
+        if [{k: v for k, v in row.items() if k != "history" or row["layer"] != 8}
+            for row in current] != previous:
+            raise ValueError("layer-eight observer changed frozen decoder boundaries")
+        output = [row for row in current if (row["layer"], row["stage"]) == (8, "attention-input")]
+        if len(output) != len(ROWS) or any(len(row["history"]) != 34 for row in output):
+            raise ValueError("incomplete full layer-eight attention input history")
+        proof["ranks"].append({"rank": rank, "attention_input": output})
+    return proof
+
+
 def assess(run, frozen, *, trace_control=None, layer=6, retain=False):
-    if layer == 7:
+    if layer == 8:
+        proof = verify_layer8_handoff(run, frozen)
+    elif layer == 7:
         from assess_layer6_7_boundary_history import assess as assess_boundary
         proof = assess_boundary(run, frozen)
     elif layer == 6:
@@ -50,6 +78,11 @@ def assess(run, frozen, *, trace_control=None, layer=6, retain=False):
             raise ValueError(f"unexpected layer-six HC stage order: {layouts!r}")
         if panels[0] != panels[1] or panels[0] != panels[2] or panels[4] != panels[5]:
             raise ValueError("layer-six HC trace was not repeatable within geometry")
+        if layer == 8:
+            output = result.pop("attention_input")
+            for panel, expected in zip(panels, output, strict=True):
+                if panel[-1]["stage"] == "combine-output" and panel[-1]["history"] != expected["history"]:
+                    raise ValueError("layer-eight combine output differs from the decoder attention input")
         result["hc_waves"] = []
         for wave, panel in enumerate(panels):
             by_stage = {record["stage"]: record for record in panel}
@@ -69,7 +102,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--trace-control", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 7), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8), default=6)
     parser.add_argument("--retain", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, trace_control=args.trace_control,
