@@ -3594,3 +3594,12 @@ deterministic diagnostic admission. The matched solo comparison and
 cached, graph, natural-admission and broader serving gates are open.
 The [driver](../../benchmarks/results/20261208-ie-026/check_qwen4_packaged_grouped_prefill.py)
 and maintained paired-admission helper preserve the relocation procedure.
+
+The [matched solo comparison](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-solo-parity.json)
+reproduced the marked request's token and reported scores in solo
+and grouped execution, at both offsets, for each of stock, check and
+certified modes. The peer wire matched across all grouped arms.
+The result covers one deterministic greedy token, with the same prompt
+in each arm and the same two-site opt-in image. Longer prefill
+geometries, independent held-out requests and cached or speculative
+continuations still need separate evidence.
