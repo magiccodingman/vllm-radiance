@@ -2043,3 +2043,33 @@ post-attention normalization and MLP can discriminate those sites.
 Widening the GDN repair by itself cannot explain this residual.
 The guarded run restored the experimental endpoint, passed health
 and streaming checks, and released the lease.
+
+## Reconciliation of the latest dense shared-expert replay
+
+The [paired custody receipt](../../benchmarks/results/20261208-ie-026/a12-layer2-shared-down-custody.json)
+rechecked the raw native route IDs and weights plus their descriptors
+from both shared-down arms. All 36 file hashes matched. The correction
+equalized the focal shared result after sigmoid gating on both ranks.
+For the primary comparison of wave 0 (M2164) against wave 4 (M2292),
+the first unequal registered decoder boundary was layer-3 attention
+output, on all six retained focal positions and both ranks, even in
+the no-op. The short-peer M2168 wave has a separate earlier layer-0
+difference. Keep that wave as a held-out control and distinguish the
+two schedules in analysis.
+
+The pinned AMD checkpoint labels layer 3 `full_attention`, and the
+mounted decoder calls QSA there. The older certified lane already
+isolated raw QKV as the first local difference under an exact attention
+input and independently qualified the packed projection in isolation.
+For the primary dense-live witness, first reuse that QSA observer to
+authenticate the retained exact input, then compare raw QKV, effective
+QKV, attention core output, and output projection with the existing
+probe-off wire gate. Historical packed references remain conditional
+on matching the actual operands, weight and descriptor in this lane.
+
+The packaged MoE runner has separate boundaries for routed and shared
+operands, optional early reduction, their combine and final reduction.
+Those boundaries can distinguish a layer-2 discrepancy if one survives
+in a different witness. The primary dense-live comparison gives
+priority to layer 3, since the current registered checkpoints do not
+show a layer-2 MLP output difference at its six sampled positions.
