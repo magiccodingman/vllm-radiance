@@ -3707,3 +3707,16 @@ focal inputs produced 21 different stock BF16 words on rank 0 and
 per rank. Stock M128 disagreed with this reference at 29 and 20 words,
 and M256 at 25 and 27 respectively. Both ranks' exact focal words and
 packed controls are sealed separately for a guarded substitution.
+
+The [combined HC-down and shared gate/up intervention](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-shared-causal.json)
+matched the layer-0 shared down projection, shared-expert output and
+combined MLP output on both ranks and at both offsets. All 18 shared
+substitutions passed the packed control and peer-word checks. The six
+peer response wires remained exact. The first observed difference
+moved to layer 1 attention input. Stock downstream mode kept its greedy
+token and a 0.00566 solo/grouped emitted logprob gap. The certified
+downstream arms still disagreed on the greedy token. Whole-model
+serving parity remains open. The two independently actionable
+descriptors now have captured operand/weight references. Screen the
+existing exact backends on both descriptors before extending the live
+policy beyond the sealed diagnostic.
