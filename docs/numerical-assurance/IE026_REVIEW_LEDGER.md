@@ -2892,3 +2892,12 @@ selected grouped focal scores still differed from solo. The first
 sampled decoder difference moved to layer-seven attention output.
 Full histories across layer-six MLP and layer-seven attention are
 needed before attributing that difference to the attention kernel.
+
+The [layer-six to layer-seven complete-history trace](../../benchmarks/results/20261208-ie-026/a12-layer6-7-boundary-history.json)
+preserved all six frozen wires and the preceding GDN evidence. Its
+first matched difference is layer-six MLP input, with 31 of 34 blocks
+changed on both ranks and repeats. Layer-six attention output, the
+MLP residual and the MLP injection all match. The layer-seven
+attention input already differs in all 34 blocks. The next capture
+uses the existing MLP HyperConnection hooks and bounded operand
+retention before investigating layer-seven QSA.
