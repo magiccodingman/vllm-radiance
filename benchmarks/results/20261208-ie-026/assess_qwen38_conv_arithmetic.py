@@ -49,12 +49,17 @@ def arithmetic(window, weight, bias):
     }
 
 
+def capture_path(folder, layer, rank, position):
+    prefix = f"conv-layer{layer}" if layer in (9, 10) else "conv"
+    return folder / f"{prefix}-rank{rank}-pos{position}.pt"
+
+
 def load(root, mode, rank, position, *, layer=0):
     folder = root / "capture" / mode
     frames = [json.loads(line) for line in (folder / f"gdn{layer}-rank{rank}.jsonl").read_text().splitlines()]
     hit, = [(frame, frame["positions"].index(position)) for frame in frames if position in frame["positions"]]
     frame, index = hit
-    path = folder / f"conv-rank{rank}-pos{position}.pt"
+    path = capture_path(folder, layer, rank, position)
     return load_frame(path, frame, rank, position, index)
 
 
@@ -114,7 +119,7 @@ def main():
     parser.add_argument("run_root", type=Path)
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10), default=0)
     args = parser.parse_args()
     positions = args.position or (14, 26)
     if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):

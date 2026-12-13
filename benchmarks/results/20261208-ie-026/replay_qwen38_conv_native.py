@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_qwen38_conv_arithmetic import digest, load, load_frame, round_finite_bf16
+from assess_qwen38_conv_arithmetic import capture_path, digest, load, load_frame, round_finite_bf16
 
 
 def bounded_storage(shape, strides, *, dtype, device):
@@ -162,7 +162,7 @@ def main():
     parser.add_argument("run_root", type=Path)
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10), default=0)
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
     args = parser.parse_args()
@@ -177,7 +177,7 @@ def main():
         for pos in positions:
             for mode in ("control", "mtp"):
                 entry, expected = load(args.run_root, mode, rank, pos, layer=args.layer)
-                path = args.run_root / "capture" / mode / f"conv-rank{rank}-pos{pos}.pt"
+                path = capture_path(args.run_root / "capture" / mode, args.layer, rank, pos)
                 parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
                 actual = replay(entry, parts, mode)
                 row = dict(rank=rank, position=pos, mode=mode,
