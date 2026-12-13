@@ -3274,3 +3274,12 @@ The sparse decoder sample missed those input differences. QKVZ
 differs in 34 blocks, but the unequal input prevents attributing
 the layer-nine failure to QKVZ. Localize the upstream difference
 with full layer-nine entry and attention HyperConnection histories.
+
+The first layer-nine attention capture preserved the frozen wires
+and upstream traces. In both matched repeats on both ranks, its
+full entry, pending output, and pending injection matched solo.
+The decoder attention input still differed in 33 blocks. The
+capture omitted internal combine stages because the model-side
+observer did not forward layer-nine history into the combine hook.
+The harness now forwards that history and retains the strict stage
+inventory check. The first differing internal operation is still open.

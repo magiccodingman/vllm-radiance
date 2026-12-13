@@ -71,10 +71,14 @@ def stage(source, target, *, replay=False, layer=6):
         rewrite(target / model, "84c0332c77f15755d6e05fd999de9b811391075b08bc36f631346fd84058b3bc", (
             ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):',
              '        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8, 9):'),
+            ('mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8) else None,',
+             'mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9) else None,'),
         ))
         rewrite(target / observer, "d572ddb1a20ff6746c112d851bb61dd46861caca5a72806946f281b52545bcaf", (
             ('layer not in (2, 3, 4, 5, 6, 7, 8) or site not in',
              'layer not in (2, 3, 4, 5, 6, 7, 8, 9) or site not in'),
+            ('    if layer in (2, 3, 4, 5, 6, 7, 8):\n        observe_attention_family("combine-"',
+             '    if layer in (2, 3, 4, 5, 6, 7, 8, 9):\n        observe_attention_family("combine-"'),
             ('or (layer == 8 and (root / "qsa-layer8-boundary-history-enabled").is_file())',
              'or (layer == 8 and (root / "qsa-layer8-boundary-history-enabled").is_file())\n'
              '        or (layer == 9 and (root / "qsa-layer9-boundary-history-enabled").is_file())'),
