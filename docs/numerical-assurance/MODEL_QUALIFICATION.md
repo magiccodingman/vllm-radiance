@@ -1165,8 +1165,9 @@ cache fingerprints, and an unchanged peer. Pair the read with a fresh
 recompute and retain stale-producer and foreign-owner negative controls.
 Keep speculation separate until this eager producer/consumer check is
 graded. The 15-token geometry can validate fresh row ownership only.
-The measured native cache profile reuses 4,352 prefix tokens, while the
-installed certified prefill admits at most 512 rows and rejects a
+The measured native cache profile uses 2,176-token hybrid blocks and
+reuses two blocks (4,352 prefix tokens). The installed certified
+prefill admits at most 512 rows and rejects a
 second multi-row prefill. No certified request has been shown to produce
 a reusable block under that profile. First inspect the live hybrid cache
 geometry for a supported smaller block that fits the certified prefill
