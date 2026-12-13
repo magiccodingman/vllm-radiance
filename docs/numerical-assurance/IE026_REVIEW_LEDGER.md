@@ -2780,3 +2780,19 @@ those three rows. The private plan SHA-256 is
 This plan uses the frozen solo weights as a causal intervention in the
 mixed path. It is neither a production correction nor a replacement
 for an independently qualified canonical router.
+
+The [native consumed-weight intervention](../../benchmarks/results/20261208-ie-026/a12-layer5-native-weights-intervention.json)
+cleared the three remaining layer-five MoE blocks on both ranks and both
+mixed repeats. All four native readbacks reproduced the complete solo
+focal weight vector and preserved peer weights. The pre-substitution
+routes and the four untreated responses matched the frozen controls.
+This establishes that the 23 consumed BF16 words explain the remaining
+layer-five MoE divergence for this witness after the shared-down
+correction. It does not qualify a canonical routing implementation.
+
+The first differing sampled decoder row now appears at layer-six
+attention output. Layer six uses the sampled-row observer, so the run
+does not establish where its full history first diverges. All 32 selected
+focal scores still differ from solo. The next discriminator is a
+full-history comparison spanning layer-six entry and attention, with
+the existing layer-five controls retained.
