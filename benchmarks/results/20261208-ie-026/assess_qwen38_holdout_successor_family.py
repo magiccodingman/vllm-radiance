@@ -1,5 +1,6 @@
 """Grade the held-out successor GDN cohort without treating changed operands as independent."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
 from stage_qwen38_holdout_successor_family import LAYERS
 
 
-def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS):
+def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS, private_convolution=False):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded successor capture failed")
     restored = json.loads((root / "restored-stream.json").read_text())
@@ -42,6 +43,21 @@ def grade(root, serial, verifier, *, reuse_serial=False, layers=LAYERS):
                                convolution_operands_exact=(
                                    serial_site["convolution_operands"] == verifier_site["convolution_operands"]
                                )))
+        if private_convolution:
+            from assess_qwen38_conv_arithmetic import capture_path, compare
+
+            for site in results:
+                layer = site["layer"]
+                require(site["convolution_operands_exact"], "convolution operands changed")
+                for role, frozen, captured in arms:
+                    relative = Path("capture") / role / f"gdn{layer}-rank{rank}.jsonl"
+                    require((captured / relative).read_bytes() == (frozen / relative).read_bytes(),
+                            f"{role} layer {layer} frozen GDN trace changed on rank {rank}")
+                site["private_convolution"] = compare(root, rank, 12, layer=layer)
+                site["capture_hashes"] = {
+                    role: sha256(capture_path(root / "capture" / role, layer, rank, 12).read_bytes()).hexdigest()
+                    for role, _, _ in arms
+                }
         ranks.append(dict(rank=rank, layers=results))
     return dict(run=root.name, serial=serial.name, verifier=verifier.name,
                 frozen_trace_exact=True, position=12,
@@ -54,5 +70,6 @@ if __name__ == "__main__":
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--reuse-serial", action="store_true")
+    parser.add_argument("--private-convolution", action="store_true")
     parser.add_argument("--layers", type=int, nargs="+", default=LAYERS)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
