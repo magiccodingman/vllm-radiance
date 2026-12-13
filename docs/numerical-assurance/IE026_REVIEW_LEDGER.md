@@ -3314,3 +3314,11 @@ checkpoint. The tiled certified candidate matched focal output digests
 across M2164 and M2292 and matched all 190 independently checked words
 per rank at both geometries. This qualifies the isolated witness.
 Serving no-op and substitution evidence remain open.
+
+The [layer-nine QKVZ serving substitution](../../benchmarks/results/20261208-ie-026/a12-layer9-qkvz-candidate.json)
+passed the sealed readbacks and six-wave controls. Both matched repeats
+on both ranks equalized post-convolution, recurrent core, gated Z,
+normalization, and the full decoder attention output. The QKVZ trace
+continues to record the raw stock projection before substitution.
+The first remaining full-history mismatch is the layer-nine MLP input,
+with 32 differing blocks. The sparse sample misses this boundary.
