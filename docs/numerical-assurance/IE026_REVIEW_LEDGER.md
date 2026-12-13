@@ -4371,3 +4371,15 @@ decoder boundaries. At position 12 the recurrent core differed in
 and captured convolution, gates, recurrence parameters and effective
 entry state all authenticated. The experimental endpoint passed its
 restoration smoke.
+
+The [combined layer-14 live grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-joint-live.json)
+preserved the unmarked stock brackets and matched every measured GDN
+stage on both ranks at held-out position 12. The serial and retained
+verifier decoder traces agree through layer 14. Layer 15 is the first
+different decoder boundary on both ranks, and raw full logits still
+differ. This live result builds on the
+[exact isolated recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-native-recurrent.json)
+from the serial entry state. It preserves the earlier witness and does
+not qualify the committed output or packet rollover at position 12.
+The next passive attention capture uses the existing layer-11 hook
+architecture, with both arms bound to the position-12 fixture.
