@@ -3045,3 +3045,15 @@ traces. Each rank matched five sealed full packed readbacks after the
 stock-value writeback, with the held-out 2168-row wave taking the
 stock bypass. Candidate launch remains gated on restoration and a
 fresh isolated preflight.
+
+The [layer-seven focal QKV serving substitution](../../benchmarks/results/20261208-ie-026/a12-layer7-qkv-candidate.json)
+equalized effective QKV, the attention result, and the complete
+attention output across matched solo and grouped placements on both
+ranks. The original raw QKV retained all 34 differences. The first
+remaining sampled divergence moved to layer-seven MLP input. Both
+grouped peers, the held-out short-peer response, and within-geometry
+repeats passed. Focal tokens, text and finish reason matched, but all
+32 selected scores still differed. Maximum absolute focal score
+difference increased from 0.0003211 to 0.0010499 on this panel.
+The result isolates the QKV cause for this attention site and leaves
+end-to-end score parity open.
