@@ -171,3 +171,33 @@ class LayerTwoRoutes(unittest.TestCase):
                 handle.write(b"\xff\xff")
             with self.assertRaisesRegex(ValueError,"differs from receipt"):
                 assess(root,cert,checksum)
+
+class LayerFiveRoutes(unittest.TestCase):
+    def test_frozen_router_blocks_required_before_private_route_write(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        from native_layer2_routes import digest, observe_layer5
+
+        rows = 2164
+        words = np.zeros((rows, 256), dtype=np.uint16)
+        ids = np.tile(np.arange(8, dtype=np.int16), (rows, 1))
+        weights = np.full((rows, 8), 0x3e00, dtype=np.uint16)
+        history = [{"start": start, "stop": min(start + 64, rows),
+                    "sha256": digest(words[start:start + 64])} for start in range(0, rows, 64)]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "layer5-native-router-history.json"
+            path.write_text(json.dumps({"ranks": [[{
+                "rank": 0, "wave": 0, "rows": rows, "history": history,
+            }]]}))
+            seal = sha256(path.read_bytes()).hexdigest()
+            modified = words.copy()
+            modified[2163, 81] = 1
+            with patch.dict("os.environ", RADIANCE_LAYER5_ROUTE_SHA256=seal):
+                with self.assertRaisesRegex(ValueError, "differ from frozen"):
+                    observe_layer5(root, rows, 0, 0, modified, ids, weights, False)
+                self.assertEqual(list(root.glob("*.raw")), [])
+                observe_layer5(root, rows, 0, 0, words, ids, weights, False)
+            receipt = json.loads((root / "native-layer5-route-rank0-wave0.json").read_bytes())
+            self.assertEqual(receipt["focal_logits_sha256"], digest(words))
+            self.assertEqual((root / receipt["weights"]["file"]).stat().st_mode & 0o777, 0o600)

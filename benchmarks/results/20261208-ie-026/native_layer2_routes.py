@@ -12,30 +12,32 @@ from native_layer4_routes import digest, token_slot_weights
 
 SCOPE=ContextVar("layer2_route_capture",default=None)
 MARKER="dense-layer2-native-routes-enabled"
-_wave=0
+_waves = {2: 0, 5: 0}
+MARKERS = {2: MARKER, 5: "layer5-native-routes-enabled"}
 
 
 @contextmanager
 def route_scope(layer,positions):
-    global _wave
     folder=os.environ.get("RADIANCE_GROUPED_OBSERVER_DIR")
     state=None
-    if layer==2 and folder and positions is not None and positions.shape[-1] in ROWS and (Path(folder)/MARKER).is_file():
+    if (layer in MARKERS and folder and positions is not None and positions.shape[-1] in ROWS
+            and (Path(folder) / MARKERS[layer]).is_file()):
         import torch
         from ie026_qwen4_prefill_boundary import focal_prefill_start
         rows=positions.shape[-1]
         rank=torch.distributed.get_rank()
-        if (_wave>=6 or rows!=ROWS[_wave] or rank not in (0,1) or torch.distributed.get_world_size()!=2
+        wave = _waves[layer]
+        if (wave>=6 or rows!=ROWS[wave] or rank not in (0,1) or torch.distributed.get_world_size()!=2
                 or torch.cuda.is_current_stream_capturing() or focal_prefill_start(positions,rows)!=rows-2164):
             raise ValueError("native routing observation requires exact six-wave TP2 placement")
-        state=dict(root=Path(folder),wave=_wave,rows=rows,rank=rank,seen=False)
+        state=dict(root=Path(folder),wave=wave,rows=rows,rank=rank,layer=layer,seen=False)
     token=SCOPE.set(state)
     try:
         yield
         if state is not None:
             if not state["seen"]:
                 raise ValueError("expected native monolithic W4A16 route missing")
-            _wave+=1
+            _waves[layer] += 1
     finally:
         SCOPE.reset(token)
 
@@ -56,9 +58,34 @@ def observed(root,rows,rank,wave,word_hash,ids,weights,on_input):
     plan=json.loads(raw)["sites"]["router"][str(rank)]
     if word_hash!=plan["packed"][wave][1] or plan["site"]!="router" or plan["rank"]!=rank:
         raise ValueError("packed native router logits differ from authenticated projection")
-    stem=f"native-layer2-route-rank{rank}-wave{wave}"
-    rec=dict(rank=rank,wave=wave,rows=rows,packed_logits=word_hash,weight_on_input=on_input,
-             token_slots=8,peer_rows=rows-2164)
+    write_receipt(root, 2, rows, rank, wave, word_hash, ids, weights, on_input)
+
+
+def observe_layer5(root, rows, rank, wave, logits, ids, weights, on_input):
+    if (rank not in (0, 1) or wave not in range(len(ROWS)) or rows != ROWS[wave]
+            or logits.shape != (rows, 256) or str(logits.dtype) != "uint16"):
+        raise ValueError("invalid layer-five native routing frame")
+    path = root / "layer5-native-router-history.json"
+    expected = os.environ.get("RADIANCE_LAYER5_ROUTE_SHA256", "")
+    if not re.fullmatch("[0-9a-f]{64}", expected) or path.is_symlink() or path.stat().st_size > 128 * 1024:
+        raise ValueError("unsealed layer-five native router history")
+    raw = path.read_bytes()
+    if sha256(raw).hexdigest() != expected:
+        raise ValueError("layer-five native router history identity changed")
+    row = json.loads(raw)["ranks"][rank][wave]
+    focal = logits[rows - 2164:]
+    blocks = [{"start": start, "stop": min(start + 64, 2164),
+               "sha256": digest(focal[start:start + 64])} for start in range(0, 2164, 64)]
+    if row != {"rank": rank, "wave": wave, "rows": rows, "history": blocks} or on_input is not False:
+        raise ValueError("consumed layer-five router logits differ from frozen capture")
+    write_receipt(root, 5, rows, rank, wave, digest(logits), ids, weights, on_input,
+                  focal_logits_sha256=digest(focal), router_history_sha256=expected)
+
+
+def write_receipt(root, layer, rows, rank, wave, word_hash, ids, weights, on_input, **extra):
+    stem = f"native-layer{layer}-route-rank{rank}-wave{wave}"
+    rec = dict(rank=rank, wave=wave, rows=rows, packed_logits=word_hash, weight_on_input=on_input,
+               token_slots=8, peer_rows=rows-2164, **extra)
     for key,data in (("ids",ids),("weights",weights)):
         name=f"{stem}-{key}.raw"
         with os.fdopen(os.open(root/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as stream:
@@ -84,5 +111,9 @@ def observe_native_route(logits,data,gather,scatter,*,topk,renormalize,expert_ma
         return t.detach().contiguous().cpu().numpy()
     ids=cpu(data.topk_ids)
     weights=token_slot_weights(ids,cpu(data.gate_scal.view(torch.uint16)),cpu(gather),cpu(scatter),cpu(data.expt_hist))
-    observed(state["root"],rows,state["rank"],state["wave"],digest(cpu(logits.view(torch.uint16))),ids,weights,on_input)
+    words = cpu(logits.view(torch.uint16))
+    if state["layer"] == 5:
+        observe_layer5(state["root"], rows, state["rank"], state["wave"], words, ids, weights, on_input)
+    else:
+        observed(state["root"],rows,state["rank"],state["wave"],digest(words),ids,weights,on_input)
     state["seen"]=True

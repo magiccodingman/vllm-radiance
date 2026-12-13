@@ -2691,3 +2691,24 @@ Both shared and routed expert outputs differ in all 34 blocks.
 The router drift alone cannot establish changed expert membership,
 slot order or normalized mixing weights. Compare native selection
 readbacks and expert dispatch before attributing the routed difference.
+
+The [native and independent CPU MoE replay](../../benchmarks/results/20261208-ie-026/a12-layer5-moe-replay.json)
+reconstructed all three projections from loaded checkpoint shards on
+both ranks. With equal focal inputs, stock differed at 27 router
+coordinates per rank and at 567 and 592 shared-down coordinates.
+The CPU certificate matched the scalar gate at all 2,164 focal rows in
+every primary wave. Relative to independent rounding, stock router
+outputs differed in 32 solo or 26 mixed blocks, and shared down differed
+in all 34 blocks on both ranks. Replaying stock therefore does not by
+itself establish exactness. Health and streaming passed after the
+native replay restored the endpoint, and the CPU certificate ran
+without GPU devices.
+
+The [layer-five route stager](../../benchmarks/results/20261208-ie-026/stage_layer5_native_routes.py)
+reuses the existing AITER consume-site observer and binds it to the
+whole focal router logit history for every rank and wave. It captures
+the actual expert IDs and BF16 weights after inversion of expert-major
+ordering. The [route assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_native_routes.py)
+requires unchanged probe-off responses and histories before comparing
+membership, slot order and weights. That read-only trial is separate
+from any live projection substitution.
