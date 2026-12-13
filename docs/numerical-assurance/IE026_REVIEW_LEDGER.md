@@ -3485,3 +3485,13 @@ across M2164 and M2292 and passed all 191 and 189 independently
 checked words per layout on the respective ranks. This verifies the
 projection reference on the sealed witness. Serving state and output
 parity still require the live substitution.
+
+### Verification refresh at the layer-twelve QKVZ no-op
+
+At `f4e52f2f4e6dc5012ebe3c86268307d060cc2172`, control-plane
+validation passed for all 52 overlays, 118 test entries, and eight
+tracked upstreams. The documentation link audit resolved 783
+relative file references in the numerical assurance guides and
+performance catalog. The source-side MHM audit verified all 146
+path/blob mappings and the 65 first-parent commits in the pinned
+source history. Repeat these checks at the final review revision.
