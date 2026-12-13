@@ -63,6 +63,21 @@ def grouped_prefill_rows(batch, graph_mode, marked, positions):
     return slice(starts[slot], starts[slot + 1])
 
 
+def cache_producer_prefill(batch, graph_mode):
+    """Admit one complete eager prompt spanning the measured hybrid block."""
+    rows = batch.num_tokens
+    return (
+        os.getenv("RADIANCE_CERTIFIED_PREFILL_CACHE_PRODUCER") == "1"
+        and os.getenv("RADIANCE_CERTIFIED_PREFILL_ROW_TILES") == "1"
+        and graph_mode == "NONE"
+        and rows == 2177
+        and batch.query_start_loc.tolist() == [0, rows]
+        and batch.num_computed_prefill_tokens_np.tolist() == [0]
+        and batch.prefill_len_np.tolist() == [rows]
+        and batch.is_prefilling_np.tolist() == [True]
+    )
+
+
 @contextmanager
 def scope(batch, graph_mode):
     if manifest() is None:
@@ -98,7 +113,8 @@ def scope(batch, graph_mode):
                 raise ValueError("unexpected grouped decode or second prefill in held-out experiment")
             yield
             return
-        if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))
+        if ((num > MAX_ROWS and not cache_producer_prefill(batch, graph_mode))
+                or num != batch.num_tokens_after_padding or positions[:num] != list(range(num))
                 or (graph_mode == "PIECEWISE" and os.getenv("RADIANCE_QWEN4_LIVE_GRAPH_METADATA") != "1")):
             raise ValueError(
                 f"held-out prefill geometry rejected: mode={graph_mode}, "

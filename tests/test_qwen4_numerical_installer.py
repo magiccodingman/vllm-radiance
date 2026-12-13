@@ -370,3 +370,42 @@ class CertifiedRowTilingTests(unittest.TestCase):
         np.testing.assert_array_equal(actual.values, baseline.values)
         self.assertEqual(elapsed, 385)
         self.assertEqual(peak, 128 * 20 + actual.values.nbytes)
+
+
+class CertifiedCacheProducerTests(unittest.TestCase):
+    def test_only_complete_eager_prefill_at_the_measured_block_is_admitted(self):
+        import os
+
+        path = PATH.with_name("radiance_certified_prefill.py")
+        function, = (node for node in ast.parse(path.read_text()).body
+                     if isinstance(node, ast.FunctionDef) and node.name == "cache_producer_prefill")
+        scope = dict(os=os)
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"), scope)
+
+        def metadata(values):
+            return SimpleNamespace(tolist=lambda: values)
+
+        batch = SimpleNamespace(
+            num_tokens=2177,
+            query_start_loc=metadata([0, 2177]),
+            num_computed_prefill_tokens_np=metadata([0]),
+            prefill_len_np=metadata([2177]),
+            is_prefilling_np=metadata([True]),
+        )
+        gate = scope["cache_producer_prefill"]
+        flags = {"RADIANCE_CERTIFIED_PREFILL_CACHE_PRODUCER": "1",
+                 "RADIANCE_CERTIFIED_PREFILL_ROW_TILES": "1"}
+        with patch.dict(os.environ, flags):
+            self.assertTrue(gate(batch, "NONE"))
+            self.assertFalse(gate(batch, "PIECEWISE"))
+            for field, value in (
+                ("num_tokens", 2178),
+                ("query_start_loc", metadata([0, 1088, 2177])),
+                ("num_computed_prefill_tokens_np", metadata([1])),
+                ("prefill_len_np", metadata([4352])),
+                ("is_prefilling_np", metadata([False])),
+            ):
+                with self.subTest(field=field), patch.object(batch, field, value):
+                    self.assertFalse(gate(batch, "NONE"))
+            with patch.dict(os.environ, {"RADIANCE_CERTIFIED_PREFILL_ROW_TILES": "0"}):
+                self.assertFalse(gate(batch, "NONE"))
