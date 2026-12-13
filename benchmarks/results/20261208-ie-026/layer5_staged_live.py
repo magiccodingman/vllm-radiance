@@ -34,7 +34,7 @@ def apply(lowrank, gate, weight, positions, *, site="attention"):
         prefix = "layer5-mlp-staged"
         mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED")
         reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_REFERENCE")
-    elif site in ("layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention", "layer9-mlp", "layer10-attention", "layer10-mlp", "layer11-attention"):
+    elif site in ("layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention", "layer9-mlp", "layer10-attention", "layer10-mlp", "layer11-attention", "layer11-mlp"):
         prefix = f"{site}-staged"
         environment = "RADIANCE_DIAGNOSTIC_" + site.replace("-", "_").upper()
         mode = os.getenv(environment + "_STAGED")

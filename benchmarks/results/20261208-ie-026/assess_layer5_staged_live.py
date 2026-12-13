@@ -43,6 +43,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer10-attention": ("layer10-attention-staged", 10, "attention", 9),
         "layer11-attention": ("layer11-attention-staged", 11, "attention", 9),
         "layer9-mlp": ("layer9-mlp-staged", 9, "mlp", 6),
+        "layer11-mlp": ("layer11-mlp-staged", 11, "mlp", 6),
         "layer10-mlp": ("layer10-mlp-staged", 10, "mlp", 6),
         "layer8-mlp": ("layer8-mlp-staged", 8, "mlp", 6),
         "layer7-mlp": ("layer7-mlp-staged", 7, "mlp", 6),
@@ -61,6 +62,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "layer11-attention": ("entry",),
         "layer8-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer9-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
+        "layer11-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer10-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer7-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
@@ -102,6 +104,11 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                 leaf = f"layer{layer - 1}-{stem}-rank-{rank}.jsonl"
                 if read_lines(run, leaf) != read_lines(frozen, leaf):
                     raise ValueError("HC intervention changed the preceding layer evidence")
+        if site == "layer11-mlp":
+            for name in (f"qsa-family-layer11-rank-{rank}.jsonl",
+                         f"layer11-qkv-candidate-rank{rank}.jsonl"):
+                if read_lines(run, name) != read_lines(frozen, name):
+                    raise ValueError("layer-eleven MLP intervention changed preceding QSA evidence")
         if site in ("layer8-mlp", "layer9-mlp", "layer10-mlp"):
             for stem in (f"layer{layer}-mixed-gdn", f"layer{layer}-gdn-qkvz-intervention"):
                 name = f"{stem}-rank-{rank}.jsonl"
@@ -222,7 +229,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention", "layer9-mlp", "layer10-attention", "layer10-mlp", "layer11-attention"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp", "layer7-attention", "layer7-mlp", "layer8-attention", "layer8-mlp", "layer9-attention", "layer9-mlp", "layer10-attention", "layer10-mlp", "layer11-attention", "layer11-mlp"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,
