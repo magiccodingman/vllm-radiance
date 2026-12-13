@@ -11,7 +11,7 @@ SOURCE = "90d7119fe9d39809654421d0ff92b2d5ed5852bd12a719787dd20949d067866c"
 
 
 def stage(source, layer=2):
-    if layer not in (2, 4):
+    if layer not in (2, 4, 5):
         raise ValueError("unsupported held-out recurrence layer")
     raw = source.read_bytes()
     if sha256(raw).hexdigest() != SOURCE:
@@ -25,5 +25,5 @@ def stage(source, layer=2):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
     print(stage(**vars(parser.parse_args())), end="")

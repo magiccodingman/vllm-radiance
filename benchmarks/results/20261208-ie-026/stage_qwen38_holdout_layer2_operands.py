@@ -10,7 +10,7 @@ COLLECTOR = "9387aaa6dfe6f88b895f9d5ea7a94c98f2dd4c6a02c3e57afef4e0c19a149660"
 
 
 def stage(current, collector, layer=2):
-    if layer not in (2, 4):
+    if layer not in (2, 4, 5):
         raise ValueError("unsupported held-out convolution layer")
     artifacts = [path.read_bytes() for path in (current, collector)]
     if [sha256(value).hexdigest() for value in artifacts] != [CURRENT, COLLECTOR]:
@@ -28,5 +28,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("current", type=Path)
     parser.add_argument("collector", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
     print(stage(**vars(parser.parse_args())), end="")
