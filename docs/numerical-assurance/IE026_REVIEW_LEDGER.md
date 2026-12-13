@@ -3977,3 +3977,11 @@ oracle on both ranks. The first unequal decoder boundary is now
 layer 7, a full-attention layer in the pinned checkpoint inventory.
 Full logits still differ. Both frozen controls passed, and the
 experimental endpoint was restored with its research lease released.
+
+The [live layer-seven paged intervention](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer7-paged-causal.json)
+matched the serial attention core and output projection on both ranks.
+The earlier layer-three intervention receipt, three peer attention
+rows, preceding raw trace, and unmarked wires passed. Decoder equality
+extends through layer 7. Layer 8 remains the first unequal boundary,
+and full logits still differ. The experimental endpoint was restored
+and its research lease released.
