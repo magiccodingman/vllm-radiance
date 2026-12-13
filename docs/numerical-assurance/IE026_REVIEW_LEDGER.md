@@ -3450,3 +3450,18 @@ in 32 blocks at the attention input. This extends the recurring HC-up
 signature to layer twelve. The capture establishes the first
 difference for this witness. Checkpoint replay and held-out numerical
 checks determine whether the existing exact comparator applies.
+
+The [layer-twelve operand retention](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-retention.json)
+passed the passive trace and all six response controls. The
+[checkpoint-backed HC-up comparator](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-native.json)
+matched both layouts and passed 1,580 disputed and 64 held-out exact word
+checks in each rank and shape. The
+[serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-noop.json)
+preserved the frozen responses and upstream evidence. The
+[serving candidate](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-candidate.json)
+then equalized all 2,164 attention input rows on both ranks in both
+grouped repeats, while the attention output still differed in all 34
+blocks. The greedy output matched. All 32 selected-token logprobs
+still differed by up to 0.000988 in the measured panel. An equal-input GDN
+trace is required to separate projection effects from state or later
+attention arithmetic.
