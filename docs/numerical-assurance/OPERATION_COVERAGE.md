@@ -145,3 +145,21 @@ preserved six frozen responses, the preceding GDN and QKVZ
 traces, and all ten projection readbacks per rank. This admits the
 two-projection substitution for the pinned witness. It establishes no
 generalized serving result.
+
+### Cross-layer controls for recurring BF16 projection differences
+
+The layer-eleven evidence extends three existing operation families to
+held-out checkpoint weights on the same TP2 workload. All comparisons
+use M2164 solo and M2292 with the focal rows relocated by 128, on both
+ranks. Keep the M2168 short-peer control separate from the matched pair.
+
+| Family | New evidence | Boundary for reuse |
+| --- | --- | --- |
+| Packed QSA QKV | [Stock replay and full focal exactness](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-native.json) and [serving readback](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-candidate.json) | Equalized effective QKV and complete QSA attention output on this witness. Later logprobs still differed. |
+| MLP HC-up | [Checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json) and [serving readback](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-candidate.json) | Reusable comparator for the same descriptor, with exact weight and operand custody. Equalizing the MLP input exposed independent differences in the MoE. |
+| Router, shared-down and scalar gate | [Capture](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-capture.json), [stock replay](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-replay.json) and [joint serving readback](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-candidate.json) | Scalar gate diverged here despite passing at layer ten. Screen it independently on each authenticated cohort. Preserve the grouped identity plan and peer outputs. |
+
+Repeated evidence supports reusing the same comparator by descriptor.
+Broader serving admission still requires held-out model inputs,
+independent peer geometry, request-owned cache state, and whole-model
+score checks.
