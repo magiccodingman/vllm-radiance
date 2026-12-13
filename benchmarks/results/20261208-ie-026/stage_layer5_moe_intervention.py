@@ -128,12 +128,27 @@ def layer10_observer(path):
     ))
 
 
+def layer11_observer(path):
+    from stage_layer6_attention_hc import rewrite
+
+    rewrite(path, "6c31e61cb68fb8607d60f57acfd74a22f3956445dd135f4795892be681c5ec76", (
+        ('if layer in (6, 7, 8, 9, 10) and (path.is_symlink()', 'if layer in (6, 7, 8, 9, 10, 11) and (path.is_symlink()'),
+        ('if layer in (7, 8, 9, 10):\n        mode = os.environ', 'if layer in (7, 8, 9, 10, 11):\n        mode = os.environ'),
+        ('if layer in (7, 9) and not plan["updates"]:', 'if layer in (7, 9, 11) and not plan["updates"]:'),
+        ('if layer in (7, 8, 9, 10) and ((mode', 'if layer in (7, 8, 9, 10, 11) and ((mode'),
+        ('if layer in (7, 8, 9, 10) else {})}),', 'if layer in (7, 8, 9, 10, 11) else {})}),'),
+        ('if layer in (7, 8, 9, 10):\n            mode = os.getenv', 'if layer in (7, 8, 9, 10, 11):\n            mode = os.getenv'),
+        ('if layer in (7, 8, 9, 10):\n                        tap(stage + "-effective", linear)',
+         'if layer in (7, 8, 9, 10, 11):\n                        tap(stage + "-effective", linear)'),
+    ))
+
+
 def stage(source, target, replay, site, *, layer=5):
-    expected_sites = (*SITES, "shared-gate") if layer in (7, 9) else SITES
-    if (layer not in (5, 6, 7, 8, 9, 10) or (layer == 6 and site != "shared-down_proj")
-            or (layer in (7, 8, 9, 10) and site != "joint")):
+    expected_sites = (*SITES, "shared-gate") if layer in (7, 9, 11) else SITES
+    if (layer not in (5, 6, 7, 8, 9, 10, 11) or (layer == 6 and site != "shared-down_proj")
+            or (layer in (7, 8, 9, 10, 11) and site != "joint")):
         raise ValueError("unsupported scoped projection intervention")
-    if ((layer not in (7, 8, 9, 10) and site not in SITES) or target.parent != source.parent or any(target.iterdir())
+    if ((layer not in (7, 8, 9, 10, 11) and site not in SITES) or target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-moe-intervention-")):
         raise ValueError("intervention requires an explicit site and fresh sibling scratch")
     for run in (source, replay):
@@ -163,6 +178,9 @@ def stage(source, target, replay, site, *, layer=5):
     if layer == 10 and (evidence["layer"] != 10 or evidence["exact_decoder_traces"] != 2
                         or digest(replay_path) != "76b2b463f9c893b443b4b91ddf872fe21a1a705d79e9bf8cb563aeb95e760f44"):
         raise ValueError("layer-ten MoE replay or capture identity changed")
+    if layer == 11 and (evidence["layer"] != 11 or evidence["exact_decoder_traces"] != 2
+                        or digest(replay_path) != "b7064c51db3288b8b6649c60a2dad666a53f4e0c9d3a5388797a24971e31d544"):
+        raise ValueError("layer-eleven MoE replay or capture identity changed")
     remaining = replay_path.read_text().lstrip()
     decoder = json.JSONDecoder()
     inputs = copy_sealed_inputs(source, target)
@@ -175,7 +193,7 @@ def stage(source, target, replay, site, *, layer=5):
                 or len(plans) != len(expected_sites)
                 or any(not item["matched_focal_input_exact"] for item in plans)):
             raise ValueError("replayed plan rank, sites, or operand fidelity changed")
-        if layer in (7, 8, 9, 10) and any(
+        if layer in (7, 8, 9, 10, 11) and any(
             item["plan_status"] != "within-coordinate-bound"
             or {row["rows"] for row in item["full_intervention_plan"]} != {2164, 2292}
             or not all(case["stock_routes_matching"]["rocm-unquantized"] for case in item["cases"])
@@ -202,6 +220,8 @@ def stage(source, target, replay, site, *, layer=5):
         layer9_observer(observer_path)
     elif layer == 10:
         layer10_observer(observer_path)
+    elif layer == 11:
+        layer11_observer(observer_path)
     else:
         if digest(observer_path) != "db4aac47b10d533ed028671d132a42f2b79ed2d153a14015edf882b89cb983c5":
             raise ValueError("stock observer differs from the authenticated capture")
@@ -281,11 +301,11 @@ def stage(source, target, replay, site, *, layer=5):
             code = code.replace(str(source) + "/", str(target) + "/")
             if str(source) + "/" in code:
                 raise ValueError("compose retains a stock scratch mount")
-            if layer in (6, 7, 8, 9, 10):
+            if layer in (6, 7, 8, 9, 10, 11):
                 anchor = "    environment:\n"
                 if code.count(anchor) != 1:
                     raise ValueError("ambiguous layer-six intervention environment")
-                mode = "noop" if layer in (7, 8, 9, 10) else site
+                mode = "noop" if layer in (7, 8, 9, 10, 11) else site
                 environment = f"      RADIANCE_DIAGNOSTIC_LAYER{layer}_MOE: {mode}\n"
                 for rank, plan in enumerate(plan_paths):
                     environment += f"      RADIANCE_LAYER{layer}_MOE_PLAN_RANK{rank}: {digest(target / plan)}\n"
@@ -303,7 +323,7 @@ def stage(source, target, replay, site, *, layer=5):
 
 
 def stage_joint_candidate(noop, target, *, layer=7):
-    if layer not in (7, 8, 9, 10):
+    if layer not in (7, 8, 9, 10, 11):
         raise ValueError("unsupported joint MoE candidate layer")
     expected_readbacks = 10 if layer in (8, 10) else 15
     if (noop.parent != target.parent or any(target.iterdir())
@@ -344,7 +364,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path)
     parser.add_argument("replay", type=Path)
     parser.add_argument("site", choices=(*SITES, "joint"))
-    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9, 10), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 7, 8, 9, 10, 11), default=5)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True),
           args.replay.resolve(strict=True), args.site, layer=args.layer)
