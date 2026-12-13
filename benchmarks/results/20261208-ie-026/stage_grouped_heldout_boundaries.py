@@ -76,7 +76,14 @@ def patch_hc(payload):
         if body.count(anchor) != 1:
             raise ValueError(f"missing or ambiguous {stage} tap")
         body = body.replace(anchor, f'        observe_heldout_hc("{stage}", {value})\n' + anchor, 1)
-    body = "        from ie026_qwen4_prefill_boundary import observe_heldout_hc\n\n" + body
+    projection = "            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n"
+    if body.count(projection) != 1:
+        raise ValueError("missing or ambiguous packed HyperConnection projection")
+    body = body.replace(projection, projection
+                        + '            retain_grouped_hc_down("packed_output", down_and_injection,\n'
+                          "                                   weight=self.input_mix_weight_down_block_inject.weight)\n", 1)
+    body = ("        from ie026_qwen4_prefill_boundary import observe_heldout_hc, retain_grouped_hc_down\n\n"
+            + body)
     result = source[:start] + body + source[end:]
     compile(result, "hyperconnection.py", "exec")
     return result

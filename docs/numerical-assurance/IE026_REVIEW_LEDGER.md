@@ -3651,3 +3651,13 @@ on both ranks and at both offsets. The next guarded trace observes
 normalization, down projection, SiLU, up projection and gate mix
 inside that specific combine call. The stager checks the pinned model
 and HyperConnection source fingerprints before adding the taps.
+
+The [internal HyperConnection trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-hc-internal.json)
+preserved the frozen wires. The combined normalization matches between
+solo and grouped. The low-rank down projection is the first changed
+tensor, on both ranks and in both 64-row blocks at both offsets. This
+measurement covers native eager M128 and M256 on gfx1201. Different
+modern batch shapes require their own reference. The historical
+M1/M1418 one-row accumulation result does not establish the order
+used in this witness. Retain the original full packed projection
+outputs and exact normalized operands before evaluating a repair.

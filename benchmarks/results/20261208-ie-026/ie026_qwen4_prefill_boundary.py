@@ -163,6 +163,47 @@ def observe_heldout_hc(stage, value):
     if scope is not None:
         layer, positions, sequence_parallel = scope
         observe_grouped_heldout(layer, stage, value, positions, sequence_parallel)
+        if stage == "hc-combine-norm":
+            retain_grouped_hc_down("normalized", value)
+
+
+def retain_grouped_hc_down(field, value, *, weight=None):
+    """Retain private packed operands for the single held-out HC-down site."""
+    location = os.getenv("RADIANCE_GROUPED_HELDOUT_HC_DOWN_CAPTURE")
+    if not location or _HELDOUT_HC.get() is None:
+        return
+
+    import re
+    import torch
+    from vllm.radiance_certified_prefill import SCOPE
+
+    state = SCOPE.get()
+    if state is None or state["mode"] != "check":
+        return
+    rows = state["rows"]
+    focal = state["focal"]
+    width = {"normalized": 8192, "packed_output": 272}[field]
+    owner = state["request"]
+    rank = torch.distributed.get_rank()
+    if (not re.fullmatch(r"cmpl-ie026-mhm-check-(?:100|2|5)-0(?:-[0-9a-f]{8})?", owner)
+            or rank not in (0, 1) or state["graph_mode"] != "NONE"
+            or rows not in (128, 256) or focal.stop - focal.start != 128
+            or value.shape != (rows, width) or value.dtype != torch.bfloat16
+            or torch.cuda.is_current_stream_capturing()):
+        raise ValueError("unexpected held-out packed HC-down descriptor")
+    if field == "packed_output" and (
+            weight is None or weight.shape != (272, 8192)
+            or weight.dtype != torch.bfloat16 or not weight.is_contiguous()):
+        raise ValueError("unexpected held-out packed HC-down weight")
+    path = Path(location) / f"rank{rank}-{owner}-{field}"
+    raw = value.detach().contiguous().view(torch.uint8).cpu().numpy()
+    receipt = dict(rank=rank, request=owner, rows=rows, offset=focal.start, shape=[rows, width],
+                   sha256=hashlib.sha256(raw).hexdigest())
+    if weight is not None:
+        receipt["weight_sha256"] = mix_digest(weight)
+    for suffix, blob in ((".raw", raw), (".json", json.dumps(receipt).encode())):
+        with os.fdopen(os.open(path.with_suffix(suffix), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
+            out.write(blob)
 
 def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""
