@@ -2911,3 +2911,11 @@ found 97 disputed words in the first 128 focal rows per rank and
 repeat. Exact rounding agreed with solo on 63, grouped on 26, and
 neither on eight. This confirms another instance of the HC-up
 arithmetic inconsistency under matched inputs.
+
+The [layer-six MLP HC-up native replay](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-up-native.json)
+reproduced all six stock executions on each rank. The exact comparator
+produced identical complete focal outputs at both matched geometries
+and after row permutation. It passed 1,728 disputed and 64 held-out
+integer checks per rank and geometry. The existing staged helper now
+accepts the independently sealed MLP site alongside the already tested
+layer-six attention site.

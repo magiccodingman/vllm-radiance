@@ -34,10 +34,11 @@ def apply(lowrank, gate, weight, positions, *, site="attention"):
         prefix = "layer5-mlp-staged"
         mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_STAGED")
         reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER5_MLP_REFERENCE")
-    elif site == "layer6-attention":
-        prefix = "layer6-attention-staged"
-        mode = os.getenv("RADIANCE_DIAGNOSTIC_LAYER6_ATTENTION_STAGED")
-        reference_hash = os.getenv("RADIANCE_DIAGNOSTIC_LAYER6_ATTENTION_REFERENCE")
+    elif site in ("layer6-attention", "layer6-mlp"):
+        prefix = f"{site}-staged"
+        environment = "RADIANCE_DIAGNOSTIC_" + site.replace("-", "_").upper()
+        mode = os.getenv(environment + "_STAGED")
+        reference_hash = os.getenv(environment + "_REFERENCE")
     else:
         raise ValueError("unsupported staged HC-up site")
     if not mode:

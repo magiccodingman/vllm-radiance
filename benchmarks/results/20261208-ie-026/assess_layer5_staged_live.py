@@ -36,6 +36,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
         "attention": ("layer5-staged", 5, "attention", 6),
         "mlp": ("layer5-mlp-staged", 5, "mlp", 6),
         "layer6-attention": ("layer6-attention-staged", 6, "attention", 9),
+        "layer6-mlp": ("layer6-mlp-staged", 6, "mlp", 6),
     }[site]
     expected = observations / f"{prefix}-reference.json"
     if site != "attention" and not reference_hash:
@@ -44,6 +45,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
     admissible_changes = {
         "attention": ("entry",),
         "layer6-attention": ("entry",),
+        "layer6-mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
     }
     report = {"run": run.name, "frozen": frozen.name, "mode": mode, "site": site,
@@ -138,7 +140,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention", "layer6-mlp"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,

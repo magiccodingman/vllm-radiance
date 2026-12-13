@@ -1485,3 +1485,10 @@ passed the independent word checks. Treat it as a correctness comparator
 for this descriptor. The receipt contains the exact checkpoint weight
 fingerprint, geometry, paired repetitions, and reproduction inputs.
 [Native replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-native.json).
+
+The [layer-six MLP HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-up-native.json)
+measured isolated exact-comparator medians of 7.31–7.79 ms and stock
+medians of 0.15–0.17 ms across M2164 and M2292 on both ai-deploy R9700s.
+The exact comparator passed the independent word checks and complete
+focal invariance checks for this MLP descriptor. These timings cover
+isolated projections. The live no-op separately checks serving fidelity.
