@@ -12,7 +12,7 @@ def panel(run, rank, stem, width):
     return groups(read_lines(run, f"{stem}-rank-{rank}.jsonl"), width)
 
 
-def assess(run, frozen):
+def assess(run, frozen, *, layer=7):
     def response(root, wave):
         lane = "solo" if wave < 3 else "grouped"
         return json.loads((root / lane / f"{wave % 3}.json").read_bytes())
@@ -21,9 +21,9 @@ def assess(run, frozen):
         raise ValueError("Short-peer control wire changed")
     ranks = {}
     for rank in (0, 1):
-        reads = read_lines(run, f"layer7-qkv-candidate-rank{rank}.jsonl")
+        reads = read_lines(run, f"layer{layer}-qkv-candidate-rank{rank}.jsonl")
         plans = {rows: json.loads((run / "observations" /
-                                  f"layer7-qkv-plan-rank{rank}-m{rows}.json").read_bytes())
+                                  f"layer{layer}-qkv-plan-rank{rank}-m{rows}.json").read_bytes())
                  for rows in (2164, 2292)}
         expected = [rows for rows in ROWS if rows != 2168]
         if [v["rows"] for v in reads] != expected:
@@ -36,8 +36,8 @@ def assess(run, frozen):
                 raise ValueError(f"Invalid QKV readback on rank {rank}")
         before = panel(frozen, rank, "mixed-boundary", 280)
         after = panel(run, rank, "mixed-boundary", 280)
-        qsa_before = panel(frozen, rank, "qsa-family-layer7", len(FUSED))
-        qsa_after = panel(run, rank, "qsa-family-layer7", len(FUSED))
+        qsa_before = panel(frozen, rank, f"qsa-family-layer{layer}", len(FUSED))
+        qsa_after = panel(run, rank, f"qsa-family-layer{layer}", len(FUSED))
         if (after[0] != after[1] or after[0] != after[2] or after[4] != after[5]
                 or qsa_after[0] != qsa_after[1] or qsa_after[0] != qsa_after[2]
                 or qsa_after[4] != qsa_after[5]):
@@ -47,7 +47,7 @@ def assess(run, frozen):
             before, after, qsa_before, qsa_after, ROWS, strict=True
         )):
             cutoff = next(i for i, row in enumerate(b)
-                          if (row["layer"], row["stage"]) == (7, "attention-output"))
+                          if (row["layer"], row["stage"]) == (layer, "attention-output"))
             if wave == 3:
                 if a != b or q0 != q1:
                     raise ValueError(f"Short-peer boundary changed on rank {rank}")
@@ -55,7 +55,7 @@ def assess(run, frozen):
             if a[:cutoff] != b[:cutoff] or q0[:2] != q1[:2]:
                 raise ValueError(f"Pre-QKV witness changed on rank {rank} wave {wave}")
             if [row["stage"] for row in q1] != list(FUSED) or any(
-                (row["rank"], row["layer"], row["rows"]) != (rank, 7, rows) for row in q1
+                (row["rank"], row["layer"], row["rows"]) != (rank, layer, rows) for row in q1
             ):
                 raise ValueError(f"Invalid QSA stage order on rank {rank} wave {wave}")
             if wave < 4:
@@ -98,5 +98,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--layer", type=int, choices=(7, 11), default=7)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, layer=args.layer), indent=2))
