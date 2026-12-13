@@ -4170,3 +4170,16 @@ state from the serial entry state, and each scoped joint substitution
 passes live. Cohort observations report history, weight and bias
 fingerprints first. A matched-input causal claim additionally requires
 the consumed current value, gate operands and effective entry state.
+
+### Held-out GDN cohort after layer 11
+
+The [paired position-12 cohort](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer12-14-cohort.json)
+reproduced the frozen wire, decoder and logit traces for serial and
+speculative verification on both ranks. Layer 12 matches at GDN entry,
+QKVZ and B/A. The first measured inequality is at split convolution
+on both ranks. The retained convolution fingerprints cover history,
+weights and bias. Byte-level fidelity of the current operand remains
+to be verified before attributing the difference to arithmetic.
+Layers 13 and 14 differ at GDN entry, so this cohort cannot establish
+independent defects at those sites. The original experimental image
+passed restoration smoke and the guarded lease was released.
