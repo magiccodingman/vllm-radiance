@@ -101,8 +101,8 @@ def serial_controls(entry, parts, expected):
     }
 
 
-def single_row_experiment(root, entry, parts, rank, pos, *, layer=0):
-    _, verifier = load(root, "mtp", rank, pos, layer=layer)
+def single_row_experiment(verifier_root, entry, parts, rank, pos, *, layer=0):
+    _, verifier = load(verifier_root, "mtp", rank, pos, layer=layer)
     stock, stock_state = replay(entry, parts, "control", capture_state=True)
     candidate, candidate_state = replay(
         entry, parts, "control", single_row_r4d=True, capture_state=True,
@@ -163,21 +163,23 @@ def main():
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
     parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10), default=0)
+    parser.add_argument("--verifier-root", type=Path)
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
     args = parser.parse_args()
     positions = args.position or (14, 26)
     if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
         parser.error("captured positions must be nonnegative and unique")
+    verifier_root = args.verifier_root or args.run_root
     output = []
     for rank in (0, 1):
         torch.cuda.set_device(rank)
         if torch.cuda.get_device_properties(rank).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("native convolution replay requires gfx1201")
         for pos in positions:
-            for mode in ("control", "mtp"):
-                entry, expected = load(args.run_root, mode, rank, pos, layer=args.layer)
-                path = capture_path(args.run_root / "capture" / mode, args.layer, rank, pos)
+            for mode, root in (("control", args.run_root), ("mtp", verifier_root)):
+                entry, expected = load(root, mode, rank, pos, layer=args.layer)
+                path = capture_path(root / "capture" / mode, args.layer, rank, pos)
                 parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
                 actual = replay(entry, parts, mode)
                 row = dict(rank=rank, position=pos, mode=mode,
@@ -192,7 +194,7 @@ def main():
                     if not row["exact"]:
                         raise ValueError("single-row experiment requires an exact serial replay")
                     row["single_row_r4d"] = single_row_experiment(
-                        args.run_root, entry, parts, rank, pos, layer=args.layer,
+                        verifier_root, entry, parts, rank, pos, layer=args.layer,
                     )
                 output.append(row)
     print(json.dumps(output, indent=2))
