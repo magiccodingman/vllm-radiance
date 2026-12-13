@@ -150,10 +150,31 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
                     with self.backend.scope(batch, mode):
                         self.fail("inadmissible batch entered the certified route")
 
+    @staticmethod
+    def set_grouped_metadata(batch, starts, lengths, computed=(0, 0), prefilling=(True, True)):
+        batch.query_start_loc = SimpleNamespace(tolist=lambda: starts)
+        batch.prefill_len_np = SimpleNamespace(tolist=lambda: lengths)
+        batch.num_computed_prefill_tokens_np = SimpleNamespace(tolist=lambda: list(computed))
+        batch.is_prefilling_np = SimpleNamespace(tolist=lambda: list(prefilling))
+
+    @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
+    def test_grouped_prefill_requires_complete_uncomputed_scheduler_metadata(self):
+        for lengths, computed, prefilling in (
+            ([3, 1], (0, 0), (True, True)),
+            ([2, 1], (1, 0), (True, True)),
+            ([2, 1], (0, 0), (True, False)),
+        ):
+            with self.subTest(lengths=lengths, computed=computed, prefilling=prefilling):
+                batch = self.batch([0, 1, 0], peer=True)
+                self.set_grouped_metadata(batch, [0, 2, 3], lengths, computed, prefilling)
+                with self.assertRaisesRegex(ValueError, "complete uncomputed prefills"):
+                    with self.backend.scope(batch, "NONE"):
+                        self.fail("incomplete prefill entered the certified route")
+
     @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
     def test_grouped_prefill_resolves_only_the_marked_rows(self):
         batch = self.batch([0, 1, 0, 1, 2], peer=True)
-        batch.query_start_loc = SimpleNamespace(tolist=lambda: [0, 2, 5])
+        self.set_grouped_metadata(batch, [0, 2, 5], [2, 3])
         for expected in (slice(0, 2), slice(2, 5)):
             with self.backend.scope(batch, "NONE"):
                 frame = self.backend.SCOPE.get()
@@ -171,7 +192,7 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
         ):
             with self.subTest(positions=positions, padded=padded, mode=mode):
                 batch = self.batch(positions, peer=True, padded=padded)
-                batch.query_start_loc = SimpleNamespace(tolist=lambda: [0, 2, 3])
+                self.set_grouped_metadata(batch, [0, 2, 3], [2, 1])
                 with self.assertRaisesRegex(ValueError, message), self.backend.scope(batch, mode):
                     self.fail("inadmissible grouped request entered the certified path")
 

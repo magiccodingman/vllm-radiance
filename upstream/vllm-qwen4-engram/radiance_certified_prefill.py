@@ -51,6 +51,11 @@ def grouped_prefill_rows(batch, graph_mode, marked, positions):
             or any(not 0 < right - left <= MAX_ROWS
                    for left, right in zip(starts, starts[1:]))):
         raise ValueError("unsupported grouped certified prefill geometry")
+    lengths = [right - left for left, right in zip(starts, starts[1:])]
+    if (batch.num_computed_prefill_tokens_np.tolist() != [0, 0]
+            or batch.prefill_len_np.tolist() != lengths
+            or batch.is_prefilling_np.tolist() != [True, True]):
+        raise ValueError("grouped certified prefill requires two complete uncomputed prefills")
     if any(positions[left:right] != list(range(right - left))
            for left, right in zip(starts, starts[1:])):
         raise ValueError("grouped certified prefill requires two fresh contiguous prompts")
