@@ -2951,3 +2951,12 @@ Shared-down had 513 and 534 on ranks 0 and 1 respectively. The scalar
 gate had zero. This gives bounded independent integer substitution
 plans for the differences, while consumed expert IDs and mixing
 weights remain a separate native observation.
+
+The [layer-six consumed-route capture](../../benchmarks/results/20261208-ie-026/a12-layer6-native-routes.json)
+preserved all six responses and the frozen decoder and MoE traces.
+Expert membership and slot order match for all 2,164 focal rows.
+Consumed BF16 mixing weights differ only at focal row 2046. The next
+intervention corrects the shared-down projection alone under an
+explicit site and per-rank sealed plan, while repeating the unmodified
+native routing observer. This separates shared-expert effects from
+that single routed row.
