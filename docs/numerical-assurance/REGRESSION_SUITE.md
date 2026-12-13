@@ -199,3 +199,27 @@ provisional. Offset 0 of the packet beginning at 17 is the candidate
 committed occurrence. Require the recorded accepted count and native
 slot map to select the predecessor state before comparing its digest.
 A physical slot number alone cannot prove logical state continuity.
+
+### Held-out normalization at BF16 rounding boundaries
+
+Replay the authenticated fixture without starting a model server. Use
+the installed image that captured the original words, and mount the
+private capture read-only. The serial and verifier arms must agree
+on hidden input, residual, weight and epsilon before attributing a
+difference to normalization.
+
+```sh
+python benchmarks/results/20261208-ie-026/replay_qwen38_norm17.py \
+  "$CAPTURE_ROOT" --position 12 --layer 5 --combined-capture --resolve-rounding
+```
+
+The driver verifies both original stock outputs before running the
+candidate. It checks M1, M4, a relocated focal row, and an eight-row
+panel with duplicated rows. The optional rounding pass compares the
+actual BF16 words directly to a Decimal calculation when GPU and
+CPU casts disagree. Preserve stock words and report ties. Require
+full-row agreement with the intended live oracle before a scoped
+substitution. The [position-12 layer-5 receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-norm-rounding.json)
+records a verified near-midpoint discrepancy on both physical ranks.
+The [normalization issue entry](../known-issues/RMSNORM-BATCH-SHAPE-001.md)
+records applicability limits. This is a hardware research diagnostic.
