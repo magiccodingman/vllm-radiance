@@ -3175,3 +3175,11 @@ certified comparator produced identical full focal outputs at M2164
 and M2292. All 189 independent checks per rank and geometry passed.
 The serving comparator retains its separate workspace guard and
 no-op fidelity gate.
+
+The [layer-eight QKVZ serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer8-qkvz-noop.json)
+passed five sealed readbacks and six downstream waves per rank,
+including the held-out stock bypass. Frozen serving responses,
+decoder and GDN histories, and preceding attention and MoE
+evidence matched. The live tiling stayed within the 128 MiB
+planned workspace guard. The exact focal substitution is gated
+on endpoint restoration.
