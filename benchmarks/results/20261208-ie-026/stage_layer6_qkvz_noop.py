@@ -37,17 +37,20 @@ def extend_late_intervention(boundary, gdn, layer):
         10: ("81b0e9cf48c2d8760bcd37ccad03809748a283fe82aa66b83ce1095eb5a71d59",
              "077020ad23d873352baa243d7f1b704f6dc4a64594169231456e78b2d53a534c"),
     }[layer]
+    previous = "8, 9" if layer == 10 else "8"
+    following = f"{previous}, {layer}"
     rewrite(boundary, boundary_sha, (
-        ('layer not in (4, 5, 6, 8) or', f'layer not in (4, 5, 6, 8, {layer}) or'),
-        ('if layer in (6, 8):\n        mode =', f'if layer in (6, 8, {layer}):\n        mode ='),
-        ('if layer in (6, 8) and (rank not in', f'if layer in (6, 8, {layer}) and (rank not in'),
-        ('if layer in (5, 6, 8) else {})', f'if layer in (5, 6, 8, {layer}) else {{}})'),
+        (f'layer not in (4, 5, 6, {previous}) or', f'layer not in (4, 5, 6, {following}) or'),
+        (f'if layer in (6, {previous}):\n        mode =', f'if layer in (6, {following}):\n        mode ='),
+        (f'if layer in (6, {previous}) and (rank not in', f'if layer in (6, {following}) and (rank not in'),
+        (f'if layer in (5, 6, {previous}) else {{}})', f'if layer in (5, 6, {following}) else {{}})'),
     ))
-    anchor = 'if any(f".layers.{layer}." in "." + self.prefix for layer in (4, 5, 6, 8)):'
+    geometry = f"(4, 5, 6, {previous})"
+    anchor = 'if any(f".layers.{layer}." in "." + self.prefix for layer in ' + geometry + '):'
     code = gdn.read_text()
     if digest(gdn) != gdn_sha or code.count(anchor) != 2:
-        raise ValueError("unexpected installed layer-nine GDN hooks")
-    code = code.replace(anchor, anchor.replace("(4, 5, 6, 8)", f"(4, 5, 6, 8, {layer})"))
+        raise ValueError("unexpected installed late-layer GDN hooks")
+    code = code.replace(anchor, anchor.replace(geometry, f"(4, 5, 6, {following})"))
     compile(code, str(gdn), "exec")
     gdn.write_text(code)
 
