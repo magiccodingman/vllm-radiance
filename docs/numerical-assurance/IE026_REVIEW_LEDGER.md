@@ -2997,3 +2997,10 @@ and row permutation. Each rank and geometry passed 1,664 disputed and
 64 held-out independent integer checks. The staged no-op reuses the
 existing HC-up helper with a separate layer-seven plan and verifies
 the preceding layer-six GDN and MoE readbacks.
+
+The [layer-seven HC-up serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-noop.json)
+passed both ranks' sealed comparator and stock readbacks across all
+six waves, including the short-peer stock bypass. The responses,
+decoder histories, preceding GDN captures and two-word MoE readbacks
+were preserved. The matched focal-only candidate may now reuse the
+same inputs and change only the explicit layer-seven mode.
