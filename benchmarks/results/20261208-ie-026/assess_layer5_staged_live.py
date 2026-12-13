@@ -32,13 +32,18 @@ def compare_wires(run, frozen, mode):
 
 def assess(run, frozen, mode, *, site="attention", reference_hash=None):
     observations = run / "observations"
-    prefix = "layer5-staged" if site == "attention" else "layer5-mlp-staged"
+    prefix, layer, family, panel_width = {
+        "attention": ("layer5-staged", 5, "attention", 6),
+        "mlp": ("layer5-mlp-staged", 5, "mlp", 6),
+        "layer6-attention": ("layer6-attention-staged", 6, "attention", 9),
+    }[site]
     expected = observations / f"{prefix}-reference.json"
-    if site == "mlp" and not reference_hash:
-        raise ValueError("missing sealed MLP HC-up reference identity")
+    if site != "attention" and not reference_hash:
+        raise ValueError("missing sealed HC-up reference identity")
     reference = {"expected_sha256": reference_hash} if reference_hash else {}
     admissible_changes = {
         "attention": ("entry",),
+        "layer6-attention": ("entry",),
         "mlp": ("entry", "attention-input", "attention-output", "mlp-hc-residual", "mlp-hc-injection"),
     }
     report = {"run": run.name, "frozen": frozen.name, "mode": mode, "site": site,
@@ -51,8 +56,8 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             gdn = f"layer5-mixed-gdn-rank-{rank}.jsonl"
             if read_lines(run, gdn) != read_lines(frozen, gdn):
                 raise ValueError("MLP intervention changed the upstream layer-five GDN trace")
-        name = f"{site}-family-layer5-rank-{rank}.jsonl"
-        current, stock = [groups(read_lines(root, name), 6)
+        name = f"{family}-family-layer{layer}-rank-{rank}.jsonl"
+        current, stock = [groups(read_lines(root, name), panel_width)
                           for root in (run, frozen)]
         name = f"mixed-boundary-rank-{rank}.jsonl"
         decoder, frozen_decoder = [groups(read_lines(root, name), 280)
@@ -80,9 +85,11 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                     raise ValueError("staged receipt failed sealed reference or workspace check")
             expected_stages = ("combine-combined", "combine-normalized", "combine-down",
                                "combine-silu", "combine-up", "combine-output")
-            if site == "mlp" and (tuple(row["stage"] for row in baseline) != expected_stages
-                                  or tuple(row["stage"] for row in history) != expected_stages):
-                raise ValueError("MLP combine stage sequence differs")
+            if site == "layer6-attention":
+                expected_stages = ("entry", "pending-output", "pending-injection") + expected_stages
+            if (tuple(row["stage"] for row in baseline) != expected_stages
+                    or tuple(row["stage"] for row in history) != expected_stages):
+                raise ValueError("HC combine stage sequence differs")
             deltas = {a["stage"]: len(compare_history(a, b, span=2164))
                       for a, b in zip(baseline, history, strict=True)}
             downstream = deltas.pop("combine-output")
@@ -94,7 +101,7 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
                 if key != (after["layer"], after["stage"]):
                     raise ValueError("decoder operation order changed")
                 if before != after:
-                    if status != "candidate" or key[0] < 5 or (key[0] == 5 and key[1] in admissible_changes[site]):
+                    if status != "candidate" or key[0] < layer or (key[0] == layer and key[1] in admissible_changes[site]):
                         raise ValueError(f"frozen decoder control changed at {key}")
                     if first_change is None:
                         first_change = key
@@ -107,8 +114,8 @@ def assess(run, frozen, mode, *, site="attention", reference_hash=None):
             event["first_decoder_history_difference_vs_solo"] = next(
                 (key for key, count in cross_placement.items() if count), None
             )
-            event["layer5_decoder_history_difference_vs_solo"] = {
-                key: count for key, count in cross_placement.items() if key.startswith("5:")
+            event[f"layer{layer}_decoder_history_difference_vs_solo"] = {
+                key: count for key, count in cross_placement.items() if key.startswith(f"{layer}:")
             }
             event["combine_output_changed_blocks_vs_stock"] = downstream
             event["combine_output_changed_blocks_vs_solo"] = len(
@@ -124,7 +131,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--site", choices=("attention", "mlp"), default="attention")
+    parser.add_argument("--site", choices=("attention", "mlp", "layer6-attention"), default="attention")
     parser.add_argument("--reference-sha256")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.mode, site=args.site,

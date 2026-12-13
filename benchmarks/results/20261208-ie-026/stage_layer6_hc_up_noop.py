@@ -92,6 +92,41 @@ def stage(source, replay, target):
     )
 
 
+def stage_candidate(noop, target):
+    if (target.parent != noop.parent or any(target.iterdir())
+            or not target.name.startswith("ie026-a12-layer6-hcup-candidate-")):
+        raise ValueError("staged HC-up candidate needs fresh sibling scratch")
+    if (noop / "exit-status.txt").read_text().strip() != "0" or not (
+        noop / "restored-stream.json"
+    ).stat().st_size:
+        raise ValueError("staged HC-up no-op did not restore")
+    proof = json.loads((noop / "assessment.json").read_bytes())
+    if (proof["run"] != noop.name or proof["mode"] != "noop" or proof["site"] != "layer6-attention"
+            or len(proof["wires"]) != 6 or [row["rank"] for row in proof["ranks"]] != [0, 1]
+            or any([(r["rows"], r["start"]) for r in rank["receipts"]] != [tuple(pair) for pair in GEOMETRY]
+                   or any(r["first_decoder_change_vs_stock"] is not None for r in rank["receipts"])
+                   for rank in proof["ranks"])):
+        raise ValueError("staged HC-up no-op evidence is incomplete")
+    inputs = copy_sealed_inputs(noop, target)
+    for name in ("run.sh", "target/compose.yml"):
+        path = target / name
+        code = path.read_text()
+        if code.count(noop.name + "-target") != 1:
+            raise ValueError("ambiguous no-op experiment identity")
+        code = code.replace(noop.name + "-target", target.name + "-target")
+        if name.endswith(".yml"):
+            mode = "RADIANCE_DIAGNOSTIC_LAYER6_ATTENTION_STAGED: noop"
+            if (code.count(str(noop) + "/observations:/radiance-observer") != 1
+                    or code.count(mode) != 1):
+                raise ValueError("unexpected no-op mount or mode")
+            code = code.replace(str(noop) + "/", str(target) + "/")
+            code = code.replace(mode, mode.replace("noop", "candidate"))
+        path.write_text(code)
+    (target / "target/inputs.sha256").write_text(
+        "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "replay", "target"):

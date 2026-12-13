@@ -2840,3 +2840,11 @@ about 7.1–7.6 ms per isolated eager projection compared with about
 0.12–0.21 ms for stock. This cost and evidence justify a staged
 diagnostic comparison. Serving overhead and downstream parity remain
 unmeasured for this site.
+
+The [layer-six staged serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-noop.json)
+recomputed the sealed exact comparator at the live projection on both
+ranks. All 12 wave receipts passed, including the untouched short-peer
+bypass on each rank. Packed comparator digests, stock readbacks, peer
+rows, traced histories and the six frozen wires passed. A separate
+focal-only candidate can now test downstream causality within the same
+witness and resource envelope.
