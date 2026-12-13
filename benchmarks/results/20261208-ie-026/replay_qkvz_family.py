@@ -164,17 +164,17 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
             raise ValueError("unexpected layer-four QKVZ panel")
         if geometry[3] == 2292:
             matched = tuple(range(6))
-    if layer == 5:
+    if layer in (5, 6):
         from assess_layer5_staged_live import SCHEDULE
 
         if tuple(group["input"]["rows"] for group in groups) != tuple(rows for rows, _ in SCHEDULE):
-            raise ValueError("unexpected layer-five QKVZ panel")
+            raise ValueError("unexpected late-layer QKVZ panel")
         matched = tuple(range(len(SCHEDULE)))
     for sample in matched:
         input_record, stock = (groups[sample][stage] for stage in ("input", "qkvz"))
         verified = verify_operand(captures, rank, sample, input_record, prefix=f"layer{layer}-gdn")
         rows = 2164 if sample < 3 else 2292
-        if layer == 5:
+        if layer in (5, 6):
             rows = SCHEDULE[sample][0]
         start = verified["focal_start"]
         if (verified["shape"] != [rows, 2048] or stock["rows"] != rows
@@ -189,7 +189,7 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
             if sha(output[block["start"]:block["stop"]]) != block["sha256"]:
                 raise ValueError(f"QKVZ checkpoint replay differs from frozen stock at sample {sample}")
         reports.append({"sample": sample, "rows": rows, "focal_start": start, "exact_stock_replay": True})
-        if layer == 5 and rows == 2168:
+        if layer in (5, 6) and rows == 2168:
             continue  # Replay the short-peer stock control without asserting equal focal inputs.
         words = output.view(torch.int16)
         if baseline is None:
@@ -211,7 +211,7 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
     exact_panel = {}
     sample = coordinates[::max(1, (count + 127) // 128)]
     section_counts = {}
-    if layer == 5:
+    if layer in (5, 6):
         # Q/K/V/Z are contiguous rank-local sections of the checkpoint shard.
         splits = (0, 1024, 2048, 4096, 6144)
         panels = []
@@ -229,7 +229,7 @@ def replay_matched_focal(checkpoint, captures, rank, *, certified_tiled=False, l
         agreements[key] += 1
     result = {"layer": layer, "rank": rank, "weight_sha256": receipt["sha256"], "observations": reports,
               "disputed_coordinates": count, "independent_disputed_panel": agreements}
-    if layer == 5:
+    if layer in (5, 6):
         result["disputed_coordinates_by_section"] = section_counts
         result["disputed_focal_rows"] = int(torch.count_nonzero(torch.any(baseline != mixed, dim=1)))
     if certified_tiled:
@@ -282,14 +282,14 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("captures", type=Path)
     parser.add_argument("--profile", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6), default=2)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--matched-focal", action="store_true")
     parser.add_argument("--certified-tiled", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(4)
-    if args.layer == 5 and not args.matched_focal:
-        parser.error("layer-five replay uses the matched focal capture")
+    if args.layer in (5, 6) and not args.matched_focal:
+        parser.error("late-layer replay uses the matched focal capture")
     if args.certified_tiled and not args.matched_focal:
         parser.error("--certified-tiled requires --matched-focal")
     if args.matched_focal:

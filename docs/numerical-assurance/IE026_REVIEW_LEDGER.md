@@ -2857,3 +2857,12 @@ its frozen stock result. The primary matched repeats still differed on
 31 of 32 selected focal scores. The remaining attention difference
 therefore warrants the existing GDN stage and packed-QKVZ observer
 under matched full inputs.
+
+The [layer-six GDN observer](../../benchmarks/results/20261208-ie-026/a12-layer6-gdn-history.json)
+reproduced all six probe-off wires and both full decoder traces. GDN
+inputs and BA agreed at both ranks. QKVZ was the first differing
+operation in both matched mixed repeats, with differences in all 34
+focal blocks that persisted through the later GDN taps. The observer
+authenticated the packed inputs and both loaded BF16 weight
+descriptors. Native stock replay and exact QKVZ screening are the next
+checks for this previously observed operation family.
