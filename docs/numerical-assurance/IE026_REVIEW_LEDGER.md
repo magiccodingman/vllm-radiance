@@ -3765,3 +3765,15 @@ projection batch sensitivity from recurrent-state repair. Preserve
 the verified joint GDN intervention and its frozen verifier wire.
 Capture the residual, post-attention normalization and MLP boundaries
 before choosing any new Qwen3.8 intervention.
+
+The [Qwen3.8 held-out layer-one downstream trace](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer1-mlp-bridge.json)
+preserved the corrected serial response, frozen MTP response and
+both raw traces at the retained position-12 witness. Layer-one GDN
+and the fused post-attention normalization's inputs matched on both
+ranks. Its output was the first measured difference, ahead of the
+MLP. Final logits still differ. The prior [fixed-row normalization
+screen](../../benchmarks/results/20261208-ie-026/qwen38-committed22-layer1-fixed-row.json)
+describes a related descriptor at a different position. The new
+capture path preserves the normalized result and returned residual
+separately so the existing replay can test the exact position-12
+operands without inferring equality across witnesses.
