@@ -37,3 +37,11 @@ dual-R9700 image in the linked receipts.
 - [Observer-off repeat](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-observer-off-fidelity.json)
 - [Passive-only fidelity](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-passive-fidelity.json)
 - [Verifier-only causal test](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-paged-causal.json)
+
+The [layer-7 successor shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer7-attention-shadow.json)
+reproduced the same signature after the layer-6 GDN correction. Both
+frozen full-logit traces passed with cache-only serial observation
+and verifier-only paged replay. QKV, attention-core inputs and the
+logical FP8 cache prefix matched on both ranks. The grouped attention
+output differed, and the verifier's paged shadow exactly matched the
+serial attention-core output. Live causality at layer 7 is still open.
