@@ -3854,3 +3854,15 @@ from either arm, while grouped core output differed. This is the
 same diagnostic signature as the earlier attention case, but this
 pair cannot qualify a repair until the serial logit fidelity issue is
 resolved. The endpoint was restored and the lease was released.
+
+The [sealed observer-off repeat](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer3-observer-off-fidelity.json)
+reproduced the original serial raw logits at all four positions on
+both ranks. The attention-observed run differed at all eight
+rank-position checks against both observer-off runs, while the
+captured hidden states, decoder traces and scored wire responses
+agreed. This makes the attention observer configuration the next
+discriminator. The pair does not isolate the effect of passive hooks
+from the extra paged replay. Retain the strict full-logit gate and
+check passive serial taps without the replay before changing the
+serving path. The experimental endpoint was restored and its lease
+was released.
