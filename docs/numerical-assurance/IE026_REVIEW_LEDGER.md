@@ -2222,3 +2222,26 @@ and 555 at M2292 and gave the same full digest on both ranks.
 M2168 reproduced its own stock history and remains held out.
 Live readback at the MoE input and downstream score parity
 remain separate gates.
+
+The [dense live MLP HC-up correction](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-mlp-live.json)
+passed ten sealed readbacks and made full MoE input exact in
+both primary repeats on both ranks. The short-peer control
+and primary peer outputs remained exact. The router and shared
+down projection received exact focal inputs and differed in 20
+and 34 blocks, respectively. The scalar shared gate stayed
+exact. The next unequal registered decoder boundary is layer-3
+MLP output. Focal tokens, text and finish reason matched while
+all 32 selected log probabilities still differed, up to
+0.0008389698.
+
+The [packed MoE replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-moe-replay.json)
+verified packed operand hashes and block custody, reloaded the
+checkpoint weights, and reproduced full native outputs across
+all matched waves. Exact integer rounding adjudicated 28 router
+words on each rank and 505 and 507 shared-down words. Shared
+gate was stock-invariant, so keep it stock. The two projection
+plans are ready for a sealed live introduction with peer
+custody and native routing readback. Neither isolated replay
+nor the MLP correction establishes strict serving-score parity.
+Both runs restored the experimental endpoint and released the
+GPU lease.

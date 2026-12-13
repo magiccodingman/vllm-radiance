@@ -32,11 +32,11 @@ def verify_moe_readback(run, rank, geometry):
 
 def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense=False):
     if dense:
-        for lane in ("solo", "grouped"):
-            for wave in range(3):
-                leaf = Path(lane) / f"{wave}.json"
-                if (run / leaf).read_bytes() != (frozen / leaf).read_bytes():
-                    raise ValueError(f"Dense handoff observer changed the frozen wire at {leaf}")
+        leaves = ([Path("grouped/0.json")] if mlp_intervention else
+                  [Path(lane) / f"{wave}.json" for lane in ("solo", "grouped") for wave in range(3)])
+        for leaf in leaves:
+            if (run / leaf).read_bytes() != (frozen / leaf).read_bytes():
+                raise ValueError(f"Dense handoff observer changed the frozen wire at {leaf}")
     result = []
     for rank in (0, 1):
         filename = f"mixed-boundary-rank-{rank}.jsonl"
@@ -44,18 +44,20 @@ def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense
         control = groups(read_lines(frozen, filename), 280)
         reference = {block[0]["rows"]: block for block in control}
         if dense:
-            for live, archived in zip(decoder, control, strict=True):
+            for wave, (live, archived) in enumerate(zip(decoder, control, strict=True)):
                 for current, prior in zip(live, archived, strict=True):
                     comparable = dict(current)
                     if "history" not in prior:
                         comparable.pop("history", None)
-                    if comparable != prior:
+                    affected = current["layer"] > 3 or (
+                        current["layer"] == 3 and current["stage"] in ("mlp-input", "mlp-output", "exit"))
+                    if comparable != prior and not (mlp_intervention and wave != 3 and affected):
                         raise ValueError(f"Dense handoff observer changed frozen decoder rank {rank}")
         if len(decoder) != 6 or [block[0]["rows"] for block in decoder[:3]] != [2164] * 3:
             raise ValueError("invalid decoder cohort")
         families = {}
         names = ("mlp-family-layer3", "attention-family-layer4")
-        if not dense:
+        if not dense or mlp_intervention:
             names += ("layer3-moe",)
         for name in names:
             records = read_lines(run, f"{name}-rank-{rank}.jsonl")
@@ -98,8 +100,9 @@ def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense
                 live = dict(current)
                 if "history" not in prior:
                     live.pop("history", None)
+                affected_mlp = ("mlp-input", "mlp-output", "exit") if dense else ("mlp-input", "mlp-output")
                 check_fidelity = not mlp_intervention or current["layer"] < 3 or (
-                    current["layer"] == 3 and current["stage"] not in ("mlp-input", "mlp-output"))
+                    current["layer"] == 3 and current["stage"] not in affected_mlp)
                 if moe_intervention:
                     check_fidelity = current["layer"] < 3 or (
                         current["layer"] == 3 and current["stage"] != "mlp-output")
@@ -148,7 +151,7 @@ if __name__ == "__main__":
     gates = parser.add_mutually_exclusive_group()
     gates.add_argument("--mlp-intervention", action="store_true")
     gates.add_argument("--moe-intervention", action="store_true")
-    gates.add_argument("--dense", action="store_true")
+    parser.add_argument("--dense", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, mlp_intervention=args.mlp_intervention,
                             moe_intervention=args.moe_intervention, dense=args.dense), indent=2))
