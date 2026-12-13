@@ -1388,3 +1388,20 @@ without attributing the historical fast-versus-slow difference.
 
 [Graph-attributed receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto-graph-attribution.json)
 and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_kineto_graphs.py).
+
+### GPU-only capture did not meet matched timing admission
+
+Disabling CPU activity and limiting Kineto to two decode rounds
+retained four HIP graph launches and 3,778 graph-correlated kernel
+events on each rank. Target host scopes were absent, so the
+correlation records alone do not independently label target and
+drafter graphs. The unprofiled and traced waves used identical
+input/output IDs. Throughput shifted from 149.96 to 141.21 TPS
+(5.84%), outside the 5% observer-admission tolerance. The speculative
+round counter also changed from 33 to 32, while 96 tokens were
+accepted in each. Independent unprofiled runs have shown round
+count variability, so the mismatch does not establish that the
+observer caused it. This pair cannot support matched phase timing.
+
+[GPU-only receipt](../../benchmarks/results/20261208-ie-026/a12-stock-device-profile.json)
+and [observer admission grader](../../benchmarks/results/20261208-ie-026/assess_stock_device_profile.py).
