@@ -39,6 +39,7 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
         6: serial / "layer6-live-grade.json" if serial else None,
         8: serial / "layer8-live-grade.json" if serial else None,
         9: serial / "layer9-live-grade.json" if serial else None,
+        10: serial / "layer10-live-grade.json" if serial else None,
     }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)

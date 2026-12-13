@@ -4119,3 +4119,10 @@ state matched on both ranks. Native recurrence still differed by 421
 and 647 of 3,072 BF16 words. The verifier preserved its frozen wire,
 logits, decoder and GDN traces. The endpoint passed restoration and
 the isolated recurrence replay was admitted.
+
+The [native layer-ten recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-recurrent-native.json)
+reproduced the stock controls and matched the verifier output and
+next state from the serial entry state on both ranks. The original
+endpoint passed restoration. The first joint staging attempt stopped
+before GPU admission because the grader path table lacked layer 10.
+The corrected stager uses the authenticated paired grade.
