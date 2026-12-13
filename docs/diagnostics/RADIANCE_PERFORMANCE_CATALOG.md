@@ -1656,3 +1656,15 @@ in the pinned image under the sequential experiment lease.
 ### Qwen3.8 isolated fused add and RMSNorm reference
 
 On the authenticated Qwen3.8 layer-1 operands, the row-fixed FP64 Triton comparator took 12.0–12.1 µs over the paired M=1/4/8 timings across two R9700s. Explicit FP64 took 56.2–64.5 µs and the isolated installed native IR control took 42.0–43.8 µs. The isolated process used the native fallback IR priority. These timings establish a cheaper experimental comparator in that environment. Serving dispatch, graphs, wider geometry and end-to-end throughput remain unmeasured. The receipt includes the exact image, source, controls, repeats and [replay evidence](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-replay.json).
+
+### Qwen4 certified packed QKV row tiling on device
+
+The opt-in row planner at `3feeff3f` split a 257-row, N4608, K2048 projection
+into 128+128+1. Tiled and untiled outputs were bit-identical on both ranks
+and matched the independent word checks. Planned workspace fell from
+42,442,012 to 37,773,316 bytes, including the assembled output, about 11%.
+The isolated GPU timing had a large first-rank warmup asymmetry. Treat
+this as workspace and numerical evidence. Physical peak and serving
+latency require separate measurements. Reproduce with the paired-row
+check in `replay_layer3_packed_qkv.py` and the sealed layer-3 witness under
+the isolated device lease. [Receipts](../../benchmarks/results/20261208-ie-026/qwen4-certified-row-tiles-device.json)

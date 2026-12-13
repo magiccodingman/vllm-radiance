@@ -4275,3 +4275,12 @@ first decoder mismatch to layer 14. Full logits still differ. The
 retained layer-14 taps match at GDN entry, QKVZ and B/A, then differ
 at split convolution. Current-input authentication remains a separate
 gate. The original experimental endpoint passed restoration.
+
+The [layer-14 operand grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-operands.json)
+authenticated identical current inputs, convolution history, weights and
+bias on both ranks at position 12. The stock serial outputs differed from
+the retained verifier in 2,681 and 2,629 of 5,120 words. Independent FP64
+arithmetic matched the verifier on every word. The [isolated native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer14-native-conv.json)
+reproduced both stock paths and showed that the single-row comparator can
+match the verifier and preserve the stock serial next state on both ranks.
+Live combined behavior at layer 14 remains outside that isolated evidence.
