@@ -45,6 +45,11 @@ def assess(capture, frozen, *, layer=5):
             if record["rank"] != rank or record["stage"] != stage:
                 raise ValueError("layer-five MoE weight belongs to a different projection")
             weights[stage] = record
+        if layer in (6, 7):
+            for left, right in ((0, 1), (0, 2), (4, 5)):
+                if any(record["history"] != cells[right][name]["history"]
+                       for name, record in cells[left].items()):
+                    raise ValueError("MoE projection history changed within a geometry")
         waves = []
         for wave, (cell, block, (rows, start)) in enumerate(
             zip(cells, decoder_waves(decoder, 280), SCHEDULE, strict=True)
@@ -57,6 +62,10 @@ def assess(capture, frozen, *, layer=5):
             expected = next(row for row in block if (row["layer"], row["stage"]) == (layer, "mlp-input"))
             if expected["history"] != cell["router-input"]["history"]:
                 raise ValueError("router operand differs from decoder MLP input")
+            if layer in (6, 7):
+                output = next(row for row in block if (row["layer"], row["stage"]) == (layer, "mlp-output"))
+                if output["history"] != cell["final-output"]["history"]:
+                    raise ValueError("MoE output differs from the decoder MLP output")
             differences = {stage: len(compare_history(cells[0][stage], record, span=2164))
                            for stage, record in cell.items()}
             if wave in (4, 5) and differences["router-input"]:
