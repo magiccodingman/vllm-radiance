@@ -3661,3 +3661,15 @@ modern batch shapes require their own reference. The historical
 M1/M1418 one-row accumulation result does not establish the order
 used in this witness. Retain the original full packed projection
 outputs and exact normalized operands before evaluating a repair.
+
+The [checkpoint-backed exact HC-down comparison](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-hc-down-exact.json)
+reconstructed the loaded packed weight and bound it to each capture.
+All focal normalized BF16 inputs matched. Stock solo and grouped
+differed in 8 low-rank words in each of four rank/placement comparisons.
+The independent integer-certified 34,816-word reference differed
+from solo in 27 low-rank words and from grouped in 25. Injection and
+padding matched throughout. Exact round-to-BF16 is a distinct
+canonical reference for this descriptor. A causal test can substitute
+only the verified focal low-rank words and check peer and injection
+integrity, then resample downstream boundaries before deciding on a
+live arithmetic implementation.

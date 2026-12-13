@@ -1,0 +1,90 @@
+{
+  "run": "ie026-grouped-hc-down128.8yEwbZrJ",
+  "packed_weight_sha256": "67511e9751337ec992c2dce6076372e77fce06925f4c1ae0a4305d8e90cbb01e",
+  "components": {
+    "input_mix_weight_down.weight": "7a2e2e44095cf738f0adfb689f649835ee9e4cc27e308110042382e5dcddfd87",
+    "block_inject_weight.weight": "c2a23be46cf1178570dc036d7b68d99f228b528563f96a5015cc2cc6044f9a60"
+  },
+  "exact_reference_sha256": "9460d477f11c72b544e19192985630554917c0a387b9e622053429ef108b934a",
+  "exact_reference_words": 34816,
+  "integer_fallback_words": 2,
+  "identical_focal_inputs": true,
+  "observations": [
+    {
+      "rank": 0,
+      "offset": 0,
+      "stock_solo_vs_grouped": {
+        "low_rank": 8,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_solo": {
+        "low_rank": 27,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_grouped": {
+        "low_rank": 25,
+        "injection": 0,
+        "padding": 0
+      }
+    },
+    {
+      "rank": 0,
+      "offset": 128,
+      "stock_solo_vs_grouped": {
+        "low_rank": 8,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_solo": {
+        "low_rank": 27,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_grouped": {
+        "low_rank": 25,
+        "injection": 0,
+        "padding": 0
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 0,
+      "stock_solo_vs_grouped": {
+        "low_rank": 8,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_solo": {
+        "low_rank": 27,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_grouped": {
+        "low_rank": 25,
+        "injection": 0,
+        "padding": 0
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 128,
+      "stock_solo_vs_grouped": {
+        "low_rank": 8,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_solo": {
+        "low_rank": 27,
+        "injection": 0,
+        "padding": 0
+      },
+      "exact_vs_stock_grouped": {
+        "low_rank": 25,
+        "injection": 0,
+        "padding": 0
+      }
+    }
+  ]
+}
