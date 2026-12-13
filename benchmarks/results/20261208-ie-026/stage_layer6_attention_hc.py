@@ -33,7 +33,7 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
     proof = json.loads((source / proof_name).read_bytes())
     if proof["run"] != source.name or [rank["rank"] for rank in proof["ranks"]] != [0, 1]:
         raise ValueError("attention evidence does not own the source run")
-    if layer in (10, 11):
+    if layer in (10, 11) or (layer == 12 and replay):
         if (not replay or proof["wires_exact"] != 6 or any(
             len(rank["hc_waves"]) != 6 or any(
                 wave["first_observed_difference"] != "combine-up"
@@ -90,9 +90,10 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("attention sources are outside the sealed inputs")
-    if layer in (10, 11):
+    if layer in (10, 11) or (layer == 12 and replay):
         expected = {
             10: "6d6b8fd4057b180b7848624306ee9c3db105eb162e6903137c8c84c239f5b675",
+            12: "05fcb8deabc4c18115a8b6d56fb04aa10e757bf88167fc447fb97834c1b46754",
             11: "06a5caed8cced728b538b05501193036b875d28533b61f15cb67d43bdfaffde0",
         }[layer]
         if digest(target / observer) != expected:
@@ -184,7 +185,7 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
             extra = ""
             if replay:
                 extra += f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n'
-            if layer in (8, 9, 12):
+            if layer in (8, 9) or (layer == 12 and not replay):
                 extra += f'touch "$r/observations/qsa-layer{layer}-boundary-history-enabled"\n'
             code = code.replace(marker, marker + extra)
         path.write_text(code)
