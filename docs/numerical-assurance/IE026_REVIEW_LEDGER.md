@@ -3427,5 +3427,16 @@ repeats. The upstream shared gate/up projection remained exact.
 The [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-replay.json)
 reproduced the stock outputs and generated bounded plans for all three
 projections. The scalar-gate plan applies one solo update and checks an
-identity plan at M2292 on each rank. Joint serving parity and the
-post-MoE boundary require live evidence.
+identity plan at M2292 on each rank.
+
+The [joint no-op](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-noop.json)
+preserved all six frozen responses and passed 15 projection readbacks
+per rank. The [joint candidate](../../benchmarks/results/20261208-ie-026/a12-layer11-moe-candidate.json)
+equalized the effective router, shared down projection, scalar gate,
+shared output, routed experts, and final MLP output in both matched
+repeats and ranks. Layer-twelve attention input is now the first
+sampled decoder mismatch. The two placements returned identical
+greedy tokens, text, and finish reason, but all 32 selected-token
+logprobs differed by up to 0.000621. The experimental endpoint was
+restored, and all seven focused MoE CPU checks passed in the pinned
+image with GPUs hidden.
