@@ -7,7 +7,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_qwen38_conv_arithmetic import capture_path, digest, load, load_frame, round_finite_bf16
+from assess_qwen38_conv_arithmetic import (
+    CAPTURED_LAYERS,
+    capture_path,
+    digest,
+    load,
+    load_frame,
+    round_finite_bf16,
+)
 
 
 def bounded_storage(shape, strides, *, dtype, device):
@@ -162,7 +169,7 @@ def main():
     parser.add_argument("run_root", type=Path)
     parser.add_argument("--position", type=int, action="append",
                         help="Captured context position to replay, repeatable (default 14 and 26)")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10), default=0)
+    parser.add_argument("--layer", type=int, choices=CAPTURED_LAYERS, default=0)
     parser.add_argument("--verifier-root", type=Path)
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
