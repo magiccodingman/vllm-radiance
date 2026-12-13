@@ -131,3 +131,17 @@ that the earlier replay lacked. A layer-2 trial can reference the existing
 verifier convolution output and independently check the actual serial
 cache update. Its recurrent path still needs the effective state and
 output verified after convolution alignment.
+
+## Layer-eight MoE on the GDN path
+
+The [layer-eight MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-capture.json)
+and [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-replay.json)
+reproduced the router and shared-expert down-projection mismatch on
+identical operands. The scalar gate matched across shapes here.
+Use the captured site differences to select plans for each descriptor.
+
+The [joint serving no-op](../../benchmarks/results/20261208-ie-026/a12-layer8-moe-noop.json)
+preserved six frozen responses, the preceding GDN and QKVZ
+traces, and all ten projection readbacks per rank. This admits the
+two-projection substitution for the pinned witness. It establishes no
+generalized serving result.
