@@ -3642,3 +3642,12 @@ first differing operation is therefore bounded by the attention output
 and MLP input taps. Inspect the residual and injection entering the
 layer-0 MLP HyperConnection combine, then its normalized input,
 projections and gate if those incoming operands match.
+
+A [bridge trace](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-hc-bridge.json)
+preserved the reference responses and matched the residual and injection
+entering layer 0 MLP HyperConnection combine, as well as the combined
+residual leaving it. Its MLP input still differed in both focal blocks
+on both ranks and at both offsets. The next guarded trace observes
+normalization, down projection, SiLU, up projection and gate mix
+inside that specific combine call. The stager checks the pinned model
+and HyperConnection source fingerprints before adding the taps.

@@ -4,10 +4,11 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 
+HC_SHA = "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70"
 MODEL_SHA = "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02"
 
 
-def patch(payload, *, hc_inputs=False):
+def patch(payload, *, hc_inputs=False, hc_internal=False):
     if sha256(payload).hexdigest() != MODEL_SHA:
         raise ValueError("grouped held-out model source drift")
     source = payload.decode()
@@ -27,10 +28,17 @@ def patch(payload, *, hc_inputs=False):
             "            hidden_states, attn_out, injection\n"
             "        )\n"
         )
+        if hc_internal:
+            wrapped = (
+                "        with heldout_hc_scope(self.layer_idx, positions, self.use_hc_sequence_parallel):\n"
+                + "".join("    " + line for line in call.splitlines(keepends=True))
+            )
+        else:
+            wrapped = call
         bridge = (
             '        observe(self.layer_idx, "mlp-hc-residual-in", hidden_states, positions, self.use_hc_sequence_parallel)\n'
             '        observe(self.layer_idx, "mlp-hc-injection-in", injection, positions, self.use_hc_sequence_parallel)\n'
-            + call
+            + wrapped
             + '        observe(self.layer_idx, "mlp-hc-residual-out", hidden_states, positions, self.use_hc_sequence_parallel)\n'
         )
         if decoder.count(call) != 1:
@@ -44,8 +52,33 @@ def patch(payload, *, hc_inputs=False):
         decoder = decoder.replace(anchor, call + anchor, 1)
     decoder = ("        from ie026_qwen4_prefill_boundary import observe_grouped_heldout as observe\n\n"
                + decoder)
+    if hc_internal:
+        decoder = "        from ie026_qwen4_prefill_boundary import heldout_hc_scope\n" + decoder
     result = source[:start] + decoder + source[end:]
     compile(result, "model.py", "exec")
+    return result
+
+
+def patch_hc(payload):
+    if sha256(payload).hexdigest() != HC_SHA:
+        raise ValueError("held-out HyperConnection source drift")
+    source = payload.decode()
+    start = source.index("        if (\n", source.index("    def combine_and_mix("))
+    end = source.index("\n    def combine(", start)
+    body = source[start:end]
+    for anchor, stage, value in (
+        ("        if self.use_combine:\n", "hc-combine-norm", "xn"),
+        ("        lowrank = hc_silu(lowrank, self.hc_count)\n", "hc-down", "lowrank"),
+        ("        if _RADIANCE_QWEN4_INVARIANT_KV:\n", "hc-silu", "lowrank"),
+        ("        block_input = hc_gate_mix(xn, gate, self.hc_count)\n", "hc-up", "gate"),
+        ("        return hidden_states, block_input, injection\n", "hc-gate-mix", "block_input"),
+    ):
+        if body.count(anchor) != 1:
+            raise ValueError(f"missing or ambiguous {stage} tap")
+        body = body.replace(anchor, f'        observe_heldout_hc("{stage}", {value})\n' + anchor, 1)
+    body = "        from ie026_qwen4_prefill_boundary import observe_heldout_hc\n\n" + body
+    result = source[:start] + body + source[end:]
+    compile(result, "hyperconnection.py", "exec")
     return result
 
 
@@ -54,6 +87,15 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--hc-inputs", action="store_true")
+    parser.add_argument("--hc-source", type=Path)
+    parser.add_argument("--hc-output", type=Path)
     args = parser.parse_args()
+    if bool(args.hc_source) != bool(args.hc_output) or (args.hc_source and not args.hc_inputs):
+        parser.error("internal probes require --hc-inputs and both HyperConnection paths")
+    model = patch(args.source.read_bytes(), hc_inputs=args.hc_inputs, hc_internal=bool(args.hc_source))
+    hc = patch_hc(args.hc_source.read_bytes()) if args.hc_source else None
     with args.output.open("x") as file:
-        file.write(patch(args.source.read_bytes(), hc_inputs=args.hc_inputs))
+        file.write(model)
+    if hc is not None:
+        with args.hc_output.open("x") as file:
+            file.write(hc)

@@ -1,5 +1,7 @@
 """Capture exact row fingerprints at the existing Qwen4 boundary taps."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 import os
@@ -139,6 +141,28 @@ def observe_grouped_heldout(layer, stage, value, positions, sequence_parallel):
     path = Path(location) / f"heldout-boundary-rank{rank}.jsonl"
     with path.open("a") as out:
         print(json.dumps(record, sort_keys=True), file=out)
+
+
+_HELDOUT_HC = ContextVar("heldout_hc", default=None)
+
+
+@contextmanager
+def heldout_hc_scope(layer, positions, sequence_parallel):
+    if layer != 0 or not os.getenv("RADIANCE_GROUPED_HELDOUT_BOUNDARIES"):
+        yield
+        return
+    token = _HELDOUT_HC.set((layer, positions, sequence_parallel))
+    try:
+        yield
+    finally:
+        _HELDOUT_HC.reset(token)
+
+
+def observe_heldout_hc(stage, value):
+    scope = _HELDOUT_HC.get()
+    if scope is not None:
+        layer, positions, sequence_parallel = scope
+        observe_grouped_heldout(layer, stage, value, positions, sequence_parallel)
 
 def gdn_tap(prefix, stage, value, *, weight=None):
     """Fingerprint GDN tensors sharing the authenticated focal packing."""

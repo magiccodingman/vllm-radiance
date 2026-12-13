@@ -10,6 +10,7 @@ from qwen_r9700_lab.natural_telemetry import exact_native_id
 
 STAGES = ("entry", "attention-input", "attention-output", "mlp-input", "mlp-output")
 HC_STAGES = (*STAGES[:3], "mlp-hc-residual-in", "mlp-hc-injection-in", "mlp-hc-residual-out", *STAGES[3:])
+HC_INTERNAL = ("hc-combine-norm", "hc-down", "hc-silu", "hc-up", "hc-gate-mix")
 ORDER = [(layer, stage) for layer in range(4) for stage in STAGES]
 
 
@@ -28,8 +29,10 @@ def read_wave(records, rank, sequence, rows, offset, order=ORDER):
     return wave
 
 
-def assess(control, observed, *, hc_inputs=False):
-    order = [(layer, stage) for layer in range(4) for stage in (HC_STAGES if hc_inputs else STAGES)]
+def assess(control, observed, *, hc_inputs=False, hc_internal=False):
+    stages = HC_STAGES if hc_inputs else STAGES
+    order = [(layer, stage) for layer in range(4)
+             for stage in ((*stages[:5], *HC_INTERNAL, *stages[5:]) if hc_internal and layer == 0 else stages)]
     projections = assess_projections(control, observed)
     compared = []
     for rank in (0, 1):
@@ -59,5 +62,8 @@ if __name__ == "__main__":
     parser.add_argument("control", type=Path)
     parser.add_argument("observed", type=Path)
     parser.add_argument("--hc-inputs", action="store_true")
+    parser.add_argument("--hc-internal", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.control, args.observed, hc_inputs=args.hc_inputs), indent=2))
+    if args.hc_internal and not args.hc_inputs:
+        parser.error("--hc-internal requires --hc-inputs")
+    print(json.dumps(assess(args.control, args.observed, hc_inputs=args.hc_inputs, hc_internal=args.hc_internal), indent=2))
