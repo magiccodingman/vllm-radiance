@@ -4392,3 +4392,11 @@ Raw full logits still differ. The experimental endpoint passed restoration.
 The passive layers 16–18 capture uses the corrected verifier as its
 control so downstream differences can be distinguished from the first
 unequal GDN operation.
+
+The [passive layers 16–18 grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer16-18-cohort.json)
+preserved both frozen wires and both ranks' raw traces. At layer 16,
+GDN input, packed projections, and the recorded convolution history,
+weight and bias match. The split convolution is the first unequal
+stage on both ranks. Layers 17 and 18 receive different GDN inputs.
+The original endpoint has passed restoration. Layer 16 still needs
+the direct current-operand capture before isolated arithmetic replay.
