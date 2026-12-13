@@ -2474,3 +2474,19 @@ authenticated focal blocks through QKVZ, BA, convolution, recurrent core,
 gate and normalization. It verifies GDN input against the upstream decoder
 boundary and leaves the M2168 short-peer geometry in the report as its own
 stock-path observation.
+
+The [layer-five passive trace](../../benchmarks/results/20261208-ie-026/a12-layer5-gdn-history.json)
+reproduced all six probe-off responses and both decoder traces exactly.
+On both ranks and in both M2292 repeats, the GDN input matched solo
+through all 34 focal blocks. QKVZ was the first differing operation and
+differed in all 34 blocks. BA stayed exact. Post-convolution, recurrent
+core, gate and normalized outputs also differed. M2168 reproduced its
+own probe-off response and omitted the full-packed post-convolution tap.
+The assessor now reports that gap explicitly and requires complete
+post-convolution evidence for the primary matched geometries.
+
+The pinned checkpoint gives layer-five QKV and Z the same BF16 weight
+geometry as layer four, respectively 8192 × 2048 and 4096 × 2048 before
+TP sharding. The staging helper can enable bounded operand retention for
+a checkpoint-backed replay. Loaded TP shard identity and exact rounding
+remain to be verified for layer five.

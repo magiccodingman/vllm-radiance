@@ -8,7 +8,7 @@ from stage_layer5_gdn_history import stage
 from stage_layer5_staged_candidate import copy_sealed_inputs, digest
 
 
-def prepare(reference, target):
+def prepare(reference, target, *, retain_qkvz=False):
     if (target.parent != reference.parent or not target.name.startswith("ie026-a12-layer5-gdn-")
             or any(target.iterdir())):
         raise ValueError("GDN trace requires empty sibling scratch")
@@ -28,14 +28,16 @@ def prepare(reference, target):
             raise ValueError(f"ambiguous candidate container name in {relative}")
         path.write_text(text.replace(reference.name, target.name))
     observer = target / "ie026_qwen4_prefill_boundary.py"
-    observer.write_text(stage(observer.read_bytes()))
+    observer.write_text(stage(observer.read_bytes(), retain_qkvz=retain_qkvz))
     runner = target / "run.sh"
     anchor = 'touch "$r/observations/qsa-layer5-attention-combine-replay-enabled"\n'
     code = runner.read_text()
     if code.count(anchor) != 1:
         raise ValueError("ambiguous layer-five observation marker")
-    runner.write_text(code.replace(anchor, anchor +
-                                   'touch "$r/observations/qsa-layer5-gdn-history-enabled"\n'))
+    markers = 'touch "$r/observations/qsa-layer5-gdn-history-enabled"\n'
+    if retain_qkvz:
+        markers += 'touch "$r/observations/qsa-layer5-gdn-qkvz-operands-enabled"\n'
+    runner.write_text(code.replace(anchor, anchor + markers))
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
     )
@@ -45,5 +47,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--retain-qkvz", action="store_true")
     args = parser.parse_args()
-    prepare(args.reference.resolve(strict=True), args.target.resolve(strict=True))
+    prepare(args.reference.resolve(strict=True), args.target.resolve(strict=True),
+            retain_qkvz=args.retain_qkvz)

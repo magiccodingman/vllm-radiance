@@ -36,7 +36,7 @@ class GDNHistoryTest(unittest.TestCase):
                             + [dict(rank=rank, rows=rows, stage="other")] * 279)
             else:
                 data.extend(record(rank, rows, stage, wave >= 4 and stage in STAGES[1:])
-                            for stage in STAGES)
+                            for stage in STAGES if (rows, stage) != (2168, "post-conv"))
         return data
 
     def test_first_mismatch_follows_exact_input(self):
@@ -45,6 +45,7 @@ class GDNHistoryTest(unittest.TestCase):
         self.assertEqual(report["exact_probe_off_wires"], 6)
         for rank in report["ranks"]:
             self.assertIsNone(rank["waves"][3]["first_difference"])
+            self.assertEqual(rank["waves"][3]["unobserved"], ("post-conv",))
             self.assertEqual(rank["waves"][4]["first_difference"], "qkvz")
             self.assertEqual(rank["waves"][5]["changes"]["input"], 0)
 
@@ -59,5 +60,5 @@ class GDNHistoryTest(unittest.TestCase):
             return rows[:-1] if name.startswith("layer5-mixed") else rows
 
         with patch("assess_layer5_gdn_history.read_lines", missing):
-            with self.assertRaisesRegex(ValueError, "incomplete boundary"):
+            with self.assertRaisesRegex(ValueError, "tap order"):
                 assess(self.run, self.reference)

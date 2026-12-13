@@ -24,10 +24,19 @@ def assess(run, reference):
         if live != read_lines(reference, decoder):
             raise ValueError(f"GDN observer changed the decoder trace on rank {rank}")
         layers = groups(live, 280)
-        panels = groups(read_lines(run, f"layer5-mixed-gdn-rank-{rank}.jsonl"), len(STAGES))
+        events = read_lines(run, f"layer5-mixed-gdn-rank-{rank}.jsonl")
+        starts = [index for index, event in enumerate(events) if event["stage"] == "input"]
+        if len(starts) != len(SCHEDULE) or starts[0] != 0:
+            raise ValueError("incomplete GDN wave coverage")
+        panels = [events[left:right] for left, right in zip(starts, starts[1:] + [len(events)], strict=True)]
+        solo = {row["stage"]: row for row in panels[0]}
         summaries = []
         for wave, ((rows, _), panel, trace) in enumerate(zip(SCHEDULE, panels, layers, strict=True)):
-            if (tuple(row["stage"] for row in panel) != STAGES
+            # The short-peer convolution surface omits the peer rows and
+            # cannot pass the existing full-packed-row observer.
+            missing = ("post-conv",) if rows == 2168 else ()
+            expected = tuple(stage for stage in STAGES if stage not in missing)
+            if (tuple(row["stage"] for row in panel) != expected
                     or any((row["rank"], row["rows"]) != (rank, rows) for row in panel)):
                 raise ValueError("GDN tap order or ownership changed")
             if any((row["rank"], row["rows"]) != (rank, rows) for row in trace):
@@ -36,11 +45,11 @@ def assess(run, reference):
                              if (row["layer"], row["stage"]) == (5, "attention-input"))
             if input_row["history"] != panel[0]["history"]:
                 raise ValueError("GDN input and decoder attention-input differ")
-            changes = {a["stage"]: len(compare_history(a, b, span=2164))
-                       for a, b in zip(panels[0], panel, strict=True)}
+            changes = {row["stage"]: len(compare_history(solo[row["stage"]], row, span=2164))
+                       for row in panel}
             if wave in (4, 5) and changes["input"]:
                 raise ValueError("matched mixed GDN input diverged")
-            summaries.append({"wave": wave, "rows": rows, "changes": changes,
+            summaries.append({"wave": wave, "rows": rows, "changes": changes, "unobserved": missing,
                               "first_difference": next((key for key, value in changes.items() if value), None)})
         result.append({"rank": rank, "waves": summaries})
     return {"run": run.name, "probe_off": reference.name, "exact_probe_off_wires": 6,
