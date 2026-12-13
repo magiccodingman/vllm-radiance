@@ -20,7 +20,7 @@ def rewrite(path, expected, anchors):
 
 
 def stage(source, target, *, replay=False, layer=6, trace_control=None):
-    if layer not in (6, 7, 8, 9, 10, 11):
+    if layer not in (6, 7, 8, 9, 10, 11, 12):
         raise ValueError("unsupported HC capture layer")
     if (target.parent != source.parent or any(target.iterdir())
             or not target.name.startswith(f"ie026-a12-layer{layer}-attention-hc-")):
@@ -71,11 +71,11 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
             ) for rank in proof["ranks"]
         )):
             raise ValueError("layer-seven attention input is not the authenticated open boundary")
-    elif layer == 8:
+    elif layer in (8, 12):
         if (proof["mode"] != "candidate" or len(proof["wires"]) != 6 or any(
             rank["readbacks"] != 15 or len(rank["waves"]) != 6 or any(
                 wave["changed_blocks_vs_solo"]["final-output"]
-                or wave["first_remaining_decoder_sample"] != "8:attention-input"
+                or wave["first_remaining_decoder_sample"] != f"{layer}:attention-input"
                 for wave in rank["waves"][4:]
             ) for rank in proof["ranks"]
         )):
@@ -97,6 +97,21 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
         }[layer]
         if digest(target / observer) != expected:
             raise ValueError("late-layer capture observer differs from the verified source")
+    elif layer == 12:
+        rewrite(target / model, "04dccc8e6696e60c2f39d82de0016384d366dee6aede67c02dc92953f2b6c99a", (
+            ("if self.layer_idx in (2, 3, 6, 7, 8, 9, 10, 11):",
+             "if self.layer_idx in (2, 3, 6, 7, 8, 9, 10, 11, 12):"),
+            ("mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11) else None,",
+             "mlp_history_positions=positions if self.layer_idx in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) else None,"),
+        ))
+        rewrite(target / observer, "d9aa6af7e5e08729038125d4f9e8c295b7473dcd770c774bd68c2e1c921674e8", (
+            ('layer not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11) or site not in',
+             'layer not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) or site not in'),
+            ('    if layer in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11):\n        observe_attention_family("combine-"',
+             '    if layer in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):\n        observe_attention_family("combine-"'),
+            ('layer in (9, 10, 11) and (root / f"qsa-layer{layer}-boundary-history-enabled")',
+             'layer in (9, 10, 11, 12) and (root / f"qsa-layer{layer}-boundary-history-enabled")'),
+        ))
     elif layer == 9:
         rewrite(target / model, "84c0332c77f15755d6e05fd999de9b811391075b08bc36f631346fd84058b3bc", (
             ('        attn_hc = self.attn_hyper_connection\n        if self.layer_idx in (2, 3, 6, 7, 8):',
@@ -162,14 +177,14 @@ def stage(source, target, *, replay=False, layer=6, trace_control=None):
             if code.count(str(source) + "/observations:/radiance-observer") != 1:
                 raise ValueError("unexpected source HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
-        elif replay or layer in (8, 9):
+        elif replay or layer in (8, 9, 12):
             marker = 'touch "$r/observations/qsa-attention-family-enabled"\n'
             if code.count(marker) != 1:
                 raise ValueError("ambiguous attention replay marker")
             extra = ""
             if replay:
                 extra += f'touch "$r/observations/qsa-layer{layer}-attention-combine-replay-enabled"\n'
-            if layer in (8, 9):
+            if layer in (8, 9, 12):
                 extra += f'touch "$r/observations/qsa-layer{layer}-boundary-history-enabled"\n'
             code = code.replace(marker, marker + extra)
         path.write_text(code)
@@ -184,7 +199,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path)
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--trace-control", type=Path)
-    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9, 10, 11), default=6)
+    parser.add_argument("--layer", type=int, choices=(6, 7, 8, 9, 10, 11, 12), default=6)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), replay=args.replay, layer=args.layer,
           trace_control=args.trace_control.resolve(strict=True) if args.trace_control else None)
