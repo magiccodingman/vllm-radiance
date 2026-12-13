@@ -45,13 +45,18 @@ def gdn_waves(root, rank, layer):
 def assess(run, control, proof, mode, *, layer=5):
     result = {"run": run.name, "control": control.name, "mode": mode, "layer": layer,
               "wires": wires(run, control, mode), "ranks": []}
-    if layer == 6 and mode == "noop":
+    if layer in (6, 8) and mode == "noop":
         for arm in ("solo", "grouped"):
             for repeat in range(3):
                 leaf = Path(arm) / f"{repeat}.json"
                 if (run / leaf).read_bytes() != (control / leaf).read_bytes():
                     raise ValueError(f"sealed layer-six no-op wire changed: {leaf}")
     for rank in (0, 1):
+        if layer == 8:
+            for leaf in (f"attention-family-layer8-rank-{rank}.jsonl",
+                         f"layer7-moe-projection-intervention-rank-{rank}.jsonl"):
+                if read_lines(run, leaf) != read_lines(control, leaf):
+                    raise ValueError("QKVZ intervention changed the preceding numerical witness")
         raw_plan = (run / "observations" / f"layer{layer}-gdn-qkvz-plan-rank-{rank}.json").read_bytes()
         if sha256(raw_plan).hexdigest() != proof["sealed_plan_sha256_by_rank"][rank]:
             raise ValueError("live QKVZ plan differs from offline proof")
@@ -98,7 +103,7 @@ def assess(run, control, proof, mode, *, layer=5):
             detail = {"wave": wave, "rows": rows, "first_decoder_change_vs_control": first,
                       "compared_gdn_blocks_vs_solo": gdn_delta,
                       f"layer{layer}_decoder_blocks_vs_solo": decoder_delta}
-            if layer == 6:
+            if layer in (6, 8):
                 detail["first_sampled_decoder_difference_vs_solo"] = next(
                     ([a["layer"], a["stage"]] for a, b in zip(live[0], live[wave], strict=True)
                      if a["row_sha256"] != b["row_sha256"]),
@@ -116,7 +121,7 @@ if __name__ == "__main__":
     for name in ("run", "control", "proof"):
         parser.add_argument(name, type=Path)
     parser.add_argument("mode", choices=("noop", "candidate"))
-    parser.add_argument("--layer", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--layer", type=int, choices=(5, 6, 8), default=5)
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.control, json.loads(args.proof.read_bytes()), args.mode,
                             layer=args.layer), indent=2))
