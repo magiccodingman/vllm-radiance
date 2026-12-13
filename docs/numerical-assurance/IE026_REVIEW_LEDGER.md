@@ -2363,3 +2363,17 @@ shared exact projection route. Measure eligible geometry, exact
 output and startup/serving cost on the unchanged scope before
 considering broader activation. Existing sealed word patches
 are causal controls tied to one request corpus.
+
+The [held-out dense layer-five HC-up screen](../../benchmarks/results/20261208-ie-026/a12-dense-layer5-hcup-screen.json)
+preserved all six serving wires, authenticated the entire focal
+input, and replayed all six stock histories on both ranks.
+The M2168 short-peer input differed and remains outside the
+candidate. The native replay found 1,929 disputed words per
+rank. The existing K16/N64 partitioned operator matched all
+those words and 64 additional exact reference checks per
+geometry. The full focal output agreed across M2164 and M2292.
+Full packed row reversal and within-geometry repeats also
+matched. This exercises the shared operator on an independent
+live checkpoint site without per-row replacement. Its cost
+supports use as a reference. Integrated qualification of a
+lower-cost candidate remains open.

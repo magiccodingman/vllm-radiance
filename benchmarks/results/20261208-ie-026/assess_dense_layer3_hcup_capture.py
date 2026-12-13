@@ -93,6 +93,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     parser.add_argument("probe_off", type=Path)
     parser.add_argument("--model", type=Path)
-    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention", "layer4-mlp"), default="layer3-attention")
+    parser.add_argument("--site", choices=("layer3-attention", "layer4-attention", "layer4-mlp", "layer5-attention"), default="layer3-attention")
     args = parser.parse_args()
     print(json.dumps(assess(args.run, args.frozen, args.probe_off, model=args.model, site=args.site), indent=2))

@@ -1417,3 +1417,16 @@ was 34,225,156 bytes per rank. A first-use outlier reached
 651 ms and is retained in the receipt. These are isolated
 device-event timings. The exact route remains useful for
 correctness attribution while serving overhead is unmeasured.
+
+### Held-out layer-five attention HC-up
+
+The authentic [layer-five packed fixture](../../benchmarks/results/20261208-ie-026/a12-dense-layer5-hcup-screen.json)
+extended the K16/N64 exact candidate to a held-out checkpoint
+site. The existing candidate passed 1,993 independently rounded
+word checks in each rank and geometry, and matched full focal
+and reversal outputs. Alternating warm GPU-event medians were
+7.30–7.73 ms for certified projection and 0.140–0.168 ms for
+stock. These measurements exclude model serving and prepared
+weight allocation. Preserve the operator as an exact reference.
+The staged integer center remains the lower-cost lead and
+needs authentic-operand and serving checks for this site.
