@@ -67,10 +67,23 @@ def trial(root, mode, sequence, focal_first, focal, peer):
                 focal=outputs[0 if focal_first else 1], peer=outputs[1 if focal_first else 0],
                 receipts=receipts)
 
-def main(root):
-    focal, peer = map(tokenize, PROMPTS)
-    extent = min(len(focal), len(peer))
-    focal, peer = focal[:extent], peer[:extent]
+def main(root, heldout_rows):
+    if heldout_rows:
+        prompts = (
+            "A C# background worker polls an outbox. Describe how cancellation, retry "
+            "and an idempotency key interact when the database commits but the network drops.",
+            "A C# cache holds mutable snapshots. Compare copy-on-write with a reader-writer "
+            "lock when reads dominate and a writer sometimes fails validation.",
+        )
+        streams = [tokenize(prompt) for prompt in prompts]
+        extent = heldout_rows
+        # Repeat two different synthetic token histories to hold scheduler shape fixed.
+        focal, peer = [(ids * ((extent + len(ids) - 1) // len(ids)))[:extent]
+                       for ids in streams]
+    else:
+        focal, peer = map(tokenize, PROMPTS)
+        extent = min(len(focal), len(peer))
+        focal, peer = focal[:extent], peer[:extent]
     require(focal != peer, "expected distinct focal and peer histories")
     plan = root / "admission" / "ie024-paired-admission.json"
     require(not plan.exists(), "use a fresh admission directory")
@@ -101,4 +114,7 @@ def main(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="isolated run directory with admission and capture subdirectories")
-    main(parser.parse_args().root)
+    parser.add_argument("--heldout-rows", type=int, choices=range(1, 513), metavar="1..512",
+                        help="use distinct held-out synthetic histories at this exact row count")
+    args = parser.parse_args()
+    main(args.root, args.heldout_rows)
