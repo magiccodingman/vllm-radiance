@@ -19,11 +19,13 @@ def post(path, body):
         return json.load(response)
 
 
-def completion(prompt, salt, output_tokens, marker=None):
+def completion(prompt, salt, output_tokens, marker=None, *, request_id=None):
     payload = dict(prompt=prompt, cache_salt=salt, temperature=0, seed=17,
                    max_tokens=output_tokens, ignore_eos=True, return_token_ids=True, logprobs=5)
     if marker:
         payload["request_id"] = f"ie026-mhm-cert-{marker}"
+    elif request_id:
+        payload["request_id"] = request_id
     result = post("/v1/completions", payload)
     choice, = result["choices"]
     usage = result["usage"]
@@ -78,9 +80,11 @@ def probe_certified_producer(root, sentence, *, matched_consumers=False):
             raise ValueError(f"Missing complete certified producer evidence on rank {rank}")
         receipts.extend(selected)
 
-    resumed = completion(prompt, salt, OUTPUT_TOKENS)
+    resumed = completion(prompt, salt, OUTPUT_TOKENS,
+                         request_id="ie026-cache-cert-resume" if matched_consumers else None)
     stock_salt = uuid4().hex
-    cold = completion(prompt, stock_salt, OUTPUT_TOKENS)
+    cold = completion(prompt, stock_salt, OUTPUT_TOKENS,
+                      request_id="ie026-cache-stock-primer" if matched_consumers else None)
     if matched_consumers:
         if resumed["cached"] != block or cold["cached"] != 0:
             raise ValueError("Required certified cache hit and stock primer were not observed")
@@ -104,7 +108,7 @@ def probe_certified_producer(root, sentence, *, matched_consumers=False):
 
 
 def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts):
-    stock_resume = completion(prompt, stock_salt, OUTPUT_TOKENS)
+    stock_resume = completion(prompt, stock_salt, OUTPUT_TOKENS, request_id="ie026-cache-stock-resume")
     certified_repeat = completion(prompt, salt, OUTPUT_TOKENS)
     stock_repeat = completion(prompt, stock_salt, OUTPUT_TOKENS)
     arms = dict(certified_cold=producer, certified_resume=resumed,
@@ -132,6 +136,8 @@ def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt,
     with (root / "certified-cache-matched-consumers.json").open("x") as out:
         json.dump(dict(prompt_tokens=len(prompt), prompt_sha256=digest(prompt),
                        cached_tokens={name: row["cached"] for name, row in arms.items()},
+                       wire_sha256={name: digest([row[field] for field in WIRE])
+                                    for name, row in arms.items()},
                        comparisons=comparisons, projection_receipts=receipts), out, indent=2)
         out.write("\n")
     if any(row["cached"] != (0 if name.endswith("_cold") else block) for name, row in arms.items()):
