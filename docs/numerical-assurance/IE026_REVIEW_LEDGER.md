@@ -4112,3 +4112,10 @@ entry state. Retain distinct classifications for a matched-input
 arithmetic difference and a difference inherited from an earlier
 site. The position-16 parity result applies within its recorded row
 and boundaries, and the position-12 result has its own full-logit gate.
+
+The [live layer-ten convolution correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-live-conv.json)
+matched the verifier's convolution output. Recurrence inputs and entry
+state matched on both ranks. Native recurrence still differed by 421
+and 647 of 3,072 BF16 words. The verifier preserved its frozen wire,
+logits, decoder and GDN traces. The endpoint passed restoration and
+the isolated recurrence replay was admitted.
