@@ -30,9 +30,17 @@ The Qwen3.8 held-out position-12 [joint live trace](../../benchmarks/results/202
 matches through layer 8 and still differs at layer 9 and full logits.
 The [layer-nine native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-native-conv.json)
 qualifies the isolated convolution correction. [Paired capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-10-operands.json)
-shows that layer 10 receives a different current operand. The packaged
-backend still requires its own peer, marked speculation, and cache
-producer evidence.
+shows that layer 10 initially received a different current operand.
+The subsequent [joint layer-nine receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer9-joint-live.json)
+extends decoder equality through layer 9. [Layer-ten capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer10-operands.json)
+then verifies equal current operands and a separate split-convolution
+mismatch.
+
+The packaged backend has a [15-token grouped ownership and solo parity pass](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-solo-parity.json).
+Its [128-token held-out comparison](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-heldout128.json)
+preserved the relocated peer and exact projection checks while focal
+solo-to-grouped scores differed. Broader peer parity, marked speculation,
+and cache producer qualification remain open.
 
 A verified cell covers only the named image, descriptors, geometry,
 and reference. Record failures, admission limitations, and untested
