@@ -2866,3 +2866,11 @@ focal blocks that persisted through the later GDN taps. The observer
 authenticated the packed inputs and both loaded BF16 weight
 descriptors. Native stock replay and exact QKVZ screening are the next
 checks for this previously observed operation family.
+
+The [layer-six QKVZ replay](../../benchmarks/results/20261208-ie-026/a12-layer6-qkvz-certified.json)
+reproduced all six stock geometries on each rank. It found 2,416
+disputed coordinates on rank 0 and 2,340 on rank 1. The tiled exact
+comparator produced identical complete focal outputs across M2164 and
+M2292 on each rank and agreed with all 191 and 189 independent sampled
+words, respectively, at both geometries. This qualifies the isolated
+arithmetic witness and supplies checksums for a serving no-op.
