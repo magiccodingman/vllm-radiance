@@ -3354,3 +3354,11 @@ agreed and downstream GDN stages through the full attention output were
 exact in both matched repeats on both ranks. The observer records raw stock
 QKVZ before substitution. The first remaining full-history difference is
 at the layer-ten MLP input in 32 blocks.
+
+The layer-ten [MLP HC-up intervention](../../benchmarks/results/20261208-ie-026/a12-layer10-mlp-hcup-candidate.json)
+closed the MLP input on both ranks while 34 MLP output blocks still
+differed. The [MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer10-moe-capture.json)
+and [checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer10-moe-replay.json)
+reproduced equal-input divergence in the router and shared-down
+projection. The scalar gate was stock-invariant in this witness.
+The bounded plans cover both affected projections at M2164 and M2292.
