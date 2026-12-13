@@ -3829,3 +3829,15 @@ Neither FP64 model substitutes for native state bitwise. The existing
 R4D recurrence is the next scoped live candidate. Full decoder and
 logit parity remain unqualified. Both jobs restored the experimental
 endpoint and released the research lease.
+
+The [live joint layer-two recurrence correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-joint-live.json)
+matched all eight observed GDN stages and the layer-two decoder output
+against the normalized verifier on both ranks. The guarded R4D output
+and next state passed their native oracles, and both unmarked controls
+matched. Layer 3 is now the first unequal decoder boundary and raw
+logits remain unequal. The historical layer-three attention observer
+can distinguish this witness from the earlier position-21 cache and
+attention result before any further repair. All 45 registered CPU PR
+entries passed on this revision before receipt publication. The
+experimental endpoint passed restoration and its research lease
+was released.
