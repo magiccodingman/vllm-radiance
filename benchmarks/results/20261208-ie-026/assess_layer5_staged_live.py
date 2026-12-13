@@ -42,6 +42,11 @@ def assess(run, frozen, mode):
         name = f"attention-family-layer5-rank-{rank}.jsonl"
         current, stock = [groups(read_lines(root, name), 6)
                           for root in (run, frozen)]
+        name = f"mixed-boundary-rank-{rank}.jsonl"
+        decoder, frozen_decoder = [groups(read_lines(root, name), 280)
+                                   for root in (run, frozen)]
+        if len(decoder) != len(SCHEDULE) or len(frozen_decoder) != len(SCHEDULE):
+            raise ValueError("incomplete decoder history")
         details = []
         for wave, (path, history, baseline, (rows, start)) in enumerate(
             zip(receipts, current, stock, SCHEDULE, strict=True)
@@ -66,6 +71,17 @@ def assess(run, frozen, mode):
             downstream = deltas.pop("combine-output")
             if any(deltas.values()) or (status != "candidate" and downstream):
                 raise ValueError("frozen stock history changed")
+            first_change = None
+            for before, after in zip(frozen_decoder[wave], decoder[wave], strict=True):
+                key = before["layer"], before["stage"]
+                if key != (after["layer"], after["stage"]):
+                    raise ValueError("decoder operation order changed")
+                if before != after:
+                    if status != "candidate" or key[0] < 5 or key == (5, "entry"):
+                        raise ValueError(f"frozen decoder control changed at {key}")
+                    if first_change is None:
+                        first_change = key
+            event["first_decoder_change_vs_stock"] = first_change
             event["combine_output_changed_blocks_vs_stock"] = downstream
             event["combine_output_changed_blocks_vs_solo"] = len(
                 compare_history(current[0][-1], history[-1], span=2164)
