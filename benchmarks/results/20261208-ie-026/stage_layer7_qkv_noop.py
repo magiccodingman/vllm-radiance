@@ -62,7 +62,7 @@ def stage(source, replay, target):
         ("def intervene_layer3_qkv(operand, output, weight, positions):",
          "def intervene_layer3_qkv(operand, output, weight, positions, *, layer=3):"),
         ('(root / "qsa-layer3-packed-intervene-enabled")',
-         '(root / f"qsa-layer{layer}-packed-intervene-enabled")'),
+         '(root / ("qsa-layer7-packed-trial-enabled" if layer == 7 else "qsa-layer3-packed-intervene-enabled"))'),
         ('f"layer3-qkv-plan-rank{rank}-m{rows}.json"', 'f"layer{layer}-qkv-plan-rank{rank}-m{rows}.json"'),
         ('    peer_sha256 = mix_digest(output[:start]) if start else None\n'
          '    output[start:start + 2164].copy_(focal)\n',
@@ -104,7 +104,7 @@ def stage(source, replay, target):
             marker = "qsa-layer7-packed-replay-enabled"
             if code.count(marker) != 1:
                 raise ValueError("unexpected QKV observation activation")
-            code = code.replace(marker, "qsa-layer7-packed-intervene-enabled")
+            code = code.replace(marker, "qsa-layer7-packed-trial-enabled")
         path.write_text(code)
     (target / "target/inputs.sha256").write_text(
         "".join(f"{digest(target / path)}  {target / path}\n" for path in inputs)
