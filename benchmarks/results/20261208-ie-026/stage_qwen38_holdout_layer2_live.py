@@ -10,6 +10,7 @@ from stage_qwen38_holdout_recurrent import replace
 
 
 SOURCES = {
+    13: ("e4f2fd0775b33225c77edd6cc64230b6b90aab03faaebe5d2f6e526252429cdd", (0, 1, 2, 4, 5, 6, 8, 9, 10, 12), 12),
     12: ("5e143b43d1b843bbb027c5761678588a5f34911e37417012dac8041be7f70873", (0, 1, 2, 4, 5, 6, 8, 9, 10), 10),
     10: ("5ffbed0f3d8acc452e013e0b12dacd741cb89272aba26f00f09bd890d1f7ab81", (0, 1, 2, 4, 5, 6, 8, 9), 9),
     9: ("9779b8c3a7b7a52402a8a992eed086c407b43dd4f6e074fd76577fce52dae043", (0, 1, 2, 4, 5, 6, 8), 8),

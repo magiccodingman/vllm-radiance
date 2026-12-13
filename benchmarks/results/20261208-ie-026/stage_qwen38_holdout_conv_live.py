@@ -20,7 +20,7 @@ def contract(capture, replay, *, layer=0, verifier=None):
         receipts = receipt["convolution"]
     else:
         raw = (replay / "native.json").read_bytes()
-        if layer in (9, 12):
+        if layer in (9, 12, 13):
             header, _, raw = raw.partition(b"\n")
             if header != f"layer {layer}".encode("ascii"):
                 raise ValueError("native replay site changed")
