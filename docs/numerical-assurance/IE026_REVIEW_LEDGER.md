@@ -3905,3 +3905,12 @@ both native paths, and the verifier row initialized with the serial
 state matched the grouped output and next state on both ranks. Live
 joint recurrence and full-logit parity remain open. The experimental
 endpoint passed restoration and its research lease was released.
+
+The [live joint layer-four recurrence correction](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer4-joint-live.json)
+matched all eight measured GDN stages, the recurrent next-state oracle,
+and the decoder output through layer 4 on both ranks. The unmarked
+controls and endpoint restoration passed. Layer 5 is the first unequal
+decoder boundary. Its GDN module input already differs even though
+QKVZ, B/A, Z and the consumed convolution operands match. The split
+convolution differs independently. The input boundary and convolution
+should be diagnosed separately. Full logits remain unequal.
