@@ -9,7 +9,7 @@ from assess_layer7_qkv_candidate import panel
 from assess_layer7_qsa_capture import ROWS, compare_history, read_lines
 
 
-def assess(run, frozen):
+def assess(run, frozen, *, layer=7):
     for lane in ("solo", "grouped"):
         for repeat in range(3):
             relative = Path(lane) / f"{repeat}.json"
@@ -17,14 +17,15 @@ def assess(run, frozen):
                 raise ValueError(f"MLP HC observer changed frozen wire {relative}")
     ranks = []
     for rank in (0, 1):
-        for name in (f"mixed-boundary-rank-{rank}.jsonl",
-                     f"qsa-family-layer7-rank-{rank}.jsonl",
-                     f"layer7-qkv-candidate-rank{rank}.jsonl"):
+        seams = (f"qsa-family-layer7-rank-{rank}.jsonl", f"layer7-qkv-candidate-rank{rank}.jsonl")
+        if layer == 8:
+            seams = (f"layer8-mixed-gdn-rank-{rank}.jsonl", f"layer8-gdn-qkvz-intervention-rank-{rank}.jsonl")
+        for name in (f"mixed-boundary-rank-{rank}.jsonl", *seams):
             if read_lines(run, name) != read_lines(frozen, name):
                 raise ValueError(f"MLP HC observer changed frozen trace {name}")
         decoder = panel(run, rank, "mixed-boundary", 280)
         panels = []
-        for event in read_lines(run, f"mlp-family-layer7-rank-{rank}.jsonl"):
+        for event in read_lines(run, f"mlp-family-layer{layer}-rank-{rank}.jsonl"):
             if event["stage"] in (DECOMPOSED[0], FUSED[0]):
                 panels.append([])
             if not panels:
@@ -34,12 +35,12 @@ def assess(run, frozen):
         for wave, (records, boundaries, rows) in enumerate(zip(panels, decoder, ROWS, strict=True)):
             stages = tuple(record["stage"] for record in records)
             if (stages not in (DECOMPOSED, FUSED) or any(
-                (record["layer"], record["rank"], record["rows"]) != (7, rank, rows) for record in records
+                (record["layer"], record["rank"], record["rows"]) != (layer, rank, rows) for record in records
             )):
                 raise ValueError("MLP HC stage order, rank, or geometry changed")
             by_stage = {event["stage"]: event for event in records}
             if stages == DECOMPOSED:
-                output = next(row for row in boundaries if (row["layer"], row["stage"]) == (7, "mlp-input"))
+                output = next(row for row in boundaries if (row["layer"], row["stage"]) == (layer, "mlp-input"))
                 if output["history"] != by_stage["combine-output"]["history"]:
                     raise ValueError("MLP HC output differs from the frozen decoder boundary")
             changes = {event["stage"]: len(compare_history(event, by_stage[event["stage"]], span=2164))
@@ -57,5 +58,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--layer", type=int, choices=(7, 8), default=7)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.frozen), indent=2))
+    print(json.dumps(assess(args.run, args.frozen, layer=args.layer), indent=2))
