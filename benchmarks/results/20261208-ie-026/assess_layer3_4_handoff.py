@@ -7,11 +7,13 @@ from assess_attention_hc_up_intervention import compare_history, read_lines
 from assess_layer3_qsa_family import groups
 
 
-def verify_moe_readback(run, rank, geometry):
+def verify_moe_readback(run, rank, geometry, *, dense=False):
     prefix = "layer3-moe-projection"
     plan = json.loads((run / "observations" / f"{prefix}-plan-rank-{rank}.json").read_text())
-    if plan["rank"] != rank or {site["site"] for site in plan["sites"]} != {
-            "router", "shared-down_proj", "shared-gate"}:
+    sites = {"router", "shared-down_proj"}
+    if not dense:
+        sites.add("shared-gate")
+    if plan["rank"] != rank or {site["site"] for site in plan["sites"]} != sites:
         raise ValueError("unexpected layer-three MoE plan scope")
     expected = []
     for rows in geometry:
@@ -32,7 +34,7 @@ def verify_moe_readback(run, rank, geometry):
 
 def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense=False):
     if dense:
-        leaves = ([Path("grouped/0.json")] if mlp_intervention else
+        leaves = ([Path("grouped/0.json")] if mlp_intervention or moe_intervention else
                   [Path(lane) / f"{wave}.json" for lane in ("solo", "grouped") for wave in range(3)])
         for leaf in leaves:
             if (run / leaf).read_bytes() != (frozen / leaf).read_bytes():
@@ -51,13 +53,16 @@ def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense
                         comparable.pop("history", None)
                     affected = current["layer"] > 3 or (
                         current["layer"] == 3 and current["stage"] in ("mlp-input", "mlp-output", "exit"))
-                    if comparable != prior and not (mlp_intervention and wave != 3 and affected):
+                    if moe_intervention:
+                        affected = current["layer"] > 3 or (current["layer"] == 3
+                                                            and current["stage"] in ("mlp-output", "exit"))
+                    if comparable != prior and not ((mlp_intervention or moe_intervention) and wave != 3 and affected):
                         raise ValueError(f"Dense handoff observer changed frozen decoder rank {rank}")
         if len(decoder) != 6 or [block[0]["rows"] for block in decoder[:3]] != [2164] * 3:
             raise ValueError("invalid decoder cohort")
         families = {}
         names = ("mlp-family-layer3", "attention-family-layer4")
-        if not dense or mlp_intervention:
+        if not dense or mlp_intervention or moe_intervention:
             names += ("layer3-moe",)
         for name in names:
             records = read_lines(run, f"{name}-rank-{rank}.jsonl")
@@ -88,7 +93,15 @@ def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense
             if plan["rank"] != rank or receipts != expected:
                 raise ValueError("layer-three MLP readback differs from its sealed plan")
         moe_receipts = verify_moe_readback(
-            run, rank, [block[0]["rows"] for block in decoder]) if moe_intervention else []
+            run, rank, [block[0]["rows"] for block in decoder], dense=dense) if moe_intervention else []
+        if dense and moe_intervention:
+            rows = read_lines(frozen, f"layer3-moe-rank-{rank}.jsonl")
+            stages = {"router", "shared-down_proj", "shared-gate"}
+            previous = [row for row in rows if row["stage"] in stages]
+            current = [row for cohort in families["layer3-moe"]
+                       for row in cohort if row["stage"] in stages]
+            if len(previous) != 18 or current != previous:
+                raise ValueError("Layer-three stock projection or scalar control changed before substitution")
         witnesses = []
         for sample, block in enumerate(decoder):
             rows = block[0]["rows"]
@@ -104,8 +117,9 @@ def assess(run, frozen, *, mlp_intervention=False, moe_intervention=False, dense
                 check_fidelity = not mlp_intervention or current["layer"] < 3 or (
                     current["layer"] == 3 and current["stage"] not in affected_mlp)
                 if moe_intervention:
+                    affected_moe = ("mlp-output", "exit") if dense else ("mlp-output",)
                     check_fidelity = current["layer"] < 3 or (
-                        current["layer"] == 3 and current["stage"] != "mlp-output")
+                        current["layer"] == 3 and current["stage"] not in affected_moe)
                 if check_fidelity and live != prior:
                     raise ValueError("handoff probe changed the frozen decoder trace")
                 if current["layer"] in (3, 4):

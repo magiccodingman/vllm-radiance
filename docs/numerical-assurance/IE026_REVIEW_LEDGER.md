@@ -2245,3 +2245,18 @@ custody and native routing readback. Neither isolated replay
 nor the MLP correction establishes strict serving-score parity.
 Both runs restored the experimental endpoint and released the
 GPU lease.
+
+The [dense live router/shared-down correction](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-moe-live.json)
+passed twenty sealed projection readbacks across both ranks.
+The incoming stock projection histories and unchanged scalar
+gate matched the prior capture. Shared-expert, experts and
+final MoE outputs are now exact across both primary repeats.
+The short-peer wire and both primary peer outputs and scores
+also matched. The full layer-three decoder history is exact
+through MLP output. Layer four matches through the attention
+HyperConnection SiLU input. Its up projection is the first
+remaining difference and changes all 34 history blocks on
+each rank. Focal tokens still match, but 31 of 32 selected
+scores differ, up to 0.0014119435. The live trace checked
+consumed expert outputs. Native top-eight IDs and weights
+at layer three were outside this observer's scope.
