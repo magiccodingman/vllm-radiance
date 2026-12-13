@@ -3307,3 +3307,10 @@ The retained GDN traces show QKVZ differing in 34 blocks despite equal
 inputs, with BA exact. All 32 focal selected-token scores still differ,
 with maximum absolute difference 0.0008600742. This directly identifies
 a second layer-nine operation for the existing QKVZ assurance path.
+
+The [layer-nine native QKVZ replay](../../benchmarks/results/20261208-ie-026/a12-layer9-qkvz-native.json)
+reproduced all six captured stock histories per rank from the pinned
+checkpoint. The tiled certified candidate matched focal output digests
+across M2164 and M2292 and matched all 190 independently checked words
+per rank at both geometries. This qualifies the isolated witness.
+Serving no-op and substitution evidence remain open.
