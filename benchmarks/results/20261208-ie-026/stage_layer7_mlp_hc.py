@@ -30,17 +30,26 @@ def stage(source, target, *, layer=7):
             or set(proof["ranks"]) != {"0", "1"} or any(
                 rank["readbacks"] != 5 or len(rank["primary_mixed"]) != 2 or any(
                     wave["qsa_changed_blocks"]["projection-output"]
-                    or wave["first_later_sampled_boundary"] != {"layer": 7, "stage": "mlp-input"}
+                    or wave["first_later_sampled_boundary"] != {"layer": layer, "stage": "mlp-input"}
                     for wave in rank["primary_mixed"]
                 ) for rank in proof["ranks"].values()
             )):
-        raise ValueError("layer-seven MLP input is not the authenticated open boundary")
+        raise ValueError("QSA-layer MLP input is not the authenticated open boundary")
     inputs = copy_sealed_inputs(source, target)
     model = Path("hooks/model.py")
     observer = Path("ie026_qwen4_prefill_boundary.py")
     if not {model, observer} <= set(inputs):
         raise ValueError("MLP HC observer sources are outside the sealed inputs")
-    if layer == 10:
+    if layer == 11:
+        rewrite(target / model, "30f92acd9f6638ee668f3b847de1046b1447f8a4cd35b60186b9987c93088fd4", (
+            ("mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) else None,",
+             "mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11) else None,"),
+        ))
+        rewrite(target / observer, "f0cf08c3b423a4d4ef1c7f8e69d93234f8d3c3647e5f773f25075ac636f85c57", (
+            ('(layer in (3, 4, 5, 6, 7, 8, 9, 10) and site == "mlp")',
+             '(layer in (3, 4, 5, 6, 7, 8, 9, 10, 11) and site == "mlp")'),
+        ))
+    elif layer == 10:
         rewrite(target / model, "c3dc4ad23aef51a21cbb4e2e948865fadab95d642f145d96d1d4ad224f29edd3", (
             ("mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9) else None,",
              "mlp_history_positions=positions if self.layer_idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) else None,"),
@@ -87,7 +96,7 @@ def stage(source, target, *, layer=7):
                 raise ValueError("unexpected MLP HC observation mount")
             code = code.replace(str(source) + "/", str(target) + "/")
         else:
-            name = f"layer{layer}-boundary-history" if layer in (8, 9, 10) else "layer7-packed-trial"
+            name = f"layer{layer}-boundary-history" if layer in (8, 9, 10) else f"layer{layer}-packed-trial"
             marker = f'"$r/observations/qsa-{name}-enabled"'
             if code.count(marker) != 1:
                 raise ValueError("unexpected MLP capture activation")
@@ -104,6 +113,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "target"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(7, 8, 9, 10), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 8, 9, 10, 11), default=7)
     args = parser.parse_args()
     stage(args.source.resolve(strict=True), args.target.resolve(strict=True), layer=args.layer)
