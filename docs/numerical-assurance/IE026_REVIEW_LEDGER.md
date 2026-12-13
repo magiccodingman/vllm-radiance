@@ -2437,3 +2437,15 @@ without substitution and one M2168 stock bypass. Frozen decoder and
 HyperConnection histories matched. This establishes observer fidelity
 for this workload. The candidate arm clones only checksum-sealed inputs
 using the [candidate staging helper](../../benchmarks/results/20261208-ie-026/stage_layer5_staged_candidate.py).
+
+The [private first-logit observer](../../benchmarks/results/20261208-ie-026/ie026_layer5_first_logits.py)
+and [assessor](../../benchmarks/results/20261208-ie-026/assess_layer5_first_logits.py)
+extend the installed-runner probe to the paired request panel. The observer
+uses per-request logit offsets and exact prompt-end positions. It records
+the pre-sampler vocabulary row on rank zero and the head on both ranks.
+The assessor verifies private file custody, prompt identity, and exact
+probe-off responses before comparing first-completion hashes. The source
+stager compiled against the actual pinned candidate GPU runner. The
+observer is still unexercised on hardware. Its scope is the first score
+row for each request. Decode-wide and speculative verification parity
+remain distinct gates.
