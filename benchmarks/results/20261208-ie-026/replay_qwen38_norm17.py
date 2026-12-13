@@ -71,7 +71,17 @@ def paired_timing(operations, left, right):
             for name, values in samples.items()}
 
 
-def replay(root, timing=False, position=17, layer=14):
+def load_capture(root, role, position, layer, rank):
+    import stat
+
+    path = root / "capture" / role / f"norm{position}-l{layer}-rank{rank}.pt"
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077 or not 0 < info.st_size <= 1024**2:
+        raise ValueError("invalid private normalization capture")
+    return torch.load(path, map_location="cpu", weights_only=True)
+
+
+def replay(root, timing=False, position=17, layer=14, *, combined_capture=False):
     results = []
     for rank in (0, 1):
         device = torch.device(f"cuda:{rank}")
@@ -79,8 +89,8 @@ def replay(root, timing=False, position=17, layer=14):
         if torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("expected physical gfx1201 rank")
         records = [
-            torch.load(root.with_name(f"{root.name}-{role}") / f"capture/{role}/norm{position}-l{layer}-rank{rank}.pt",
-                       weights_only=True)
+            load_capture(root if combined_capture else root.with_name(f"{root.name}-{role}"),
+                         role, position, layer, rank)
             for role in ("control", "mtp")
         ]
         control, verifier = records
@@ -168,5 +178,6 @@ if __name__ == "__main__":
     parser.add_argument("--timing", action="store_true")
     parser.add_argument("--position", type=int, default=17)
     parser.add_argument("--layer", type=int, default=14)
+    parser.add_argument("--combined-capture", action="store_true")
     with torch.inference_mode():
         print(json.dumps(replay(**vars(parser.parse_args())), indent=2))
