@@ -3004,3 +3004,11 @@ six waves, including the short-peer stock bypass. The responses,
 decoder histories, preceding GDN captures and two-word MoE readbacks
 were preserved. The matched focal-only candidate may now reuse the
 same inputs and change only the explicit layer-seven mode.
+
+The [layer-seven HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-candidate.json)
+restored complete attention-input parity in both matched mixed
+repeats and both ranks. All 34 attention-output blocks and all
+32 selected focal scores still differ from solo. Peer responses and
+the short-peer stock wire remained exact. The new QSA capture uses
+the existing internal observation points and retains the bounded
+packed QKV witness in the same pass.
