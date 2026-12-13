@@ -1499,3 +1499,18 @@ comparator versus 0.15–0.18 ms for stock, across M2164 and M2292 on both
 ai-deploy R9700s. It reproduced full focal exactness across geometries
 and permutation and passed the independent word panel. Serving cost
 and downstream parity remain separate measurements.
+
+### Layer-seven QSA packed QKV certified comparator
+
+On the two ai-deploy R9700s, the installed staged comparator used
+128-row tiles at M2164 and M2292 with N4608 and K2048. It matched the
+independent exact checker across all 2,164 focal rows per rank and
+placement. The final paired isolated GPU-event samples were
+2.47–2.65 ms for certified execution and 0.37–0.39 ms for stock.
+Reported prepared workspace was 34,225,156 bytes per rank. The first
+sample on one rank included a 654 ms startup outlier. These measurements
+exclude preparation and do not establish integrated serving latency.
+Retain this route as the arithmetic comparator for the descriptor.
+See the [replay source](../../benchmarks/results/20261208-ie-026/replay_layer3_packed_qkv.py)
+at `77bcc4e5` and the [native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-qsa-qkv-native.json)
+for paired samples and checkpoint fingerprints.
