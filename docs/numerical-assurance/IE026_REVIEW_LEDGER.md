@@ -3794,3 +3794,14 @@ arm. The first measured unequal operation is the split convolution,
 which points back to the previously qualified convolution replay
 method. Full logits remain unequal. The original experimental
 endpoint passed restoration and the lease was released.
+
+The [held-out layer-two convolution replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer2-native-conv.json)
+preserved both frozen serving traces byte for byte. Identical consumed
+operands produced 2,658 and 2,672 different BF16 words out of 5,120 on
+ranks 0 and 1. The existing native replay reproduced all four stock
+rank and mode outputs. The single-row R4D candidate matched every
+verifier word and preserved the serial logical next convolution state
+on both ranks. This isolates the same dispatch-dependent convolution
+difference at a second held-out site. Its effect on live recurrence
+and full logits is still open. The experimental endpoint passed
+health, chat, reasoning, tool and streaming checks after restoration.
