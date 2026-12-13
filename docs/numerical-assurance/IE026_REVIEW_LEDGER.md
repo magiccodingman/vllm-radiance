@@ -3507,3 +3507,14 @@ A sparse decoder sample instead first detected layer-thirteen attention
 input. This is a concrete false negative for sparse-only attribution.
 The grouped peer and short-peer control passed. Focal greedy output
 agreed, while 30 selected-token logprobs differed by up to 0.0003885.
+
+The [layer-twelve MLP HC-up candidate](../../benchmarks/results/20261208-ie-026/a12-layer12-mlp-hcup-candidate.json)
+closed the full MLP input mismatch while 33 MoE output blocks still
+differed. The [equal-input MoE capture](../../benchmarks/results/20261208-ie-026/a12-layer12-moe-capture.json)
+found 18 differing router blocks and 34 shared down-projection blocks
+in each matched repeat on both ranks. The scalar gate and shared
+gate/up projection matched. The [checkpoint-backed replay](../../benchmarks/results/20261208-ie-026/a12-layer12-moe-replay.json)
+sealed the two affected sites and kept the scalar gate on stock.
+Treat the layer-eleven scalar-gate difference and layer-twelve identity
+as distinct checkpoints for the same operation family. The presence
+of one affected projection does not admit substitutions at its peers.
