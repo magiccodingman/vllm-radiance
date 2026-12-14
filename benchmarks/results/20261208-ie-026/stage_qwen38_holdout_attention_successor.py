@@ -33,8 +33,8 @@ LAYER19_PINS = {
 
 
 def stage(source, role, layer=7, *, paged_shadow=False):
-    if paged_shadow and (layer, role) != (15, "mtp"):
-        raise ValueError("Layer-15 paged shadow requires the held-out verifier")
+    if paged_shadow and (layer not in (15, 19) or role != "mtp"):
+        raise ValueError("Paged shadow requires the held-out verifier")
     raw = source.read_bytes()
     if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS, 19: LAYER19_PINS}[layer][role]:
         raise ValueError("held-out successor attention source drifted")
