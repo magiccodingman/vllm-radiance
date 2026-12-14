@@ -42,7 +42,32 @@ def stage(source):
         elif stage_name != "layer_output":
             call = "        if trace_first:\n    " + call
         body = body.replace(anchor, call + anchor if insert_before else anchor + call)
-    return before + marker + body + end + after
+    prepare = "        hidden_states, coefficients = self.attention_conv.prepare(hidden_states)\n"
+    if body.count(prepare) != 1:
+        raise ValueError("DFlash2 attention convolution preparation anchor moved")
+    body = body.replace(prepare, """        if trace_first:
+            observe_draft_layer(layer_name, "input_rmsnorm", hidden_states)
+        hidden_states, coefficients = self.attention_conv.prepare(
+            hidden_states, diagnostic_layer=layer_name if trace_first else None,
+        )
+""")
+    method = """    def prepare(self, hidden_states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        coefficients = self.kernel_projection(hidden_states).reshape(
+            hidden_states.shape[0], 2, self.taps, self.num_groups
+        )
+"""
+    replacement = """    def prepare(
+        self, hidden_states: torch.Tensor, *, diagnostic_layer: str | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        projected = self.kernel_projection(hidden_states)
+        if diagnostic_layer is not None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_layer
+            observe_draft_layer(diagnostic_layer, "coefficient_projection", projected)
+        coefficients = projected.reshape(hidden_states.shape[0], 2, self.taps, self.num_groups)
+"""
+    if before.count(method) != 1:
+        raise ValueError("DFlash2 grouped convolution projection anchor moved")
+    return before.replace(method, replacement) + marker + body + end + after
 
 
 if __name__ == "__main__":

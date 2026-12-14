@@ -256,6 +256,7 @@ def assess_draft_query(root):
         "attention_kernel_output", "attention_projected", "attention_finish",
         "mlp_conv", "mlp_projected", "layer_output",
     )
+    projected_sites = (first_sites[0], "input_rmsnorm", "coefficient_projection", *first_sites[1:])
     for path in layer_files:
         row = json.loads(path.read_text())
         key = row["rank"], row["owner"]
@@ -265,7 +266,9 @@ def assess_draft_query(root):
         coarse_sites = tuple(f"model.layers.{i}.self_attn.attn/layer_output" for i in range(40, 45))
         coarse = tuple(hashes) == coarse_sites
         if (key in layer_frames or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
-                or (not coarse and names != (*first_sites, *("layer_output",) * 4))):
+                or (not coarse and names not in (
+                    (*first_sites, *("layer_output",) * 4), (*projected_sites, *("layer_output",) * 4),
+                ))):
             raise ValueError("Draft layer snapshot boundaries or query ownership differ")
         detailed_layer_frames &= not coarse
         layer_frames[key] = hashes
