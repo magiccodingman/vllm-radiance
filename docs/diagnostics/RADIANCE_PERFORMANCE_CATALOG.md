@@ -1679,7 +1679,9 @@ for the stock fused operator. Eager cost was 39.56–39.68 µs versus
 BF16 element. This is a cost regression against stock, measured on one
 R9700 with matched operands, not a throughput comparison. The
 [reproduction script](../../benchmarks/results/20261208-ie-026/check_gdn_norm_graph_live_fixture.py)
-requires the private synthetic fixture and the pinned image. The
+requires the private synthetic fixture, the pinned image, and the
+[candidate module](../../benchmarks/results/20261208-ie-026/radiance_gdn_norm_candidate.py)
+beside the benchmark script. The
 [receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-native-graph.json)
 retains the fixture digest, shape, strides and individual repetitions.
 
