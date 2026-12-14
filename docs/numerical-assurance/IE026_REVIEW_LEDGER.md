@@ -5000,3 +5000,14 @@ wire split at token 40. The assessor reports that incomplete coverage
 explicitly. The useful next tap is at the first changed decode row,
 before downstream differences accumulate. Endpoint restoration and
 lease release passed.
+
+The [decoder-boundary replay](../../benchmarks/results/20261208-ie-026/qwen38-serial-gdn-decoder-boundary.json)
+preserved the complete 32-row raw captures in both arms and both
+ranks. At context position 11 (output token two), the embedding was
+exact and decoder layer zero was the first unequal boundary on both
+ranks. All following decoder boundaries on that row were unequal.
+This localizes the first observed change in the serial GDN A/B to
+layer zero. The layer tap alone cannot distinguish convolution,
+recurrent entry and update, gated norm, or the output projection.
+These are separable using the existing stage observers on that same
+single-row decode. Restoration and lease release passed.
