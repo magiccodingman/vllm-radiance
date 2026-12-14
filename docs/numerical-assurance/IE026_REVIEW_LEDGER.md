@@ -4644,3 +4644,17 @@ rank-position comparisons. The position-12 diagnostic only altered its
 focal row. For a later-row repair, the existing serial GDN route is the
 next controlled candidate. Verify the full accepted prefix and convolution
 state across successive rows before crediting the combined candidate.
+
+The [live consecutive-row receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-serial-live.json)
+ran the existing native serial R4D GDN route at layer 0 for positions 13
+and 14. All measured layer-0 stages match the frozen verifier on both
+ranks. Each serial row reads and writes the recurrent state observed in
+the corresponding verifier slots. Its published convolution window
+matches the history consumed by the next logical verifier row. The
+passive verifier wire, raw traces and paged attention receipts stayed
+exact. The first decoder difference moves to layer 1 in all four
+rank-position comparisons, and raw full logits still differ. The
+endpoint passed restoration smoke and the GPU lease was independently
+reacquired. This is a consecutive-row state and output check for the
+diagnostic route, without a change to the serving defaults or the
+ordinary serial score contract.
