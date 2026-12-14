@@ -102,3 +102,8 @@ verifier-only shadow in one guarded run. Both frozen wires and rank traces
 matched. With identical query and FP8 cache bytes and scales, the shadow
 matched serial on both ranks while the grouped core output differed. The
 isolated arithmetic result supports a focal causal test at layer 23.
+
+The [layer-23 live substitution](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer23-paged-causal.json)
+preserved peer rows and restored exact serial decoder parity through layer
+23 on both ranks. The first remaining difference moved to layer 24, and
+full logits still differed. The experimental endpoint passed restoration.

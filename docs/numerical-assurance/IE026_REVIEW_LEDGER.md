@@ -4465,3 +4465,12 @@ and both raw rank traces matched the frozen corrected verifier. Decoder
 parity extends through layer 22. The first remaining mismatch is at layer
 23, a full-attention layer. Full logits differ. Both runs passed experimental
 endpoint restoration.
+
+The [layer-23 shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer23-paged-shadow.json)
+matched the serial attention-core output on both ranks using the same QKV
+and logical FP8 cache. The [guarded live substitution](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer23-paged-causal.json)
+preserved both unmarked wires, verifier counters, and peer attention rows.
+The output projection and decoder matched through layer 23 on both ranks.
+The first remaining difference is layer 24, a GDN layer. Full logits still
+differ on this position-12 witness. The original experimental endpoint
+passed its restoration checks.
