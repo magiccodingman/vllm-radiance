@@ -856,3 +856,16 @@ and the verified replay's response and counters remained exact. The
 FP32 result was observed only and never fed to the serving projection.
 A descriptor-scoped apply comparison, graph validation, held-out
 inputs and measured cost remain required before qualification.
+
+The [descriptor-scoped FP32 apply](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-thirteen-norm-native-apply.json)
+used the packaged FP32 result directly for the admitted layer-13
+rank-1 focal rows. It did not read the saved solo result for that
+normalization. It matched the rounded FP64 reference and the
+previously verified solo-replay output, preserved peer rows, and
+reproduced the complete layer-13 exit tensors, responses and draft
+counters from the verified replay bracket. Both stock off controls
+also matched. The first three sampled tokens matched across solo
+and paired placement while raw verifier logits still differed.
+This is an eager-path causal result on the declared BF16 sigmoid
+descriptor. It is not a graph qualification, held-out quality
+result, or runtime cost measurement.

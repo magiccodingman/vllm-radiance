@@ -569,6 +569,7 @@ def assess_target_layers(root, verifier, packets):
         sites = sites[:index] + hc_sites + sites[index:]
     norm_replay = (root / "observer" / "target-gdn-norm-replay").is_file()
     norm_shadow = (root / "observer" / "target-gdn-norm-native-shadow").is_file()
+    norm_apply = (root / "observer" / "target-gdn-norm-native-apply").is_file()
     if (root / "observer" / "target-gdn-thirteen").is_file():
         sites += ("layer13.input", "layer13.attention_input", "gdn13.qkv", "gdn13.a",
                   "gdn13.b", "gdn13.conv", "gdn13.recurrent", "gdn13.z", "gdn13.normalized",
@@ -809,6 +810,10 @@ def assess_target_layers(root, verifier, packets):
             if any(json.loads((shadow_baseline / filename).read_text()) != wire
                    for filename, wire in zip(("off-before.json", "on.json", "off-after.json"), wires, strict=True)):
                 raise ValueError("Native shadow changed the verified replay's wire or counters")
+            baseline_norm = sorted((shadow_baseline / "observer").glob("gdn-norm-rank-*.json"))
+            reference_weights = {json.loads(path.read_text())["weight_sha256"] for path in baseline_norm}
+            if reference_weights != {row["weight_sha256"] for row in norm_rows}:
+                raise ValueError("GDN native shadow did not retain the qualified checkpoint weight")
             result["gdn_native_shadow_wire_exact"] = True
             result["gdn_native_shadow_baseline_run"] = shadow_baseline.name
             records_by_step = {row["step"]: row for row in norm_rows}
@@ -828,6 +833,19 @@ def assess_target_layers(root, verifier, packets):
             if len(shadow_comparisons) != 4:
                 raise ValueError("Incomplete matched GDN native shadow comparisons")
             result["gdn_native_shadow_comparisons"] = shadow_comparisons
+            if norm_apply:
+                for row in norm_rows:
+                    frame = records[row["rank"], row["step"]]
+                    if (frame["sites"]["gdn13.normalized_replayed"] != row["shadow_row_sha256"]
+                            or any(row["shadow_vs_fp64_rounded_differences"])):
+                        raise ValueError("GDN native apply did not reproduce the qualified shadow")
+                baseline_paths = sorted((shadow_baseline / "observer").glob("target-layer-rank-*.json"))
+                for prior, row in baseline_pairs(shadow_baseline, baseline_paths):
+                    for site in ("gdn13.normalized_replayed", "layer13.attention_result",
+                                 "exit.13.residual", "exit.13.block", "exit.13.injection"):
+                        if row["sites"][site] != prior["sites"][site]:
+                            raise ValueError(f"GDN native apply differs from the verified replay at {site}")
+                result["gdn_native_apply_exact"] = True
     if sweep:
         result["exit_layers_compared"] = len(exit_layers)
         result["exit_layer_indices"] = exit_layers

@@ -1223,6 +1223,22 @@ def replay_gdn_norm(norm, recurrent, z, output):
                   gate_strides=list(z.stride()),
                   forward_method=norm._forward_method.__name__)
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
+    if (Path(directory) / "target-gdn-norm-native-apply").is_file():
+        # Bound the live intervention to the exact descriptor qualified in shadow.
+        if (not shadow_native or norm.activation != "sigmoid" or norm.eps != 1e-6
+                or recurrent.dtype != torch.bfloat16 or z.dtype != torch.bfloat16
+                or norm.weight.dtype != torch.bfloat16
+                or tuple(recurrent.shape) not in {(4, 16, 128), (8, 16, 128)}
+                or tuple(recurrent.stride()) != (2048, 128, 1)
+                or tuple(z.stride()) != (6144, 128, 1)):
+            raise ValueError("GDN native apply has an unqualified descriptor")
+        result = output.clone()
+        result[start:stop].copy_(shadow[start:stop])
+        if len(packet["owners"]) == 2:
+            peer = slice(4 - start, 8 - start)
+            observe_target_layer("gdn13.norm_peer_stock", output[peer], owner_override=1 - slot)
+            observe_target_layer("gdn13.norm_peer_replayed", result[peer], owner_override=1 - slot)
+        return result
     paired_inputs = torch.cat((recurrent.flatten(1), z.flatten(1)), dim=-1)
     replayed = substitute_target_projection(
         paired_inputs, output.flatten(1), site="gdn13.norm", rank=1,
