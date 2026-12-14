@@ -216,3 +216,40 @@ This validates a hot change in a prepared eager observer with sealed
 markers and no weight, graph, or engine configuration changes. It does
 not qualify arbitrary live operator substitution.
 [Timing and policy comparison receipt](../../benchmarks/results/20261214-ie026-a14/resident-eager-policy-switch.json)
+
+## First live Qwen4 loader attribution
+
+The opt-in, source-pinned startup profiler reproduced frozen wires,
+logical packets, decoder boundaries and verifier arithmetic for both
+resident observer policies. HTTP startup was 50.09 seconds versus
+50.25 seconds for the earlier plain session. Filesystem cache and
+host state were uncontrolled, so the 0.16-second difference is not
+an overhead estimate. A separate host microbenchmark of 200 profiler
+snapshots measured 4.92 microseconds median and 5.23 microseconds p95,
+excluding logging overhead. The overlay does not synchronize workers
+with the accelerator.
+
+The first model spent 13.18 seconds per rank in the weight loader,
+0.075 seconds releasing loader temporaries and 0.144 seconds in
+post-load transforms. Drafter intervals were about 0.434, 0.082 and
+0.002 seconds respectively. Process-attributed reads in the target
+loader were 12.83 GB on rank 0 and 10.08 GB on rank 1. Each worker's
+major faults and attributable reads are diagnostic and do not establish
+total NVMe traffic, physical read duplication or GPU transfer time.
+Rank timings overlap.
+
+Header-only inspection reconciled all indexed tensors across 33
+safetensors shards. Engram N-gram table tensors account for
+40,960,917,504 bytes (38.15 GiB), spread across ten table-only shards
+and one mixed shard. Other tensors total 25,373,857,272 bytes
+(23.63 GiB) across the mixed and 22 remaining shards. These figures
+represent checkpoint payload and do not imply that every non-Engram
+tensor is brought into the language-only runtime. The installed loader
+reported about 37.49 GiB available against a 61.79 GiB checkpoint.
+Whole-checkpoint prefetch would read the disk-backed table as well.
+A bounded range-level experiment should exclude those tensor ranges,
+measure page residency before and after, include prefetch time in the
+wall clock, and preserve a lazy fallback. There is little measured
+post-load transform time to recover on this target.
+[Profile receipt](../../benchmarks/results/20261214-ie026-a14/qwen4-live-weight-profile.json)
+· [Checkpoint layout](../../benchmarks/results/20261214-ie026-a14/qwen4-checkpoint-weight-layout.json)
