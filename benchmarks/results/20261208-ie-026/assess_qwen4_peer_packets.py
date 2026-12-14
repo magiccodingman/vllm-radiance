@@ -462,6 +462,20 @@ def assess_target_verifier(root, packets):
                 ))
     if len(comparisons) != 8:
         raise ValueError("Missing solo and paired target verifier comparisons")
+    gdn = assess_gdn(root, packets)
+    if gdn is not None:
+        matching_state = {
+            (row["rank"], row["solo_step"], row["mixed_step"]): row
+            for row in gdn["matches"] if row["positions"] == (49, 50, 51, 52)
+        }
+        if len(matching_state) != len(comparisons):
+            raise ValueError("Target GDN entry states do not cover the matched verifier comparisons")
+        for row in comparisons:
+            entry = matching_state[row["rank"], row["solo_step"], row["peer_step"]]
+            if entry["mixed_owner_slot"] != row["peer_slot"]:
+                raise ValueError("Target GDN entry and verifier disagree on the focal slot")
+            row["gdn_entry"] = {field: entry[field] for field in
+                                ("accepted_tokens", "convolution_equal", "recurrent_equal")}
     return dict(records_by_rank=list(map(len, records)), comparisons=comparisons,
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
