@@ -248,6 +248,25 @@ def assess_draft_query(root):
         cache[key] = layers
     if cache_files and set(cache) != set(records):
         raise ValueError("Draft cache comparison is missing a query owner")
+    layer_frames = {}
+    layer_files = sorted((root / "observer").glob("draft-layer-rank-*.json"))
+    first_sites = (
+        "embedding", "attention_conv", "qkv_projection", "attention_kernel_inputs",
+        "attention_kernel_output", "attention_projected", "attention_finish",
+        "mlp_conv", "mlp_projected", "layer_output",
+    )
+    for path in layer_files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        query = records[key]
+        hashes = row["hashes"]
+        names = tuple(site.rsplit("/", 1)[1] for site in hashes)
+        if (key in layer_frames or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
+                or names != (*first_sites, *("layer_output",) * 4)):
+            raise ValueError("Draft layer snapshot boundaries or query ownership differ")
+        layer_frames[key] = hashes
+    if layer_files and set(layer_frames) != set(records):
+        raise ValueError("Draft layer comparison is missing a query owner")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -274,6 +293,16 @@ def assess_draft_query(root):
                 comparisons[-1]["visible_lengths_equal"] = [
                     a["visible"] == b["visible"] for a, b in zip(cache[key], cache[peer_key], strict=True)
                 ]
+            if layer_frames:
+                focal = layer_frames[key]
+                other = layer_frames[peer_key]
+                if list(focal) != list(other):
+                    raise ValueError("Draft layer site order differs across the matched owners")
+                equal = {site: focal[site] == other[site] for site in focal}
+                comparisons[-1]["draft_layer_equal"] = equal
+                comparisons[-1]["first_different_draft_layer_site"] = next(
+                    (site for site, exact in equal.items() if not exact), None
+                )
     result = dict(receipts=len(records), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if context:
@@ -283,6 +312,9 @@ def assess_draft_query(root):
         result["cache_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in cache_files)).hexdigest()
         result["cache_writer_slots_match_reader"] = True
+    if layer_frames:
+        result["layer_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in layer_files)).hexdigest()
     return result
 
 
