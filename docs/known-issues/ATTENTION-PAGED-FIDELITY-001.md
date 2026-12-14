@@ -107,3 +107,12 @@ The [layer-23 live substitution](../../benchmarks/results/20261208-ie-026/qwen38
 preserved peer rows and restored exact serial decoder parity through layer
 23 on both ranks. The first remaining difference moved to layer 24, and
 full logits still differed. The experimental endpoint passed restoration.
+
+The [layer-27 combined observer and paged shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer27-paged-shadow.json)
+reproduced the same mismatch after the shared serial GDN route restored
+parity through layer 26. Both ranks had identical attention-core inputs and
+logical FP8 cache contents. The paged output matched serial exactly while
+the grouped output differed. Both frozen wires and rank traces matched, and
+endpoint restoration passed. This adds a held-out site to the recurring
+attention pattern. The live substitution determines whether the isolated
+match carries through the decoder at this site.
