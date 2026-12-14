@@ -1755,3 +1755,29 @@ layer-30 intervention. The layer-29 independent oracle reproduced its
 entire archived result with the now layer-selectable assessor.
 
 [Authenticated QKV receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-authenticated-qkv.json)
+
+### Layer-30 raw capture disposition and dispatch prediction
+
+Run `ie026-a12-gdn30-operands.p29i5KQl` passed the complete first
+panel and the frozen second-panel off-before wave. The instrumented
+second-panel on wave timed out after 106.83 seconds. There was no
+completed on/off-after bracket or authenticated operand drain. Host
+memory pressure remained low, the target container exited 137 with
+Docker reporting `OOMKilled=false`, and the inspected kernel log had
+no matching AMDGPU fault, timeout or reset. These observations do not
+identify the cause of the stall. Exclude that run from numerical
+qualification.
+
+The image's installed `layers/utils.py` SHA-256 is
+`73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2`.
+It routes eligible contiguous RDNA4 BF16 projections with five to
+eight rows to SWMMAC and eligible projections with four rows through
+the wvSplitK branch. The installed `envs.py` defaults skinny GEMM to
+enabled and the container did not override it. The AITER Triton
+shape table does not match N6144/K2048 on gfx1201. These predicates
+predict distinct paths for the packed M4/M8 descriptor, conditional
+on the runtime selecting this unquantized wrapper and meeting its
+layout and bias gates. Device dispatch still needs a trace tied to
+verified operands. An isolated trace of the archived layer-29 packed
+operands is a lower-risk first discriminator than repeating the
+stalled layer-30 serving probe unchanged.
