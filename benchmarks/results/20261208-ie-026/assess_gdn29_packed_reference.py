@@ -1,0 +1,85 @@
+"""Check actual M4/M8 packed operands against checkpoint-bound CPU BF16 rounding."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+
+from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+from replay_qkvz_family import checkpoint_weight, differing, sha
+
+
+PLACEMENTS = ((4, 0), (8, 0), (8, 4))
+PARTS = {"qkv": slice(0, 4096), "z": slice(4096, 6144)}
+
+
+def load_frame(observer, rank, rows, start, weight):
+    name = f"gdn29-qkvz-rank-{rank}-m{rows}-start{start}"
+    meta = json.loads((observer / f"{name}.json").read_text())
+    if ((meta["rank"], meta["rows"], meta["focal_start"]) != (rank, rows, start)
+            or sha(weight) != meta["weight_sha256"]
+            or list(weight.shape) != meta["weight_shape"]):
+        raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
+    frame = torch.load(observer / f"{name}.pt", map_location="cpu", weights_only=True)
+    for key, width in (("input", 2048), ("stock", 6144)):
+        tensor = frame[key]
+        if (tensor.dtype != torch.bfloat16 or tensor.shape != (rows, width)
+                or sha(tensor) != meta[f"{key}_sha256"]):
+            raise ValueError(f"invalid sealed {key}: {name}")
+    packet_name = f"rank-{rank}-step-{meta['step']:03d}.json"
+    packet = json.loads((observer / f"packet-{packet_name}").read_text())
+    trace = json.loads((observer / f"target-layer-{packet_name}").read_text())
+    slot = trace["slot"]
+    if (packet["rank"] != rank or packet["real_rows"] != rows
+            or packet["computed_tokens_host"][slot] != 49
+            or packet["query_starts"][slot:slot + 2] != [start, start + 4]
+            or trace["owner"] != packet["owners"][slot]):
+        raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
+    focal_input, focal_output = [frame[key][start:start + 4] for key in ("input", "stock")]
+    fingerprints = {"layer29.attention_input": [sha(row) for row in focal_input]}
+    fingerprints.update({f"gdn29.{part}": [sha(row) for row in focal_output[:, section]]
+                         for part, section in PARTS.items()})
+    if any(trace["sites"][site] != hashes for site, hashes in fingerprints.items()):
+        raise ValueError(f"raw operands disagree with existing frame fingerprints: {name}")
+    return meta, focal_input, focal_output
+
+
+def compare(observer, checkpoint, rank):
+    weight = checkpoint_weight(checkpoint, rank, 29)
+    frames = [load_frame(observer, rank, rows, start, weight) for rows, start in PLACEMENTS]
+    if any(differing(frames[0][1], operand) for _, operand, _ in frames[1:]):
+        raise ValueError("packed projection focal inputs differ across placements")
+    reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
+    return {
+        "rank": rank,
+        "weight_sha256": sha(weight),
+        "reference_sha256": sha(reference),
+        "certified_words": sum(a["words"] for a in accounts),
+        "exact_rational_checks": sum(a["exact_rational_checks"] for a in accounts),
+        "placements": [
+            {**meta, "differences_vs_reference": {
+                part: [differing(a, b) for a, b in zip(
+                    stock[:, section], reference[:, section], strict=True
+                )] for part, section in PARTS.items()
+            }, "differences_vs_solo": {
+                part: [differing(a, b) for a, b in zip(
+                    stock[:, section], frames[0][2][:, section], strict=True
+                )] for part, section in PARTS.items()
+            }} for meta, _, stock in frames
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("observer", type=Path)
+    parser.add_argument("checkpoint", type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    print(json.dumps({rank: compare(args.observer, args.checkpoint, rank)
+                      for rank in (0, 1)}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
