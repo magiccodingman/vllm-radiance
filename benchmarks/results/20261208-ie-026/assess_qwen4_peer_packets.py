@@ -742,6 +742,8 @@ def assess_target_layers(root, verifier, packets):
     sites += gdn29_sites
     if gdn30_projection_only:
         sites += ("gdn30.qkv",)
+        if (root / "observer" / "target-gdn30-operands").is_file():
+            sites += ("gdn30.z",)
     elif trace_gdn30:
         sites += tuple(f"gdn30.{stage}" for stage in (
             "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",

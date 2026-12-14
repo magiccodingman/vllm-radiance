@@ -187,7 +187,7 @@ def _drain_packet_capture(root):
     _drain_gdn_entries(root)
     drain_target_layers(root)
     drain_projection_family(root)
-    drain_gdn29_operands(root)
+    drain_gdn_operands(root)
     drain_gdn_norm(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
@@ -1025,7 +1025,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         if not (Path(directory) / "target-gdn30-passive").is_file():
             return
         if (Path(directory) / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
-            return
+            if site != "gdn30.z" or not (Path(directory) / "target-gdn30-operands").is_file():
+                return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
     if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (
@@ -1219,16 +1220,20 @@ def replay_projection_family(prefix, kind, inputs, output):
     )
 
 
-_GDN29_OPERANDS = {}
+_GDN_OPERANDS = {}
 
 
 def capture_gdn29_operands(inputs, weight, output):
+    capture_gdn_operands(29, inputs, weight, output)
+
+
+def capture_gdn_operands(layer, inputs, weight, output):
     """Retain one sealed raw frame per solo/paired focal placement."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
     if (packet is None or not directory
-            or not (Path(directory) / "target-gdn29-operands").is_file()):
+            or not (Path(directory) / f"target-gdn{layer}-operands").is_file()):
         return
     focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == 49]
     if not focus:
@@ -1244,36 +1249,38 @@ def capture_gdn29_operands(inputs, weight, output):
             or any(t.ndim != 2 or t.dtype != torch.bfloat16 for t in (inputs, weight, output))
             or inputs.shape != (rows, weight.shape[1])
             or output.shape != (rows, weight.shape[0])):
-        raise ValueError("unexpected layer-29 QKVZ operand layout")
+        raise ValueError(f"unexpected layer-{layer} QKVZ operand layout")
     key = (rows, start)
-    if key in _GDN29_OPERANDS:
+    if key in _GDN_OPERANDS:
         return
+    if layer == 30:
+        inputs, output = inputs[start:stop], output[start:stop]
     size = sum(t.numel() * t.element_size() for t in (inputs, output))
     if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
-        raise ValueError("layer-29 operands exceed panel capture budget")
+        raise ValueError(f"layer-{layer} operands exceed panel capture budget")
     _PROJECTION_REFERENCE_BYTES += size
-    _GDN29_OPERANDS[key] = (
+    _GDN_OPERANDS[key] = (
         dict(rank=packet["rank"], step=packet["step"], rows=rows, focal_start=start,
              input_stride=list(inputs.stride()), weight_stride=list(weight.stride()),
              output_stride=list(output.stride())),
-        inputs.detach().clone(), output.detach().clone(), weight.detach(),
+        inputs.detach().clone(), output.detach().clone(), weight.detach(), layer,
     )
 
 
-def drain_gdn29_operands(root):
-    if not _GDN29_OPERANDS:
+def drain_gdn_operands(root):
+    if not _GDN_OPERANDS:
         return
     import torch
 
-    if set(_GDN29_OPERANDS) != {(4, 0), (8, 0), (8, 4)}:
+    if set(_GDN_OPERANDS) != {(4, 0), (8, 0), (8, 4)}:
         raise ValueError("incomplete layer-29 QKVZ operand placement coverage")
-    weight = next(iter(_GDN29_OPERANDS.values()))[-1]
+    weight = next(iter(_GDN_OPERANDS.values()))[-2]
     weight_hash = hashlib.sha256()
     for chunk in weight.split(128):
         weight_hash.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
-    for meta, activation, output, observed_weight in _GDN29_OPERANDS.values():
+    for meta, activation, output, observed_weight, layer in _GDN_OPERANDS.values():
         if observed_weight.data_ptr() != weight.data_ptr():
-            raise ValueError("layer-29 runtime weight changed between placements")
+            raise ValueError(f"layer-{layer} runtime weight changed between placements")
         frame = {"input": activation.cpu(), "stock": output.cpu()}
         for key, tensor in frame.items():
             meta[f"{key}_sha256"] = hashlib.sha256(
@@ -1281,7 +1288,9 @@ def drain_gdn29_operands(root):
             ).hexdigest()
         meta["weight_sha256"] = weight_hash.hexdigest()
         meta["weight_shape"] = list(weight.shape)
-        name = f"gdn29-qkvz-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
+        if layer == 30:
+            meta["focal_only"] = True
+        name = f"gdn{layer}-qkvz-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
         with (root / f"{name}.pt").open("xb") as stream:
             torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:
@@ -1468,7 +1477,7 @@ _PANEL_STATE = (
     "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
     "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
-    "_GDN29_OPERANDS",
+    "_GDN_OPERANDS",
 )
 _PANEL_INITIAL = {name: globals()[name].__class__ for name in _PANEL_STATE}
 

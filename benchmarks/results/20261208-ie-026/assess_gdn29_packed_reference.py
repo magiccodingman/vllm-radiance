@@ -22,9 +22,12 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or list(weight.shape) != meta["weight_shape"]):
         raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
     frame = torch.load(observer / f"{name}.pt", map_location="cpu", weights_only=True)
+    focal_only = layer == 30
+    if meta.get("focal_only", False) is not focal_only:
+        raise ValueError(f"unexpected packed capture format: {name}")
     for key, width in (("input", 2048), ("stock", 6144)):
         tensor = frame[key]
-        if (tensor.dtype != torch.bfloat16 or tensor.shape != (rows, width)
+        if (tensor.dtype != torch.bfloat16 or tensor.shape != (4 if focal_only else rows, width)
                 or sha(tensor) != meta[f"{key}_sha256"]):
             raise ValueError(f"invalid sealed {key}: {name}")
     packet_name = f"rank-{rank}-step-{meta['step']:03d}.json"
@@ -36,7 +39,8 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or packet["query_starts"][slot:slot + 2] != [start, start + 4]
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
-    focal_input, focal_output = [frame[key][start:start + 4] for key in ("input", "stock")]
+    focal_slice = slice(None) if focal_only else slice(start, start + 4)
+    focal_input, focal_output = [frame[key][focal_slice] for key in ("input", "stock")]
     fingerprints = {f"layer{layer}.attention_input": [sha(row) for row in focal_input]}
     fingerprints.update({f"gdn{layer}.{part}": [sha(row) for row in focal_output[:, section]]
                          for part, section in PARTS.items()})
