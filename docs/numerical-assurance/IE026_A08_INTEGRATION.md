@@ -717,3 +717,16 @@ token versus three solo, with unequal raw logits. Both off controls
 and all directly observed peer projection rows matched. For the next
 comparison bind the layer-four MLP HyperConnection's combine, norm,
 down projection, activation and up projection to this carried replay.
+
+The [layer-four MLP HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-four-hc.json)
+reproduced the carried layer-four GDN replay. The incoming
+residual, attention block output and injection, the combined residual,
+and the normalized HyperConnection input all matched. The low-rank
+down projection first differed at position 49 on both ranks across
+all eight comparisons. The sibling injection slice of the packed
+projection matched. The difference propagated through SiLU, the up
+projection and the MLP input. The attempted up replay was ineligible
+for that packet because its SiLU operands differed. Up projection
+causality remains open. Both off controls and directly observed peer
+rows matched. Test the exact-input low-rank down output independently
+and preserve the injection slice before reconsidering the up path.
