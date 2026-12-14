@@ -1923,10 +1923,21 @@ All 36 resulting state windows matched the independent history
 rollover. The FP64 convolution-plus-SiLU reference rounded to BF16
 differed on up to 8,153 of 16,384 output words in a focal result.
 This comparison measures the difference from mathematical arithmetic,
-while the stock path uses narrower intermediate products. The
+and the exact stock arithmetic remained unassigned. The
 fixture uses layer-29 packed output values and constructed histories
 with layer-30 weights. It does not resolve live cache lineage or
 the remaining live GDN divergence. The earlier fixture used state
 slot zero, which the kernel reserves as null, and was excluded.
 
 [Corrected isolated convolution evidence](../../benchmarks/results/20261208-ie-026/qwen4-layer30-isolated-convolution.json)
+
+The raw isolated repeat reproduced all six archived solo output
+digests. An independent CPU emulation with BF16-rounded products,
+left-to-right FP32 accumulation and either FP32 exponential form
+still differed on 7,882–7,971 of 16,384 BF16 words per panel.
+Maximum absolute error was 0.015625–0.03125. Product rounding alone
+therefore did not reconstruct stock. ULP-style word distance near
+zero should not be interpreted as an absolute-error magnitude.
+This follow-up did not use or obtain live layer-30 states.
+
+[Convolution rounding falsifier](../../benchmarks/results/20261208-ie-026/qwen4-layer30-convolution-rounding-envelope.json)
