@@ -80,3 +80,16 @@ bracket, idle, teardown and restore marks. End at the exit receipt or the
 fixed sampling duration. Treat per-phase maxima as sampled lower bounds on
 peaks, and attribute allocations using the model loader and runtime pool
 reports rather than inferring ownership from a device-wide counter.
+
+## Post-reboot recovery
+
+After the operator reboot, both expected R9700 device nodes were
+present and the prior research container had exited. The original
+experimental image was started under the existing exclusive lease and
+passed the full health, chat, reasoning, tool and streaming checks.
+The independent stream receipt has two content chunks, one finish event
+and a terminal marker. The fresh eight-panel candidate regenerated its
+boot-scoped artifact identity and verified the artifact directory was
+empty before its first guarded launch. It uses sysfs sampling instead of
+repeated management-tool GPU queries. No causal link between the prior
+sampler and the GPU fault was established.
