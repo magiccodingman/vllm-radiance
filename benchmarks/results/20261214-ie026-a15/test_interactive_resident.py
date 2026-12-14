@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "20261214-ie026-a14"))
 import interactive_resident as session
+from summarize_resident_session import interactive_accounting
 
 
 def write(directory, name, data):
@@ -76,6 +77,21 @@ class InteractiveTest(unittest.TestCase):
                     '{"op":"panel","version":1,"profile":"archived"}\n'), self.sink, StringIO())
         runner.assert_not_called()
         self.assertFalse((self.root / "observer/panel-1").exists())
+
+    def test_receipt_accounting_separates_idle_and_staging(self):
+        second = 10**9
+        receipt = dict(panel=1, wire_gate="exact", status="drained",
+                       profile="archived", received_ns=3 * second, completed_ns=11 * second)
+        records = [{"panel": 1, "start_ns": 4 * second}] + [{}] * 3 + [
+            {"panel": 1, "end_ns": 10 * second}
+        ]
+        row, = interactive_accounting([receipt], records, second)["panels"]
+        self.assertEqual(row["submission_idle_s"], 2)
+        self.assertEqual(row["admission_and_staging_s"], 1)
+        self.assertEqual(row["bracket_and_transition_s"], 6)
+        self.assertEqual(row["post_drain_receipt_s"], 1)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            interactive_accounting([{**receipt, "completed_ns": 9 * second}], records, second)
 
 
 if __name__ == "__main__":

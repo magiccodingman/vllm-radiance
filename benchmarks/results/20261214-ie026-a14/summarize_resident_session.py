@@ -47,6 +47,38 @@ def sampled_resources(root):
     }
 
 
+def interactive_accounting(receipts, records, ready_ns):
+    """Measure idle time from command receipts, independent of request stages."""
+    if len(records) != len(receipts) * 5:
+        raise ValueError("incomplete interactive timing records")
+    previous = ready_ns
+    rows = []
+    for number, receipt in enumerate(receipts, start=1):
+        transition = records[(number - 1) * 5]
+        drain = records[number * 5 - 1]
+        start = receipt["received_ns"]
+        end = receipt["completed_ns"]
+        if (receipt["panel"] != number or receipt["wire_gate"] != "exact"
+                or receipt["status"] != "drained" or transition["panel"] != number
+                or drain["panel"] != number
+                or not previous <= start <= transition["start_ns"] <= drain["end_ns"] <= end):
+            raise ValueError("interactive receipt does not match drained bracket")
+        rows.append({
+            "panel": number,
+            "profile": receipt["profile"],
+            "submission_idle_s": (start - previous) / 1e9,
+            "admission_and_staging_s": (transition["start_ns"] - start) / 1e9,
+            "bracket_and_transition_s": (drain["end_ns"] - transition["start_ns"]) / 1e9,
+            "post_drain_receipt_s": (end - drain["end_ns"]) / 1e9,
+        })
+        previous = end
+    return {
+        "panels": rows,
+        "submission_idle_total_s": sum(row["submission_idle_s"] for row in rows),
+        "admission_and_staging_total_s": sum(row["admission_and_staging_s"] for row in rows),
+    }
+
+
 def summarize(root, matches):
     if (root / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("resident session failed")
@@ -73,6 +105,14 @@ def summarize(root, matches):
         if match["panel"] != f"panel-{number}" or not match["frozen_wires_exact"]:
             raise ValueError("resident session lacks exact frozen wire receipts")
     count = len(matches)
+    receipt_paths = [root / f"panel-{number}/interactive-receipt.json"
+                     for number in range(1, count + 1)]
+    interactive = {}
+    if any(path.exists() for path in receipt_paths):
+        interactive = interactive_accounting(
+            [json.loads(path.read_text()) for path in receipt_paths],
+            records, int(time["resident_panels_begin"] * 1e9),
+        )
     stages_with_duration = [
         {**row, "elapsed_s": (row["end_ns"] - row["start_ns"]) / 1e9} for row in records
     ]
@@ -93,6 +133,7 @@ def summarize(root, matches):
         "memory_psi_full_avg10_max": max(float(row[2]) for row in host),
         "restored_inference_stream": stream,
         "sampled_resources": sampled_resources(root),
+        **({"interactive_accounting": interactive} if interactive else {}),
     }
 
 
