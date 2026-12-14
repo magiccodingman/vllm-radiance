@@ -5,8 +5,8 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 layer = int(sys.argv[3]) if len(sys.argv) == 4 else 20
-if layer not in (20, 21, 22, 24, 25):
-    raise SystemExit("expected layer 20, 21, 22, 24 or 25")
+if layer not in (20, 21, 22, 24, 25, 26):
+    raise SystemExit("expected layer 20, 21, 22, 24, 25 or 26")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "82c8adf8b1faed5c5da2de8baea7287fad2aaa7bc2b519dafe798210a2d780b0":
     raise SystemExit("unexpected row-parallel diagnostic source")

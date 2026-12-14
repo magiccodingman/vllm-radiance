@@ -527,6 +527,7 @@ def assess_target_layers(root, verifier, packets):
     trace_24 = (root / "observer" / "target-layer-24-boundary").is_file()
     post_24 = (root / "observer" / "target-post-layer-twenty-four-tail").is_file()
     trace_25 = (root / "observer" / "target-layer-25-boundary").is_file()
+    trace_26 = (root / "observer" / "target-layer-26-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -571,6 +572,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 25, 28}
         if trace_25:
             tail_layers = {13, 25}
+        if trace_26:
+            tail_layers = {13, 26, 28}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -646,21 +649,23 @@ def assess_target_layers(root, verifier, packets):
         sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
             "shared_gate_up", "shared_down_input", "shared_down", "shared_gate", "routed_before_combine",
         ))
-    if trace_20_boundary:
+    if trace_20_boundary and not trace_26:
         sites += (
             "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",
             "layer20.attention_result", "layer20.mlp_input",
         )
     gdn_layer = 22 if (root / "observer" / "target-layer-22-boundary").is_file() else 21
     if trace_21_boundary:
-        boundary_layer = 25 if trace_25 else 24 if trace_24 else 23 if trace_23 else gdn_layer
+        boundary_layer = 26 if trace_26 else 25 if trace_25 else 24 if trace_24 else 23 if trace_23 else gdn_layer
         sites += tuple(f"layer{boundary_layer}.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
-    trace_gdn = trace_25 or trace_24 or (
+    trace_gdn = trace_26 or trace_25 or trace_24 or (
         not (trace_hc22 or trace_23)
         and (trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file())
     )
-    if trace_gdn and (trace_25 or not post_24):
-        if trace_25:
+    if trace_gdn and (trace_26 or trace_25 or not post_24):
+        if trace_26:
+            gdn_layer = 26
+        elif trace_25:
             gdn_layer = 25
         elif trace_24:
             gdn_layer = 24

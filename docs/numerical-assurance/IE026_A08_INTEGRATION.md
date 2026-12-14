@@ -1455,3 +1455,17 @@ matched byte for byte. Raw verifier logits still differ, so the next
 sweep should sample exits beyond layer 25. Keep the local discrepancies
 as independent qualification evidence.
 See [the layer-25 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-gdn25-qkvz-replay.json).
+
+The post-layer-25 sweep and layer-26 GDN trace reused the layer-25 QKVZ
+replay and reproduced its three wire files byte for byte. Exit 25
+matched in the preceding run. In all eight comparisons at layer 26,
+attention input, A/B and Z matched. QKV first differed on both ranks.
+Convolution differed on both ranks, and recurrence and normalization
+differed on rank 1. Local output projection differences also appeared
+on rows with equal normalized inputs. Reduced attention differed on
+rows 0 and 3. MLP input differed on row 3, while exit block differed on
+rows 1 and 3. Row 1 is a separate MLP lead under identical measured input.
+Exit 28 differed on rows 1–3. The next discriminator is a matched-input
+layer-26 packed QKVZ replay, followed by assessment of local output and
+MLP behavior. Raw verifier logits remain unequal.
+See [the layer-26 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26.json).
