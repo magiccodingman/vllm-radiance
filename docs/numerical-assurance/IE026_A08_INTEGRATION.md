@@ -86,3 +86,16 @@ verification and one greedy MTP-3 prompt. It leaves certified verifier
 arithmetic, DFlash2, peer packets, cache-producer parity and packaged
 build qualification open. The original experimental endpoint passed
 restoration and the lease was released.
+
+The [certified-prefill MTP bracket](../../benchmarks/results/20261208-ie-026/qwen4-marked-certified-mtp.json)
+then certified both projection sites on both ranks for each marked
+58-token prompt. The two marked responses matched each other exactly,
+and both surrounding unmarked responses matched the earlier stock
+baseline. All four requests retained 14 drafts, 42 proposals and 18
+acceptances. The certified-prefill response digest differed from stock.
+The receipt stores a combined wire digest and therefore does not identify
+which response field changed. This establishes repeatable composition of
+the two certified prefill projections and stock MTP verification for the
+measured request. It does not establish stock-wire parity. The image used
+the same source-mounted admission candidate, with the final packaged
+rebuild still open. Restoration and lease release passed.
