@@ -147,7 +147,8 @@ _PACKET_DRAINED = False
 _ACTIVE_PACKET = None
 _STATE_ARENA = None
 _STATE_ENTRIES = []
-_GDN_ENTRY_LIMIT = 16
+_GDN_ENTRY_LIMIT = 8
+_GDN_FOCAL_COMPUTED_TOKENS = 49
 _GDN_ENTRY_BUDGET = 32 * 1024**2
 
 
@@ -247,10 +248,10 @@ def _prepare_gdn_entries(conv, recurrent):
     import torch
 
     states = (conv, recurrent)
-    sizes = [2 * tensor[0].numel() * tensor.element_size() for tensor in states]
+    sizes = [tensor[0].numel() * tensor.element_size() for tensor in states]
     if not 0 < sum(sizes) * _GDN_ENTRY_LIMIT <= _GDN_ENTRY_BUDGET:
         raise ValueError("GDN entry arena exceeds its fixed byte budget")
-    return tuple(torch.empty((_GDN_ENTRY_LIMIT, 2, *t.shape[1:]), dtype=t.dtype, device=t.device)
+    return tuple(torch.empty((_GDN_ENTRY_LIMIT, 1, *t.shape[1:]), dtype=t.dtype, device=t.device)
                  for t in states)
 
 
@@ -271,6 +272,11 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     if packet is None or len(_STATE_ENTRIES) >= _GDN_ENTRY_LIMIT:
         return
     owners = len(packet["owners"])
+    focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
+             if computed == _GDN_FOCAL_COMPUTED_TOKENS]
+    if len(focus) != 1:
+        return
+    focal, = focus
     if metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners:
         return
     if _STATE_ARENA is None:
@@ -288,19 +294,19 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     import torch
 
     ordinal = len(_STATE_ENTRIES)
-    indices = indices[:owners]
-    accepted = accepted[:owners]
+    indices = indices[focal:focal + 1]
+    accepted = accepted[focal:focal + 1]
     columns = (accepted.long() - 1).clamp(0, indices.shape[1] - 1)
     conv_slots = indices[:, 0].long()
     recurrent_slots = indices.gather(1, columns[:, None]).flatten().long()
     # Invalid metadata is retained and rejected at drain. Clamp diagnostic
     # gathers so a bad identifier cannot issue an out-of-bounds device read.
     torch.index_select(conv, 0, conv_slots.clamp(0, conv.shape[0] - 1),
-                       out=_STATE_ARENA[0][ordinal, :owners])
+                       out=_STATE_ARENA[0][ordinal])
     torch.index_select(recurrent, 0, recurrent_slots.clamp(0, recurrent.shape[0] - 1),
-                       out=_STATE_ARENA[1][ordinal, :owners])
+                       out=_STATE_ARENA[1][ordinal])
     _STATE_ENTRIES.append((
-        dict(step=packet["step"], rank=packet["rank"], owners=owners, layer=0,
+        dict(step=packet["step"], rank=packet["rank"], owners=owners, owner_slots=[focal], layer=0,
              kernel_width=layer.conv1d.weight.size(-1), conv_slots=conv.shape[0],
              recurrent_slots=recurrent.shape[0]),
         indices.clone(), accepted.clone(), starts[:owners + 1].clone(),
@@ -329,7 +335,7 @@ def _drain_gdn_entries(root):
                                  torch.uint8).numpy()).hexdigest(),
                              recurrent_sha256=hashlib.sha256(state.contiguous().view(
                                  torch.uint8).numpy()).hexdigest()))
-        record.update(query_starts=starts.tolist(), states=rows)
+        record.update(query_starts=starts.tolist(), states=rows, history_tokens=conv.shape[-1])
         with (root / f"gdn-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")

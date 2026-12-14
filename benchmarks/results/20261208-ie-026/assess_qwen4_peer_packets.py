@@ -47,6 +47,69 @@ for name, wire in zip(('on', 'off-after'), wires[1:], strict=True):
                for task, fields in case['fields'].items()}
         for wave, case in wire['cases'].items()
     }
+def assess_gdn(root, packets):
+    files = sorted((root / "observer").glob("gdn-rank-*-step-*.json"))
+    if not files:
+        return None
+    from itertools import product
+
+    from qwen_r9700_lab.verifier_state_lineage import gdn_verifier_entry
+
+    records = {}
+    for path in files:
+        state = json.loads(path.read_text())
+        rank, step = state["rank"], state["step"]
+        packet = packets[rank][step]
+        key = rank, step
+        owner_slots = state.get("owner_slots", list(range(state["owners"])))
+        if (key in records or state["layer"] != 0 or state["query_starts"] != packet["query_starts"]
+                or state["owners"] != len(packet["owners"])
+                or len(owner_slots) != len(state["states"]) or len(set(owner_slots)) != len(owner_slots)
+                or any(not 0 <= slot < state["owners"] for slot in owner_slots)):
+            raise ValueError("GDN consumer rows do not match the observed verifier packet")
+        for row in state["states"]:
+            offset = row["accepted_tokens"] - 1
+            stop = offset + state["kernel_width"] - 1
+            entry = gdn_verifier_entry(
+                row["indices"], row["accepted_tokens"],
+                slots=min(state["conv_slots"], state["recurrent_slots"]),
+                kernel_width=state["kernel_width"],
+                # The initial capture validated storage extent when draining.
+                history_tokens=state.get("history_tokens", stop),
+            )
+            if row["history_window"] != [entry.convolution_token_start, entry.convolution_token_stop]:
+                raise ValueError("captured convolution window did not match the kernel mapping")
+        state["owner_slots"] = owner_slots
+        records[key] = state
+    if {step for rank, step in records if rank == 0} != {step for rank, step in records if rank == 1}:
+        raise ValueError("GDN captures do not cover identical TP steps")
+
+    matches = []
+    for rank in (0, 1):
+        by_signature = {}
+        for (observed_rank, step), state in records.items():
+            if observed_rank != rank:
+                continue
+            packet = packets[rank][step]
+            starts = packet["query_starts"]
+            for owner, row in zip(state["owner_slots"], state["states"], strict=True):
+                positions = tuple(packet["positions"][starts[owner]:starts[owner + 1]])
+                signature = (positions, packet["input_hmac"][owner], packet["computed_tokens_host"][owner])
+                by_signature.setdefault(signature, [[], []])[state["owners"] - 1].append((step, owner, row))
+        for (positions, _, computed_tokens), (solo, mixed) in by_signature.items():
+            for a, b in product(solo, mixed):
+                matches.append(dict(
+                    rank=rank, positions=positions, computed_tokens=computed_tokens,
+                    solo_step=a[0], solo_owner_slot=a[1], mixed_step=b[0], mixed_owner_slot=b[1],
+                    accepted_tokens=[a[2]["accepted_tokens"], b[2]["accepted_tokens"]],
+                    convolution_equal=a[2]["convolution_sha256"] == b[2]["convolution_sha256"],
+                    recurrent_equal=a[2]["recurrent_sha256"] == b[2]["recurrent_sha256"],
+                ))
+    return dict(steps=len(records) // 2, matches=matches,
+                storage_extent_recorded=all("history_tokens" in row for row in records.values()),
+                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -56,5 +119,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       rank_records=list(map(len,ranks)), rank_semantics_match=rank_match,
                       rank_slot_vectors_match=same_slots, cache_group_counts=groups,
                       draft_width_shapes=shapes, shared_solo_paired_packet_signatures=len(single & paired),
+                      gdn_entry=assess_gdn(root, ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
