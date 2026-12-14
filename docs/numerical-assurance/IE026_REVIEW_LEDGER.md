@@ -4832,3 +4832,21 @@ across several subsequent blocks in a single diagnostic. Grade each
 row's exact input, cache and state custody at the first differing
 boundary. Treat observations after that boundary as propagated until the
 preceding inputs are verified.
+
+The [bounded attention and GDN sweep receipt](../../benchmarks/results/20261208-ie-026/qwen38-gdn-attention-sweep.json)
+moves the first decoder mismatch for both focal positions (13 and 14)
+to layer 32 on both ranks. The same paged recomputation cleared all
+five tested attention sites (15, 19, 23, 27 and 31) for both positions.
+Each substitution required exact serial QKV, query, logical FP8 cache
+and recomputed attention output on both ranks. The output projections
+then matched. All 60 preceding GDN row/rank/layer checks matched,
+including convolution carry and recurrent entry and exit. Raw logits
+still diverge. This receipt qualifies the scoped diagnostic only.
+
+The initial verifier stopped on a Python closure binding error. The
+retry reused the completed serial arm with its captures sealed by
+SHA-256 and ran only the corrected verifier. The run exited cleanly,
+the original experimental endpoint passed restoration smoke, and the
+exclusive lease was independently reacquired and released. The next
+discriminator is the first operation at layer 32, with the cleared
+attention sites held fixed.
