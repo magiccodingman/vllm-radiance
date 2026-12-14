@@ -15,7 +15,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def frames(root, frontier=False):
+def frames(root, extra_sites=()):
     values = {}
     for path in sorted((root / "observer").glob("target-layer-rank-*.json")):
         frame = read(path)
@@ -29,8 +29,7 @@ def frames(root, frontier=False):
         if (frame["owner"] != packet["owners"][slot] or frame["owner"] != verifier["owner"]
                 or verifier["slot"] != slot or stop-start != 4 or packet["graph_mode"] != "NONE"
                 or packet["positions"][start:stop] != [49, 50, 51, 52]
-                or any(len(frame["sites"][site]) != 4 for site in SITES
-                       + (("gdn30.a", "gdn30.b", "gdn30.conv") if frontier else ()))):
+                or any(len(frame["sites"][site]) != 4 for site in SITES + extra_sites)):
             raise ValueError(f"invalid focal frame {path.name}")
         values.setdefault(signature, []).append((frame, verifier))
     if sum(map(len, values.values())) != 8:
@@ -67,9 +66,13 @@ def grade(baseline, trial):
                    for wave in ("off-before", "off-after"))
             or (trial / "observer-key").read_bytes() != (baseline / "observer-key").read_bytes()):
         raise ValueError("rejected-wire or frozen control identity failed")
-    frontier = (trial / "observer" / "target-gdn30-conv-frontier").is_file()
+    extra_sites = ()
+    if (trial / "observer" / "target-gdn30-conv-frontier").is_file():
+        extra_sites += ("gdn30.a", "gdn30.b", "gdn30.conv")
+    if (trial / "observer" / "target-gdn30-norm-frontier").is_file():
+        extra_sites += ("gdn30.normalized",)
     entry = (trial / "observer" / "target-gdn30-entry").is_file()
-    previous, live = frames(baseline), frames(trial, frontier)
+    previous, live = frames(baseline), frames(trial, extra_sites)
     if previous.keys() != live.keys():
         raise ValueError("focal packet identity changed")
     family = {}
@@ -127,7 +130,7 @@ def grade(baseline, trial):
          "changed_boundaries": [site for site in SITES if prior["sites"][site] != actual["sites"][site]],
          "differing_from_solo": [
              {"solo_step": control["step"],
-              "layer30": [site for site in SITES + (("gdn30.a", "gdn30.b", "gdn30.conv") if frontier else ())
+              "layer30": [site for site in SITES + extra_sites
                           if actual["sites"][site] != control["sites"][site]],
               "raw_target_logits_exact": new_v["hashes"]["target_logits"] == sv["hashes"]["target_logits"],
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}

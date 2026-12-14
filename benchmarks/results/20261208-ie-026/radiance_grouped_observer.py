@@ -1032,7 +1032,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             frontier = site in {"gdn30.a", "gdn30.b", "gdn30.conv"} and (
                 root / "target-gdn30-conv-frontier"
             ).is_file()
-            if not (raw_z or frontier):
+            normalized = site == "gdn30.normalized" and (root / "target-gdn30-norm-frontier").is_file()
+            if not (raw_z or frontier or normalized):
                 return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
