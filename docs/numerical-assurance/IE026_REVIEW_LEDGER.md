@@ -5155,3 +5155,12 @@ The on wave completed in 8.59 seconds. The wrapper preserved the deliberate
 strict wire rejection with exit 1 after draining the capture. The target
 container exited, the original endpoint restored and passed streaming, and
 the lease was independently reacquired and released.
+
+The matched rank-local trial `ie026-a12-gdn30-local.LPzbQsjC` retained the
+same frozen wire and normalization results. The [rank-local assessment](../../benchmarks/results/20261208-ie-026/qwen4-layer30-local-projection-frontier.json)
+found a difference at `gdn30.out_local` in all eight comparisons, before
+the TP reduction. The attention return and raw target logits also differed
+in all eight. This places the first observed difference after normalization
+inside the rank-local projection path on these witnessed rows. The reduced
+output may still contribute further differences. The strict wire remains
+rejected, and no candidate repair was applied.
