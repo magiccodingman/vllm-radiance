@@ -1064,7 +1064,7 @@ on focal row 1 on both ranks.
 
 Both off-control wire results remained exact. Probe-on token IDs, text and
 logprob hashes changed for the affected response in two cases, with the
-accepted-token counter moving from 38 to 37 in one case. The captured
+accepted-token count moving from 38 to 37 in both cases. The captured
 focal verifier sampled IDs agreed across matched packets, but raw target
 logits still diverged in all eight comparisons. This is causal evidence
 for the QKVZ mismatch on the frozen witness. Kernel dispatch, a scalable
