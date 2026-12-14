@@ -68,3 +68,21 @@ This is an unqualified performance screen without a semantic task score.
 
 The original experimental endpoint was restored, passed health and
 streaming inference, and released the lease.
+
+### Marked requests with stock MTP verification
+
+The [marked stock MTP bracket](../../benchmarks/results/20261208-ie-026/qwen4-marked-stock-mtp.json)
+used the pinned packaged TP2 image with a source-mounted admission
+candidate and `RADIANCE_CERTIFIED_PREFILL_ALLOW_STOCK_SPEC_VERIFY=1`.
+One marked stock-prefill request matched both surrounding unmarked
+requests across tokens, text, finish reason and logprobs. Each request
+issued 14 drafts, proposed 42 tokens and accepted 18. The four marked
+projection receipts covered the two stock prefill sites on both ranks.
+
+The opt-in bypass applies to a single request's contiguous, unpadded
+eager verifier packet with attributable scheduler drafts. Other shapes
+still follow the existing admission rules. The result covers stock
+verification and one greedy MTP-3 prompt. It leaves certified verifier
+arithmetic, DFlash2, peer packets, cache-producer parity and packaged
+build qualification open. The original experimental endpoint passed
+restoration and the lease was released.
