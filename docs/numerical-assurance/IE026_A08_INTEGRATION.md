@@ -1993,3 +1993,21 @@ capture proposal should first validate the no-effect observation
 path on a known successful control under the pinned image, and
 preserve the independent output-projection and normalization
 hypotheses. No serving candidate is qualified.
+
+An isolated output-projection factorial reused the authenticated
+layer-13 normalization fixture with output-projection weights from
+layers 0, 13, 30 and 38. The fixed-input arm preserved the same
+normalized focal rows across M4 and both M8 placements. Stock
+rank-local projection differed by one to four words in seven of
+eight rank/layer panels. Direct linear held all fixed-input cases
+bit-identical and still differed from the correctly rounded reference
+by up to three words. With the actual one-word normalized input
+difference restored, layer-30 stock output changed by 110 words on
+rank 0 and 90 on rank 1 relative to its solo output. The matched
+direct route changed by 109 and 87 words. This isolates two
+different mechanisms on the borrowed activation: changing the
+GEMM batch shape, and changing its normalized input. It neither
+identifies the live layer-30 upstream site nor performs a TP
+collective or serving verifier comparison.
+
+[Output projection family screen](../../benchmarks/results/20261208-ie-026/qwen4-gdn-output-projection-family-screen.json)
