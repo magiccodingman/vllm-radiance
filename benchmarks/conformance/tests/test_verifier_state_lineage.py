@@ -4,7 +4,14 @@ import unittest
 from qwen_r9700_lab.diagnostic_contract import DiagnosticError
 from qwen_r9700_lab.state_producer_trace import compare_cache_hit_state
 from qwen_r9700_lab.verifier_row_ownership import query_spans
-from qwen_r9700_lab.verifier_state_lineage import StateLifetime, StateObservation, StateVersion, require_state_lineage
+from qwen_r9700_lab.verifier_state_lineage import (
+    GDNVerifierEntry,
+    StateLifetime,
+    StateObservation,
+    StateVersion,
+    gdn_verifier_entry,
+    require_state_lineage,
+)
 
 
 class VerifierStateLineageTest(unittest.TestCase):
@@ -69,3 +76,22 @@ class MatchedCacheHitStateTest(unittest.TestCase):
 
         with self.assertRaisesRegex(DiagnosticError, "layer"):
             compare(cert, replace(cert, layer=1))
+
+
+class GDNVerifierEntryTest(unittest.TestCase):
+    def test_convolution_window_and_recurrent_slot_are_distinct(self):
+        indices = [7, 13, 16, 20]
+        for accepted, slot in enumerate(indices, 1):
+            with self.subTest(accepted=accepted):
+                self.assertEqual(gdn_verifier_entry(
+                    indices, accepted, slots=32, kernel_width=4, history_tokens=6,
+                ), GDNVerifierEntry(7, accepted - 1, accepted + 2, slot))
+
+    def test_rejects_unusable_live_metadata(self):
+        for indices, accepted, size in (([0, 13], 2, 6), ([7, 0], 2, 6),
+                                        ([7, 32], 2, 6), ([7, 13], 0, 6),
+                                        ([7, 13], 3, 6), ([7, 13], 2, 3)):
+            with self.subTest(indices=indices, accepted=accepted, size=size):
+                with self.assertRaises(ValueError):
+                    gdn_verifier_entry(indices, accepted, slots=32, kernel_width=4,
+                                       history_tokens=size)

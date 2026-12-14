@@ -273,3 +273,17 @@ This qualifies the deferred packet observer for this profile and supplies
 matched input coordinates for a bounded state-byte capture. It leaves
 recurrent and KV contents, ownership at the actual kernel read, and
 state restoration unverified.
+
+The deferred packets overlap at zero-based positions 49–52, 58–61,
+61–64 and 65–68. The 49–52 packet appeared in worker slot zero solo and
+slot one paired. Use that relocation and the 58–61 slot-zero control
+first. The pinned runner logged Triton GDN speculative dispatch. Its
+installed convolution kernel uses state index column zero and starts the
+initial history at accepted-token count minus one. The two installed
+Triton recurrent variants instead select the state index column at
+accepted-token count minus one. The reusable `gdn_verifier_entry`
+check encodes that distinction and rejects null slots, invalid offsets,
+and an initial convolution window extending beyond the retained history.
+A complete post-update convolution comparison must also include the
+rolling history written by the kernel. State captured by allocator slot
+alone cannot establish which history a request consumed.
