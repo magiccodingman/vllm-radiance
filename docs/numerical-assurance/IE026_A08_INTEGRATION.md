@@ -1000,3 +1000,24 @@ still differed downstream.
 This validates installed-path arithmetic and eager integration for
 the existing witness. It leaves all default dispatch stock and does
 not constitute serving-graph or full-verifier qualification.
+
+### Post-normalization capture boundary
+
+The full tail capture exceeded the existing 16 MiB recording arena. A retry
+with sampled decoder exits through layer 23 and GDN/QSA projection coverage
+through layer 24 stayed within that bound and produced both ranks' packets.
+The strict assessor rejected the retry at its wire fidelity check. The two
+probe-off files matched each other and the installed FP64 baseline byte for
+byte. Compared with the preceding installed FP64 run, the probe-on wire file
+changed only two reported logprob hashes. The token IDs, text, finish reasons
+and counters stayed exact. This run cannot establish where the unobserved
+tail first diverges.
+
+- Retry scratch directory `ie026-qwen4-verifier-post-norm-bounded.geojpmEF`
+- Probe-off SHA-256 `96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba`
+- Predecessor probe-on SHA-256 `1306361ed725ed875925248a576077339fcc3f01aafa29912353977f0b68bf57`
+- Retry probe-on SHA-256 `cbe709542542011eee89b0df3f0cea4a987604943c11a10883cf152d5527f3be`
+
+The next discriminator is an exit-only capture with the prior projection replay
+range unchanged. Compare all three wire files against the installed FP64
+baseline before interpreting tail snapshots.

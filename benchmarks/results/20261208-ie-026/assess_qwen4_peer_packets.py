@@ -529,6 +529,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers |= {12, 13}
         if norm_installed:
             tail_layers |= {14, 15, 16}
+        if (root / "observer" / "target-post-norm-family-tail").is_file():
+            tail_layers = {13, 16, 17, 19, 23}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -883,7 +885,10 @@ def assess_projection_family(root, packets, verifier):
     expected |= {f"{layer}.linear_attn.out_proj.out" for layer in (5, 6, 8)}
     expected |= {"7.self_attn.attn.qkv", "7.self_attn.o_proj.out"}
     if (root / "observer" / "target-projection-family-tail").is_file():
-        tail_limit = 16 if (root / "observer" / "target-gdn-thirteen").is_file() else 39
+        if (root / "observer" / "target-post-norm-family-tail").is_file():
+            tail_limit = 24
+        else:
+            tail_limit = 16 if (root / "observer" / "target-gdn-thirteen").is_file() else 39
         for layer in range(9, tail_limit + 1):
             if layer % 4 == 3:
                 expected |= {f"{layer}.self_attn.attn.qkv", f"{layer}.self_attn.o_proj.out"}

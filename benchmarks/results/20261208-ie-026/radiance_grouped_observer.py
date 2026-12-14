@@ -1140,7 +1140,10 @@ def replay_projection_family(prefix, kind, inputs, output):
         if not directory:
             return output
         root = Path(directory)
-        tail_limit = 16 if (root / "target-gdn-thirteen").is_file() else 39
+        if (root / "target-post-norm-family-tail").is_file():
+            tail_limit = 24
+        else:
+            tail_limit = 16 if (root / "target-gdn-thirteen").is_file() else 39
         attention_tail = (
             9 <= int(layer) <= tail_limit and component.startswith(("linear_attn", "self_attn"))
             and kind in {"qkvz", "qkv", "out"}
