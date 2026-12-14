@@ -12,7 +12,53 @@ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projec
 from replay_qkvz_family import checkpoint_weight, differing, sha
 
 
-def screen(observer, checkpoint, rank):
+def median_device_us(run, repeats=11, batch=32):
+    samples = []
+    for _ in range(3):
+        run()
+    torch.cuda.synchronize()
+    for _ in range(repeats):
+        start, end = (torch.cuda.Event(enable_timing=True) for _ in range(2))
+        start.record()
+        for _ in range(batch):
+            run()
+        end.record()
+        end.synchronize()
+        samples.append(start.elapsed_time(end) * 1000 / batch)
+    return sorted(samples)[len(samples) // 2]
+
+
+def heldout_screen(focal, peer, weight, stock, layer):
+    novel = torch.flip(peer, dims=(0, 1)).contiguous()
+    if torch.equal(novel, peer):
+        raise ValueError("held-out peer transform did not change the operand")
+    focal_reference = torch.nn.functional.linear(focal, weight)
+    heldout = []
+    for label, x, start in (
+        ("changed-first", torch.cat((focal, novel)), 0),
+        ("changed-second", torch.cat((novel, focal)), 4),
+        ("mixed-m6", torch.cat((novel[:2], focal)), 2),
+    ):
+        candidate = torch.nn.functional.linear(x, weight)[start:start + 4]
+        heldout.append({"placement": label, "rows": len(x),
+                        "input_sha256": sha(x.cpu()),
+                        "words_different_from_solo": differing(candidate.cpu(), focal_reference.cpu())})
+    changed = focal.clone()
+    changed[0].zero_()
+    control = differing(torch.nn.functional.linear(changed, weight).cpu(), focal_reference.cpu())
+    if control == 0:
+        raise ValueError("negative control failed to recognize a changed focal operand")
+    timings = {}
+    for x in (focal, torch.cat((focal, novel))):
+        timings[str(len(x))] = {
+            "direct_linear_us": median_device_us(lambda: torch.nn.functional.linear(x, weight)),
+            "stock_us": median_device_us(lambda: stock(layer, x, weight)),
+        }
+    return {"heldout": heldout, "changed_focal_words": control,
+            "isolated_median_device_us": timings}
+
+
+def screen(observer, checkpoint, rank, heldout=False):
     weight_cpu = checkpoint_weight(checkpoint, rank, 29)
     weight = weight_cpu.to("cuda")
     layer = torch.nn.Module()
@@ -40,12 +86,14 @@ def screen(observer, checkpoint, rank):
         placements.append({"rows": rows, "focal_start": start,
                            "stock_sha256": metadata["stock_sha256"]})
     reference, certificate = certify_tiled_fp64_bf16_projection(focal, weight_cpu)
+    extra = heldout_screen(x[4:], x[:4], weight, stock, layer) if heldout else {}
     return {
         "rank": rank,
         "weight_sha256": sha(weight_cpu),
         "focal_input_sha256": references[0],
         "reference_sha256": sha(reference),
         "certified_words": sum(row["words"] for row in certificate),
+        **extra,
         "routes": {
             name: [
                 {**placement, "result_sha256": sha(result),
@@ -64,10 +112,11 @@ def main():
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
+    parser.add_argument("--heldout", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     with torch.inference_mode():
-        print(json.dumps(screen(args.observer, args.checkpoint, args.rank), indent=2))
+        print(json.dumps(screen(args.observer, args.checkpoint, args.rank, args.heldout), indent=2))
 
 
 if __name__ == "__main__":
