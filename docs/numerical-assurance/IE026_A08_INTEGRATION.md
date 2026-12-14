@@ -1868,3 +1868,21 @@ susceptibility under held-out weights. It cannot establish live
 layer-30 arithmetic because the activations came from layer 29.
 
 [Representative weight-family screen](../../benchmarks/results/20261208-ie-026/qwen4-packed-gdn-family-screen.json)
+
+Repeating the exact pinned rejected response allowed the candidate
+off-after wave and capture drain to complete while preserving the
+strict rejection. Both frozen off responses and the archived
+upstream stage fingerprints matched. On both ranks and both peer
+placements the replacement matched the stock solo output, its
+packed focal inputs matched, and the stock peer rows were preserved.
+The observed layer-30 QKV then matched both solo controls in all
+eight comparisons. The attention return, MLP input and two exit
+sites still differed. Raw target logits remained different from
+solo in all eight comparisons even though accepted IDs at the
+captured verifier position matched. The final paired wire still
+changed the transaction-retry response. This identifies an
+additional difference after the substitution boundary. The next
+internal comparison needs to separate A/B, convolution and carried
+state from the gated normalization and output projection.
+
+[Pinned rejected replay causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-stock-solo-causal.json)
