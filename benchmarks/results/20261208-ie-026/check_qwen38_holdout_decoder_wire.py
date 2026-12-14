@@ -29,7 +29,7 @@ def run(mode, output, archive, reference, intervention=False, verifier_intervent
         raise ValueError("held-out prefix changed")
     spans = []
     with output.open("x", buffering=1) as sink:
-        for marker in (None, "ie026-native-verifier", None):
+        for index, marker in enumerate((None, "ie026-native-verifier", None)):
             before = metric_counts()
             actual = completion(prefix, 4, marker)
             delta = metric_delta(before, metric_counts())
@@ -42,7 +42,17 @@ def run(mode, output, archive, reference, intervention=False, verifier_intervent
                 if actual["ids"][0] != archived["ids"][1] or digest(actual["scores"][0]) != expected["score_rows"][0]:
                     raise ValueError("intervention changed the unmodified initial output")
             elif not same_wire:
-                raise ValueError("held-out observer changed the frozen request")
+                row_digests = [digest(row) for row in actual["scores"]]
+                first_difference = next((i for i, (actual_row, expected_row) in enumerate(
+                    zip(row_digests, expected["score_rows"])) if actual_row != expected_row), None)
+                raise ValueError(
+                    f"held-out observer changed frozen {mode} arm {index}: "
+                    f"ids_match={digest(actual['ids']) == expected['ids']}, "
+                    f"scores_match={digest(actual['scores']) == expected['scores']}, "
+                    f"score_row_count={len(row_digests)}, "
+                    f"expected_score_row_count={len(expected['score_rows'])}, "
+                    f"first_differing_score_row={first_difference}"
+                )
             arm_receipt = {"marked": marker is not None, "metrics": delta}
             if intervention:
                 arm_receipt["matches_stock_wire"] = same_wire
