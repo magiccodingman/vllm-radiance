@@ -4869,3 +4869,21 @@ Raw logits remain unequal. The result supports extending the existing
 paged-attention comparison to later blocks with the same operand and
 rank guards. The run exited cleanly, the original experimental service
 passed restoration checks, and the lease was released.
+
+The [full decoder sweep](../../benchmarks/results/20261208-ie-026/qwen38-decoder-tail-sweep.json)
+restored exact hidden states and full logits for both previously
+divergent Qwen3.8 positions (13 and 14) on both ranks under the scoped
+interventions. All 52 paged-attention row/rank checks admitted the
+substitution and matched the output projection. Of 156 GDN checks,
+154 matched at every observed stage. The other two differed only at
+the internal norm output (rank 1, layer 40, position 13 and rank 0,
+layer 62, position 14). Both had exact GDN output projection and exact
+convolution and recurrent-state carry. These differences were checked
+against the original trace files.
+
+The run preserves the first packet's frozen controls and acceptance
+metrics. It establishes exact results against the declared serial
+reference for the forced fixture, with explicit per-site
+interventions. Ordinary serving, sampled behavior, and performance
+remain unqualified. The original experimental endpoint passed smoke
+and streaming restoration, and the lease was independently released.
