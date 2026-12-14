@@ -4743,3 +4743,21 @@ about 285 s after control start and 300 s after verifier start, versus
 308 s and 325 s in the preceding run without the mounts. The two runs
 differ in observer scope, and inference still reported JIT activity.
 These are startup observations without a matched cache speedup claim.
+
+The [later normalization and attention receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-norm-attention.json)
+authenticates identical layer-5 pre-forward inputs, weight and epsilon
+at position 14 on both ranks. The stock normalization differs by one
+BF16 word per rank. The fixed-row outputs agree across the singleton and
+grouped geometries and match independent CPU FP64 arithmetic rounded to
+BF16. The grouped stock output already matches that exact reference.
+Serial stock does not match it, and the residual is exact. This grounds
+a future serial-side canonical candidate for this descriptor. The live
+norm remained stock during this experiment.
+
+In the same guarded run, the layer-7 causal replay replaced position 13
+with its previously authenticated paged output while preserving the
+other layer-7 attention rows. The layer-7 projection now matches serial
+on both ranks. Position 13 first differs at layer 8, position 14 still
+first differs at layer 5, and full logits still differ. The endpoint
+passed restoration and its lease was released. All 45 local CPU PR gates
+passed from a clean source archive of `7f5892e1ecee44b93a0b36aa9b2849c7000d555b`.

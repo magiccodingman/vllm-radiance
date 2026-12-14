@@ -65,7 +65,12 @@ def grade_norm(root, frozen, rank):
         }
     return {"rank": rank, "position": 14, "pre_forward_operands_exact": True,
             "stock_hidden_difference_words": words(a["stock_hidden"], b["stock_hidden"]),
-            "fixed_row": fixed_errors}
+            "operand_sha256": {key: digest(a[key]) for key in ("hidden", "residual", "weight")},
+            "canonical_hidden_sha256": digest(expected),
+            "canonical_residual_sha256": digest(expected_residual),
+            "stock_hidden_sha256": {"control": digest(a["stock_hidden"]),
+                                    "mtp": digest(b["stock_hidden"])},
+            "epsilon": eps, "fixed_row": fixed_errors}
 
 
 def grade(root, frozen):
