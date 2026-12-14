@@ -185,6 +185,7 @@ def _drain_packet_capture(root):
             json.dump(record, f, sort_keys=True)
             f.write("\n")
     _drain_gdn_entries(root)
+    drain_target_layers(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
     drain_draft_context(root)
@@ -986,4 +987,55 @@ def drain_target_verifier(root, key):
         record["target_top2_margin"] = (top[:, 0] - top[:, 1]).tolist()
         with (root / f"target-verifier-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True, allow_nan=False)
+            f.write("\n")
+
+
+_TARGET_LAYER_FRAMES = {}
+_TARGET_LAYER_BYTES = 0
+
+
+def observe_target_layer(site, tensor):
+    """Fingerprint focal target decoder rows after the measured waves."""
+    global _TARGET_LAYER_BYTES
+    packet = _ACTIVE_PACKET
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if packet is None or not directory or not (Path(directory) / "target-layer-enabled").is_file():
+        return
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    if not focus:
+        return
+    if len(focus) != 1 or packet["graph_mode"] != "NONE":
+        raise ValueError("target layer observer requires one eager focal owner")
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (stop - start != 4 or tensor.ndim < 2
+            or tensor.shape[0] != packet["real_rows"]):
+        raise ValueError(f"unsupported target row layout at {site}: {tuple(tensor.shape)}")
+    step = packet["step"]
+    if step not in _TARGET_LAYER_FRAMES:
+        if len(_TARGET_LAYER_FRAMES) >= 8:
+            raise ValueError("too many target layer packets")
+        _TARGET_LAYER_FRAMES[step] = (
+            dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot]), {}
+        )
+    _, values = _TARGET_LAYER_FRAMES[step]
+    rows = tensor[start:stop]
+    size = rows.numel() * rows.element_size()
+    if site in values or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("target layer capture exceeds its declared scope")
+    _TARGET_LAYER_BYTES += size
+    values[site] = rows.detach().clone()
+
+
+def drain_target_layers(root):
+    import torch
+
+    for record, values in _TARGET_LAYER_FRAMES.values():
+        record["sites"] = {
+            name: [hashlib.sha256(row.contiguous().view(torch.uint8).numpy()).hexdigest()
+                   for row in tensor.cpu()]
+            for name, tensor in values.items()
+        }
+        with (root / f"target-layer-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
             f.write("\n")

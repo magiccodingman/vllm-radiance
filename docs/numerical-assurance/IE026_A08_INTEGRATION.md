@@ -519,3 +519,20 @@ target layer zero for this failure. It leaves that layer's projection
 and recurrent arithmetic, all other layer states, and cache
 restoration open. Trace the earliest target-layer boundary on these
 same fixed inputs before choosing any numerical intervention.
+
+The [target layer-zero trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-zero.json)
+matched all four focal rows at each of nine boundaries on both ranks
+in all eight solo/paired comparisons. The boundaries span decoder input,
+PLE, the attention HyperConnection mix, GDN output, the MLP
+HyperConnection mix and residual, and MLP output. The full response and
+draft counter bracket remained exact, and raw target logits still
+differed across placements. Layer zero therefore passes this witness at
+the measured boundaries. The next useful check is a compact sweep of
+later decoder layer exits on the same verifier packet, followed by
+detailed taps at the first differing exit.
+
+The first staging attempt omitted the existing `packet-prepare` marker.
+The packet observer refused to run without its preallocated arena, and
+the request returned HTTP 500. The trace above comes from a fresh run
+with that marker restored and all original packet and fidelity gates
+retained.

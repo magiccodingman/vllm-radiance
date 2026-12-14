@@ -1,0 +1,57 @@
+"""Stage an observation-only target decoder overlay for the pinned IE-026 image."""
+import hashlib
+import sys
+from pathlib import Path
+
+source, output = map(Path, sys.argv[1:])
+raw = source.read_bytes()
+if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
+    raise SystemExit("unexpected Qwen4 decoder source")
+code = raw.decode()
+start = code.index("class Qwen4ExpDecoderLayer(")
+end = code.index("class Qwen4ExpMixtureOfExperts(", start)
+layer = code[start:end]
+edits = {
+    '        attn_hc = self.attn_hyper_connection\n': '''        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+        if observe_first_layer:
+            observe_target_layer("input", hidden_states)
+        attn_hc = self.attn_hyper_connection
+''',
+    '        aux_taps: list[torch.Tensor] | None = None,\n':
+        '        aux_taps: list[torch.Tensor] | None = None,\n        observe_first_layer: bool = False,\n',
+    '        # Fuse a pending combine': '''        if observe_first_layer:
+            observe_target_layer("after_ple", hidden_states)
+        # Fuse a pending combine''',
+    '        if aux_taps is not None:\n': '''        if observe_first_layer:
+            observe_target_layer("attention_input", block_input)
+            observe_target_layer("attention_injection", injection)
+        if aux_taps is not None:
+''',
+    '        mlp_hc = self.mlp_hyper_connection\n': '''        if observe_first_layer:
+            observe_target_layer("attention_result", attn_out)
+        mlp_hc = self.mlp_hyper_connection
+''',
+    '        if self.use_sequence_parallel:\n            # MoE': '''        if observe_first_layer:
+            observe_target_layer("mlp_input", block_input)
+            observe_target_layer("mlp_injection", injection)
+            observe_target_layer("mlp_residual", hidden_states)
+        if self.use_sequence_parallel:
+            # MoE''',
+    '        return hidden_states, mlp_out, injection\n': '''        if observe_first_layer:
+            observe_target_layer("mlp_result", mlp_out)
+        return hidden_states, mlp_out, injection
+''',
+}
+for old, new in edits.items():
+    if layer.count(old) != 1:
+        raise SystemExit(f"decoder trace anchor mismatch: {old!r}")
+    layer = layer.replace(old, new)
+code = code[:start] + layer + code[end:]
+anchor = '                aux_taps=aux_taps if layer_idx in self.aux_hidden_state_layers else None,\n'
+if code.count(anchor) != 1:
+    raise SystemExit("decoder loop anchor mismatch")
+code = code.replace(anchor, anchor + '                observe_first_layer=layer_idx == 0,\n')
+compile(code, str(output), "exec")
+with output.open("x") as stream:
+    stream.write(code)

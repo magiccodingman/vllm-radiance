@@ -480,6 +480,50 @@ def assess_target_verifier(root, packets):
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
 
+def assess_target_layers(root, verifier, packets):
+    files = sorted((root / "observer").glob("target-layer-rank-*.json"))
+    if not files:
+        return None
+    sites = ("input", "after_ple", "attention_input", "attention_injection",
+             "attention_result", "mlp_input", "mlp_injection", "mlp_residual", "mlp_result")
+    records = {}
+    for path in files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["step"]
+        if key in records or set(row["sites"]) != set(sites):
+            raise ValueError("Duplicate or incomplete target layer frame")
+        packet = packets[row["rank"]][row["step"]]
+        if (row["owner"] != packet["owners"][row["slot"]]
+                or any(len(row["sites"][name]) != 4 for name in sites)):
+            raise ValueError("Target layer frame does not bind to its four verifier rows")
+        records[key] = row
+    comparisons = []
+    used = set()
+    for case in verifier["comparisons"]:
+        solo_key = case["rank"], case["solo_step"]
+        peer_key = case["rank"], case["peer_step"]
+        used.update((solo_key, peer_key))
+        solo, peer = records[solo_key], records[peer_key]
+        if solo["slot"] != 0 or peer["slot"] != case["peer_slot"]:
+            raise ValueError("Target layer frame has an unexpected focal slot")
+        row_exact = {
+            site: [a == b for a, b in zip(solo["sites"][site], peer["sites"][site], strict=True)]
+            for site in sites
+        }
+        comparisons.append(dict(
+            rank=case["rank"], solo_step=case["solo_step"], peer_step=case["peer_step"],
+            first_differing_site=next((site for site in sites if not all(row_exact[site])), None),
+            row_exact=row_exact,
+        ))
+    if used != set(records):
+        raise ValueError("Unmatched target layer frames")
+    return dict(comparisons=comparisons,
+                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+
+
+target_verifier = assess_target_verifier(root, ranks)
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -493,6 +537,7 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       first_proposals=assess_first_proposals(root, ranks),
                       draft_features=assess_draft_features(root, ranks),
                       draft_query=assess_draft_query(root),
-                      target_verifier=assess_target_verifier(root, ranks),
+                      target_verifier=target_verifier,
+                      target_layers=assess_target_layers(root, target_verifier, ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
