@@ -570,6 +570,7 @@ def assess_target_layers(root, verifier, packets):
     norm_replay = (root / "observer" / "target-gdn-norm-replay").is_file()
     norm_shadow = (root / "observer" / "target-gdn-norm-native-shadow").is_file()
     norm_apply = (root / "observer" / "target-gdn-norm-native-apply").is_file()
+    norm_fused = (root / "observer" / "target-gdn-norm-fused-apply").is_file()
     if (root / "observer" / "target-gdn-thirteen").is_file():
         sites += ("layer13.input", "layer13.attention_input", "gdn13.qkv", "gdn13.a",
                   "gdn13.b", "gdn13.conv", "gdn13.recurrent", "gdn13.z", "gdn13.normalized",
@@ -846,6 +847,10 @@ def assess_target_layers(root, verifier, packets):
                         if row["sites"][site] != prior["sites"][site]:
                             raise ValueError(f"GDN native apply differs from the verified replay at {site}")
                 result["gdn_native_apply_exact"] = True
+                if norm_fused:
+                    if any(row["shadow_backend"] != "fused_precise_sigmoid" for row in norm_rows):
+                        raise ValueError("Declared precise-sigmoid candidate was not executed")
+                    result["gdn_fused_apply_exact"] = True
     if sweep:
         result["exit_layers_compared"] = len(exit_layers)
         result["exit_layer_indices"] = exit_layers

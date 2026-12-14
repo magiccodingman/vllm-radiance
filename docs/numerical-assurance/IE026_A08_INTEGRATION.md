@@ -925,3 +925,13 @@ FP32. The fused FP64 comparison also passed and took 7.01/8.56 µs.
 The precise sigmoid variant is the faster passing candidate on this
 fixture. Its live apply, broader weight and input coverage and
 serving impact remain unverified.
+
+The [live fused precise-sigmoid apply](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-apply.json)
+used the same isolated-benchmark kernel as a diagnostic module on
+the admitted layer-13 rank-1 focal rows. All four actual M4/M8
+packets matched the CPU FP64-rounded reference and the verified
+packaged FP32 apply. Their layer-13 exits, peer rows, full response
+fields and draft counters matched the packaged FP32 apply bracket.
+This establishes replacement equivalence for the matched eager
+witness while keeping stock off controls. It does not qualify
+a default, a packaged serving graph, or other model descriptors.

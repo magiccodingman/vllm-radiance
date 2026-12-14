@@ -1701,3 +1701,9 @@ graph replay. The fused FP64 comparator also matched and took
 7.01–8.56 µs. This is an isolated result. The BF16, width-128,
 sigmoid case is the qualified fixture boundary and live throughput
 remains unmeasured.
+
+The [live precise-sigmoid equivalence receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-apply.json)
+also reproduced the packaged FP32 apply's outputs and wire on the
+admitted eager verifier rows. The isolated graph timings above
+remain the performance evidence. No live timing or serving-graph
+promotion is established.

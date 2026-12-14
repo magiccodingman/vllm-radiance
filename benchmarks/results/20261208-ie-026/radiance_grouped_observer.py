@@ -1197,6 +1197,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
     if stop - start != 4:
         raise ValueError("Unexpected GDN normalization focal width")
     shadow_native = (Path(directory) / "target-gdn-norm-native-shadow").is_file()
+    shadow_fused = (Path(directory) / "target-gdn-norm-fused-apply").is_file()
     operands = recurrent[start:stop], z[start:stop], output[start:stop], norm.weight
     if shadow_native:
         reserved = sum(value.numel() * value.element_size() for value in operands)
@@ -1204,11 +1205,16 @@ def replay_gdn_norm(norm, recurrent, z, output):
         temporary = 8 * recurrent.numel() * torch.float32.itemsize
         if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + reserved + temporary > 16 * 1024**2:
             raise ValueError("GDN native shadow exceeds capture budget")
-        shadow = norm.forward_static(
-            recurrent, z, norm.weight, norm.eps, recurrent.dtype,
-            group_size=norm.group_size, norm_before_gate=norm.norm_before_gate,
-            activation=norm.activation,
-        )
+        if shadow_fused:
+            from vllm.v1.worker.gpu.radiance_gdn_norm_candidate import fused_norm
+
+            shadow = fused_norm(recurrent, z, norm.weight, norm.eps, "precise_sigmoid")
+        else:
+            shadow = norm.forward_static(
+                recurrent, z, norm.weight, norm.eps, recurrent.dtype,
+                group_size=norm.group_size, norm_before_gate=norm.norm_before_gate,
+                activation=norm.activation,
+            )
         if shadow.dtype != output.dtype or shadow.shape != output.shape:
             raise ValueError("GDN native shadow changed its output descriptor")
         operands += (shadow[start:stop],)
@@ -1222,7 +1228,9 @@ def replay_gdn_norm(norm, recurrent, z, output):
                   weight_dtype=str(norm.weight.dtype), output_dtype=str(output.dtype),
                   shape=list(recurrent.shape), input_strides=list(recurrent.stride()),
                   gate_strides=list(z.stride()),
-                  forward_method=norm._forward_method.__name__)
+                  forward_method=norm._forward_method.__name__,
+                  shadow_backend=("fused_precise_sigmoid" if shadow_fused else "packaged_fp32")
+                  if shadow_native else None)
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
     if ((Path(directory) / "target-gdn-norm-benchmark").is_file()
             and len(recurrent) not in _GDN_NORM_BENCHMARK_FRAMES):
