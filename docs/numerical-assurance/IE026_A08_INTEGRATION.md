@@ -1781,3 +1781,16 @@ layout and bias gates. Device dispatch still needs a trace tied to
 verified operands. An isolated trace of the archived layer-29 packed
 operands is a lower-risk first discriminator than repeating the
 stalled layer-30 serving probe unchanged.
+
+The isolated pinned-image trace reproduced all six archived layer-29
+packed outputs byte for byte before, during and after profiling. At
+M4 on rank 1 it positively observed `wvSplitK_hf_sml_`. At M8 it
+observed `swmmacGemmRegular` on rank 0 with the focal owner first,
+and on rank 1 at both placements. The profiler returned no device
+kernel symbol on rank 0 for M4 or for M8 with the focal owner second.
+Those two cells still passed the exact output check. Host range names
+are excluded from the device-symbol count. This confirms different
+device kernels for the reproduced rank-1 geometry, while leaving the
+exact live-serving dispatch and accumulation order unmeasured.
+
+[Isolated packed dispatch receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-dispatch.json)
