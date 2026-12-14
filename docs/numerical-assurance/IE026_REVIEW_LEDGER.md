@@ -4807,3 +4807,13 @@ layer 10. Position 13 first differs at layer 12, and position 14 first
 differs at layer 11. The prefix, original focal row, unmarked wires and
 accepted packet counters passed their controls. Full logits still differ.
 The experimental endpoint restored and its lease was released.
+
+The [fourth GDN cohort and second layer-eleven shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-fourth-gdn.json)
+matched every measured GDN stage and state transition at layers 12–14
+for position 13 on both ranks. Its first decoder mismatch advances to
+layer 15. At position 14, layer-11 QKV, query and logical FP8 cache
+match. The grouped attention output differs, and the unused paged row
+matches serial on both ranks. No substitution was made for that row.
+The previous marked verifier output and the unmarked controls remained
+exact. Full logits still differ. The endpoint passed restoration smoke
+and its lease was released.

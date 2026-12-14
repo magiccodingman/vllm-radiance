@@ -1,0 +1,179 @@
+{
+  "run": "ie026-q38-fourth-gdn.fBxFTyWX",
+  "frozen_control": "ie026-q38-eleven.uMHnynTK",
+  "frozen_verifier": "ie026-q38-eleven.uMHnynTK",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position13_fourth_gdn": [
+        {
+          "layer": 12,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "layer": 13,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "layer": 14,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        }
+      ],
+      "position14_attention": {
+        "qkv_exact": true,
+        "query_exact": true,
+        "logical_fp8_cache_exact": true,
+        "stock_attention_output_exact": false,
+        "verifier_paged_shadow_matches_serial": true
+      },
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 15,
+          "unequal_layer_count": 49,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 11,
+          "unequal_layer_count": 53,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "position13_fourth_gdn": [
+        {
+          "layer": 12,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "layer": 13,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "layer": 14,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "convolution_operands_exact": true,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        }
+      ],
+      "position14_attention": {
+        "qkv_exact": true,
+        "query_exact": true,
+        "logical_fp8_cache_exact": true,
+        "stock_attention_output_exact": false,
+        "verifier_paged_shadow_matches_serial": true
+      },
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 15,
+          "unequal_layer_count": 49,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 11,
+          "unequal_layer_count": 53,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ]
+    }
+  ]
+}

@@ -8,14 +8,16 @@ from assess_qwen38_decoder_prefix import read_frames
 from assess_qwen38_holdout_decoder import compare, require
 from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
 from assess_qwen38_native_verifier import load_steps
-from stage_qwen38_later_third_gdn import THIRD
+from stage_qwen38_later_third_gdn import FOURTH, THIRD
 
 
 def read(path):
     return json.loads(path.read_bytes())
 
 
-def grade(root, control, verifier):
+def grade(root, control, verifier, *, fourth=False):
+    layers = FOURTH if fourth else THIRD
+    attention_layer = 11 if fourth else 7
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     stream = read(root / "restored-stream.json")
@@ -35,7 +37,7 @@ def grade(root, control, verifier):
     result = []
     for rank in (0, 1):
         for name in (f"rank{rank}.jsonl", f"layers-rank{rank}.jsonl",
-                     f"later-layer7-p13-rank{rank}.json"):
+                     f"later-layer{attention_layer}-p13-rank{rank}.json"):
             path = Path("capture/mtp") / name
             require((root / path).read_bytes() == (verifier / path).read_bytes(),
                     "passive verifier trace changed")
@@ -44,22 +46,22 @@ def grade(root, control, verifier):
         require(steps[:2] == old_steps[:2] and all(frames[i] == old_frames[i] for i in (0, 1)),
                 "earlier serial traces changed")
         gdn = []
-        for layer in THIRD:
+        for layer in layers:
             left, right = (rows(root, mode, rank, layer=layer) for mode in ("control", "mtp"))
             old = rows(verifier, "mtp", rank, layer=layer)[1]
             serial, packet = left[2], right[1]
             require(serial["positions"] == [13] and packet["positions"] == [12, 13, 14, 15]
-                    and serial["states"]["shared_serial_verify_applied"], "third GDN route missing")
+                    and serial["states"]["shared_serial_verify_applied"], "serial GDN route missing")
             require(packet["rows"] == old["rows"]
                     and {key: value for key, value in packet["states"].items()
                          if key != "later_packet_exit"} == old["states"],
-                    "passive third-block GDN trace changed")
+                    "passive verifier GDN trace changed")
             a, b = (selected_sites(frame, 13) for frame in (serial, packet))
             entry = serial["states"]["serial_verify"]
             final = serial["states"]["later_serial_exit"]
             exit_slots = packet["states"]["later_packet_exit"]["recurrent_slots"]
             require(len(exit_slots) == 4 and len(entry["recurrent_slots"]) == len(final["recurrent_slots"]) == 1,
-                    "unexpected third-block recurrence inventory")
+                    "unexpected recurrence inventory")
             gdn.append({
                 "layer": layer,
                 "stages_exact": {key: a[key] == b[key] for key in STAGES},
@@ -69,11 +71,11 @@ def grade(root, control, verifier):
                 "recurrent_exit_exact": final["recurrent_slots"][0] == exit_slots[1],
             })
 
-        name = f"later-layer7-p14-rank{rank}.json"
+        name = f"later-layer{attention_layer}-p14-rank{rank}.json"
         left, right = (read(root / "capture" / mode / name) for mode in ("control", "mtp"))
         require((left["rank"], left["position"], left["packet"]) == (rank, 14, [14])
                 and (right["rank"], right["position"], right["packet"]) == (rank, 14, [12, 13, 14, 15]),
-                "layer-seven attention owner changed")
+                "attention owner changed")
         a, b = (x["stages"] for x in (left, right))
         attention = {
             "qkv_exact": a["qkv"] == b["qkv"],
@@ -83,7 +85,8 @@ def grade(root, control, verifier):
             "verifier_paged_shadow_matches_serial": a["core"]["output"] == b["core"]["paged_shadow"],
         }
         decoder = compare(root, 11, rank)["rows"]
-        result.append({"rank": rank, "position13_third_gdn": gdn,
+        cohort = "fourth" if fourth else "third"
+        result.append({"rank": rank, f"position13_{cohort}_gdn": gdn,
                        "position14_attention": attention, "decoder": decoder[2:]})
     return {"run": root.name, "frozen_control": control.name, "frozen_verifier": verifier.name,
             "restored_stream": stream, "ranks": result}
@@ -93,4 +96,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "verifier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--fourth", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
