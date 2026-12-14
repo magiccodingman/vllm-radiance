@@ -1305,13 +1305,15 @@ def capture_gdn29_operands(inputs, weight, output):
     capture_gdn_operands(29, inputs, weight, output)
 
 
-def capture_gdn_operands(layer, inputs, weight, output):
+def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     """Retain one sealed raw frame per solo/paired focal placement."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
-    if (packet is None or not directory
-            or not (Path(directory) / f"target-gdn{layer}-operands").is_file()):
+    if kind not in {"qkvz", "out"}:
+        raise ValueError(f"unknown GDN operand capture: {kind}")
+    marker = f"target-gdn{layer}-" + ("operands" if kind == "qkvz" else "out-operands")
+    if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
     focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == 49]
     if not focus:
@@ -1327,12 +1329,14 @@ def capture_gdn_operands(layer, inputs, weight, output):
             or any(t.ndim != 2 or t.dtype != torch.bfloat16 for t in (inputs, weight, output))
             or inputs.shape != (rows, weight.shape[1])
             or output.shape != (rows, weight.shape[0])):
-        raise ValueError(f"unexpected layer-{layer} QKVZ operand layout")
-    key = (rows, start)
+        raise ValueError(f"unexpected layer-{layer} {kind} operand layout")
+    key = (layer, kind, rows, start)
     if key in _GDN_OPERANDS:
         return
-    if layer == 30:
+    if layer == 30 and kind == "qkvz":
         inputs, output = inputs[start:stop], output[start:stop]
+    if kind == "out":
+        output = output[start:stop]
     size = sum(t.numel() * t.element_size() for t in (inputs, output))
     if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
         raise ValueError(f"layer-{layer} operands exceed panel capture budget")
@@ -1350,25 +1354,36 @@ def drain_gdn_operands(root):
         return
     import torch
 
-    if set(_GDN_OPERANDS) != {(4, 0), (8, 0), (8, 4)}:
-        raise ValueError("incomplete layer-29 QKVZ operand placement coverage")
-    weight = next(iter(_GDN_OPERANDS.values()))[-2]
-    weight_hash = hashlib.sha256()
-    for chunk in weight.split(128):
-        weight_hash.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
-    for meta, activation, output, observed_weight, layer in _GDN_OPERANDS.values():
-        if observed_weight.data_ptr() != weight.data_ptr():
-            raise ValueError(f"layer-{layer} runtime weight changed between placements")
+    placements = {(4, 0), (8, 0), (8, 4)}
+    coverage = {}
+    for layer, kind, rows, start in _GDN_OPERANDS:
+        coverage.setdefault((layer, kind), set()).add((rows, start))
+    for key, observed in coverage.items():
+        if observed != placements:
+            raise ValueError(f"incomplete GDN operand placement coverage for {key}")
+    weights = {}
+    for (layer, kind, _, _), (meta, activation, output, weight, _) in _GDN_OPERANDS.items():
+        key = layer, kind
+        if key not in weights:
+            digest = hashlib.sha256()
+            for chunk in weight.split(128):
+                digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+            weights[key] = weight.data_ptr(), digest.hexdigest()
+        pointer, weight_hash = weights[key]
+        if weight.data_ptr() != pointer:
+            raise ValueError(f"layer-{layer} runtime {kind} weight changed between placements")
         frame = {"input": activation.cpu(), "stock": output.cpu()}
         for key, tensor in frame.items():
             meta[f"{key}_sha256"] = hashlib.sha256(
                 tensor.contiguous().view(torch.uint8).numpy()
             ).hexdigest()
-        meta["weight_sha256"] = weight_hash.hexdigest()
+        meta["weight_sha256"] = weight_hash
         meta["weight_shape"] = list(weight.shape)
-        if layer == 30:
+        if layer == 30 and kind == "qkvz":
             meta["focal_only"] = True
-        name = f"gdn{layer}-qkvz-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
+        if kind == "out":
+            meta["stock_focal_only"] = True
+        name = f"gdn{layer}-{kind}-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
         with (root / f"{name}.pt").open("xb") as stream:
             torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:
@@ -1635,6 +1650,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn30-out-operands").is_file() and not (
+        directory / "target-gdn30-local-frontier"
+    ).is_file():
+        raise ValueError("GDN output operands require the matched rank-local frontier")
     if (directory / "target-gdn30-local-frontier").is_file() and not (
         directory / "target-gdn30-norm-budget-focal"
     ).is_file():

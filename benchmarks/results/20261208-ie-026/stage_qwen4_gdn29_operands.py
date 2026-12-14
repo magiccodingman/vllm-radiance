@@ -11,7 +11,22 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--layer", type=int, choices=(29, 30), default=29)
+    parser.add_argument("--projection", choices=("qkvz", "out"), default="qkvz")
     args = parser.parse_args()
+    if args.projection == "out":
+        if args.layer != 30:
+            parser.error("output projection capture is pinned to layer 30")
+        anchor = '            observe_target_layer("gdn30.out_local", output_parallel)\n'
+        hook = '''            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
+
+            if bias_ is None:
+                capture_gdn_operands(30, input_parallel, self.weight, output_parallel, kind="out")
+'''
+        source = stage(args.source, "9549494d351448f42a218fc46c91f8076bcab6f56ed073c173d1266fc9d64700",
+                       ((anchor, anchor + hook, 1),))
+        with args.output.open("x") as stream:
+            stream.write(source)
+        return
     anchor = "            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_projection_family\n"
     observer = '''            if self.prefix.endswith(".layers.29.linear_attn"):
                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn29_operands
