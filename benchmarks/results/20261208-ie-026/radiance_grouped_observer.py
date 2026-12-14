@@ -193,6 +193,7 @@ def _drain_packet_capture(root):
     drain_draft_scaled_mm(root)
     drain_draft_scaled_mm_replays(root)
     drain_draft_coefficient_substitutions(root, key)
+    drain_target_verifier(root, key)
     _PACKET_DRAINED = True
 
 
@@ -910,4 +911,79 @@ def drain_draft_coefficient_substitutions(root, key):
         )
         with (root / f"draft-substitution-rank-{rank}-{index:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_TARGET_VERIFIER_LIMIT = 8
+_TARGET_VERIFIER_BYTE_LIMIT = 32 * 1024**2
+_TARGET_VERIFIER_FRAMES = {}
+_TARGET_VERIFIER_BYTES = 0
+
+
+def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, sampler=None):
+    """Capture one synthetic owner's raw verifier input and sampler result."""
+    global _TARGET_VERIFIER_BYTES
+    packet = _ACTIVE_PACKET
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if packet is None or not directory or not (Path(directory) / "verifier-logits-enabled").is_file():
+        return
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    if not focus:
+        return
+    if len(focus) != 1 or packet["graph_mode"] != "NONE":
+        raise ValueError("verifier score observer requires one eager focal owner")
+    slot, = focus
+    step = packet["step"]
+    if sampler is not None:
+        record, values = _TARGET_VERIFIER_FRAMES[step]
+        if "sampled_ids" in values:
+            raise ValueError("duplicate sampler observation for the focal packet")
+        values.update(
+            sampled_ids=sampler.sampled_token_ids[slot].clone(),
+            sampled_count=sampler.num_sampled[slot:slot + 1].clone(),
+            rejected_count=sampler.num_rejected[slot:slot + 1].clone(),
+        )
+        return
+    start, stop = packet["logit_offsets"][slot:slot + 2]
+    if (stop - start != 4 or logits.ndim != 2 or hidden.ndim != 2
+            or len(logits) != len(hidden) or stop > len(logits)
+            or len(batch.req_ids) != len(packet["owners"])):
+        raise ValueError("unsupported first target verifier score geometry")
+    views = dict(hidden=hidden[start:stop], target_logits=logits[start:stop])
+    if draft_logits is not None:
+        if draft_logits.row_mapping is not None:
+            raise ValueError("target verifier observer does not cover sharded draft logits")
+        state_slot = int(batch.idx_mapping_np[slot])
+        if not 0 <= state_slot < len(draft_logits.values):
+            raise ValueError("request state slot is outside the draft logits cache")
+        views["draft_logits"] = draft_logits.values[state_slot]
+    size = sum(t.numel() * t.element_size() for t in views.values())
+    if (step in _TARGET_VERIFIER_FRAMES or len(_TARGET_VERIFIER_FRAMES) >= _TARGET_VERIFIER_LIMIT
+            or _TARGET_VERIFIER_BYTES + size > _TARGET_VERIFIER_BYTE_LIMIT):
+        raise ValueError("target verifier capture exceeds its declared scope")
+    _TARGET_VERIFIER_BYTES += size
+    _TARGET_VERIFIER_FRAMES[step] = (
+        dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot]),
+        {key: tensor.clone() for key, tensor in views.items()},
+    )
+
+
+def drain_target_verifier(root, key):
+    if not _TARGET_VERIFIER_FRAMES:
+        return
+    import torch
+
+    for record, values in _TARGET_VERIFIER_FRAMES.values():
+        record["hashes"] = {name: hashlib.sha256(value.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                            for name, value in values.items()}
+        record["sampled_count"] = values["sampled_count"].cpu().item()
+        record["rejected_count"] = values["rejected_count"].cpu().item()
+        record["accepted_wire_hmac"] = _token_hmac(
+            key, values["sampled_ids"].cpu().tolist()[:record["sampled_count"]]
+        )
+        logits = values["target_logits"].cpu().float()
+        top = logits.topk(2, dim=-1).values
+        record["target_top2_margin"] = (top[:, 0] - top[:, 1]).tolist()
+        with (root / f"target-verifier-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True, allow_nan=False)
             f.write("\n")

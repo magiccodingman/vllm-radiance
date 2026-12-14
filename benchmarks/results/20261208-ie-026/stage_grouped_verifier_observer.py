@@ -39,6 +39,22 @@ FEATURE_HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer 
 """
 
 
+SAMPLE_ANCHOR = """            sampler_output = self.rejection_sampler(
+                logits,
+                input_batch,
+                # Draft logits are needed for probabilistic rejection sampling.
+                self.speculator.draft_logits,
+            )
+"""
+SAMPLE_BEFORE = """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_verifier
+            observe_target_verifier(
+                input_batch, hidden=sample_hidden_states, logits=logits,
+                draft_logits=self.speculator.draft_logits,
+            )
+"""
+SAMPLE_AFTER = "            observe_target_verifier(input_batch, sampler=sampler_output)\n"
+
+
 def stage(source):
     if hashlib.sha256(source).hexdigest() != RUNNER_SHA256:
         raise ValueError("installed runner source digest changed")
@@ -47,7 +63,10 @@ def stage(source):
         raise ValueError("runner observation anchor moved")
     if text.count(FEATURE_ANCHOR) != 1 or text.count(QUERY_ANCHOR) != 1:
         raise ValueError("drafter feature observation anchor moved")
+    if text.count(SAMPLE_ANCHOR) != 1:
+        raise ValueError("target rejection observation anchor moved")
     return (text.replace(ANCHOR, ANCHOR + HOOK)
+            .replace(SAMPLE_ANCHOR, SAMPLE_BEFORE + SAMPLE_ANCHOR + SAMPLE_AFTER)
             .replace(FEATURE_ANCHOR, FEATURE_HOOK + FEATURE_ANCHOR)
             .replace(QUERY_ANCHOR, QUERY_HOOK + QUERY_ANCHOR))
 
