@@ -4990,3 +4990,13 @@ C# token-14 witness. Returned top logprobs differ from stock target
 starting at token two on all prompts. The independently measured
 stock target remains the reference. The original service passed
 restoration and the ai-deploy lease was released.
+
+The [transaction-isolation serial GDN trace](../../benchmarks/results/20261208-ie-026/qwen38-serial-gdn-token40-trace.json)
+matched each arm's archived wire and its two unmarked controls exactly.
+On identical generated history, final hidden states and raw full logits
+first differed at the second output token on both ranks. All 32 captured
+raw top tokens agreed. The observer's 32-call cap stopped before the
+wire split at token 40. The assessor reports that incomplete coverage
+explicitly. The useful next tap is at the first changed decode row,
+before downstream differences accumulate. Endpoint restoration and
+lease release passed.

@@ -10,8 +10,8 @@ from assess_qwen38_native_verifier import load_steps
 
 def compare_rank(root, rank, shared, split):
     arms = [load_steps(root, mode, rank) for mode in ("control", "mtp")]
-    count = shared + 1
-    if any(len(steps) < count or any(len(step["rows"]) != 1 for step in steps[:count])
+    count = min(shared + 1, *(len(steps) for steps in arms))
+    if any(any(len(step["rows"]) != 1 for step in steps[:count])
            for steps in arms):
         raise ValueError("missing single-row serial trace")
     left, right = ([step["rows"][0] for step in steps[:count]] for steps in arms)
@@ -22,10 +22,12 @@ def compare_rank(root, rank, shared, split):
     if any((a["position"], a["token"]) != (b["position"], b["token"])
            for a, b in zip(left, right, strict=True)):
         raise ValueError("raw comparison does not share token history")
-    if split is not None and left[split]["top_ids"][0] == right[split]["top_ids"][0]:
+    if split is not None and split < count and left[split]["top_ids"][0] == right[split]["top_ids"][0]:
         raise ValueError("raw top token did not reproduce the wire divergence")
     return {"rank": rank, "init_position": left[0]["position"],
             "rows_for_common_history": count,
+            "covers_full_common_history": count == shared + 1,
+            "covers_wire_split": split is not None and split < count,
             "first_hidden_difference": first_difference(
                 [r["hidden_sha256"] for r in left], [r["hidden_sha256"] for r in right]),
             "first_logit_difference": first_difference(
