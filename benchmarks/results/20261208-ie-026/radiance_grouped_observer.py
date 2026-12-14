@@ -144,6 +144,11 @@ _PACKET_COUNTS = {}
 _PACKET_RECORDS = []
 _PACKET_ARENA = None
 _PACKET_DRAINED = False
+_ACTIVE_PACKET = None
+_STATE_ARENA = None
+_STATE_ENTRIES = []
+_GDN_ENTRY_LIMIT = 16
+_GDN_ENTRY_BUDGET = 32 * 1024**2
 
 
 def _prepare_packet_capture(device):
@@ -177,12 +182,14 @@ def _drain_packet_capture(root):
         with (root / f"packet-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
+    _drain_gdn_entries(root)
     _PACKET_DRAINED = True
 
 
 def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     """Keep device row snapshots on-device until an out-of-wave drain."""
-    global _PACKET_ARENA
+    global _PACKET_ARENA, _ACTIVE_PACKET
+    _ACTIVE_PACKET = None
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if not directory:
         return
@@ -231,5 +238,98 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     snapshot[0, :rows].copy_(batch.input_ids[:rows])
     snapshot[1, :rows].copy_(batch.positions[:rows])
     snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
-    _PACKET_RECORDS.append(dict(record, rank=dist.get_rank(), step=step, cache_groups=groups))
+    _ACTIVE_PACKET = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups)
+    _PACKET_RECORDS.append(_ACTIVE_PACKET)
     _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
+
+
+def _prepare_gdn_entries(conv, recurrent):
+    import torch
+
+    states = (conv, recurrent)
+    sizes = [2 * tensor[0].numel() * tensor.element_size() for tensor in states]
+    if not 0 < sum(sizes) * _GDN_ENTRY_LIMIT <= _GDN_ENTRY_BUDGET:
+        raise ValueError("GDN entry arena exceeds its fixed byte budget")
+    return tuple(torch.empty((_GDN_ENTRY_LIMIT, 2, *t.shape[1:]), dtype=t.dtype, device=t.device)
+                 for t in states)
+
+
+def observe_gdn_entry(layer, metadata, conv, recurrent):
+    """Snapshot the layer-0 stock Triton reads for one recorded pure packet."""
+    global _STATE_ARENA
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory or not layer.prefix.endswith(".layers.0.linear_attn"):
+        return
+    root = Path(directory)
+    if not (root / "gdn-entry-enabled").is_file():
+        return
+    if layer.gdn_decode_kernel != "triton":
+        raise ValueError("GDN entry capture requires the pinned Triton route")
+    if _STATE_ARENA is None and (root / "packet-prepare").is_file():
+        _STATE_ARENA = _prepare_gdn_entries(conv, recurrent)
+    packet = _ACTIVE_PACKET
+    if packet is None or len(_STATE_ENTRIES) >= _GDN_ENTRY_LIMIT:
+        return
+    owners = len(packet["owners"])
+    if metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners:
+        return
+    if _STATE_ARENA is None:
+        raise ValueError("GDN entry capture was not prepared before the measured wave")
+    indices = metadata.spec_state_indices_tensor
+    accepted = metadata.num_accepted_tokens
+    starts = metadata.spec_query_start_loc
+    if (indices is None or indices.ndim != 2 or indices.shape[0] < owners
+            or indices.shape[1] != 4 or accepted is None or accepted.numel() < owners
+            or starts is None or starts.numel() < owners + 1):
+        raise ValueError("unsupported live GDN verifier metadata")
+    if _STATE_ENTRIES and _STATE_ENTRIES[-1][0]["step"] == packet["step"]:
+        raise ValueError("layer-0 GDN entry reached twice in one verifier packet")
+
+    import torch
+
+    ordinal = len(_STATE_ENTRIES)
+    indices = indices[:owners]
+    accepted = accepted[:owners]
+    columns = (accepted.long() - 1).clamp(0, indices.shape[1] - 1)
+    conv_slots = indices[:, 0].long()
+    recurrent_slots = indices.gather(1, columns[:, None]).flatten().long()
+    # Invalid metadata is retained and rejected at drain. Clamp diagnostic
+    # gathers so a bad identifier cannot issue an out-of-bounds device read.
+    torch.index_select(conv, 0, conv_slots.clamp(0, conv.shape[0] - 1),
+                       out=_STATE_ARENA[0][ordinal, :owners])
+    torch.index_select(recurrent, 0, recurrent_slots.clamp(0, recurrent.shape[0] - 1),
+                       out=_STATE_ARENA[1][ordinal, :owners])
+    _STATE_ENTRIES.append((
+        dict(step=packet["step"], rank=packet["rank"], owners=owners, layer=0,
+             kernel_width=layer.conv1d.weight.size(-1), conv_slots=conv.shape[0],
+             recurrent_slots=recurrent.shape[0]),
+        indices.clone(), accepted.clone(), starts[:owners + 1].clone(),
+    ))
+
+
+def _drain_gdn_entries(root):
+    if not _STATE_ENTRIES:
+        return
+    import torch
+
+    conv, recurrent = (arena[:len(_STATE_ENTRIES)].cpu() for arena in _STATE_ARENA)
+    for ordinal, (record, indices, accepted, starts) in enumerate(_STATE_ENTRIES):
+        rows = []
+        for owner, (slots, count) in enumerate(zip(indices.tolist(), accepted.tolist(), strict=True)):
+            offset = count - 1
+            end = offset + record["kernel_width"] - 1
+            if (not 0 <= offset < len(slots) or end > conv.shape[-1]
+                    or not 0 < slots[0] < record["conv_slots"]
+                    or not 0 < slots[offset] < record["recurrent_slots"]):
+                raise ValueError("captured GDN state read failed entry bounds")
+            history = conv[ordinal, owner, ..., offset:end]
+            state = recurrent[ordinal, owner]
+            rows.append(dict(indices=slots, accepted_tokens=count, history_window=[offset, end],
+                             convolution_sha256=hashlib.sha256(history.contiguous().view(
+                                 torch.uint8).numpy()).hexdigest(),
+                             recurrent_sha256=hashlib.sha256(state.contiguous().view(
+                                 torch.uint8).numpy()).hexdigest()))
+        record.update(query_starts=starts.tolist(), states=rows)
+        with (root / f"gdn-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
+            f.write("\n")
