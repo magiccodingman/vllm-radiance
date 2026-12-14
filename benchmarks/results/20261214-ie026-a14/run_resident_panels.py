@@ -75,8 +75,29 @@ def verify_ack(observer, number):
             raise ValueError(f"wrong resident panel/rank acknowledgment: {data}")
 
 
+def require_prepared_panel(root, number):
+    observer = root / "observer" / f"panel-{number}"
+    if not (observer / "packet-prepare").is_file():
+        raise ValueError(f"resident panel {number} lacks its sealed preparation marker")
+    for marker in ("packet-enabled", "packet-drain"):
+        if (observer / marker).exists():
+            raise ValueError(f"resident panel {number} has stale lifecycle marker {marker}")
+    if (root / f"panel-{number}").exists():
+        raise ValueError(f"resident panel {number} already has an output directory")
+
+
+def preflight(root, panel_count):
+    if not 1 <= panel_count <= 4:
+        raise ValueError("resident session requires one to four sealed panels")
+    if (root / "observer" / "resident-panel").exists():
+        raise ValueError("resident session already started")
+    for number in range(1, panel_count + 1):
+        require_prepared_panel(root, number)
+
+
 def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None):
     """Execute and drain one already-admitted, frozen bracket."""
+    require_prepared_panel(root, number)
     control = root / "observer"
     identity = control / "resident-panel"
     observer = control / f"panel-{number}"
@@ -87,8 +108,6 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None)
     (panel / "observer-key").symlink_to(root / "observer-key")
     with stage(log, number, "transition"):
         require_idle()
-        if not (observer / "packet-prepare").is_file():
-            raise ValueError("resident panel lacks its sealed preparation marker")
         pending = control / "resident-panel.pending"
         with pending.open("x") as stream:
             stream.write(f"{number}\n")
@@ -135,10 +154,7 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None)
 
 
 def run(root, predecessors, log, *, retain_rejected_on_sha256=None):
-    if not 1 <= len(predecessors) <= 4:
-        raise ValueError("resident session requires one to four sealed panels")
-    if (root / "observer" / "resident-panel").exists():
-        raise ValueError("resident session already started")
+    preflight(root, len(predecessors))
     for number, predecessor in enumerate(predecessors, start=1):
         run_panel(root, number, predecessor, log, retain_rejected_on_sha256=(
             retain_rejected_on_sha256 if number == len(predecessors) else None
@@ -155,6 +171,8 @@ def main():
     parser.add_argument("--extra-predecessor", type=Path, action="append", default=[])
     parser.add_argument("--retain-rejected-on-sha256",
                         help="drain a pinned rejected on response on the final panel, then fail")
+    parser.add_argument("--preflight-only", action="store_true",
+                        help="check all prepared panel directories without opening an endpoint")
     args = parser.parse_args()
     digest = args.retain_rejected_on_sha256
     if digest is not None and (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
@@ -162,13 +180,17 @@ def main():
 
     if (args.single_panel and args.extra_predecessor) or len(args.extra_predecessor) > 2:
         parser.error("additional predecessors require a session with two to four panels")
-    with (args.root / "panel-timing.jsonl").open("x") as log:
-        first = args.predecessor.resolve()
-        second = args.second_predecessor.resolve() if args.second_predecessor else first
-        predecessors = (first,) if args.single_panel else (
-            first, second, *(path.resolve() for path in args.extra_predecessor),
-        )
-        run(args.root.resolve(), predecessors, log, retain_rejected_on_sha256=digest)
+    first = args.predecessor.resolve()
+    second = args.second_predecessor.resolve() if args.second_predecessor else first
+    predecessors = (first,) if args.single_panel else (
+        first, second, *(path.resolve() for path in args.extra_predecessor),
+    )
+    root = args.root.resolve()
+    preflight(root, len(predecessors))
+    if args.preflight_only:
+        return
+    with (root / "panel-timing.jsonl").open("x") as log:
+        run(root, predecessors, log, retain_rejected_on_sha256=digest)
 
 
 if __name__ == "__main__":

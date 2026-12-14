@@ -41,6 +41,20 @@ class RejectedDrainTest(unittest.TestCase):
             self.assertEqual((observer / "packet-drain").exists(), retain)
             self.assertEqual((root / "panel-1/rejected-on-retained.sha256").exists(), retain)
 
+    def test_later_stale_panel_rejects_before_first_endpoint_request(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for number in (1, 2):
+                observer = root / "observer" / f"panel-{number}"
+                observer.mkdir(parents=True)
+                (observer / "packet-prepare").touch()
+            (observer / "packet-drain").touch()
+            with patch.object(runner, "run_panel") as run_panel:
+                with self.assertRaisesRegex(ValueError, "panel 2.*packet-drain"):
+                    runner.run(root, (root, root), StringIO())
+                run_panel.assert_not_called()
+            self.assertFalse((root / "observer/resident-panel").exists())
+
     def test_default_rejects_without_drain(self):
         self.run_case(None, False)
 
