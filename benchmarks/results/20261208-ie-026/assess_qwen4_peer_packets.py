@@ -568,6 +568,7 @@ def assess_target_layers(root, verifier, packets):
             hc_sites = hc_sites[:activation] + ("hc4.down_replayed",) + hc_sites[activation:]
         sites = sites[:index] + hc_sites + sites[index:]
     norm_replay = (root / "observer" / "target-gdn-norm-replay").is_file()
+    norm_shadow = (root / "observer" / "target-gdn-norm-native-shadow").is_file()
     if (root / "observer" / "target-gdn-thirteen").is_file():
         sites += ("layer13.input", "layer13.attention_input", "gdn13.qkv", "gdn13.a",
                   "gdn13.b", "gdn13.conv", "gdn13.recurrent", "gdn13.z", "gdn13.normalized",
@@ -693,7 +694,7 @@ def assess_target_layers(root, verifier, packets):
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if substitution:
         if len(sys.argv) != (3 + qsa_substitution + qsa_out + layer_four_replay
-                             + hc_four + hc_four_down + norm_replay):
+                             + hc_four + hc_four_down + norm_replay + norm_shadow):
             raise ValueError("Projection substitution requires the preserved stock run directories")
         baseline = Path(sys.argv[2])
         if not ((baseline / "off-before.json").read_bytes()
@@ -803,6 +804,30 @@ def assess_target_layers(root, verifier, packets):
         result["gdn_norm_baseline_run"] = baseline.name
         result["gdn_norm_fp64_reference"] = norm_rows
         result["gdn_norm_peer_rows_unchanged"] = True
+        if norm_shadow:
+            shadow_baseline = Path(sys.argv[9])
+            if any(json.loads((shadow_baseline / filename).read_text()) != wire
+                   for filename, wire in zip(("off-before.json", "on.json", "off-after.json"), wires, strict=True)):
+                raise ValueError("Native shadow changed the verified replay's wire or counters")
+            result["gdn_native_shadow_wire_exact"] = True
+            result["gdn_native_shadow_baseline_run"] = shadow_baseline.name
+            records_by_step = {row["step"]: row for row in norm_rows}
+            shadow_comparisons = []
+            for comparison in comparisons:
+                if comparison["rank"] != 1:
+                    continue
+                solo = records_by_step[comparison["solo_step"]]
+                mixed = records_by_step[comparison["peer_step"]]
+                if any(len(row["shadow_row_sha256"]) != 4 for row in (solo, mixed)):
+                    raise ValueError("Incomplete GDN normalization shadow rows")
+                shadow_comparisons.append(dict(
+                    solo_step=comparison["solo_step"], mixed_step=comparison["peer_step"],
+                    rows_exact=[a == b for a, b in zip(
+                        solo["shadow_row_sha256"], mixed["shadow_row_sha256"], strict=True)],
+                ))
+            if len(shadow_comparisons) != 4:
+                raise ValueError("Incomplete matched GDN native shadow comparisons")
+            result["gdn_native_shadow_comparisons"] = shadow_comparisons
     if sweep:
         result["exit_layers_compared"] = len(exit_layers)
         result["exit_layer_indices"] = exit_layers

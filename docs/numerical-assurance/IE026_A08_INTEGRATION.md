@@ -843,3 +843,16 @@ It does not identify the producing device instruction or qualify
 the solo kernel as an independently invariant replacement for
 other geometries. A candidate needs its own precision, dispatch,
 graph and held-out checks.
+
+The [packaged FP32 normalization shadow](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-thirteen-norm-native-shadow.json)
+ran the existing `RMSNormGated.forward_static` on the full live
+M4 and M8 operands, preserving their input and gate strides before
+the FP32 conversion. Its focal BF16 output matched the independently
+rounded CPU FP64 reference at all 32,768 elements across two solo and
+two concurrent observations. All four solo/concurrent comparisons
+were exact. The stock HIP operation repeated the same one-element
+difference in each concurrent observation. Both stock control waves
+and the verified replay's response and counters remained exact. The
+FP32 result was observed only and never fed to the serving projection.
+A descriptor-scoped apply comparison, graph validation, held-out
+inputs and measured cost remain required before qualification.

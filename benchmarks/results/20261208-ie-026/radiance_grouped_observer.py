@@ -1195,7 +1195,22 @@ def replay_gdn_norm(norm, recurrent, z, output):
     start, stop = packet["query_starts"][slot:slot + 2]
     if stop - start != 4:
         raise ValueError("Unexpected GDN normalization focal width")
+    shadow_native = (Path(directory) / "target-gdn-norm-native-shadow").is_file()
     operands = recurrent[start:stop], z[start:stop], output[start:stop], norm.weight
+    if shadow_native:
+        reserved = sum(value.numel() * value.element_size() for value in operands)
+        # The shadow uses the whole real batch and preserves original operand strides.
+        temporary = 8 * recurrent.numel() * torch.float32.itemsize
+        if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + reserved + temporary > 16 * 1024**2:
+            raise ValueError("GDN native shadow exceeds capture budget")
+        shadow = norm.forward_static(
+            recurrent, z, norm.weight, norm.eps, recurrent.dtype,
+            group_size=norm.group_size, norm_before_gate=norm.norm_before_gate,
+            activation=norm.activation,
+        )
+        if shadow.dtype != output.dtype or shadow.shape != output.shape:
+            raise ValueError("GDN native shadow changed its output descriptor")
+        operands += (shadow[start:stop],)
     size = sum(value.numel() * value.element_size() for value in operands)
     if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
         raise ValueError("GDN normalization reference exceeds capture budget")
@@ -1220,7 +1235,7 @@ def drain_gdn_norm(root):
     import torch
 
     for record, operands in _GDN_NORM_FRAMES:
-        x, z, stock, weight = (value.cpu() for value in operands)
+        x, z, stock, weight, *shadows = (value.cpu() for value in operands)
         a, b, w = x.double(), z.double(), weight.double()
         gate = b.sigmoid() if record["activation"] == "sigmoid" else b * b.sigmoid()
         reference = a * (a.square().mean(dim=-1, keepdim=True) + record["epsilon"]).rsqrt()
@@ -1228,6 +1243,14 @@ def drain_gdn_norm(root):
         rounded = reference.to(stock.dtype)
         record["stock_vs_fp64_rounded_differences"] = (stock != rounded).flatten(1).sum(1).tolist()
         record["stock_vs_fp64_max_abs"] = (stock.double() - reference).abs().flatten(1).amax(1).tolist()
+        if shadows:
+            shadow, = shadows
+            record["shadow_vs_fp64_rounded_differences"] = (shadow != rounded).flatten(1).sum(1).tolist()
+            record["shadow_vs_stock_differences"] = (shadow != stock).flatten(1).sum(1).tolist()
+            record["shadow_vs_fp64_max_abs"] = (shadow.double() - reference).abs().flatten(1).amax(1).tolist()
+            record["shadow_row_sha256"] = [
+                hashlib.sha256(row.contiguous().view(torch.uint8).numpy()).hexdigest() for row in shadow
+            ]
         record["weight_sha256"] = hashlib.sha256(weight.contiguous().view(-1).view(
             torch.uint8).numpy()).hexdigest()
         with (root / f"gdn-norm-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
