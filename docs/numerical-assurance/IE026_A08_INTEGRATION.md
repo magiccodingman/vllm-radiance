@@ -398,3 +398,17 @@ differed. The C# control had different pre-insert K and V on all five
 layers but retained its proposal. This clears context projection for the
 transaction-retry witness. The device cache contents, cache read addressing,
 and arithmetic inside the first query forward still require separate checks.
+
+The [stored FP8 context bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-cache-readback.json)
+preserved exact off/on/off responses and draft counters. For all 16
+owners across both ranks, the first Triton draft query's block table
+resolved the same physical slots that its context writer supplied.
+For transaction retry, the stored K/V bytes and visible lengths matched
+on all five layers in all eight solo/paired comparisons, while model
+output and selected drafts still differed. The C# control had the same
+visible lengths and different stored bytes with unchanged selected
+drafts. The transaction-retry cache contents and address mapping agree
+for the observed prompt context. This leaves arithmetic in the first
+draft query, including attention with otherwise matched prompt K/V,
+and query-generated K/V to localize. These checks do not cover cache
+restoration or arbitrary prefix reuse.
