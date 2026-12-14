@@ -390,6 +390,29 @@ class CertifiedRowTilingTests(unittest.TestCase):
         self.assertEqual(peak, 128 * 20 + actual.values.nbytes)
 
 
+class CertifiedCacheEvidenceTests(unittest.TestCase):
+    def test_wire_evidence_rejects_unstable_stock_and_forged_field_parity(self):
+        path = PATH.parents[2] / "benchmarks/results/20261208-ie-026/assess_qwen4_cache_projection_isolation.py"
+        gate = load_installer("cache_projection_evidence", path)
+        values = ["a", "b", "b", "c", "d", "d"]
+        wire = {key: value * 64 for key, value in zip(gate.STOCK + gate.CANDIDATE, values, strict=True)}
+
+        def receipt():
+            comparisons = {f"{a}__{b}": {"exact": {
+                field: field != "logprobs" or wire[a] == wire[b] for field in gate.WIRE
+            }} for a, b in gate.PAIRS}
+            return {"wire_sha256": wire, "comparisons": comparisons}
+
+        self.assertEqual(gate.validate_wires(receipt()), wire)
+        changed = receipt()
+        changed["comparisons"]["certified_resume__stock_resume"]["exact"]["logprobs"] = True
+        with self.assertRaisesRegex(ValueError, "disagrees with its digest"):
+            gate.validate_wires(changed)
+        wire["stock_repeat"] = "e" * 64
+        with self.assertRaisesRegex(ValueError, "stock cache consumer was not repeatable"):
+            gate.validate_wires(receipt())
+
+
 class CertifiedCacheProducerTests(unittest.TestCase):
     def test_only_complete_eager_prefill_at_the_measured_block_is_admitted(self):
         import os

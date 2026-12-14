@@ -27,7 +27,7 @@ change_map:
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen4_prefill_boundary|test_assess_qwen4_prefill_boundary|assess_layer3_hc_readback|test_hc_readback|assess_stock_prefill_budgets|assess_grouped_wire|test_grouped_wire_comparison)\.py$'
   areas: [qwen4, conformance]
-- pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_qwen4_packaged_natural|assess_qwen4_full_graph_telemetry|check_qwen4_packaged_natural)\.py|tests/test_qwen4_natural_graph_gate\.py)$'
+- pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_qwen4_packaged_natural|assess_qwen4_cache_projection_isolation|assess_qwen4_full_graph_telemetry|check_qwen4_packaged_natural)\.py|tests/test_qwen4_natural_graph_gate\.py)$'
   areas: [qwen4, conformance]
 - pattern: '^(benchmarks/results/20261208-ie-026/(?:assess_flashnext_host_dispatch|flashnext_host_dispatch_trace|stage_flashnext_path_receipt)\.py|tests/test_flashnext_host_dispatch_gate\.py)$'
   areas: [conformance]
