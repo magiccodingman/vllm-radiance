@@ -175,10 +175,10 @@ def _drain_packet_capture(root):
         rows = record["real_rows"]
         ids = snapshot[0, :rows].tolist()
         starts = record["query_starts"]
-        record["input_hmac"] = [
-            hmac.new(key, json.dumps(ids[start:end]).encode(), hashlib.sha256).hexdigest()
-            for start, end in zip(starts, starts[1:])
-        ]
+        spans = list(zip(starts, starts[1:]))
+        record["input_hmac"] = [_token_hmac(key, ids[start:end]) for start, end in spans]
+        record["seed_hmac"] = [_token_hmac(key, ids[start:start + 1]) for start, _ in spans]
+        record["draft_input_hmac"] = [_token_hmac(key, ids[start + 1:end]) for start, end in spans]
         record["positions"] = snapshot[1, :rows].tolist()
         record["cache_slots"] = snapshot[2:2 + record.pop("cache_groups"), :rows].tolist()
         with (root / f"packet-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
@@ -186,6 +186,10 @@ def _drain_packet_capture(root):
             f.write("\n")
     _drain_gdn_entries(root)
     _PACKET_DRAINED = True
+
+
+def _token_hmac(key, tokens):
+    return hmac.new(key, json.dumps(tokens).encode(), hashlib.sha256).hexdigest()
 
 
 def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
@@ -240,7 +244,10 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     snapshot[0, :rows].copy_(batch.input_ids[:rows])
     snapshot[1, :rows].copy_(batch.positions[:rows])
     snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
-    _ACTIVE_PACKET = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups)
+    proposal_hmac = [_token_hmac(key, [int(token) for token in proposed.get(owner, ())])
+                     for owner in owners]
+    _ACTIVE_PACKET = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups,
+                          proposal_hmac=proposal_hmac)
     _PACKET_RECORDS.append(_ACTIVE_PACKET)
     _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
 

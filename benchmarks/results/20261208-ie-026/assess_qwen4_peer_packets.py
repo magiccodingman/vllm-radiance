@@ -110,6 +110,26 @@ def assess_gdn(root, packets):
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
 
+def assess_first_proposals(packets):
+    records = []
+    for step, packet in sorted(packets[0].items()):
+        if "proposal_hmac" not in packet:
+            continue
+        if packet["proposal_hmac"] != packet["draft_input_hmac"]:
+            raise ValueError("Scheduler proposal did not match device verifier draft rows")
+        for slot, (start, end) in enumerate(zip(packet["query_starts"], packet["query_starts"][1:])):
+            position = packet["computed_tokens_host"][slot]
+            if position in (49, 58) and packet["positions"][start:end] == list(range(position, position + 4)):
+                records.append((position, step, slot, len(packet["owners"]),
+                                packet["seed_hmac"][slot], packet["proposal_hmac"][slot]))
+    return [
+        dict(position=solo[0], solo_step=solo[1], paired_step=paired[1], paired_slot=paired[2],
+             seed_exact=solo[4] == paired[4], draft_proposal_exact=solo[5] == paired[5])
+        for solo in records if solo[3] == 1
+        for paired in records if paired[3] == 2 and paired[0] == solo[0]
+    ]
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -120,5 +140,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       rank_slot_vectors_match=same_slots, cache_group_counts=groups,
                       draft_width_shapes=shapes, shared_solo_paired_packet_signatures=len(single & paired),
                       gdn_entry=assess_gdn(root, ranks),
+                      first_proposal_comparisons=assess_first_proposals(ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
