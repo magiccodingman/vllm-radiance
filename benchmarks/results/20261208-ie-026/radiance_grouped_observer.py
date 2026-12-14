@@ -1198,6 +1198,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
         raise ValueError("Unexpected GDN normalization focal width")
     shadow_native = (Path(directory) / "target-gdn-norm-native-shadow").is_file()
     shadow_fused = (Path(directory) / "target-gdn-norm-fused-apply").is_file()
+    fused_math = "fp64" if (Path(directory) / "target-gdn-norm-fp64-apply").is_file() else "precise_sigmoid"
     operands = recurrent[start:stop], z[start:stop], output[start:stop], norm.weight
     if shadow_native:
         reserved = sum(value.numel() * value.element_size() for value in operands)
@@ -1208,7 +1209,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
         if shadow_fused:
             from vllm.v1.worker.gpu.radiance_gdn_norm_candidate import fused_norm
 
-            shadow = fused_norm(recurrent, z, norm.weight, norm.eps, "precise_sigmoid")
+            shadow = fused_norm(recurrent, z, norm.weight, norm.eps, fused_math)
         else:
             shadow = norm.forward_static(
                 recurrent, z, norm.weight, norm.eps, recurrent.dtype,
@@ -1229,7 +1230,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
                   shape=list(recurrent.shape), input_strides=list(recurrent.stride()),
                   gate_strides=list(z.stride()),
                   forward_method=norm._forward_method.__name__,
-                  shadow_backend=("fused_precise_sigmoid" if shadow_fused else "packaged_fp32")
+                  shadow_backend=(f"fused_{fused_math}" if shadow_fused else "packaged_fp32")
                   if shadow_native else None)
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
     if ((Path(directory) / "target-gdn-norm-benchmark").is_file()

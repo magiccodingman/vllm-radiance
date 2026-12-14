@@ -955,3 +955,15 @@ earlier isolated timing on the authentic M4/M8 fixture was 7.01/8.56
 µs for fused FP64 against paired stock 8.71/8.81 µs. No broader-panel
 latency, alternative activation, BF16 subnormal, or live FP64
 serving claim follows from this experiment.
+
+The [live fused FP64 apply](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fp64-apply.json)
+used the variant that passed the broader rounding panel. All four
+admitted M4/M8 normalization frames matched the rounded FP64 reference,
+the complete measured layer-13 exit tuple and the earlier packaged
+FP32 apply bracket. Peer rows, both stock off controls, full response
+fields and draft counters matched. The assessor required direct
+evidence of the declared fused FP64 backend and matching checkpoint
+weight. First sampled tokens still matched with unequal raw logits.
+This validates the eager descriptor-scoped substitute for the known
+normalization witness. Broader serving, serving graphs and final
+verifier parity remain open.
