@@ -1668,3 +1668,17 @@ this as workspace and numerical evidence. Physical peak and serving
 latency require separate measurements. Reproduce with the paired-row
 check in `replay_layer3_packed_qkv.py` and the sealed layer-3 witness under
 the isolated device lease. [Receipts](../../benchmarks/results/20261208-ie-026/qwen4-certified-row-tiles-device.json)
+
+### Qwen4 layer-13 gated normalization reference cost
+
+The packaged FP32 reference preserved the CPU FP64-rounded result
+on authentic BF16 M4/M8 sigmoid operands and held-out peer rows.
+Its isolated ROCm graph cost was 34.42–34.49 µs versus 8.73–8.89 µs
+for the stock fused operator. Eager cost was 39.56–39.68 µs versus
+30.04–30.25 µs. The stock M8 result differs from the reference by one
+BF16 element. This is a cost regression against stock, measured on one
+R9700 with matched operands, not a throughput comparison. The
+[reproduction script](../../benchmarks/results/20261208-ie-026/check_gdn_norm_graph_live_fixture.py)
+requires the private synthetic fixture and the pinned image. The
+[receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-native-graph.json)
+retains the fixture digest, shape, strides and individual repetitions.

@@ -1170,6 +1170,7 @@ def drain_projection_family(root):
 
 
 _GDN_NORM_FRAMES = []
+_GDN_NORM_BENCHMARK_FRAMES = {}
 
 
 def replay_gdn_norm(norm, recurrent, z, output):
@@ -1223,6 +1224,16 @@ def replay_gdn_norm(norm, recurrent, z, output):
                   gate_strides=list(z.stride()),
                   forward_method=norm._forward_method.__name__)
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
+    if ((Path(directory) / "target-gdn-norm-benchmark").is_file()
+            and len(recurrent) not in _GDN_NORM_BENCHMARK_FRAMES):
+        tensors = dict(x=recurrent, z=z, stock=output, weight=norm.weight)
+        size = sum(value.numel() * value.element_size() for value in tensors.values())
+        if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+            raise ValueError("GDN normalization benchmark fixture exceeds capture budget")
+        _PROJECTION_REFERENCE_BYTES += size
+        _GDN_NORM_BENCHMARK_FRAMES[len(recurrent)] = (
+            record.copy(), {name: value.detach().clone() for name, value in tensors.items()}
+        )
     if (Path(directory) / "target-gdn-norm-native-apply").is_file():
         # Bound the live intervention to the exact descriptor qualified in shadow.
         if (not shadow_native or norm.activation != "sigmoid" or norm.eps != 1e-6
@@ -1249,6 +1260,15 @@ def replay_gdn_norm(norm, recurrent, z, output):
 
 def drain_gdn_norm(root):
     import torch
+
+    if _GDN_NORM_BENCHMARK_FRAMES:
+        if set(_GDN_NORM_BENCHMARK_FRAMES) != {4, 8}:
+            raise ValueError("Missing exact M4 or M8 normalization benchmark fixture")
+        with (root / "gdn-norm-benchmark-private.pt").open("xb") as stream:
+            torch.save({
+                size: (record, {name: value.cpu() for name, value in tensors.items()})
+                for size, (record, tensors) in _GDN_NORM_BENCHMARK_FRAMES.items()
+            }, stream)
 
     for record, operands in _GDN_NORM_FRAMES:
         x, z, stock, weight, *shadows = (value.cpu() for value in operands)

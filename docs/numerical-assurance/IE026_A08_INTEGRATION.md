@@ -869,3 +869,25 @@ and paired placement while raw verifier logits still differed.
 This is an eager-path causal result on the declared BF16 sigmoid
 descriptor. It is not a graph qualification, held-out quality
 result, or runtime cost measurement.
+
+The [isolated graph and cost panel](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-native-graph.json)
+reused full M4 and M8 tensors from the synthetic layer-13 verifier.
+The direct stock operator reproduced the complete captured native
+outputs before measurement. The FP32 implementation matched the
+rounded FP64 reference on all elements, including the M8 peer rows
+held out from the focal comparison. Captured graph replay matched
+eager execution and preserved the result under row reversal and
+restoration. The M8 stock graph retained the same single FP64
+rounding discrepancy seen in eager.
+
+Isolated graph median time was 8.73–8.89 µs for stock and
+34.42–34.49 µs for packaged FP32. Eager medians were
+30.04–30.25 and 39.56–39.68 µs, respectively. These are repeated
+operation timings on one ai-deploy R9700 with no model loaded in
+the timing container. ROCm reported a profiling queue fallback.
+The first standalone attempt exited on missing vLLM process config.
+The successful retry reused the private fixture and directly called
+the registered stock operator, with exact live-output reproduction
+as its admission gate. Keep packaged FP32 as an arithmetic reference
+and bounded experimental fallback. A cheaper fused implementation
+needs its own independent precision and graph qualification.
