@@ -4634,3 +4634,13 @@ four outputs. Maximum common-token score differences at positions 13 and
 differences on this witness. No sampler change is indicated. The ordinary
 stock contract, later positions, and full candidate panel remain open.
 The experimental endpoint passed restoration and the lease was released.
+
+The [later-row localization](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-row-layer-zero.json)
+reused the sampler run and revalidated its frozen native and layer-zero
+traces. Positions 13 and 14 first differ at decoder layer 0 on both ranks.
+Embedding, GDN input, QKVZ, BA, convolution history, weights and bias match.
+The split convolution result is the first observed mismatch in all four
+rank-position comparisons. The position-12 diagnostic only altered its
+focal row. For a later-row repair, the existing serial GDN route is the
+next controlled candidate. Verify the full accepted prefix and convolution
+state across successive rows before crediting the combined candidate.

@@ -69,10 +69,59 @@ def grade(root, decoder_root, gdn_reference=None):
             "restored_stream": decoder["restored_stream"], "ranks": result,
             **({"gdn_reference_run": previous["run"]} if gdn_reference is not None else {})}
 
+def grade_intervened(root, frozen):
+    decoder = grade_decoder(root, intervention_reference=frozen)
+    result = []
+    for rank_report in decoder["ranks"]:
+        rank = rank_report["rank"]
+        traces = []
+        for mode in ("control", "mtp"):
+            for name in (f"rank{rank}", f"layers-rank{rank}", f"gdn0-rank{rank}"):
+                relative = Path("capture") / mode / f"{name}.jsonl"
+                require((root / relative).read_bytes() == (frozen / relative).read_bytes(),
+                        f"frozen native or layer-zero trace changed: {relative}")
+            traces.append(rows(root, mode, rank))
+        for item in rank_report["rows"]:
+            if item["first_unequal_layer"] != 0:
+                continue
+            position = item["context_position"]
+            matched = []
+            for arm in traces:
+                (frame,) = (frame for frame in arm.values() if position in frame["positions"])
+                matched.append(selected_sites(frame, position))
+            serial, verifier = matched
+            require(all(stage in serial and stage in verifier for stage in STAGES),
+                    "missing an instrumented layer-zero stage")
+            stages = {stage: serial[stage] == verifier[stage] for stage in STAGES}
+            operands = "convolution_operands"
+            require(all(len(arm[operands]) == 3 and None not in arm[operands][:2]
+                        for arm in (serial, verifier)), "incomplete convolution operands")
+            operand_matches = dict(zip(("history", "weights", "bias"), (
+                a == b for a, b in zip(serial[operands], verifier[operands], strict=True)
+            ), strict=True))
+            result.append({**item, "rank": rank, "stages_exact": stages,
+                           "convolution_operands_exact": operand_matches,
+                           "first_unequal_observed_stage": next(
+                               (stage for stage, equal in stages.items() if not equal), None
+                           )})
+    require({(row["rank"], row["context_position"]) for row in result}
+            == {(rank, position) for rank in (0, 1) for position in (13, 14)},
+            "missing the retained later-row discriminator")
+    return {"run": root.name, "reference": frozen.name,
+            "restored_stream": decoder["restored_stream"], "later_rows": result}
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("decoder_root", type=Path)
     parser.add_argument("--gdn-reference", type=Path)
-    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
+    parser.add_argument("--intervened", action="store_true")
+    args = parser.parse_args()
+    if args.intervened:
+        if args.gdn_reference is not None:
+            parser.error("--intervened uses the exact frozen two-arm run as its reference")
+        result = grade_intervened(args.root, args.decoder_root)
+    else:
+        result = grade(args.root, args.decoder_root, args.gdn_reference)
+    print(json.dumps(result, indent=2))

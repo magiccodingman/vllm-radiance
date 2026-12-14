@@ -46,15 +46,20 @@ def compare(root, initial, rank):
             "rows": result}
 
 
-def grade(root):
+def grade(root, intervention_reference=None):
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
     stream = json.loads((root / "restored-stream.json").read_bytes())
     require(stream["done"] and stream["finish_events"] == 1 and stream["content_chunks"] > 0,
             "experimental streaming endpoint did not restore")
     serial, mtp = (json.loads((root / f"{mode}.json").read_bytes()) for mode in ("control", "mtp"))
+    if intervention_reference is not None:
+        for mode in ("control", "mtp"):
+            name = f"{mode}.json"
+            require((root / name).read_bytes() == (intervention_reference / name).read_bytes(),
+                    "intervened wire changed from the authenticated run")
     for arm, mode, expected in ((serial, "control", [0, 0, 0]), (mtp, "mtp", [1, 3, 3])):
-        require(arm["mode"] == mode and arm["frozen_wire"]
+        require(arm["mode"] == mode and (arm["frozen_wire"] or intervention_reference is not None)
                 and [row["marked"] for row in arm["arms"]] == [False, True, False]
                 and all([row["metrics"][key] for key in STATS] == expected for row in arm["arms"]),
                 "wire or accepted packet gate failed")
@@ -67,4 +72,5 @@ def grade(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    print(json.dumps(grade(parser.parse_args().root), indent=2))
+    parser.add_argument("--intervention-reference", type=Path)
+    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
