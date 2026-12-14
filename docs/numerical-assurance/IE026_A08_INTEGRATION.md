@@ -1469,3 +1469,18 @@ Exit 28 differed on rows 1–3. The next discriminator is a matched-input
 layer-26 packed QKVZ replay, followed by assessment of local output and
 MLP behavior. Raw verifier logits remain unequal.
 See [the layer-26 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26.json).
+
+Layer-26 packed QKVZ replay compared stock solo M4 and mixed M8 on
+the same loaded BF16 K2048/N6144 projection. Byte-identical focal
+inputs reproduced stock differences on rows 0–2 on rank 0 and rows
+0 and 3 on rank 1 in both mixed packets. Replay matched solo while
+preserving peer rows. QKV, convolution, recurrence and normalization
+then matched in all eight comparisons. The untouched local output
+projection still differed. Only row 0 differed after reduction, and
+the layer-26 MLP input and exit residual matched. The exit block
+still differed on row 1 on both ranks, a separate MLP lead.
+Both stock controls matched byte for byte. The probe-on wire changed
+and raw verifier logits remained unequal. The next check should
+pair local output replay with a passive split expert trace, while
+retaining the exact layer-26 MLP input control.
+See [the layer-26 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-qkvz-replay.json).

@@ -1156,6 +1156,7 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("23.self_attn.attn", "qkv"): "target-qsa23-qkv-replay",
     ("23.self_attn.o_proj", "out"): "target-qsa23-out-replay",
     ("25.linear_attn", "qkvz"): "target-gdn25-qkvz-replay",
+    ("26.linear_attn", "qkvz"): "target-gdn26-qkvz-replay",
 }
 
 
