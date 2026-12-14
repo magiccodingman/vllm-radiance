@@ -189,6 +189,7 @@ def _drain_packet_capture(root):
     drain_draft_queries(root)
     drain_draft_context(root)
     drain_draft_cache(root)
+    drain_draft_layers(root)
     _PACKET_DRAINED = True
 
 
@@ -656,4 +657,64 @@ def drain_draft_cache(root):
                 contents.cpu().contiguous().numpy()).hexdigest()))
         with (root / f"draft-cache-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_LAYER_BUDGET = 16 * 1024**2
+_DRAFT_LAYER_BYTES = 0
+_DRAFT_LAYER_FRAMES = {}
+
+
+def observe_draft_layer(layer_name, stage, *tensors):
+    """Defer bounded query rows at one installed draft layer boundary."""
+    global _DRAFT_LAYER_BYTES
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (_DRAFT_QUERY_BATCH is None or not directory
+            or not (Path(directory) / "draft-layer-enabled").is_file()):
+        return
+    owners, selected = _DRAFT_QUERY_BATCH
+    if not tensors or any(t.ndim != 2 for t in tensors):
+        raise ValueError("draft layer observation requires rank-two query tensors")
+    width, remainder = divmod(len(tensors[0]), len(owners))
+    if remainder or not 1 <= width <= 8 or any(len(t) != width * len(owners) for t in tensors):
+        raise ValueError("draft layer rows do not match the observed query geometry")
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+
+    import torch.distributed as dist
+
+    for slot, prompt_tokens, _ in selected:
+        owner = hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest()
+        if owner not in _DRAFT_LAYER_FRAMES:
+            if len(_DRAFT_LAYER_FRAMES) >= _DRAFT_FEATURE_LIMIT:
+                raise ValueError("too many first-draft layer owners")
+            _DRAFT_LAYER_FRAMES[owner] = (
+                dict(rank=dist.get_rank(), owner=owner, slot=slot, owners=len(owners),
+                     prompt_tokens=prompt_tokens),
+                {},
+            )
+        _, frames = _DRAFT_LAYER_FRAMES[owner]
+        site = f"{layer_name}/{stage}"
+        views = [tensor[slot * width:(slot + 1) * width] for tensor in tensors]
+        size = sum(t.numel() * t.element_size() for t in views)
+        if site in frames or _DRAFT_LAYER_BYTES + size > _DRAFT_LAYER_BUDGET:
+            raise ValueError("duplicate or over-budget draft layer capture")
+        _DRAFT_LAYER_BYTES += size
+        frames[site] = [t.clone() for t in views]
+
+
+def drain_draft_layers(root):
+    if not _DRAFT_LAYER_FRAMES:
+        return
+    import torch
+
+    for index, (record, frames) in enumerate(_DRAFT_LAYER_FRAMES.values()):
+        record["hashes"] = {
+            site: [hashlib.sha256(t.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                   for t in tensors]
+            for site, tensors in frames.items()
+        }
+        with (root / f"draft-layer-rank-{record['rank']}-{index:03}.json").open("x") as f:
+            json.dump(record, f)
             f.write("\n")
