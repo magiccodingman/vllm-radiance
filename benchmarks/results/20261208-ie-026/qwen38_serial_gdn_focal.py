@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -27,13 +28,9 @@ def observe(step, positions):
         raise ValueError("incomplete serial GDN focal capture")
     rank = torch.distributed.get_rank()
     path = Path(f"/ie026-capture/serial-gdn-stages-rank{rank}.json")
-    with path.open("x", opener=_private_open) as stream:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as stream:
         json.dump({"rank": rank, "step": step, "position": positions[0], "stages": frame}, stream)
-
-
-def _private_open(path, flags):
-    import os
-    return os.open(path, flags, 0o600)
 
 
 def active(prefix):
