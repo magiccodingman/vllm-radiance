@@ -1590,3 +1590,36 @@ Raw solo/peer verifier logits remained unequal. No internal layer 29
 GDN arithmetic was changed. A deeper GDN trace would be needed to
 identify the first differing operation within attention.
 [Layer 29 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-resident-layer29-boundary.json)
+
+### Resumed A12: first measured layer-29 GDN divergence
+
+A fresh guarded TP2 session first reproduced the archived layer-29
+boundary. The second panel enabled nine passive GDN fingerprints with
+the original layer-28 QKVZ replay and all frozen wires unchanged.
+The trace matched the archived common layer boundaries, all 36
+packet records, eight verifier records and 268 existing projection
+records under their existing identity contracts.
+
+In the eight solo/peer comparisons, the first measured differing
+stage inside layer 29 was packed QKV. QKV differed at rows 2/3
+on rank 0 and 0/1/2 on rank 1. Z differed at row 1 on both ranks.
+The A/B gate fingerprints matched. Rank 0 convolution and recurrence
+outputs matched on all focal rows. Rank 1 differed in convolution
+at rows 0/2 and recurrence at rows 2/3. Both ranks still differed at
+rows 2/3 after output reduction. Sampled IDs matched throughout
+and all raw target verifier logit comparisons remained unequal.
+
+This narrows the first measured difference to the packed projection
+region on this witness. It does not isolate a device kernel, establish
+mathematical error, or exclude an independent downstream mechanism.
+Authenticate the actual packed operand and rank-local weights, then
+compare the matched stock executions against an independent reference
+and run a scoped causal replay only with exact focal input and unchanged
+peer rows.
+
+The research container stopped, and the original image passed health
+and streaming. Restoration took 68.69 seconds and the lease released.
+The implementation remains in stacked draft !111. A15 and the suspended
+A12 checkpoint remain preserved in !110.
+
+[Passive layer-29 evidence](../../benchmarks/results/20261208-ie-026/qwen4-resident-layer29-passive-gdn.json)
