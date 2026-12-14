@@ -50,21 +50,26 @@ def screen(observer, checkpoint, rank):
                 tokens = focal if placement == 0 else torch.cat(
                     (focal, peer) if slot == 0 else (peer, focal)
                 )
-                state = torch.zeros((2, 4096, 6), dtype=torch.bfloat16, device="cuda") if dim_first else (
-                    torch.zeros((2, 6, 4096), dtype=torch.bfloat16, device="cuda").transpose(1, 2)
+                state = torch.zeros((3, 4096, 6), dtype=torch.bfloat16, device="cuda") if dim_first else (
+                    torch.zeros((3, 6, 4096), dtype=torch.bfloat16, device="cuda").transpose(1, 2)
                 )
                 history = torch.cat((focal, focal[:2])).T.contiguous()
-                state[slot].copy_(history)
-                state[1-slot].copy_(torch.flip(history, (0,)))
+                state[slot+1].copy_(history)
+                state[2-slot].copy_(torch.flip(history, (0,)))
+                # Slot zero is the installed kernel's null block.
+                x = torch.empty_strided(tokens.shape, (6144, 1), dtype=tokens.dtype, device="cuda")
+                x.copy_(tokens)
                 output = causal_conv1d_update(
-                    tokens.to("cuda"), state, weight, None, "silu",
-                    conv_state_indices=torch.arange(len(starts)-1, dtype=torch.int32, device="cuda"),
+                    x, state, weight, None, "silu",
+                    conv_state_indices=torch.arange(1, len(starts), dtype=torch.int32, device="cuda"),
                     num_accepted_tokens=torch.full((len(starts)-1,), accepted, dtype=torch.int32,
                                                    device="cuda"),
                     query_start_loc=torch.tensor(starts, dtype=torch.int32, device="cuda"),
                     max_query_len=4, validate_data=False,
                 )[slot*4:slot*4+4].cpu().contiguous()
-                final_state = state[slot].cpu().contiguous()
+                final_state = state[slot+1].cpu().contiguous()
+                if bool(torch.count_nonzero(state[0])):
+                    raise ValueError("the unused null convolution state was modified")
                 if placement == 0:
                     solo_output, solo_state = output, final_state
                 result.append({"accepted": accepted, "dim_first": dim_first, "placement": placement,
