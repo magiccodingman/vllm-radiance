@@ -39,8 +39,8 @@ into the wrapper's restoration logic.
 The first ai-deploy trial admitted the passive panel after the process
 reported readiness. The replay submission was made after the passive
 receipt. Three full synchronous brackets drained and matched their
-frozen wires. Independent packet grading is pending because the host did
-not recover during the trial. The pilot used a private A14 compiler
+frozen wires. An independent CPU assessment after the failure matched all three
+panels against their archived numerical receipts. The pilot used a private A14 compiler
 artifact copy despite a changed observer build identity. It is evidence
 of interactive submission and wire gating. It cannot establish A15
 same-identity reuse or qualified throughput.
@@ -68,3 +68,15 @@ Future retained sessions use
 to verify an identical launch identity and exact sealed inventory from
 a completed A15 run before copying. The stopped pilot's artifact tree
 is not a candidate seed.
+
+## Resource sampling for the next admitted trial
+
+The [bounded sampler](../../benchmarks/results/20261214-ie026-a15/sample_resident_resources.py)
+starts before research launch and takes timestamped PCI-specific VRAM and
+GTT byte readings plus host CPU, available RAM, swap, pressure and NVMe
+counters. It reads sysfs and procfs and launches no GPU management process
+per sample. Align its timestamps with the existing monotonic startup,
+bracket, idle, teardown and restore marks. End at the exit receipt or the
+fixed sampling duration. Treat per-phase maxima as sampled lower bounds on
+peaks, and attribute allocations using the model loader and runtime pool
+reports rather than inferring ownership from a device-wide counter.
