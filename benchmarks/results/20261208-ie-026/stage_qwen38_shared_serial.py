@@ -8,6 +8,11 @@ from pathlib import Path
 from stage_qwen38_holdout_recurrent import replace
 
 REFERENCE = "110f90090b150ffc80db27fb7374affc2004020ef85a624ac723648b6a73421a"
+COHORTS = (
+    (16, 17, 18),
+    (16, 17, 18, 20, 21, 22),
+    (16, 17, 18, 20, 21, 22, 24, 25, 26),
+)
 OBSERVER = "0fc69afc064925470126f7681190d4be3f3a61cb820c77d4961d3419e9750819"
 
 
@@ -24,7 +29,7 @@ def between(text, begin, end):
 
 
 def stage(candidate, observer, config=None, *, layers=(16, 17, 18)):
-    if layers not in ((16, 17, 18), (16, 17, 18, 20, 21, 22)):
+    if layers not in COHORTS:
         raise ValueError("unsupported held-out GDN cohort")
     if config is not None:
         model = json.loads(config.read_bytes())
