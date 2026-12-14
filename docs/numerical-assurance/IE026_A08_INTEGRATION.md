@@ -1201,3 +1201,22 @@ packed QKVZ replay is the next causal test, with the local output
 projection retained as an independent discriminator if the replay leaves
 that mismatch intact. Raw verifier logits still differ.
 See [the layer-21 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21.json).
+
+Layer-21 packed QKVZ replay compared the same loaded BF16 K2048/N6144
+projection at solo M4 and mixed M8. Focal inputs matched byte for byte
+in all four mixed projection receipts. Stock outputs differed on rows
+0–1 on rank 0 and rows 1 and 3 on rank 1. Replay aligned the focal
+outputs and preserved peer outputs. QKV, convolution, recurrence and
+normalization then matched on both ranks. The untouched output
+projection still differed locally on rows 0–1 on rank 0 and row 2 on
+rank 1. The reduced attention result and exit residual/block still
+differed on row 1, down from three rows in the
+passive trace.
+
+Both stock controls matched byte for byte. The intentional intervention
+changed probe-on logprob hashes and draft counters in two cases. Token
+IDs and text in those wire responses matched the predecessor. Raw
+verifier logits remained unequal. This establishes two separable
+projection discrepancies on the frozen witness. The next check is a
+same-input output projection replay with QKVZ replay carried.
+See [the layer-21 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21-qkvz-replay.json).
