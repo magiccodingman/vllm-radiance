@@ -14,6 +14,24 @@ both ranks. These observations qualify a scoped experimental
 substitution at the measured geometry. They leave general runtime
 adoption and full-logit parity open.
 
+## Cross-site evidence and limits
+
+- At position 15, the [native cohort](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-cohort-native.json)
+  replayed layers 8, 9, 10, 12, 13, and 14 on both ranks.
+  The [combined live cohort](../../benchmarks/results/20261208-ie-026/qwen38-pos15-gdn-cohort-live.json)
+  first differed at decoder layer 16 on both ranks.
+- At held-out position 12, the [combined layer-16 run](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer16-joint.json)
+  matched the decoder through layer 16. The [successor grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-successor.json)
+  isolates the first difference to layer-17 split convolution on both ranks,
+  with matching current QKVZ, history, weights, bias, and effective recurrence
+  entry. Layer 17 still needs raw-operand native replay and an independent
+  convolution-state check. Layer 18 receives already-divergent input.
+
+Use the validated cohort to design and test a common convolution path. Keep
+site admission tied to exact operand geometry, preserve logical convolution
+state, and grade recurrence independently. A matching layer output does not
+establish end-to-end logit parity.
+
 ## Repeat the diagnostic
 
 1. Compare the native Q/K/V split and consumed history fingerprints
