@@ -1803,7 +1803,8 @@ the correctly rounded BF16 reference at four words per rank, with a
 maximum distance of one BF16 word step. Forced M8 differed at six
 words on rank 0 and five on rank 1. Rank 0 retained the eight-step
 maximum observed for stock M8. Direct linear is the better candidate
-to investigate on these operands. This screen has no dispatch,
+to investigate on these operands. It differs from archived stock M4
+on both ranks. This screen has no dispatch,
 latency, live serving, held-out or correctness promotion result for
 either candidate.
 
