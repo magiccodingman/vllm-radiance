@@ -4533,3 +4533,10 @@ restored exact decoder parity through layer 31, including its output
 projection, and preserved peer attention rows on both ranks. The first
 remaining mismatch moved to layer 32. The complete logits still differ.
 The original experimental endpoint passed restoration.
+
+The [layers 32–34 shared serial cohort](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-32-34-live.json)
+matched every measured GDN stage and the decoder through layer 34 on both
+ranks. The verifier wire and traces remained byte-identical to the
+layer-31 causal run. Full-attention layer 35 is the first remaining
+difference, and full logits still differ. The original experimental
+endpoint passed restoration.
