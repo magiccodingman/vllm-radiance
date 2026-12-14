@@ -4934,3 +4934,14 @@ its first row, while its later scores differ. Repeating the same prefix
 request alone would discard the live verifier schedule needed to
 explain the current failure. The next comparison must preserve
 continuous generation and observe the actual accepted-packet row.
+
+The [archived native token-14 row](../../benchmarks/results/20261208-ie-026/qwen38-token14-native-custody.json)
+is context position 26, packet row 1 of positions [25, 26, 27, 28]
+at verifier step 4. Both ranks have equal target input IDs and unequal
+hidden states, raw logits, and top tokens. This places the historical
+witness upstream of response scoring. A separate historical layer trace
+at position 26 found equal layer-zero GDN input projections and logical
+convolution operands, followed by unequal split convolution output.
+Use the four-row position-26 packet as the first comparison for GDN
+substitution, and require that the current run actually admits that
+packet before transferring the archived attribution.
