@@ -214,3 +214,34 @@ without a verifier. The 1/4 versus 3/4 token split cannot be attributed solely t
 the verifier: startup reported 424,991 versus 333,921 GPU KV tokens and
 3.82% versus 1.49% Mamba page padding, despite equal configured block size and
 reported cache LCM. Neither run identifies actual peer slot order.
+
+### Effective cache geometry audit
+
+The two startup logs and installed source from image `fb6af2f468d0`
+resolve what the common LCM concealed.
+
+| Profile | Actual cache-group token block sizes | Scheduler LCM | Reported GPU capacity |
+| --- | --- | ---: | ---: |
+| Target only | 131072, 131072, 131072, 131072, 4, 2176 | 2228224 | 424991 |
+| DFlash2 width three | 131072, 131072, 131072, 131072, 8, 2176, 2176 | 2228224 | 333921 |
+
+The installed `vllm/v1/core/kv_cache_utils.py`
+(`ffac984988ac0d2d250d4536c01bf4344c193130ad702ff2c0f34fde4907a88d`)
+takes the LCM of all group block sizes. Here 4 and 8 both divide 131072,
+and the duplicate 2176 cannot change the LCM. The capacity report derives
+from the actual pool configuration and maximum model length.
+The hybrid sizing path in `vllm/platforms/interface.py`
+(`779498ab318c33701625990b45d4a251cda223d366e0d135fb840d5ca58939fb`)
+can include draft attention sizing and computes Mamba padding from the
+largest declared recurrent spec. The logs do not identify which specific
+layer or state tensor produced the padding difference. The configured
+block size and an equal capacity obtained by adjusting the byte budget
+cannot establish equal group geometry.
+
+For causal replay, hold DFlash2 mode and the installed cache layout fixed.
+Capture the same logical prefix and focal state on the two executions
+before replaying one verifier row alone and under the observed peer
+geometry. Compare host row ownership, actual cache/state indices and
+carried bytes before comparing verifier logits. This separates the
+numerical comparison from the cross-profile allocator difference. Keep
+the target-only peer bracket as an independent negative control.
