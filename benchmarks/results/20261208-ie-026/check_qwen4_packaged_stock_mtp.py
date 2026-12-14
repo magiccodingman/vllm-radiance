@@ -1,7 +1,9 @@
 """Check unmarked stock TP2 native MTP and paired greedy/sampled repeatability."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+from threading import Barrier
 from urllib.request import urlopen
 
 from check_qwen4_packaged_natural import BASE, MODEL, TASKS, digest, request
@@ -129,11 +131,57 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
+def run_stock_peers(root):
+    """Compare solo and paired DFlash2 wires without using certified markers."""
+    fields = ("token_ids", "text", "finish_reason", "logprobs")
+
+    def complete(task, start=None):
+        prompt, _ = TASKS[task]
+        payload = dict(model=MODEL, prompt=prompt, temperature=0, top_p=1, seed=125,
+                       max_tokens=32, ignore_eos=True, logprobs=5, return_token_ids=True)
+        if start is not None:
+            start.wait(10)
+        with request("/v1/completions", payload) as response:
+            choice, = json.load(response)["choices"]
+        if len(choice["token_ids"]) != 32 or choice["finish_reason"] != "length":
+            raise ValueError("Stock peer control returned incomplete generation")
+        return {field: digest(choice[field]) for field in fields}
+
+    cases = {}
+    for wave in ("solo_before", "paired_first", "paired_reversed", "solo_after"):
+        before = counters()
+        tasks = tuple(reversed(TASKS)) if wave == "paired_reversed" else tuple(TASKS)
+        if wave.startswith("paired_"):
+            start = Barrier(len(tasks))
+            with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+                futures = {task: pool.submit(complete, task, start) for task in tasks}
+                answers = {task: future.result() for task, future in futures.items()}
+        else:
+            answers = {task: complete(task) for task in tasks}
+        delta = {key: value - before[key] for key, value in counters().items()}
+        if not delta["drafts"] > 0 or not delta["drafted"] >= delta["accepted"] > 0:
+            raise ValueError("Stock peer control did not exercise DFlash2")
+        cases[wave] = dict(fields=answers, counters=delta)
+    stable = cases["solo_before"] == cases["solo_after"]
+    comparisons = {
+        wave: {task: {field: observed == cases["solo_before"]["fields"][task][field]
+                      for field, observed in hashes.items()}
+               for task, hashes in cases[wave]["fields"].items()}
+        for wave in ("paired_first", "paired_reversed")
+    }
+    with (root / "stock-peer-wire.json").open("x") as stream:
+        json.dump(dict(cases=cases, stable_solo=stable, comparisons=comparisons), stream,
+                  indent=2, allow_nan=False)
+    if not stable:
+        raise ValueError("Solo wires or speculation counters changed across the bracket")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path, nargs="?")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--stock-peers", action="store_true")
     modes.add_argument("--marked-stock-bypass", action="store_true")
     modes.add_argument("--marked-certified-prefill", action="store_true")
     modes.add_argument("--marked-certified-panel", action="store_true")
@@ -143,7 +191,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.projection_probe_site and not args.marked_certified_target_only:
         parser.error("projection probe requires a marked target-only control")
-    if args.marked_certified_target_only:
+    if args.stock_peers:
+        run_stock_peers(args.root)
+    elif args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
                           target_only=True, probe_site=args.projection_probe_site)
     elif args.marked_certified_panel:
