@@ -4568,3 +4568,13 @@ position and pinned TP2 descriptor. The normalization mismatch,
 multi-position scored-wire parity and packaged qualification remain open.
 [Recurrent-stage receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-tail-gdn.json)
 · [Attention and full-logit receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-tail-attention.json)
+
+Both layer-57 traces fingerprint the flattened output of the same
+`self.norm(core_attn_out, z)` call boundary before `out_proj`. The
+captured focal core and gate inputs match. Rank 0 serial and verifier
+normalization fingerprints are `86f1999eee5d09839ebb074b668af0b4246b76ab24564b6c484b197a761da46d`
+and `16f8b911aa07281fcc4a9994ac5fff0fde19b6ad6c781ae015c23ff4e671e011`.
+Rank 1 matches. The hashes establish a difference without measuring its
+magnitude or identifying the dispatched kernel. A focused matched-row
+normalization replay can distinguish shape-dependent arithmetic from
+observer or layout differences before considering a runtime correction.
