@@ -1178,3 +1178,15 @@ logits remained unequal, while sampled focal IDs matched. This isolates
 the cause of the layer-20 residual mismatch on the frozen witness.
 A later exit sweep is needed to bound the remaining divergence.
 See [the output projection replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-gdn20-out-replay.json).
+
+With the layer-20 output replay carried, a wide passive sweep exceeded the
+original capture scope during the probe-on wave and returned HTTP 500.
+The guard restored the endpoint. A three-exit panel at layers 13, 21 and
+24 used the original capture limit and matched the layer-20 replay's
+three wire files byte for byte. Across all eight comparisons, the first
+new surviving mismatch was the layer-21 residual and block output on
+focal rows 1–3, with injection exact. Exit 24 differed on the same rows.
+The layer-20 exit was exact in the preceding replay under those controls.
+Raw verifier logits still differ. The next trace should isolate the first
+difference inside layer 21.
+See [the bounded tail receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-tail.json).
