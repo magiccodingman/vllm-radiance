@@ -4436,3 +4436,11 @@ The [layer-17 native replay](../../benchmarks/results/20261208-ie-026/qwen38-hol
 reproduced the two stock arms and matched every grouped verifier word with
 single-row R4D. The candidate preserved the serial logical next convolution
 state on both ranks. The experimental endpoint passed its restoration checks.
+
+The [layer-17 live convolution grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-live-conv.json)
+preserved the stock wire controls and matched the verifier's convolution output.
+The effective recurrence operands and entry state matched on each rank, but
+the recurrence output differed in 470 and 852 of 3,072 words, and the next
+state differed in 392,383 and 393,136 of 393,216 words. This confirms a
+separate recurrence discrepancy at the same held-out site. Endpoint
+restoration passed.
