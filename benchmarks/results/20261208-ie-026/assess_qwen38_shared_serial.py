@@ -14,7 +14,7 @@ LAYERS = (16, 17, 18)
 POSITION = 12
 
 
-def grade(root, prior, verifier):
+def grade(root, prior, verifier, *, layers=LAYERS, frozen_verifier=None):
     stream = json.loads((root / "restored-stream.json").read_bytes())
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists()
@@ -27,8 +27,16 @@ def grade(root, prior, verifier):
             and all(not any(arm["metrics"].values()) for arm in wire["arms"])
             and all(wire["arms"][i]["matches_stock_wire"] for i in (0, 2))
             and wire["initial_position"] == POSITION - 1, "stock wire controls changed")
+    if frozen_verifier is not None:
+        require((root / "mtp.json").read_bytes() == (frozen_verifier / "mtp.json").read_bytes(),
+                "verifier wire changed")
     reports = []
     for rank in (0, 1):
+        if frozen_verifier is not None:
+            for name in (f"rank{rank}.jsonl", f"layers-rank{rank}.jsonl"):
+                require((root / "capture" / "mtp" / name).read_bytes()
+                        == (frozen_verifier / "capture" / "mtp" / name).read_bytes(),
+                        "frozen verifier trace changed")
         lanes = ((root, "control"), (prior, "control"), (verifier, "mtp"))
         frames = [read_frames(run, mode, rank) for run, mode in lanes]
         steps = [load_steps(run, mode, rank) for run, mode in lanes]
@@ -41,7 +49,7 @@ def grade(root, prior, verifier):
         current, target = (normalized_frame(frames[i][1], POSITION)["layers"] for i in (0, 2))
         require(list(current) == list(target) == list(range(64)), "decoder inventory changed")
         sites = []
-        for layer in LAYERS:
+        for layer in layers:
             control, reference = (rows(run, mode, rank, layer=layer)[1]
                                   for run, mode in (lanes[0], lanes[2]))
             applied = control["states"].get("shared_serial_verify_applied") is True
@@ -60,4 +68,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "prior", "verifier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layers", type=int, nargs="+", default=LAYERS)
+    parser.add_argument("--frozen-verifier", type=Path)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
