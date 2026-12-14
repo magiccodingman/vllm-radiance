@@ -14,7 +14,7 @@ from assess_qwen38_holdout_recurrent import compare, load
 
 def grade(root, reference, layer=2, verifier_ref=None):
     verifier_ref = verifier_ref or reference
-    result = grade_convolution(root, reference, layer=layer, reuse_verifier=layer not in (9, 10, 12, 13, 14),
+    result = grade_convolution(root, reference, layer=layer, reuse_verifier=layer not in (9, 10, 12, 13, 14, 16),
                                verifier_ref=verifier_ref)
     if verifier_ref != reference:
         result["verifier_reference"] = verifier_ref.name
@@ -48,7 +48,7 @@ def grade(root, reference, layer=2, verifier_ref=None):
                                "output": target["input"][0], "residual_exact": True}
                     and row["stages_exact_to_mtp"]["input"], "normalization intervention did not reach the GDN input")
             row["canonical_normalization_verified"] = True
-        if layer in (9, 10, 12, 13, 14):
+        if layer in (9, 10, 12, 13, 14, 16):
             require((root / "mtp.json").read_bytes() == (verifier_ref / "mtp.json").read_bytes(),
                     "paired verifier wire changed")
             verifier = load(root, verifier_ref, "mtp", rank, layer=layer)
@@ -70,6 +70,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "reference"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9, 10, 12, 13, 14), default=2)
+    parser.add_argument("--layer", type=int, choices=(2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16), default=2)
     parser.add_argument("--verifier-ref", type=Path)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
