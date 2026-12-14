@@ -1,0 +1,68 @@
+{
+  "run": "ie026-q38-layer19-observer.NIKhnMCz",
+  "serial_reference": "ie026-q38-shared-serial-live.aQroIOiN",
+  "verifier_reference": "ie026-q38-layer17-operands.vp5BKqaF",
+  "layer": 19,
+  "position": 12,
+  "observer_fidelity": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "8b8272b1628491045ade8af91522b3197787e56438ab9f85f166bdc38e3d1cb1",
+        "mtp": "6c88e17899a3f85cec3a3d07ea1c42695acd84f964ddf534b34a4747313884c8"
+      }
+    },
+    {
+      "rank": 1,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "95736def8e5fb03aa1256d18b045f0efd676c4e2dda7033b08f88a8ae5c408bc",
+        "mtp": "8d5d9abe6b048f7874572b35275cc59efc400a334b2df27467488f45a1af8bb5"
+      }
+    }
+  ]
+}

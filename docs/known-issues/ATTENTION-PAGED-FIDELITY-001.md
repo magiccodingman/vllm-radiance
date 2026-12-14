@@ -63,3 +63,12 @@ request, retain the passive serial reference, and grade with
 `assess_qwen38_holdout_attention_successor.py RUN SERIAL VERIFIER --layer 15 --paged-shadow`.
 The replay establishes an isolated attention result. The live
 focal replacement and downstream full-logit comparisons are separate.
+
+The [layer-19 passive grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer19-attention.json)
+reproduced the same first-difference boundary on both ranks after the
+shared serial GDN route matched through decoder layer 18. Focal QKV
+projection and core inputs matched, as did the logical FP8 cache keys,
+values, and scales. Core outputs differed while both frozen rank traces
+and wires remained exact. This evidence localizes the discrepancy to
+attention core execution. The serial-matched paged shadow still needs
+independent qualification at this site.
