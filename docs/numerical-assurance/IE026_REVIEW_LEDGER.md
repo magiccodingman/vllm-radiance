@@ -4486,3 +4486,9 @@ The [layer-27 causal replay](../../benchmarks/results/20261208-ie-026/qwen38-hol
 preserved peer attention rows and the unmarked controls and restored exact
 serial decoder parity through layer 27 on both ranks. The first mismatch
 moved to layer 28 and full logits still differed. Endpoint restoration passed.
+
+The [layers 28–30 shared serial cohort](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-28-30-live.json)
+matched all measured GDN stages and restored exact decoder parity through
+layer 30 on both ranks. The fresh verifier wire and traces preserved the
+frozen layer-27 result. The first mismatch is full-attention layer 31,
+and full logits still differ. Endpoint restoration passed.
