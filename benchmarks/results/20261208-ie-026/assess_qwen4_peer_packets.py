@@ -51,7 +51,9 @@ for name, wire in zip(('on', 'off-after'), wires[1:], strict=True):
 def assess_gdn(root, packets):
     files = sorted((root / "observer").glob("gdn-rank-*-step-*.json"))
     layer_index = 0
-    if (root / "observer" / "target-gdn-four").is_file():
+    if (root / "observer" / "target-gdn-thirteen").is_file():
+        layer_index = 13
+    elif (root / "observer" / "target-gdn-four").is_file():
         layer_index = 4
     elif (root / "observer" / "target-gdn-two").is_file():
         layer_index = 2
@@ -522,6 +524,8 @@ def assess_target_layers(root, verifier, packets):
         tail_layers = {8, 9, 11, 19, 27, 39}
         if (root / "observer" / "target-hc-projection-family-tail").is_file():
             tail_layers = {8, 9, 10, 11}
+        if (root / "observer" / "target-gdn-thirteen").is_file():
+            tail_layers |= {12, 13}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -563,6 +567,10 @@ def assess_target_layers(root, verifier, packets):
             activation = hc_sites.index("hc4.silu")
             hc_sites = hc_sites[:activation] + ("hc4.down_replayed",) + hc_sites[activation:]
         sites = sites[:index] + hc_sites + sites[index:]
+    if (root / "observer" / "target-gdn-thirteen").is_file():
+        sites += ("layer13.input", "layer13.attention_input", "gdn13.qkv", "gdn13.a",
+                  "gdn13.b", "gdn13.conv", "gdn13.recurrent", "gdn13.z", "gdn13.normalized",
+                  "layer13.attention_result", "layer13.mlp_input", "layer13.mlp_result")
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -787,7 +795,8 @@ def assess_projection_family(root, packets, verifier):
     expected |= {f"{layer}.linear_attn.out_proj.out" for layer in (5, 6, 8)}
     expected |= {"7.self_attn.attn.qkv", "7.self_attn.o_proj.out"}
     if (root / "observer" / "target-projection-family-tail").is_file():
-        for layer in range(9, 40):
+        tail_limit = 16 if (root / "observer" / "target-gdn-thirteen").is_file() else 39
+        for layer in range(9, tail_limit + 1):
             if layer % 4 == 3:
                 expected |= {f"{layer}.self_attn.attn.qkv", f"{layer}.self_attn.o_proj.out"}
             else:

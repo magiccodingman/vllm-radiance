@@ -5,10 +5,13 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--layer-four", "--layer-four-replay"}:
+if len(flags) != len(set(flags)) or set(flags) - {"--layer-four", "--layer-four-replay", "--layer-thirteen"}:
     raise SystemExit("unexpected GDN trace mode")
 layer_four = "--layer-four" in flags
 layer_four_replay = "--layer-four-replay" in flags
+layer_thirteen = "--layer-thirteen" in flags
+if layer_thirteen and not layer_four:
+    raise SystemExit("--layer-thirteen requires --layer-four")
 if layer_four_replay and not layer_four:
     raise SystemExit("--layer-four-replay requires --layer-four")
 raw = source.read_bytes()
@@ -52,16 +55,19 @@ for old, new in anchors.items():
     if code.count(old) != 1:
         raise SystemExit(f"GDN trace anchor mismatch: {old!r}")
     if layer_four:
+        traced_layers = (2, 4, 13) if layer_thirteen else (2, 4)
+        suffixes = tuple(f".layers.{layer}.linear_attn" for layer in traced_layers)
+        site_prefix = '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."\n'
+        if layer_thirteen:
+            site_prefix += '            if self.prefix.endswith(".layers.13.linear_attn"):\n                site_prefix = "gdn13."\n'
         new = new.replace(
             'self.prefix.endswith(".layers.2.linear_attn")',
-            'self.prefix.endswith((".layers.2.linear_attn", ".layers.4.linear_attn"))',
+            f'self.prefix.endswith({suffixes!r})',
         )
         new = new.replace(
             'from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n',
             'from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n'
-            + (
-                '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."\n'
-            ),
+            + site_prefix,
         )
         new = new.replace('observe_target_layer("gdn.', 'observe_target_layer(site_prefix + "')
     code = code.replace(old, new)
@@ -80,6 +86,16 @@ if layer_four_replay:
                     marker="target-gdn-four-replay",
                 )
                 observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)
+""" + anchor)
+if layer_thirteen:
+    anchor = "            projected_states_ba, _ = self.in_proj_ba(hidden_states)\n"
+    if code.count(anchor) != 1:
+        raise SystemExit("unexpected carried projection-family anchor")
+    code = code.replace(anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_projection_family
+
+            projected_states_qkvz = replay_projection_family(
+                self.prefix, "qkvz", hidden_states, projected_states_qkvz
+            )
 """ + anchor)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

@@ -13,6 +13,7 @@ parser.add_argument("--sweep-layer-ten", action="store_true")
 parser.add_argument("--layer-two", action="store_true")
 parser.add_argument("--qsa-three", action="store_true")
 parser.add_argument("--gdn-four", action="store_true")
+parser.add_argument("--gdn-thirteen", action="store_true")
 args = parser.parse_args()
 source, output = args.source, args.output
 sweep, layer_two, qsa_three = args.sweep, args.layer_two, args.qsa_three
@@ -76,6 +77,8 @@ if sweep:
     if code.count(anchor) != 1:
         raise SystemExit("decoder exit anchor mismatch")
     tail_layers = (8, 9, 10, 11) if args.sweep_layer_ten else (8, 9, 11, 19, 27, 39)
+    if args.gdn_thirteen:
+        tail_layers += (12, 13)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
@@ -110,7 +113,7 @@ if layer_two:
     if code.count(anchor) != 1:
         raise SystemExit("decoder attention-mix anchor mismatch")
     code = code.replace(anchor, replacement)
-if qsa_three or args.gdn_four:
+if qsa_three or args.gdn_four or args.gdn_thirteen:
     for needle, insert in (
         ("        attn_hc = self.attn_hyper_connection\n", '            observe_target_layer("layer3.input", hidden_states)\n'),
         ("        if aux_taps is not None:\n", '            observe_target_layer("layer3.attention_input", block_input)\n'),
@@ -125,6 +128,8 @@ if qsa_three or args.gdn_four:
             trace += "        if self.layer_idx == 3:\n" + insert
         if args.gdn_four:
             trace += "        if self.layer_idx == 4:\n" + insert.replace("layer3.", "layer4.")
+        if args.gdn_thirteen:
+            trace += "        if self.layer_idx == 13:\n" + insert.replace("layer3.", "layer13.")
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

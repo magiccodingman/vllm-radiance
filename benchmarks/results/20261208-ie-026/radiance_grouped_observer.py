@@ -282,7 +282,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     root = Path(directory)
     layer_index = 0
-    if (root / "target-gdn-four").is_file():
+    if (root / "target-gdn-thirteen").is_file():
+        layer_index = 13
+    elif (root / "target-gdn-four").is_file():
         layer_index = 4
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
@@ -1137,8 +1139,9 @@ def replay_projection_family(prefix, kind, inputs, output):
         if not directory:
             return output
         root = Path(directory)
+        tail_limit = 16 if (root / "target-gdn-thirteen").is_file() else 39
         attention_tail = (
-            9 <= int(layer) <= 39 and component.startswith(("linear_attn", "self_attn"))
+            9 <= int(layer) <= tail_limit and component.startswith(("linear_attn", "self_attn"))
             and kind in {"qkvz", "qkv", "out"}
             and (root / "target-projection-family-tail").is_file()
         )

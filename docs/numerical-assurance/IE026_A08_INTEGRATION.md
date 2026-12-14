@@ -804,3 +804,22 @@ matched. The first three sampled tokens matched, but raw verifier
 logits still differed. The first attempt hit the unchanged capture cap.
 The retry dropped the distant exit snapshots and retained the
 layer-10/11 discriminator and the full operation panel.
+
+The [layer-thirteen trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-thirteen.json)
+confirmed exact layer-12 exit tensors. The carried family replay
+preserved layer-13 attention input, carried convolution and recurrent
+state, effective QKV, scalar gates, post-convolution, the recurrent
+output and Z. The first remaining difference was rank 1's gated
+normalization at position 50, reproduced in all four rank-1
+comparisons. The reduced attention result and layer-13 residual and
+block output then differed on both ranks at that row. Rank 1's output
+projection replay was ineligible because its normalized operand
+differed. This is a separate normalization boundary from the earlier
+projection arithmetic and deserves a matched checkpoint-backed replay
+of the actual normalization implementation.
+
+The first staging attempt was stopped when a rebuilt GDN observer
+was found to omit the carried QKVZ projection-family hook. It produced
+no accepted evidence. The corrected run required the hook and repeated
+the off controls before grading. All first sampled tokens matched,
+while raw target logits remained different.
