@@ -1,0 +1,75 @@
+"""Extract attributed startup spans from one container's timestamped logs."""
+
+import argparse
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+
+
+MARKERS = {
+    "worker_group_declared": re.compile(r"DP group leader:.*world_size="),
+    "rank_init_logged": re.compile(r"world_size=\d+ rank=\d+ local_rank=\d+"),
+    "model_construction": re.compile(r"Initializing model took ([\d.]+) seconds"),
+    "weights": re.compile(r"Loading weights took ([\d.]+) seconds"),
+    "rank_model_load": re.compile(r"Model loading took [\d.]+ GiB memory and ([\d.]+) seconds"),
+    "engine_profile_cache_warmup": re.compile(
+        r"init engine \(profile, create kv cache, warmup model\) took ([\d.]+) s"
+        r"(?: \(compilation: ([\d.]+) s\))?"
+    ),
+    "http_ready_logged": re.compile(r"Application startup complete\.\s*$"),
+}
+
+
+def timestamp(value):
+    result = datetime.fromisoformat(value)
+    if result.utcoffset() is None:
+        raise ValueError("timestamps must identify their offset")
+    return result
+
+
+def summarize(raw, started, profile):
+    events = {}
+    for line in raw.decode(errors="replace").splitlines():
+        stamp, _, message = line.partition(" ")
+        for name, pattern in MARKERS.items():
+            match = pattern.search(message)
+            if match is None:
+                continue
+            offset = (timestamp(stamp) - started).total_seconds()
+            if offset < 0:
+                continue
+            event = {"since_container_start_s": round(offset, 6)}
+            if match.groups():
+                event["reported_s"] = float(match[1])
+            if name == "engine_profile_cache_warmup" and match[2] is not None:
+                event["compilation_included_s"] = float(match[2])
+            events.setdefault(name, []).append(event)
+    if len(events.get("http_ready_logged", ())) != 1:
+        raise ValueError("select exactly one complete server startup")
+    return {
+        "profile": profile,
+        "container_started_at": started.isoformat(),
+        "log_sha256": hashlib.sha256(raw).hexdigest(),
+        "events": events,
+        "unattributed": [
+            "checkpoint I/O vs deserialization vs upload vs weight transformations",
+            "allocation vs profiling vs warmup inside the bundled engine timer",
+            "GPU active time and cache state",
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("log", type=Path)
+    parser.add_argument("--started-at", required=True, type=timestamp)
+    parser.add_argument("--profile", required=True)
+    args = parser.parse_args()
+    result = summarize(args.log.read_bytes(), args.started_at, args.profile)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

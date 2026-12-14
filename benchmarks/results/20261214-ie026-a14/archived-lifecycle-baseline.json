@@ -1,0 +1,146 @@
+{
+  "source_run": "ie026-qwen4-verifier-gdn28-qkvz.jRM0CY9z",
+  "cache_state": "uncontrolled",
+  "run_boundaries_s": {
+    "startup_to_bracket": 61.328757,
+    "bracket_to_drain": 24.260299,
+    "drain_to_target_exit": 5.388089,
+    "exit_to_restore_start": 0.293959,
+    "restore_start_to_smoke_completion": 83.29505
+  },
+  "startup_profiles": [
+    {
+      "profile": "eager-tp2-qwen4-dflash2",
+      "container_started_at": "2026-12-14T18:09:06.789638+00:00",
+      "log_sha256": "ea83b945a8f929ee0d7ae3f0ab2a21defc97c7a8d7cdbfe9963d264c6681817d",
+      "events": {
+        "worker_group_declared": [
+          {
+            "since_container_start_s": 21.202998
+          }
+        ],
+        "rank_init_logged": [
+          {
+            "since_container_start_s": 25.398972
+          },
+          {
+            "since_container_start_s": 25.400258
+          }
+        ],
+        "model_construction": [
+          {
+            "since_container_start_s": 28.139743,
+            "reported_s": 0.340189
+          },
+          {
+            "since_container_start_s": 41.807099,
+            "reported_s": 0.034689
+          }
+        ],
+        "weights": [
+          {
+            "since_container_start_s": 41.454616,
+            "reported_s": 13.26
+          },
+          {
+            "since_container_start_s": 42.252247,
+            "reported_s": 0.44
+          }
+        ],
+        "rank_model_load": [
+          {
+            "since_container_start_s": 42.569888,
+            "reported_s": 14.83924
+          },
+          {
+            "since_container_start_s": 42.572942,
+            "reported_s": 14.842054
+          }
+        ],
+        "engine_profile_cache_warmup": [
+          {
+            "since_container_start_s": 47.309805,
+            "reported_s": 4.71
+          }
+        ],
+        "http_ready_logged": [
+          {
+            "since_container_start_s": 49.588211
+          }
+        ]
+      },
+      "unattributed": [
+        "checkpoint I/O vs deserialization vs upload vs weight transformations",
+        "allocation vs profiling vs warmup inside the bundled engine timer",
+        "GPU active time and cache state"
+      ]
+    },
+    {
+      "profile": "restored-tp2-qwen4-control",
+      "container_started_at": "2026-12-14T18:10:37.913462+00:00",
+      "log_sha256": "9cc9e296f1bb470ded49531c3aea541a5ae8ade6bfec25448c2cae430ceb719c",
+      "events": {
+        "worker_group_declared": [
+          {
+            "since_container_start_s": 15.742135
+          }
+        ],
+        "rank_init_logged": [
+          {
+            "since_container_start_s": 20.019887
+          },
+          {
+            "since_container_start_s": 20.020797
+          }
+        ],
+        "model_construction": [
+          {
+            "since_container_start_s": 21.860633,
+            "reported_s": 0.290021
+          },
+          {
+            "since_container_start_s": 66.732211,
+            "reported_s": 0.019823
+          }
+        ],
+        "weights": [
+          {
+            "since_container_start_s": 66.61178,
+            "reported_s": 44.71
+          },
+          {
+            "since_container_start_s": 68.462278,
+            "reported_s": 1.7
+          }
+        ],
+        "rank_model_load": [
+          {
+            "since_container_start_s": 68.512664,
+            "reported_s": 46.947599
+          },
+          {
+            "since_container_start_s": 68.549952,
+            "reported_s": 46.981537
+          }
+        ],
+        "engine_profile_cache_warmup": [
+          {
+            "since_container_start_s": 78.199754,
+            "reported_s": 9.61,
+            "compilation_included_s": 0.11
+          }
+        ],
+        "http_ready_logged": [
+          {
+            "since_container_start_s": 79.967399
+          }
+        ]
+      },
+      "unattributed": [
+        "checkpoint I/O vs deserialization vs upload vs weight transformations",
+        "allocation vs profiling vs warmup inside the bundled engine timer",
+        "GPU active time and cache state"
+      ]
+    }
+  ]
+}

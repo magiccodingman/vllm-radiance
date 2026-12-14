@@ -1,0 +1,68 @@
+# IE-026-A14 · Research lifecycle
+
+[Assignment](https://docs.google.com/document/d/1SYeo2zdbXX3gG4Pb36SIKIxtVJBJdt_Th3SvlxQAneE/edit)
+· [Preserved A12 checkpoint](https://drive.google.com/open?id=1qdIhaqBcmS0Z-NX73BFYPKv9INQ0PV7U)
+· [A13 workflow audit](https://drive.google.com/open?id=12k6aZZI-5u9umYnUNqa5OkIG2_NDKCK_)
+
+## Archived startup profile
+
+The last A12 Qwen4 TP2 eager DFlash2 run gives a baseline of
+61.33 seconds from target launch handoff to the bracket, 24.26 seconds
+for the bracket and drain, and 88.98 seconds from drain to restored
+streaming smoke. The target container logged HTTP startup at 49.59
+seconds from Docker start. Each rank reported about 14.84 seconds for
+model load. The bundled engine profiling, KV creation and warmup
+reported 4.71 seconds. The roughly 11.7 seconds between HTTP startup
+and the observed bracket includes health observation, smoke and
+packaged-manifest admission. Those three components have yet to be
+timed separately.
+
+The experimental control took 79.97 seconds from Docker start to
+HTTP startup and 83.30 seconds through final smoke. Its rank model-load
+timers were about 46.95–46.98 seconds and its bundled engine timer was
+9.61 seconds (including 0.11 seconds compilation). These periods
+belong to a different container and profile. Rank timers overlap and
+must never be summed. The archived baseline does not establish cold or
+warm cache state or independent checkpoint read, upload, allocation and
+weight transformation times.
+[Machine-readable baseline](../../benchmarks/results/20261214-ie026-a14/archived-lifecycle-baseline.json)
+· [Startup log extractor](../../benchmarks/results/20261214-ie026-a14/profile_startup.py)
+
+First measure monotonic boundaries around the existing smoke helper
+and in the guarded launcher, without changing readiness criteria.
+Measure successive panels independently of startup and final
+restoration. Maintain separate stages for transition, profile load,
+warmup, request execution, drain and final restoration. Add
+worker-side profiling only where these timers leave a material
+unattributed span.
+
+## First resident-session compatibility boundary
+
+The existing observer is deliberately single use. It retains
+in-process counters, an active packet and per-family arenas. Drain
+sets a process-local latch and writes rank records with exclusive
+creation. Moving files or toggling the capture marker alone cannot
+start another valid panel. Start with two eager panels on the same
+checkpoint, image, runtime, TP degree and cache policy. Use a
+rank-observed panel identity, drain acknowledgments, a quiescent
+transition and per-panel capture roots with explicit empty and stale
+identity controls. Reset all mutable capture state while preserving
+the existing budget and proving both ranks see the same identity.
+Engine allocation identity and request-state correctness still need
+independent checks. Retain the A12 archived controls and keep the
+original endpoint restoration at session exit. Graph capture,
+kernel code changes and model switches require separate admission.
+
+## Surrogate baseline inventory
+
+A read-only scan of the designated model tree found a stored
+Qwen3.5 0.8B BF16 checkpoint. Its config declares
+`Qwen3_5ForConditionalGeneration`, hidden size 1024, 24 decoder layers,
+18 linear-attention layers and six full-attention layers. Its one
+safetensors file is 1,746,942,600 bytes. No matching 2B or 4B config
+was found within the scanned depth of four. No downloads occurred.
+The 0.8B checkpoint can exercise lifecycle and GDN/full-attention
+interfaces. Treat kernel, layout, speculative, cache and descriptor
+coverage as unverified until dispatch and identical-operand comparisons
+establish them. It supplies no Qwen4 HyperConnection, Engram or MXFP4
+coverage.
