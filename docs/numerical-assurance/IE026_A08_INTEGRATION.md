@@ -287,3 +287,21 @@ and an initial convolution window extending beyond the retained history.
 A complete post-update convolution comparison must also include the
 rolling history written by the kernel. State captured by allocator slot
 alone cannot establish which history a request consumed.
+
+The [focal GDN state bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-gdn-focal-entry.json)
+kept the 32 MiB arena guard by gathering one owner at host-computed
+position 49. The earlier all-owner attempt exceeded the guard before
+allocation. Four layer-0 entries were captured per rank. For one mixed
+packet and two solo controls, positions 49–52, input fingerprints and
+accepted offset agreed. The focal owner moved from slot zero to slot
+one. The consumed initial convolution window and recurrent slot bytes
+matched on both ranks for all four comparisons.
+
+The observer-on first paired wave changed both token sequences and draft
+counts from the two identical observer-off waves. The on counts matched
+the earlier packet-only run, so the available evidence does not distinguish
+a capture-induced timing change from another admissible ordering. The
+state comparison is valid within the observed wave only. It cannot
+explain the frozen unobserved pair. Require a deterministic observed
+admission/ordering bracket before using these layer-level bytes to
+attribute a serving difference.
