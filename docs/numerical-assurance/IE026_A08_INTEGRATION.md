@@ -765,3 +765,23 @@ sampled tokens matched, while the raw target logits remained
 different. Both stock off controls passed. The panel measures
 one synthetic eager verifier witness at the admitted geometries.
 It supplies no graph, held-out, cost, or serving-readiness claim.
+
+The [guarded decoder-tail family panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-projection-family-tail.json)
+covered the GDN and QSA projection pairs through layer 39 and
+continued the earlier layer 5–8 HyperConnection controls. It sampled
+decoder exits at layers 0–4, 8, 9, 11, 19, 27 and 39. Of 344 local
+site observations, 42 reproduced a stock difference with exact
+inputs and matched the solo result after replay. Seventy already
+matched and 232 had unequal operands, so those ran stock. Every
+directly observed peer projection row and the two off controls
+matched. No equivalence is claimed at unsampled layer exits.
+
+The exit at layer nine matched. The first differing sampled exit
+was layer eleven at position 52 in all three tuple components.
+Both QSA projections at layer eleven already received different
+operands. The earliest independent difference is therefore still
+open within layers 10–11. Later sampled exits differed across all
+four rows, and raw verifier logits still failed parity despite an
+exact first sampled-token packet. The initial tail attempt hit
+the shared capture cap. The successful retry used fewer exit
+snapshots and retained the entire projection panel and cap.

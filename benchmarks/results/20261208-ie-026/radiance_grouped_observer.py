@@ -1097,7 +1097,8 @@ def substitute_target_projection(inputs, output, *, site, rank, marker, compact=
     result[start:stop].copy_(replacement)
     peer_start = 4 - start
     if compact:
-        if len(_FAMILY_PROJECTION_ROWS) >= 96:
+        tail = (Path(directory) / "target-projection-family-tail").is_file()
+        if len(_FAMILY_PROJECTION_ROWS) >= (220 if tail else 96):
             raise ValueError("Projection-family receipt exceeds its packet limit")
         equal = lambda left, right: (left.view(torch.uint8) == right.view(torch.uint8)).flatten(1).all(1)
         _FAMILY_PROJECTION_ROWS.append((
@@ -1121,13 +1122,21 @@ def substitute_gdn_projection(inputs, output):
     )
 
 def replay_projection_family(prefix, kind, inputs, output):
-    """Carry only known projection families over layers 5–8 on this witness."""
+    """Carry only registered projection families on the synthetic witness."""
     packet = _ACTIVE_PACKET
     if packet is None:
         return output
     _, separator, suffix = prefix.partition(".layers.")
-    if not separator or suffix.partition(".")[0] not in {"5", "6", "7", "8"}:
+    layer, _, component = suffix.partition(".")
+    if not separator or not layer.isdecimal():
         return output
+    if not 5 <= int(layer) <= 8:
+        directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+        if (not 9 <= int(layer) <= 39 or not directory
+                or not (Path(directory) / "target-projection-family-tail").is_file()
+                or not component.startswith(("linear_attn", "self_attn"))
+                or kind not in {"qkvz", "qkv", "out"}):
+            return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],
         marker="target-projection-family", compact=True,

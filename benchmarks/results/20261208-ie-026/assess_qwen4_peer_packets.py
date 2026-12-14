@@ -518,9 +518,11 @@ def assess_target_layers(root, verifier, packets):
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
             raise ValueError("Invalid target layer sweep limit")
+        tail_sample = (root / "observer" / "target-layer-sweep-sample-tail").is_file()
+        exit_layers = [layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in (8, 9, 11, 19, 27, 39))]
         sites += tuple(
             f"exit.{layer:02d}.{name}"
-            for layer in range(sweep_limit) for name in ("residual", "block", "injection")
+            for layer in exit_layers for name in ("residual", "block", "injection")
         )
     qsa_three = (root / "observer" / "target-qsa-three").is_file()
     qsa_substitution = (root / "observer" / "target-qsa-substitution").is_file()
@@ -758,7 +760,8 @@ def assess_target_layers(root, verifier, packets):
             b"".join(path.read_bytes() for path in paths)).hexdigest()
         result["hc_four_down_peer_rows_unchanged"] = True
     if sweep:
-        result["exit_layers_compared"] = sweep_limit
+        result["exit_layers_compared"] = len(exit_layers)
+        result["exit_layer_indices"] = exit_layers
     if substitution:
         result["relocated_physical_cache_packets"] = relocations
         result["remapped_observer_steps"] = step_remaps
@@ -778,6 +781,12 @@ def assess_projection_family(root, packets, verifier):
     }
     expected |= {f"{layer}.linear_attn.out_proj.out" for layer in (5, 6, 8)}
     expected |= {"7.self_attn.attn.qkv", "7.self_attn.o_proj.out"}
+    if (root / "observer" / "target-projection-family-tail").is_file():
+        for layer in range(9, 40):
+            if layer % 4 == 3:
+                expected |= {f"{layer}.self_attn.attn.qkv", f"{layer}.self_attn.o_proj.out"}
+            else:
+                expected |= {f"{layer}.linear_attn.qkvz", f"{layer}.linear_attn.out_proj.out"}
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:
