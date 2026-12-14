@@ -330,3 +330,16 @@ retry tokens changed in both paired orders, and its first verifier
 input packet already differed. Compare that request's prompt-end
 scores before issuing any drafts to distinguish a producer difference
 from a divergence within speculative execution.
+
+The [one-token prompt-end control](../../benchmarks/results/20261208-ie-026/qwen4-packaged-prompt-end-peers.json)
+kept DFlash2 configured and removed the packet and GDN observer mounts.
+Both paired schedules logged two requests and 107 prefill tokens in
+the same iteration. The four solo/paired comparisons matched the emitted
+token, text, returned top-five logprobs and finish reason. All four measured
+wave counter deltas were zero. This bounds the observed difference to
+after the returned prompt-end scores on the one-token route. It leaves
+the full vocabulary distribution, draft features, and the first actual
+proposal unobserved. Compare draft input features and proposal IDs on
+the original 32-token route before attributing the transaction-retry
+difference to verifier arithmetic. A source of divergence can precede
+verification even when the first target token and its returned scores match.
