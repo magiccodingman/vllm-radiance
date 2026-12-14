@@ -5011,3 +5011,15 @@ layer zero. The layer tap alone cannot distinguish convolution,
 recurrent entry and update, gated norm, or the output projection.
 These are separable using the existing stage observers on that same
 single-row decode. Restoration and lease release passed.
+
+The [layer-zero GDN focal replay](../../benchmarks/results/20261208-ie-026/qwen38-serial-gdn-stage-boundary.json)
+passed the frozen wire, raw trace and decoder trace checks. Both ranks
+had exact projected input, gates, convolution entry state and recurrent
+entry state at output token two. The first unequal captured stage was
+the convolution output. The updated convolution state remained exact,
+while the recurrent core output and recurrent exit state differed.
+This distinguishes convolution output arithmetic from a mismatch in
+the stored convolution history. Recurrence received different operands,
+so the run cannot attribute an independent recurrence error. The
+earlier receipt-writer failure was fixed before the successful run.
+Endpoint restoration and lease release passed.
