@@ -4850,3 +4850,13 @@ the original experimental endpoint passed restoration smoke, and the
 exclusive lease was independently reacquired and released. The next
 discriminator is the first operation at layer 32, with the cleared
 attention sites held fixed.
+
+The [layer-32 frontier replay](../../benchmarks/results/20261208-ie-026/qwen38-gdn32-frontier.json)
+extended the serial GDN comparison through layer 32. Both focal rows
+matched at every captured stage on both ranks, including convolution
+carry and recurrent state on entry and exit. The first unequal decoder
+layer is now 33 against this extended serial reference. Adding layer 32
+changes the serial execution path, so the shift does not by itself
+establish a repair for ordinary serving. Raw logits still differ.
+The guarded run exited successfully, the original experimental endpoint
+passed restoration, and the lease was independently released.
