@@ -823,8 +823,14 @@ def assess_target_layers(root, verifier, packets):
 
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+    replay_28 = (root / "observer" / "target-gdn28-qkvz-replay").is_file()
+    if replay_28 and not (trace_gdn_28 and tail_predecessor is not None):
+        raise ValueError("Layer 28 causal replay requires the passive GDN predecessor")
     if tail_predecessor is not None:
-        for name in ("off-before.json", "on.json", "off-after.json"):
+        wire_names = ("off-before.json", "off-after.json") if replay_28 else (
+            "off-before.json", "on.json", "off-after.json",
+        )
+        for name in wire_names:
             if (tail_predecessor / name).read_bytes() != (root / name).read_bytes():
                 raise ValueError(f"Tail sweep changed the predecessor wire at {name}")
         prior_paths = sorted((tail_predecessor / "observer").glob("target-layer-rank-*.json"))
@@ -833,11 +839,17 @@ def assess_target_layers(root, verifier, packets):
             prior_sites = prior["sites"]
             live_sites = row["sites"]
             expected = {name for name in prior_sites if not name.startswith("exit.")}
-            preserved_exits = (26, 27, 28) if trace_layer_28 else (26,)
+            if replay_28:
+                expected = {name for name in expected
+                            if not name.startswith(("gdn28.", "layer28."))
+                            or name == "layer28.attention_input"}
+            preserved_exits = (26, 27) if replay_28 else (26, 27, 28) if trace_layer_28 else (26,)
             expected |= {f"exit.{layer:02d}.{name}" for layer in preserved_exits
                          for name in ("residual", "block", "injection")}
             if any(prior_sites[name] != live_sites.get(name) for name in expected):
                 raise ValueError("Tail sweep changed a predecessor boundary fingerprint")
+            if replay_28:
+                continue
             verifier_name = "target-verifier-rank-{rank}-step-{step:03}.json"
             prior_verifier = json.loads(
                 (tail_predecessor / "observer" / verifier_name.format(**prior)).read_text()
@@ -853,9 +865,12 @@ def assess_target_layers(root, verifier, packets):
                 raise ValueError("Tail sweep changed predecessor verifier arithmetic or accepted IDs")
             sampled_buffer_changes += prior_hashes["sampled_ids"] != live_hashes["sampled_ids"]
         result["tail_predecessor_run"] = tail_predecessor.name
-        result["tail_predecessor_wire_and_common_boundaries_exact"] = True
+        if replay_28:
+            result["tail_predecessor_off_wire_and_upstream_boundaries_exact"] = True
+        else:
+            result["tail_predecessor_wire_and_common_boundaries_exact"] = True
+            result["cross_run_sampled_buffer_digest_changes"] = sampled_buffer_changes
         result["early_exits_recaptured"] = False
-        result["cross_run_sampled_buffer_digest_changes"] = sampled_buffer_changes
     if substitution:
         if len(sys.argv) != (3 + qsa_substitution + qsa_out + layer_four_replay
                              + hc_four + hc_four_down + norm_replay + norm_shadow):
@@ -1089,6 +1104,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("25.linear_attn.qkvz")
     if (root / "observer" / "target-gdn26-qkvz-replay").is_file():
         expected.add("26.linear_attn.qkvz")
+    if (root / "observer" / "target-gdn28-qkvz-replay").is_file():
+        expected.add("28.linear_attn.qkvz")
     if (root / "observer" / "target-gdn26-out-replay").is_file():
         expected.add("26.linear_attn.out_proj.out")
     if (root / "observer" / "target-layer26-shared-gate-up-replay").is_file():

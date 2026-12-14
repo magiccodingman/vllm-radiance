@@ -1551,3 +1551,15 @@ projection difference before recurrence. They leave independent defects
 in subsequent stages untested. The next causal test is the existing
 guarded packed QKVZ replay scoped to layer 28.
 [Layer 28 GDN trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-gdn28.json)
+
+The guarded layer-28 packed BF16 QKVZ replay used identical focal inputs
+on both ranks at M4/M8 and preserved peer rows. The stock packed output
+differed on rows 0 and 3 on rank 0 and rows 1–3 on rank 1. The replay
+cleared all focal differences in QKV, Z, convolution, recurrence, gated
+normalization, reduced attention, the MLP boundary and the layer-28 exit.
+Rank 1 retained local output projection differences on rows 0 and 2,
+which disappeared after reduction for this witness. The three wire files
+matched the passive predecessor. Sampled IDs matched on the traced
+packets, while full raw verifier logits still differed. Advance the
+bounded exit sweep before intervening on the remaining local output.
+[Layer 28 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-gdn28-qkvz-replay.json)
