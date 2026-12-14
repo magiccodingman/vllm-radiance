@@ -4670,3 +4670,21 @@ endpoint passed restoration smoke with verified lease release. The next
 diagnostic boundary is the layer-3 query, logical FP8 cache and attention
 output on the same consecutive histories. Full raw-logit parity and the
 ordinary stock score contract are still open.
+
+The [later layer-three attention receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-attention.json)
+binds the first full-attention difference at positions 13 and 14 to the
+same accepted histories, with exact frozen rank traces and the preceding
+GDN cohort. QKV projection, query and logical FP8 keys and values (including
+scales and cache type) match across serial and verifier on both ranks.
+The stock grouped attention output differs in all four rank-position
+comparisons. The existing paged computation's unused rows match the serial
+attention output exactly in all four. This is a read-only shadow result
+for the later rows. Their native attention, downstream outputs and scores
+were left intact. The original endpoint passed restoration and the lease
+was released. A causal replay can now test emitting those two authenticated
+paged rows while preserving the fourth packet row and the older focal gate.
+
+A clean source archive at `43bb379db7dcc625ba65f70294b022dabcc6ac07` passed
+all 45 local PR gates. The virtual merge with `eb98eb0f` preserved the
+candidate source tree. GitLab's cached !110 head still resolves to
+`dbda86ed`, so hosted exact-head validation remains open.
