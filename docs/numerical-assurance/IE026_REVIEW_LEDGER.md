@@ -4481,3 +4481,8 @@ layer 26 on both ranks. The verifier wire and both raw and decoder captures
 were byte-identical to the frozen layer-23 causal run. The first remaining
 decoder mismatch is full-attention layer 27. Full logits still differ, and
 the original experimental endpoint passed restoration.
+
+The [layer-27 causal replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer27-paged-causal.json)
+preserved peer attention rows and the unmarked controls and restored exact
+serial decoder parity through layer 27 on both ranks. The first mismatch
+moved to layer 28 and full logits still differed. Endpoint restoration passed.
