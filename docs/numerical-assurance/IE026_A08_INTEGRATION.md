@@ -1975,3 +1975,21 @@ effects are still hypotheses. Preserve the frozen bracket, strict
 verifier disposition and existing caps. Avoid interpreting these
 timeouts as evidence about convolution, normalization or device
 dispatch arithmetic.
+
+The preallocated normalization variant
+`ie026-a12-gdn30-norm-prealloc.7kvOPuzi` passed the baseline
+bracket and candidate off-before, then timed out in the on wave
+after 107.04 seconds. It produced no authenticated normalization
+capture. Moving the allocation into the panel preparation did not
+remove the stall. It leaves capture scheduling, stream/collective
+interaction and other effects unresolved. The installed guard and
+wire contract were retained.
+
+The last authenticated live frontier remains exact focal QKV and
+carried entry state with a differing layer-30 attention return.
+The shape-sensitive projection family is established separately.
+Do not repeat the normalization tap unchanged. Any further live
+capture proposal should first validate the no-effect observation
+path on a known successful control under the pinned image, and
+preserve the independent output-projection and normalization
+hypotheses. No serving candidate is qualified.
