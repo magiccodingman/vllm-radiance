@@ -4540,3 +4540,11 @@ ranks. The verifier wire and traces remained byte-identical to the
 layer-31 causal run. Full-attention layer 35 is the first remaining
 difference, and full logits still differ. The original experimental
 endpoint passed restoration.
+
+The [shared focal attention replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-paged-family-35-39.json)
+ran at layers 35 and 39 on both ranks within one marked verifier request.
+It preserved all peer attention rows, both unmarked responses, and the
+verifier counters. The decoder matched serial through layer 35 and first
+differed at layer 36. Layer 39 dispatch was observed with upstream
+divergence present, and its numerical parity remains open. Full logits
+still differ. The original experimental endpoint passed restoration.
