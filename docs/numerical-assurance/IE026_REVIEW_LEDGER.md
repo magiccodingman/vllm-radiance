@@ -4785,3 +4785,14 @@ matches serial exactly. Position 14 remained on the stock attention
 output in this run. The passive verifier wire and full decoder traces
 reproduced the previous run. Full logits still differ at both later
 positions. The experimental endpoint restored and its lease was released.
+
+The [layer-seven and layer-eleven attention receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-attention-pair.json)
+applied the authenticated layer-7 paged result on position 14 and
+preserved the other attention rows. The output projection now matches
+serial on both ranks, and position 14's first decoder difference moves
+to layer 8. Earlier verifier rows remain exact. Position 13 first differs
+at layer 11 with identical QKV, query, logical FP8 cache and scales.
+Stock attention output differs, while the existing paged computation
+matches serial on both ranks in shadow. No position-13 layer-11 output
+was substituted. Both raw-logit comparisons remain open. The isolated
+endpoint was restored and its lease released.
