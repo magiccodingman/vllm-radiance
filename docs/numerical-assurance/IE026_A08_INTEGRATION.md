@@ -1851,3 +1851,20 @@ shards and preserve the two authenticated live witnesses.
 
 [Stock-solo rejection](../../benchmarks/results/20261208-ie-026/qwen4-layer30-stock-solo-wire-rejection.json)
 · [Checkpoint geometry inventory](../../benchmarks/results/20261208-ie-026/qwen4-packed-gdn-family-inventory.json)
+
+A two-rank isolated family screen applied the authenticated layer-29
+activation and peer values to the checkpoint weights of layers 0,
+18, 30 and 38. All eight rank/layer combinations reproduced a stock
+M4/M8 focal difference, with two to eight words changing when the
+batch shape changed. Both M8 placements agreed. Direct linear was
+byte-invariant across each tested geometry. Its error relative to
+correctly rounded BF16 varied from two to seven words per rank/layer.
+On the layer-38 rank-0 panel, the worst distance was nine BF16 word
+steps for direct linear and 31 for stock M4. On both layer-30 panels,
+stock M4 was exact against the reference for these borrowed
+activations, whereas direct linear was not. The result separates
+shape invariance from mathematical fidelity and establishes family
+susceptibility under held-out weights. It cannot establish live
+layer-30 arithmetic because the activations came from layer 29.
+
+[Representative weight-family screen](../../benchmarks/results/20261208-ie-026/qwen4-packed-gdn-family-screen.json)
