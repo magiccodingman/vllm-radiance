@@ -99,3 +99,16 @@ the two certified prefill projections and stock MTP verification for the
 measured request. It does not establish stock-wire parity. The image used
 the same source-mounted admission candidate, with the final packaged
 rebuild still open. Restoration and lease release passed.
+
+The [DFlash2 width-three bracket](../../benchmarks/results/20261208-ie-026/qwen4-marked-certified-dflash.json)
+used the same single-request eager TP2 profile and the pinned FP8 drafter.
+Both marked certified-prefill requests repeated exactly. Both unmarked
+stock requests also repeated exactly. Across the marked and stock arms,
+token IDs, text and finish reason matched while returned logprobs
+differed. Both arms issued 13 drafts and proposed 39 tokens. The stock
+arm accepted 20 and the certified-prefill arm accepted 19. This
+demonstrates repeatable certified prefill with stock DFlash2 verification
+on this fixture, with a measured score and acceptance difference.
+The source-mounted test does not qualify certified verifier arithmetic
+or a rebuilt package. Experimental endpoint restoration and lease
+release passed.
