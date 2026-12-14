@@ -479,8 +479,12 @@ def observe_draft_query(speculator, mode, model_output, candidate_ids, scores):
     owners, selected = _DRAFT_QUERY_BATCH
     width = speculator.num_query_per_req
     if (mode != "NONE" or not 1 <= width <= 8 or len(model_output) != len(owners) * width
-            or candidate_ids.shape != scores.shape or candidate_ids.shape[:2] != (len(owners), 3)):
-        raise ValueError("unexpected first-draft query geometry")
+            or candidate_ids.ndim != 3 or candidate_ids.shape[:2] != (len(owners), 3)
+            or scores.shape != (*candidate_ids.shape, candidate_ids.shape[-1])):
+        raise ValueError(
+            f"unexpected first-draft query geometry: {mode=}, {width=}, "
+            f"output={model_output.shape}, candidates={candidate_ids.shape}, scores={scores.shape}"
+        )
     from torch.distributed import get_rank
 
     key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
