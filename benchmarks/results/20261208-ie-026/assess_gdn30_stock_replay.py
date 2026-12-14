@@ -38,6 +38,27 @@ def frames(root, frontier=False):
     return values
 
 
+def entry_state(root, frame):
+    rank, step, slot = (frame[k] for k in ("rank", "step", "slot"))
+    packet = read(root / "observer" / f"packet-rank-{rank}-step-{step:03}.json")
+    state = read(root / "observer" / f"gdn-rank-{rank}-step-{step:03}.json")
+    row, = state["states"]
+    slots = row["indices"]
+    accepted = row["accepted_tokens"]
+    if (state["rank"] != rank or state["step"] != step or state["layer"] != 30
+            or state["kernel_width"] != 4 or state["owner_slots"] != [slot]
+            or state["owners"] != len(packet["owners"])
+            or state["query_starts"] != packet["query_starts"]
+            or len(slots) != 4 or not 1 <= accepted <= 4
+            or not 0 < slots[0] < state["conv_slots"]
+            or not 0 < slots[accepted - 1] < state["recurrent_slots"]
+            or row["history_window"] != [accepted - 1, accepted + 2]
+            or accepted + 2 > state["history_tokens"]):
+        raise ValueError("invalid layer-30 GDN state owner or read span")
+    return row
+
+
+
 def grade(baseline, trial):
     wire = {wave: sha256((trial / f"{wave}.json").read_bytes()).hexdigest()
             for wave in ("off-before", "on", "off-after")}
@@ -47,6 +68,7 @@ def grade(baseline, trial):
             or (trial / "observer-key").read_bytes() != (baseline / "observer-key").read_bytes()):
         raise ValueError("rejected-wire or frozen control identity failed")
     frontier = (trial / "observer" / "target-gdn30-conv-frontier").is_file()
+    entry = (trial / "observer" / "target-gdn30-entry").is_file()
     previous, live = frames(baseline), frames(trial, frontier)
     if previous.keys() != live.keys():
         raise ValueError("focal packet identity changed")
@@ -83,7 +105,23 @@ def grade(baseline, trial):
             results.append((rank, prior, actual, old_v, new_v, row))
     if family or len(results) != 4 or any(len(solo[rank]) != 2 for rank in (0, 1)):
         raise ValueError("incomplete paired substitution or solo evidence")
-    return {"wire_sha256": wire, "strict_wire_accepted": False, "paired": [
+    entry_comparisons = []
+    if entry:
+        if len(list((trial / "observer").glob("gdn-rank-*-step-*.json"))) != 8:
+            raise ValueError("incomplete focal GDN state inventory")
+        for rank, _, actual, _, _, _ in results:
+            paired = entry_state(trial, actual)
+            for control, _ in solo[rank]:
+                reference = entry_state(trial, control)
+                entry_comparisons.append({
+                    "rank": rank, "solo_step": control["step"], "paired_step": actual["step"],
+                    "accepted": [reference["accepted_tokens"], paired["accepted_tokens"]],
+                    "convolution_history_exact":
+                        reference["convolution_sha256"] == paired["convolution_sha256"],
+                    "recurrent_state_exact": reference["recurrent_sha256"] == paired["recurrent_sha256"],
+                })
+    return {"wire_sha256": wire, "strict_wire_accepted": False,
+            "entry_comparisons": entry_comparisons, "paired": [
         {"rank": rank, "step": actual["step"], "slot": actual["slot"],
          "stock_projection_differing_rows": [i for i, equal in enumerate(row["stock_exact"]) if not equal],
          "changed_boundaries": [site for site in SITES if prior["sites"][site] != actual["sites"][site]],

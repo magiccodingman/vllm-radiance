@@ -290,7 +290,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     root = Path(directory)
     layer_index = 0
-    if (root / "target-gdn-thirteen").is_file():
+    if (root / "target-gdn30-entry").is_file():
+        layer_index = 30
+    elif (root / "target-gdn-thirteen").is_file():
         layer_index = 13
     elif (root / "target-gdn-four").is_file():
         layer_index = 4
