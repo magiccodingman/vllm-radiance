@@ -374,3 +374,20 @@ verified artifact identity. Rebuild into an empty cache when the
 identity changes or the artifact check fails.
 
 [Machine-readable paired receipt](../../benchmarks/results/20261214-ie026-a14/qwen4-fresh-retained-cache.json).
+
+### Known GDN beta precision mechanism at a surrogate geometry
+
+The isolated Qwen3.5 0.8B TP2 descriptor (eight value and key heads per rank,
+head dimension 128) discriminated the established rounded- versus
+unrounded-beta references on two synthetic seeds. The installed native
+packed operator matched the unrounded reference bitwise for both BF16
+outputs, with approximately 7.4e-8 relative L2 in the FP32 next state.
+Rounded-beta next-state error was about 1.79e-3. An initial assertion
+expecting the rounded path failed. The repeat retained both independent
+references and measured the actual operator behavior. This qualifies the
+fixture as a discriminator at this geometry and rejects it as a reproduction
+of the rounded native route. The probe launched no model and used one
+physical ai-deploy R9700. Full-model GDN equivalence and Qwen4 speculative
+parity are outside this surrogate evidence.
+
+[Operator result](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-gdn-beta.json)
