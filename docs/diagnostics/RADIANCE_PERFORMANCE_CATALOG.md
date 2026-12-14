@@ -1835,3 +1835,27 @@ comparison. These measurements cover short research controls and
 limited coexistence. They do not qualify long-context capacity,
 a second model service, or production serving.
 [Compact profile and coexistence receipt](../../benchmarks/results/20261214-ie026-a15/a15-compact-coexistence.json)
+
+### Direct BF16 linear on the layer-29 packed GDN witness
+
+On the pinned gfx1201 image, direct PyTorch linear measured
+18.97–19.01 µs at M4 and 18.82–20.04 µs at M8. The corresponding
+installed stock route measured 44.63–44.73 µs and 53.59–53.79 µs.
+Both routes used the same resident inputs and weights for each
+timing shape. Figures are isolated device-event medians of 11
+batches of 32 operations. The two routes were timed sequentially.
+These numbers measure the packed K2048/N6144 projection only.
+
+Direct linear preserved every focal output word across the archived
+M4/M8 placements, transformed peers in both M8 placements and M6.
+Zeroing a focal input row changed all 6,144 output words for that row
+on both ranks. The direct result differs from historical stock M4
+on both ranks. It differs from the correctly rounded reference by
+four words per rank, each within one BF16 step. No serving throughput,
+graph execution, additional checkpoint, or arbitrary-geometry claim
+follows from this screen. Keep the route opt-in for research until
+those cases and the integrated correctness gates are measured.
+
+[Held-out and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-route-heldout.json)
+· [Screen source](../../benchmarks/results/20261208-ie-026/screen_packed_gdn_routes.py)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
