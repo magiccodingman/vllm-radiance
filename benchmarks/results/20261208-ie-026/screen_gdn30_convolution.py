@@ -6,7 +6,6 @@ from pathlib import Path
 
 import torch
 from safetensors import safe_open
-from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
 from assess_gdn29_packed_reference import PLACEMENTS, error_envelope, load_frame
 from replay_qkvz_family import SECTIONS, checkpoint_weight, differing, sha
@@ -29,7 +28,9 @@ def convolution_weight(checkpoint, rank):
     return result
 
 
-def screen(observer, checkpoint, rank):
+def screen(observer, checkpoint, rank, raw_output=None):
+    from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
+
     packed_weight = checkpoint_weight(checkpoint, rank, 29)
     conv_cpu = convolution_weight(checkpoint, rank)
     weight = conv_cpu.to("cuda")
@@ -79,6 +80,9 @@ def screen(observer, checkpoint, rank):
                     raise ValueError("the unused null convolution state was modified")
                 if placement == 0:
                     solo_output, solo_state = output, final_state
+                    if raw_output is not None and dim_first:
+                        with (raw_output / f"rank-{rank}-accepted-{accepted}.pt").open("xb") as stream:
+                            torch.save(output, stream)
                 result.append({"accepted": accepted, "dim_first": dim_first, "placement": placement,
                                "output_sha256": sha(output), "state_sha256": sha(final_state),
                                "reference_output_mismatch_words": differing(output, oracle),
@@ -91,15 +95,63 @@ def screen(observer, checkpoint, rank):
             "placements": result}
 
 
+def check_rounded_products(observer, checkpoint, rank, receipt, raw_output=None):
+    packed_weight = checkpoint_weight(checkpoint, rank, 29)
+    load_frame(observer, rank, 4, 0, packed_weight)
+    focal = torch.load(observer / f"gdn29-qkvz-rank-{rank}-m4-start0.pt",
+                       map_location="cpu", weights_only=True)["stock"][:, :4096].contiguous()
+    weight = convolution_weight(checkpoint, rank)
+    observed = next(row for row in receipt["ranks"] if row["rank"] == rank)
+    if observed["weight_sha256"] != sha(weight):
+        raise ValueError("stock receipt used another convolution weight")
+    history = torch.cat((focal, focal[:2]))
+    results = {}
+    for accepted in (1, 2, 4):
+        offset = accepted - 1
+        windows = torch.cat((history[offset:offset+3], focal)).unfold(0, 4, 1)
+        product = (windows.float() * weight.float()).to(torch.bfloat16).float()
+        acc = product[..., 0] + product[..., 1]
+        acc = acc + product[..., 2]
+        acc = acc + product[..., 3]
+        direct = (acc / (1 + torch.exp(-acc))).to(torch.bfloat16)
+        exp2 = (acc / (1 + torch.exp2(-acc * 1.4426950408889634))).to(torch.bfloat16)
+        expected = {row["output_sha256"] for row in observed["placements"]
+                    if row["accepted"] == accepted}
+        if len(expected) != 1:
+            raise ValueError("stock output disagrees across tested placements")
+        expected, = expected
+        row = {"stock_sha256": expected, "fp32_exp_exact": sha(direct) == expected,
+               "fp32_exp2_exact": sha(exp2) == expected}
+        if raw_output is not None:
+            native = torch.load(raw_output / f"rank-{rank}-accepted-{accepted}.pt",
+                                map_location="cpu", weights_only=True)
+            if native.shape != (4, 4096) or native.dtype != torch.bfloat16 or sha(native) != expected:
+                raise ValueError("raw native output disagrees with sealed stock receipt")
+            row["rounded_product_fp32_exp"] = {"mismatch_words": differing(native, direct),
+                                               **error_envelope(native, direct)}
+            row["rounded_product_fp32_exp2"] = {"mismatch_words": differing(native, exp2),
+                                                **error_envelope(native, exp2)}
+        results[accepted] = row
+    return {"rank": rank, "rounded_products": results}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
+    parser.add_argument("--stock-receipt", type=Path, help="check rounded-product predictions on CPU")
+    parser.add_argument("--raw-output", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     with torch.inference_mode():
-        print(json.dumps(screen(args.observer, args.checkpoint, args.rank), indent=2))
+        if args.stock_receipt:
+            result = check_rounded_products(args.observer, args.checkpoint, args.rank,
+                                            json.loads(args.stock_receipt.read_text()), args.raw_output)
+        else:
+            result = screen(args.observer, args.checkpoint, args.rank, args.raw_output)
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
