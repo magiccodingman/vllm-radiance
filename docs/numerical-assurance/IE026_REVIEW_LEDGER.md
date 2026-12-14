@@ -4594,3 +4594,23 @@ token agreement from being reported as full scored-wire parity. It does not
 measure the intervened runtime across those windows. A separate bytewise
 comparison verified both entire layer-57 control and verifier wire receipts
 against the frozen tail run.
+
+### Qwen3.8 live scored-wire discriminator
+
+The [guarded score panel](../../benchmarks/results/20261208-ie-026/qwen38-holdout-marked-score-panel.json)
+reproduced the complete archived stock verifier wire and all 116 frozen
+rank traces and attention admission receipts in the marked request. This
+binds the marked request to the combined diagnostic route with all 64
+decoder layers and raw full logits exact at internal position 12 on both
+ranks. In the same request, all four generated IDs matched serial but the
+reported top-five scores differed at output offsets 2, 3 and 4. One draft
+packet proposed and accepted all three tokens, matching the surrounding
+unmarked controls. The unmarked later 24/4 window remains a stock control.
+
+The score divergence includes the output immediately following the
+matched raw-logit position. The next discriminator is to bind raw logits,
+the exact sampler gather/rejection row, and post-log-softmax top-five
+values to the same output token and history before attributing the gap
+to either later model rows or scoring. This result does not establish a
+sampler defect. The watchdog did not fire, the endpoint restored with
+smoke, and the lease was independently reacquired.

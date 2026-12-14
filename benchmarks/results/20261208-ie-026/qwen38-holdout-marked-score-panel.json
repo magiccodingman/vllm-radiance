@@ -1,0 +1,62 @@
+{
+  "run": "ie026-q38-score-panel.ikoHs0VQ",
+  "reference": "ie026-q38-tail40-63.OyBDmtju",
+  "stock_wire_reproduced": true,
+  "frozen_trace_count": 116,
+  "all_decoder_layers_and_full_logits_exact_at_focal_position": 12,
+  "marked_window": {
+    "exact": false,
+    "windows": {
+      "1/4": {
+        "token_ids_exact": true,
+        "score_stream_exact": false,
+        "differing_output_positions_zero_based": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "geometry": "1/4",
+    "request_metrics": {
+      "vllm:spec_decode_num_drafts_total": 1,
+      "vllm:spec_decode_num_draft_tokens_total": 3,
+      "vllm:spec_decode_num_accepted_tokens_total": 3
+    }
+  },
+  "unmarked_panel": {
+    "exact": false,
+    "windows": {
+      "1/1": {
+        "token_ids_exact": true,
+        "score_stream_exact": true,
+        "differing_output_positions_zero_based": []
+      },
+      "1/4": {
+        "token_ids_exact": true,
+        "score_stream_exact": false,
+        "differing_output_positions_zero_based": [
+          2,
+          3,
+          4
+        ]
+      },
+      "24/4": {
+        "token_ids_exact": true,
+        "score_stream_exact": false,
+        "differing_output_positions_zero_based": [
+          25,
+          26,
+          27
+        ]
+      }
+    }
+  },
+  "stream_restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "scored_panel_sha256": "3baf05bdf8b670efbd20106b2ce2ec5b71e083c8f6d9aa235d9329ce6b9b194c"
+}
