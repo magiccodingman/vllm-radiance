@@ -135,3 +135,56 @@ def observe_prefill(batch, graph_mode):
         json.dump(record, f, sort_keys=True)
         f.write("\n")
     _PREFILL_COUNTER += 1
+
+
+_PACKET_LIMIT = 32
+_PACKET_COUNTS = {}
+
+
+def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
+    """Capture bounded device row ownership, without reading cache contents."""
+    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not root or not proposed or not (Path(root) / "packet-enabled").is_file():
+        return
+    step = sum(_PACKET_COUNTS.values())
+    if step >= _PACKET_LIMIT:
+        return
+    owners = tuple(batch.req_ids)
+    if (graph_mode != "NONE" or adaptive or batch.num_admitted_draft_tokens is not None
+            or len(owners) not in (1, 2) or len(owners) != len(set(owners))
+            or not 2 <= batch.num_tokens == batch.num_tokens_after_padding <= 8
+            or any(batch.is_prefilling_np[:len(owners)])):
+        return
+    if _PACKET_COUNTS.get(owners, 0) >= 3:
+        return
+
+    import torch.distributed as dist
+
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+    record = make_record(batch, proposed, graph_mode, adaptive, key)
+    starts = record["query_starts"]
+    rows = record["real_rows"]
+    if starts[0] != 0 or starts[-1] != rows or any(
+        end - start != drafts + 1 or not 0 <= drafts <= 3
+        for start, end, drafts in zip(starts, starts[1:], record["proposed_drafts"])
+    ):
+        return
+    if slot_mappings.ndim != 2 or not 1 <= slot_mappings.shape[0] <= 16:
+        raise ValueError("unexpected verifier cache group mapping")
+    ids = batch.input_ids[:rows].tolist()
+    positions = batch.positions[:rows].tolist()
+    slots = slot_mappings[:, :rows].tolist()
+    if len(ids) != rows or len(positions) != rows or any(len(group) != rows for group in slots):
+        raise ValueError("device packet capture did not cover the observed rows")
+    input_hmac = [
+        hmac.new(key, json.dumps(ids[start:end]).encode(), hashlib.sha256).hexdigest()
+        for start, end in zip(starts, starts[1:])
+    ]
+    record.update(rank=dist.get_rank(), step=step, positions=positions,
+                  input_hmac=input_hmac, cache_slots=slots)
+    with (Path(root) / f"packet-rank-{record['rank']}-step-{step:03}.json").open("x") as f:
+        json.dump(record, f, sort_keys=True)
+        f.write("\n")
+    _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
