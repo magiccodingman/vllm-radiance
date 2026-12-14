@@ -1886,3 +1886,18 @@ internal comparison needs to separate A/B, convolution and carried
 state from the gated normalization and output projection.
 
 [Pinned rejected replay causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-stock-solo-causal.json)
+
+The bounded A/B and convolution observer run
+`ie026-a12-gdn30-frontier.Iesibibb` matched its baseline bracket
+and candidate off-before. The candidate on request timed out after
+106.96 seconds and produced no authenticated frontier drain. This is
+the second layer-30 observer variant to stall, after the earlier raw
+operand capture variant. The pinned replay without these extra taps
+drained successfully. Host memory pressure remained low and the
+kernel journal showed no matching GPU fault or reset. There is
+insufficient evidence to assign this to the driver, a collective
+or a particular new capture. Exclude the attempt from numerical
+qualification. Do not repeat identical live instrumentation. First
+test the projection and capture mechanism in isolation, then isolate
+A/B and convolution observation independently if live fidelity can
+be established.
