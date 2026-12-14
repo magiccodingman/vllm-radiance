@@ -113,3 +113,34 @@ only. Keep the two sequence slots, batched token and block geometry,
 draft width, output lengths and all frozen controls. Use a separate
 fresh artifact identity and compare measured device allocations and
 exact packets before considering any additional resident worker.
+
+## Eight-panel physical qualification
+
+The first clean A15 scale session ran eight separately submitted
+passive/replay brackets after fresh compiler initialization. Every panel
+passed the independent archived wire, packet, decoder, verifier and
+projection comparison. It exited 0, stopped the research container,
+restored the original image and streaming, and released the lease.
+
+The session took 437.57 seconds, or 54.70 seconds per valid bracket and
+65.82 validated brackets/hour. This includes 78.74 seconds of verified
+restoration and 6.37 seconds of measured submission idle across the run.
+Lifecycle excluding requests and drain averaged 28.84 seconds per
+bracket. The end-to-end 30–36 second directional band remains a separate
+target. The eight-panel result is one physical run and a 3.31x
+throughput comparison against the 181-second representative separate
+lifecycle, not an inference TPS claim.
+
+Fresh target HTTP initialization took 109.86 seconds from Docker
+startup. Target weights took 12.56 seconds, drafter loading 0.40
+seconds, and the bundled engine profile, KV allocation and warmup
+51.05 seconds. Rank model-load logs reported 12.12 GiB per rank.
+Device sample maxima were about 16.76 GiB at startup and 16.78 GiB
+during brackets on both cards. Restoring the original profile reached
+about 24.46 GiB per GPU. The minimum host availability over the
+sampled restoration was about 42.73 GiB, and sampled swap free did
+not decrease. These are device-wide sampled maxima and runtime
+allocator reports with different boundaries, so do not subtract them
+to assign precise per-module usage.
+
+[Eight-panel timings, resource samples and correctness receipt](../../benchmarks/results/20261214-ie026-a15/a15-eight-fresh.json)
