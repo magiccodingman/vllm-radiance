@@ -4492,3 +4492,20 @@ matched all measured GDN stages and restored exact decoder parity through
 layer 30 on both ranks. The fresh verifier wire and traces preserved the
 frozen layer-27 result. The first mismatch is full-attention layer 31,
 and full logits still differ. Endpoint restoration passed.
+
+### Upstream batch-invariance applicability check
+
+Upstream currently lists its validated Qwen3.5 and Qwen3.6 GDN batch-invariance
+configurations as CUDA-only. The Qwen4 launch report separately demonstrates
+rollout-to-trainer parity on GB200 with native MTP-3, BF16 weights, NVFP4 KV,
+and an FP8 QSA indexer. These results offer comparison designs. Neither measures
+the Radiance dual-gfx1201 FP8 paged-attention witness.
+[Batch-invariance docs](https://github.com/vllm-project/vllm/blob/main/docs/features/batch_invariance.md)
+· [Qwen4 report](https://github.com/vllm-project/vllm-project.github.io/blob/main/_posts/2026-12-04-qwen4-35b-a3b.md)
+
+The Qwen3.6 report in [vLLM #62851](https://github.com/vllm-project/vllm/issues/62851)
+identifies ordinary gate-row selection separately from prefill-versus-decode
+recurrence arithmetic. Its local opt-in runs prefill/recompute through tokenwise
+recurrence and is relevant to the grouped-prefill producer investigation.
+The position-12 full-attention discrepancy was measured with equal query and
+cache fingerprints, so this GDN report supplies a separate discriminator.
