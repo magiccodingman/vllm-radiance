@@ -131,8 +131,8 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
-def run_stock_peers(root):
-    """Compare solo and paired DFlash2 wires without using certified markers."""
+def run_stock_peers(root, *, target_only=False):
+    """Compare solo and paired stock wires without using certified markers."""
     fields = ("token_ids", "text", "finish_reason", "logprobs")
 
     def complete(task, start=None):
@@ -159,7 +159,12 @@ def run_stock_peers(root):
         else:
             answers = {task: complete(task) for task in tasks}
         delta = {key: value - before[key] for key, value in counters().items()}
-        if not delta["drafts"] > 0 or not delta["drafted"] >= delta["accepted"] > 0:
+        if target_only:
+            if any(delta.values()):
+                raise ValueError("Target-only peer control issued speculative drafts")
+        elif not delta["drafted"] >= max(delta["accepted"], delta["drafts"]) > 0 or not (
+            delta["drafts"] > 0 and delta["accepted"] > 0
+        ):
             raise ValueError("Stock peer control did not exercise DFlash2")
         cases[wave] = dict(fields=answers, counters=delta)
     stable = cases["solo_before"] == cases["solo_after"]
@@ -182,6 +187,7 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path, nargs="?")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--stock-peers", action="store_true")
+    modes.add_argument("--stock-target-only-peers", action="store_true")
     modes.add_argument("--marked-stock-bypass", action="store_true")
     modes.add_argument("--marked-certified-prefill", action="store_true")
     modes.add_argument("--marked-certified-panel", action="store_true")
@@ -191,8 +197,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.projection_probe_site and not args.marked_certified_target_only:
         parser.error("projection probe requires a marked target-only control")
-    if args.stock_peers:
-        run_stock_peers(args.root)
+    if args.stock_peers or args.stock_target_only_peers:
+        run_stock_peers(args.root, target_only=args.stock_target_only_peers)
     elif args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
                           target_only=True, probe_site=args.projection_probe_site)
