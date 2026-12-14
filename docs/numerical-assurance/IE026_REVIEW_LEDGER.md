@@ -4578,3 +4578,9 @@ Rank 1 matches. The hashes establish a difference without measuring its
 magnitude or identifying the dispatched kernel. A focused matched-row
 normalization replay can distinguish shape-dependent arithmetic from
 observer or layout differences before considering a runtime correction.
+
+### Qwen3.8 held-out layer 57 gated-normalization replay
+
+Run `ie026-q38-norm57.SLP74z8L` retained the tail replay's two frozen wire receipts and every rank trace byte for byte. The diagnostic captured position 12 without substituting its result into the model. A single-token call used the original gated norm and the focal 24 × 128 BF16 core and gate values. Their hashes and the weight hashes matched between serial and grouped modes on each rank. Rank 0 grouped stock differed from serial by one of 3,072 BF16 words (absolute difference 0.00006103515625). Applying the same single-token geometry to either operand capture reproduced the serial stock result exactly. Rank 1 matched in all comparisons. This isolates a geometry-sensitive intermediate. The earlier matched projections and full logits stayed exact on this witness. Device kernel and accumulation order were not identified, and no runtime repair was applied.
+
+The guarded run exited zero, restored the original endpoint with chat, reasoning, tool and streaming smoke, and released its lease. Machine-readable receipt: `benchmarks/results/20261208-ie-026/qwen38-holdout-norm57.json`. See [IE-026-R68](https://docs.google.com/document/d/1KJ-wPcEfKG123lwBzy7R7-6lm71PrjcmvSIbdUNrLvs/edit) for the full-decoder milestone. Follow-up scope is independently held-out scored positions and combined packaged qualification; the one-word result alone does not justify changing the serving norm.
