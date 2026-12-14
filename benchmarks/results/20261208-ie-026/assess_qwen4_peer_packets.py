@@ -1000,6 +1000,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("22.linear_attn.qkvz")
     if (root / "observer" / "target-qsa23-qkv-replay").is_file():
         expected.add("23.self_attn.attn.qkv")
+    if (root / "observer" / "target-qsa23-out-replay").is_file():
+        expected.add("23.self_attn.o_proj.out")
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:

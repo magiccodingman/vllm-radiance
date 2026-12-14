@@ -1393,3 +1393,17 @@ byte. The intervention changed the probe-on wire and raw verifier
 logits remained unequal. This isolates an independent output projection
 discrepancy for a same-input replay with packed QKV carried.
 See [the layer-23 QKV replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23-qkv-replay.json).
+
+Layer-23 QSA output replay used stock solo M4 at mixed M8 on the same
+loaded BF16 K2048/N2048 projection, with packed QKV alignment carried.
+All focal inputs matched. Stock local outputs differed on rows 0–1
+on rank 0 and rows 1–3 on rank 1 in both mixed packets. Replay matched
+all focal rows and preserved peer outputs. The reduced result, MLP
+input, and every sampled exit through layer 23 then matched in all
+eight comparisons. The passive taps still saw the original stock QKV
+and local output discrepancies before replacement. The two stock
+controls matched byte for byte. The intervention changed the probe-on
+wire, and raw verifier logits still differed while captured sampled
+IDs matched. The next sweep should sample beyond exit 23 under the
+combined controls.
+See [the layer-23 output replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23-out-replay.json).
