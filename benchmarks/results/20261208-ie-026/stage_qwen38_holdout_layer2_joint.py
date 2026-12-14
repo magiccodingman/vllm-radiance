@@ -12,6 +12,8 @@ from stage_qwen38_holdout_recurrent import replace
 
 
 SOURCES = {
+    17: ("61d608078b2785ce893e386fc2342b6c499e006d488fe624fd91b39154e6fc6f",
+         (0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17)),
     16: ("0d9d369320938407bac9bc09964e74ea2d4daeffe516691639947bc7f34874ba",
          (0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14)),
     14: ("e347a454962f98734ad9781744d5b26badf14b5b33083085b9e0aa88eaef2760",
@@ -50,11 +52,12 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
         13: serial / "layer13-live-grade.json" if serial else None,
         14: serial / "layer14-live-grade.json" if serial else None,
         16: serial / "layer16-live-grade.json" if serial else None,
+        17: serial / "layer17-live-grade.json" if serial else None,
     }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
-    if layer in (9, 10, 12, 13, 14, 16):
-        frozen_name = state["stock_run"] if layer in (9, 12, 16) else state["verifier_reference"]
+    if layer in (9, 10, 12, 13, 14, 16, 17):
+        frozen_name = state["stock_run"] if layer in (9, 12, 16, 17) else state["verifier_reference"]
         if verifier.resolve() != serial.resolve() or frozen_name != frozen.name:
             raise ValueError("wrong paired verifier")
         captures = {row["rank"]: row["verifier_recurrence_capture_sha256"] for row in state["ranks"]}
