@@ -1154,7 +1154,11 @@ def replay_projection_family(prefix, kind, inputs, output):
             and kind in {"down", "up"}
             and (root / "target-hc-projection-family-tail").is_file()
         )
-        if not (attention_tail or hc_tail):
+        gdn18_qkvz = (
+            suffix == "18.linear_attn" and kind == "qkvz"
+            and (root / "target-gdn18-qkvz-replay").is_file()
+        )
+        if not (attention_tail or hc_tail or gdn18_qkvz):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],

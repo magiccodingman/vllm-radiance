@@ -1051,3 +1051,22 @@ at layer 18 before investigating recurrence. The trace did not establish
 the projection's actual kernel dispatch or a repair. It also did not
 measure the rank-local output projection and its TP reduction separately.
 See [the GDN stage receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-gdn.json).
+
+A descriptor-scoped layer-18 packed QKVZ replay used the same-wave stock
+solo M4 reference. The focal input was byte-identical at mixed M8 for both
+ranks in both observed mixed packets. The BF16 projection was K2048/N6144
+per rank. Stock differed on four focal output rows on rank 0 and one on
+rank 1. Substitution matched every focal output row and preserved all peer
+outputs at the projection. All eight comparisons then matched through
+layer-18 normalization, attention result, MLP input, and exit residual.
+The earliest remaining decoder-exit mismatch was the layer-18 MLP block,
+on focal row 1 on both ranks.
+
+Both off-control wire results remained exact. Probe-on token IDs, text and
+logprob hashes changed for the affected response in two cases, with the
+accepted-token counter moving from 38 to 37 in one case. The captured
+focal verifier sampled IDs agreed across matched packets, but raw target
+logits still diverged in all eight comparisons. This is causal evidence
+for the QKVZ mismatch on the frozen witness. Kernel dispatch, a scalable
+repair, and integrated correctness remain unqualified.
+See [the replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-qkvz-replay.json).

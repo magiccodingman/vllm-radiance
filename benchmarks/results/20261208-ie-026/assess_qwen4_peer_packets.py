@@ -831,14 +831,20 @@ def assess_target_layers(root, verifier, packets):
         result["gdn_norm_peer_rows_unchanged"] = True
         if norm_shadow:
             shadow_baseline = Path(sys.argv[9])
-            if any(json.loads((shadow_baseline / filename).read_text()) != wire
-                   for filename, wire in zip(("off-before.json", "on.json", "off-after.json"), wires, strict=True)):
+            shadow_wires = ("off-before.json", "on.json", "off-after.json")
+            shadow_matches = {
+                filename: json.loads((shadow_baseline / filename).read_text()) == wire
+                for filename, wire in zip(shadow_wires, wires, strict=True)
+            }
+            gdn18_apply = (root / "observer" / "target-gdn18-qkvz-replay").is_file()
+            if not all(match for name, match in shadow_matches.items()
+                       if not gdn18_apply or name != "on.json"):
                 raise ValueError("Native shadow changed the verified replay's wire or counters")
             baseline_norm = sorted((shadow_baseline / "observer").glob("gdn-norm-rank-*.json"))
             reference_weights = {json.loads(path.read_text())["weight_sha256"] for path in baseline_norm}
             if reference_weights != {row["weight_sha256"] for row in norm_rows}:
                 raise ValueError("GDN native shadow did not retain the qualified checkpoint weight")
-            result["gdn_native_shadow_wire_exact"] = True
+            result["gdn_native_shadow_wire_exact"] = all(shadow_matches.values())
             result["gdn_native_shadow_baseline_run"] = shadow_baseline.name
             records_by_step = {row["step"]: row for row in norm_rows}
             shadow_comparisons = []
@@ -916,6 +922,8 @@ def assess_projection_family(root, packets, verifier):
             f"{layer}.{boundary}_hyper_connection.input_mix_weight_up.{operation}"
             for layer in range(9, 12) for boundary in ("attn", "mlp") for operation in ("down", "up")
         }
+    if (root / "observer" / "target-gdn18-qkvz-replay").is_file():
+        expected.add("18.linear_attn.qkvz")
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:
