@@ -36,13 +36,13 @@ APPLY = '''
                         serial, grouped = target["stages"], sweep_rows[pos]
                         a, b = serial["core"], grouped["core"]
                         row = packet.index(pos)
-                        shadow = fingerprints(result.reshape_as(output), [row])
-                        b["paged_shadow"] = shadow
+                        shadow_digest = fingerprints(result.reshape_as(output), [row])
+                        b["paged_shadow"] = shadow_digest
                         b["candidate_checks"] = {
                             "serial_qkv_exact": serial["qkv"] == grouped["qkv"],
                             "serial_query_exact": a["inputs"][0] == b["inputs"][0],
                             "serial_cache_exact": a["logical_cache"] == b["logical_cache"],
-                            "serial_paged_exact": a["output"] == shadow,
+                            "serial_paged_exact": a["output"] == shadow_digest,
                         }
                         votes.append(sweep_open[pos] and all(b["candidate_checks"].values()))
                     vote = torch.tensor(votes, dtype=torch.int32, device=output.device)
