@@ -21,9 +21,14 @@ flags retain the checkpoint settings.
    Flash-Next and broader Phase II scoped to their existing review gates.
 
 The [A08 inventory](IE026_A08_INTEGRATION.md) gives the current admission
-limits. Four grouped verifier rows remain unsupported by the existing
-certificate. Archive compatibility, independent arithmetic, speculative
-parity and task quality have separate acceptance gates.
+limits. The experimental packaged image admits a contiguous eager
+verifier packet of up to three drafts for one marked owner under the
+explicit stock-verifier bypass. Its verifier arithmetic is stock, and
+that bypass still rejects multi-owner packets. The fixed-admission
+bracket exercised stock multi-owner packets and verified diagnostic wire
+fidelity. It did not expand marked admission. Archive compatibility,
+independent arithmetic, speculative parity and task quality have separate
+acceptance gates.
 
 ## First observation boundary
 
