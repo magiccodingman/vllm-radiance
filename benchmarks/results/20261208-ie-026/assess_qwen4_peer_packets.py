@@ -257,6 +257,7 @@ def assess_draft_query(root):
         "mlp_conv", "mlp_projected", "layer_output",
     )
     projected_sites = (first_sites[0], "input_rmsnorm", "coefficient_projection", *first_sites[1:])
+    scaled_sites = (*projected_sites[:2], "quantized_coefficient_input", *projected_sites[2:])
     for path in layer_files:
         row = json.loads(path.read_text())
         key = row["rank"], row["owner"]
@@ -268,12 +269,25 @@ def assess_draft_query(root):
         if (key in layer_frames or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
                 or (not coarse and names not in (
                     (*first_sites, *("layer_output",) * 4), (*projected_sites, *("layer_output",) * 4),
+                    (*scaled_sites, *("layer_output",) * 4),
                 ))):
             raise ValueError("Draft layer snapshot boundaries or query ownership differ")
         detailed_layer_frames &= not coarse
         layer_frames[key] = hashes
     if layer_files and set(layer_frames) != set(records):
         raise ValueError("Draft layer comparison is missing a query owner")
+    scaled_mm = {}
+    scaled_mm_files = sorted((root / "observer").glob("draft-scaled-mm-rank-*.json"))
+    for path in scaled_mm_files:
+        row = json.loads(path.read_text())
+        for owner in row["owners"]:
+            key = row["rank"], owner
+            if (key in scaled_mm or key not in layer_frames
+                    or row["dispatch"] not in {"wvSplitKQ", "torch._scaled_mm"}):
+                raise ValueError("Invalid observed coefficient scaled-MM call")
+            scaled_mm[key] = row
+    if scaled_mm_files and set(scaled_mm) != set(records):
+        raise ValueError("Coefficient projection is missing a focal query owner")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -310,6 +324,18 @@ def assess_draft_query(root):
                 comparisons[-1]["first_different_draft_layer_site"] = next(
                     (site for site, exact in equal.items() if not exact), None
                 )
+            if scaled_mm:
+                a, b = scaled_mm[key], scaled_mm[peer_key]
+                comparisons[-1]["scaled_mm"] = dict(
+                    stock_dispatch=[a["dispatch"], b["dispatch"]],
+                    physical_activation_rows=[a["activation_shape"][0], b["activation_shape"][0]],
+                    activation_scales=[a["activation_scale"], b["activation_scale"]],
+                    weight_binding_equal=all(a[field] == b[field] for field in
+                                             ("weight_binding", "weight_shape", "weight_stride", "weight_scale")),
+                    quantized_input_equal=next(
+                        exact for site, exact in equal.items() if site.endswith("/quantized_coefficient_input")
+                    ),
+                )
     result = dict(receipts=len(records), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if context:
@@ -323,6 +349,9 @@ def assess_draft_query(root):
         result["detailed_first_layer"] = detailed_layer_frames
         result["layer_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in layer_files)).hexdigest()
+    if scaled_mm:
+        result["scaled_mm_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in scaled_mm_files)).hexdigest()
     return result
 
 

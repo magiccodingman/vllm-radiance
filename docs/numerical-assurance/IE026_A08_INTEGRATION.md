@@ -446,3 +446,20 @@ shape and bias guards, with `torch._scaled_mm` as the fallback.
 The source branch is a test lead. Capture physical M, quantized
 activations, activation/weight scales, and dispatch to distinguish
 batch-dependent quantization from arithmetic or reduction ordering.
+
+The [actual scaled-MM dispatch bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-coefficient-dispatch.json)
+preserved observer-off/on/off responses and counters. The solo coefficient
+call used four physical rows and `wvSplitKQ`. The paired call used eight
+and `torch._scaled_mm`. Both ranks retained the same local weight and
+weight-scale binding across their comparisons. The 49-token request
+had equal normalized BF16 inputs but a changed dynamic per-tensor
+activation scale (0.00844029058 solo, 0.01081194170 paired) and different
+FP8 activation bytes in all eight comparisons. The 58-token control
+kept scale 0.01081194170, identical quantized bytes and identical
+coefficient output across those same dispatches before its separate
+attention divergence. The transaction-retry difference starts before
+scaled MM. Batch-wide scaling can legitimately change a row's FP8
+representation when a peer has a larger magnitude. A matched operand
+replay should independently vary the scale and the kernel while
+preserving stock anchors. This bracket does not quantify each effect
+on the generated proposal or choose a production quantization contract.
