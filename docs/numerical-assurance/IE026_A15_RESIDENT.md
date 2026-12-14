@@ -178,3 +178,18 @@ startup has sped up. Bypassing readiness or assuming both full
 profiles fit concurrently is outside this result.
 
 [Sixteen-panel timing, artifact seed, resource and correctness receipt](../../benchmarks/results/20261214-ie026-a15/a15-sixteen-retained.json)
+
+The 78.45-second sixteen-panel restoration took 74.60 seconds from
+Docker startup to HTTP readiness on the original experimental image.
+Its ranked model-load timers were both about 47.13 seconds
+(19.23 GiB reported each), while the engine profile, KV creation and
+warmup bundle reported 9.53 seconds, including 0.11 for compilation.
+Process launch, readiness detection and required smoke/stream together
+account for only the remaining 3.85 seconds outside the observed
+Docker-start-to-HTTP interval. Faster HTTP polling cannot materially
+reduce a roughly 78-second restore. Keeping the original profile
+resident alongside the full research profile would require roughly
+44 GB per GPU based on separately observed peak samples, exceeding the
+34.21 GB physical budget. The measured safe route is to amortize
+restoration across compatible research panels and keep the exact
+health/streaming contract.

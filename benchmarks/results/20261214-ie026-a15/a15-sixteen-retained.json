@@ -1159,7 +1159,7 @@
         "submission_idle_s": 1.407460737,
         "admission_and_staging_s": 0.010343524,
         "bracket_and_transition_s": 24.760318221,
-        "post_drain_receipt_s": 0.000028599
+        "post_drain_receipt_s": 2.8599e-05
       },
       {
         "panel": 2,
@@ -1167,7 +1167,7 @@
         "submission_idle_s": 1.251054198,
         "admission_and_staging_s": 0.010199347,
         "bracket_and_transition_s": 24.612713026,
-        "post_drain_receipt_s": 0.000034229
+        "post_drain_receipt_s": 3.4229e-05
       },
       {
         "panel": 3,
@@ -1175,7 +1175,7 @@
         "submission_idle_s": 1.405552039,
         "admission_and_staging_s": 0.004574762,
         "bracket_and_transition_s": 24.742101594,
-        "post_drain_receipt_s": 0.000031889
+        "post_drain_receipt_s": 3.1889e-05
       },
       {
         "panel": 4,
@@ -1183,7 +1183,7 @@
         "submission_idle_s": 1.278411544,
         "admission_and_staging_s": 0.005758832,
         "bracket_and_transition_s": 24.86331012,
-        "post_drain_receipt_s": 0.000035
+        "post_drain_receipt_s": 3.5e-05
       },
       {
         "panel": 5,
@@ -1191,7 +1191,7 @@
         "submission_idle_s": 1.150785658,
         "admission_and_staging_s": 0.004753218,
         "bracket_and_transition_s": 24.869887203,
-        "post_drain_receipt_s": 0.00002718
+        "post_drain_receipt_s": 2.718e-05
       },
       {
         "panel": 6,
@@ -1199,7 +1199,7 @@
         "submission_idle_s": 1.143138371,
         "admission_and_staging_s": 0.004654131,
         "bracket_and_transition_s": 24.747849052,
-        "post_drain_receipt_s": 0.00002699
+        "post_drain_receipt_s": 2.699e-05
       },
       {
         "panel": 7,
@@ -1207,7 +1207,7 @@
         "submission_idle_s": 1.267494921,
         "admission_and_staging_s": 0.004381086,
         "bracket_and_transition_s": 24.781736247,
-        "post_drain_receipt_s": 0.000027149
+        "post_drain_receipt_s": 2.7149e-05
       },
       {
         "panel": 8,
@@ -1215,7 +1215,7 @@
         "submission_idle_s": 1.231868047,
         "admission_and_staging_s": 0.004275677,
         "bracket_and_transition_s": 24.761253574,
-        "post_drain_receipt_s": 0.00002643
+        "post_drain_receipt_s": 2.643e-05
       },
       {
         "panel": 9,
@@ -1223,7 +1223,7 @@
         "submission_idle_s": 1.26937006,
         "admission_and_staging_s": 0.004328806,
         "bracket_and_transition_s": 25.077482228,
-        "post_drain_receipt_s": 0.00002827
+        "post_drain_receipt_s": 2.827e-05
       },
       {
         "panel": 10,
@@ -1231,7 +1231,7 @@
         "submission_idle_s": 0.939742663,
         "admission_and_staging_s": 0.004616472,
         "bracket_and_transition_s": 24.890778454,
-        "post_drain_receipt_s": 0.00002908
+        "post_drain_receipt_s": 2.908e-05
       },
       {
         "panel": 11,
@@ -1239,7 +1239,7 @@
         "submission_idle_s": 1.142381516,
         "admission_and_staging_s": 0.00405995,
         "bracket_and_transition_s": 24.816552258,
-        "post_drain_receipt_s": 0.000036059
+        "post_drain_receipt_s": 3.6059e-05
       },
       {
         "panel": 12,
@@ -1247,7 +1247,7 @@
         "submission_idle_s": 1.216511727,
         "admission_and_staging_s": 0.004816477,
         "bracket_and_transition_s": 24.882789978,
-        "post_drain_receipt_s": 0.000027569
+        "post_drain_receipt_s": 2.7569e-05
       },
       {
         "panel": 13,
@@ -1255,7 +1255,7 @@
         "submission_idle_s": 1.156440135,
         "admission_and_staging_s": 0.004478453,
         "bracket_and_transition_s": 24.76707225,
-        "post_drain_receipt_s": 0.000029589
+        "post_drain_receipt_s": 2.9589e-05
       },
       {
         "panel": 14,
@@ -1263,7 +1263,7 @@
         "submission_idle_s": 1.282413705,
         "admission_and_staging_s": 0.004300186,
         "bracket_and_transition_s": 24.735999733,
-        "post_drain_receipt_s": 0.00002773
+        "post_drain_receipt_s": 2.773e-05
       },
       {
         "panel": 15,
@@ -1271,7 +1271,7 @@
         "submission_idle_s": 1.312469208,
         "admission_and_staging_s": 0.005313999,
         "bracket_and_transition_s": 25.216526737,
-        "post_drain_receipt_s": 0.000029209
+        "post_drain_receipt_s": 2.9209e-05
       },
       {
         "panel": 16,
@@ -1279,7 +1279,7 @@
         "submission_idle_s": 0.851987631,
         "admission_and_staging_s": 0.004795427,
         "bracket_and_transition_s": 24.830857724,
-        "post_drain_receipt_s": 0.00003193
+        "post_drain_receipt_s": 3.193e-05
       }
     ],
     "submission_idle_total_s": 19.30708216,
@@ -1410,5 +1410,67 @@
       "GPU active time and cache state"
     ]
   },
-  "restored_health_image_and_lease_verified": true
+  "restored_health_image_and_lease_verified": true,
+  "restoration_startup_attribution": {
+    "profile": "original-experimental-restoration",
+    "container_started_at": "2026-12-14T20:35:34.004839+00:00",
+    "log_sha256": "f462b719ce28c74d2933a8346944a73d0430fffb13a5e622cf783bb2bfec282f",
+    "events": {
+      "rank_init_logged": [
+        {
+          "since_container_start_s": 14.564605
+        },
+        {
+          "since_container_start_s": 14.565048
+        }
+      ],
+      "model_construction": [
+        {
+          "since_container_start_s": 16.403674,
+          "reported_s": 0.29687
+        },
+        {
+          "since_container_start_s": 61.059965,
+          "reported_s": 0.018394
+        }
+      ],
+      "weights": [
+        {
+          "since_container_start_s": 60.943882,
+          "reported_s": 44.51
+        },
+        {
+          "since_container_start_s": 63.186412,
+          "reported_s": 2.09
+        }
+      ],
+      "rank_model_load": [
+        {
+          "since_container_start_s": 63.227216,
+          "reported_s": 47.12681
+        },
+        {
+          "since_container_start_s": 63.228394,
+          "reported_s": 47.128322
+        }
+      ],
+      "engine_profile_cache_warmup": [
+        {
+          "since_container_start_s": 72.809452,
+          "reported_s": 9.53,
+          "compilation_included_s": 0.11
+        }
+      ],
+      "http_ready_logged": [
+        {
+          "since_container_start_s": 74.59924
+        }
+      ]
+    },
+    "unattributed": [
+      "checkpoint I/O vs deserialization vs upload vs weight transformations",
+      "allocation vs profiling vs warmup inside the bundled engine timer",
+      "GPU active time and cache state"
+    ]
+  }
 }
