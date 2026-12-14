@@ -82,7 +82,9 @@ def run_marked_bypass(root, *, certified=False):
         if (len(choice["token_ids"]) != 32 or choice["finish_reason"] != "length"
                 or not delta["drafts"] > 0 or not delta["drafted"] >= delta["accepted"] > 0):
             raise ValueError("Marked stock test did not supply complete speculative evidence")
-        cases[arm] = {"wire_sha256": digest([choice[field] for field in fields]), "counters": delta}
+        cases[arm] = {"wire_sha256": digest([choice[field] for field in fields]),
+                      "field_sha256": {field: digest(choice[field]) for field in fields},
+                      "counters": delta}
     receipts = [
         json.loads(line)
         for rank in (0, 1)
@@ -106,6 +108,9 @@ def run_marked_bypass(root, *, certified=False):
         json.dump(dict(cases=cases, stock_repeats_exact=stock_repeats,
                        marked_repeats_exact=marked_repeats,
                        marked_exact_stock=marked_exact_stock,
+                       marked_fields_equal_stock={field: cases["marked"]["field_sha256"][field]
+                                                  == cases["before"]["field_sha256"][field]
+                                                  for field in fields},
                        marked_prefill_expected_mode=all_owned, projection_receipts=receipts), stream, indent=2)
     if not stock_repeats or not marked_repeats or not all_owned:
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
