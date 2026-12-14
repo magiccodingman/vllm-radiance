@@ -13,6 +13,8 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^benchmarks/results/20261214-ie026-a14/(?:run_resident_panels|test_resident_rejected_drain)\.py$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a15/(?:interactive_resident|test_interactive_resident|sample_resident_resources|test_sample_resident_resources)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:run_qwen4_cache_pair\.sh|test_qwen4_cache_inventory\.py)$'
@@ -183,6 +185,14 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: qwen4-resident-rejected-drain-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261214-ie026-a14/test_resident_rejected_drain.py
+  automatic: true
+  ci: true
+  description: Retain explicitly pinned final diagnostic evidence without passing the frozen wire gate.
 - id: qwen4-resident-resource-sampling-cpu
   class: contract
   hardware: cpu
