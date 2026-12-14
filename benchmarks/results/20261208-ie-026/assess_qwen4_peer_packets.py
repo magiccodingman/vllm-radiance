@@ -601,6 +601,11 @@ def assess_target_layers(root, verifier, packets):
             "layer18.attention_input", "gdn18.qkv", "gdn18.a", "gdn18.b",
             "gdn18.conv", "gdn18.recurrent", "gdn18.z", "gdn18.normalized",
         )
+    if (root / "observer" / "target-layer-eighteen-mlp").is_file():
+        sites += (
+            "mlp18.experts_input", "mlp18.router_logits",
+            "mlp18.shared_output", "mlp18.experts_output",
+        )
     records = {}
     for path in files:
         row = json.loads(path.read_text())

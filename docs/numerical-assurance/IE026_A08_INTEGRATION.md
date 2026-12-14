@@ -1070,3 +1070,17 @@ logits still diverged in all eight comparisons. This is causal evidence
 for the QKVZ mismatch on the frozen witness. Kernel dispatch, a scalable
 repair, and integrated correctness remain unqualified.
 See [the replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-qkvz-replay.json).
+
+The layer-18 MLP trace retained the QKVZ intervention and reproduced all
+three of its wire files byte for byte. Expert input and router logits
+were exact on both ranks in all eight comparisons. The shared expert
+module output differed on focal row 1 on rank 1 only. The fused expert
+module output differed on row 1 on both ranks, as did the decoder block
+output. This rules out a mismatch in the observed router logits for
+this witness. The fused module output can include shared computation
+and reduction; this trace cannot credit a separate routed kernel fault.
+The next discriminator is to split the shared expert into gate/up, gated
+activation, down and final gate, and observe the routed output before
+shared addition or TP reduction where the installed runner exposes it.
+Raw verifier logits remain unequal.
+See [the MLP receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-mlp.json).
