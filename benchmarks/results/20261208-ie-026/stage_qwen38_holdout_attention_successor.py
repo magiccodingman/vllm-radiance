@@ -42,16 +42,21 @@ LAYER27_PINS = {
     "mtp": "5fe01e61c9d0e48ea1d571718a372c7a3552b18e269f51b0d0cab5d937c233a3",
 }
 
+LAYER31_PINS = {
+    "control": "4fc81fcdea914ab355b149dd16d71ef6a6c090d4a8b6724a1648abbcc5f0b177",
+    "mtp": "35b80ec83a0091d3e2a147d270b9bc48db6c09db8281a3690405e4e5046bc2a2",
+}
+
 
 def stage(source, role, layer=7, *, paged_shadow=False):
-    if paged_shadow and (layer not in (15, 19, 23, 27) or role != "mtp"):
+    if paged_shadow and (layer not in (15, 19, 23, 27, 31) or role != "mtp"):
         raise ValueError("Paged shadow requires the held-out verifier")
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS, 19: LAYER19_PINS, 23: LAYER23_PINS, 27: LAYER27_PINS}[layer][role]:
+    if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS, 19: LAYER19_PINS, 23: LAYER23_PINS, 27: LAYER27_PINS, 31: LAYER31_PINS}[layer][role]:
         raise ValueError("held-out successor attention source drifted")
     cache = CACHE_HOOK.replace("17 + n", "12 + n").replace("range(18, end + 1)", "range(13, end + 1)")
     cache = cache.replace("length=18", "length=13").replace(":18", ":13")
-    if role == "control" or (layer in (15, 19, 23, 27) and not paged_shadow):
+    if role == "control" or (layer in (15, 19, 23, 27, 31) and not paged_shadow):
         start = cache.index("                            query =")
         end = cache.index('                            stages[site]["cache"]')
         cache = cache[:start] + cache[end:cache.index('                            stages[site]["paged"]')]
@@ -64,7 +69,8 @@ def stage(source, role, layer=7, *, paged_shadow=False):
     function = {7: "observe_successor_attention", 11: "observe_layer_eleven_attention",
                 15: "observe_layer_fifteen_attention", 19: "observe_layer_nineteen_attention",
                 23: "observe_layer_twenty_three_attention",
-                27: "observe_layer_twenty_seven_attention"}[layer]
+                27: "observe_layer_twenty_seven_attention",
+                31: "observe_layer_thirty_one_attention"}[layer]
     helper = f"\ndef {function}(runner, stack, packet, role, rank, folder):\n"
     helper += indent(dedent(hooks), "    ")
     registration = f'''            if step == 1:
@@ -81,6 +87,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
-    parser.add_argument("--layer", type=int, choices=(7, 11, 15, 19, 23, 27), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 11, 15, 19, 23, 27, 31), default=7)
     parser.add_argument("--paged-shadow", action="store_true")
     print(stage(**vars(parser.parse_args())), end="")
