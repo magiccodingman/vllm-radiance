@@ -1021,8 +1021,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
         return
-    if site.startswith("gdn30.") and not (Path(directory) / "target-gdn30-passive").is_file():
-        return
+    if site.startswith("gdn30."):
+        if not (Path(directory) / "target-gdn30-passive").is_file():
+            return
+        if (Path(directory) / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
+            return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
     if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (

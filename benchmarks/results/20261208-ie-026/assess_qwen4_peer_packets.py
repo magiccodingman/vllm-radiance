@@ -21,6 +21,9 @@ replay_gdn29 = (root / "observer" / "target-gdn29-qkvz-replay").is_file()
 trace_exit30_after_gdn29 = (root / "observer" / "target-resident-exit30-after-gdn29").is_file()
 trace_layer30 = (root / "observer" / "target-resident-layer30-boundary").is_file()
 trace_gdn30 = (root / "observer" / "target-gdn30-passive").is_file()
+gdn30_projection_only = (root / "observer" / "target-gdn30-projection-only").is_file()
+if gdn30_projection_only and not trace_gdn30:
+    raise ValueError("GDN 30 projection-only mode requires the passive trace")
 if trace_gdn30 and not trace_layer30:
     raise ValueError("GDN 30 trace requires the layer-30 boundary receipts")
 if trace_layer30 and not trace_exit30_after_gdn29:
@@ -737,7 +740,9 @@ def assess_target_layers(root, verifier, packets):
         "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",
     )) if trace_gdn29 else ()
     sites += gdn29_sites
-    if trace_gdn30:
+    if gdn30_projection_only:
+        sites += ("gdn30.qkv",)
+    elif trace_gdn30:
         sites += tuple(f"gdn30.{stage}" for stage in (
             "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",
         ))
