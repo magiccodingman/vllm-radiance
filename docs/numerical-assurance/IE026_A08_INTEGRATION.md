@@ -1161,3 +1161,20 @@ same-input layer-20 output projection replay, preserving the QKV
 difference as a separate regression lead. No kernel or scalable repair
 was established.
 See [the layer-20 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-gdn20.json).
+
+Layer-20 output projection replay used the stock solo M4 result on the
+same loaded projection at mixed M8 (BF16 K2048/N2048 per rank). Focal inputs
+were byte-identical, and rank 0 reproduced the prior stock difference on
+row 1 in both mixed packets. Rank 1 stock matched. Replacement matched
+solo on all focal rows with peer outputs unchanged. The reduced output,
+attention result and every sampled exit through layer 20 matched in all
+eight comparisons. The passive taps still saw the independent QKV
+difference and the original rank-0 local projection mismatch before
+substitution.
+
+The two stock controls matched byte for byte. Probe-on token IDs, text,
+logprobs and acceptance counts changed in affected cases. Raw verifier
+logits remained unequal, while sampled focal IDs matched. This isolates
+the cause of the layer-20 residual mismatch on the frozen witness.
+A later exit sweep is needed to bound the remaining divergence.
+See [the output projection replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-gdn20-out-replay.json).

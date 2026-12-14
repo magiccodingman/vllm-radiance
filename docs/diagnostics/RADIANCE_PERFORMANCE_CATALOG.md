@@ -1717,3 +1717,18 @@ The precise-sigmoid FP32 timing lead therefore remains restricted
 to its earlier authentic fixture. Fused FP64 is the passing wider
 reference for this sigmoid layout and still needs live evaluation
 and matched cost at the broader geometries.
+
+The same fused FP64 comparator was installed as an explicit experimental
+callable in `cab70855`. On one ai-deploy R9700 it matched all 1,015,808
+reference words across the isolated M4/8/16/32/64 verification panel,
+including eager versus graph, relocation and restoration. A derivative
+serving image also exercised the installed callable at the admitted
+layer-13 site and reproduced the prior apply bracket there. The verifier
+still diverged downstream. The earlier M4/M8 timing remains the cost
+evidence. The install and live receipts establish implementation identity
+and correctness scope without a new throughput measurement. Reproduce the
+installed panel with the registered `qwen4-gdn-fp64-norm-experimental` gate
+and the authenticated fixture digest in the
+[installed receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed.json).
+The [live receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed-live.json)
+records the exact integration image and complete verifier scope.
