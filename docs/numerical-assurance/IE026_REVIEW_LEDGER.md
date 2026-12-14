@@ -4957,3 +4957,16 @@ current serving attribution open. The next useful control records the
 unmarked and marked responses in the same process and retains their
 diff even when the gate fails. The endpoint passed restoration and the
 lease was released.
+
+The [same-process native observer bracket](../../benchmarks/results/20261208-ie-026/qwen38-natural-observer-bracket.json)
+found exact equality between the marked request and both unmarked
+requests, including token IDs and returned logprobs. The difference
+from the separately launched stock MTP run was already present in the
+unmarked brackets. It starts at token 29 for IDs and at token one for
+returned logprobs. The strict external-baseline gate still failed and
+the original service passed restoration. This rules out an effect of
+activating the request marker on this workload. The two launch
+configurations have different source mounts, so it does not establish
+equivalence between those containers. Use the same-process controls
+for observer fidelity and pin the runtime mounts independently when
+making externally comparable claims.
