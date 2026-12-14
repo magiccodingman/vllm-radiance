@@ -74,58 +74,64 @@ def verify_ack(observer, number):
             raise ValueError(f"wrong resident panel/rank acknowledgment: {data}")
 
 
+def run_panel(root, number, predecessor, log):
+    """Execute and drain one already-admitted, frozen bracket."""
+    control = root / "observer"
+    identity = control / "resident-panel"
+    observer = control / f"panel-{number}"
+    panel = root / f"panel-{number}"
+    panel.mkdir(exist_ok=False)
+    (panel / "observer").symlink_to(observer, target_is_directory=True)
+    (panel / "target").symlink_to(root / "target", target_is_directory=True)
+    (panel / "observer-key").symlink_to(root / "observer-key")
+    with stage(log, number, "transition"):
+        require_idle()
+        if not (observer / "packet-prepare").is_file():
+            raise ValueError("resident panel lacks its sealed preparation marker")
+        pending = control / "resident-panel.pending"
+        with pending.open("x") as stream:
+            stream.write(f"{number}\n")
+        pending.replace(identity)
+        tick()
+        require_idle()
+        verify_ack(observer, number)
+    for wave in WAVES:
+        marker = observer / "packet-enabled"
+        with stage(log, number, wave):
+            require_idle()
+            if wave == "on":
+                marker.touch(exist_ok=False)
+            try:
+                subprocess.run(
+                    [sys.executable, root / "gate/check_qwen4_packaged_stock_mtp.py",
+                     panel, "--stock-peers", "--admission-dir", root / "admission"],
+                    check=True, timeout=300,
+                )
+            finally:
+                marker.unlink(missing_ok=True)
+            current = panel / f"{wave}.json"
+            (panel / "stock-peer-wire.json").rename(current)
+            if current.read_bytes() != (predecessor / current.name).read_bytes():
+                raise ValueError(f"resident panel {number} changed its frozen {wave} wire")
+    with stage(log, number, "drain"):
+        require_idle()
+        (observer / "packet-drain").touch(exist_ok=False)
+        result = tick()
+        (panel / "drain-response.json").write_text(json.dumps(result) + "\n")
+        require_idle()
+        for rank in (0, 1):
+            if not (observer / f"packet-rank-{rank}-step-000.json").is_file():
+                raise ValueError(f"resident panel {number} did not drain rank {rank}")
+    return panel
+
+
 def run(root, predecessors, log):
     if not 1 <= len(predecessors) <= 4:
         raise ValueError("resident session requires one to four sealed panels")
-    control = root / "observer"
-    identity = control / "resident-panel"
-    if identity.exists():
+    if (root / "observer" / "resident-panel").exists():
         raise ValueError("resident session already started")
     for number, predecessor in enumerate(predecessors, start=1):
-        observer = control / f"panel-{number}"
-        panel = root / f"panel-{number}"
-        panel.mkdir(exist_ok=False)
-        (panel / "observer").symlink_to(observer, target_is_directory=True)
-        (panel / "target").symlink_to(root / "target", target_is_directory=True)
-        (panel / "observer-key").symlink_to(root / "observer-key")
-        with stage(log, number, "transition"):
-            require_idle()
-            if not (observer / "packet-prepare").is_file():
-                raise ValueError("resident panel lacks its sealed preparation marker")
-            pending = control / "resident-panel.pending"
-            with pending.open("x") as stream:
-                stream.write(f"{number}\n")
-            pending.replace(identity)
-            tick()
-            require_idle()
-            verify_ack(observer, number)
-        for wave in WAVES:
-            marker = observer / "packet-enabled"
-            with stage(log, number, wave):
-                require_idle()
-                if wave == "on":
-                    marker.touch(exist_ok=False)
-                try:
-                    subprocess.run(
-                        [sys.executable, root / "gate/check_qwen4_packaged_stock_mtp.py",
-                         panel, "--stock-peers", "--admission-dir", root / "admission"],
-                        check=True, timeout=300,
-                    )
-                finally:
-                    marker.unlink(missing_ok=True)
-                current = panel / f"{wave}.json"
-                (panel / "stock-peer-wire.json").rename(current)
-                if current.read_bytes() != (predecessor / current.name).read_bytes():
-                    raise ValueError(f"resident panel {number} changed its frozen {wave} wire")
-        with stage(log, number, "drain"):
-            require_idle()
-            (observer / "packet-drain").touch(exist_ok=False)
-            result = tick()
-            (panel / "drain-response.json").write_text(json.dumps(result) + "\n")
-            require_idle()
-            for rank in (0, 1):
-                if not (observer / f"packet-rank-{rank}-step-000.json").is_file():
-                    raise ValueError(f"resident panel {number} did not drain rank {rank}")
+        run_panel(root, number, predecessor, log)
 
 
 def main():
