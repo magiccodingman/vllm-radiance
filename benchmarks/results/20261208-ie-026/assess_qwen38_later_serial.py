@@ -1,4 +1,4 @@
-"""Grade the native serial layer-zero route on consecutive accepted rows."""
+"""Grade the native serial GDN cohort on consecutive accepted rows."""
 
 import argparse
 import json
@@ -14,7 +14,8 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def grade(root, frozen):
+def grade(root, frozen, layers=(0,)):
+    require(layers in ((0,), (0, 1, 2)), "unknown later serial cohort")
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     stream = read(root / "restored-stream.json")
@@ -42,46 +43,49 @@ def grade(root, frozen):
             relative = Path("capture/mtp") / name
             require((root / relative).read_bytes() == (frozen / relative).read_bytes(),
                     "passive verifier trace changed")
-        serial, verifier = (rows(root, mode, rank) for mode in MODES)
-        stock = rows(frozen, "mtp", rank)
-        packet = verifier[1]
-        after_packet = packet["states"]["later_packet_exit"]
-        require(packet["positions"] == [12, 13, 14, 15] and after_packet["accepted"] == [1]
-                and len(after_packet["recurrent_slots"]) == 4,
-                "verifier recurrent write inventory changed")
-        require(packet["rows"] == stock[1]["rows"]
-                and {key: value for key, value in packet["states"].items()
-                     if key != "later_packet_exit"} == stock[1]["states"],
-                "passive layer-zero verifier trace changed")
-        for item in current[2:]:
-            pos = item["context_position"]
-            (target,) = (frame for frame in serial.values() if frame["positions"] == [pos])
-            require(target["states"]["shared_serial_verify_applied"],
-                    "later single-row route did not execute")
-            entry = target["states"]["serial_verify"]
-            final = target["states"]["later_serial_exit"]
-            left, right = (selected_sites(frame, pos) for frame in (target, packet))
-            require(all(stage in left and stage in right for stage in STAGES)
-                    and left["convolution_operands"] == right["convolution_operands"],
-                    "later convolution changed operands or trace inventory")
-            stages = {stage: left[stage] == right[stage] for stage in STAGES}
-            index = packet["positions"].index(pos)
-            require(entry["conv_columns"] == final["conv_columns"] == 3
-                    and entry["accepted"] == final["accepted"] == [1]
-                    and len(entry["recurrent_slots"]) == len(final["recurrent_slots"]) == 1,
-                    "later native serial state layout changed")
-            result.append({
-                **item, "rank": rank, "stages_exact": stages,
-                "logical_history_published_exact": (
-                    final["conv_slot"] == selected_sites(packet, pos + 1)["convolution_operands"][0]
-                ),
-                "recurrent_entry_exact": (
-                    entry["recurrent_slots"][0] == after_packet["recurrent_slots"][index - 1]
-                ),
-                "recurrent_exit_exact": (
-                    final["recurrent_slots"][0] == after_packet["recurrent_slots"][index]
-                ),
-            })
+        for layer in layers:
+            serial, verifier = (rows(root, mode, rank, layer=layer) for mode in MODES)
+            stock = rows(frozen, "mtp", rank, layer=layer)
+            packet = verifier[1]
+            after_packet = packet["states"]["later_packet_exit"]
+            require(packet["positions"] == [12, 13, 14, 15] and after_packet["accepted"] == [1]
+                    and len(after_packet["recurrent_slots"]) == 4,
+                    "verifier recurrent write inventory changed")
+            require(packet["rows"] == stock[1]["rows"]
+                    and {key: value for key, value in packet["states"].items()
+                         if key != "later_packet_exit"} == stock[1]["states"],
+                    f"passive layer-{layer} verifier trace changed")
+            for item in current[2:]:
+                pos = item["context_position"]
+                (target,) = (frame for frame in serial.values() if frame["positions"] == [pos])
+                require(target["states"]["shared_serial_verify_applied"],
+                        "later single-row route did not execute")
+                entry = target["states"]["serial_verify"]
+                final = target["states"]["later_serial_exit"]
+                left, right = (selected_sites(frame, pos) for frame in (target, packet))
+                require(all(stage in left and stage in right for stage in STAGES),
+                        "later convolution trace inventory changed")
+                operands_exact = left["convolution_operands"] == right["convolution_operands"]
+                require(layer != 0 or operands_exact, "layer-zero convolution operands changed")
+                stages = {stage: left[stage] == right[stage] for stage in STAGES}
+                index = packet["positions"].index(pos)
+                require(entry["conv_columns"] == final["conv_columns"] == 3
+                        and entry["accepted"] == final["accepted"] == [1]
+                        and len(entry["recurrent_slots"]) == len(final["recurrent_slots"]) == 1,
+                        "later native serial state layout changed")
+                result.append({
+                    **item, "rank": rank, "layer": layer, "stages_exact": stages,
+                    "convolution_operands_exact": operands_exact,
+                    "logical_history_published_exact": (
+                        final["conv_slot"] == selected_sites(packet, pos + 1)["convolution_operands"][0]
+                    ),
+                    "recurrent_entry_exact": (
+                        entry["recurrent_slots"][0] == after_packet["recurrent_slots"][index - 1]
+                    ),
+                    "recurrent_exit_exact": (
+                        final["recurrent_slots"][0] == after_packet["recurrent_slots"][index]
+                    ),
+                })
     return {"run": root.name, "reference": frozen.name,
             "restored_stream": stream, "later_rows": result}
 
@@ -90,4 +94,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
-    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
+    parser.add_argument("--layers", nargs="+", type=int, default=[0])
+    args = parser.parse_args()
+    print(json.dumps(grade(args.root, args.frozen, tuple(args.layers)), indent=2))

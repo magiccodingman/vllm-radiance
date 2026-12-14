@@ -4658,3 +4658,15 @@ endpoint passed restoration smoke and the GPU lease was independently
 reacquired. This is a consecutive-row state and output check for the
 diagnostic route, without a change to the serving defaults or the
 ordinary serial score contract.
+
+The [three-layer consecutive-row cohort](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-serial-cohort.json)
+reused the same native serial GDN route at layers 0, 1 and 2. All 12
+rank/layer/position comparisons matched every measured GDN stage, logical
+convolution history publication and recurrent state entry and exit.
+The first unequal decoder output is layer 3, the first full-attention
+layer, at both positions on both ranks. The verifier wire, native traces
+and prior paged intervention receipts remained exact, and the experimental
+endpoint passed restoration smoke with verified lease release. The next
+diagnostic boundary is the layer-3 query, logical FP8 cache and attention
+output on the same consecutive histories. Full raw-logit parity and the
+ordinary stock score contract are still open.
