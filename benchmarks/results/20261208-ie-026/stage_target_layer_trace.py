@@ -17,7 +17,10 @@ parser.add_argument("--gdn-thirteen", action="store_true")
 parser.add_argument("--post-gdn-thirteen", action="store_true")
 parser.add_argument("--post-norm-family-tail", action="store_true")
 parser.add_argument("--post-norm-boundary", action="store_true")
+parser.add_argument("--layer-eighteen-gdn", action="store_true")
 args = parser.parse_args()
+if args.layer_eighteen_gdn and not args.post_norm_boundary:
+    parser.error("--layer-eighteen-gdn requires --post-norm-boundary")
 source, output = args.source, args.output
 sweep, layer_two, qsa_three = args.sweep, args.layer_two, args.qsa_three
 if qsa_three and not layer_two:
@@ -151,6 +154,8 @@ if qsa_three or args.gdn_four or args.gdn_thirteen or args.post_norm_boundary:
                 "        if self.layer_idx in (18, 19):\n"
                 + insert.replace('"layer3.', 'f"layer{self.layer_idx}.')
             )
+        if args.layer_eighteen_gdn and needle == "        if aux_taps is not None:\n":
+            trace += "        if self.layer_idx == 18:\n" + insert.replace("layer3.", "layer18.")
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

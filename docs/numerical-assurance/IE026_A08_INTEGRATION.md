@@ -1039,3 +1039,15 @@ attention input, so it does not distinguish an input difference from one
 introduced inside attention. The next trace should compare that input before
 selecting a projection, recurrence or normalization replay.
 See [the boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-boundary.json).
+
+The passive layer-18 GDN trace reproduced the prior wire bracket byte for
+byte. The four comparisons per rank matched at the layer-18 attention input
+and at the GDN A and B inputs. The first measured internal mismatch was QKV
+on both ranks. Rank 0 differed on all four QKV rows and on normalized rows
+2 and 3. Rank 1 differed on QKV and Z row 2, while its local recurrent and
+normalized rows stayed exact. Both ranks differed on rows 2 and 3 at the
+attention result. This prioritizes an identical-operand packed QKVZ replay
+at layer 18 before investigating recurrence. The trace did not establish
+the projection's actual kernel dispatch or a repair. It also did not
+measure the rank-local output projection and its TP reduction separately.
+See [the GDN stage receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-gdn.json).
