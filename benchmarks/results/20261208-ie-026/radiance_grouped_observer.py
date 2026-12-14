@@ -673,8 +673,8 @@ def observe_draft_layer(layer_name, stage, *tensors):
             or not (Path(directory) / "draft-layer-enabled").is_file()):
         return
     owners, selected = _DRAFT_QUERY_BATCH
-    if not tensors or any(t.ndim != 2 for t in tensors):
-        raise ValueError("draft layer observation requires rank-two query tensors")
+    if not tensors or any(t.ndim not in (2, 3) for t in tensors):
+        raise ValueError("draft layer observation requires query tensors with a leading row axis")
     width, remainder = divmod(len(tensors[0]), len(owners))
     if remainder or not 1 <= width <= 8 or any(len(t) != width * len(owners) for t in tensors):
         raise ValueError("draft layer rows do not match the observed query geometry")
