@@ -1014,6 +1014,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
+    if (site.startswith("gdn18.") or site == "layer18.attention_input") and (
+        Path(directory) / "target-omit-carried-gdn18-trace"
+    ).is_file():
+        return
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
     if not focus:
         return
@@ -1186,7 +1190,11 @@ def replay_projection_family(prefix, kind, inputs, output):
             suffix == "21.linear_attn.out_proj" and kind == "out"
             and (root / "target-gdn21-out-replay").is_file()
         )
-        if not (attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz or gdn21_out):
+        hc22_down = (
+            suffix == "22.attn_hyper_connection.input_mix_weight_up" and kind == "down"
+            and (root / "target-hc22-down-replay").is_file()
+        )
+        if not (attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz or gdn21_out or hc22_down):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],

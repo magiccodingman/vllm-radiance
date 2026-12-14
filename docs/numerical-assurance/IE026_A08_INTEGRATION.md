@@ -1302,3 +1302,20 @@ down-projection replay with same-input admission. Up projection and
 GDN behavior remain separate until measured with the down output
 aligned. Raw verifier logits remain unequal.
 See [the layer-22 HyperConnection receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-hc22.json).
+
+The layer-22 down replay compared the same loaded BF16 K8192/N256
+projection at solo M4 and mixed M8. Both ranks reproduced the stock
+row-2 difference with all focal inputs byte-identical. Replay restored
+agreement on every focal row and preserved peer rows. Every measured
+up-projection and GDN input row then matched. The attention output,
+MLP input, and exit residual/block still differed on row 2 on both
+ranks, narrowed from rows 2–3. This leaves a separate divergence inside
+GDN under an aligned input. Raw verifier logits remained unequal and
+the probe-on wire changed while both stock controls matched.
+
+The first attempt exceeded the capture limit. The retry omitted
+previously verified layer-18 passive GDN snapshots, kept the causal
+replays and their compact receipts, and passed within the original
+limit. The next check should compare QKVZ and local output projection
+under the now-aligned GDN input before choosing another intervention.
+See [the down replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-hc22-down-replay.json).

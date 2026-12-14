@@ -614,7 +614,8 @@ def assess_target_layers(root, verifier, packets):
             f"layer{layer}.{boundary}"
             for layer in (18, 19) for boundary in ("attention_result", "mlp_input")
         )
-    if (root / "observer" / "target-layer-eighteen-gdn").is_file():
+    if ((root / "observer" / "target-layer-eighteen-gdn").is_file()
+            and not (root / "observer" / "target-omit-carried-gdn18-trace").is_file()):
         sites += (
             "layer18.attention_input", "gdn18.qkv", "gdn18.a", "gdn18.b",
             "gdn18.conv", "gdn18.recurrent", "gdn18.z", "gdn18.normalized",
@@ -981,6 +982,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("21.linear_attn.out_proj.out")
     if (root / "observer" / "target-layer21-shared-gate-up-replay").is_file():
         expected.add("21.mlp.shared_expert.gate_up")
+    if (root / "observer" / "target-hc22-down-replay").is_file():
+        expected.add("22.attn_hyper_connection.input_mix_weight_up.down")
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:
