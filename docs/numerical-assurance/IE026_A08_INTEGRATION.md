@@ -1957,3 +1957,21 @@ already present before the local output projection from one arising
 inside or after it.
 
 [Authenticated layer-30 entry state](../../benchmarks/results/20261208-ie-026/qwen4-layer30-gdn-entry-state.json)
+
+The isolated gated-normalization tap in
+`ie026-a12-gdn30-norm.HVokaag1` matched the baseline and candidate
+off-before, then timed out in the on wave after 107.04 seconds.
+No normalization result was drained. Host memory pressure was zero
+in the final samples and the kernel log showed no matching GPU
+fault or reset. The previously successful no-extra-tap state-entry
+panel remains the last authenticated live frontier.
+
+The raw packed capture, A/B plus convolution capture, and single
+normalization capture all stalled only during the measured on wave.
+The successful state-entry observer allocated its bounded arena
+before that wave and gathered into it. This association supports an
+allocation-free capture discriminator, while timing and allocation
+effects are still hypotheses. Preserve the frozen bracket, strict
+verifier disposition and existing caps. Avoid interpreting these
+timeouts as evidence about convolution, normalization or device
+dispatch arithmetic.
