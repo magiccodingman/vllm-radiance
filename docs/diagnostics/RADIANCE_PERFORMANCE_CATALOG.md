@@ -1810,3 +1810,15 @@ allocator commitments. The earlier A15 device hang and incomplete
 pilot remain documented.
 [Eight-panel result](../../benchmarks/results/20261214-ie026-a15/a15-eight-fresh.json)
 · [Interactive and recovery ledger](../numerical-assurance/IE026_A15_RESIDENT.md)
+
+### A15 retained sixteen-panel Qwen4 research session
+
+Sixteen validated archived brackets completed in 565.83 seconds
+including restoration. That is 35.36 seconds per valid bracket,
+101.8 per hour and approximately 5.12x the 181-second separate
+workflow reference. The retained compiler artifact seed also
+reduced same-identity HTTP startup from 109.86 to 41.04 seconds.
+Panel count and cache state differ from the fresh eight-panel
+workflow. Results cover guarded research evidence on the pinned
+TP2 eager profile and do not establish single-stream serving TPS.
+[Measured result](../../benchmarks/results/20261214-ie026-a15/a15-sixteen-retained.json)

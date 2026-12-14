@@ -144,3 +144,37 @@ allocator reports with different boundaries, so do not subtract them
 to assign precise per-module usage.
 
 [Eight-panel timings, resource samples and correctness receipt](../../benchmarks/results/20261214-ie026-a15/a15-eight-fresh.json)
+
+## Sixteen-panel physical qualification with retained artifacts
+
+A second session used a verified 1,881-file seed from the successful A15
+fresh run under the same boot, PCI order, model/image and executable
+profile identity. All 16 independently submitted brackets passed
+the archived controls, including 576 packet and 4,256 projection
+records across both ranks. The policy order included consecutive
+same-policy panels and switches in both directions. The earlier
+pilot's GPU reset did not recur in the eight- or sixteen-panel trials.
+
+The session measured 565.83 seconds, 35.36 seconds wall per valid
+bracket, 10.63 seconds lifecycle excluding requests and drain, and
+101.8 valid brackets/hour. This includes 78.45 seconds for verified
+restoration and 19.31 seconds of submission idle. The result is
+approximately 5.12x the 181-second separate-lifecycle reference
+and reaches the directional 30–36 second wall range. The eight- to
+sixteen-panel comparisons change both panel count and artifact
+warmth. Same-identity HTTP startup reached 41.04 seconds versus
+109.86 seconds in the fresh arm. The engine profiling, KV creation
+and warmup bundle fell from 51.05 to 4.44 seconds. A separate
+uninterrupted timing counter cannot identify individual warm cache
+hits or async DMA.
+
+Warm sampled research VRAM reached 17.88 GB per device during
+brackets, and the unchanged restored endpoint reached 26.26 GB per
+device. Host swap-free samples remained effectively constant, and
+the original endpoint passed health and a terminal streaming smoke.
+The separate output restoration deliberately preserves the original
+configuration and can cost about 78 seconds even after research
+startup has sped up. Bypassing readiness or assuming both full
+profiles fit concurrently is outside this result.
+
+[Sixteen-panel timing, artifact seed, resource and correctness receipt](../../benchmarks/results/20261214-ie026-a15/a15-sixteen-retained.json)
