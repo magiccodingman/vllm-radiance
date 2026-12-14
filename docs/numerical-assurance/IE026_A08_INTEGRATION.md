@@ -387,3 +387,14 @@ proposal changed for transaction retry only. This places its divergence
 at or before the draft model output, with matching prompt features and
 query coordinates. Context K/V projection, cache write/read and
 within-model arithmetic remain distinct unobserved mechanisms.
+
+The [pre-insert context K/V bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-context-kv.json)
+preserved all response fields and draft counters with capture off/on/off.
+Each context receipt matched the first query's owner, slot and complete
+logical prompt positions. For transaction retry, K and V matched on all
+five draft layers in every solo/paired comparison across both ranks and
+placements. First-query model outputs and the selected proposal still
+differed. The C# control had different pre-insert K and V on all five
+layers but retained its proposal. This clears context projection for the
+transaction-retry witness. The device cache contents, cache read addressing,
+and arithmetic inside the first query forward still require separate checks.

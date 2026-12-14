@@ -216,6 +216,20 @@ def assess_draft_query(root):
         features[key] = row
     if len(records) != 16 or set(records) != set(features):
         raise ValueError("First-query and first-draft feature ownership differ")
+    context = {}
+    context_files = sorted((root / "observer").glob("draft-context-rank-*.json"))
+    for path in context_files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        query = records[key]
+        if (key in context or set(row["hashes"]) != {"keys", "values"}
+                or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
+                or row["positions"] != list(range(row["prompt_tokens"]))
+                or not len(row["hashes"]["keys"]) == len(row["hashes"]["values"]) > 0):
+            raise ValueError("Draft context write does not match the prompt-owned query")
+        context[key] = row
+    if context_files and set(context) != set(records):
+        raise ValueError("Draft context comparison is missing a query owner")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -229,8 +243,18 @@ def assess_draft_query(root):
                 equal={name: solo["hashes"][name] == paired["hashes"][name] for name in sorted(required)},
                 proposal_equal=features[key]["proposal_hmac"] == features[peer_key]["proposal_hmac"],
             ))
-    return dict(receipts=len(records), comparisons=comparisons,
-                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+            if context:
+                comparisons[-1]["preinsert_kv_equal"] = {
+                    name: [a == b for a, b in zip(context[key]["hashes"][name],
+                                                 context[peer_key]["hashes"][name], strict=True)]
+                    for name in ("keys", "values")
+                }
+    result = dict(receipts=len(records), comparisons=comparisons,
+                  bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+    if context:
+        result["context_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in context_files)).hexdigest()
+    return result
 
 
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
