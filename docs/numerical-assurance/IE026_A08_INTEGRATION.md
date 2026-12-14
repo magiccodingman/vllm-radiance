@@ -1623,3 +1623,34 @@ The implementation remains in stacked draft !111. A15 and the suspended
 A12 checkpoint remain preserved in !110.
 
 [Passive layer-29 evidence](../../benchmarks/results/20261208-ie-026/qwen4-resident-layer29-passive-gdn.json)
+
+### Independent layer-29 packed projection reference
+
+A guarded repeat matched the passive predecessor and captured exactly
+three physically observed packed placements on each rank: M4 solo and
+M8 with the focal owner first and second. The bounded raw capture was
+bound back to scheduler ownership, attention-input and QKV/Z
+fingerprints. Runtime weights matched the independently reconstructed
+checkpoint shards on both ranks. Focal packed BF16 inputs were
+byte-identical across all three placements on each rank.
+
+The independent bounded FP64 interval certificate verified 24,576
+correctly rounded BF16 outputs per rank. No coordinate required the
+rational fallback. Relative to that reference, solo M4 differed in
+four packed words on rank 0 and one on rank 1. Both M8 placements
+differed in six words on rank 0 and five on rank 1. Relative to M4,
+both M8 placements changed five words on rank 0 and six on rank 1.
+In each rank's M8 output one of those changes belonged to Z. Both
+peer placements had the same per-row mismatch counts. This confirms
+a shape-sensitive packed projection result with identical inputs and
+checkpoint weights. Neither stock shape is the correctly rounded
+reference on every word. The serving kernel and accumulation path
+are still unassigned.
+
+The original endpoint passed health and streaming and the lease
+released. The next scoped historical replay should substitute
+only the matched focal stock-solo output, preserve peers, and
+observe which downstream differences survive. Historical equivalence
+and mathematical rounding remain separate contracts.
+
+[Authenticated independent reference](../../benchmarks/results/20261208-ie-026/qwen4-layer29-qkvz-independent.json)

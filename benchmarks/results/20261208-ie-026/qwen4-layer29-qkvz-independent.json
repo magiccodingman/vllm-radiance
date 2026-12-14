@@ -1,0 +1,383 @@
+{
+  "run": "ie026-a12-gdn29-operands.hBEvnyYd",
+  "source": "e76793a1",
+  "reference_source": "7bec51b4",
+  "placement_scope": "exact focal M4/M8; both peer orders",
+  "baseline_control": {
+    "panel": "panel-1",
+    "frozen_wires_exact": true,
+    "packet": {
+      "files": 36,
+      "variation_counts": {
+        "owners": 36,
+        "cache_slots": 36
+      }
+    },
+    "layers": {
+      "files": 8,
+      "variation_counts": {
+        "owner": 8
+      }
+    },
+    "verifier": {
+      "files": 8,
+      "variation_counts": {
+        "owner": 8,
+        "sampled_ids": 0
+      }
+    },
+    "projection": {
+      "files": 268,
+      "variation_counts": {
+        "owner": 268
+      }
+    }
+  },
+  "capture_wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "97583b8b186aae4bd0c67ac66d5d4fc748ae5dc631ba004e3c0f615885f88250",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "capture_upstream_exact": true,
+  "ranks": {
+    "0": {
+      "rank": 0,
+      "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+      "reference_sha256": "fc00168c20145eb00b6fc763d3fdaa2fb6b9b2d54db8cca52e0a49d6d7cc28f3",
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "placements": [
+        {
+          "focal_start": 0,
+          "input_sha256": "91ed48678c02b65c8a13c4aa8fc7493d8e857e94ba824b0de3859daff04beb6d",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 0,
+          "rows": 4,
+          "step": 3,
+          "stock_sha256": "3417cbb90e8e6c22aedb950e98c58118aa02e9ed72968c1c424f3b71f4609633",
+          "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              0,
+              1,
+              2,
+              1
+            ],
+            "z": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "z": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "focal_start": 0,
+          "input_sha256": "47769a7f2fd6d77736dde71f626ee01f20e581cc3f94d75105cb60f67d03a8c0",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 0,
+          "rows": 8,
+          "step": 9,
+          "stock_sha256": "80155064d1f886eaa61ee323ed9843b08cad100057d1e2761b81d6ee20f00a87",
+          "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              0,
+              1,
+              1,
+              3
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              0,
+              0,
+              1,
+              3
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "focal_start": 4,
+          "input_sha256": "fe5eb3b5abedf33438e7cfcb4f29fe435205d17881f491f728a026f3db12557b",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 0,
+          "rows": 8,
+          "step": 6,
+          "stock_sha256": "881087d8f1c4d8c8033a86619ac4b90fa6b07e36327dbf9387eb14de485a782e",
+          "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              0,
+              1,
+              1,
+              3
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              0,
+              0,
+              1,
+              3
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "1": {
+      "rank": 1,
+      "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+      "reference_sha256": "4454038534cef41ada589157c79bf57f5b94a0377e60bf9a7db2f67cf734f4d5",
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "placements": [
+        {
+          "focal_start": 0,
+          "input_sha256": "91ed48678c02b65c8a13c4aa8fc7493d8e857e94ba824b0de3859daff04beb6d",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 1,
+          "rows": 4,
+          "step": 3,
+          "stock_sha256": "0afbf11da4ba12067ba4e80aca466ec09fa846651da7ca485f887425ab010d29",
+          "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "z": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "z": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "focal_start": 0,
+          "input_sha256": "47769a7f2fd6d77736dde71f626ee01f20e581cc3f94d75105cb60f67d03a8c0",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 1,
+          "rows": 8,
+          "step": 9,
+          "stock_sha256": "19a1c0f0ed0b71509cfe7969c86ac484d5befbf5fbf088cc18b57339ea27f29f",
+          "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              2,
+              2,
+              1,
+              0
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "focal_start": 4,
+          "input_sha256": "fe5eb3b5abedf33438e7cfcb4f29fe435205d17881f491f728a026f3db12557b",
+          "input_stride": [
+            2048,
+            1
+          ],
+          "output_stride": [
+            6144,
+            1
+          ],
+          "rank": 1,
+          "rows": 8,
+          "step": 6,
+          "stock_sha256": "ea246ff96e527cddeafed4e0388eaeffcb75c3840eb31b51e9107967430d6719",
+          "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+          "weight_shape": [
+            6144,
+            2048
+          ],
+          "weight_stride": [
+            2048,
+            1
+          ],
+          "differences_vs_reference": {
+            "qkv": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "differences_vs_solo": {
+            "qkv": [
+              2,
+              2,
+              1,
+              0
+            ],
+            "z": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "restoration_verified": true,
+  "lease_released": true,
+  "exit_status": 0
+}
