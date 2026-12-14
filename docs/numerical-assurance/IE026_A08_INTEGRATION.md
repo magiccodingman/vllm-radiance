@@ -112,3 +112,13 @@ on this fixture, with a measured score and acceptance difference.
 The source-mounted test does not qualify certified verifier arithmetic
 or a rebuilt package. Experimental endpoint restoration and lease
 release passed.
+
+The [offline package rebuild](../../benchmarks/results/20261208-ie-026/qwen4-packaged-verifier-build.json)
+installed the exact admission source and confirmed default-off behavior
+with a CPU-only import. The [packaged DFlash2 repeat](../../benchmarks/results/20261208-ie-026/qwen4-packaged-verifier-dflash.json)
+reproduced every response hash, per-field comparison and speculation
+counter from the source-mounted DFlash2 test. It ran without runtime source
+mounts. This closes package reproduction for that single eager TP2
+fixture. The stock and certified prefill arms still differ in logprobs
+and by one accepted proposal. The original experimental endpoint returned
+to service and the lease was released.
