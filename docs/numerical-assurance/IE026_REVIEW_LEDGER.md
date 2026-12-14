@@ -4945,3 +4945,15 @@ convolution operands, followed by unequal split convolution output.
 Use the four-row position-26 packet as the first comparison for GDN
 substitution, and require that the current run actually admits that
 packet before transferring the archived attribution.
+
+The [fresh marked native trace](../../benchmarks/results/20261208-ie-026/qwen38-natural-packet-wire-stop.json)
+reproduced all 18 archived verifier frames byte for byte on both ranks,
+including position 26 and all raw logits. It failed its exact wire check
+against the current unmarked stock MTP capture. The mismatch was
+detected before the gate wrote a wire receipt, so the failing response
+does not establish which output field first changed. Treat the archived
+internal packet as repeatable in the marked observer and keep the
+current serving attribution open. The next useful control records the
+unmarked and marked responses in the same process and retains their
+diff even when the gate fails. The endpoint passed restoration and the
+lease was released.
