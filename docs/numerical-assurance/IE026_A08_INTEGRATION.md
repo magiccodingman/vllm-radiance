@@ -745,3 +745,23 @@ to stock. Treat the exact layer boundary and first-verifier tokens
 as separate results. The repeated GDN and HyperConnection projection
 signatures justify a matched operation-family panel on subsequent
 layers, under the same capture cap and exact-operand guards.
+
+The [matched projection-family panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-projection-family-5-8.json)
+tested layers 5–8 together. It admitted all 24 sites per rank and
+paired placement with exact four-row operands. Seven stock sites
+differed in each of the four rank/placement panels. Exact-input
+replay corrected all 28 observations and preserved every peer row.
+Differences recurred in GDN QKVZ and local output projections and
+the QSA main QKV and local output projections. All examined
+HyperConnection down and up projections matched without a
+numerical change. The rank-local recurrence of the same families
+provides a stronger basis for a descriptor-scoped arithmetic
+candidate than individual layer repairs.
+
+The full decoder exit tuple matched through layer eight. In the
+layers 0–11 sweep the next difference appeared at the layer-nine
+residual, at positions 49, 50 and 52 on both ranks. The first three
+sampled tokens matched, while the raw target logits remained
+different. Both stock off controls passed. The panel measures
+one synthetic eager verifier witness at the admitted geometries.
+It supplies no graph, held-out, cost, or serving-readiness claim.

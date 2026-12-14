@@ -186,6 +186,7 @@ def _drain_packet_capture(root):
             f.write("\n")
     _drain_gdn_entries(root)
     drain_target_layers(root)
+    drain_projection_family(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
     drain_draft_context(root)
@@ -1029,7 +1030,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     _, values = _TARGET_LAYER_FRAMES[step]
     rows = tensor[start:stop] if owner_override is None else tensor
     size = rows.numel() * rows.element_size()
-    if site in values or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+    if site in values or _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
         raise ValueError("target layer capture exceeds its declared scope")
     _TARGET_LAYER_BYTES += size
     values[site] = rows.detach().clone()
@@ -1050,10 +1051,13 @@ def drain_target_layers(root):
 
 
 _TARGET_PROJECTION_REFERENCES = {}
+_PROJECTION_REFERENCE_BYTES = 0
+_FAMILY_PROJECTION_ROWS = []
 
 
-def substitute_target_projection(inputs, output, *, site, rank, marker):
+def substitute_target_projection(inputs, output, *, site, rank, marker, compact=False):
     """Replay only the four synthetic focal rows from the stock solo M4 call."""
+    global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if (packet is None or packet["rank"] != rank or not directory
@@ -1076,6 +1080,10 @@ def substitute_target_projection(inputs, output, *, site, rank, marker):
     focal_input, focal_output = inputs[start:stop], output[start:stop]
     if count == 1:
         if site not in _TARGET_PROJECTION_REFERENCES:
+            size = focal_input.numel() * focal_input.element_size() + focal_output.numel() * focal_output.element_size()
+            if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+                raise ValueError("Target projection reference exceeds capture budget")
+            _PROJECTION_REFERENCE_BYTES += size
             _TARGET_PROJECTION_REFERENCES[site] = focal_input.detach().clone(), focal_output.detach().clone()
         return output
     if site not in _TARGET_PROJECTION_REFERENCES:
@@ -1083,11 +1091,23 @@ def substitute_target_projection(inputs, output, *, site, rank, marker):
     reference_in, reference_out = _TARGET_PROJECTION_REFERENCES[site]
     if reference_in.shape != focal_input.shape or reference_out.shape != focal_output.shape:
         raise ValueError(f"Projection reference geometry changed for {site}")
-    exact = (reference_in.view(torch.uint8) == focal_input.view(torch.uint8)).all()
-    replacement = torch.where(exact, reference_out, focal_output)
+    input_exact = (reference_in.view(torch.uint8) == focal_input.view(torch.uint8)).flatten(1).all(1)
+    replacement = torch.where(input_exact.all(), reference_out, focal_output)
     result = output.clone()
     result[start:stop].copy_(replacement)
     peer_start = 4 - start
+    if compact:
+        if len(_FAMILY_PROJECTION_ROWS) >= 96:
+            raise ValueError("Projection-family receipt exceeds its packet limit")
+        equal = lambda left, right: (left.view(torch.uint8) == right.view(torch.uint8)).flatten(1).all(1)
+        _FAMILY_PROJECTION_ROWS.append((
+            dict(rank=rank, step=packet["step"], slot=focus[0], owner=packet["owners"][focus[0]],
+                 site=site, descriptor=[str(inputs.dtype), list(inputs.shape), list(output.shape)]),
+            torch.stack((input_exact, equal(reference_out, focal_output),
+                         equal(reference_out, replacement),
+                         equal(output[peer_start:peer_start + 4], result[peer_start:peer_start + 4]))),
+        ))
+        return result
     observe_target_layer(site + "_peer_stock", output[peer_start:peer_start + 4],
                          owner_override=1 - focus[0])
     observe_target_layer(site + "_peer_replayed", result[peer_start:peer_start + 4],
@@ -1099,3 +1119,26 @@ def substitute_gdn_projection(inputs, output):
     return substitute_target_projection(
         inputs, output, site="gdn.out", rank=1, marker="target-gdn-substitution"
     )
+
+def replay_projection_family(prefix, kind, inputs, output):
+    """Carry only known projection families over layers 5–8 on this witness."""
+    packet = _ACTIVE_PACKET
+    if packet is None:
+        return output
+    _, separator, suffix = prefix.partition(".layers.")
+    if not separator or suffix.partition(".")[0] not in {"5", "6", "7", "8"}:
+        return output
+    return substitute_target_projection(
+        inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],
+        marker="target-projection-family", compact=True,
+    )
+
+
+def drain_projection_family(root):
+    for row, comparison in _FAMILY_PROJECTION_ROWS:
+        row.update(zip(("input_exact", "stock_exact", "replay_exact", "peer_exact"),
+                       comparison.cpu().tolist(), strict=True))
+        name = f"family-rank-{row['rank']}-step-{row['step']:03}-{row['site']}.json"
+        with (root / name).open("x") as stream:
+            json.dump(row, stream, sort_keys=True)
+            stream.write("\n")

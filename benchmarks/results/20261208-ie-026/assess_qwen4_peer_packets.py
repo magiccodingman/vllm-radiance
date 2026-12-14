@@ -765,6 +765,52 @@ def assess_target_layers(root, verifier, packets):
     return result
 
 
+def assess_projection_family(root, packets, verifier):
+    if not (root / "observer" / "target-projection-family").is_file():
+        return None
+
+    expected = {
+        f"{layer}.{boundary}_hyper_connection.input_mix_weight_up.{operation}"
+        for layer in range(5, 9) for boundary in ("attn", "mlp") for operation in ("down", "up")
+    }
+    expected |= {
+        f"{layer}.linear_attn.qkvz" for layer in (5, 6, 8)
+    }
+    expected |= {f"{layer}.linear_attn.out_proj.out" for layer in (5, 6, 8)}
+    expected |= {"7.self_attn.attn.qkv", "7.self_attn.o_proj.out"}
+    grouped = {}
+    paths = sorted((root / "observer").glob("family-rank-*.json"))
+    for path in paths:
+        row = json.loads(path.read_text())
+        rank, step, slot = row["rank"], row["step"], row["slot"]
+        packet = packets[rank][step]
+        if (len(packet["owners"]) != 2 or packet["owners"][slot] != row["owner"]
+                or packet["computed_tokens_host"][slot] != 49):
+            raise ValueError("Projection-family capture is outside the focal packet")
+        panel = grouped.setdefault((rank, step), {})
+        if row["site"] in panel:
+            raise ValueError("Duplicate projection-family site")
+        exact = row.pop("input_exact")
+        stock = row.pop("stock_exact")
+        replay = row.pop("replay_exact")
+        peer = row.pop("peer_exact")
+        if (any(len(v) != 4 for v in (exact, stock, replay, peer)) or not all(peer)
+                or replay != ([True] * 4 if all(exact) else stock)):
+            raise ValueError("Projection-family replacement violated its guard")
+        panel[row["site"]] = dict(
+            descriptor=row["descriptor"], input_exact=all(exact),
+            stock_differing_rows=[i for i, equal in enumerate(stock) if not equal],
+            replay_differing_rows=[i for i, equal in enumerate(replay) if not equal],
+        )
+    required = {(row["rank"], row["peer_step"]) for row in verifier["comparisons"]}
+    if set(grouped) != required or any(set(panel) != expected for panel in grouped.values()):
+        raise ValueError("Incomplete matched projection-family coverage")
+    return dict(
+        panels=[dict(rank=rank, step=step, sites=sites) for (rank, step), sites in grouped.items()],
+        bundle_sha256=sha256(b"".join(path.read_bytes() for path in paths)).hexdigest(),
+    )
+
+
 target_verifier = assess_target_verifier(root, ranks)
 
 
@@ -784,5 +830,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       draft_query=assess_draft_query(root),
                       target_verifier=target_verifier,
                       target_layers=assess_target_layers(root, target_verifier, ranks),
+                      projection_family=assess_projection_family(root, ranks, target_verifier),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
