@@ -15,6 +15,9 @@ if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28", "--
     del sys.argv[-2:]
 root = Path(sys.argv[1])
 late_resident_exits = (root / "observer" / "target-resident-exits-28-30").is_file()
+trace_layer29 = (root / "observer" / "target-resident-layer29-boundary").is_file()
+if trace_layer29 and not late_resident_exits:
+    raise ValueError("Layer 29 boundary requires the resident late-exit panel")
 if late_resident_exits and not trace_gdn_28:
     raise ValueError("Late resident exits require the archived layer 28 replay assessor")
 paths = [root / f'{name}.json' for name in ('off-before', 'on', 'off-after')]
@@ -596,7 +599,11 @@ def assess_target_layers(root, verifier, packets):
         if tail_predecessor is not None:
             exit_layers = list(range(26, 29 if trace_layer_28 else 32))
         if late_resident_exits:
-            exit_layers = [28, 29, 30]
+            exit_layers = [28, 29] if trace_layer29 else [28, 29, 30]
+        if trace_layer29:
+            sites += tuple(f"layer29.{name}" for name in (
+                "attention_input", "attention_result", "mlp_input",
+            ))
         if trace_layer_28:
             sites += tuple(f"layer28.{name}" for name in (
                 "attention_input", "attention_result", "mlp_input", "mlp_result",
@@ -854,7 +861,7 @@ def assess_target_layers(root, verifier, packets):
                             or name == "layer28.attention_input"}
             preserved_exits = (26, 27) if replay_28 else (26, 27, 28) if trace_layer_28 else (26,)
             if late_resident_exits:
-                preserved_exits = (28,)
+                preserved_exits = (28, 29) if trace_layer29 else (28,)
             expected |= {f"exit.{layer:02d}.{name}" for layer in preserved_exits
                          for name in ("residual", "block", "injection")}
             if any(prior_sites[name] != live_sites.get(name) for name in expected):

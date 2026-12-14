@@ -53,12 +53,15 @@ class ResidentPanelTest(unittest.TestCase):
             module._PACKET_RECORDS = [{"sentinel": rank}]
         second = self.publish(2)
         (second / "target-resident-exits-28-30").touch()
+        (second / "target-resident-layer29-boundary").touch()
         initial = worker()
         for rank, module in enumerate(self.workers):
             module._activate_resident_panel("NONE", rank)
             module._activate_resident_panel("NONE", rank)
             self.assertEqual(Path(module._observer_directory()), second)
-            self.assertTrue(module.captures_decoder_exit(30))
+            self.assertTrue(module.captures_layer29_boundary())
+            self.assertTrue(module.captures_decoder_exit(29))
+            self.assertFalse(module.captures_decoder_exit(30))
             self.assertFalse(module.captures_decoder_exit(26))
             for name in module._PANEL_STATE:
                 self.assertEqual(getattr(module, name), getattr(initial, name))
@@ -85,7 +88,7 @@ class ResidentPanelTest(unittest.TestCase):
         declared = {name for node in ast.walk(ast.parse(SOURCE.read_text()))
                     if isinstance(node, ast.Global) for name in node.names}
         self.assertLessEqual(declared, set(module._PANEL_STATE)
-                             | {"_RESIDENT_PANEL", "_RESIDENT_DIRECTORY", "_RESIDENT_LATE_EXITS"})
+                             | {"_RESIDENT_PANEL", "_RESIDENT_DIRECTORY", "_RESIDENT_LATE_EXITS", "_RESIDENT_LAYER29"})
 
 
 if __name__ == "__main__":

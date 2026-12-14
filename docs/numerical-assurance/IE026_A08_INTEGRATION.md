@@ -1577,3 +1577,16 @@ the residual differed on all four focal rows. Raw solo/peer target
 logits still differed. The next probe should separate layer-29
 attention and MLP boundaries before choosing any intervention there.
 [Resident layer-exit receipt](../../benchmarks/results/20261208-ie-026/qwen4-resident-post-layer28-exits.json)
+
+A second resident diagnostic separated layer 29 attention and MLP
+boundaries. The first panel reproduced the preceding late-exit
+archive. The second kept the same arithmetic policy, retained exits
+28–29 and moved the remaining capture slots to layer 29 attention
+input, attention result and MLP input. Both ranks had identical
+layer 29 attention inputs. The GDN attention return differed on rows
+2 and 3. Row 2 still differed at MLP input and the decoder exit.
+All three frozen wires and the common predecessor boundaries matched.
+Raw solo/peer verifier logits remained unequal. No internal layer 29
+GDN arithmetic was changed. A deeper GDN trace would be needed to
+identify the first differing operation within attention.
+[Layer 29 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-resident-layer29-boundary.json)
