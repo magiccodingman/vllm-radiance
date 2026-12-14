@@ -183,3 +183,22 @@ coding quality, longer generations or concurrent execution.
 
 [Target-only receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-answer-matched-target.json) ·
 [DFlash2 receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-answer-matched-dflash.json)
+
+### Unmarked stock verifier with an active peer
+
+The [packaged peer bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-stock-peer-wire.json)
+reused the matched-answer image with two active sequences allowed. The
+scheduler recorded 24 pure decode iterations with two requests and eight
+generation rows, one mixed prefill/decode iteration and one two-request
+prefill. Both solo brackets were exactly repeatable with the same draft
+counters. Compared with solo, paired execution changed logits returned as
+logprobs in all four comparisons and token IDs/text in three. Both paired
+waves proposed 78 tokens, with 39 and 38 accepted, versus 90 proposed and
+34 accepted in each solo bracket. The two submission orderings do not
+establish actual worker slot order.
+
+This establishes concurrent stock divergence on the packaged DFlash2
+profile. A matched target-only peer bracket with the same effective KV
+and scheduler geometry is the next discriminator. Ownership and state
+receipts are required before attributing the difference to verification
+or expanding marked admission.
