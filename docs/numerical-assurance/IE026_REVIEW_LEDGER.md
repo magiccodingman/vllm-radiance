@@ -5023,3 +5023,16 @@ the stored convolution history. Recurrence received different operands,
 so the run cannot attribute an independent recurrence error. The
 earlier receipt-writer failure was fixed before the successful run.
 Endpoint restoration and lease release passed.
+
+The [stock convolution plus R4D recurrence arm](../../benchmarks/results/20261208-ie-026/qwen38-stock-conv-r4d-recurrence.json)
+dispatched on both ranks without speculation. Against the stock target,
+IDs first differ at token 29 for the C# prompt and token 37 for
+transaction isolation. All 48 numeric-prompt IDs match. Top logprobs
+first differ at token two for all three prompts. The same first ID
+differences occur against the all-R4D serial arm. Returning convolution
+to stock did not restore stock natural-generation behavior. This
+narrows the remaining difference to R4D recurrence and its serial
+integration, while the existing natural arm does not independently
+bind the recurrent operands or output buffers at the first step.
+Use a matched-state replay for arithmetic attribution. Experimental
+endpoint restoration and lease release passed.
