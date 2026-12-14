@@ -47,3 +47,12 @@ consumer; an independently qualified canonical path must bind producers
 and consumers to the declared arithmetic. The evidence here is limited
 to this fixture. It does not establish host or NVMe restoration,
 speculative verification parity, or a serving performance benefit.
+
+The [marked-consumer reuse check](../../benchmarks/results/20261208-ie-026/qwen4-marked-producer-reuse.json)
+preserved all prior unmarked wires. With either producer, the marked
+consumer hit 2,176 tokens, matched its own unmarked consumer and repeat
+across all response fields, and added no certified projection receipts.
+The stock and certified producer consumers still differ from one another.
+The marker therefore does not erase or add to the producer effect on this
+fixture. This qualifies the measured bypass behavior only. It does not
+establish interchangeable cache contents or parity across producer modes.

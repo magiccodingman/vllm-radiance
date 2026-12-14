@@ -161,9 +161,11 @@ def check_marked_reuse(root, prompt, block, salt, stock_salt, arms):
     for arm, key, marker in (("certified", salt, 1501), ("stock", stock_salt, 1502)):
         marked = completion(prompt, key, OUTPUT_TOKENS, marker)
         expected = arms[f"{arm}_resume"]
+        repeat = arms[f"{arm}_repeat"]
         cases[arm] = {"cached_tokens": marked["cached"],
                       "wire_sha256": digest([marked[field] for field in WIRE]),
-                      "equals_own_unmarked": {field: marked[field] == expected[field] for field in WIRE}}
+                      "equals_own_unmarked": {field: marked[field] == expected[field] == repeat[field]
+                                              for field in WIRE}}
     bypass = before == [path.read_bytes() for path in paths]
     with (root / "marked-producer-reuse.json").open("x") as out:
         json.dump(dict(prompt_sha256=digest(prompt), arms=cases,
