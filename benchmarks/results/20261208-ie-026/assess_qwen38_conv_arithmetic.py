@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 
-LAYER_NAMED_CAPTURES = (9, 10, 12, 13, 14)
+LAYER_NAMED_CAPTURES = (9, 10, 12, 13, 14, 16)
 CAPTURED_LAYERS = (0, 1, 2, 4, 5, 6, 8, *LAYER_NAMED_CAPTURES)
 
 
