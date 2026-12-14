@@ -1,0 +1,85 @@
+{
+  "run": "ie026-a14-resident-recovery.rPqpPChP",
+  "intentional_failure": "ValueError: resident panel 2 changed its frozen off-before wire",
+  "exit_code": 1,
+  "first_panel_frozen_wires_passed": true,
+  "second_panel_clean_actual_wire_preserved": true,
+  "second_panel_rejected_before_capture": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "restoration_s": 89.07,
+  "stages": [
+    {
+      "panel": 1,
+      "name": "transition",
+      "completed": true
+    },
+    {
+      "panel": 1,
+      "name": "off-before",
+      "completed": true
+    },
+    {
+      "panel": 1,
+      "name": "on",
+      "completed": true
+    },
+    {
+      "panel": 1,
+      "name": "off-after",
+      "completed": true
+    },
+    {
+      "panel": 1,
+      "name": "drain",
+      "completed": true
+    },
+    {
+      "panel": 2,
+      "name": "transition",
+      "completed": true
+    },
+    {
+      "panel": 2,
+      "name": "off-before",
+      "completed": false
+    }
+  ],
+  "first_panel_arithmetic_assessment": {
+    "panel": "panel-1",
+    "frozen_wires_exact": true,
+    "packet": {
+      "files": 36,
+      "variation_counts": {
+        "owners": 36,
+        "cache_slots": 24
+      }
+    },
+    "layers": {
+      "files": 8,
+      "variation_counts": {
+        "owner": 8
+      }
+    },
+    "verifier": {
+      "files": 8,
+      "variation_counts": {
+        "owner": 8,
+        "sampled_ids": 1
+      }
+    },
+    "projection": {
+      "files": 264,
+      "variation_counts": {
+        "owner": 264
+      }
+    }
+  },
+  "experimental_image_identity_verified": true,
+  "experimental_health_http_200": true,
+  "lease_release_verified": true
+}

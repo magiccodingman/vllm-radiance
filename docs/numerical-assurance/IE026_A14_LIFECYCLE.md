@@ -293,3 +293,30 @@ without changing operators or reloading Qwen4. Both panels were
 independently graded and the later window localized the first remaining
 difference to layer 29. The three-exit capture budget was unchanged.
 [New numerical evidence](IE026_A08_INTEGRATION.md)
+
+## Live resident rejection and closeout recovery
+
+A guarded recovery test used the already archived passive and replay
+profiles. The first resident panel reproduced all frozen wires,
+36 logical packets, eight decoder frames, eight verifier frames,
+and 264 projection records. The second panel used a separate negative
+expectation that flipped only the archived off-before acceptance bit.
+The actual second response still matched its clean archive. The driver
+rejected the expectation before enabling packet capture, returned
+nonzero, and entered the original endpoint restoration path. The
+negative fixture and completed first-panel evidence stayed separate.
+
+This test exercises an in-process failure on a healthy server.
+An abrupt wrapper death needs its own coverage. The inherited wrapper
+watchdog currently drops the shared lease descriptor, allowing a
+gap between abrupt parent loss and the watchdog's recovery. A new
+admission could enter that gap. Preserve ownership across the recovery
+window and verify contention rejection and restoration under a bounded
+fault before claiming process-death recovery.
+[Recovery assessor](../../benchmarks/results/20261214-ie026-a14/assess_resident_recovery.py)
+
+The run exited with the intended rejection status. The original
+container image identity, HTTP health, completed streaming response
+and lease release were independently verified. The restoration span
+was about 85 seconds, including stopping the research container.
+[Live negative-control receipt](../../benchmarks/results/20261214-ie026-a14/resident-wire-rejection-recovery.json)
