@@ -1012,14 +1012,29 @@ def drain_target_verifier(root, key):
 
 _TARGET_LAYER_FRAMES = {}
 _TARGET_LAYER_BYTES = 0
+_GDN30_NORM_ARENA = None
 
 
 def observe_target_layer(site, tensor, *, owner_override=None):
     """Fingerprint focal target decoder rows after the measured waves."""
-    global _TARGET_LAYER_BYTES
+    global _TARGET_LAYER_BYTES, _GDN30_NORM_ARENA
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
-    if packet is None or not directory or not (Path(directory) / "target-layer-enabled").is_file():
+    if not directory or not (Path(directory) / "target-layer-enabled").is_file():
+        return
+    prepared_norm = site == "gdn30.normalized" and (
+        Path(directory) / "target-gdn30-norm-preallocated"
+    ).is_file()
+    if prepared_norm and packet is None and _GDN30_NORM_ARENA is None:
+        from math import prod
+
+        shape = (8, 4, *tensor.shape[1:])
+        size = prod(shape) * tensor.element_size()
+        if not 0 < size <= 128 * 1024 or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+            raise ValueError("prepared GDN norm exceeds its existing capture budget")
+        _GDN30_NORM_ARENA = tensor.new_empty(shape)
+        _TARGET_LAYER_BYTES += size
+    if packet is None:
         return
     if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
         return
@@ -1066,10 +1081,20 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     _, values = _TARGET_LAYER_FRAMES[step]
     rows = tensor[start:stop] if owner_override is None else tensor
     size = rows.numel() * rows.element_size()
-    if site in values or _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+    charged = 0 if prepared_norm else size
+    if site in values or _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + charged > 16 * 1024**2:
         raise ValueError("target layer capture exceeds its declared scope")
-    _TARGET_LAYER_BYTES += size
-    values[site] = rows.detach().clone()
+    if prepared_norm:
+        if _GDN30_NORM_ARENA is None or step != next(reversed(_TARGET_LAYER_FRAMES)):
+            raise ValueError("missing or out-of-order prepared layer-30 norm slot")
+        destination = _GDN30_NORM_ARENA[len(_TARGET_LAYER_FRAMES) - 1]
+        if rows.shape != destination.shape or rows.dtype != destination.dtype or rows.device != destination.device:
+            raise ValueError("prepared layer-30 norm layout changed")
+        destination.copy_(rows.detach())
+        values[site] = destination
+    else:
+        values[site] = rows.detach().clone()
+    _TARGET_LAYER_BYTES += charged
 
 
 def drain_target_layers(root):
@@ -1514,7 +1539,7 @@ _PANEL_STATE = (
     "_DRAFT_SCALED_MM", "_DRAFT_SCALED_MM_REPLAYS", "_DRAFT_SCALED_MM_REPLAY_BYTES",
     "_DRAFT_COEFFICIENT_REFERENCE", "_DRAFT_COEFFICIENT_SUBSTITUTIONS",
     "_TARGET_VERIFIER_FRAMES", "_TARGET_VERIFIER_BYTES",
-    "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES",
+    "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES", "_GDN30_NORM_ARENA",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
     "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
     "_GDN_OPERANDS",
