@@ -131,14 +131,16 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
-def run_stock_peers(root, *, target_only=False):
+def run_stock_peers(root, *, target_only=False, admission_dir=None):
     """Compare solo and paired stock wires without using certified markers."""
     fields = ("token_ids", "text", "finish_reason", "logprobs")
 
-    def complete(task, start=None):
+    def complete(task, start=None, owner=None):
         prompt, _ = TASKS[task]
         payload = dict(model=MODEL, prompt=prompt, temperature=0, top_p=1, seed=125,
                        max_tokens=32, ignore_eos=True, logprobs=5, return_token_ids=True)
+        if owner is not None:
+            payload["request_id"] = owner
         if start is not None:
             start.wait(10)
         with request("/v1/completions", payload) as response:
@@ -153,9 +155,25 @@ def run_stock_peers(root, *, target_only=False):
         tasks = tuple(reversed(TASKS)) if wave == "paired_reversed" else tuple(TASKS)
         if wave.startswith("paired_"):
             start = Barrier(len(tasks))
-            with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
-                futures = {task: pool.submit(complete, task, start) for task in tasks}
-                answers = {task: future.result() for task, future in futures.items()}
+            owners = [None] * len(tasks)
+            plan = None
+            if admission_dir is not None:
+                plan = admission_dir / "ie024-paired-admission.json"
+                if plan.exists() or len(tasks) != 2:
+                    raise ValueError("Expected a fresh paired admission plan and exactly two tasks")
+                owners = [f"ie023-{i:032x}" for i in (1, 2)]
+                pending = plan.with_suffix(".tmp")
+                with pending.open("x") as stream:
+                    json.dump(owners, stream)
+                pending.replace(plan)
+            try:
+                with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+                    futures = {task: pool.submit(complete, task, start, owner)
+                               for task, owner in zip(tasks, owners, strict=True)}
+                    answers = {task: future.result() for task, future in futures.items()}
+            finally:
+                if plan is not None:
+                    plan.unlink()
         else:
             answers = {task: complete(task) for task in tasks}
         delta = {key: value - before[key] for key, value in counters().items()}
@@ -194,11 +212,15 @@ if __name__ == "__main__":
     modes.add_argument("--marked-certified-target-only", choices=tuple(TASKS))
     parser.add_argument("--projection-probe-site", choices=("main_qkv", "gdn_qkvz"))
     parser.add_argument("--full-decode", action="store_true")
+    parser.add_argument("--admission-dir", type=Path)
     args = parser.parse_args()
+    if args.admission_dir and not (args.stock_peers or args.stock_target_only_peers):
+        parser.error("paired admission requires a stock peer bracket")
     if args.projection_probe_site and not args.marked_certified_target_only:
         parser.error("projection probe requires a marked target-only control")
     if args.stock_peers or args.stock_target_only_peers:
-        run_stock_peers(args.root, target_only=args.stock_target_only_peers)
+        run_stock_peers(args.root, target_only=args.stock_target_only_peers,
+                        admission_dir=args.admission_dir)
     elif args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
                           target_only=True, probe_site=args.projection_probe_site)
