@@ -1478,6 +1478,11 @@ def captures_layer29_boundary():
     return _RESIDENT_LAYER29
 
 
+def captures_layer30_boundary():
+    directory = _observer_directory()
+    return _RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file()
+
+
 def captures_decoder_exit(layer):
     if _RESIDENT_LAYER29:
         return 28 <= layer <= (30 if _RESIDENT_EXIT30 else 29)

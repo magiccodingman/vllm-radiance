@@ -19,6 +19,9 @@ trace_layer29 = (root / "observer" / "target-resident-layer29-boundary").is_file
 trace_gdn29 = (root / "observer" / "target-gdn29-passive").is_file()
 replay_gdn29 = (root / "observer" / "target-gdn29-qkvz-replay").is_file()
 trace_exit30_after_gdn29 = (root / "observer" / "target-resident-exit30-after-gdn29").is_file()
+trace_layer30 = (root / "observer" / "target-resident-layer30-boundary").is_file()
+if trace_layer30 and not trace_exit30_after_gdn29:
+    raise ValueError("layer-30 boundaries require the layer-30 exit receipt")
 if trace_exit30_after_gdn29 and not (trace_layer29 and replay_gdn29):
     raise ValueError("layer-30 exit requires the pinned layer-29 replay")
 
@@ -615,6 +618,10 @@ def assess_target_layers(root, verifier, packets):
             exit_layers = [28, 29] if trace_layer29 and not trace_exit30_after_gdn29 else [28, 29, 30]
         if trace_layer29:
             sites += tuple(f"layer29.{name}" for name in (
+                "attention_input", "attention_result", "mlp_input",
+            ))
+        if trace_layer30:
+            sites += tuple(f"layer30.{name}" for name in (
                 "attention_input", "attention_result", "mlp_input",
             ))
         if trace_layer_28:
