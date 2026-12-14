@@ -1045,16 +1045,15 @@ def drain_target_layers(root):
             f.write("\n")
 
 
-_GDN_PROJECTION_REFERENCE = None
+_TARGET_PROJECTION_REFERENCES = {}
 
 
-def substitute_gdn_projection(inputs, output):
+def substitute_target_projection(inputs, output, *, site, rank, marker):
     """Replay only the four synthetic focal rows from the stock solo M4 call."""
-    global _GDN_PROJECTION_REFERENCE
     packet = _ACTIVE_PACKET
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if (packet is None or packet["rank"] != 1 or not directory
-            or not (Path(directory) / "target-gdn-substitution").is_file()):
+    if (packet is None or packet["rank"] != rank or not directory
+            or not (Path(directory) / marker).is_file()):
         return output
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
     if not focus:
@@ -1069,24 +1068,30 @@ def substitute_gdn_projection(inputs, output):
             or inputs.ndim != 2 or output.ndim != 2
             or inputs.dtype != torch.bfloat16 or output.dtype != torch.bfloat16
             or 8 * (inputs.shape[1] + output.shape[1]) > 128 * 1024):
-        raise ValueError("Unexpected focal GDN projection substitution geometry")
+        raise ValueError(f"Unexpected focal projection substitution geometry for {site}")
     focal_input, focal_output = inputs[start:stop], output[start:stop]
     if count == 1:
-        if _GDN_PROJECTION_REFERENCE is None:
-            _GDN_PROJECTION_REFERENCE = focal_input.detach().clone(), focal_output.detach().clone()
+        if site not in _TARGET_PROJECTION_REFERENCES:
+            _TARGET_PROJECTION_REFERENCES[site] = focal_input.detach().clone(), focal_output.detach().clone()
         return output
-    if _GDN_PROJECTION_REFERENCE is None:
-        raise ValueError("Missing same-wave solo GDN projection reference")
-    reference_in, reference_out = _GDN_PROJECTION_REFERENCE
+    if site not in _TARGET_PROJECTION_REFERENCES:
+        raise ValueError(f"Missing same-wave solo projection reference for {site}")
+    reference_in, reference_out = _TARGET_PROJECTION_REFERENCES[site]
     if reference_in.shape != focal_input.shape or reference_out.shape != focal_output.shape:
-        raise ValueError("GDN projection reference geometry changed")
+        raise ValueError(f"Projection reference geometry changed for {site}")
     exact = (reference_in.view(torch.uint8) == focal_input.view(torch.uint8)).all()
     replacement = torch.where(exact, reference_out, focal_output)
     result = output.clone()
     result[start:stop].copy_(replacement)
     peer_start = 4 - start
-    observe_target_layer("gdn.out_peer_stock", output[peer_start:peer_start + 4],
+    observe_target_layer(site + "_peer_stock", output[peer_start:peer_start + 4],
                          owner_override=1 - focus[0])
-    observe_target_layer("gdn.out_peer_replayed", result[peer_start:peer_start + 4],
+    observe_target_layer(site + "_peer_replayed", result[peer_start:peer_start + 4],
                          owner_override=1 - focus[0])
     return result
+
+
+def substitute_gdn_projection(inputs, output):
+    return substitute_target_projection(
+        inputs, output, site="gdn.out", rank=1, marker="target-gdn-substitution"
+    )

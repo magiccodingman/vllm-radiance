@@ -631,3 +631,26 @@ reproduced. As in the earlier cache-producer witness, the QKV boundary
 is actionable even with an exact selector. Test an exact-input
 rank-0 focal QKV replay before concluding that this projection explains
 the full attention-output difference or downstream verifier behavior.
+
+The [combined GDN and QSA replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-qsa-substitution.json)
+kept the layer-two intervention and substituted rank 0's same-wave
+solo QSA QKV output before QSA prepare. The focal QKV input and
+unmodified output matched the archived QSA-only observation, and
+the peer rows matched before and after substitution. The two off
+waves reproduced the original response and counters. One later solo
+packet used different physical cache allocations on both ranks.
+Its logical packet and fingerprinted projection operands and stock
+results still matched their archived values.
+
+Effective QKV, selector indices, prepared query, raw attention result
+and output-projection input all matched across placements. The reduced
+QSA output projection still differed at positions 49 and 52.
+Nonetheless, all eight matched first-verifier comparisons now yielded
+the same three sampled tokens in both placements. Paired raw logits
+remained different from solo. The intervention changed the paired
+transaction-retry response and draft counters relative to stock,
+while both solo waves and the C# peer response fields matched.
+This is a one-packet causal result. It does not qualify later
+generation or a checkpoint-wide serving policy. The next discriminator
+is QSA output projection before and after the native reduction, with
+the two verified substitutions carried forward.

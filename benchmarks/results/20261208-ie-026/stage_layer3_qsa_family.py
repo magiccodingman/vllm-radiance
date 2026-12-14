@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 
 
-def instrument(source, *, boundary_only=False, grouped_verifier=False):
+def instrument(source, *, boundary_only=False, grouped_verifier=False, grouped_substitution=False):
     anchor = '        qkv, _ = self.qkv_proj(hidden_states)\n'
     if source.count(anchor) != 1:
         raise ValueError("ambiguous QSA projection anchor")
@@ -34,6 +34,16 @@ def instrument(source, *, boundary_only=False, grouped_verifier=False):
 '''
     if boundary_only or grouped_verifier:
         capture = '        observe_qsa("raw-qkv", qkv)\n'
+    if grouped_substitution:
+        if not grouped_verifier:
+            raise ValueError("Grouped substitution requires the grouped verifier observer")
+        capture += """        if ".layers.3." in self.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_target_projection
+
+            qkv = substitute_target_projection(
+                hidden_states, qkv, site="qsa.qkv", rank=0, marker="target-qsa-substitution"
+            )
+"""
     body = observations + body.replace(anchor, anchor + capture, 1)
     anchor = "        num_tokens = hidden_states.shape[0]\n"
     body = body.replace(anchor, '        observe_qsa("effective-qkv", qkv)\n' + anchor, 1)
@@ -85,6 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--boundary-only", action="store_true")
     parser.add_argument("--grouped-verifier", action="store_true")
+    parser.add_argument("--grouped-substitution", action="store_true")
     args = parser.parse_args()
     raw = args.source.read_bytes()
     if args.grouped_verifier and hashlib.sha256(raw).hexdigest() != (
@@ -93,4 +104,5 @@ if __name__ == "__main__":
         raise SystemExit("unexpected grouped verifier QSA source")
     with args.output.open("x") as stream:
         stream.write(instrument(raw.decode(), boundary_only=args.boundary_only,
-                                grouped_verifier=args.grouped_verifier))
+                                grouped_verifier=args.grouped_verifier,
+                                grouped_substitution=args.grouped_substitution))

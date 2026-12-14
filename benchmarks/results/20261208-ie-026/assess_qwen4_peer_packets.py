@@ -515,6 +515,7 @@ def assess_target_layers(root, verifier, packets):
             for layer in range(40) for name in ("residual", "block", "injection")
         )
     qsa_three = (root / "observer" / "target-qsa-three").is_file()
+    qsa_substitution = (root / "observer" / "target-qsa-substitution").is_file()
     if qsa_three:
         sites += ("layer3.input", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
                   "qsa.effective-qkv", "qsa.selected", "qsa.main-query",
@@ -534,6 +535,10 @@ def assess_target_layers(root, verifier, packets):
             expected_sites |= peer_sites
             if row["sites"].get("gdn.out_peer_stock") != row["sites"].get("gdn.out_peer_replayed"):
                 raise ValueError("GDN substitution modified a peer row")
+        if qsa_substitution and row["rank"] == 0 and len(packet["owners"]) == 2:
+            expected_sites |= {"qsa.qkv_peer_stock", "qsa.qkv_peer_replayed"}
+            if row["sites"].get("qsa.qkv_peer_stock") != row["sites"].get("qsa.qkv_peer_replayed"):
+                raise ValueError("QSA substitution modified a peer row")
         if key in records or set(row["sites"]) != expected_sites:
             raise ValueError("Duplicate or incomplete target layer frame")
         if (row["owner"] != packet["owners"][row["slot"]]
@@ -579,11 +584,30 @@ def assess_target_layers(root, verifier, packets):
         ))
     if used != set(records):
         raise ValueError("Unmatched target layer frames")
+    relocations = {}
+
+    def verify_baseline_packet(baseline, prior, row):
+        packet_name = "packet-rank-{rank}-step-{step:03}.json".format(**prior)
+        stock_packet = json.loads((baseline / "observer" / packet_name).read_text())
+        live_packet = packets[row["rank"]][row["step"]]
+        # Request IDs and physical cache allocations are local to each run.
+        # Compare logical packets here and verify exact arithmetic operands
+        # at the relevant projection boundary before crediting a replay.
+        runtime_fields = {"rank", "owners", "cache_slots"}
+        if (prior["slot"] != row["slot"]
+                or prior["owner"] != stock_packet["owners"][prior["slot"]]
+                or len(stock_packet["owners"]) != len(live_packet["owners"])
+                or {k: v for k, v in stock_packet.items() if k not in runtime_fields}
+                != {k: v for k, v in live_packet.items() if k not in runtime_fields}):
+            raise ValueError("Projection substitution and baseline focal packets differ")
+        if stock_packet["cache_slots"] != live_packet["cache_slots"]:
+            relocations.setdefault(baseline.name, []).append([row["rank"], row["step"]])
+
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if substitution:
-        if len(sys.argv) != 3:
-            raise ValueError("GDN substitution requires the preserved stock run directory")
+        if len(sys.argv) != (4 if qsa_substitution else 3):
+            raise ValueError("Projection substitution requires the preserved stock run directories")
         baseline = Path(sys.argv[2])
         if not ((baseline / "off-before.json").read_bytes()
                 == (root / "off-before.json").read_bytes()
@@ -595,17 +619,7 @@ def assess_target_layers(root, verifier, packets):
         for path in stock_paths:
             prior = json.loads(path.read_text())
             row = records[prior["rank"], prior["step"]]
-            packet_name = "packet-rank-{rank}-step-{step:03}.json".format(**prior)
-            stock_packet = json.loads((baseline / "observer" / packet_name).read_text())
-            live_packet = packets[row["rank"]][row["step"]]
-            # Request IDs are unique to each HTTP run. Verify their local binding
-            # and compare token HMAC, positions, slots and geometry across runs.
-            if (prior["slot"] != row["slot"]
-                    or prior["owner"] != stock_packet["owners"][prior["slot"]]
-                    or len(stock_packet["owners"]) != len(live_packet["owners"])
-                    or {k: v for k, v in stock_packet.items() if k not in ("rank", "owners")}
-                    != {k: v for k, v in live_packet.items() if k != "owners"}):
-                raise ValueError("GDN substitution and stock focal packets differ")
+            verify_baseline_packet(baseline, prior, row)
             if any(prior["sites"][site] != row["sites"][site]
                    for site in ("gdn.normalized", "gdn.out_local")):
                 raise ValueError("GDN substitution did not reproduce the archived stock projection")
@@ -624,6 +638,25 @@ def assess_target_layers(root, verifier, packets):
                 sampled_ids_exact=observed["accepted_wire_hmac"] == stock["accepted_wire_hmac"],
             ))
         result["verifier_vs_stock"] = changes
+    if qsa_substitution:
+        baseline = Path(sys.argv[3])
+        paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
+        if {path.name for path in files} != {path.name for path in paths}:
+            raise ValueError("QSA substitution and baseline cover different packets")
+        for path in paths:
+            prior = json.loads(path.read_text())
+            row = records[prior["rank"], prior["step"]]
+            verify_baseline_packet(baseline, prior, row)
+            for site in ("qsa.input", "qsa.raw-qkv", "gdn.out_replayed", "gdn.out_reduced"):
+                if row["sites"][site] != prior["sites"][site]:
+                    raise ValueError(f"QSA substitution changed its baseline at {site}")
+        result["qsa_baseline_bundle_sha256"] = sha256(
+            b"".join(path.read_bytes() for path in paths)).hexdigest()
+        result["qsa_baseline_run"] = baseline.name
+        result["qsa_baseline_focal_operands_and_stock_outputs_exact"] = True
+        result["qsa_peer_local_rows_unchanged"] = True
+    if substitution:
+        result["relocated_physical_cache_packets"] = relocations
     return result
 
 
