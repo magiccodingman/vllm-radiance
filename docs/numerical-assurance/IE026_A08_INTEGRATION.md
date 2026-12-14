@@ -420,3 +420,16 @@ output, at absolute layer 40. The detailed stage filter expected layer
 zero and did not activate. The assessor records this as a layer-output
 comparison, and the staging filters now target layer 40 for this pinned
 model. No operation within the layer is identified by this run.
+
+The [detailed layer-40 bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-layer40.json)
+retained exact observer-off/on/off responses and draft counters. For
+transaction retry at 49 prompt tokens, the first measured difference in
+all eight rank-local controls was the output of attention-convolution
+preparation. The embedding matched, while both the prepared hidden
+states and returned post-convolution coefficients differed. That scope
+contains input RMSNorm, the FP8 coefficient projection, and convolution
+application. Compare the intermediate normalized input and full
+coefficient projection before any routing change. The 58-token C#
+control matched through the Q, K and V passed to Triton attention and
+first differed in its attention output, with an unchanged proposal.
+These are two distinct observed boundaries on the same model.
