@@ -1319,3 +1319,17 @@ replays and their compact receipts, and passed within the original
 limit. The next check should compare QKVZ and local output projection
 under the now-aligned GDN input before choosing another intervention.
 See [the down replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-hc22-down-replay.json).
+
+The GDN stage trace with the layer-22 HyperConnection down replay active
+reproduced all three down-replay wire files byte for byte. The full
+attention input and GDN A, B and Z matched in all eight comparisons.
+QKV still differed on rows 2–3 on rank 0 and row 2 on rank 1. Convolution
+differed on row 2 on both ranks, and rank 1 carried that difference
+through recurrence and normalization. Rank 0 normalization matched
+even though its local output projection differed on row 3. Rank 1 local
+projection also differed on rows 0–1 with matching normalized rows.
+The reduced output and exit residual/block differed on row 2. This
+establishes that QKV differences persist under an aligned layer-22
+input and prioritizes the existing whole-packet QKVZ replay before a
+local output projection intervention. Raw verifier logits remain unequal.
+See [the aligned GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22-aligned.json).
