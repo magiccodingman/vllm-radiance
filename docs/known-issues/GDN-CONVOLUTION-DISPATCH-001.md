@@ -50,3 +50,31 @@ contains the capture and replay entry points.
 [layer-6 live recurrence](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer6-recurrent-native.json),
 [successor cohort](../../benchmarks/results/20261208-ie-026/qwen38-holdout-successor-family.json),
 [GDN-RECURRENCE-BETA-001](GDN-RECURRENCE-BETA-001.md).
+
+## Shared candidate to qualify
+
+The existing `radiance_gdn._plan` admits pure speculative decode and
+prefill. A pure serial decode reaches the fallback, which calls the stock
+packed convolution and recurrent kernels. The verified substitution already
+uses the same `conv_update` and `recurrent_update` primitives as the
+speculative route. A shared experimental serial route can extend that planner
+with an explicit pure-decode descriptor and reuse those primitives.
+
+Begin with the observed TP2 BF16 descriptor, a single query row per active
+sequence, width-four SiLU convolution, and FP32 recurrent slots. Derive the
+serial slot and query-start tensors from native metadata. Check the weight,
+output, gate and cache strides before either kernel mutates state. Qualify
+the existing two-kernel route first so each stage has the same observable
+boundary as the verifier. The diagnostic scratch pool remains the reference
+for comparing state updates before testing direct writes into scheduler-owned
+slots. Cover slot zero, negative and repeated slots, padded physical strides,
+unsupported metadata and preservation of nonparticipating slots. Compare
+output and next state against the isolated verifier at both historical
+positions before any full-model grade. Keep the current serial path as the
+default pending review.
+
+The [layer-18 successor grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer18-successor.json)
+establishes a third consecutive matched-operand convolution mismatch at
+position 12. The [layer-17 recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-native-recurrent.json)
+also establishes exact agreement when the verifier update receives the
+serial entry state, so the shared candidate needs to cover both operations.
