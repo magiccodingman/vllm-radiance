@@ -93,3 +93,23 @@ boot-scoped artifact identity and verified the artifact directory was
 empty before its first guarded launch. It uses sysfs sampling instead of
 repeated management-tool GPU queries. No causal link between the prior
 sampler and the GPU fault was established.
+
+## Minimum-profile admission evidence
+
+The four A14 archived controls each exercised 18 eager packets per
+rank, up to two simultaneous owners, eight rows, three drafts per
+owner, and maximum zero-based position 68 in captured decode.
+Both ranks agree in the
+[archived geometry receipt](../../benchmarks/results/20261214-ie026-a15/frozen-a14-geometry.json).
+This bounds the captured experiment only. Readiness traffic and held-out
+requests remain separate admission constraints. The unchanged research
+profile uses 131,072 configured tokens, 2.5 GiB of device KV, a
+2,176-token block, two active sequence slots, 4,352 batched tokens,
+and DFlash2 width three. Two slots, the existing scheduler and draft
+width are required by these witnesses.
+
+The compact candidate will reduce configured context and KV allocation
+only. Keep the two sequence slots, batched token and block geometry,
+draft width, output lengths and all frozen controls. Use a separate
+fresh artifact identity and compare measured device allocations and
+exact packets before considering any additional resident worker.
