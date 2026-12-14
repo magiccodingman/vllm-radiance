@@ -4423,3 +4423,11 @@ matched operands across layers before proposing a shared repair. The original
 experimental endpoint passed restoration and the lease was released.
 
 The [successor replay grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-successor.json) also verifies equal effective recurrence entry on both ranks at layer 17. It reuses the completed GPU traces through the live grader and preserves the original joint grade.
+
+The [layer-17 private-operand grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-operands.json)
+authenticated the wire, raw rank traces and GDN traces against the frozen
+serial and verifier runs. Within each rank, the four consumed operands matched
+exactly. The serial and verifier differed in 2,697 and 2,681 of 5,120 BF16
+output words. Direct FP64 arithmetic followed by BF16 rounding reproduced
+every verifier word on each rank. Native device replay and the logical
+next-state check remain separate gates.
