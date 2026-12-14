@@ -1775,3 +1775,19 @@ The archived wire and arithmetic controls matched in both arms.
 This was one order under separate leases after a manifest permissions
 failure. The result applies to the pinned image and artifact set.
 [Lifecycle ledger](../numerical-assurance/IE026_A14_LIFECYCLE.md#qwen4-fresh-and-retained-compiler-artifacts)
+
+### A14 four resident Qwen4 panels
+
+The guarded eager TP2 MXFP4/FP8 KV/DFlash2 session alternated two
+archived policies and matched all four complete evidence brackets.
+Wall time including verified restoration was 250.25 s, or 62.56 s
+per valid bracket and 37.86 s excluding request and drain work.
+The A13 reference was about 181 s wall per separate lifecycle.
+The A14 two-policy run was 102.86 s wall per bracket. These are
+observed research lifecycle measurements, with only one physical
+four-panel session and no production throughput implication.
+Use sealed, drained eager panels and private same-identity compiler
+artifacts. Graph, code, model and topology changes remain restart
+boundaries. No extrapolated resource savings over stock are claimed.
+[Machine-readable result](../../benchmarks/results/20261214-ie026-a14/resident-eager-four-panels.json)
+· [Reproduction and residual costs](../numerical-assurance/IE026_A14_LIFECYCLE.md#integrated-four-panel-result-and-a14-closeout)

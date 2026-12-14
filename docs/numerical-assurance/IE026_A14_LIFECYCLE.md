@@ -391,3 +391,150 @@ physical ai-deploy R9700. Full-model GDN equivalence and Qwen4 speculative
 parity are outside this surrogate evidence.
 
 [Operator result](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-gdn-beta.json)
+
+## Reuse and execution boundaries
+
+The [resident driver](../../benchmarks/results/20261214-ie026-a14/run_resident_panels.py)
+takes one archived path for the first panel, `--second-predecessor` for
+the second, and repeated `--extra-predecessor` arguments for the third
+and fourth. Use a separate observer directory per panel containing only
+its verified controls. Preserve the archived rank checks and three
+off/on/off wires. The monotonic timing identity advances only when the
+endpoint is quiescent and both ranks have drained the preceding capture.
+This is a bounded direct execution interface. It has no queue, persistent
+worker manager, or automatic authorization.
+
+Use the [lease-retaining watchdog](../../benchmarks/results/20261214-ie026-a14/research_session_watchdog.sh)
+from the sealed wrapper. Keep the original experimental endpoint
+identity, an independent health and streaming check, and expiry recovery
+under the same exclusive lease. The scoped eager observer policy and
+predeclared diagnostic window can change at a drained panel boundary.
+Changing the model, quantization, loaded code, TP placement, graph shape,
+or allocation requires a separate launch and its own correctness controls.
+No dynamic module registration, allocator reuse across engines, or
+partial graph recapture was qualified.
+
+The [cache runner](../../benchmarks/results/20261214-ie026-a14/run_qwen4_cache_pair.sh)
+uses a private artifact root. Retention checks an exact inventory and
+rejects modified, missing, extra, or symlinked entries. The identity is
+restricted to the same boot, kernel, ordered PCI devices, immutable
+image, startup arguments, mounted source fingerprints, and previously
+verified checkpoint paths with config digests and file metadata. This
+does not replace checkpoint admission or establish safe use across hosts,
+reboots, or library builds. The two archived Qwen4 startup arms produced
+the same identity in a read-only check. On rejection, preserve the
+failed evidence and use a new empty namespace for a separate guarded
+fresh start. Never repair a manifest to make unknown artifacts admissible.
+
+| Evidence tier | Established coverage | Applicability limits |
+|---|---|---|
+| CPU oracle | Independent rounded and unrounded GDN beta references, rank observer state, artifact invalidation and lease/recovery controls | CPU does not verify gfx1201 hardware dispatch |
+| Isolated operator | Native packed GDN matched the unrounded reference under the actual 0.8B TP2 geometry. The synthetic fixture detects the rounded-beta alternative | No held-out model token sequence, installed speculative verifier, convolution, or full attention was qualified by this probe |
+| Qwen3.5 0.8B | Eager TP2 lifecycle, kernel startup, cold/warm comparison, and identical fixed response including returned logprobs | GDN and attention dispatch observed. No Qwen4 projection geometry, HyperConnections, Engram, MXFP4, DFlash2, or full cache parity claim |
+| Qwen3.8 | Reusable frozen case and independent recurrence methodology in the existing assurance harness | This A14 campaign did not reopen full Qwen3.8 qualification |
+| Qwen4 | Authentic archived TP2 MXFP4/FP8 KV/DFlash2 wires and packet, decoder, verifier, and projection evidence | Raw known stock solo/peer differences remain in the archive. No new numerical repair or serving promotion |
+
+The 0.8B surrogate shortens lifecycle development and gives an
+independent mechanism discriminator. A 2B/4B checkpoint would add
+operational cost without establishing the missing descriptor match.
+Use isolated authentic operation fixtures when the descriptor matters,
+then require the full Qwen4 bracket for engine-level equivalence.
+
+## Integrated four-panel result and A14 closeout
+
+One exclusive guarded eager TP2 session ran passive, scoped replay,
+passive, scoped replay. All four passed their separate-lifecycle
+archives. Each reproduced three wires, 36 logical packet records,
+eight decoder and eight verifier records. The passive panels each
+matched 264 projection records and the replay panels each matched
+268. Two passive-to-replay transitions and one replay-to-passive
+transition passed. No new numerical
+site was instrumented. The 0.10-second transitions included idle
+checks and rank acknowledgments. Per-bracket request and drain work
+remained about 25 seconds.
+
+| Observed regime | Whole session | Valid brackets | Wall per bracket | Lifecycle per bracket, excluding request/drain |
+|---|---:|---:|---:|---:|
+| A13 representative separate lifecycle | 181 s | 1 | 181 s | about 156 s |
+| A14 two resident policies | 205.72 s | 2 | 102.86 s | 78.44 s |
+| A14 four resident panels with retained artifacts | 250.25 s | 4 | 62.56 s | 37.86 s |
+
+The four-panel run yielded 57.54 validated brackets per observed
+session hour versus about 19.9 at the A13 reference rate. This is
+one physical four-panel session with alternating repeat controls
+and a single archived baseline. It is research evidence throughput
+and includes one restoration. It does not establish production TPS
+or a throughput distribution. The directional 45-second lifecycle
+target was reached when request/drain is excluded. End-to-end wall
+per bracket was above 45 seconds, and the 30-second lifecycle target
+was also above the measured rate. No control was removed.
+
+The exclusive lease covered 5.26 seconds stopping the original
+container, 56.41 seconds from target launch to the first bracket,
+99.24 seconds of panel execution, 6.06 seconds moving from end of
+panels through target stop, and 83.28 seconds for original endpoint
+restoration. Restoration is the largest remaining fixed cost.
+The exact original image passed health and a completed streaming
+inference with one finish event. The target stopped and the
+experimental lease was available independently after exit 0.
+
+Eighteen five-second samples during the request window reported
+17,054 MB maximum sampled VRAM per GPU, activity maxima of 77%/78%,
+approximately 33.8% host CPU busy and 0.68% I/O wait. Device-wide
+model NVMe reads were about 1.26 GB and scratch NVMe reads about
+3.52 MB during that window. The sampled swap-free delta was zero.
+The complete watchdog window saw a minimum of about 43.1 GiB
+available host RAM and maximum 1.56% memory-full PSI average over
+10 seconds. These are snapshots and system-wide counters. The
+baseline lacks the same sampler, so no physical peak reduction or
+per-process savings is inferred.
+
+[Four-panel timing, resource and correctness receipts](../../benchmarks/results/20261214-ie026-a14/resident-eager-four-panels.json)
+· [Receipt summarizer](../../benchmarks/results/20261214-ie026-a14/summarize_resident_session.py)
+
+### Residual costs and disposition
+
+- **Restore and admission are required at session boundaries.**
+  Restarting the original container accounts for 83.28 seconds in
+  the final run. The archived original profile attributes about
+  47 seconds to rank model load and about 9.6 seconds to its
+  bundled engine phase. A14 retains the original launch and smoke
+  contract. Co-residency of the original and Qwen4 research runtimes
+  was neither budgeted nor qualified. Amortization is the measured
+  route. At four panels, cutting the observed 37.86-second lifecycle
+  to 30 seconds would require removing about 31.4 seconds of shared
+  overhead or qualifying a longer resident session.
+- **The remaining target loader is mainly materialization and copy.**
+  Its source-pinned probe measured 13.18 seconds per rank with just
+  0.144 seconds of subsequent weight transformations. Exact DMA
+  completion and deserialization are not disaggregated. A prepared
+  rank-local format would only justify further investment if it also
+  eliminates measured I/O/packing on the critical path. Mmap is
+  already available and 6 GiB selective prefetch saved under a
+  second to the first qualified bracket. Keep the lazy loader.
+- **Retaining artifacts saves initialization work.** The cold/warm
+  comparison saves 67.74 seconds to HTTP and 75.63 seconds to the
+  bracket, alongside 46.87 seconds less in engine profiling,
+  KV allocation and warmup. The counter does not resolve individual
+  cache hits, simultaneous initialization, host/device transfer
+  completion or allocator subphases. Graph capture was disabled in
+  the measured eager path. Existing evidence supports immutable
+  artifact reuse, not an implementation of cross-engine state
+  retention or selective graph recapture.
+- **Post-smoke and correctness work remain visible.** The measured
+  final session spent 4.45 seconds from target smoke completion to
+  the first bracket and 99.24 seconds executing the four panels.
+  Full frozen witnesses, drains, rank agreement and final inference
+  probes are required. Hot transitions alone are already around
+  one tenth of a second. A broader speedup cannot come from dropping
+  a witness.
+- **Future orchestration can consume the existing inputs and receipts.**
+  Key compatible work by immutable image/model/device identity,
+  plan sealed observer policies, log each separate bracket, and require
+  the verified final restoration disposition. Preserve restart
+  boundaries for unsupported configuration changes. No persistent
+  orchestration was added in A14.
+
+The exclusive A14 directive supersedes the earlier note about
+returning to numerical discovery. A12 is retained at the original
+layer-29 checkpoint and requires explicit subsequent authorization.

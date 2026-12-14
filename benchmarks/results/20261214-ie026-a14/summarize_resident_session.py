@@ -5,10 +5,54 @@ import json
 from pathlib import Path
 
 
+def sampled_resources(root):
+    directory = root / "resource-samples"
+    gpu = {}
+    for path in sorted(directory.glob("*.gpu.json")):
+        rows = json.loads(path.read_text())["gpu_data"]
+        for row in rows:
+            gpu.setdefault(row["gpu"], []).append({
+                "vram_mb": row["mem_usage"]["used_vram"]["value"],
+                "gfx_activity_pct": row["usage"]["gfx_activity"]["value"],
+            })
+    host = [path.read_text().splitlines() for path in sorted(directory.glob("*.host"))]
+    if len(host) < 2 or not gpu:
+        return {}
+    def counter(lines, name):
+        return next(line.split() for line in lines if line.split()[0] == name)
+
+    before, after = host[0], host[-1]
+    cpu = [int(b) - int(a) for a, b in zip(counter(before, "cpu")[1:9],
+                                            counter(after, "cpu")[1:9], strict=True)]
+    disk_reads = {}
+    for device in ("nvme0n1", "nvme1n1"):
+        first, last = (next(line.split() for line in sample if device in line.split())
+                       for sample in (before, after))
+        disk_reads[device] = (int(last[5]) - int(first[5])) * 512
+    return {
+        "scope": "host-wide counters and per-GPU snapshots during the bracket sample window",
+        "host_sample_count": len(host),
+        "window_monotonic_s": [float(before[0].split()[0]), float(after[0].split()[0])],
+        "host_cpu_busy_fraction": (sum(cpu) - cpu[3] - cpu[4]) / sum(cpu),
+        "host_cpu_iowait_fraction": cpu[4] / sum(cpu),
+        "device_wide_read_bytes": disk_reads,
+        "swap_free_delta_kib": int(counter(after, "SwapFree:")[1]) - int(counter(before, "SwapFree:")[1]),
+        "gpu": {
+            index: {
+                "sample_count": len(rows),
+                "vram_mb_sample_max": max(row["vram_mb"] for row in rows),
+                "gfx_activity_pct_sample_max": max(row["gfx_activity_pct"] for row in rows),
+            } for index, rows in gpu.items()
+        },
+    }
+
+
 def summarize(root, matches):
     if (root / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("resident session failed")
     stream = json.loads((root / "restored-stream.json").read_text())
+    if not stream["done"] or stream["content_chunks"] < 1 or stream["finish_events"] != 1:
+        raise ValueError("restoration inference stream did not complete")
     time = {
         name: float(value)
         for value, name in (line.split() for line in (root / "session-timing.tsv").read_text().splitlines())
@@ -48,6 +92,7 @@ def summarize(root, matches):
         "available_host_memory_min_kib": min(int(row[1]) for row in host),
         "memory_psi_full_avg10_max": max(float(row[2]) for row in host),
         "restored_inference_stream": stream,
+        "sampled_resources": sampled_resources(root),
     }
 
 
