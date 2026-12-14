@@ -318,5 +318,5 @@ fault before claiming process-death recovery.
 The run exited with the intended rejection status. The original
 container image identity, HTTP health, completed streaming response
 and lease release were independently verified. The restoration span
-was about 85 seconds, including stopping the research container.
+was 89.07 seconds, including stopping the research container.
 [Live negative-control receipt](../../benchmarks/results/20261214-ie026-a14/resident-wire-rejection-recovery.json)
