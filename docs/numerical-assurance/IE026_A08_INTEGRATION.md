@@ -1689,3 +1689,16 @@ trace and an independent correctly rounded candidate remain separate
 from the historical solo replay.
 
 [Rejected causal diagnostic receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-qkvz-causal-diagnostic.json)
+
+### First differing decoder exit after layer 29
+
+The two-rank diagnostic repeated the pinned rejected on-wire digest and
+passed the frozen off-before/off-after control. After the layer-29
+intervention, layer 30 was the first differing captured decoder exit in
+all eight focal comparisons. The block differed at rows 0 and 3, and
+the residual at rows 0, 1 and 3. The injection matched. This localizes
+the exit but leaves the first operation within layer 30 open. The strict
+wire result remained rejected. The restored experimental image streamed
+successfully and the lease was independently reacquired.
+
+[Layer-30 exit receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-exit-localization.json)
