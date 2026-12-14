@@ -1641,7 +1641,12 @@ four packed words on rank 0 and one on rank 1. Both M8 placements
 differed in six words on rank 0 and five on rank 1. Relative to M4,
 both M8 placements changed five words on rank 0 and six on rank 1.
 In each rank's M8 output one of those changes belonged to Z. Both
-peer placements had the same per-row mismatch counts. This confirms
+peer placements had the same per-row mismatch counts. Rank 0 M8's
+maximum absolute reference error was 0.0078125, with a maximum
+distance of eight BF16 word steps, versus a maximum of one step
+on M4. Rank 1 M4/M8 errors were at most one word step. The
+independent reference therefore measures more than a universal
+single-step tie flip on this witness. This confirms
 a shape-sensitive packed projection result with identical inputs and
 checkpoint weights. Neither stock shape is the correctly rounded
 reference on every word. The serving kernel and accumulation path

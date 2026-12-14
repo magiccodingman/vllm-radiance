@@ -71,6 +71,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.001953125,
+            "max_bf16_word_distance": 1
+          },
           "differences_vs_reference": {
             "qkv": [
               0,
@@ -84,6 +88,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.0,
+            "max_bf16_word_distance": 0
           },
           "differences_vs_solo": {
             "qkv": [
@@ -124,6 +132,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 8
+          },
           "differences_vs_reference": {
             "qkv": [
               0,
@@ -137,6 +149,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 9
           },
           "differences_vs_solo": {
             "qkv": [
@@ -177,6 +193,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 8
+          },
           "differences_vs_reference": {
             "qkv": [
               0,
@@ -190,6 +210,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 9
           },
           "differences_vs_solo": {
             "qkv": [
@@ -239,6 +263,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.001953125,
+            "max_bf16_word_distance": 1
+          },
           "differences_vs_reference": {
             "qkv": [
               1,
@@ -252,6 +280,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.0,
+            "max_bf16_word_distance": 0
           },
           "differences_vs_solo": {
             "qkv": [
@@ -292,6 +324,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.0009765625,
+            "max_bf16_word_distance": 1
+          },
           "differences_vs_reference": {
             "qkv": [
               1,
@@ -305,6 +341,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.001953125,
+            "max_bf16_word_distance": 1
           },
           "differences_vs_solo": {
             "qkv": [
@@ -345,6 +385,10 @@
             2048,
             1
           ],
+          "reference_error_envelope": {
+            "max_abs_error": 0.0009765625,
+            "max_bf16_word_distance": 1
+          },
           "differences_vs_reference": {
             "qkv": [
               1,
@@ -358,6 +402,10 @@
               0,
               0
             ]
+          },
+          "cross_shape_error_envelope": {
+            "max_abs_error": 0.001953125,
+            "max_bf16_word_distance": 1
           },
           "differences_vs_solo": {
             "qkv": [

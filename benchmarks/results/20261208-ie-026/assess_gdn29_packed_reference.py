@@ -45,6 +45,20 @@ def load_frame(observer, rank, rows, start, weight):
     return meta, focal_input, focal_output
 
 
+def error_envelope(stock, reference):
+    if not bool(torch.isfinite(stock).all() and torch.isfinite(reference).all()):
+        raise ValueError("nonfinite packed projection word")
+    gap = (stock.double() - reference.double()).abs()
+    def ordered(values):
+        words = values.view(torch.int16).int() & 0xFFFF
+        return torch.where(words >= 0x8000, 0x8000 - words, words)
+
+    return {
+        "max_abs_error": float(gap.max()),
+        "max_bf16_word_distance": int((ordered(stock) - ordered(reference)).abs().max()),
+    }
+
+
 def compare(observer, checkpoint, rank):
     weight = checkpoint_weight(checkpoint, rank, 29)
     frames = [load_frame(observer, rank, rows, start, weight) for rows, start in PLACEMENTS]
@@ -58,11 +72,13 @@ def compare(observer, checkpoint, rank):
         "certified_words": sum(a["words"] for a in accounts),
         "exact_rational_checks": sum(a["exact_rational_checks"] for a in accounts),
         "placements": [
-            {**meta, "differences_vs_reference": {
+            {**meta, "reference_error_envelope": error_envelope(stock, reference),
+             "differences_vs_reference": {
                 part: [differing(a, b) for a, b in zip(
                     stock[:, section], reference[:, section], strict=True
                 )] for part, section in PARTS.items()
-            }, "differences_vs_solo": {
+            }, "cross_shape_error_envelope": error_envelope(stock, frames[0][2]),
+             "differences_vs_solo": {
                 part: [differing(a, b) for a, b in zip(
                     stock[:, section], frames[0][2][:, section], strict=True
                 )] for part, section in PARTS.items()
