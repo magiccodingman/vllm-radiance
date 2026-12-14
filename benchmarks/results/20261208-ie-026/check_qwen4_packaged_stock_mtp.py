@@ -131,21 +131,22 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
-def run_stock_peers(root, *, target_only=False, admission_dir=None):
+def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=False):
     """Compare solo and paired stock wires without using certified markers."""
+    output_tokens = 1 if prompt_end else 32
     fields = ("token_ids", "text", "finish_reason", "logprobs")
 
     def complete(task, start=None, owner=None):
         prompt, _ = TASKS[task]
         payload = dict(model=MODEL, prompt=prompt, temperature=0, top_p=1, seed=125,
-                       max_tokens=32, ignore_eos=True, logprobs=5, return_token_ids=True)
+                       max_tokens=output_tokens, ignore_eos=True, logprobs=5, return_token_ids=True)
         if owner is not None:
             payload["request_id"] = owner
         if start is not None:
             start.wait(10)
         with request("/v1/completions", payload) as response:
             choice, = json.load(response)["choices"]
-        if len(choice["token_ids"]) != 32 or choice["finish_reason"] != "length":
+        if len(choice["token_ids"]) != output_tokens or choice["finish_reason"] != "length":
             raise ValueError("Stock peer control returned incomplete generation")
         return {field: digest(choice[field]) for field in fields}
 
@@ -177,9 +178,9 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None):
         else:
             answers = {task: complete(task) for task in tasks}
         delta = {key: value - before[key] for key, value in counters().items()}
-        if target_only:
+        if target_only or prompt_end:
             if any(delta.values()):
-                raise ValueError("Target-only peer control issued speculative drafts")
+                raise ValueError("Zero-draft peer control issued speculative drafts")
         elif not delta["drafted"] >= max(delta["accepted"], delta["drafts"]) > 0 or not (
             delta["drafts"] > 0 and delta["accepted"] > 0
         ):
@@ -205,6 +206,7 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path, nargs="?")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--stock-peers", action="store_true")
+    modes.add_argument("--prompt-end-peers", action="store_true")
     modes.add_argument("--stock-target-only-peers", action="store_true")
     modes.add_argument("--marked-stock-bypass", action="store_true")
     modes.add_argument("--marked-certified-prefill", action="store_true")
@@ -214,13 +216,13 @@ if __name__ == "__main__":
     parser.add_argument("--full-decode", action="store_true")
     parser.add_argument("--admission-dir", type=Path)
     args = parser.parse_args()
-    if args.admission_dir and not (args.stock_peers or args.stock_target_only_peers):
+    if args.admission_dir and not (args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers):
         parser.error("paired admission requires a stock peer bracket")
     if args.projection_probe_site and not args.marked_certified_target_only:
         parser.error("projection probe requires a marked target-only control")
-    if args.stock_peers or args.stock_target_only_peers:
+    if args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers:
         run_stock_peers(args.root, target_only=args.stock_target_only_peers,
-                        admission_dir=args.admission_dir)
+                        admission_dir=args.admission_dir, prompt_end=args.prompt_end_peers)
     elif args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
                           target_only=True, probe_site=args.projection_probe_site)
