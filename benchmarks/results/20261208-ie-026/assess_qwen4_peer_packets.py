@@ -482,10 +482,18 @@ def assess_target_verifier(root, packets):
 
 def assess_target_layers(root, verifier, packets):
     files = sorted((root / "observer").glob("target-layer-rank-*.json"))
+    sweep = (root / "observer" / "target-layer-sweep").is_file()
     if not files:
+        if sweep:
+            raise ValueError("Missing target decoder sweep")
         return None
     sites = ("input", "after_ple", "attention_input", "attention_injection",
              "attention_result", "mlp_input", "mlp_injection", "mlp_residual", "mlp_result")
+    if sweep:
+        sites += tuple(
+            f"exit.{layer:02d}.{name}"
+            for layer in range(40) for name in ("residual", "block", "injection")
+        )
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -513,11 +521,17 @@ def assess_target_layers(root, verifier, packets):
         comparisons.append(dict(
             rank=case["rank"], solo_step=case["solo_step"], peer_step=case["peer_step"],
             first_differing_site=next((site for site in sites if not all(row_exact[site])), None),
-            row_exact=row_exact,
+            **(
+                {"differing_row_indices": {
+                    site: "".join(str(index) for index, exact in enumerate(matches) if not exact)
+                    for site, matches in row_exact.items() if not all(matches)
+                }}
+                if sweep else {"row_exact": row_exact}
+            ),
         ))
     if used != set(records):
         raise ValueError("Unmatched target layer frames")
-    return dict(comparisons=comparisons,
+    return dict(sites_compared=len(sites), comparisons=comparisons,
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
 

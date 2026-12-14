@@ -536,3 +536,13 @@ The packet observer refused to run without its preallocated arena, and
 the request returned HTTP 500. The trace above comes from a fresh run
 with that marker restored and all original packet and fidelity gates
 retained.
+
+The [40-layer target sweep](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-sweep.json)
+traced the delayed HyperConnection tuple at every decoder exit, with 129
+boundaries per comparison including the nine earlier layer-zero taps.
+Layers zero and one were exact throughout. All eight comparisons first
+differed at layer two in the third focal residual row, corresponding to
+position 51. Full response and draft-counter controls remained exact.
+The first differing exit identifies where to instrument next. It does
+not identify the operation within layer two that introduced the delta
+or establish that this delta alone caused the sampled token flip.
