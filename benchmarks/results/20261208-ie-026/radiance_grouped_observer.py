@@ -191,6 +191,7 @@ def _drain_packet_capture(root):
     drain_draft_cache(root)
     drain_draft_layers(root)
     drain_draft_scaled_mm(root)
+    drain_draft_scaled_mm_replays(root)
     _PACKET_DRAINED = True
 
 
@@ -776,4 +777,63 @@ def drain_draft_scaled_mm(root):
                         weight_scale=weight_scale.cpu().item())
         with (root / f"draft-scaled-mm-rank-{metadata['rank']}-{index:03}.json").open("x") as f:
             json.dump(metadata, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_SCALED_MM_REPLAYS = []
+_DRAFT_SCALED_MM_REPLAY_BUDGET = 2 * 1024**2
+_DRAFT_SCALED_MM_REPLAY_BYTES = 0
+
+
+def replay_draft_scaled_mm(a, b, scale_a, scale_b, bias, dtype, stock, ops, compute_units):
+    """Run both installed kernels at fixed M=4 without replacing live output."""
+    global _DRAFT_SCALED_MM_REPLAY_BYTES
+    if _DRAFT_SCALED_MM_LAYER is None:
+        return
+    root = Path(os.environ["RADIANCE_GROUPED_OBSERVER_DIR"])
+    if not (root / "draft-scaled-mm-replay-enabled").is_file():
+        return
+    import torch
+    import torch.distributed as dist
+
+    owners, selected = _DRAFT_QUERY_BATCH
+    if (a.shape[0] != 4 * len(owners) or stock.shape[0] != a.shape[0]
+            or bias is not None or b.shape[0] % 16 or b.shape[1] % 16
+            or scale_a.numel() != 1 or scale_b.numel() != 1):
+        raise ValueError("fixed-M coefficient replay rejected live operands")
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    for slot, prompt_tokens, _ in selected:
+        start = slot * 4
+        focal = a[start:start + 4]
+        size = 3 * stock[start:start + 4].numel() * stock.element_size()
+        if (len(_DRAFT_SCALED_MM_REPLAYS) >= _DRAFT_FEATURE_LIMIT
+                or _DRAFT_SCALED_MM_REPLAY_BYTES + size > _DRAFT_SCALED_MM_REPLAY_BUDGET):
+            raise ValueError("fixed-M coefficient replay exceeds its allocation bound")
+        _DRAFT_SCALED_MM_REPLAY_BYTES += size
+        outputs = dict(
+            stock=stock[start:start + 4].clone(),
+            wv=ops.wvSplitKQ(b.t(), focal, dtype, scale_a, scale_b, compute_units(), None),
+            torch=torch._scaled_mm(focal, b, out_dtype=dtype, scale_a=scale_a, scale_b=scale_b, bias=None),
+        )
+        row = dict(rank=dist.get_rank(), index=len(_DRAFT_SCALED_MM_REPLAYS), slot=slot,
+                   owners=len(owners), prompt_tokens=prompt_tokens,
+                   owner=hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest())
+        _DRAFT_SCALED_MM_REPLAYS.append((row, outputs))
+
+
+def drain_draft_scaled_mm_replays(root):
+    if not _DRAFT_SCALED_MM_REPLAYS:
+        return
+    import torch
+
+    for row, outputs in _DRAFT_SCALED_MM_REPLAYS:
+        cpu = {name: tensor.detach().cpu().contiguous() for name, tensor in outputs.items()}
+        row["outputs"] = {name: hashlib.sha256(tensor.view(torch.uint8).numpy()).hexdigest()
+                          for name, tensor in cpu.items()}
+        row["max_abs_errors"] = {
+            f"{left}_vs_{right}": (cpu[left].float() - cpu[right].float()).abs().max().item()
+            for left, right in (("stock", "wv"), ("stock", "torch"), ("wv", "torch"))
+        }
+        with (root / f"draft-replay-rank-{row['rank']}-{row['index']:03}.json").open("x") as f:
+            json.dump(row, f, sort_keys=True)
             f.write("\n")

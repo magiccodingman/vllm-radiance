@@ -18,7 +18,13 @@ def stage(source):
         hook = ("        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_scaled_mm\n"
                 f'        observe_draft_scaled_mm(A, B, As, Bs, "{name}")\n')
         text = text.replace(anchor, hook + anchor)
-    return text
+    anchor = "    return output\n"
+    if text.count(anchor) != 1:
+        raise ValueError("ROCm scaled-MM return anchor moved")
+    hook = """    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_draft_scaled_mm
+    replay_draft_scaled_mm(A, B, As, Bs, bias, out_dtype, output, ops, num_compute_units)
+"""
+    return text.replace(anchor, hook + anchor)
 
 
 if __name__ == "__main__":
