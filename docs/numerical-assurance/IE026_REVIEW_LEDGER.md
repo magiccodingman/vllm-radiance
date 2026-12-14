@@ -4555,3 +4555,16 @@ ranks. The fresh verifier preserved the frozen request wire, raw traces,
 decoder traces and layers 35/39 attention receipts byte for byte. The
 first mismatch moved to layer 40 and full logits still differ. The
 experimental endpoint passed restoration before the combined tail run.
+
+The combined decoder-tail replay matched all 64 decoder layers and
+full logits at held-out position 12 on both ranks. All 18 new GDN
+sites dispatched the shared serial route. The GDN stage comparison
+retains one mismatch in layer-57 normalization on rank 0. The
+layer's output and decoder fingerprints still matched. All eight
+marked attention substitutions preserved peer rows. The unmarked
+controls and verifier counters passed, and the original experimental
+endpoint passed restoration. The evidence is scoped to this marked
+position and pinned TP2 descriptor. The normalization mismatch,
+multi-position scored-wire parity and packaged qualification remain open.
+[Recurrent-stage receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-tail-gdn.json)
+· [Attention and full-logit receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-tail-attention.json)
