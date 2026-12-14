@@ -1826,3 +1826,28 @@ Marker-off identity, both peer placements, and unsupported graph
 rejection passed the separate CPU descriptor check.
 
 [Direct-linear wire rejection](../../benchmarks/results/20261208-ie-026/qwen4-layer30-direct-wire-rejection.json)
+
+### Layer-30 stock-solo replay and checkpoint family scope
+
+The guarded stock-solo replacement preserved all solo response fields
+and speculative counters relative to the layer-29-only replay.
+The paired transaction-retry response changed tokens, text and
+logprobs in both peer orders, and speculation counters changed.
+The other paired task's response fields matched. The strict gate
+rejected on-wire digest
+`43bdfb0315e259f5d0f8855c5cde4684f752a8544b8f14d91f0d739421ea9b6d`
+after the frozen passive bracket and candidate off-before passed.
+The failure stopped before candidate off-after and observer drain.
+This bounds the observed change to paired execution at the wire;
+projected values, preserved peer rows and downstream attribution
+remain unverified for this run.
+
+The independent checkpoint header inventory found 30 GDN layers with
+the same BF16 QKV and Z shapes, including layers 29 and 30. They form
+one eligibility cohort for the TP2 packed K2048/N6144 test. Header
+geometry alone establishes neither dispatch nor arithmetic across
+all layers. A family test should sample early, middle and late weight
+shards and preserve the two authenticated live witnesses.
+
+[Stock-solo rejection](../../benchmarks/results/20261208-ie-026/qwen4-layer30-stock-solo-wire-rejection.json)
+· [Checkpoint geometry inventory](../../benchmarks/results/20261208-ie-026/qwen4-packed-gdn-family-inventory.json)
