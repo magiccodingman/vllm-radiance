@@ -90,3 +90,15 @@ ranks and differed from the stock verifier on both. The retry preserved the
 original verifier output and passed endpoint restoration. This establishes
 the layer-19 operation-level candidate for that witness. The earlier
 unmarked failure remains unexplained.
+
+The [layer-19 live substitution](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer19-paged-causal.json)
+preserved the verifier's peer rows and restored serial decoder parity through
+layer 19 on both ranks. The first remaining difference moved to layer 20.
+
+The [layer-23 combined observer and paged shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer23-paged-shadow.json)
+reproduced the same attention signature after the shared serial GDN route
+restored parity through layer 22. It captured the serial reference and
+verifier-only shadow in one guarded run. Both frozen wires and rank traces
+matched. With identical query and FP8 cache bytes and scales, the shadow
+matched serial on both ranks while the grouped core output differed. The
+isolated arithmetic result supports a focal causal test at layer 23.
