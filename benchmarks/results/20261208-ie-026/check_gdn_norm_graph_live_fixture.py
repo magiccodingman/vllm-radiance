@@ -8,25 +8,37 @@ from pathlib import Path
 import torch
 import triton
 import triton.language as tl
+from triton.language.extra.hip import libdevice
 from vllm.model_executor.layers.layernorm import RMSNormGated
 
 
 @triton.jit
 def _gated_norm128(x_ptr, z_ptr, w_ptr, y_ptr, x_rows: tl.constexpr, z_rows: tl.constexpr,
-                   heads: tl.constexpr, epsilon: tl.constexpr):
+                   heads: tl.constexpr, epsilon: tl.constexpr, math: tl.constexpr):
     row = tl.program_id(0)
     token, head = row // heads, row % heads
     offset = tl.arange(0, 128)
-    x = tl.load(x_ptr + token * x_rows + head * 128 + offset).to(tl.float32)
-    z = tl.load(z_ptr + token * z_rows + head * 128 + offset).to(tl.float32)
-    w = tl.load(w_ptr + offset).to(tl.float32)
+    x = tl.load(x_ptr + token * x_rows + head * 128 + offset)
+    z = tl.load(z_ptr + token * z_rows + head * 128 + offset)
+    w = tl.load(w_ptr + offset)
+    if math == "fp64":
+        x, z, w = x.to(tl.float64), z.to(tl.float64), w.to(tl.float64)
+    else:
+        x, z, w = x.to(tl.float32), z.to(tl.float32), w.to(tl.float32)
     variance = tl.sum(x * x, axis=0) * (1.0 / 128.0)
-    rms = tl.rsqrt(variance + epsilon)
-    sigmoid = 1.0 / (1.0 + tl.exp(-z))
+    if math == "fp64":
+        rms = 1.0 / libdevice.sqrt(variance + epsilon)
+        sigmoid = 1.0 / (1.0 + libdevice.exp(-z))
+    else:
+        rms = tl.rsqrt(variance + epsilon)
+        if math == "precise_sigmoid":
+            sigmoid = tl.div_rn(1.0, 1.0 + libdevice.exp(-z))
+        else:
+            sigmoid = 1.0 / (1.0 + tl.exp(-z))
     tl.store(y_ptr + row * 128 + offset, ((x * rms) * w) * sigmoid)
 
 
-def fused_norm(x, z, weight, epsilon):
+def fused_norm(x, z, weight, epsilon, math="fast", output_dtype=torch.bfloat16):
     if (x.dtype != torch.bfloat16 or z.dtype != torch.bfloat16 or weight.dtype != torch.bfloat16
             or x.shape != z.shape or x.ndim != 3 or x.shape[-1] != 128
             or x.stride()[-2:] != (128, 1) or z.stride()[-2:] != (128, 1)
@@ -34,9 +46,9 @@ def fused_norm(x, z, weight, epsilon):
             or not x.is_cuda or x.device != z.device or x.device != weight.device
             or x.stride(0) < x.shape[1] * 128 or z.stride(0) < z.shape[1] * 128):
         raise ValueError("Unsupported fused GDN normalization geometry")
-    out = torch.empty(x.shape, device=x.device, dtype=x.dtype)
+    out = torch.empty(x.shape, device=x.device, dtype=output_dtype)
     _gated_norm128[(x.shape[0] * x.shape[1],)](
-        x, z, weight, out, x.stride(0), z.stride(0), x.shape[1], epsilon,
+        x, z, weight, out, x.stride(0), z.stride(0), x.shape[1], epsilon, math,
         num_warps=4, enable_fp_fusion=False,
     )
     return out
@@ -51,7 +63,7 @@ def strided_operand(tensor, strides):
 def fp64_reference(x, z, w, epsilon):
     a, b, c = x.double().cpu(), z.double().cpu(), w.double().cpu()
     result = (a * (a.square().mean(-1, keepdim=True) + epsilon).rsqrt()) * c * b.sigmoid()
-    return result.to(x.dtype)
+    return result
 
 
 def count_differences(left, right):
@@ -109,7 +121,10 @@ def main(path):
         def fused():
             return fused_norm(x, z, weight, epsilon)
 
-        expected = fp64_reference(x, z, weight, epsilon)
+        precise = lambda: fused_norm(x, z, weight, epsilon, "precise_sigmoid")
+        wide = lambda: fused_norm(x, z, weight, epsilon, "fp64")
+        reference = fp64_reference(x, z, weight, epsilon)
+        expected = reference.to(x.dtype)
         old, new, candidate = stock(), native(), fused()
         if count_differences(old, inputs["stock"]):
             raise ValueError("Isolated stock did not reproduce the captured live result")
@@ -140,7 +155,44 @@ def main(path):
         fused_restored = count_differences(fused_graph_out, candidate)
         peer_slice = slice(4 - 4 * record["slot"], 8 - 4 * record["slot"])
 
+        compared = {}
+        for name, function in (("precise_sigmoid", precise), ("fp64", wide)):
+            value = function()
+            graph, captured = capture(function)
+            graph.replay()
+            graph_diff = count_differences(captured, value)
+            x.copy_(x.index_select(0, permutation))
+            z.copy_(z.index_select(0, permutation))
+            graph.replay()
+            relocated_diff = count_differences(captured, value.flip(0))
+            x.copy_(inputs["x"])
+            z.copy_(inputs["z"])
+            graph.replay()
+            compared[name] = dict(
+                fp64_differences=count_differences(value, expected),
+                peer_fp64_differences=count_differences(value[peer_slice], expected[peer_slice]) if count == 8 else None,
+                graph_differences=graph_diff,
+                relocated_differences=relocated_diff,
+                restored_differences=count_differences(captured, value),
+                eager_us=latency(function),
+                graph_us=latency(graph.replay),
+            )
+
+        candidate_cpu = candidate.cpu()
+        mismatches = (candidate_cpu.view(torch.int16) != expected.view(torch.int16)).nonzero().tolist()
+        if len(mismatches) > 8:
+            raise ValueError("Fused candidate exceeds bounded mismatch investigation")
+        unrounded = fused_norm(x, z, weight, epsilon, output_dtype=torch.float32).cpu()
+        failures = []
+        for index in mismatches:
+            coord = tuple(index)
+            midpoint = (float(candidate_cpu[coord]) + float(expected[coord])) / 2
+            failures.append(dict(index=index, reference=float(reference[coord]),
+                                 fused_fp32=float(unrounded[coord]), bfloat16_midpoint=midpoint,
+                                 reference_minus_midpoint=float(reference[coord]) - midpoint,
+                                 fused_minus_midpoint=float(unrounded[coord]) - midpoint))
         rows.append(dict(
+            precision_variants=compared, fused_mismatches=failures,
             tokens=count, input_strides=list(x.stride()), gate_strides=list(z.stride()),
             stock_fp64_differences=count_differences(old, expected),
             native_fp64_differences=count_differences(new, expected),

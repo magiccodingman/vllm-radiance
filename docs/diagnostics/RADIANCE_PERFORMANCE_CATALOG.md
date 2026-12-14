@@ -1691,3 +1691,13 @@ rows, but disagreed with the rounded FP64 focal reference at one
 element in each measured geometry. Keep the implementation and
 receipts as a scheduling lead and numerical negative control.
 This is an isolated kernel result with a failed correctness gate.
+
+The [fused precise-sigmoid follow-up](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-precision-graph.json)
+resolved the original focal BF16 midpoint miss on the same M4/M8
+fixture. The graph median was 5.37–5.39 µs against paired stock
+8.71–8.81 µs and packaged FP32 31.66–34.41 µs. It matched the
+rounded FP64 reference including held-out peers, row relocation and
+graph replay. The fused FP64 comparator also matched and took
+7.01–8.56 µs. This is an isolated result. The BF16, width-128,
+sigmoid case is the qualified fixture boundary and live throughput
+remains unmeasured.

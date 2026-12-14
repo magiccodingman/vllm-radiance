@@ -907,3 +907,21 @@ Matched graph medians were 4.92–4.95 µs for fused FP32,
 Eager medians were 13.53–13.55, 29.69–30.37 and 39.48–39.52 µs,
 respectively. The low cost does not offset a failed focal
 correctness gate.
+
+The [precision follow-up](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-precision-graph.json)
+bound both fast-path misses to focal position 50, head 9 and element
+78 after accounting for the paired row offset. The fused FP32
+intermediate landed exactly on the BF16 midpoint. The independent
+FP64 result lay about 3.37e-9 above it. A fused FP32 variant using
+ROCm libdevice exponential and round-to-nearest division for the
+sigmoid matched the FP64-rounded reference on all focal and held-out
+peer values, including graph replay, row relocation and restoration.
+This combined change does not identify which sigmoid primitive
+contributed the original rounding error.
+
+Matched graph medians were 5.37 µs at M4 and 5.39 µs at M8 for
+that variant, 8.71/8.81 µs for stock and 34.41/31.66 µs for packaged
+FP32. The fused FP64 comparison also passed and took 7.01/8.56 µs.
+The precise sigmoid variant is the faster passing candidate on this
+fixture. Its live apply, broader weight and input coverage and
+serving impact remain unverified.
