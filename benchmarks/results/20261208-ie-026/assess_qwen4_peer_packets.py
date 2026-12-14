@@ -529,7 +529,10 @@ def assess_target_layers(root, verifier, packets):
             tail_layers |= {12, 13}
         if norm_installed:
             tail_layers |= {14, 15, 16}
-        if (root / "observer" / "target-post-norm-family-tail").is_file():
+        if any((root / "observer" / marker).is_file() for marker in (
+            "target-post-norm-family-tail", "target-post-norm-exit-tail",
+        )):
+            sweep_limit = 4
             tail_layers = {13, 16, 17, 19, 23}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
@@ -625,7 +628,7 @@ def assess_target_layers(root, verifier, packets):
             if row["sites"].get("gdn13.norm_peer_stock") != row["sites"].get("gdn13.norm_peer_replayed"):
                 raise ValueError("GDN normalization replay modified a peer row")
         if key in records or set(row["sites"]) != expected_sites:
-            raise ValueError("Duplicate or incomplete target layer frame")
+            raise ValueError(f"Invalid target layer frame {key}: missing={sorted(expected_sites - row['sites'].keys())}, extra={sorted(row['sites'].keys() - expected_sites)}")
         if (row["owner"] != packet["owners"][row["slot"]]
                 or any(len(row["sites"][name]) != 4 for name in sites)):
             raise ValueError("Target layer frame does not bind to its four verifier rows")

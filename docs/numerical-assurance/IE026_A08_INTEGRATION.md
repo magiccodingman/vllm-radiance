@@ -1021,3 +1021,11 @@ tail first diverges.
 The next discriminator is an exit-only capture with the prior projection replay
 range unchanged. Compare all three wire files against the installed FP64
 baseline before interpreting tail snapshots.
+
+The exit-only replay used the prior projection range and reproduced all three
+installed-FP64 baseline wire files byte for byte. All eight paired comparisons
+across the two ranks matched at sampled exit 17 and first differed at sampled
+exit 19 (residual). Exit 18 was unsampled. This bounds the next trace to layers
+18–19 and leaves the terminal verifier divergence unresolved. The original
+experimental endpoint passed restoration smoke and the lease was reacquirable.
+See [the compact receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-exit-tail.json).
