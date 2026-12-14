@@ -5097,3 +5097,24 @@ continued to match the live R4D next state exactly. This distinguishes the
 output mismatch explained by beta rounding from the smaller remaining
 state difference. A beta-only source change fails the exact-state gate.
 Experimental endpoint restoration and lease release passed.
+
+### A12 layer-29 normalization observer control
+
+The supervised-autonomy clarification authorized the preallocated observer control
+and related follow-up. The ai-deploy run
+`ie026-a12-gdn29-norm-control.Diqx1uJa` used observer revision
+`0db9033460fa9ad8bc5b5bfa836088d76f291b3c` and the two archived brackets from
+`ie026-a12-gdn29-passive.JqCyu3Mz`. The first bracket was unchanged. The second
+enabled the layer-29 preallocated normalization capture.
+
+All six off/on/off responses matched the archived bytes. Both brackets drained.
+For each bracket, 36 packet, eight verifier and eight layer receipts matched
+the archived semantic fields, including raw verifier logit hashes. The
+comparison excludes transient request owners, cache slots and sampled-ID
+hashes as applicable. The observed normalization control wave took 8.43 seconds.
+The guarded run exited 0, restored the original experimental endpoint, passed
+streaming with two content chunks and one finish event, and released the lease.
+
+This validates the capture method on the layer-29 witness. Layer-30 capture
+and the cause of its GDN return divergence remain open. The cold start reflects
+a changed observer identity. Both brackets reused the same resident session.
