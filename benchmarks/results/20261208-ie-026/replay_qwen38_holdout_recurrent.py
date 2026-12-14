@@ -12,16 +12,16 @@ from replay_qwen38_recurrent import digest, replay, stats
 
 
 def run(root, serial, verifier, layer=0, *, frozen_serial=None, frozen_verifier=None):
-    if layer in (4, 5, 6, 8, 9, 10, 12, 13, 14, 16):
+    if layer in (4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17):
         from assess_qwen38_holdout_layer2_live import grade as grade_scoped
 
-        if layer in (10, 12, 13, 14, 16):
+        if layer in (10, 12, 13, 14, 16, 17):
             require(frozen_verifier is not None, f"layer {layer} requires a frozen verifier")
         live = grade_scoped(root, verifier, layer=layer, verifier_ref=frozen_verifier)
         authenticated = {"ranks": [dict(rank=row["rank"], **row["recurrence_comparison"])
                                    for row in live["ranks"]]}
         serial_capture = (root, root)
-        verifier_capture = (root if layer in (9, 10, 12, 13, 14, 16) else verifier, frozen_verifier or verifier)
+        verifier_capture = (root if layer in (9, 10, 12, 13, 14, 16, 17) else verifier, frozen_verifier or verifier)
     elif layer == 2:
         from assess_qwen38_holdout_layer2_recurrent import grade as grade_layer_two
 
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "verifier"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17), default=0)
     parser.add_argument("--frozen-serial", type=Path)
     parser.add_argument("--frozen-verifier", type=Path)
     print(json.dumps(run(**vars(parser.parse_args())), indent=2, allow_nan=False))
