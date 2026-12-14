@@ -63,15 +63,16 @@ def run(root, frozen, *, full_decode=False):
         json.dump(result, stream, indent=2, allow_nan=False)
 
 
-def run_marked_bypass(root, *, certified=False):
+def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker_base=1601):
     fields = ("token_ids", "text", "finish_reason", "logprobs")
-    prompt, _ = next(iter(TASKS.values()))
+    prompt, _ = TASKS[task] if task is not None else next(iter(TASKS.values()))
     cases = {}
-    marked = (("marked", "ie026-mhm-cert-1601"), ("repeat", "ie026-mhm-cert-1602")) if certified else (
-        ("marked", "ie026-mhm-stock-1601"),
+    marked = (("marked", f"ie026-mhm-cert-{marker_base}"),
+              ("repeat", f"ie026-mhm-cert-{marker_base + 1}")) if certified else (
+        ("marked", f"ie026-mhm-stock-{marker_base}"),
     )
     for arm, owner in (("before", None), *marked, ("after", None)):
-        payload = dict(model=MODEL, prompt=prompt, temperature=0, seed=125, max_tokens=32,
+        payload = dict(model=MODEL, prompt=prompt, temperature=temperature, top_p=1, seed=125, max_tokens=32,
                        ignore_eos=True, logprobs=5, return_token_ids=True)
         if owner is not None:
             payload["request_id"] = owner
@@ -91,6 +92,8 @@ def run_marked_bypass(root, *, certified=False):
         for line in (root / "capture" / f"rank{rank}.jsonl").read_text().splitlines()
     ]
     expected_mode = "cert" if certified else "stock"
+    receipts = [row for row in receipts if any(row["request"].startswith(f"cmpl-{owner}-0")
+                                               for _, owner in marked)]
     owners = {(rank, site) for rank in (0, 1) for site in ("main_qkv", "gdn_qkvz")}
     all_owned = len(receipts) == 4 * len(marked)
     for _, owner in marked:
@@ -104,6 +107,8 @@ def run_marked_bypass(root, *, certified=False):
     marked_exact_stock = cases["before"] == cases["marked"]
     marked_repeats = cases["marked"] == cases["repeat"] if certified else marked_exact_stock
     filename = "marked-certified-mtp.json" if certified else "marked-stock-mtp.json"
+    if task is not None:
+        filename = f"{task}-temperature-{temperature}-{filename}"
     with (root / filename).open("x") as stream:
         json.dump(dict(cases=cases, stock_repeats_exact=stock_repeats,
                        marked_repeats_exact=marked_repeats,
@@ -123,9 +128,15 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--marked-stock-bypass", action="store_true")
     modes.add_argument("--marked-certified-prefill", action="store_true")
+    modes.add_argument("--marked-certified-panel", action="store_true")
     parser.add_argument("--full-decode", action="store_true")
     args = parser.parse_args()
-    if args.marked_stock_bypass or args.marked_certified_prefill:
+    if args.marked_certified_panel:
+        for index, task in enumerate(TASKS):
+            for offset, temperature in enumerate((0, 0.6)):
+                run_marked_bypass(args.root, certified=True, task=task, temperature=temperature,
+                                  marker_base=1701 + 4 * index + 2 * offset)
+    elif args.marked_stock_bypass or args.marked_certified_prefill:
         run_marked_bypass(args.root, certified=args.marked_certified_prefill)
     else:
         if args.frozen is None:
