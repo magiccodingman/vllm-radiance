@@ -94,7 +94,7 @@ if __name__ == "__main__":
     for name in ("root", "stock"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--joint", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17), default=0)
     parser.add_argument("--reuse-verifier", action="store_true")
     parser.add_argument("--verifier-ref", type=Path)
     parser.add_argument("--successor", type=int)
