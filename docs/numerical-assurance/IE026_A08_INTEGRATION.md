@@ -1941,3 +1941,19 @@ zero should not be interpreted as an absolute-error magnitude.
 This follow-up did not use or obtain live layer-30 states.
 
 [Convolution rounding falsifier](../../benchmarks/results/20261208-ie-026/qwen4-layer30-convolution-rounding-envelope.json)
+
+The preallocated GDN entry observer completed on layer 30. Both frozen
+off controls matched and the pinned on response remained rejected.
+The physical convolution-history window and recurrent state consumed
+by the measured kernel were byte-identical across all eight paired
+versus solo comparisons. Both modes had one accepted token at the
+captured position. This excludes a carried-entry-state difference
+for the measured packet only. Together with exact replayed QKV, it
+narrows the next check to the current operation path. The isolated
+B/A and convolution screens provide useful controls, while their
+borrowed activations do not close the live arithmetic question.
+A single gated-normalization output tap can distinguish a difference
+already present before the local output projection from one arising
+inside or after it.
+
+[Authenticated layer-30 entry state](../../benchmarks/results/20261208-ie-026/qwen4-layer30-gdn-entry-state.json)
