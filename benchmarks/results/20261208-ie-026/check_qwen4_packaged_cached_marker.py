@@ -55,7 +55,8 @@ def probe(sentence, marker):
                 resumed_equals_cold={k: cached["stock"][k] == cold[k] for k in WIRE})
 
 
-def probe_certified_producer(root, sentence, *, matched_consumers=False, projection="both"):
+def probe_certified_producer(root, sentence, *, matched_consumers=False, projection="both",
+                             marked_reuse=False):
     block = 2176
     marker = {"both": 1401, "main_qkv": 1402, "gdn_qkvz": 1403}[projection]
     prompt = tokenize_fixture(post, sentence, block + 1)
@@ -89,7 +90,8 @@ def probe_certified_producer(root, sentence, *, matched_consumers=False, project
     if matched_consumers:
         if resumed["cached"] != block or cold["cached"] != 0:
             raise ValueError("Required certified cache hit and stock primer were not observed")
-        compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts)
+        compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts,
+                                 marked_reuse=marked_reuse)
         return
 
     with (root / "certified-cache-producer.json").open("x") as out:
@@ -108,7 +110,8 @@ def probe_certified_producer(root, sentence, *, matched_consumers=False, project
         raise ValueError("Resumed request differs from the fresh certified producer")
 
 
-def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts):
+def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt, stock_salt, receipts,
+                             *, marked_reuse=False):
     stock_resume = completion(prompt, stock_salt, OUTPUT_TOKENS, request_id="ie026-cache-stock-resume")
     certified_repeat = completion(prompt, salt, OUTPUT_TOKENS)
     stock_repeat = completion(prompt, stock_salt, OUTPUT_TOKENS)
@@ -143,8 +146,37 @@ def compare_cached_producers(root, prompt, block, producer, resumed, cold, salt,
         out.write("\n")
     if any(row["cached"] != (0 if name.endswith("_cold") else block) for name, row in arms.items()):
         raise ValueError("Matched consumer cache geometry changed")
+    if marked_reuse:
+        check_marked_reuse(root, prompt, block, salt, stock_salt, arms)
+        return
     if not all(all(comparison["exact"].values()) for comparison in comparisons.values()):
         raise ValueError("Matched cache producer comparison detected a strict wire difference")
+
+
+
+def check_marked_reuse(root, prompt, block, salt, stock_salt, arms):
+    paths = [root / "capture" / f"rank{rank}.jsonl" for rank in (0, 1)]
+    before = [path.read_bytes() for path in paths]
+    cases = {}
+    for arm, key, marker in (("certified", salt, 1501), ("stock", stock_salt, 1502)):
+        marked = completion(prompt, key, OUTPUT_TOKENS, marker)
+        expected = arms[f"{arm}_resume"]
+        cases[arm] = {"cached_tokens": marked["cached"],
+                      "wire_sha256": digest([marked[field] for field in WIRE]),
+                      "equals_own_unmarked": {field: marked[field] == expected[field] for field in WIRE}}
+    bypass = before == [path.read_bytes() for path in paths]
+    with (root / "marked-producer-reuse.json").open("x") as out:
+        json.dump(dict(prompt_sha256=digest(prompt), arms=cases,
+                       no_marked_projection_dispatch=bypass,
+                       producer_consumer_wire_exact=all(
+                           arms["certified_resume"][field] == arms["stock_resume"][field]
+                           for field in WIRE
+                       )), out, indent=2)
+    if not bypass or any(
+        row["cached_tokens"] != block or not all(row["equals_own_unmarked"].values())
+        for row in cases.values()
+    ):
+        raise ValueError("Marked cache reuse changed its own unmarked arm or projection receipts")
 
 
 def main(root):
@@ -161,14 +193,17 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--certified-producer", action="store_true")
     parser.add_argument("--matched-consumers", action="store_true")
+    parser.add_argument("--marked-reuse", action="store_true")
     parser.add_argument("--projection", choices=("both", "main_qkv", "gdn_qkvz"), default="both")
     args = parser.parse_args()
+    if args.marked_reuse and not args.matched_consumers:
+        parser.error("--marked-reuse requires --matched-consumers")
     if args.projection != "both" and not args.matched_consumers:
         parser.error("--projection requires --matched-consumers")
     if args.matched_consumers and not args.certified_producer:
         parser.error("--matched-consumers requires --certified-producer")
     if args.certified_producer:
         probe_certified_producer(args.root, PROMPTS[0], matched_consumers=args.matched_consumers,
-                                 projection=args.projection)
+                                 projection=args.projection, marked_reuse=args.marked_reuse)
     else:
         main(args.root)
