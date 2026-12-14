@@ -50,13 +50,21 @@ class InteractiveTest(unittest.TestCase):
                 self.assertFalse((self.root / "observer/panel-2").exists())
             return next(replies)
 
+        def fake_panel(root, number, *_):
+            panel = root / f"panel-{number}"
+            panel.mkdir()
+            return panel
+
         with patch.object(session, "require_idle"), patch.object(
-            session, "run_panel", side_effect=lambda root, n, *_: root / f"panel-{n}"
+            session, "run_panel", side_effect=fake_panel
         ) as runner:
             source = StringIO()
             source.readline = read
             session.serve(self.root, self.registry, source, self.sink, StringIO())
         self.assertEqual(runner.call_count, 2)
+        receipt = json.loads((self.root / "panel-2/interactive-receipt.json").read_text())
+        self.assertEqual(receipt["profile"], "archived")
+        self.assertEqual(receipt["wire_gate"], "exact")
         self.assertEqual([json.loads(line)["status"] for line in self.sink.getvalue().splitlines()],
                          ["ready", "drained", "drained", "closed"])
 

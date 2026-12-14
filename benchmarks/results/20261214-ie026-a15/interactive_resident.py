@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from subprocess import SubprocessError
 import sys
 from time import monotonic_ns
 
@@ -87,10 +88,13 @@ def serve(root, registry, source, sink, log):
             profile = command["profile"]
             expected = stage_profile(root, count, profile_ids[profile])
             panel = run_panel(root, count, expected, log)
-            emit(sink, status="drained", panel=count, profile=profile,
-                 received_ns=received_ns, completed_ns=monotonic_ns(),
-                 evidence=panel.name, wire_gate="exact")
-        except (KeyError, OSError, TypeError, ValueError) as exc:
+            receipt = dict(status="drained", panel=count, profile=profile,
+                           received_ns=received_ns, completed_ns=monotonic_ns(),
+                           evidence=panel.name, wire_gate="exact")
+            with (panel / "interactive-receipt.json").open("x") as stream:
+                emit(stream, **receipt)
+            emit(sink, **receipt)
+        except (KeyError, OSError, SubprocessError, TypeError, ValueError) as exc:
             emit(sink, status="rejected", detail=str(exc))
             raise
 
