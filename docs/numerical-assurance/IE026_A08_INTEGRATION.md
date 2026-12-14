@@ -1809,3 +1809,20 @@ latency, live serving, held-out or correctness promotion result for
 either candidate.
 
 [Packed route screen](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-route-screen.json)
+
+### Direct BF16 layer-30 live diagnostic
+
+The focal-only direct-linear diagnostic passed its complete baseline
+panel and the frozen candidate off-before wave. The strict on-wire
+gate rejected its candidate response. Relative to both the passive
+archive and the layer-29 replay, the solo transaction-retry witness
+changed token IDs, text and logprobs on both repetitions. Each paired
+case preserved tokens and text but changed both tasks' logprobs.
+Speculation counters changed in all four cases. The gate stopped
+before off-after and observer drain. This is an end-to-end rejection
+of the measured intervention under the current contract. It does not
+attribute the changed token to a specific downstream operation.
+Marker-off identity, both peer placements, and unsupported graph
+rejection passed the separate CPU descriptor check.
+
+[Direct-linear wire rejection](../../benchmarks/results/20261208-ie-026/qwen4-layer30-direct-wire-rejection.json)

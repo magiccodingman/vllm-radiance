@@ -1,0 +1,106 @@
+{
+  "run": "ie026-a12-gdn30-direct.QDDWWvkO",
+  "revision": "8a25c898",
+  "stable_solo": true,
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "180afdbe88787cde34ae03c2a935a6cfb4a11cd473094ee8d648d9c4435f9153"
+  },
+  "strict_on_wire_accepted": false,
+  "off_after_executed": false,
+  "candidate_observer_drained": false,
+  "comparisons": {
+    "archived_passive": {
+      "solo_before": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [],
+          "transaction-retry": [
+            "logprobs",
+            "text",
+            "token_ids"
+          ]
+        }
+      },
+      "paired_first": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [
+            "logprobs"
+          ],
+          "transaction-retry": [
+            "logprobs"
+          ]
+        }
+      },
+      "paired_reversed": {
+        "counters_exact": false,
+        "changed_fields": {
+          "transaction-retry": [
+            "logprobs"
+          ],
+          "csharp-first-duplicate": [
+            "logprobs"
+          ]
+        }
+      },
+      "solo_after": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [],
+          "transaction-retry": [
+            "logprobs",
+            "text",
+            "token_ids"
+          ]
+        }
+      }
+    },
+    "guarded_layer29_replay": {
+      "solo_before": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [],
+          "transaction-retry": [
+            "logprobs",
+            "text",
+            "token_ids"
+          ]
+        }
+      },
+      "paired_first": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [
+            "logprobs"
+          ],
+          "transaction-retry": [
+            "logprobs"
+          ]
+        }
+      },
+      "paired_reversed": {
+        "counters_exact": false,
+        "changed_fields": {
+          "transaction-retry": [
+            "logprobs"
+          ],
+          "csharp-first-duplicate": [
+            "logprobs"
+          ]
+        }
+      },
+      "solo_after": {
+        "counters_exact": false,
+        "changed_fields": {
+          "csharp-first-duplicate": [],
+          "transaction-retry": [
+            "logprobs",
+            "text",
+            "token_ids"
+          ]
+        }
+      }
+    }
+  }
+}
