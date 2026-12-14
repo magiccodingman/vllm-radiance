@@ -1714,3 +1714,32 @@ first measured layer-30 difference within GDN and leaves its internal
 operation attribution open.
 
 [Authenticated boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-authenticated-boundary.json)
+
+### Targeted upstream check for the GDN projection family
+
+The December 14 reconciliation did not identify an upstream replacement
+for the measured gfx1201 packed-BF16 projection contract.
+
+- The open RDNA4 skinny-GEMM change at
+  `95684d0e03b4586d8f8ed7c617bf50bc27006e34` changes the unset
+  `VLLM_ROCM_USE_SKINNY_GEMM` default. The diff leaves the preceding
+  SWMMAC return intact, so it does not establish M4/M8 numerical
+  equivalence. Its reported speedup is external and was not reproduced
+  in this campaign. [vLLM #72063](https://github.com/vllm-project/vllm/pull/72063)
+- The GDN backend and mixed decode/prefill proposals were closed without
+  merging at `565da40e592a3dfa9daab20e8cca546ca18e3d7d` and
+  `debb4ba43485a3efa41e6c81180e004b81be6a16`. Their execution and
+  admission tests are useful comparison points for future work.
+  [vLLM #45819](https://github.com/vllm-project/vllm/pull/45819) and
+  [vLLM #49827](https://github.com/vllm-project/vllm/pull/49827)
+- The open GDN prefix-cache proposal at
+  `af19b194ebd60b25ebe4ff755bc864342a71231e` spans state scheduling,
+  normalization and sampling. The layer-30 witness uses prefix caching
+  disabled, so the proposal would require a separate matched test.
+  [vLLM #55868](https://github.com/vllm-project/vllm/pull/55868)
+- A separate Qwen3.6 report identified projection dependence on an
+  NVIDIA FP8 path and showed that apparent repeat instability could come
+  from requests landing in different scheduler steps. This supports
+  retaining packet and row-ownership controls, with separate evidence
+  needed for the Radiance BF16 route.
+  [vLLM #59764](https://github.com/vllm-project/vllm/issues/59764)
