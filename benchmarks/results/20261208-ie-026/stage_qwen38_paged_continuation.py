@@ -54,6 +54,7 @@ CANDIDATE = '''
                 sm_scale=self.scale,
                 causal=True,
             )
+            logger.info_once("Radiance experimental paged continuation dispatched")
             return output
 
 '''
