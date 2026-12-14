@@ -522,6 +522,7 @@ def assess_target_layers(root, verifier, packets):
     trace_20_boundary = (root / "observer" / "target-layer-20-boundary").is_file()
     trace_21_boundary = (root / "observer" / "target-layer-21-boundary").is_file()
     trace_hc22 = (root / "observer" / "target-layer-22-hc").is_file()
+    trace_23 = (root / "observer" / "target-layer-23-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -556,6 +557,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 22, 24}
         if trace_hc22:
             tail_layers = {13, 22}
+        if trace_23:
+            tail_layers = {13, 23, 24}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -638,8 +641,9 @@ def assess_target_layers(root, verifier, packets):
         )
     gdn_layer = 22 if (root / "observer" / "target-layer-22-boundary").is_file() else 21
     if trace_21_boundary:
-        sites += tuple(f"layer{gdn_layer}.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
-    if not trace_hc22 and (trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file()):
+        boundary_layer = 23 if trace_23 else gdn_layer
+        sites += tuple(f"layer{boundary_layer}.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
+    if not (trace_hc22 or trace_23) and (trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file()):
         if not trace_21_boundary:
             gdn_layer = 20
         sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in (

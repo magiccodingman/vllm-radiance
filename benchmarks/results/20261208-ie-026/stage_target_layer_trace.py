@@ -26,7 +26,10 @@ parser.add_argument("--layer-twenty-one-boundary", action="store_true")
 parser.add_argument("--post-layer-twenty-one-tail", action="store_true")
 parser.add_argument("--layer-twenty-two-boundary", action="store_true")
 parser.add_argument("--layer-twenty-two-hc", action="store_true")
+parser.add_argument("--layer-twenty-three-boundary", action="store_true")
 args = parser.parse_args()
+if args.layer_twenty_three_boundary and not args.layer_twenty_two_boundary:
+    parser.error("--layer-twenty-three-boundary requires --layer-twenty-two-boundary")
 if args.layer_twenty_two_hc and not args.layer_twenty_two_boundary:
     parser.error("--layer-twenty-two-hc requires --layer-twenty-two-boundary")
 if args.layer_twenty_two_boundary and not args.post_layer_twenty_one_tail:
@@ -133,6 +136,8 @@ if sweep:
         tail_layers = (13, 22, 24)
     if args.layer_twenty_two_hc:
         tail_layers = (13, 22)
+    if args.layer_twenty_three_boundary:
+        tail_layers = (13, 23, 24)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
@@ -210,7 +215,7 @@ if qsa_three or args.gdn_four or args.gdn_thirteen or args.post_norm_boundary:
             "        mlp_hc = self.mlp_hyper_connection\n",
             "        if self.use_sequence_parallel:\n            # MoE",
         ):
-            layer = 22 if args.layer_twenty_two_boundary else 21
+            layer = 23 if args.layer_twenty_three_boundary else 22 if args.layer_twenty_two_boundary else 21
             trace += f"        if self.layer_idx == {layer}:\n" + insert.replace("layer3.", f"layer{layer}.")
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")

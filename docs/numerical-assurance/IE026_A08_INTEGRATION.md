@@ -1352,3 +1352,15 @@ next differing sample. The next trace can distinguish layers 23
 and 24 while retaining the local layer-22 projection discrepancies
 as separate numerical assurance evidence.
 See [the layer-22 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22-qkvz-replay.json).
+
+The layer-23 boundary trace retained the layer-22 interventions and
+reproduced all three wire files from the preceding replay byte for byte.
+Layer 22 had matched in that replay. Here the layer-23 attention input
+matched on both ranks, but rows 1 and 2 differed at attention result,
+MLP input, and the exit residual and block in all eight comparisons.
+Exit 24 also differed on row 3. This places the first surviving
+difference at full-attention (QSA) layer 23 and calls for the existing
+QSA boundary sequence, including packed QKV, selection and local/reduced
+output projection. This trace does not determine the failing substage.
+Raw verifier logits still differ.
+See [the layer-23 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-layer23-boundary.json).
