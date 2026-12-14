@@ -260,3 +260,16 @@ a causal witness for the changed paired wave. The captured addresses
 establish dispatch observability, with no proof of carried state byte
 equality. Reuse deferred on-device snapshots and drain them after
 the wave before attempting a state-byte causal replay.
+
+The [deferred observer successor](../../benchmarks/results/20261208-ie-026/qwen4-packaged-deferred-peer-observer.json)
+replaced synchronous row reads with a fixed 4,608-byte device arena per rank.
+All responses and draft counters matched across observer-off, observer-on,
+and observer-off again. Both ranks agreed on 22 packet records,
+including six concurrent width-three/width-three packets for seven
+cache groups. Four request-local position and input-packet fingerprints
+matched between solo and paired execution. Packet output files were
+written after the final measured wave, during the separate drain request.
+This qualifies the deferred packet observer for this profile and supplies
+matched input coordinates for a bounded state-byte capture. It leaves
+recurrent and KV contents, ownership at the actual kernel read, and
+state restoration unverified.
