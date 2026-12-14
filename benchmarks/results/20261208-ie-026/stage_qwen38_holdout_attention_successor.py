@@ -32,15 +32,21 @@ LAYER19_PINS = {
 }
 
 
+LAYER23_PINS = {
+    "control": "5bab2540201f8aec7cd25832fa3f69bbd7119cf3e4e6782dc35fa020ca2e4439",
+    "mtp": "32a3bf9bd379871750a4c8fcc2d936ff9a53cd3eb42a80187b111da5d586f515",
+}
+
+
 def stage(source, role, layer=7, *, paged_shadow=False):
-    if paged_shadow and (layer not in (15, 19) or role != "mtp"):
+    if paged_shadow and (layer not in (15, 19, 23) or role != "mtp"):
         raise ValueError("Paged shadow requires the held-out verifier")
     raw = source.read_bytes()
-    if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS, 19: LAYER19_PINS}[layer][role]:
+    if sha256(raw).hexdigest() != {7: PINS, 11: LAYER11_PINS, 15: LAYER15_PINS, 19: LAYER19_PINS, 23: LAYER23_PINS}[layer][role]:
         raise ValueError("held-out successor attention source drifted")
     cache = CACHE_HOOK.replace("17 + n", "12 + n").replace("range(18, end + 1)", "range(13, end + 1)")
     cache = cache.replace("length=18", "length=13").replace(":18", ":13")
-    if role == "control" or (layer in (15, 19) and not paged_shadow):
+    if role == "control" or (layer in (15, 19, 23) and not paged_shadow):
         start = cache.index("                            query =")
         end = cache.index('                            stages[site]["cache"]')
         cache = cache[:start] + cache[end:cache.index('                            stages[site]["paged"]')]
@@ -51,7 +57,8 @@ def stage(source, role, layer=7, *, paged_shadow=False):
     hooks = replace(hooks, "int(match[1]) == 3", f"int(match[1]) == {layer}")
     hooks = replace(hooks, 'f"attention17-rank{rank}.jsonl"', f'f"attention12-layer{layer}-rank{{rank}}.jsonl"')
     function = {7: "observe_successor_attention", 11: "observe_layer_eleven_attention",
-                15: "observe_layer_fifteen_attention", 19: "observe_layer_nineteen_attention"}[layer]
+                15: "observe_layer_fifteen_attention", 19: "observe_layer_nineteen_attention",
+                23: "observe_layer_twenty_three_attention"}[layer]
     helper = f"\ndef {function}(runner, stack, packet, role, rank, folder):\n"
     helper += indent(dedent(hooks), "    ")
     registration = f'''            if step == 1:
@@ -68,6 +75,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=tuple(PINS))
-    parser.add_argument("--layer", type=int, choices=(7, 11, 15, 19), default=7)
+    parser.add_argument("--layer", type=int, choices=(7, 11, 15, 19, 23), default=7)
     parser.add_argument("--paged-shadow", action="store_true")
     print(stage(**vars(parser.parse_args())), end="")
