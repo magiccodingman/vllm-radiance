@@ -1,11 +1,14 @@
 """Prevent two committed-row observers from sharing one closure cell."""
 
 import ast
+import json
+from pathlib import Path
 import textwrap
 import unittest
 from unittest.mock import patch
 
 import assess_qwen38_holdout_decoder as decoder
+from assess_qwen38_holdout_rows import compare_scored_panel
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
 
@@ -57,6 +60,27 @@ class ProbeScopeTest(unittest.TestCase):
             grouped[1]["rows"][0]["token"] = -1
             with self.assertRaisesRegex(ValueError, "identical accepted token history"):
                 decoder.compare(None, 20, 0)
+
+    def test_scored_panel_rejects_single_window_pass_and_late_score_divergence(self):
+        receipt = json.loads(Path(__file__).with_name("qwen38-holdout-score-rows.json").read_bytes())
+        target, verifier = [arm["cases"] for arm in receipt["arms"]]
+        self.assertTrue(compare_scored_panel(target, target, target)["exact"])
+        comparison = compare_scored_panel(target, verifier, target)
+        self.assertFalse(comparison["exact"])
+        for geometry, result in comparison["windows"].items():
+            self.assertTrue(result["token_ids_exact"])
+            self.assertEqual(result["differing_output_positions_zero_based"],
+                             receipt["comparison"][geometry]["differing_output_positions_zero_based"])
+
+        one_window = {"1/1": target["1/1"]}
+        with self.assertRaisesRegex(ValueError, "geometry inventory"):
+            compare_scored_panel(one_window, one_window, target)
+        changed = dict(target, **{"24/4": dict(target["24/4"], prefix="wrong")})
+        with self.assertRaisesRegex(ValueError, "history changed"):
+            compare_scored_panel(target, changed, target)
+        changed["24/4"] = dict(target["24/4"], score_rows=target["24/4"]["score_rows"][:-1])
+        with self.assertRaisesRegex(ValueError, "incomplete score"):
+            compare_scored_panel(target, changed, target)
 
 
 if __name__ == "__main__":

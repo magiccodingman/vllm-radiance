@@ -7,6 +7,37 @@ from pathlib import Path
 from qwen38_mtp_wire_capture import STATS
 
 
+def compare_scored_panel(reference, candidate, required_geometries):
+    """Compare exact wire digests on every declared forced-prefix window."""
+    required = set(required_geometries)
+    if not required or set(reference) != required or set(candidate) != required:
+        raise ValueError("forced-prefix geometry inventory differs from qualification panel")
+    windows = {}
+    for geometry in sorted(required):
+        offset, width = map(int, geometry.split("/"))
+        if offset < 0 or width < 1:
+            raise ValueError(f"{geometry} invalid forced-prefix geometry")
+        left, right = reference[geometry], candidate[geometry]
+        if left["prefix"] != right["prefix"]:
+            raise ValueError(f"{geometry} forced history changed")
+        if any(len(case["score_rows"]) != width for case in (left, right)):
+            raise ValueError(f"{geometry} incomplete score window")
+        differences = [
+            offset + index for index, (expected, observed) in enumerate(
+                zip(left["score_rows"], right["score_rows"], strict=True)
+            ) if expected != observed
+        ]
+        windows[geometry] = {
+            "token_ids_exact": left["ids"] == right["ids"],
+            "score_stream_exact": left["scores"] == right["scores"],
+            "differing_output_positions_zero_based": differences,
+        }
+    exact = all(result["token_ids_exact"] and result["score_stream_exact"]
+                and not result["differing_output_positions_zero_based"]
+                for result in windows.values())
+    return {"exact": exact, "windows": windows}
+
+
 def grade(root, reference):
     if (root / "exit-status.txt").read_text().strip() != "0" or (root / "watchdog-stop").exists():
         raise ValueError("guarded run did not exit cleanly")
@@ -30,20 +61,17 @@ def grade(root, reference):
                         or counters[STATS[2]] > counters[STATS[1]]
                         or (arm["mode"] == "control" and any(counters.values()))):
                     raise ValueError(f"{geometry} invalid request-scoped metric delta")
-    comparison = {}
-    for geometry, left in control["cases"].items():
-        right = mtp["cases"][geometry]
-        if (left["prefix"], left["ids"]) != (right["prefix"], right["ids"]):
-            raise ValueError(f"{geometry} diverged history or generated IDs")
-        offset = int(geometry.split("/")[0])
-        differences = [offset + i for i, (a, b) in enumerate(
-            zip(left["score_rows"], right["score_rows"], strict=True)) if a != b]
-        comparison[geometry] = {
-            "differing_output_positions_zero_based": differences,
-            "mtp_request_metrics": right["request_metrics"],
-        }
+    comparison = compare_scored_panel(
+        control["cases"], mtp["cases"], frozen["arms"][0]["cases"],
+    )
+    for geometry, result in comparison["windows"].items():
+        if not result["token_ids_exact"]:
+            raise ValueError(f"{geometry} diverged generated IDs")
+        result["mtp_request_metrics"] = mtp["cases"][geometry]["request_metrics"]
     return {"run": root.name, "reference_run": frozen["run"],
-            "restored_stream": stream, "comparison": comparison, "arms": [control, mtp]}
+            "restored_stream": stream, "comparison": comparison["windows"],
+            "scored_panel_exact": comparison["exact"], "arms": [control, mtp]}
+
 
 
 if __name__ == "__main__":
