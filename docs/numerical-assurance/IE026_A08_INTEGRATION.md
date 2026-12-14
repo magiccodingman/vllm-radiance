@@ -1135,3 +1135,15 @@ split layer 20 attention from the HyperConnection residual combine.
 The exit-only retry does not identify which operation introduced the
 difference.
 See [the exit 20–23 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-exit20-23.json).
+
+The layer-20 boundary trace reproduced the exit-only run's three wire files
+byte for byte. All eight matched comparisons agreed on the layer-20
+post-mix attention residual, attention input, and attention injection.
+The attention result was the first measured mismatch inside layer 20,
+on focal row 1 on both ranks. The exit residual differed on the same
+row while the MLP input, block output and exit injection matched. This
+places the first measured divergence before the MLP HyperConnection
+combine. The next trace should split the layer-20 attention input
+projections, convolution, recurrent output, normalization, local output
+projection and TP reduction to discriminate among those stages.
+See [the layer-20 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-layer20-boundary.json).

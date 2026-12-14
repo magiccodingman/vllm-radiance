@@ -519,6 +519,7 @@ def assess_target_layers(root, verifier, packets):
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     post_norm_boundary = (root / "observer" / "target-post-norm-boundary").is_file()
     trace_20_23 = (root / "observer" / "target-layer-20-23-exits").is_file()
+    trace_20_boundary = (root / "observer" / "target-layer-20-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -543,6 +544,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 19, 24, 31, 39}
         if trace_20_23:
             tail_layers = {13, 20, 21, 22, 23}
+        if trace_20_boundary:
+            tail_layers = {13, 19, 20}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -615,6 +618,11 @@ def assess_target_layers(root, verifier, packets):
         sites += (
             "mlp18.shared_gate_up", "mlp18.shared_down_input", "mlp18.shared_down",
             "mlp18.shared_gate", "mlp18.routed_before_combine",
+        )
+    if trace_20_boundary:
+        sites += (
+            "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",
+            "layer20.attention_result", "layer20.mlp_input",
         )
     records = {}
     for path in files:

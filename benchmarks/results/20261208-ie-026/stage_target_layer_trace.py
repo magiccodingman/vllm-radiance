@@ -20,7 +20,10 @@ parser.add_argument("--post-norm-boundary", action="store_true")
 parser.add_argument("--layer-eighteen-gdn", action="store_true")
 parser.add_argument("--post-layer-eighteen-tail", action="store_true")
 parser.add_argument("--trace-layer-20-23-exits", action="store_true")
+parser.add_argument("--layer-twenty-boundary", action="store_true")
 args = parser.parse_args()
+if args.layer_twenty_boundary and not args.post_layer_eighteen_tail:
+    parser.error("--layer-twenty-boundary requires --post-layer-eighteen-tail")
 if args.trace_layer_20_23_exits and not args.post_layer_eighteen_tail:
     parser.error("--trace-layer-20-23-exits requires --post-layer-eighteen-tail")
 if args.post_layer_eighteen_tail and not args.layer_eighteen_gdn:
@@ -105,6 +108,8 @@ if sweep:
         tail_layers = (13, 19, 24, 31, 39)
     if args.trace_layer_20_23_exits:
         tail_layers = (13, 20, 21, 22, 23)
+    if args.layer_twenty_boundary:
+        tail_layers = (13, 19, 20)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
@@ -166,6 +171,17 @@ if qsa_three or args.gdn_four or args.gdn_thirteen or args.post_norm_boundary:
             )
         if args.layer_eighteen_gdn and needle == "        if aux_taps is not None:\n":
             trace += "        if self.layer_idx == 18:\n" + insert.replace("layer3.", "layer18.")
+        if args.layer_twenty_boundary:
+            if needle == "        if aux_taps is not None:\n":
+                trace += """        if self.layer_idx == 20:
+            observe_target_layer("layer20.attention_residual", hidden_states)
+            observe_target_layer("layer20.attention_input", block_input)
+            observe_target_layer("layer20.attention_injection", injection)
+"""
+            if needle == "        mlp_hc = self.mlp_hyper_connection\n":
+                trace += '        if self.layer_idx == 20:\n            observe_target_layer("layer20.attention_result", attn_out)\n'
+            if needle == "        if self.use_sequence_parallel:\n            # MoE":
+                trace += '        if self.layer_idx == 20:\n            observe_target_layer("layer20.mlp_input", block_input)\n'
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
