@@ -4454,3 +4454,14 @@ remain exact, and the original experimental endpoint passed restoration.
 Full logits still differ. The repeated pattern at layers 16–18 supports
 testing a common descriptor-scoped implementation against these held-out
 witnesses, with separate state and full-model gates.
+
+The [layer-19 live paged grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer19-paged-causal.json)
+matched the serial decoder through layer 19 on both ranks and proved peer
+attention rows unchanged. With that verifier frozen, the
+[expanded serial cohort](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-expanded-live.json)
+dispatched the shared GDN route at layers 16–18 and 20–22 on both ranks.
+All measured GDN stages at those sites matched, and the fresh verifier wire
+and both raw rank traces matched the frozen corrected verifier. Decoder
+parity extends through layer 22. The first remaining mismatch is at layer
+23, a full-attention layer. Full logits differ. Both runs passed experimental
+endpoint restoration.
