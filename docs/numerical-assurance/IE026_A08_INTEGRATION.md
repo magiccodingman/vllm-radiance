@@ -305,3 +305,14 @@ state comparison is valid within the observed wave only. It cannot
 explain the frozen unobserved pair. Require a deterministic observed
 admission/ordering bracket before using these layer-level bytes to
 attribute a serving difference.
+
+The [fixed-admission bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-fixed-peer-gdn-entry.json)
+admitted both requests together in a declared order. All six paired
+prefills appeared as two requests and 107 context tokens. Observer-off,
+observer-on, and observer-off repeated exactly across wires and draft
+counts. Both paired orderings accepted 38 of 78 drafts. The prior
+positions 49–52 retained the same geometry but the full packet inputs
+differed between solo and paired, so the assessor rejected them as a
+matched-input state comparison. Positions 58–61 matched on both ranks
+with the focal request in worker slot zero solo and in both slots across
+the paired orders. That packet is the next focal state control.

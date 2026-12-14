@@ -1,0 +1,239 @@
+{
+  "run": "ie026-qwen4-fixed-gdn.eFS6MfMg",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    20,
+    20
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 20
+  },
+  "draft_width_shapes": {
+    "(3,)": 14,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 3,
+  "gdn_entry": {
+    "steps": 4,
+    "matches": [],
+    "storage_extent_recorded": true,
+    "bundle_sha256": "45915fe9e2c99cebda3134d5f4a947eff101b834c1fb6dae1f83b5f45a3e8ed6"
+  },
+  "packet_bundle_sha256": "e7a3910bfcf4443ec84bd3ffd67346c07f453125dc1ebbf296833519cea0bdf8",
+  "scheduler_launch_sha256": "668ad149e0881b6bbe6692a4732cdb9ba8dd0a97e68279cef8fabecc6fc663b3",
+  "scheduler_stock_sha256": "7b5133b17505030b2e06d97a2716beef4f3d75a9cc180f78657a78fbe9045078",
+  "scheduler_log_sha256": "c48f1daa6c1ff0a1e3437336b12f372c008e7b4df29aa0c70065c9e4a98346e4",
+  "observed_paired_prefill_iterations": 6,
+  "matched_input_coordinates_for_next_state_capture": [
+    {
+      "computed_tokens": 58,
+      "positions": [
+        58,
+        59,
+        60,
+        61
+      ],
+      "solo_slots": [
+        0
+      ],
+      "paired_slots": [
+        0,
+        1
+      ]
+    }
+  ]
+}
