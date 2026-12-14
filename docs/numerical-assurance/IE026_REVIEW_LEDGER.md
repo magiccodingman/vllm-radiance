@@ -4761,3 +4761,15 @@ on both ranks. Position 13 first differs at layer 8, position 14 still
 first differs at layer 5, and full logits still differ. The endpoint
 passed restoration and its lease was released. All 45 local CPU PR gates
 passed from a clean source archive of `7f5892e1ecee44b93a0b36aa9b2849c7000d555b`.
+
+The [live canonical norm replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-norm-live.json)
+emitted the verified FP64-rounded layer-5 normalization output on the
+serial position-14 row. The guard checked both ranks' exact operands,
+epsilon, original serial output, and unchanged residual. The normalization,
+gate/up projection, activation, down projection, MLP and layer-5 decoder
+outputs now match the frozen grouped verifier. Earlier serial traces and
+unmarked wires remained exact. Position 14 first differs at layer 7 on both
+ranks. Position 13 retains its separate layer-8 boundary, and full logits
+still differ. The experiment changed one marked serial row and reused the
+authenticated frozen verifier. The endpoint passed restoration and its lease
+was released.

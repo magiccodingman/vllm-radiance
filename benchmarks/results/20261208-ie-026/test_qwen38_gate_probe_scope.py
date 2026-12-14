@@ -12,6 +12,7 @@ import assess_qwen38_holdout_decoder as decoder
 import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
 from qwen38_sample_boundary import stage as stage_sample_boundary
+from stage_qwen38_later_norm_apply import contract as later_norm_contract
 from stage_qwen38_later_paged_apply import contract as later_paged_contract
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
@@ -183,6 +184,18 @@ class ProbeScopeTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "unproven"):
                     later_paged_contract(root)
                 core[key] = original
+
+    def test_norm_contract_rejects_reference_divergence_and_missing_rank(self):
+        reference = Path(__file__).with_name("qwen38-holdout-later-norm-attention.json")
+        receipt = json.loads(reference.read_bytes())
+        self.assertEqual(set(later_norm_contract(receipt)), {0, 1})
+        receipt["normalization_shadow"][0]["fixed_row"]["mtp"]["single_vs_fp64_words"] = 1
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            later_norm_contract(receipt)
+        receipt = json.loads(reference.read_bytes())
+        receipt["normalization_shadow"].pop()
+        with self.assertRaisesRegex(ValueError, "requires two ranks"):
+            later_norm_contract(receipt)
 
 
 if __name__ == "__main__":
