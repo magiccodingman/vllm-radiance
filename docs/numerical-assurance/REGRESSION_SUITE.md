@@ -223,3 +223,13 @@ substitution. The [position-12 layer-5 receipt](../../benchmarks/results/2026120
 records a verified near-midpoint discrepancy on both physical ranks.
 The [normalization issue entry](../known-issues/RMSNORM-BATCH-SHAPE-001.md)
 records applicability limits. This is a hardware research diagnostic.
+
+For a live Qwen3.8 candidate on the guarded experimental endpoint, use
+`check_qwen38_holdout_prefix.py mtp CANDIDATE.json ARCHIVE --position-scores
+--candidate-reference qwen38-holdout-score-rows.json` from the IE-026 evidence
+directory. Use the frozen private archive and scored receipt from the same
+fixture. The collector compares natural output and all three forced-prefix
+windows to the serial reference, retains repeatability and speculation
+counters, and writes failed numerical comparisons to the receipt. The
+forced-panel verdict covers token IDs and reported top-five scores. Pair this
+receipt with route and geometry evidence to prove the candidate was active.

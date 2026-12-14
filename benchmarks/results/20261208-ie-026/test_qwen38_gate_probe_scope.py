@@ -2,12 +2,14 @@
 
 import ast
 import json
+import tempfile
 from pathlib import Path
 import textwrap
 import unittest
 from unittest.mock import patch
 
 import assess_qwen38_holdout_decoder as decoder
+import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
@@ -81,6 +83,55 @@ class ProbeScopeTest(unittest.TestCase):
         changed["24/4"] = dict(target["24/4"], score_rows=target["24/4"]["score_rows"][:-1])
         with self.assertRaisesRegex(ValueError, "incomplete score"):
             compare_scored_panel(target, changed, target)
+
+    def test_live_candidate_collector_retains_failed_later_window(self):
+        prompt_ids, ids = [50, 51], list(range(40))
+        serial = {"ids": ids, "top": [0, 1]}
+        stock = {"ids": ids, "top": [0, 2]}
+        key = collector.digest(collector.FIXTURES[2])
+        cases = {}
+        responses = []
+        metrics = dict.fromkeys(collector.STATS, 1)
+        for offset, width in collector.GEOMETRIES:
+            scores = [{"token": index} for index in range(width)]
+            cases[f"{offset}/{width}"] = {
+                "prefix": collector.digest(prompt_ids + ids[:offset]),
+                "ids": collector.digest(ids[offset:offset + width]),
+                "scores": collector.digest(scores),
+                "score_rows": [collector.digest(row) for row in scores],
+            }
+            observed = scores if offset != 24 else [*scores[:-1], {"token": -1}]
+            response = {"ids": ids[offset:offset + width], "scores": observed}
+            responses.extend([(response, metrics)] * 2)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for mode, wire in (("control", serial), ("mtp", stock)):
+                (root / f"{mode}.private.json").write_text(json.dumps({
+                    key: {"initial": wire, "repeat": wire},
+                }))
+            reference = root / "reference.json"
+            reference.write_text(json.dumps({"arms": [{
+                "mode": "control", "fixture": key, "natural_exact": True, "cases": cases,
+            }]}))
+            output = root / "candidate.json"
+            with (
+                patch.object(collector, "metric_counts", side_effect=[
+                    dict.fromkeys(collector.STATS, 0), metrics,
+                ]),
+                patch.object(collector, "complete", return_value=(None, serial)),
+                patch.object(collector, "post", return_value={"tokens": prompt_ids}),
+                patch.object(collector, "completion", return_value={"ids": ids[:4]}),
+                patch.object(collector, "measured_completion", side_effect=responses),
+            ):
+                collector.run("mtp", output, root, True, reference)
+            receipt = json.loads(output.read_bytes())
+
+        self.assertTrue(receipt["candidate_vs_serial_natural_exact"])
+        self.assertFalse(receipt["natural_exact"])
+        panel = receipt["candidate_vs_serial"]
+        self.assertFalse(panel["exact"])
+        self.assertEqual(panel["windows"]["24/4"]["differing_output_positions_zero_based"], [27])
 
 
 if __name__ == "__main__":
