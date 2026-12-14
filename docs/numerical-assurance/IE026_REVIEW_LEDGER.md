@@ -4614,3 +4614,23 @@ values to the same output token and history before attributing the gap
 to either later model rows or scoring. This result does not establish a
 sampler defect. The watchdog did not fire, the endpoint restored with
 smoke, and the lease was independently reacquired.
+
+### Qwen3.8 sampler boundary and reference reconciliation
+
+The [paired sampler receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-sampler-boundary.json)
+preserved both frozen request receipts and all retained rank traces. It
+binds each emitted top-five score to the sampled token and actual native
+sampler output. At context position 12 both diagnostic arms have exact
+raw logits and exact scores. Both differ from the ordinary serial archive.
+The previous score-panel comparison used that ordinary archive, whereas
+the raw-logit comparison used the intervened serial arm. The apparent
+same-input scoring mismatch came from comparing different references.
+
+At context positions 13 and 14, the conditioning tokens still agree and
+the raw logits already differ. The scores agree with each arm's sampler
+and are within 0.0000011 of independent FP64 log-softmax across the measured
+four outputs. Maximum common-token score differences at positions 13 and
+14 are 0.124996 and 0.119698, respectively. These are upstream model
+differences on this witness. No sampler change is indicated. The ordinary
+stock contract, later positions, and full candidate panel remain open.
+The experimental endpoint passed restoration and the lease was released.

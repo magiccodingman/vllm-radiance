@@ -11,6 +11,7 @@ from unittest.mock import patch
 import assess_qwen38_holdout_decoder as decoder
 import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
+from qwen38_sample_boundary import stage as stage_sample_boundary
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
 
@@ -142,6 +143,16 @@ class ProbeScopeTest(unittest.TestCase):
         self.assertFalse(marked["exact"])
         self.assertTrue(panel["windows"]["1/4"]["score_stream_exact"])
         self.assertEqual(marked["windows"]["1/4"]["differing_output_positions_zero_based"], [2])
+
+    def test_sampler_observer_requires_one_native_call_anchor(self):
+        anchor = "            sampler_output = self._sample(logits, spec_decode_metadata)"
+        source = "def run(self, scheduler_output, logits, spec_decode_metadata):\n    if True:\n        if True:\n"
+        staged = stage_sample_boundary(source + anchor)
+        self.assertIn("sampler_output = observe_ie026_sample(", staged)
+        self.assertIn("self, scheduler_output, logits, spec_decode_metadata", staged)
+        for invalid in (source, source + anchor + "\n" + anchor):
+            with self.assertRaisesRegex(ValueError, "anchor drift"):
+                stage_sample_boundary(invalid)
 
 
 if __name__ == "__main__":
