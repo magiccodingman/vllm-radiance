@@ -1,0 +1,214 @@
+{
+  "run": "ie026-qwen4-verifier-qsa23.bTJ0onL0",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "03961cd7c8829fdd86f17a4b4039ebbca0434ffe4f470acc6aba12a9b0dc4e14",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "423729da7d3f88937a26a897e6698ceaa3dfb5cb5bbc47a53d69b12ce3c9bf20",
+  "target_layers": {
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      13,
+      23
+    ],
+    "bundle_sha256": "302b42a9aa3a045ffc01eb7b35455ca929d03ff88e01ce9af4f64db29bbd4c57",
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "3",
+          "qsa23.out_local": "01",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "3",
+          "qsa23.out_local": "01",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "3",
+          "qsa23.out_local": "01",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "3",
+          "qsa23.out_local": "01",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "013",
+          "qsa23.main-query": "1",
+          "qsa23.attention-result": "1",
+          "qsa23.projection-input": "1",
+          "qsa23.out_local": "123",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "013",
+          "qsa23.main-query": "1",
+          "qsa23.attention-result": "1",
+          "qsa23.projection-input": "1",
+          "qsa23.out_local": "123",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "013",
+          "qsa23.main-query": "1",
+          "qsa23.attention-result": "1",
+          "qsa23.projection-input": "1",
+          "qsa23.out_local": "123",
+          "qsa23.out_reduced": "12"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.23.residual",
+        "differing_row_indices": {
+          "exit.23.residual": "12",
+          "exit.23.block": "12",
+          "layer23.attention_result": "12",
+          "layer23.mlp_input": "12",
+          "qsa23.raw-qkv": "013",
+          "qsa23.main-query": "1",
+          "qsa23.attention-result": "1",
+          "qsa23.projection-input": "1",
+          "qsa23.out_local": "123",
+          "qsa23.out_reduced": "12"
+        }
+      }
+    ]
+  },
+  "verifier": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    }
+  ]
+}

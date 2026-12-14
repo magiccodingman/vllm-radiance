@@ -523,6 +523,7 @@ def assess_target_layers(root, verifier, packets):
     trace_21_boundary = (root / "observer" / "target-layer-21-boundary").is_file()
     trace_hc22 = (root / "observer" / "target-layer-22-hc").is_file()
     trace_23 = (root / "observer" / "target-layer-23-boundary").is_file()
+    trace_qsa23 = (root / "observer" / "target-layer-23-qsa").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -559,6 +560,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 22}
         if trace_23:
             tail_layers = {13, 23, 24}
+        if trace_qsa23:
+            tail_layers = {13, 23}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -652,6 +655,11 @@ def assess_target_layers(root, verifier, packets):
     if trace_hc22:
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
+        ))
+    if trace_qsa23:
+        sites += tuple(f"qsa23.{stage}" for stage in (
+            "raw-qkv", "selected", "main-query", "attention-result",
+            "projection-input", "out_local", "out_reduced",
         ))
     records = {}
     for path in files:

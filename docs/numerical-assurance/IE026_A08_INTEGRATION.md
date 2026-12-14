@@ -1364,3 +1364,18 @@ QSA boundary sequence, including packed QKV, selection and local/reduced
 output projection. This trace does not determine the failing substage.
 Raw verifier logits still differ.
 See [the layer-23 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-layer23-boundary.json).
+
+The layer-23 QSA stage trace matched the prior boundary wire bracket byte
+for byte. Attention inputs and the measured selector outputs matched on
+both ranks in all eight comparisons. Packed QKV differed on row 3 on
+rank 0 and rows 0, 1 and 3 on rank 1. The rank-1 main query, attention
+result before the output gate, and projection input differed on row 1
+only. The rank-0 projection input matched in full but its local output
+differed on rows 0–1. Rank 1 local projection also differed on rows
+2–3 with matched input rows. Rows 1–2 survived the reduction and decoder
+exit. The next discriminator is a guarded packed QKV replay followed
+by another local/reduced comparison to isolate independent output
+projection differences. The measured selector receipt is exact for this
+witness. It does not independently qualify all selector shapes or state
+restoration paths. Raw verifier logits remain unequal.
+See [the layer-23 QSA receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23.json).
