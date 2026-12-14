@@ -1199,6 +1199,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
     shadow_native = (Path(directory) / "target-gdn-norm-native-shadow").is_file()
     shadow_fused = (Path(directory) / "target-gdn-norm-fused-apply").is_file()
     fused_math = "fp64" if (Path(directory) / "target-gdn-norm-fp64-apply").is_file() else "precise_sigmoid"
+    installed_apply = (Path(directory) / "target-gdn-norm-installed-apply").is_file()
     operands = recurrent[start:stop], z[start:stop], output[start:stop], norm.weight
     if shadow_native:
         reserved = sum(value.numel() * value.element_size() for value in operands)
@@ -1206,7 +1207,14 @@ def replay_gdn_norm(norm, recurrent, z, output):
         temporary = 8 * recurrent.numel() * torch.float32.itemsize
         if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + reserved + temporary > 16 * 1024**2:
             raise ValueError("GDN native shadow exceeds capture budget")
-        if shadow_fused:
+        if installed_apply:
+            from vllm.radiance_gdn_norm_fp64 import gated_norm_fp64
+
+            shadow = gated_norm_fp64(
+                recurrent, z, norm.weight, epsilon=norm.eps, activation=norm.activation,
+                norm_before_gate=norm.norm_before_gate, group_size=norm.group_size,
+            )
+        elif shadow_fused:
             from vllm.v1.worker.gpu.radiance_gdn_norm_candidate import fused_norm
 
             shadow = fused_norm(recurrent, z, norm.weight, norm.eps, fused_math)
@@ -1230,8 +1238,10 @@ def replay_gdn_norm(norm, recurrent, z, output):
                   shape=list(recurrent.shape), input_strides=list(recurrent.stride()),
                   gate_strides=list(z.stride()),
                   forward_method=norm._forward_method.__name__,
-                  shadow_backend=(f"fused_{fused_math}" if shadow_fused else "packaged_fp32")
-                  if shadow_native else None)
+                  shadow_backend=(
+                      "installed_fp64" if installed_apply else
+                      f"fused_{fused_math}" if shadow_fused else "packaged_fp32"
+                  ) if shadow_native else None)
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
     if ((Path(directory) / "target-gdn-norm-benchmark").is_file()
             and len(recurrent) not in _GDN_NORM_BENCHMARK_FRAMES):

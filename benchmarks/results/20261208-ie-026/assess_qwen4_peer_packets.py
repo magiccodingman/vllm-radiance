@@ -495,6 +495,7 @@ def assess_target_layers(root, verifier, packets):
     sweep = sweep_marker.is_file()
     layer_two = (root / "observer" / "target-layer-two").is_file()
     substitution = (root / "observer" / "target-gdn-substitution").is_file()
+    norm_installed = (root / "observer" / "target-gdn-norm-installed-apply").is_file()
     if not files:
         if sweep or layer_two:
             raise ValueError("Missing requested target decoder trace")
@@ -526,6 +527,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {8, 9, 10, 11}
         if (root / "observer" / "target-gdn-thirteen").is_file():
             tail_layers |= {12, 13}
+        if norm_installed:
+            tail_layers |= {14, 15, 16}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -849,7 +852,10 @@ def assess_target_layers(root, verifier, packets):
                             raise ValueError(f"GDN native apply differs from the verified replay at {site}")
                 result["gdn_native_apply_exact"] = True
                 if norm_fused:
-                    backend = "fused_fp64" if norm_fp64 else "fused_precise_sigmoid"
+                    if norm_installed:
+                        backend = "installed_fp64"
+                    else:
+                        backend = "fused_fp64" if norm_fp64 else "fused_precise_sigmoid"
                     if any(row["shadow_backend"] != backend for row in norm_rows):
                         raise ValueError("Declared fused normalization candidate was not executed")
                     result["gdn_fused_apply_exact"] = True

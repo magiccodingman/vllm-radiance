@@ -984,3 +984,19 @@ serving dispatch. This keeps the measured BF16 sigmoid descriptor
 available for experimental gates while preserving stock behavior
 for the runtime. Ordinary graph serving and broader numerical
 backend qualification still require separate evidence.
+
+The [installed-module live verifier receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed-live.json)
+used a local derivative of the previously verified serving image.
+Its only added package file was copied from the tested opt-in
+numerical image and checked against the recorded installed source
+digest. The verifier observer invoked that installed callable at the
+admitted layer-13 site. The layer-13 tensor, scoped FP64 comparison,
+peer rows, responses and draft counters matched the earlier packaged
+FP32 apply bracket. Both stock off controls matched. The extended
+sweep matched measured decoder exits at layers 0–4 and 8–16 on both
+ranks, including the newly observed 14–16 exits. Raw verifier logits
+still differed downstream.
+
+This validates installed-path arithmetic and eager integration for
+the existing witness. It leaves all default dispatch stock and does
+not constitute serving-graph or full-verifier qualification.
