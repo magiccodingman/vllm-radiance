@@ -1,0 +1,56 @@
+{
+  "fixture_sha256": "37c18408f2ad53eb25e35f20742f80bdea4bb9f7eb8f6aa5253b40b7dc35ea04",
+  "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "source_activation_layer": 13,
+  "normalized_differing_words": 1,
+  "hypothetical_rank_local_output_projection": {
+    "0": {
+      "rank": 1,
+      "weight_sha256": "48694869d666f779474887191e09868e6b5c9923faaae81708c956f240f9e5b1",
+      "reference_words": 16384,
+      "differing_words_by_row": [
+        0,
+        62,
+        0,
+        0
+      ],
+      "max_abs_delta": 0.000244140625
+    },
+    "13": {
+      "rank": 1,
+      "weight_sha256": "d0ed4d24d10043b7075611c8f63d1db1b6f4148cac2e75e617e8a908fd3e1323",
+      "reference_words": 16384,
+      "differing_words_by_row": [
+        0,
+        115,
+        0,
+        0
+      ],
+      "max_abs_delta": 0.000244140625
+    },
+    "30": {
+      "rank": 1,
+      "weight_sha256": "402ced153dc4586bc0f0c76ffc737bd99b0753521b690580b65b06988d45f45f",
+      "reference_words": 16384,
+      "differing_words_by_row": [
+        0,
+        87,
+        0,
+        0
+      ],
+      "max_abs_delta": 0.00048828125
+    },
+    "38": {
+      "rank": 1,
+      "weight_sha256": "a1bb1903c8774bd04f8e3a234a6ee9f081ca7b96653a808225cd1c18f959994b",
+      "reference_words": 16384,
+      "differing_words_by_row": [
+        0,
+        82,
+        0,
+        0
+      ],
+      "max_abs_delta": 0.00048828125
+    }
+  }
+}
