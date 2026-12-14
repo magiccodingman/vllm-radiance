@@ -1709,3 +1709,11 @@ also reproduced the packaged FP32 apply's outputs and wire on the
 admitted eager verifier rows. The isolated graph timings above
 remain the performance evidence. No live timing or serving-graph
 promotion is established.
+
+The [broader rounding panel](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-rounding-panel.json)
+found eight FP32 discrepancies across 1,015,808 comparisons despite
+exact graph parity. The fused FP64 variant matched every comparison.
+The precise-sigmoid FP32 timing lead therefore remains restricted
+to its earlier authentic fixture. Fused FP64 is the passing wider
+reference for this sigmoid layout and still needs live evaluation
+and matched cost at the broader geometries.

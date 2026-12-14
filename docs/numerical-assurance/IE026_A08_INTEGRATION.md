@@ -935,3 +935,23 @@ fields and draft counters matched the packaged FP32 apply bracket.
 This establishes replacement equivalence for the matched eager
 witness while keeping stock off controls. It does not qualify
 a default, a packaged serving graph, or other model descriptors.
+
+The [broader rounding panel](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-rounding-panel.json)
+kept the authentic rank-1 normalization weight and peer rows and
+added four independently seeded finite BF16 activation distributions
+at M4, M8, M16, M32 and M64. An independent CPU FP64 routine rounded
+directly to normal BF16 with ties to even. Across 1,015,808 comparisons
+per variant, the precise-sigmoid FP32 kernel missed eight comparisons
+(six distinct seeded elements because two also appear in the larger
+geometry). The fused FP64 variant matched every reference element.
+Both variants matched the authentic peer rows and passed eager/graph,
+relocation and restoration comparisons. The first draft of the
+harness left input rows reversed between variants. The retained
+rerun restores and checks graph output before advancing each variant.
+
+Retain FP32 as the narrow witness result only. Fused FP64 is the
+passing candidate for this broader, width-128 sigmoid panel. The
+earlier isolated timing on the authentic M4/M8 fixture was 7.01/8.56
+µs for fused FP64 against paired stock 8.71/8.81 µs. No broader-panel
+latency, alternative activation, BF16 subnormal, or live FP64
+serving claim follows from this experiment.
