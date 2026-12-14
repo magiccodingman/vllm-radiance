@@ -1822,3 +1822,16 @@ Panel count and cache state differ from the fresh eight-panel
 workflow. Results cover guarded research evidence on the pinned
 TP2 eager profile and do not establish single-stream serving TPS.
 [Measured result](../../benchmarks/results/20261214-ie026-a15/a15-sixteen-retained.json)
+
+### A15 compact Qwen4 research profile
+
+Reducing the profile to 16K context and 1 GiB device KV preserved
+all four short archived TP2 MXFP4/FP8 KV/DFlash2 brackets, with
+the same sequence count, block shape and speculative width. The
+fresh comparison reduced sampled steady VRAM by about 1.50 GiB
+per R9700. A single isolated GDN probe overlapped the compact
+Qwen4 run and returned byte-identical output to its warm isolated
+comparison. These measurements cover short research controls and
+limited coexistence. They do not qualify long-context capacity,
+a second model service, or production serving.
+[Compact profile and coexistence receipt](../../benchmarks/results/20261214-ie026-a15/a15-compact-coexistence.json)

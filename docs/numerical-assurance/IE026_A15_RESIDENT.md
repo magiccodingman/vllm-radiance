@@ -193,3 +193,48 @@ resident alongside the full research profile would require roughly
 34.21 GB physical budget. The measured safe route is to amortize
 restoration across compatible research panels and keep the exact
 health/streaming contract.
+
+## Compact profile and bounded coexistence
+
+The compact eager TP2 profile reduced the configured context from
+131,072 to 16,384 and the explicit FP8 KV allocation from 2.5 GiB
+to 1 GiB. It retained the two sequence slots, 2,176-token block,
+4,352 batched-token limit, DFlash2 width three and the frozen output
+conditions. The runtime reported a 44,923-token cache. Four separately
+submitted brackets matched all archived wires, packets, decoder,
+verifier and projection evidence. The scoped trial did not probe
+long-context capacity boundaries.
+
+Compared with the fresh full-profile A15 run, sampled steady
+research VRAM without the sidecar fell from 18.02 GB to 16.40 GB
+per R9700, approximately 1.50 GiB per card. The compact settings
+changed the cache identity as expected and used a fresh namespace.
+The whole four-panel compact trial took 340.79 seconds including
+the separate operator warmup and original endpoint restoration.
+Use it to save memory for the existing short controls, with the
+16-panel retained full profile as the measured throughput point.
+No compact retained or 16-panel compact rate was measured.
+
+An isolated GDN probe on PCI 0000:03:00.0 ran once alone after
+warmup and once while Qwen4 executed an archived replay bracket.
+The independent operator outputs and reference comparisons matched
+byte-for-byte. All 3.63 seconds of the co-resident probe overlapped
+the bracket. The operator took 3.05 seconds alone. The same Qwen4
+replay bracket took 24.96 seconds without the probe and 25.52
+seconds with it. Sampled VRAM during overlap reached 16.62 GB on
+the shared GPU and 16.40 GB on the other. This is one bounded
+feasibility comparison and does not support a stable interference
+estimate or full-model co-residency. Both research processes were
+gone and the original image, health, streaming and lease release
+were independently verified at exit.
+
+A second full TP1 Qwen4 instance would exceed the available per-card
+headroom based on its checkpoint weight budget before runtime
+allocations. Multiple independent small model presets could consume
+less, but no evidence in this campaign shows they improve the Qwen4
+research critical path. Keep isolated CPU/operator checks as the
+first companion workload. Admission and resource profiles for
+independent model lanes remain unqualified. No production changes
+were made.
+
+[Compact profile, isolated/co-resident receipts and recovery](../../benchmarks/results/20261214-ie026-a15/a15-compact-coexistence.json)
