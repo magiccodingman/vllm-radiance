@@ -18,9 +18,15 @@ def stage(source, passive, shadow, layer=3):
             rank["decoder_trace_exact"] and all(row["logits_exact"] for row in rank["positions"])
             for rank in comparison["ranks"]
         ) and all(assessment["fidelity"]["mtp"].values())
-    elif layer in (15, 19):
+    elif layer in (15, 19, 23):
         assessment = json.loads((shadow / "shadow-grade.json").read_text())
-        passive_grade = json.loads((passive / ("attention.json" if layer == 19 else "attention-grade.json")).read_text())
+        if layer == 23:
+            if passive.resolve() != shadow.resolve():
+                raise ValueError("layer 23 requires the combined passive and shadow run")
+            passive_grade = assessment
+        else:
+            receipt = "attention.json" if layer == 19 else "attention-grade.json"
+            passive_grade = json.loads((passive / receipt).read_text())
         eligible = (
             assessment["run"] == shadow.name and passive_grade["run"] == passive.name
             and all(grade["observer_fidelity"] and grade["restored_stream"]["done"]
@@ -45,7 +51,7 @@ def stage(source, passive, shadow, layer=3):
                 or serial["core"]["output"] != verifier["core"]["paged"]
                 or verifier["core"]["output"] == verifier["core"]["paged"]):
             raise ValueError("the paged intervention witness changed")
-        if layer in (15, 19):
+        if layer in (15, 19, 23):
             for root, mode in ((passive, "control"), (shadow, "mtp")):
                 path = root / "capture" / mode / f"attention12-layer{layer}-rank{rank}.jsonl"
                 if sha256(path.read_bytes()).hexdigest() != assessment["ranks"][rank]["capture_sha256"][mode]:
@@ -57,7 +63,8 @@ def stage(source, passive, shadow, layer=3):
         raise ValueError("shadow observer source drifted")
     from textwrap import dedent, indent
 
-    helper = "\ndef " + {11: "observe_layer_eleven_attention", 15: "observe_layer_fifteen_attention", 19: "observe_layer_nineteen_attention"}.get(
+    helper = "\ndef " + {11: "observe_layer_eleven_attention", 15: "observe_layer_fifteen_attention", 19: "observe_layer_nineteen_attention",
+                         23: "observe_layer_twenty_three_attention"}.get(
         layer, "observe_successor_attention")
     prefix, editable = ("", text) if layer == 3 else text.split(helper, 1)
     anchor, = (line for line in editable.splitlines()
@@ -88,5 +95,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "passive", "shadow"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=(3, 7, 11, 15, 19), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 11, 15, 19, 23), default=3)
     print(stage(**vars(parser.parse_args())), end="")
