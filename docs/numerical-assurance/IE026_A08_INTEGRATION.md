@@ -374,3 +374,16 @@ downstream of the captured combined features, among draft context-KV
 construction, query inputs and execution, and candidate scoring or
 selection. Capture context K/V and the query anchor first while
 preserving the same observed proposal and wire fidelity.
+
+The [first-draft query bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-first-draft-query.json)
+recorded eight query receipts per rank and bound each to the same
+owner's first draft feature receipt and verifier packet. The corrected
+observer treated the candidate scores as a per-step transition matrix.
+Response and draft counters matched exactly with capture off/on/off.
+For both prompts and both peer placements, query input IDs and positions
+matched, while draft model outputs, candidate IDs and transition scores
+differed in all eight rank-local comparisons per prompt. The selected
+proposal changed for transaction retry only. This places its divergence
+at or before the draft model output, with matching prompt features and
+query coordinates. Context K/V projection, cache write/read and
+within-model arithmetic remain distinct unobserved mechanisms.
