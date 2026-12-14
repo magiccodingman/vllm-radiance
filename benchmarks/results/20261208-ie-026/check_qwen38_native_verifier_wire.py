@@ -14,8 +14,9 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("archive", type=Path)
     p.add_argument("--bracket", action="store_true")
+    p.add_argument("--fixture-index", type=int, choices=range(len(FIXTURES)), default=0)
     args = p.parse_args()
-    prompt = FIXTURES[0]
+    prompt = FIXTURES[args.fixture_index]
     data = dict(model="qwen38-ie026", prompt=prompt, temperature=0, seed=17,
                 max_tokens=48, ignore_eos=True, return_token_ids=True,
                 return_tokens_as_token_ids=True, logprobs=5, request_id="ie026-native-verifier")
