@@ -1429,3 +1429,15 @@ and injection all differed on rows 1–3. Raw verifier logits still
 differed. The next trace should split the layer-25 attention input,
 GDN computation and residual/MLP boundary under the same replays.
 See [the post-layer-24 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-tail.json).
+
+The layer-25 GDN trace reproduced all three wire files from the exit
+sweep. Attention inputs, A/B, and recurrence matched on both ranks in
+all eight comparisons. QKV and convolution differed on several rows.
+Z differed on row 2 on both ranks, and rank 1 normalization differed on
+that row. Rank 0 local output also differed on rows 2–3 despite exact
+normalized inputs, and rank 1 local output differed on row 0 with
+matching normalized input. Row 2 survived reduction and the decoder
+exit. A packed QKVZ replay is the next causal check. It can align
+QKV and Z together before an independent local output comparison.
+Raw verifier logits remain unequal.
+See [the layer-25 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-gdn25.json).
