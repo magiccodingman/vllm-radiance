@@ -9,6 +9,8 @@ import unittest
 from unittest.mock import patch
 
 import assess_qwen38_holdout_decoder as decoder
+from assess_qwen38_natural_oracle import compare as compare_natural, load_arm
+from qwen38_mtp_wire_capture import STATS, digest
 import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
 from qwen38_sample_boundary import stage as stage_sample_boundary
@@ -86,6 +88,39 @@ class ProbeScopeTest(unittest.TestCase):
         changed["24/4"] = dict(target["24/4"], score_rows=target["24/4"]["score_rows"][:-1])
         with self.assertRaisesRegex(ValueError, "incomplete score"):
             compare_scored_panel(target, changed, target)
+
+    def test_natural_logprobs_use_only_common_history(self):
+        target = {"ids": list(range(48)), "top": [{"token": -1.0}] * 48,
+                  "chosen": [-1.0] * 48}
+        other = {key: list(values) for key, values in target.items()}
+        other["ids"][13] = 99
+        other["top"][14] = {"other": -2.0}
+        other["chosen"][13] = -6.0
+        result = compare_natural(target, other)
+        self.assertEqual(result["common_prefix_tokens"], 13)
+        self.assertEqual(result["first_token_difference"], 13)
+        self.assertIsNone(result["first_top_logprobs_difference_on_common_history"])
+        self.assertEqual(result["max_chosen_logprob_delta_on_common_tokens"], 0)
+        other["top"][13] = {"other": -2.0}
+        self.assertEqual(compare_natural(target, other)[
+            "first_top_logprobs_difference_on_common_history"], 13)
+
+    def test_natural_arm_rejects_a_token_trace_with_stale_wire_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            trace = {"ids": [1], "top": [{"token": -1.0}], "chosen": [-1.0]}
+            result = {"ids": digest(trace["ids"])}
+            wire = {"metrics": dict.fromkeys(STATS, 0),
+                    "cases": {"fixture": {"repeat_exact": True,
+                                          "result": result, "repeat": result}}}
+            private = {"fixture": {"initial": trace, "repeat": trace}}
+            (root / "control.json").write_text(json.dumps(wire))
+            (root / "control.private.json").write_text(json.dumps(private))
+            self.assertEqual(load_arm(root, "control", speculative=False)[1], {"fixture": trace})
+            trace["ids"] = [2]
+            (root / "control.private.json").write_text(json.dumps(private))
+            with self.assertRaisesRegex(ValueError, "authenticate token trace"):
+                load_arm(root, "control", speculative=False)
 
     def test_live_candidate_collector_retains_failed_later_window(self):
         prompt_ids, ids = [50, 51], list(range(40))

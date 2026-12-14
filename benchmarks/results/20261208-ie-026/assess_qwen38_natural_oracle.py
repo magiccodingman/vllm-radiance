@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from qwen38_mtp_wire_capture import STATS
+from qwen38_mtp_wire_capture import STATS, digest
 
 
 def read(path):
@@ -21,7 +21,11 @@ def load_arm(root, name, *, speculative):
            for key in STATS):
         raise ValueError(f"{name}: invalid speculative counters")
     for key, pair in traces.items():
-        if not wire["cases"][key]["repeat_exact"] or pair["initial"] != pair["repeat"]:
+        case = wire["cases"][key]
+        if any(case[field]["ids"] != digest(pair[trace]["ids"])
+               for field, trace in (("result", "initial"), ("repeat", "repeat"))):
+            raise ValueError(f"{name}: wire did not authenticate token trace for {key}")
+        if not case["repeat_exact"] or pair["initial"] != pair["repeat"]:
             raise ValueError(f"{name}: non-repeatable fixture {key}")
     return metrics, {key: pair["initial"] for key, pair in traces.items()}
 
