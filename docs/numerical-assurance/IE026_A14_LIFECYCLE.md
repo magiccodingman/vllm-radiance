@@ -337,3 +337,40 @@ recovery. The test did not inject a host reboot, Docker daemon failure,
 or in-flight request cancellation.
 [Live orphan-recovery receipt](../../benchmarks/results/20261214-ie026-a14/resident-wrapper-death-recovery.json)
 · [Pinned wrapper stager](../../benchmarks/results/20261214-ie026-a14/stage_recovery_wrapper.py)
+
+## Qwen4 fresh and retained compiler artifacts
+
+A matched pair used the same eager TP2 Qwen4 AMD MXFP4, FP8 KV and
+DFlash2 profile, same checkpoint, image and archived replay controls.
+The fresh arm started with a new cache root and produced a valid
+panel. Its post-panel artifact manifest initially failed because the
+nonprivileged checksum process could not read two container-owned
+model-info files. The wrapper restored the original endpoint. The
+retained arm then used a private copy of the stopped container's
+artifacts, verified by the authorized read path, with no permission
+changes or cache writes to the original production/experimental
+cache root. Because an endpoint restoration intervened, the trial
+does not measure a direct arm-to-arm transition.
+
+| Measurement | Fresh artifacts | Retained artifacts |
+|---|---:|---:|
+| Whole-shard filesystem residency before start | 7.76% | 7.61% |
+| Model-device reads through admission, device-wide | 21.44 GB | 21.60 GB |
+| Docker start to HTTP startup | 110.47 s | 42.73 s |
+| Launch handoff to bracket | 131.86 s | 56.23 s |
+| Target weight loader timer | 13.15 s | 13.85 s |
+| Engine profiling, KV creation and warmup | 51.27 s | 4.40 s |
+
+The 1,881-file retained set occupied about 83.4 MB of apparent size.
+Both arms passed the same frozen requests, both ranks' logical
+packet and decoder receipts, and the equivalent projection and
+verifier arithmetic checks. The start order was fresh then retained;
+the low and closely matched whole-shard residency and device-wide
+read totals make a purely weight-cache explanation unlikely. This
+does not isolate the contribution of individual compilation
+namespaces or qualify sharing across driver, image, model, or graph
+configuration changes. Reuse the same sealed research stack and
+verified artifact identity. Rebuild into an empty cache when the
+identity changes or the artifact check fails.
+
+[Machine-readable paired receipt](../../benchmarks/results/20261214-ie026-a14/qwen4-fresh-retained-cache.json).

@@ -1,4 +1,4 @@
-"""Run two sealed verifier brackets inside an already guarded eager TP2 lease."""
+"""Run up to four sealed verifier brackets inside a guarded eager TP2 lease."""
 
 import argparse
 from contextlib import contextmanager
@@ -75,6 +75,8 @@ def verify_ack(observer, number):
 
 
 def run(root, predecessors, log):
+    if not 1 <= len(predecessors) <= 4:
+        raise ValueError("resident session requires one to four sealed panels")
     control = root / "observer"
     identity = control / "resident-panel"
     if identity.exists():
@@ -130,12 +132,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("predecessor", type=Path)
-    parser.add_argument("--second-predecessor", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--second-predecessor", type=Path)
+    mode.add_argument("--single-panel", action="store_true")
+    parser.add_argument("--extra-predecessor", type=Path, action="append", default=[])
     args = parser.parse_args()
+    if (args.single_panel and args.extra_predecessor) or len(args.extra_predecessor) > 2:
+        parser.error("additional predecessors require a session with two to four panels")
     with (args.root / "panel-timing.jsonl").open("x") as log:
         first = args.predecessor.resolve()
         second = args.second_predecessor.resolve() if args.second_predecessor else first
-        run(args.root.resolve(), (first, second), log)
+        predecessors = (first,) if args.single_panel else (
+            first, second, *(path.resolve() for path in args.extra_predecessor),
+        )
+        run(args.root.resolve(), predecessors, log)
 
 
 if __name__ == "__main__":

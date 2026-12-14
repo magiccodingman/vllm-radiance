@@ -1425,7 +1425,7 @@ def _activate_resident_panel(graph_mode, rank):
             raise ValueError("resident panel identity disappeared")
         return
     identity = request.read_text().strip()
-    if identity not in {"1", "2"}:
+    if identity not in {"1", "2", "3", "4"}:
         raise ValueError("invalid resident panel identity")
     panel = int(identity)
     if panel == _RESIDENT_PANEL:

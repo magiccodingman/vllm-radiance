@@ -68,6 +68,18 @@ class ResidentPanelTest(unittest.TestCase):
             self.assertEqual(json.loads((second / f"resident-rank-{rank}.json").read_text()),
                              {"panel": 2, "rank": rank, "graph_mode": "NONE"})
 
+    def test_four_panels_are_allowed_but_fifth_is_rejected(self):
+        module = self.workers[0]
+        for number in range(1, 5):
+            directory = self.publish(number)
+            module._activate_resident_panel("NONE", 0)
+            self.assertEqual(Path(module._observer_directory()), directory)
+            module._PACKET_DRAINED = True
+            module._PACKET_RECORDS = [{"sentinel": number}]
+        self.publish(5)
+        with self.assertRaisesRegex(ValueError, "invalid resident panel"):
+            module._activate_resident_panel("NONE", 0)
+
     def test_refuses_graph_stale_evidence_and_undrained_transition(self):
         first = self.publish(1)
         module = self.workers[0]

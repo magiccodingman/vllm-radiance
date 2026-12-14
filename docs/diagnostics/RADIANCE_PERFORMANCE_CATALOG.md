@@ -1764,3 +1764,14 @@ The bundled engine phase fell from 40.93 to 2.84 seconds, the shard
 timer stayed 0.13 seconds, and the smoke wire remained exact. Evidence
 covers the surrogate's same image and host boot, with a single arm
 order. [Artifact A/B receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#warm-weight-artifact-comparison)
+
+### Qwen4 eager TP2 retained compiler artifacts
+
+The authentic Qwen4 DFlash2 startup pair reached HTTP health in 110.47 s
+with fresh artifacts and 42.73 s with the verified retained cache.
+Weight-file residency was 7.76% and 7.61%, with similar model NVMe
+reads. The bundled engine initialization fell from 51.27 to 4.40 s.
+The archived wire and arithmetic controls matched in both arms.
+This was one order under separate leases after a manifest permissions
+failure. The result applies to the pinned image and artifact set.
+[Lifecycle ledger](../numerical-assurance/IE026_A14_LIFECYCLE.md#qwen4-fresh-and-retained-compiler-artifacts)

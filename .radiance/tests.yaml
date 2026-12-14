@@ -13,6 +13,10 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^benchmarks/results/20261214-ie026-a14/(?:assess_resident_recovery|test_assess_resident_recovery|test_research_session_watchdog|stage_recovery_wrapper)\.py$'
+  areas: [qwen4, conformance]
+- pattern: '^benchmarks/results/20261214-ie026-a14/research_session_watchdog\.sh$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:radiance_grouped_observer|test_grouped_resident_panel)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:prefetch_qwen4_weights|test_prefetch_qwen4_weights)\.py$'
@@ -175,6 +179,22 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: qwen4-resident-recovery-evidence-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261214-ie026-a14/test_assess_resident_recovery.py
+  automatic: true
+  ci: true
+  description: Require the exact negative rejection reason, no captured rejected panel and a complete restoration stream.
+- id: qwen4-resident-watchdog-lease-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261214-ie026-a14/test_research_session_watchdog.py
+  automatic: true
+  ci: true
+  description: Exercise parent identity and prevent lease acquisition during isolated wrapper-death recovery.
 - id: qwen4-resident-observer-transition-cpu
   class: contract
   hardware: cpu
