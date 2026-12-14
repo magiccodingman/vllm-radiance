@@ -573,3 +573,16 @@ mismatch appeared after that exact boundary. Compare rank-local output
 projection contributions and the tensor-parallel reduction before
 attributing the second difference to either. Qualify both projection
 families separately before attempting a combined repair.
+
+The [pre/post collective trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-out-tp.json)
+localized the output difference to the rank-1 local row-parallel
+projection. On all four comparisons per rank, gated-normalization rows
+matched and rank 0's four local contributions matched. Rank 1 differed
+locally at positions 49, 51 and 52. Only position 51 differed after
+the collective, on both ranks. The earliest output-projection mismatch
+therefore already existed before reduction. This is related to the
+[historical Flash-Next projection issue](../known-issues/GDN-PROJECTION-STOCK-001.md).
+The trace does not identify the selected GEMM kernel or establish that
+the historical single-row reference preserves the current solo M4
+result. Keep the observed solo M4 result and canonical single-row
+output separate when testing causality and independent numerical fidelity.

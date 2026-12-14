@@ -502,6 +502,8 @@ def assess_target_layers(root, verifier, packets):
         attention_return = sites.index("attention_result")
         gdn_sites = ("gdn.qkv", "gdn.a", "gdn.b", "gdn.conv",
                      "gdn.recurrent", "gdn.z", "gdn.normalized")
+        if (root / "observer" / "target-gdn-projection").is_file():
+            gdn_sites += ("gdn.out_local", "gdn.out_reduced")
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     if sweep:
         sites += tuple(
