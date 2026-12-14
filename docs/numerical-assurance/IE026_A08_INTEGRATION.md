@@ -149,3 +149,19 @@ It does not identify which prefill projection is necessary or establish
 quality equivalence. Preserve both contracts and keep the candidate opt-in.
 
 [Target-only receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-only-transaction-retry.json)
+
+### Packaged single-projection controls
+
+Guarded run `ie026-qwen4-projection-probe.QXQNH8C2` used image
+`sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9`
+built offline at `1d02d54010` over the previous pinned QSA image.
+Each arm preserved the frozen stock wire, repeated exactly, issued zero drafts,
+and recorded one certified and one stock projection on both TP ranks. Main QKV
+alone and GDN QKVZ alone each changed greedy token IDs, text and logprobs from
+stock. Their token IDs differed from one another and from the both-certified
+control. All arms reached the same length finish reason. For this fixture
+either projection is sufficient to change the greedy continuation. The evidence
+does not distinguish numerical fidelity or task quality among the four paths.
+
+[Main QKV receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-probe-main-qkv.json) ·
+[GDN QKVZ receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-probe-gdn-qkvz.json)
