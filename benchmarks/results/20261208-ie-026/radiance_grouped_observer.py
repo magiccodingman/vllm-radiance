@@ -149,6 +149,7 @@ _STATE_ARENA = None
 _STATE_ENTRIES = []
 _GDN_ENTRY_LIMIT = 8
 _GDN_FOCAL_COMPUTED_TOKENS = 49
+_GDN_FOCAL_ALLOWED = {49, 58}
 _GDN_ENTRY_BUDGET = 32 * 1024**2
 
 
@@ -272,8 +273,11 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     if packet is None or len(_STATE_ENTRIES) >= _GDN_ENTRY_LIMIT:
         return
     owners = len(packet["owners"])
+    focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
+    if focal_computed not in _GDN_FOCAL_ALLOWED:
+        raise ValueError("GDN entry capture must use an archived focal position")
     focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
-             if computed == _GDN_FOCAL_COMPUTED_TOKENS]
+             if computed == focal_computed]
     if len(focus) != 1:
         return
     focal, = focus
@@ -306,7 +310,8 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     torch.index_select(recurrent, 0, recurrent_slots.clamp(0, recurrent.shape[0] - 1),
                        out=_STATE_ARENA[1][ordinal])
     _STATE_ENTRIES.append((
-        dict(step=packet["step"], rank=packet["rank"], owners=owners, owner_slots=[focal], layer=0,
+        dict(step=packet["step"], rank=packet["rank"], owners=owners, owner_slots=[focal],
+             focal_computed=focal_computed, layer=0,
              kernel_width=layer.conv1d.weight.size(-1), conv_slots=conv.shape[0],
              recurrent_slots=recurrent.shape[0]),
         indices.clone(), accepted.clone(), starts[:owners + 1].clone(),
