@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -74,7 +75,7 @@ def verify_ack(observer, number):
             raise ValueError(f"wrong resident panel/rank acknowledgment: {data}")
 
 
-def run_panel(root, number, predecessor, log):
+def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None):
     """Execute and drain one already-admitted, frozen bracket."""
     control = root / "observer"
     identity = control / "resident-panel"
@@ -95,6 +96,7 @@ def run_panel(root, number, predecessor, log):
         tick()
         require_idle()
         verify_ack(observer, number)
+    retained_rejection = False
     for wave in WAVES:
         marker = observer / "packet-enabled"
         with stage(log, number, wave):
@@ -111,8 +113,12 @@ def run_panel(root, number, predecessor, log):
                 marker.unlink(missing_ok=True)
             current = panel / f"{wave}.json"
             (panel / "stock-peer-wire.json").rename(current)
-            if current.read_bytes() != (predecessor / current.name).read_bytes():
-                raise ValueError(f"resident panel {number} changed its frozen {wave} wire")
+            observed = current.read_bytes()
+            if observed != (predecessor / current.name).read_bytes():
+                if (wave != "on" or retain_rejected_on_sha256 is None
+                        or sha256(observed).hexdigest() != retain_rejected_on_sha256):
+                    raise ValueError(f"resident panel {number} changed its frozen {wave} wire")
+                retained_rejection = True
     with stage(log, number, "drain"):
         require_idle()
         (observer / "packet-drain").touch(exist_ok=False)
@@ -122,16 +128,21 @@ def run_panel(root, number, predecessor, log):
         for rank in (0, 1):
             if not (observer / f"packet-rank-{rank}-step-000.json").is_file():
                 raise ValueError(f"resident panel {number} did not drain rank {rank}")
+    if retained_rejection:
+        (panel / "rejected-on-retained.sha256").write_text(retain_rejected_on_sha256 + "\n")
+        raise ValueError(f"resident panel {number} changed its frozen on wire; diagnostic drain retained")
     return panel
 
 
-def run(root, predecessors, log):
+def run(root, predecessors, log, *, retain_rejected_on_sha256=None):
     if not 1 <= len(predecessors) <= 4:
         raise ValueError("resident session requires one to four sealed panels")
     if (root / "observer" / "resident-panel").exists():
         raise ValueError("resident session already started")
     for number, predecessor in enumerate(predecessors, start=1):
-        run_panel(root, number, predecessor, log)
+        run_panel(root, number, predecessor, log, retain_rejected_on_sha256=(
+            retain_rejected_on_sha256 if number == len(predecessors) else None
+        ))
 
 
 def main():
@@ -142,7 +153,13 @@ def main():
     mode.add_argument("--second-predecessor", type=Path)
     mode.add_argument("--single-panel", action="store_true")
     parser.add_argument("--extra-predecessor", type=Path, action="append", default=[])
+    parser.add_argument("--retain-rejected-on-sha256",
+                        help="drain a pinned rejected on response on the final panel, then fail")
     args = parser.parse_args()
+    digest = args.retain_rejected_on_sha256
+    if digest is not None and (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
+        parser.error("expected an exact rejected on response SHA-256")
+
     if (args.single_panel and args.extra_predecessor) or len(args.extra_predecessor) > 2:
         parser.error("additional predecessors require a session with two to four panels")
     with (args.root / "panel-timing.jsonl").open("x") as log:
@@ -151,7 +168,7 @@ def main():
         predecessors = (first,) if args.single_panel else (
             first, second, *(path.resolve() for path in args.extra_predecessor),
         )
-        run(args.root.resolve(), predecessors, log)
+        run(args.root.resolve(), predecessors, log, retain_rejected_on_sha256=digest)
 
 
 if __name__ == "__main__":

@@ -862,9 +862,17 @@ def assess_target_layers(root, verifier, packets):
         wire_names = ("off-before.json", "off-after.json") if replay_28 else (
             "off-before.json", "on.json", "off-after.json",
         )
+        rejected_on = None
         for name in wire_names:
-            if (tail_predecessor / name).read_bytes() != (root / name).read_bytes():
+            original, actual = [(path / name).read_bytes() for path in (tail_predecessor, root)]
+            if original == actual:
+                continue
+            if (not replay_gdn29 or name != "on.json"
+                    or sha256(original).hexdigest() != "97583b8b186aae4bd0c67ac66d5d4fc748ae5dc631ba004e3c0f615885f88250"
+                    or sha256(actual).hexdigest() != "46e5914deb442b2da90ce9106cd4a3f91ca2a43517ae33da28f05afd7dedd8c4"
+                    or (root / "rejected-on-retained.sha256").read_text().strip() != sha256(actual).hexdigest()):
                 raise ValueError(f"Tail sweep changed the predecessor wire at {name}")
+            rejected_on = sha256(actual).hexdigest()
         prior_paths = sorted((tail_predecessor / "observer").glob("target-layer-rank-*.json"))
         sampled_buffer_changes = 0
         downstream_verifier_changes = []
@@ -915,8 +923,11 @@ def assess_target_layers(root, verifier, packets):
         if replay_28:
             result["tail_predecessor_off_wire_and_upstream_boundaries_exact"] = True
         else:
-            result["tail_predecessor_wire_and_common_boundaries_exact"] = True
+            result["tail_predecessor_wire_and_common_boundaries_exact"] = rejected_on is None
             result["cross_run_sampled_buffer_digest_changes"] = sampled_buffer_changes
+        if rejected_on:
+            result["qualification_rejected_on_wire_sha256"] = rejected_on
+            result["diagnostic_off_wires_and_upstream_boundaries_exact"] = True
         if replay_gdn29:
             result["gdn29_replay_upstream_boundaries_exact"] = True
             result["gdn29_replay_changed_verifier_fields"] = downstream_verifier_changes
