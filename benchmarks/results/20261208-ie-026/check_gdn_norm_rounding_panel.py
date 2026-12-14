@@ -1,7 +1,7 @@
 """Independent BF16 rounding checks for the RDNA4 gated norm candidate."""
+import argparse
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 import torch
@@ -51,7 +51,7 @@ def make_graph(function):
 
 
 @torch.inference_mode()
-def main(path):
+def main(path, packaged=False):
     if torch.cuda.mem_get_info()[0] < 128 * 1024**2:
         raise SystemExit("Insufficient GPU headroom for graph panel")
     with path.open("rb") as stream:
@@ -77,6 +77,13 @@ def main(path):
             zd = strided(z[:count], metadata["gate_strides"])
             for variant in ("precise_sigmoid", "fp64"):
                 def kernel():
+                    if packaged and variant == "fp64":
+                        from vllm.radiance_gdn_norm_fp64 import gated_norm_fp64
+
+                        return gated_norm_fp64(
+                            xd, zd, device_weight, epsilon=epsilon, activation="sigmoid",
+                            norm_before_gate=True, group_size=None,
+                        )
                     return fused_norm(xd, zd, device_weight, epsilon, variant)
 
                 eager = kernel()
@@ -101,7 +108,7 @@ def main(path):
                     restored_mismatches=restored,
                 ))
     print(json.dumps(dict(fixture_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                          cases=results), indent=2))
+                          fp64_source="installed" if packaged else "research", cases=results), indent=2))
     parity_fields = ("authentic_peer_mismatches", "eager_graph_mismatches",
                      "relocated_mismatches", "restored_mismatches")
     if any(row[field] for row in results for field in parity_fields):
@@ -110,4 +117,8 @@ def main(path):
         raise SystemExit("FP64 fused candidate failed the independent rounding reference")
 
 
-main(Path(sys.argv[1]))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("fixture", type=Path)
+parser.add_argument("--packaged-fp64", action="store_true")
+args = parser.parse_args()
+main(args.fixture, packaged=args.packaged_fp64)

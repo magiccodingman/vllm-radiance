@@ -967,3 +967,20 @@ weight. First sampled tokens still matched with unequal raw logits.
 This validates the eager descriptor-scoped substitute for the known
 normalization witness. Broader serving, serving graphs and final
 verifier parity remain open.
+
+The [installed FP64 normalization receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed.json)
+exercises `vllm.radiance_gdn_norm_fp64` directly from the opt-in
+numerical-backend Dockerfile. It was built from the pinned
+`c5e8ef7c9626` base on ai-deploy. The installed source digest
+matched the checkout, and the primitive rejected CPU inputs.
+On physical R9700 `0000:06:00.0`, the installed function matched
+all 1,015,808 direct CPU BF16 rounding comparisons and passed
+eager/graph, peer, relocation and restoration checks. The manual
+gate is `qwen4-gdn-fp64-norm-experimental`. Its input is the private
+synthetic verifier fixture, verified by the receipt digest.
+
+The image installs an explicit callable without enabling it in
+serving dispatch. This keeps the measured BF16 sigmoid descriptor
+available for experimental gates while preserving stock behavior
+for the runtime. Ordinary graph serving and broader numerical
+backend qualification still require separate evidence.

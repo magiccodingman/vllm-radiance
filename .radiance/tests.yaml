@@ -893,6 +893,17 @@ tests:
   automatic: false
   ci: false
   description: On one visible R9700, compare installed generic recurrent and chunked GDN against independent FP64 arithmetic across the native 64-token chunk boundary.
+- id: qwen4-gdn-fp64-norm-experimental
+  class: correctness
+  hardware: r9700
+  areas: [qwen4, gdn]
+  command: >-
+    python benchmarks/results/20261208-ie-026/check_gdn_norm_rounding_panel.py
+    "${RADIANCE_GDN_NORM_FIXTURE:?set the private synthetic verifier fixture}"
+    --packaged-fp64
+  automatic: false
+  ci: false
+  description: On the opt-in numerical image, verify the installed width-128 sigmoid FP64 reference against direct CPU BF16 rounding and isolated HIP graph relocation and restoration.
 - id: qwen4-gdn-triton-oracle
   class: correctness
   hardware: r9700

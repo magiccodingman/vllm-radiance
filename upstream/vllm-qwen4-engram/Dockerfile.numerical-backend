@@ -17,6 +17,9 @@ RUN --mount=type=bind,source=.,target=/opt/radiance-source,readonly \
         test ! -e "$root/$f.py"; \
         cp "$src/benchmarks/conformance/native/stock_order/$f.py" "$root/"; \
     done; \
-    cp "$src/upstream/vllm-qwen4-engram/radiance_qsa_backend.py" "$root/vllm/"; \
-    python3 "$src/upstream/vllm-qwen4-engram/install-numerical-backend.py" "$root"; \
-    python3 -m py_compile "$root/vllm/radiance_qsa_backend.py"
+    for f in radiance_qsa_backend radiance_gdn_norm_fp64; do \
+        test ! -e "$root/vllm/$f.py"; \
+        cp "$src/upstream/vllm-qwen4-engram/$f.py" "$root/vllm/"; \
+        python3 -m py_compile "$root/vllm/$f.py"; \
+    done; \
+    python3 "$src/upstream/vllm-qwen4-engram/install-numerical-backend.py" "$root"
