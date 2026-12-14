@@ -4,10 +4,11 @@ import sys
 from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
-sweep = sys.argv[3:] == ["--sweep"]
-layer_two = sys.argv[3:] == ["--layer-two"]
-if sys.argv[3:] and not (sweep or layer_two):
-    raise SystemExit("expected --sweep or --layer-two")
+flags = sys.argv[3:]
+if len(flags) != len(set(flags)) or set(flags) - {"--sweep", "--layer-two"}:
+    raise SystemExit("expected --sweep and/or --layer-two")
+sweep = "--sweep" in flags
+layer_two = "--layer-two" in flags
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")

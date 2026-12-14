@@ -548,10 +548,16 @@ def assess_target_layers(root, verifier, packets):
             rank=case["rank"], solo_step=case["solo_step"], peer_step=case["peer_step"],
             first_differing_site=next((site for site in sites if not all(row_exact[site])), None),
             **(
-                {"differing_row_indices": {
-                    site: "".join(str(index) for index, exact in enumerate(matches) if not exact)
-                    for site, matches in row_exact.items() if not all(matches)
-                }}
+                {
+                    "first_differing_exit": next(
+                        (site for site in sites if site.startswith("exit.") and not all(row_exact[site])),
+                        None,
+                    ),
+                    "differing_row_indices": {
+                        site: "".join(str(index) for index, exact in enumerate(matches) if not exact)
+                        for site, matches in row_exact.items() if not all(matches)
+                    },
+                }
                 if sweep else {"row_exact": row_exact}
             ),
         ))

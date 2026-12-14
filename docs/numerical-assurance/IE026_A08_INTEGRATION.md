@@ -603,3 +603,16 @@ one intervention is insufficient for verifier parity. Sweep later
 target exits with this guarded replay carried forward to expose the
 next independent boundary. Keep the stock M4 replay as a diagnostic
 oracle for this witness.
+
+The [carry-forward 40-layer sweep](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-carry-sweep.json)
+kept the guarded rank-1 solo projection replay and reproduced the
+archived stock local projection before substitution. All three exit
+tensors matched through layer two. The first remaining differences
+appeared at layer three, in the residual and block output at positions
+49 and 52, on both ranks in every comparison. The layer-three
+injection remained exact. By layer four, all four residual and block
+rows differed. Response and draft counters remained exact across
+the bracket. Layer three is the checkpoint's first full-attention
+layer. The next discriminator is its attention HyperConnection,
+rank-local QSA projections, selector and output stages on the exact
+post-replay operands.
