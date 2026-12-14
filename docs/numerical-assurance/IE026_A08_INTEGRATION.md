@@ -1220,3 +1220,19 @@ verifier logits remained unequal. This establishes two separable
 projection discrepancies on the frozen witness. The next check is a
 same-input output projection replay with QKVZ replay carried.
 See [the layer-21 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21-qkvz-replay.json).
+
+The layer-21 output projection replay kept QKVZ aligned. With identical
+focal BF16 K2048/N2048 inputs, the stock M8 result differed from the
+same loaded M4 projection on rows 0–1 on rank 0 and row 2 on rank 1 in
+both mixed packets. Replay matched solo at the projection and preserved
+peer rows. All eight comparisons then matched at the reduced attention
+output, MLP input, exit residual and injection. Exit block row 1 still
+differed on both ranks. The next trace should separate the shared and
+routed MLP stages under these two interventions.
+
+Both stock controls were byte-identical. Probe-on tokens, text,
+logprobs and draft/acceptance counts changed in two affected cases.
+Raw verifier logits remained unequal despite agreement in the captured
+focal sampled IDs. This establishes the independent output projection
+discrepancy without establishing serving parity.
+See [the layer-21 output replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21-out-replay.json).
