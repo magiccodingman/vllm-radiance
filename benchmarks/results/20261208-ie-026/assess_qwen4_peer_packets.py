@@ -551,6 +551,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 21, 24}
         if trace_21_boundary:
             tail_layers = {13, 21}
+        if (root / "observer" / "target-post-layer-twenty-one-tail").is_file():
+            tail_layers = {13, 22, 24}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -616,11 +618,12 @@ def assess_target_layers(root, verifier, packets):
         )
     mlp21 = (root / "observer" / "target-layer-21-mlp").is_file()
     mlp_layer = 21 if mlp21 else 18
-    if mlp21 or (root / "observer" / "target-layer-eighteen-mlp").is_file():
+    trace_mlp = not (root / "observer" / "target-post-layer-twenty-one-tail").is_file()
+    if trace_mlp and (mlp21 or (root / "observer" / "target-layer-eighteen-mlp").is_file()):
         sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
             "experts_input", "router_logits", "shared_output", "experts_output",
         ))
-    if mlp21 or (root / "observer" / "target-layer-eighteen-mlp-split").is_file():
+    if trace_mlp and (mlp21 or (root / "observer" / "target-layer-eighteen-mlp-split").is_file()):
         sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
             "shared_gate_up", "shared_down_input", "shared_down", "shared_gate", "routed_before_combine",
         ))

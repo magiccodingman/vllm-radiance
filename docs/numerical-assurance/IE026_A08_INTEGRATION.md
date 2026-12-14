@@ -1264,3 +1264,16 @@ sites establish a recurring descriptor and motivate later exit sampling
 and an independent scalable arithmetic comparator, without qualifying
 an optimized serving implementation.
 See [the two-layer replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-mlp21-shared-replay.json).
+
+The initial post-layer-21 sweep hit the capture limit on rank 1 while
+another rank waited in a collective. The diagnostic exited through its
+restore path. The bounded retry omitted the previously verified
+layer-21 MLP stage snapshots and kept all causal replays and compact
+projection receipts. It reproduced all three wire files from the
+layer-21 shared replay byte for byte. Exit 21 had matched in that run.
+At exit 22, residual and block rows 2–3 differed on both ranks while
+injection matched. By exit 24, residual and block rows 1–3 and injection
+row 3 differed. Raw verifier logits remain unequal. The next
+discriminator is the attention-to-MLP boundary and the GDN stages
+inside layer 22, using the same bounded capture strategy.
+See [the post-layer-21 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-tail.json).

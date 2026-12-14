@@ -1012,6 +1012,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
     if packet is None or not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
+    if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
+        return
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
     if not focus:
         return
