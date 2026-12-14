@@ -1018,6 +1018,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     directory = _observer_directory()
     if packet is None or not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
+    if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
+        return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
     if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (
