@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import sha256
+import json
 from pathlib import Path
 
 from stage_qwen38_holdout_recurrent import replace
@@ -22,7 +23,16 @@ def between(text, begin, end):
     return text[start:text.index(end, start)]
 
 
-def stage(candidate, observer):
+def stage(candidate, observer, config=None, *, layers=(16, 17, 18)):
+    if layers not in ((16, 17, 18), (16, 17, 18, 20, 21, 22)):
+        raise ValueError("unsupported held-out GDN cohort")
+    if config is not None:
+        model = json.loads(config.read_bytes())
+        descriptor = model.get("text_config", model)
+        if any(descriptor["layer_types"][layer] != "linear_attention" for layer in layers):
+            raise ValueError("GDN cohort does not match the checkpoint layer inventory")
+    elif layers != (16, 17, 18):
+        raise ValueError("expanded GDN cohort requires pinned checkpoint config")
     src, observed = pinned(candidate, REFERENCE), pinned(observer, OBSERVER)
     marker = '    if have_spec and not have_prefill and md.num_decodes == 0:'
     branch = between(src, '    if (SERIAL_VERIFY and PATHS', marker)
@@ -30,6 +40,7 @@ def stage(candidate, observer):
     frame = serial_frame(self.prefix)
     if (frame is not None and frame["layer"] in (16, 17, 18)
             and frame["positions"] == [12] and SERIAL_VERIFY''')
+    branch = replace(branch, "(16, 17, 18)", repr(layers))
     observed = replace(observed, marker, branch + marker)
     helper = between(src, 'def _serial_verify_slot(', 'def forward_core_fused(')
     marker = 'def forward_core_fused('
@@ -53,4 +64,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("observer", type=Path)
-    print(stage(**vars(parser.parse_args())), end="")
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--layers", nargs="+", type=int, default=(16, 17, 18))
+    args = parser.parse_args()
+    print(stage(args.candidate, args.observer, args.config, layers=tuple(args.layers)), end="")
