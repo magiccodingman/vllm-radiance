@@ -14,6 +14,9 @@ if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28", "--
     tail_predecessor = Path(sys.argv[-1])
     del sys.argv[-2:]
 root = Path(sys.argv[1])
+late_resident_exits = (root / "observer" / "target-resident-exits-28-30").is_file()
+if late_resident_exits and not trace_gdn_28:
+    raise ValueError("Late resident exits require the archived layer 28 replay assessor")
 paths = [root / f'{name}.json' for name in ('off-before', 'on', 'off-after')]
 wires = [json.loads(path.read_text()) for path in paths]
 assert all(wire['stable_solo'] for wire in wires)
@@ -592,6 +595,8 @@ def assess_target_layers(root, verifier, packets):
         ]
         if tail_predecessor is not None:
             exit_layers = list(range(26, 29 if trace_layer_28 else 32))
+        if late_resident_exits:
+            exit_layers = [28, 29, 30]
         if trace_layer_28:
             sites += tuple(f"layer28.{name}" for name in (
                 "attention_input", "attention_result", "mlp_input", "mlp_result",
@@ -823,7 +828,11 @@ def assess_target_layers(root, verifier, packets):
 
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
-    replay_28 = (root / "observer" / "target-gdn28-qkvz-replay").is_file()
+    replay_marker = (root / "observer" / "target-gdn28-qkvz-replay").is_file()
+    if late_resident_exits and not (replay_marker and tail_predecessor is not None
+            and (tail_predecessor / "observer" / "target-gdn28-qkvz-replay").is_file()):
+        raise ValueError("Late exits require unchanged layer 28 replay in both panels")
+    replay_28 = replay_marker and not late_resident_exits
     if replay_28 and not (trace_gdn_28 and tail_predecessor is not None):
         raise ValueError("Layer 28 causal replay requires the passive GDN predecessor")
     if tail_predecessor is not None:
@@ -844,6 +853,8 @@ def assess_target_layers(root, verifier, packets):
                             if not name.startswith(("gdn28.", "layer28."))
                             or name == "layer28.attention_input"}
             preserved_exits = (26, 27) if replay_28 else (26, 27, 28) if trace_layer_28 else (26,)
+            if late_resident_exits:
+                preserved_exits = (28,)
             expected |= {f"exit.{layer:02d}.{name}" for layer in preserved_exits
                          for name in ("residual", "block", "injection")}
             if any(prior_sites[name] != live_sites.get(name) for name in expected):

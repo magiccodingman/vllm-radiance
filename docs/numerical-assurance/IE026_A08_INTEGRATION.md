@@ -1563,3 +1563,17 @@ matched the passive predecessor. Sampled IDs matched on the traced
 packets, while full raw verifier logits still differed. Advance the
 bounded exit sweep before intervening on the remaining local output.
 [Layer 28 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-gdn28-qkvz-replay.json)
+
+The first new A12 check used the validated A14 resident engine. Panel 1
+reproduced the separately archived layer-28 replay, with matching
+request controls and arithmetic fingerprints. Panel 2 kept the same
+replay and switched the three sampled exits from 26–28 to 28–30.
+It matched all three wires, shared layer boundaries, verifier
+arithmetic fingerprints and accepted IDs against the archived replay.
+Layer 28 remained exact. In all eight comparisons on both ranks,
+the first differing exit was layer 29. Its residual and block each
+differed on focal row 2, while the injection matched. By layer 30
+the residual differed on all four focal rows. Raw solo/peer target
+logits still differed. The next probe should separate layer-29
+attention and MLP boundaries before choosing any intervention there.
+[Resident layer-exit receipt](../../benchmarks/results/20261208-ie-026/qwen4-resident-post-layer28-exits.json)

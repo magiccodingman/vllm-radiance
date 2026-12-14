@@ -13,6 +13,10 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^benchmarks/results/20261208-ie-026/(?:radiance_grouped_observer|test_grouped_resident_panel)\.py$'
+  areas: [qwen4, conformance]
+- pattern: '^benchmarks/results/20261214-ie026-a14/(?:prefetch_qwen4_weights|test_prefetch_qwen4_weights)\.py$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess|stage)_qwen38_gdn_attention_sweep\.py$'
   areas: [conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_holdout_rows|assess_qwen38_natural_oracle|assess_qwen38_serial_gdn_routes|check_qwen38_holdout_prefix|test_qwen38_gate_probe_scope|(?:assess_)?qwen38_sample_boundary|(?:assess|stage)_qwen38_later_(?:serial|attention|paged_apply|split_boundaries|norm_attention|norm_apply|third_gdn|attention_pair|eleven))\.py$'
@@ -171,6 +175,22 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: qwen4-resident-observer-transition-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261208-ie-026/test_grouped_resident_panel.py
+  automatic: true
+  ci: true
+  description: Check fresh TP2 observer epochs, bounded exit-window changes and stale or undrained transition rejection.
+- id: qwen4-selective-prefetch-guard-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261214-ie026-a14/test_prefetch_qwen4_weights.py
+  automatic: true
+  ci: true
+  description: Check pinned index, Engram-bearing shard exclusion, requested byte cap and symlink rejection.
 - id: dense-bf16-certificate-cpu
   class: contract
   hardware: cpu

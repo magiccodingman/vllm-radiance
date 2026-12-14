@@ -1367,6 +1367,7 @@ def drain_gdn_norm(root):
 
 _RESIDENT_PANEL = 0
 _RESIDENT_DIRECTORY = None
+_RESIDENT_LATE_EXITS = False
 
 # Capture state is owned by the worker and may contain VRAM tensors. A panel
 # transition releases references only after the prior drain copied its evidence.
@@ -1396,6 +1397,12 @@ def _observer_directory():
     return os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
 
 
+def captures_decoder_exit(layer):
+    if _RESIDENT_LATE_EXITS:
+        return 28 <= layer <= 30
+    return 26 <= layer <= 28
+
+
 def _activate_resident_panel(graph_mode, rank):
     """Select the next sealed directory before eager execution of an ack request.
 
@@ -1403,7 +1410,7 @@ def _activate_resident_panel(graph_mode, rank):
     unmarked request only after verifying the endpoint has no queued/in-flight
     work. The owner waits for both rank acknowledgments before enabling capture.
     """
-    global _RESIDENT_PANEL, _RESIDENT_DIRECTORY
+    global _RESIDENT_PANEL, _RESIDENT_DIRECTORY, _RESIDENT_LATE_EXITS
     control = Path(os.environ["RADIANCE_GROUPED_OBSERVER_DIR"])
     request = control / "resident-panel"
     if not request.is_file():
@@ -1433,6 +1440,7 @@ def _activate_resident_panel(graph_mode, rank):
     for name, initial in _PANEL_INITIAL.items():
         globals()[name] = None if initial is type(None) else initial()
     _RESIDENT_PANEL, _RESIDENT_DIRECTORY = panel, str(directory)
+    _RESIDENT_LATE_EXITS = (directory / "target-resident-exits-28-30").is_file()
     with (directory / f"resident-rank-{rank}.json").open("x") as stream:
         json.dump({"panel": panel, "rank": rank, "graph_mode": graph_mode}, stream, sort_keys=True)
         stream.write("\n")

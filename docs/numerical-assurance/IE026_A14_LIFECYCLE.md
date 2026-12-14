@@ -284,3 +284,12 @@ control first, then add the later-exit observations under the exact
 existing repair policy. Keep prepared-weight export and additional
 prefetch tuning separate unless a controlled trial shows a larger
 critical-path saving.
+
+## Resident session used for new A12 work
+
+A resident two-panel replay carried the archived layer-28 control first
+and then activated a sealed alternate exit window, layers 28–30,
+without changing operators or reloading Qwen4. Both panels were
+independently graded and the later window localized the first remaining
+difference to layer 29. The three-exit capture budget was unchanged.
+[New numerical evidence](IE026_A08_INTEGRATION.md)
