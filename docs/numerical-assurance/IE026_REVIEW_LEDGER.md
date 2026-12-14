@@ -4899,3 +4899,18 @@ This is a negative parity result for enabling paged continuation alone.
 The comparison did not include a non-speculative oracle or the paired
 GDN intervention, so it does not identify which arm is closer to the
 serial target. Restoration, streaming smoke and lease release passed.
+
+The [non-speculative greedy reference](../../benchmarks/results/20261208-ie-026/qwen38-paged-natural-oracle.json)
+used the same pinned image, three prompts, seed, and 48-token limit.
+The reference had zero drafts and repeated exactly. Stock MTP matched
+48/48 IDs on two prompts, while paged MTP matched 48/48 on one. Both
+first diverged at token 14 on the same prompt. Paged MTP introduced an
+additional divergence from reference at token 40 on a prompt that stock
+MTP matched. Paged MTP matched the first token's top logprobs, then differed
+at token two on every prompt. Stock MTP differed at token one. On common
+tokens, the largest chosen-logprob delta on the added failing prompt was
+0.22073 for paged MTP and 0.08039 for stock MTP. These results reject
+paged-only promotion. The shared token-14 witness is the clean next
+comparison for the GDN route on identical history, separately from the
+paged-only token-40 regression. Experimental endpoint restoration and
+lease release passed.
