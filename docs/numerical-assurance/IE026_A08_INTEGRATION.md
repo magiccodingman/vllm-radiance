@@ -654,3 +654,22 @@ This is a one-packet causal result. It does not qualify later
 generation or a checkpoint-wide serving policy. The next discriminator
 is QSA output projection before and after the native reduction, with
 the two verified substitutions carried forward.
+
+The [QSA output projection replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-qsa-out-substitution.json)
+kept the two previous substitutions and captured the stock projection
+before and after reduction. With matched inputs, the local output
+differed at all four focal positions on rank 0 and only position 49
+on rank 1. Replaying each rank's solo M4 result kept peer rows and
+the original off controls exact. The reduced result and all measured
+layer-three outputs then matched in all eight comparisons.
+
+Despite that additional exact boundary, the first concurrent verifier
+packet sampled one token again while solo sampled three. Raw logits
+remained unequal. The previous matching first sampled tokens depended
+on the downstream numerical interaction, so they cannot certify
+end-to-end parity. The paired transaction-retry response and counters
+still differed from stock, while the solo and C# peer response fields
+matched. The changed continuation moved two observer ordinals.
+The assessor preserved the remaps and required equal logical packets,
+token fingerprints, focal projection operands and carried replay
+outputs before making the cross-run comparison.

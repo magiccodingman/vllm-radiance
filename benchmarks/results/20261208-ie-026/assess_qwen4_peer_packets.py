@@ -516,11 +516,17 @@ def assess_target_layers(root, verifier, packets):
         )
     qsa_three = (root / "observer" / "target-qsa-three").is_file()
     qsa_substitution = (root / "observer" / "target-qsa-substitution").is_file()
+    qsa_out = (root / "observer" / "target-qsa-out-substitution").is_file()
     if qsa_three:
         sites += ("layer3.input", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
                   "qsa.effective-qkv", "qsa.selected", "qsa.main-query",
                   "qsa.attention-result", "qsa.projection-input", "qsa.projection-output",
                   "layer3.attention_result", "layer3.mlp_input", "layer3.mlp_result")
+    if qsa_out:
+        projection_output = sites.index("qsa.projection-output")
+        sites = sites[:projection_output] + (
+            "qsa.out_local", "qsa.out_replayed", "qsa.out_reduced",
+        ) + sites[projection_output:]
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -539,6 +545,10 @@ def assess_target_layers(root, verifier, packets):
             expected_sites |= {"qsa.qkv_peer_stock", "qsa.qkv_peer_replayed"}
             if row["sites"].get("qsa.qkv_peer_stock") != row["sites"].get("qsa.qkv_peer_replayed"):
                 raise ValueError("QSA substitution modified a peer row")
+        if qsa_out and len(packet["owners"]) == 2:
+            expected_sites |= {"qsa.out_peer_stock", "qsa.out_peer_replayed"}
+            if row["sites"].get("qsa.out_peer_stock") != row["sites"].get("qsa.out_peer_replayed"):
+                raise ValueError("QSA output substitution modified a peer row")
         if key in records or set(row["sites"]) != expected_sites:
             raise ValueError("Duplicate or incomplete target layer frame")
         if (row["owner"] != packet["owners"][row["slot"]]
@@ -585,6 +595,7 @@ def assess_target_layers(root, verifier, packets):
     if used != set(records):
         raise ValueError("Unmatched target layer frames")
     relocations = {}
+    step_remaps = {}
 
     def verify_baseline_packet(baseline, prior, row):
         packet_name = "packet-rank-{rank}-step-{step:03}.json".format(**prior)
@@ -593,8 +604,8 @@ def assess_target_layers(root, verifier, packets):
         # Request IDs and physical cache allocations are local to each run.
         # Compare logical packets here and verify exact arithmetic operands
         # at the relevant projection boundary before crediting a replay.
-        runtime_fields = {"rank", "owners", "cache_slots"}
-        if (prior["slot"] != row["slot"]
+        runtime_fields = {"rank", "owners", "cache_slots", "step"}
+        if (prior["rank"] != row["rank"] or prior["slot"] != row["slot"]
                 or prior["owner"] != stock_packet["owners"][prior["slot"]]
                 or len(stock_packet["owners"]) != len(live_packet["owners"])
                 or {k: v for k, v in stock_packet.items() if k not in runtime_fields}
@@ -602,11 +613,20 @@ def assess_target_layers(root, verifier, packets):
             raise ValueError("Projection substitution and baseline focal packets differ")
         if stock_packet["cache_slots"] != live_packet["cache_slots"]:
             relocations.setdefault(baseline.name, []).append([row["rank"], row["step"]])
+        if prior["step"] != row["step"]:
+            step_remaps.setdefault(baseline.name, []).append([row["rank"], prior["step"], row["step"]])
+
+    def baseline_pairs(baseline, paths):
+        # Insertion order is rank then verifier order, from sorted filenames.
+        for path, row in zip(paths, records.values(), strict=True):
+            prior = json.loads(path.read_text())
+            verify_baseline_packet(baseline, prior, row)
+            yield prior, row
 
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if substitution:
-        if len(sys.argv) != (4 if qsa_substitution else 3):
+        if len(sys.argv) != 3 + qsa_substitution + qsa_out:
             raise ValueError("Projection substitution requires the preserved stock run directories")
         baseline = Path(sys.argv[2])
         if not ((baseline / "off-before.json").read_bytes()
@@ -614,12 +634,8 @@ def assess_target_layers(root, verifier, packets):
                 == (root / "off-after.json").read_bytes()):
             raise ValueError("GDN substitution off controls differ from the stock bracket")
         stock_paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
-        if {path.name for path in files} != {path.name for path in stock_paths}:
-            raise ValueError("GDN substitution and stock capture different verifier steps")
-        for path in stock_paths:
-            prior = json.loads(path.read_text())
-            row = records[prior["rank"], prior["step"]]
-            verify_baseline_packet(baseline, prior, row)
+        pairs = list(baseline_pairs(baseline, stock_paths))
+        for prior, row in pairs:
             if any(prior["sites"][site] != row["sites"][site]
                    for site in ("gdn.normalized", "gdn.out_local")):
                 raise ValueError("GDN substitution did not reproduce the archived stock projection")
@@ -629,9 +645,10 @@ def assess_target_layers(root, verifier, packets):
         result["stock_focal_operands_and_outputs_exact"] = True
         result["peer_local_rows_unchanged"] = True
         changes = []
-        for path in sorted((root / "observer").glob("target-verifier-rank-*.json")):
-            observed = json.loads(path.read_text())
-            stock = json.loads((baseline / "observer" / path.name).read_text())
+        for prior, row in pairs:
+            filename = "target-verifier-rank-{rank}-step-{step:03}.json"
+            observed = json.loads((root / "observer" / filename.format(**row)).read_text())
+            stock = json.loads((baseline / "observer" / filename.format(**prior)).read_text())
             changes.append(dict(
                 rank=observed["rank"], step=observed["step"],
                 target_logits_exact=observed["hashes"]["target_logits"] == stock["hashes"]["target_logits"],
@@ -641,12 +658,7 @@ def assess_target_layers(root, verifier, packets):
     if qsa_substitution:
         baseline = Path(sys.argv[3])
         paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
-        if {path.name for path in files} != {path.name for path in paths}:
-            raise ValueError("QSA substitution and baseline cover different packets")
-        for path in paths:
-            prior = json.loads(path.read_text())
-            row = records[prior["rank"], prior["step"]]
-            verify_baseline_packet(baseline, prior, row)
+        for prior, row in baseline_pairs(baseline, paths):
             for site in ("qsa.input", "qsa.raw-qkv", "gdn.out_replayed", "gdn.out_reduced"):
                 if row["sites"][site] != prior["sites"][site]:
                     raise ValueError(f"QSA substitution changed its baseline at {site}")
@@ -655,8 +667,21 @@ def assess_target_layers(root, verifier, packets):
         result["qsa_baseline_run"] = baseline.name
         result["qsa_baseline_focal_operands_and_stock_outputs_exact"] = True
         result["qsa_peer_local_rows_unchanged"] = True
+    if qsa_out:
+        baseline = Path(sys.argv[4])
+        paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
+        for prior, row in baseline_pairs(baseline, paths):
+            for site in ("qsa.effective-qkv", "qsa.selected", "qsa.projection-input"):
+                if row["sites"][site] != prior["sites"][site]:
+                    raise ValueError(f"QSA output substitution changed its baseline at {site}")
+        result["qsa_output_baseline_run"] = baseline.name
+        result["qsa_output_baseline_bundle_sha256"] = sha256(
+            b"".join(path.read_bytes() for path in paths)).hexdigest()
+        result["qsa_output_baseline_exact"] = True
+        result["qsa_output_peer_local_rows_unchanged"] = True
     if substitution:
         result["relocated_physical_cache_packets"] = relocations
+        result["remapped_observer_steps"] = step_remaps
     return result
 
 
