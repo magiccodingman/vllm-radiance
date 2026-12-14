@@ -190,6 +190,7 @@ def _drain_packet_capture(root):
     drain_draft_context(root)
     drain_draft_cache(root)
     drain_draft_layers(root)
+    drain_draft_scaled_mm(root)
     _PACKET_DRAINED = True
 
 
@@ -717,4 +718,62 @@ def drain_draft_layers(root):
         }
         with (root / f"draft-layer-rank-{record['rank']}-{index:03}.json").open("x") as f:
             json.dump(record, f)
+            f.write("\n")
+
+
+_DRAFT_SCALED_MM_LAYER = None
+_DRAFT_SCALED_MM = []
+
+
+def project_draft_coefficients(projection, inputs, layer):
+    global _DRAFT_SCALED_MM_LAYER
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (_DRAFT_QUERY_BATCH is None or not directory
+            or not (Path(directory) / "draft-scaled-mm-enabled").is_file()):
+        output = projection(inputs)
+    else:
+        _DRAFT_SCALED_MM_LAYER = layer
+        try:
+            output = projection(inputs)
+        finally:
+            _DRAFT_SCALED_MM_LAYER = None
+    observe_draft_layer(layer, "coefficient_projection", output)
+    return output
+
+
+def observe_draft_scaled_mm(activation, weight, activation_scale, weight_scale, dispatch):
+    """Record the exact coefficient projection call before its stock kernel."""
+    if _DRAFT_SCALED_MM_LAYER is None:
+        return
+    if (activation.element_size() != 1 or weight.element_size() != 1
+            or activation_scale.numel() != 1 or weight_scale.numel() != 1
+            or len(_DRAFT_SCALED_MM) >= _DRAFT_FEATURE_LIMIT):
+        raise ValueError("unsupported draft FP8 projection observer geometry")
+    observe_draft_layer(_DRAFT_SCALED_MM_LAYER, "quantized_coefficient_input", activation)
+    owners, selected = _DRAFT_QUERY_BATCH
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    identities = [hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest()
+                  for slot, _, _ in selected]
+    metadata = dict(dispatch=dispatch, activation_shape=list(activation.shape),
+                    weight_shape=list(weight.shape), weight_stride=list(weight.stride()),
+                    weight_storage_address=weight.data_ptr(),
+                    weight_scale_storage_address=weight_scale.data_ptr())
+    _DRAFT_SCALED_MM.append((identities, metadata, activation_scale.clone(), weight_scale.clone()))
+
+
+def drain_draft_scaled_mm(root):
+    if not _DRAFT_SCALED_MM:
+        return
+    import torch.distributed as dist
+
+    addresses = {}
+    for index, (owners, metadata, activation_scale, weight_scale) in enumerate(_DRAFT_SCALED_MM):
+        # Publish a run-local ordinal to verify operand identity without addresses.
+        raw = (metadata.pop("weight_storage_address"), metadata.pop("weight_scale_storage_address"))
+        metadata.update(rank=dist.get_rank(), owners=owners,
+                        weight_binding=addresses.setdefault(raw, len(addresses)),
+                        activation_scale=activation_scale.cpu().item(),
+                        weight_scale=weight_scale.cpu().item())
+        with (root / f"draft-scaled-mm-rank-{metadata['rank']}-{index:03}.json").open("x") as f:
+            json.dump(metadata, f, sort_keys=True)
             f.write("\n")

@@ -59,10 +59,11 @@ def stage(source):
     replacement = """    def prepare(
         self, hidden_states: torch.Tensor, *, diagnostic_layer: str | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        projected = self.kernel_projection(hidden_states)
-        if diagnostic_layer is not None:
-            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_layer
-            observe_draft_layer(diagnostic_layer, "coefficient_projection", projected)
+        if diagnostic_layer is None:
+            projected = self.kernel_projection(hidden_states)
+        else:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import project_draft_coefficients
+            projected = project_draft_coefficients(self.kernel_projection, hidden_states, diagnostic_layer)
         coefficients = projected.reshape(hidden_states.shape[0], 2, self.taps, self.num_groups)
 """
     if before.count(method) != 1:
