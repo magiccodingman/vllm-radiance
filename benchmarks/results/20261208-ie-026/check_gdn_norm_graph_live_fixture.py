@@ -6,7 +6,40 @@ import sys
 from pathlib import Path
 
 import torch
+import triton
+import triton.language as tl
 from vllm.model_executor.layers.layernorm import RMSNormGated
+
+
+@triton.jit
+def _gated_norm128(x_ptr, z_ptr, w_ptr, y_ptr, x_rows: tl.constexpr, z_rows: tl.constexpr,
+                   heads: tl.constexpr, epsilon: tl.constexpr):
+    row = tl.program_id(0)
+    token, head = row // heads, row % heads
+    offset = tl.arange(0, 128)
+    x = tl.load(x_ptr + token * x_rows + head * 128 + offset).to(tl.float32)
+    z = tl.load(z_ptr + token * z_rows + head * 128 + offset).to(tl.float32)
+    w = tl.load(w_ptr + offset).to(tl.float32)
+    variance = tl.sum(x * x, axis=0) * (1.0 / 128.0)
+    rms = tl.rsqrt(variance + epsilon)
+    sigmoid = 1.0 / (1.0 + tl.exp(-z))
+    tl.store(y_ptr + row * 128 + offset, ((x * rms) * w) * sigmoid)
+
+
+def fused_norm(x, z, weight, epsilon):
+    if (x.dtype != torch.bfloat16 or z.dtype != torch.bfloat16 or weight.dtype != torch.bfloat16
+            or x.shape != z.shape or x.ndim != 3 or x.shape[-1] != 128
+            or x.stride()[-2:] != (128, 1) or z.stride()[-2:] != (128, 1)
+            or weight.shape != (128,) or not weight.is_contiguous()
+            or not x.is_cuda or x.device != z.device or x.device != weight.device
+            or x.stride(0) < x.shape[1] * 128 or z.stride(0) < z.shape[1] * 128):
+        raise ValueError("Unsupported fused GDN normalization geometry")
+    out = torch.empty(x.shape, device=x.device, dtype=x.dtype)
+    _gated_norm128[(x.shape[0] * x.shape[1],)](
+        x, z, weight, out, x.stride(0), z.stride(0), x.shape[1], epsilon,
+        num_warps=4, enable_fp_fusion=False,
+    )
+    return out
 
 
 def strided_operand(tensor, strides):
@@ -73,16 +106,22 @@ def main(path):
         def native():
             return RMSNormGated.forward_static(x, z, weight, epsilon, x.dtype, activation="sigmoid")
 
+        def fused():
+            return fused_norm(x, z, weight, epsilon)
+
         expected = fp64_reference(x, z, weight, epsilon)
-        old, new = stock(), native()
+        old, new, candidate = stock(), native(), fused()
         if count_differences(old, inputs["stock"]):
             raise ValueError("Isolated stock did not reproduce the captured live result")
         stock_graph, stock_graph_out = capture(stock)
         native_graph, native_graph_out = capture(native)
+        fused_graph, fused_graph_out = capture(fused)
         stock_graph.replay()
         native_graph.replay()
+        fused_graph.replay()
         stock_graph_diff = count_differences(stock_graph_out, old)
         native_graph_diff = count_differences(native_graph_out, new)
+        fused_graph_diff = count_differences(fused_graph_out, candidate)
 
         # Relocate all rows without changing either input layout. The M8 peers
         # are held-out activations from the synthetic C# comparison.
@@ -91,26 +130,38 @@ def main(path):
         z.copy_(z.index_select(0, permutation))
         native_graph.replay()
         relocated = count_differences(native_graph_out, new.flip(0))
+        fused_graph.replay()
+        fused_relocated = count_differences(fused_graph_out, candidate.flip(0))
         x.copy_(inputs["x"])
         z.copy_(inputs["z"])
         native_graph.replay()
         restored = count_differences(native_graph_out, new)
+        fused_graph.replay()
+        fused_restored = count_differences(fused_graph_out, candidate)
+        peer_slice = slice(4 - 4 * record["slot"], 8 - 4 * record["slot"])
 
         rows.append(dict(
             tokens=count, input_strides=list(x.stride()), gate_strides=list(z.stride()),
             stock_fp64_differences=count_differences(old, expected),
             native_fp64_differences=count_differences(new, expected),
             native_peer_fp64_differences=(
-                count_differences(new[4 - 4 * record["slot"]:8 - 4 * record["slot"]],
-                                  expected[4 - 4 * record["slot"]:8 - 4 * record["slot"]])
+                count_differences(new[peer_slice], expected[peer_slice])
                 if count == 8 else None
             ),
             stock_eager_graph_differences=stock_graph_diff,
             native_eager_graph_differences=native_graph_diff,
             native_graph_relocated_differences=relocated,
             native_graph_restored_differences=restored,
+            fused_fp64_differences=count_differences(candidate, expected),
+            fused_peer_fp64_differences=(
+                count_differences(candidate[peer_slice], expected[peer_slice]) if count == 8 else None
+            ),
+            fused_eager_graph_differences=fused_graph_diff,
+            fused_graph_relocated_differences=fused_relocated,
+            fused_graph_restored_differences=fused_restored,
             timings={"stock_eager": latency(stock), "native_eager": latency(native),
-                     "stock_graph": latency(stock_graph.replay), "native_graph": latency(native_graph.replay)},
+                     "stock_graph": latency(stock_graph.replay), "native_graph": latency(native_graph.replay),
+                     "fused_eager": latency(fused), "fused_graph": latency(fused_graph.replay)},
         ))
     print(json.dumps(dict(fixture_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), cases=rows),
                      indent=2, allow_nan=False))

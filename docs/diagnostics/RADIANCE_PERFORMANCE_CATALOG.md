@@ -1682,3 +1682,12 @@ R9700 with matched operands, not a throughput comparison. The
 requires the private synthetic fixture and the pinned image. The
 [receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-native-graph.json)
 retains the fixture digest, shape, strides and individual repetitions.
+
+The [fused FP32 follow-up](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-graph.json)
+reused the same fixture and one R9700. It cut isolated graph median
+time to 4.92–4.95 µs from paired stock 8.89–9.63 µs and packaged
+FP32 34.43–34.51 µs. It preserved graph parity and the held-out peer
+rows, but disagreed with the rounded FP64 focal reference at one
+element in each measured geometry. Keep the implementation and
+receipts as a scheduling lead and numerical negative control.
+This is an isolated kernel result with a failed correctness gate.

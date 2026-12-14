@@ -891,3 +891,19 @@ the registered stock operator, with exact live-output reproduction
 as its admission gate. Keep packaged FP32 as an arithmetic reference
 and bounded experimental fallback. A cheaper fused implementation
 needs its own independent precision and graph qualification.
+
+The [single-kernel FP32 candidate](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-graph.json)
+used one fixed 128-element Triton program per head with FP32
+reduction/epilogue and contraction disabled. It retained exact
+eager/graph agreement and passed graph row reversal and restoration.
+It matched every held-out M8 peer element. It still differed from
+the rounded FP64 focal reference by one element in each M4 and M8
+case. This run does not establish whether both misses came from the
+same arithmetic step. Keep the candidate experimental and examine
+the mismatching element's FP32 intermediates and BF16 rounding margin.
+
+Matched graph medians were 4.92–4.95 µs for fused FP32,
+8.89–9.63 µs for stock and 34.43–34.51 µs for packaged FP32.
+Eager medians were 13.53–13.55, 29.69–30.37 and 39.48–39.52 µs,
+respectively. The low cost does not offset a failed focal
+correctness gate.
