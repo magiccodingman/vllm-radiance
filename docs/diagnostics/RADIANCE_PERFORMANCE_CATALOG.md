@@ -1732,3 +1732,16 @@ and the authenticated fixture digest in the
 [installed receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed.json).
 The [live receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed-live.json)
 records the exact integration image and complete verifier scope.
+
+### Qwen4 eager TP2 resident verifier lifecycle
+
+In the first guarded two-panel A14 session the authenticated width-three
+DFlash2 bracket ran twice on one load. Cost was 97.41 seconds per bracket
+including final restoration and 73.1 seconds excluding request and drain
+waves. Each panel reproduced the archived wire and captured arithmetic
+fingerprints. The archived separate run was about 174.57 seconds from
+target launch through restored smoke. Cache temperature was uncontrolled,
+and both resident panels used the same fixture and policy. This result
+measures research lifecycle time. It does not establish serving TPS or
+raw solo/peer verifier parity.
+[Lifecycle report](../numerical-assurance/IE026_A14_LIFECYCLE.md)

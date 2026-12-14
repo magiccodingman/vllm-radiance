@@ -1,0 +1,139 @@
+"""Run two sealed verifier brackets inside an already guarded eager TP2 lease."""
+
+import argparse
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+from urllib.request import Request, urlopen
+
+
+ENDPOINT = "http://127.0.0.1:18746"
+MODEL = "qwen4-fp8-control"
+IDLE_METRICS = {
+    "vllm:num_requests_running",
+    "vllm:num_requests_waiting",
+    "vllm:kv_cache_usage_perc",
+}
+WAVES = ("off-before", "on", "off-after")
+
+
+@contextmanager
+def stage(log, panel, name):
+    start = time.monotonic_ns()
+    completed = False
+    try:
+        yield
+        completed = True
+    finally:
+        log.write(json.dumps({
+            "panel": panel, "stage": name, "start_ns": start,
+            "end_ns": time.monotonic_ns(), "completed": completed,
+        }, sort_keys=True) + "\n")
+        log.flush()
+
+
+def check_idle_metrics(body):
+    observed = set()
+    for line in body.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        metric, value = line.split(maxsplit=1)
+        name = metric.partition("{")[0]
+        if name in IDLE_METRICS:
+            if float(value) != 0:
+                raise ValueError(f"resident panel endpoint is not quiescent: {name}")
+            observed.add(name)
+    if observed != IDLE_METRICS:
+        raise ValueError("missing resident panel idle metrics")
+
+
+def require_idle():
+    with urlopen(ENDPOINT + "/metrics", timeout=4) as response:
+        check_idle_metrics(response.read().decode())
+
+
+def tick():
+    payload = {"model": MODEL, "prompt": "Drain diagnostic packet snapshots.",
+               "max_tokens": 1, "temperature": 0}
+    request = Request(ENDPOINT + "/v1/completions", json.dumps(payload).encode(),
+                      {"Content-Type": "application/json"})
+    with urlopen(request, timeout=45) as response:
+        result = json.load(response)
+    if result["model"] != MODEL or result["usage"]["completion_tokens"] != 1:
+        raise ValueError("invalid resident observer control completion")
+    return result
+
+
+def verify_ack(observer, number):
+    for rank in (0, 1):
+        data = json.loads((observer / f"resident-rank-{rank}.json").read_text())
+        if data != {"panel": number, "rank": rank, "graph_mode": "NONE"}:
+            raise ValueError(f"wrong resident panel/rank acknowledgment: {data}")
+
+
+def run(root, predecessor, log):
+    control = root / "observer"
+    identity = control / "resident-panel"
+    if identity.exists():
+        raise ValueError("resident session already started")
+    for number in (1, 2):
+        observer = control / f"panel-{number}"
+        panel = root / f"panel-{number}"
+        panel.mkdir(exist_ok=False)
+        (panel / "observer").symlink_to(observer, target_is_directory=True)
+        (panel / "target").symlink_to(root / "target", target_is_directory=True)
+        (panel / "observer-key").symlink_to(root / "observer-key")
+        with stage(log, number, "transition"):
+            require_idle()
+            if not (observer / "packet-prepare").is_file():
+                raise ValueError("resident panel lacks its sealed preparation marker")
+            pending = control / "resident-panel.pending"
+            with pending.open("x") as stream:
+                stream.write(f"{number}\n")
+            pending.replace(identity)
+            tick()
+            require_idle()
+            verify_ack(observer, number)
+        for wave in WAVES:
+            marker = observer / "packet-enabled"
+            with stage(log, number, wave):
+                require_idle()
+                if wave == "on":
+                    marker.touch(exist_ok=False)
+                try:
+                    subprocess.run(
+                        [sys.executable, root / "gate/check_qwen4_packaged_stock_mtp.py",
+                         panel, "--stock-peers", "--admission-dir", root / "admission"],
+                        check=True, timeout=300,
+                    )
+                finally:
+                    marker.unlink(missing_ok=True)
+                current = panel / f"{wave}.json"
+                (panel / "stock-peer-wire.json").rename(current)
+                if current.read_bytes() != (predecessor / current.name).read_bytes():
+                    raise ValueError(f"resident panel {number} changed its frozen {wave} wire")
+        with stage(log, number, "drain"):
+            require_idle()
+            (observer / "packet-drain").touch(exist_ok=False)
+            result = tick()
+            (panel / "drain-response.json").write_text(json.dumps(result) + "\n")
+            require_idle()
+            for rank in (0, 1):
+                if not (observer / f"packet-rank-{rank}-step-000.json").is_file():
+                    raise ValueError(f"resident panel {number} did not drain rank {rank}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("predecessor", type=Path)
+    args = parser.parse_args()
+    with (args.root / "panel-timing.jsonl").open("x") as log:
+        run(args.root.resolve(), args.predecessor.resolve(), log)
+
+
+if __name__ == "__main__":
+    main()

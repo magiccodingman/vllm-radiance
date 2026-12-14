@@ -66,3 +66,38 @@ interfaces. Treat kernel, layout, speculative, cache and descriptor
 coverage as unverified until dispatch and identical-operand comparisons
 establish them. It supplies no Qwen4 HyperConnection, Engram or MXFP4
 coverage.
+
+## First guarded resident Qwen4 result
+
+One eager TP2 session ran the same authenticated DFlash2 fixture twice.
+Each panel performed the full off/on/off bracket then drained to a
+separate directory. Both rank acknowledgments passed for both panel
+identities. Each panel reproduced all three archived wires, 36 logical
+packet receipts, eight decoder frames, eight verifier frames and 268
+projection records against the separate-lifecycle run. Request owner
+identifiers and physical cache slots changed as expected. One raw
+sampled-buffer digest changed per panel while accepted IDs and verifier
+arithmetic fingerprints matched the archived execution. The archived
+raw solo/peer logit mismatch remains present. This experiment exercised
+the same policy twice and provides no evidence for changing a captured
+graph, swapping kernels or reloading a different checkpoint.
+
+The session took 194.82 seconds from stopping the prior endpoint through
+verified restoration, or 97.41 seconds per bracket and approximately
+73.1 seconds per bracket excluding the request and drain waves.
+Transitions took approximately 0.10 seconds each. The prior single
+bracket took about 174.57 seconds starting at target launch, excluding
+initial shutdown. This comparison uses one resident session and one
+archived run with uncontrolled filesystem cache, so it is preliminary.
+The root SATA device was not used for research artifacts. The original
+endpoint passed final health and streaming checks and the exclusive
+lease was released. No workstation GPU use.
+[Timing and matched-evidence receipt](../../benchmarks/results/20261214-ie026-a14/resident-eager-two-panels.json)
+
+The resident driver is invoked inside the existing guarded A12 wrapper
+after target smoke and admission. It uses the same request driver and
+frozen wires as the archived run. Stage two independent observer
+directories with the same pinned marker inventory and mount their
+parent as the observer root. Select resident mode only for this
+eager TP2 diagnostic image. The outer wrapper remains responsible for
+expiry, cancellation, endpoint restoration and resource pressure.

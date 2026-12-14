@@ -1,0 +1,146 @@
+{
+  "run": "ie026-a14-resident.tOx1xnHR",
+  "archived_comparator": "ie026-qwen4-verifier-gdn28-qkvz.jRM0CY9z",
+  "configuration": "Qwen4 AMD Quark MXFP4, FP8 KV, width-three DFlash2, eager TP2, two repeated compatible panels",
+  "cache_state": "uncontrolled filesystem cache; request prefix caching disabled",
+  "verified_exit_code": 0,
+  "restored_streaming_health_and_lease_passed": true,
+  "whole_session_s": 194.82,
+  "amortized_wall_s": 97.41,
+  "amortized_lifecycle_excluding_brackets_s": 73.12,
+  "stage_offsets_seconds": {
+    "old_stop_begin": 0.0,
+    "old_stop_end": 5.13,
+    "target_launch_begin": 5.13,
+    "target_launch_end": 5.34,
+    "target_health_and_smoke_begin": 5.35,
+    "target_health_and_smoke_end": 62.11,
+    "resident_panels_begin": 66.33,
+    "resident_panels_end": 115.17,
+    "target_stop_begin": 115.36,
+    "target_stop_end": 121.2,
+    "restore_begin": 121.2,
+    "restore_end": 194.82
+  },
+  "panel_stages": [
+    {
+      "panel": 1,
+      "stage": "transition",
+      "seconds": 0.098368
+    },
+    {
+      "panel": 1,
+      "stage": "off-before",
+      "seconds": 8.032792
+    },
+    {
+      "panel": 1,
+      "stage": "on",
+      "seconds": 8.194492
+    },
+    {
+      "panel": 1,
+      "stage": "off-after",
+      "seconds": 8.050601
+    },
+    {
+      "panel": 1,
+      "stage": "drain",
+      "seconds": 0.186983
+    },
+    {
+      "panel": 2,
+      "stage": "transition",
+      "seconds": 0.101181
+    },
+    {
+      "panel": 2,
+      "stage": "off-before",
+      "seconds": 7.976527
+    },
+    {
+      "panel": 2,
+      "stage": "on",
+      "seconds": 8.02867
+    },
+    {
+      "panel": 2,
+      "stage": "off-after",
+      "seconds": 7.927148
+    },
+    {
+      "panel": 2,
+      "stage": "drain",
+      "seconds": 0.192075
+    }
+  ],
+  "matched_evidence": [
+    {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    },
+    {
+      "panel": "panel-2",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 36
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "one resident session",
+    "archived separate lifecycle comparator",
+    "same fixture and observer policy repeated",
+    "raw solo/peer verifier logit parity remains unresolved",
+    "no matched cold/warm characterization"
+  ]
+}

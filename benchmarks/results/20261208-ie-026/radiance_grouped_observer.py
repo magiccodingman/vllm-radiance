@@ -33,7 +33,7 @@ def make_record(batch, proposed, graph_mode, adaptive, key):
 
 def observe(batch, proposed, graph_mode, adaptive):
     global _COUNTER
-    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    root = _observer_directory()
     if not root or not proposed or _COUNTER >= _LIMIT:
         return
     if not (Path(root) / "enabled").is_file():
@@ -59,7 +59,7 @@ _STATE_LIMIT = 8
 def observe_state(model_state, batch, proposed, graph_mode, adaptive, block_tables):
     """Record actual pre-copy indices. Synchronizes only under a private marker."""
     global _STATE_COUNTER
-    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    root = _observer_directory()
     if (not root or not proposed or _STATE_COUNTER >= _STATE_LIMIT
             or not (Path(root) / "state-enabled").is_file()):
         return
@@ -114,7 +114,7 @@ _PREFILL_LIMIT = 32
 def observe_prefill(batch, graph_mode):
     """Save host-known prompt chunks before dispatch, with no tensor copy."""
     global _PREFILL_COUNTER
-    root = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    root = _observer_directory()
     if (not root or not batch.has_prefill or _PREFILL_COUNTER >= _PREFILL_LIMIT
             or not (Path(root) / "prefill-enabled").is_file()):
         return
@@ -208,7 +208,13 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     """Keep device row snapshots on-device until an out-of-wave drain."""
     global _PACKET_ARENA, _ACTIVE_PACKET
     _ACTIVE_PACKET = None
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if os.getenv("RADIANCE_GROUPED_OBSERVER_RESIDENT") == "1":
+        import torch.distributed as dist
+
+        if dist.get_world_size() != 2:
+            raise ValueError("resident observer requires exactly two workers")
+        _activate_resident_panel(graph_mode, dist.get_rank())
+    directory = _observer_directory()
     if not directory:
         return
     root = Path(directory)
@@ -278,7 +284,7 @@ def _prepare_gdn_entries(conv, recurrent):
 def observe_gdn_entry(layer, metadata, conv, recurrent):
     """Snapshot one selected layer’s stock Triton reads for a recorded pure packet."""
     global _STATE_ARENA
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if not directory:
         return
     root = Path(directory)
@@ -384,7 +390,7 @@ _DRAFT_FEATURE_RECORDS = []
 def observe_draft_features(batch, speculator, auxiliary, drafts):
     """Defer the first draft's full prompt features and emitted IDs."""
     global _DRAFT_FEATURE_ARENA
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if not directory or type(speculator).__name__ != "DFlash2Speculator":
         return
     root = Path(directory)
@@ -470,7 +476,7 @@ _DRAFT_QUERY_BYTES = 0
 def select_draft_query_rows(batch):
     global _DRAFT_QUERY_BATCH
     _DRAFT_QUERY_BATCH = None
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if not directory or not batch.has_prefill:
         return
     root = Path(directory)
@@ -611,7 +617,7 @@ _DRAFT_CACHE_BYTES = 0
 def observe_draft_cache(speculator, mode, metadata):
     """Snapshot logical rows addressed by the installed Triton draft reader."""
     global _DRAFT_CACHE_BYTES
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if (_DRAFT_QUERY_BATCH is None or not directory
             or not (Path(directory) / "draft-cache-enabled").is_file()):
         return
@@ -684,7 +690,7 @@ _DRAFT_LAYER_FRAMES = {}
 def observe_draft_layer(layer_name, stage, *tensors):
     """Defer bounded query rows at one installed draft layer boundary."""
     global _DRAFT_LAYER_BYTES
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if (_DRAFT_QUERY_BATCH is None or not directory
             or not (Path(directory) / "draft-layer-enabled").is_file()):
         return
@@ -742,7 +748,7 @@ _DRAFT_SCALED_MM = []
 
 def project_draft_coefficients(projection, inputs, layer):
     global _DRAFT_SCALED_MM_LAYER
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if (_DRAFT_QUERY_BATCH is None or not directory
             or not (Path(directory) / "draft-scaled-mm-enabled").is_file()):
         output = projection(inputs)
@@ -807,7 +813,7 @@ def replay_draft_scaled_mm(a, b, scale_a, scale_b, bias, dtype, stock, ops, comp
     global _DRAFT_SCALED_MM_REPLAY_BYTES
     if _DRAFT_SCALED_MM_LAYER is None:
         return
-    root = Path(os.environ["RADIANCE_GROUPED_OBSERVER_DIR"])
+    root = Path(_observer_directory())
     if not (root / "draft-scaled-mm-replay-enabled").is_file():
         return
     import torch
@@ -936,7 +942,7 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
     """Capture one synthetic owner's raw verifier input and sampler result."""
     global _TARGET_VERIFIER_BYTES
     packet = _ACTIVE_PACKET
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if packet is None or not directory or not (Path(directory) / "verifier-logits-enabled").is_file():
         return
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
@@ -1009,7 +1015,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     """Fingerprint focal target decoder rows after the measured waves."""
     global _TARGET_LAYER_BYTES
     packet = _ACTIVE_PACKET
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if packet is None or not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
@@ -1072,7 +1078,7 @@ def substitute_target_projection(inputs, output, *, site, rank, marker, compact=
     """Replay only the four synthetic focal rows from the stock solo M4 call."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if (packet is None or packet["rank"] != rank or not directory
             or not (Path(directory) / marker).is_file()):
         return output
@@ -1176,7 +1182,7 @@ def replay_projection_family(prefix, kind, inputs, output):
     if not separator or not layer.isdecimal():
         return output
     if not 5 <= int(layer) <= 8:
-        directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+        directory = _observer_directory()
         if not directory:
             return output
         root = Path(directory)
@@ -1222,7 +1228,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
     """Evaluate the layer-13 stock gated-norm witness against a CPU FP64 oracle."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
-    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    directory = _observer_directory()
     if (packet is None or packet["rank"] != 1 or not directory
             or not (Path(directory) / "target-gdn-norm-replay").is_file()):
         return output
@@ -1356,3 +1362,77 @@ def drain_gdn_norm(root):
         with (root / f"gdn-norm-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True, allow_nan=False)
             f.write("\n")
+
+
+
+_RESIDENT_PANEL = 0
+_RESIDENT_DIRECTORY = None
+
+# Capture state is owned by the worker and may contain VRAM tensors. A panel
+# transition releases references only after the prior drain copied its evidence.
+# Configuration and per-panel byte limits stay in effect across transitions.
+_PANEL_STATE = (
+    "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
+    "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
+    "_ACTIVE_PACKET", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
+    "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
+    "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
+    "_DRAFT_CACHE_ENTRIES", "_DRAFT_CACHE_BYTES",
+    "_DRAFT_LAYER_FRAMES", "_DRAFT_LAYER_BYTES", "_DRAFT_SCALED_MM_LAYER",
+    "_DRAFT_SCALED_MM", "_DRAFT_SCALED_MM_REPLAYS", "_DRAFT_SCALED_MM_REPLAY_BYTES",
+    "_DRAFT_COEFFICIENT_REFERENCE", "_DRAFT_COEFFICIENT_SUBSTITUTIONS",
+    "_TARGET_VERIFIER_FRAMES", "_TARGET_VERIFIER_BYTES",
+    "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES",
+    "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
+    "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
+)
+_PANEL_INITIAL = {name: globals()[name].__class__ for name in _PANEL_STATE}
+
+
+def _observer_directory():
+    if os.getenv("RADIANCE_GROUPED_OBSERVER_RESIDENT") == "1":
+        return _RESIDENT_DIRECTORY
+    return os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+
+
+def _activate_resident_panel(graph_mode, rank):
+    """Select the next sealed directory before eager execution of an ack request.
+
+    The lease owner publishes the index atomically and sends a dedicated
+    unmarked request only after verifying the endpoint has no queued/in-flight
+    work. The owner waits for both rank acknowledgments before enabling capture.
+    """
+    global _RESIDENT_PANEL, _RESIDENT_DIRECTORY
+    control = Path(os.environ["RADIANCE_GROUPED_OBSERVER_DIR"])
+    request = control / "resident-panel"
+    if not request.is_file():
+        if _RESIDENT_PANEL:
+            raise ValueError("resident panel identity disappeared")
+        return
+    identity = request.read_text().strip()
+    if identity not in {"1", "2"}:
+        raise ValueError("invalid resident panel identity")
+    panel = int(identity)
+    if panel == _RESIDENT_PANEL:
+        return
+    if graph_mode != "NONE" or rank not in (0, 1) or panel != _RESIDENT_PANEL + 1:
+        raise ValueError("resident observer transition requires ordered eager TP2")
+    if _RESIDENT_PANEL and (not _PACKET_DRAINED or not _PACKET_RECORDS
+                            or (Path(_RESIDENT_DIRECTORY) / "packet-enabled").exists()):
+        raise ValueError("previous resident panel did not drain cleanly")
+    directory = control / f"panel-{panel}"
+    if (directory.is_symlink() or not directory.is_dir()
+            or any((directory / marker).exists() for marker in ("packet-enabled", "packet-drain"))):
+        raise ValueError("resident panel requires a prepared inactive directory")
+    if any(path.suffix == ".json" and not (
+        path.name == f"resident-rank-{1 - rank}.json"
+    ) for path in directory.iterdir()):
+        raise ValueError("resident panel directory contains stale evidence")
+
+    for name, initial in _PANEL_INITIAL.items():
+        globals()[name] = None if initial is type(None) else initial()
+    _RESIDENT_PANEL, _RESIDENT_DIRECTORY = panel, str(directory)
+    with (directory / f"resident-rank-{rank}.json").open("x") as stream:
+        json.dump({"panel": panel, "rank": rank, "graph_mode": graph_mode}, stream, sort_keys=True)
+        stream.write("\n")

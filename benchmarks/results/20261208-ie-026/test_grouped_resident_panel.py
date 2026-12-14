@@ -1,0 +1,88 @@
+"""CPU checks for the opt-in resident observer transition."""
+
+import ast
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+SOURCE = Path(__file__).with_name("radiance_grouped_observer.py")
+
+
+def worker():
+    spec = importlib.util.spec_from_file_location("resident_observer_fixture", SOURCE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ResidentPanelTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.env = patch.dict(os.environ, {
+            "RADIANCE_GROUPED_OBSERVER_DIR": str(self.root),
+            "RADIANCE_GROUPED_OBSERVER_RESIDENT": "1",
+        })
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.workers = [worker(), worker()]
+
+    def publish(self, number):
+        directory = self.root / f"panel-{number}"
+        directory.mkdir()
+        request = self.root / "resident-next"
+        request.write_text(str(number))
+        request.replace(self.root / "resident-panel")
+        return directory
+
+    def test_two_workers_rotate_and_clear_all_panel_state(self):
+        first = self.publish(1)
+        for rank, module in enumerate(self.workers):
+            module._activate_resident_panel("NONE", rank)
+            self.assertEqual(Path(module._observer_directory()), first)
+            for name in module._PANEL_STATE:
+                setattr(module, name, object())
+            module._PACKET_DRAINED = True
+            module._PACKET_RECORDS = [{"sentinel": rank}]
+        second = self.publish(2)
+        initial = worker()
+        for rank, module in enumerate(self.workers):
+            module._activate_resident_panel("NONE", rank)
+            module._activate_resident_panel("NONE", rank)
+            self.assertEqual(Path(module._observer_directory()), second)
+            for name in module._PANEL_STATE:
+                self.assertEqual(getattr(module, name), getattr(initial, name))
+            self.assertEqual(json.loads((second / f"resident-rank-{rank}.json").read_text()),
+                             {"panel": 2, "rank": rank, "graph_mode": "NONE"})
+
+    def test_refuses_graph_stale_evidence_and_undrained_transition(self):
+        first = self.publish(1)
+        module = self.workers[0]
+        with self.assertRaisesRegex(ValueError, "ordered eager"):
+            module._activate_resident_panel("FULL", 0)
+        stale = first / "packet-rank-0-step-000.json"
+        stale.touch()
+        with self.assertRaisesRegex(ValueError, "stale evidence"):
+            module._activate_resident_panel("NONE", 0)
+        stale.unlink()
+        module._activate_resident_panel("NONE", 0)
+        self.publish(2)
+        with self.assertRaisesRegex(ValueError, "did not drain"):
+            module._activate_resident_panel("NONE", 0)
+
+    def test_module_global_writes_are_accounted_for(self):
+        module = self.workers[0]
+        declared = {name for node in ast.walk(ast.parse(SOURCE.read_text()))
+                    if isinstance(node, ast.Global) for name in node.names}
+        self.assertLessEqual(declared, set(module._PANEL_STATE)
+                             | {"_RESIDENT_PANEL", "_RESIDENT_DIRECTORY"})
+
+
+if __name__ == "__main__":
+    unittest.main()
