@@ -466,8 +466,8 @@ and a single archived baseline. It is research evidence throughput
 and includes one restoration. It does not establish production TPS
 or a throughput distribution. The directional 45-second lifecycle
 target was reached when request/drain is excluded. End-to-end wall
-per bracket was above 45 seconds, and the 30-second lifecycle target
-was also above the measured rate. No control was removed.
+per bracket was above 45 seconds. The 30-second lifecycle target
+remains unmet. No control was removed.
 
 The exclusive lease covered 5.26 seconds stopping the original
 container, 56.41 seconds from target launch to the first bracket,
