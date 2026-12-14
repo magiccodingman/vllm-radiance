@@ -12,6 +12,8 @@ from stage_qwen38_holdout_recurrent import replace
 
 
 SOURCES = {
+    16: ("0d9d369320938407bac9bc09964e74ea2d4daeffe516691639947bc7f34874ba",
+         (0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14)),
     14: ("e347a454962f98734ad9781744d5b26badf14b5b33083085b9e0aa88eaef2760",
          (0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13)),
     13: ("91aba47cfe245c63280b1816fa04f23c613c500a40fdc023ebbf3502e2b9e892", (0, 1, 2, 4, 5, 6, 8, 9, 10, 12)),
@@ -47,10 +49,11 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
         12: serial / "layer12-live-grade.json" if serial else None,
         13: serial / "layer13-live-grade.json" if serial else None,
         14: serial / "layer14-live-grade.json" if serial else None,
+        16: serial / "layer16-live-grade.json" if serial else None,
     }[layer].resolve()
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
-    if layer in (9, 10, 12, 13, 14):
+    if layer in (9, 10, 12, 13, 14, 16):
         frozen_name = state["stock_run"] if layer in (9, 12) else state["verifier_reference"]
         if verifier.resolve() != serial.resolve() or frozen_name != frozen.name:
             raise ValueError("wrong paired verifier")
