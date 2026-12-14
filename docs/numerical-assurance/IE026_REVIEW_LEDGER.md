@@ -4976,3 +4976,17 @@ prefix on both ranks, including exact hidden state and logits at the
 position-26 focal row. The whole-file hashes differ because the
 bracketed observer captured additional frames. The external wire
 difference begins after the token-14 witness.
+
+The [natural serial GDN arm](../../benchmarks/results/20261208-ie-026/qwen38-natural-serial-gdn.json)
+dispatched the existing R4D serial verification path on both ranks with
+zero speculative proposals. Against the original target it kept all 48
+IDs on the C# and numeric prompts but departed at token 40 on the
+transaction-isolation prompt. It agreed on all 48 transaction-isolation
+IDs with paged MTP. Both arms first depart from the stock target at the
+same token on that prompt. This is an observed output correspondence,
+not evidence that the candidate paths have the same causal mechanism.
+The alternate serial route still picks the stock target token at the
+C# token-14 witness. Returned top logprobs differ from stock target
+starting at token two on all prompts. The independently measured
+stock target remains the reference. The original service passed
+restoration and the ai-deploy lease was released.
