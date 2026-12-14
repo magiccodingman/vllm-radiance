@@ -19,6 +19,7 @@ trace_layer29 = (root / "observer" / "target-resident-layer29-boundary").is_file
 trace_gdn29 = (root / "observer" / "target-gdn29-passive").is_file()
 replay_gdn29 = (root / "observer" / "target-gdn29-qkvz-replay").is_file()
 trace_exit30_after_gdn29 = (root / "observer" / "target-resident-exit30-after-gdn29").is_file()
+replay_gdn30 = (root / "observer" / "target-gdn30-qkvz-replay").is_file()
 trace_layer30 = (root / "observer" / "target-resident-layer30-boundary").is_file()
 trace_gdn30 = (root / "observer" / "target-gdn30-passive").is_file()
 gdn30_projection_only = (root / "observer" / "target-gdn30-projection-only").is_file()
@@ -1194,6 +1195,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("28.linear_attn.qkvz")
     if replay_gdn29:
         expected.add("29.linear_attn.qkvz")
+    if replay_gdn30:
+        expected.add("30.linear_attn.qkvz")
     if (root / "observer" / "target-gdn26-out-replay").is_file():
         expected.add("26.linear_attn.out_proj.out")
     if (root / "observer" / "target-layer26-shared-gate-up-replay").is_file():

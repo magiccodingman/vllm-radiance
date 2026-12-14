@@ -1179,6 +1179,7 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("26.linear_attn.out_proj", "out"): "target-gdn26-out-replay",
     ("28.linear_attn", "qkvz"): "target-gdn28-qkvz-replay",
     ("29.linear_attn", "qkvz"): "target-gdn29-qkvz-replay",
+    ("30.linear_attn", "qkvz"): "target-gdn30-qkvz-replay",
 }
 
 
@@ -1584,6 +1585,11 @@ def _activate_resident_panel(graph_mode, rank):
     _RESIDENT_EXIT30 = (directory / "target-resident-exit30-after-gdn29").is_file()
     if _RESIDENT_EXIT30 and not (_RESIDENT_LAYER29 and (directory / "target-gdn29-qkvz-replay").is_file()):
         raise ValueError("layer-30 exit requires the pinned layer-29 replay")
+    if (directory / "target-gdn30-qkvz-replay").is_file():
+        if (not captures_layer30_boundary()
+                or not (directory / "target-gdn30-projection-only").is_file()
+                or (directory / "target-gdn30-direct-linear").is_file()):
+            raise ValueError("layer-30 stock replay requires its exclusive matched QKV panel")
     with (directory / f"resident-rank-{rank}.json").open("x") as stream:
         json.dump({"panel": panel, "rank": rank, "graph_mode": graph_mode}, stream, sort_keys=True)
         stream.write("\n")
