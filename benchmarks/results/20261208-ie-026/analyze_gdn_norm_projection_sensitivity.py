@@ -17,7 +17,7 @@ from replay_qkvz_family import differing, sha
 FIXTURE_SHA256 = "37c18408f2ad53eb25e35f20742f80bdea4bb9f7eb8f6aa5253b40b7dc35ea04"
 
 
-def evaluate(blob, checkpoint):
+def fixture_panels(blob):
     if len(blob) > 1024**2 or sha256(blob).hexdigest() != FIXTURE_SHA256:
         raise ValueError("unexpected archived normalization fixture")
     fixture = torch.load(io.BytesIO(blob), map_location="cpu", weights_only=True)
@@ -41,17 +41,27 @@ def evaluate(blob, checkpoint):
     changed = differing(*panels)
     if changed != 1:
         raise ValueError("expected the authenticated one-word norm difference")
+    return panels, mixed["stock"].flatten(1), start
+
+
+def projection_weight(checkpoint, layer, rank):
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
+    key = f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
+    with safe_open(checkpoint / index[key], framework="pt", device="cpu") as source:
+        view = source.get_slice(key)
+        if view.get_shape() != [2048, 4096]:
+            raise ValueError("unexpected output projection shape")
+        weight = view[:, rank*2048:(rank+1)*2048].contiguous()
+    if weight.dtype != torch.bfloat16:
+        raise ValueError("unexpected output projection precision")
+    return weight
+
+
+def evaluate(blob, checkpoint):
+    panels, _, _ = fixture_panels(blob)
     responses = {}
     for layer in (0, 13, 30, 38):
-        key = f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
-        with safe_open(checkpoint / index[key], framework="pt", device="cpu") as source:
-            view = source.get_slice(key)
-            if view.get_shape() != [2048, 4096]:
-                raise ValueError("unexpected output projection shape")
-            weight = view[:, 2048:4096].contiguous()
-        if weight.dtype != torch.bfloat16:
-            raise ValueError("unexpected output projection precision")
+        weight = projection_weight(checkpoint, layer, 1)
         values, proofs = certify_tiled_fp64_bf16_projection(torch.cat(panels), weight)
         solo_output, mixed_output = values.split(4)
         responses[layer] = {
@@ -61,7 +71,7 @@ def evaluate(blob, checkpoint):
             "max_abs_delta": float((solo_output.double() - mixed_output.double()).abs().max()),
         }
     return {"fixture_sha256": FIXTURE_SHA256, "checkpoint": checkpoint.name,
-            "source_activation_layer": 13, "normalized_differing_words": changed,
+            "source_activation_layer": 13, "normalized_differing_words": differing(*panels),
             "hypothetical_rank_local_output_projection": responses}
 
 
