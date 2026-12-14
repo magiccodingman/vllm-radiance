@@ -122,3 +122,15 @@ mounts. This closes package reproduction for that single eager TP2
 fixture. The stock and certified prefill arms still differ in logprobs
 and by one accepted proposal. The original experimental endpoint returned
 to service and the lease was released.
+
+The [packaged two-task DFlash2 panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-verifier-dflash-panel.json)
+ran greedy and fixed-seed temperature-0.6 cases without source mounts.
+Every stock and certified repeat matched its own arm across response
+fields and draft counters. The original C# greedy bracket reproduced
+exactly. Across stock and certified prefill, logprobs differed in
+all four cases. Greedy transaction retry also changed token IDs and
+text. Its accepted proposals rose from 14 of 51 to 18 of 39. This
+did not preserve stock tokens and is not an end-to-end speed measure.
+Results support fixture-scoped repeatability while rejecting strict
+stock parity across the expanded panel. Restoration and lease
+release passed.
