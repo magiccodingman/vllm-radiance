@@ -586,3 +586,20 @@ The trace does not identify the selected GEMM kernel or establish that
 the historical single-row reference preserves the current solo M4
 result. Keep the observed solo M4 result and canonical single-row
 output separate when testing causality and independent numerical fidelity.
+
+The [same-wave solo replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-out-substitution.json)
+substituted only rank 1's four focal rows before the stock reduction,
+guarded by byte-equal projection inputs. The archived stock local
+projection and normalized operands repeated exactly. Peer rows and
+the two observer-off controls were byte-identical. The intervention
+equalized the reduced projection and every measured downstream
+layer-two site on all eight comparisons. It changed raw target logits
+in both paired packets on both ranks relative to the archived stock
+trace. Solo versus paired logits still differed. The three-versus-one
+acceptance split, accepted IDs relative to stock, and complete response
+and counter bracket persisted. The layer-two projection is causal for
+the layer-two mismatch and contributes to the final logits, but this
+one intervention is insufficient for verifier parity. Sweep later
+target exits with this guarded replay carried forward to expose the
+next independent boundary. Keep the stock M4 replay as a diagnostic
+oracle for this witness.

@@ -997,7 +997,7 @@ _TARGET_LAYER_FRAMES = {}
 _TARGET_LAYER_BYTES = 0
 
 
-def observe_target_layer(site, tensor):
+def observe_target_layer(site, tensor, *, owner_override=None):
     """Fingerprint focal target decoder rows after the measured waves."""
     global _TARGET_LAYER_BYTES
     packet = _ACTIVE_PACKET
@@ -1011,8 +1011,9 @@ def observe_target_layer(site, tensor):
         raise ValueError("target layer observer requires one eager focal owner")
     slot, = focus
     start, stop = packet["query_starts"][slot:slot + 2]
+    expected_rows = packet["real_rows"] if owner_override is None else 4
     if (stop - start != 4 or tensor.ndim < 2
-            or tensor.shape[0] != packet["real_rows"]):
+            or tensor.shape[0] != expected_rows):
         raise ValueError(f"unsupported target row layout at {site}: {tuple(tensor.shape)}")
     step = packet["step"]
     if step not in _TARGET_LAYER_FRAMES:
@@ -1022,7 +1023,7 @@ def observe_target_layer(site, tensor):
             dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot]), {}
         )
     _, values = _TARGET_LAYER_FRAMES[step]
-    rows = tensor[start:stop]
+    rows = tensor[start:stop] if owner_override is None else tensor
     size = rows.numel() * rows.element_size()
     if site in values or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
         raise ValueError("target layer capture exceeds its declared scope")
@@ -1042,3 +1043,50 @@ def drain_target_layers(root):
         with (root / f"target-layer-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
+
+
+_GDN_PROJECTION_REFERENCE = None
+
+
+def substitute_gdn_projection(inputs, output):
+    """Replay only the four synthetic focal rows from the stock solo M4 call."""
+    global _GDN_PROJECTION_REFERENCE
+    packet = _ACTIVE_PACKET
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (packet is None or packet["rank"] != 1 or not directory
+            or not (Path(directory) / "target-gdn-substitution").is_file()):
+        return output
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    if not focus:
+        return output
+
+    import torch
+
+    start, stop = packet["query_starts"][focus[0]:focus[0] + 2]
+    count = len(packet["owners"])
+    if (len(focus) != 1 or count not in (1, 2) or stop - start != 4
+            or len(inputs) != len(output) or len(output) != 4 * count
+            or inputs.ndim != 2 or output.ndim != 2
+            or inputs.dtype != torch.bfloat16 or output.dtype != torch.bfloat16
+            or 8 * (inputs.shape[1] + output.shape[1]) > 128 * 1024):
+        raise ValueError("Unexpected focal GDN projection substitution geometry")
+    focal_input, focal_output = inputs[start:stop], output[start:stop]
+    if count == 1:
+        if _GDN_PROJECTION_REFERENCE is None:
+            _GDN_PROJECTION_REFERENCE = focal_input.detach().clone(), focal_output.detach().clone()
+        return output
+    if _GDN_PROJECTION_REFERENCE is None:
+        raise ValueError("Missing same-wave solo GDN projection reference")
+    reference_in, reference_out = _GDN_PROJECTION_REFERENCE
+    if reference_in.shape != focal_input.shape or reference_out.shape != focal_output.shape:
+        raise ValueError("GDN projection reference geometry changed")
+    exact = (reference_in.view(torch.uint8) == focal_input.view(torch.uint8)).all()
+    replacement = torch.where(exact, reference_out, focal_output)
+    result = output.clone()
+    result[start:stop].copy_(replacement)
+    peer_start = 4 - start
+    observe_target_layer("gdn.out_peer_stock", output[peer_start:peer_start + 4],
+                         owner_override=1 - focus[0])
+    observe_target_layer("gdn.out_peer_replayed", result[peer_start:peer_start + 4],
+                         owner_override=1 - focus[0])
+    return result

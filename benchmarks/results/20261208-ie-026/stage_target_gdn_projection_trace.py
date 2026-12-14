@@ -3,7 +3,10 @@ import hashlib
 import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:])
+source, output = map(Path, sys.argv[1:3])
+substitution = sys.argv[3:] == ["--substitution"]
+if sys.argv[3:] and not substitution:
+    raise SystemExit("expected --substitution")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0":
     raise SystemExit("unexpected row-parallel linear source")
@@ -31,6 +34,14 @@ new = """        output_parallel = apply_flattened(apply, input_parallel)
         if trace_gdn:
             observe_target_layer("gdn.out_reduced", output)
 """
+if substitution:
+    anchor = '            observe_target_layer("gdn.out_local", output_parallel)\n'
+    new = new.replace(anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_gdn_projection
+
+            output_parallel = substitute_gdn_projection(input_parallel, output_parallel)
+            observe_target_layer("gdn.out_replayed", output_parallel)
+""")
 if code.count(old) != 1:
     raise SystemExit("row-parallel projection trace anchor mismatch")
 code = code.replace(old, new)

@@ -487,6 +487,7 @@ def assess_target_layers(root, verifier, packets):
     files = sorted((root / "observer").glob("target-layer-rank-*.json"))
     sweep = (root / "observer" / "target-layer-sweep").is_file()
     layer_two = (root / "observer" / "target-layer-two").is_file()
+    substitution = (root / "observer" / "target-gdn-substitution").is_file()
     if not files:
         if sweep or layer_two:
             raise ValueError("Missing requested target decoder trace")
@@ -503,7 +504,10 @@ def assess_target_layers(root, verifier, packets):
         gdn_sites = ("gdn.qkv", "gdn.a", "gdn.b", "gdn.conv",
                      "gdn.recurrent", "gdn.z", "gdn.normalized")
         if (root / "observer" / "target-gdn-projection").is_file():
-            gdn_sites += ("gdn.out_local", "gdn.out_reduced")
+            gdn_sites += ("gdn.out_local",)
+            if substitution:
+                gdn_sites += ("gdn.out_replayed",)
+            gdn_sites += ("gdn.out_reduced",)
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     if sweep:
         sites += tuple(
@@ -514,9 +518,15 @@ def assess_target_layers(root, verifier, packets):
     for path in files:
         row = json.loads(path.read_text())
         key = row["rank"], row["step"]
-        if key in records or set(row["sites"]) != set(sites):
-            raise ValueError("Duplicate or incomplete target layer frame")
+        peer_sites = {"gdn.out_peer_stock", "gdn.out_peer_replayed"}
         packet = packets[row["rank"]][row["step"]]
+        expected_sites = set(sites)
+        if substitution and row["rank"] == 1 and len(packet["owners"]) == 2:
+            expected_sites |= peer_sites
+            if row["sites"].get("gdn.out_peer_stock") != row["sites"].get("gdn.out_peer_replayed"):
+                raise ValueError("GDN substitution modified a peer row")
+        if key in records or set(row["sites"]) != expected_sites:
+            raise ValueError("Duplicate or incomplete target layer frame")
         if (row["owner"] != packet["owners"][row["slot"]]
                 or any(len(row["sites"][name]) != 4 for name in sites)):
             raise ValueError("Target layer frame does not bind to its four verifier rows")
@@ -547,8 +557,52 @@ def assess_target_layers(root, verifier, packets):
         ))
     if used != set(records):
         raise ValueError("Unmatched target layer frames")
-    return dict(sites_compared=len(sites), comparisons=comparisons,
-                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+    result = dict(sites_compared=len(sites), comparisons=comparisons,
+                  bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+    if substitution:
+        if len(sys.argv) != 3:
+            raise ValueError("GDN substitution requires the preserved stock run directory")
+        baseline = Path(sys.argv[2])
+        if not ((baseline / "off-before.json").read_bytes()
+                == (root / "off-before.json").read_bytes()
+                == (root / "off-after.json").read_bytes()):
+            raise ValueError("GDN substitution off controls differ from the stock bracket")
+        stock_paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
+        if {path.name for path in files} != {path.name for path in stock_paths}:
+            raise ValueError("GDN substitution and stock capture different verifier steps")
+        for path in stock_paths:
+            prior = json.loads(path.read_text())
+            row = records[prior["rank"], prior["step"]]
+            packet_name = "packet-rank-{rank}-step-{step:03}.json".format(**prior)
+            stock_packet = json.loads((baseline / "observer" / packet_name).read_text())
+            live_packet = packets[row["rank"]][row["step"]]
+            # Request IDs are unique to each HTTP run. Verify their local binding
+            # and compare token HMAC, positions, slots and geometry across runs.
+            if (prior["slot"] != row["slot"]
+                    or prior["owner"] != stock_packet["owners"][prior["slot"]]
+                    or len(stock_packet["owners"]) != len(live_packet["owners"])
+                    or {k: v for k, v in stock_packet.items() if k not in ("rank", "owners")}
+                    != {k: v for k, v in live_packet.items() if k != "owners"}):
+                raise ValueError("GDN substitution and stock focal packets differ")
+            if any(prior["sites"][site] != row["sites"][site]
+                   for site in ("gdn.normalized", "gdn.out_local")):
+                raise ValueError("GDN substitution did not reproduce the archived stock projection")
+        result["stock_baseline_bundle_sha256"] = sha256(
+            b"".join(path.read_bytes() for path in stock_paths)).hexdigest()
+        result["stock_baseline_run"] = baseline.name
+        result["stock_focal_operands_and_outputs_exact"] = True
+        result["peer_local_rows_unchanged"] = True
+        changes = []
+        for path in sorted((root / "observer").glob("target-verifier-rank-*.json")):
+            observed = json.loads(path.read_text())
+            stock = json.loads((baseline / "observer" / path.name).read_text())
+            changes.append(dict(
+                rank=observed["rank"], step=observed["step"],
+                target_logits_exact=observed["hashes"]["target_logits"] == stock["hashes"]["target_logits"],
+                sampled_ids_exact=observed["accepted_wire_hmac"] == stock["accepted_wire_hmac"],
+            ))
+        result["verifier_vs_stock"] = changes
+    return result
 
 
 target_verifier = assess_target_verifier(root, ranks)
@@ -557,6 +611,7 @@ target_verifier = assess_target_verifier(root, ranks)
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
+                      off_controls_exact=wires[0] == wires[2],
                       field_matches=field_matches,
                       counters={p.stem:{k:v['counters'] for k,v in w['cases'].items()}
                                 for p,w in zip(paths,wires,strict=True)},
