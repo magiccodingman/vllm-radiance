@@ -71,6 +71,8 @@ def grade(baseline, trial):
         extra_sites += ("gdn30.a", "gdn30.b", "gdn30.conv")
     if (trial / "observer" / "target-gdn30-norm-frontier").is_file():
         extra_sites += ("gdn30.normalized",)
+    if (trial / "observer" / "target-gdn30-local-frontier").is_file():
+        extra_sites += ("gdn30.out_local",)
     entry = (trial / "observer" / "target-gdn30-entry").is_file()
     focused = (trial / "observer" / "target-gdn30-norm-budget-focal").is_file()
     omitted = tuple(site for site in SITES if site == "layer30.mlp_input"

@@ -1054,7 +1054,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 root / "target-gdn30-conv-frontier"
             ).is_file()
             normalized = site == "gdn30.normalized" and (root / "target-gdn30-norm-frontier").is_file()
-            if not (raw_z or frontier or normalized):
+            local = site == "gdn30.out_local" and (root / "target-gdn30-local-frontier").is_file()
+            if not (raw_z or frontier or normalized or local):
                 return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
@@ -1634,6 +1635,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn30-local-frontier").is_file() and not (
+        directory / "target-gdn30-norm-budget-focal"
+    ).is_file():
+        raise ValueError("rank-local GDN frontier requires the bounded normalization panel")
     if (directory / "target-gdn30-norm-budget-focal").is_file() and not all(
         (directory / marker).is_file() for marker in (
             "target-gdn30-qkvz-replay", "target-gdn30-norm-frontier",
