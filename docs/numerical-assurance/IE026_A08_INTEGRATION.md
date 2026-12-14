@@ -1702,3 +1702,15 @@ wire result remained rejected. The restored experimental image streamed
 successfully and the lease was independently reacquired.
 
 [Layer-30 exit receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-exit-localization.json)
+
+The authenticated layer-30 replay preserved 36 packet, 272 projection,
+eight target-layer and eight target-verifier records after excluding
+run-local owner IDs, physical cache slots, transient sampled-buffer
+hashes and the three new taps. All eight comparisons matched the
+attention inputs. The GDN return differed on rows 0, 1 and 3 and the
+MLP input differed on rows 0 and 3, on each rank. The frozen off controls
+matched and the pinned on result remained rejected. This places the
+first measured layer-30 difference within GDN and leaves its internal
+operation attribution open.
+
+[Authenticated boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-authenticated-boundary.json)

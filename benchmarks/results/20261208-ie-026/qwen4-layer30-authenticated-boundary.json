@@ -1,0 +1,104 @@
+{
+  "run_id": "ie026-a12-layer30-boundary.xHNIS0GQ",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "off_controls_exact": true,
+  "wire_bracket_exact": false,
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "46e5914deb442b2da90ce9106cd4a3f91ca2a43517ae33da28f05afd7dedd8c4",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "common_archived_records": {
+    "family": 272,
+    "packet": 36,
+    "target-layer": 8,
+    "target-verifier": 8
+  },
+  "target_layers": {
+    "bundle_sha256": "bef7680fd983fc1fbbe0bb1aeceb7ca431d954650a40fea3544de93d14584030",
+    "gdn29_replay_upstream_boundaries_exact": true,
+    "diagnostic_off_wires_and_upstream_boundaries_exact": true,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "layer30_differing_rows": {
+          "layer30.attention_result": "013",
+          "layer30.mlp_input": "03"
+        }
+      }
+    ]
+  }
+}
