@@ -1659,3 +1659,33 @@ observe which downstream differences survive. Historical equivalence
 and mathematical rounding remain separate contracts.
 
 [Authenticated independent reference](../../benchmarks/results/20261208-ie-026/qwen4-layer29-qkvz-independent.json)
+
+### Layer-29 causal packed projection replay
+
+The scoped stock-solo packed QKVZ substitution required exact focal
+input and preserved both peer placements on both ranks. It cleared
+the measured QKV, Z, convolution, recurrence, normalization, reduced
+output, MLP input and decoder exit differences in all eight comparisons.
+Local output projection differences remained at rows 0/3 on rank 0
+and row 1 on rank 1, but no measured difference survived that rank
+reduction. No output-projection intervention was applied.
+
+Raw verifier logits still differed in all eight comparisons.
+The accepted token IDs and progression stayed fixed, but the paired
+transaction-retry logprob hashes changed in both peer orders. The
+original strict on-wire gate rejected the candidate. A second
+diagnostic repeated exactly that rejected on digest, ran the frozen
+off-after control, drained its captures, and returned nonzero again.
+Prior boundaries and off wires graded exact, and restoring the
+original experimental image, health, streaming and lease succeeded.
+The experiment establishes scoped causality at layer 29. It does not
+establish end-to-end stock parity, mathematical exactness of stock
+replay, or a qualified production intervention.
+
+For further localization use the accepted layer-29 diagnostic evidence
+as a pinned research control, retain its rejection disposition, and
+bound the first post-layer-29 differing exit. A native M4/M8 dispatch
+trace and an independent correctly rounded candidate remain separate
+from the historical solo replay.
+
+[Rejected causal diagnostic receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-qkvz-causal-diagnostic.json)
