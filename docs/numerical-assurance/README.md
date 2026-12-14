@@ -17,6 +17,8 @@ dispatch. One architecture can contain several independently qualified paths.
 | [IE-026 review ledger](IE026_REVIEW_LEDGER.md) | Track verified workstream evidence and open review gates. |
 | [New model and hardware onboarding](FUTURE_ARCHITECTURES.md) | Decide which prior contracts can transfer and what fresh regression evidence is required. |
 | [Diagnostic harness](DIAGNOSTIC_HARNESS.md) | Locate shared contracts, native workers and matched serving reproduction commands. |
+| [Resident research operating guide](IE026_A15_RESIDENT.md) | Submit sealed interactive brackets, validate cache identity, and restore the original endpoint. |
+| [Lifecycle qualification and recovery](IE026_A14_LIFECYCLE.md) | Review measured grouping, fault recovery, artifact invalidation, and compatibility boundaries. |
 | [Harness and regression entry points](../diagnostics/README.md) | Reuse historical tools, authenticated frames and existing conformance tests. |
 | [Regression suite](REGRESSION_SUITE.md) | Select CPU, installed-image, native and release gates for the changed stack. |
 | [Failure families](FAILURE_FAMILIES.md) | Check recorded triggers and applicability before instrumenting a new candidate. |
