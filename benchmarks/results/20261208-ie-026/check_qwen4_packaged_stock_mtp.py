@@ -64,7 +64,7 @@ def run(root, frozen, *, full_decode=False):
 
 
 def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker_base=1601,
-                      target_only=False):
+                      target_only=False, probe_site=None):
     fields = ("token_ids", "text", "finish_reason", "logprobs")
     prompt, _ = TASKS[task] if task is not None else next(iter(TASKS.values()))
     cases = {}
@@ -103,7 +103,8 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         rows = [row for row in receipts if row["request"].startswith(f"cmpl-{owner}-0")]
         all_owned &= (len(rows) == 4 and {(row["rank"], row["site"]) for row in rows} == owners
                       and len({row["request"] for row in rows}) == 1
-                      and all(row["mode"] == expected_mode and row["graph_mode"] == "NONE"
+                      and all(row["mode"] == (expected_mode if probe_site in (None, row["site"]) else "stock")
+                              and row["graph_mode"] == "NONE"
                               and row["focal_start"] == 0 and row["focal_rows"] == row["rows"]
                               for row in rows))
     stock_repeats = cases["before"] == cases["after"]
@@ -112,6 +113,8 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
     filename = "marked-certified-mtp.json" if certified else "marked-stock-mtp.json"
     if target_only:
         filename = "marked-certified-target-only.json"
+    if probe_site is not None:
+        filename = f"{probe_site}-{filename}"
     if task is not None:
         filename = f"{task}-temperature-{temperature}-{filename}"
     with (root / filename).open("x") as stream:
@@ -135,11 +138,14 @@ if __name__ == "__main__":
     modes.add_argument("--marked-certified-prefill", action="store_true")
     modes.add_argument("--marked-certified-panel", action="store_true")
     modes.add_argument("--marked-certified-target-only", choices=tuple(TASKS))
+    parser.add_argument("--projection-probe-site", choices=("main_qkv", "gdn_qkvz"))
     parser.add_argument("--full-decode", action="store_true")
     args = parser.parse_args()
+    if args.projection_probe_site and not args.marked_certified_target_only:
+        parser.error("projection probe requires a marked target-only control")
     if args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
-                          target_only=True)
+                          target_only=True, probe_site=args.projection_probe_site)
     elif args.marked_certified_panel:
         for index, task in enumerate(TASKS):
             for offset, temperature in enumerate((0, 0.6)):

@@ -183,6 +183,23 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
                     with self.backend.scope(batch, mode):
                         self.fail("inadmissible batch entered the certified route")
 
+    def test_projection_probe_selects_one_site_and_rejects_unsupported_prefill(self):
+        flag = "RADIANCE_CERTIFIED_PREFILL_PROBE_SITE"
+        batch = self.batch([0, 1])
+        for site in ("main_qkv", "gdn_qkvz"):
+            with self.subTest(site=site), patch.dict("os.environ", {flag: site}):
+                with self.backend.scope(batch, "NONE"):
+                    self.assertEqual(self.backend.SCOPE.get()["isolated_site"], site)
+                    self.backend.SCOPE.get()["sites"].update(self.backend.WIDTHS)
+                self.assertIsNone(self.backend.SCOPE.get())
+                with patch.dict("os.environ", {"RADIANCE_QWEN4_LIVE_GRAPH_METADATA": "1"}), self.assertRaisesRegex(ValueError, "projection isolation"):
+                    with self.backend.scope(batch, "PIECEWISE"):
+                        self.fail("projection probe entered graph execution")
+        with patch.dict("os.environ", {flag: "unknown"}):
+            with self.assertRaisesRegex(ValueError, "known site"):
+                with self.backend.scope(batch, "NONE"):
+                    self.fail("projection probe accepted unknown descriptor")
+
     @staticmethod
     def set_grouped_metadata(batch, starts, lengths, computed=(0, 0), prefilling=(True, True)):
         batch.query_start_loc = SimpleNamespace(tolist=lambda: starts)

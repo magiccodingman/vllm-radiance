@@ -148,6 +148,12 @@ def scope(batch, graph_mode):
     if diagnostic and not cache_producer_prefill(batch, graph_mode):
         raise ValueError("cache projection isolation requires the eager cache producer fixture")
     isolated_site = {"1402": "main_qkv", "1403": "gdn_qkvz"}[diagnostic[1]] if diagnostic else None
+    probe_site = os.getenv("RADIANCE_CERTIFIED_PREFILL_PROBE_SITE")
+    if probe_site is not None:
+        if (probe_site not in WIDTHS or diagnostic or len(marked) != 1
+                or graph_mode != "NONE" or num > MAX_ROWS):
+            raise ValueError("projection isolation requires one bounded eager prefill and a known site")
+        isolated_site = probe_site
     token = SCOPE.set({"mode": marks[0][1], "rows": num, "focal": focal,
                        "request": marks[0][0], "sites": set(), "graph_mode": graph_mode,
                        "isolated_site": isolated_site})
