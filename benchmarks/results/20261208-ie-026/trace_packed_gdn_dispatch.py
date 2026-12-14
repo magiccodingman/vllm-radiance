@@ -16,6 +16,7 @@ def trace_rank(observer, checkpoint, rank):
     weight_cpu = checkpoint_weight(checkpoint, rank, 29)
     weight = weight_cpu.to("cuda")
     apply = dispatch_unquantized_gemm()
+    layer = torch.nn.Module()
     results = []
     for rows, start in PLACEMENTS:
         meta, _, _ = load_frame(observer, rank, rows, start, weight_cpu)
@@ -25,15 +26,15 @@ def trace_rank(observer, checkpoint, rank):
         if (list(x.stride()) != meta["input_stride"]
                 or list(weight.stride()) != meta["weight_stride"]):
             raise ValueError("isolated replay changed installed operand layout")
-        baseline = apply(x, weight, None)
+        baseline = apply(layer, x, weight)
         torch.cuda.synchronize()
         if sha(baseline.cpu()) != meta["stock_sha256"]:
             raise ValueError(f"trace-off result differs from archived stock for {filename}")
         with profile(activities=(ProfilerActivity.CPU, ProfilerActivity.CUDA)) as observer_profile:
             with record_function(f"gdn29-rank{rank}-m{rows}-start{start}"):
-                traced = apply(x, weight, None)
+                traced = apply(layer, x, weight)
                 torch.cuda.synchronize()
-        final = apply(x, weight, None)
+        final = apply(layer, x, weight)
         torch.cuda.synchronize()
         if any(sha(result.cpu()) != meta["stock_sha256"] for result in (traced, final)):
             raise ValueError(f"tracing perturbed the archived result for {filename}")
