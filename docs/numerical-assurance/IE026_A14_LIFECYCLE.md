@@ -253,3 +253,34 @@ wall clock, and preserve a lazy fallback. There is little measured
 post-load transform time to recover on this target.
 [Profile receipt](../../benchmarks/results/20261214-ie026-a14/qwen4-live-weight-profile.json)
 · [Checkpoint layout](../../benchmarks/results/20261214-ie026-a14/qwen4-checkpoint-weight-layout.json)
+
+## Bounded selective prefetch
+
+The [pilot helper](../../benchmarks/results/20261214-ie026-a14/prefetch_qwen4_weights.py)
+excludes every shard that contains an Engram N-gram table tensor,
+including the mixed shard. The experiment streamed 6 GiB of requested
+reads at a 512 MiB/s pace in 12.00 seconds, concurrently with server
+startup. It used an admitted NVMe checkpoint, an absolute byte cap and
+an independent host-headroom check while retaining the regular lazy
+loader. The cap covers userspace bytes, not Linux readahead. The
+eligible file residency rose from 5.66 to 12.10 GB during that interval.
+No Engram shard was passed to the prefetch reader.
+
+Against the preceding same-profile unprefetched run, first-model
+materialization and copy was 11.76 seconds versus 13.18 seconds per
+rank. HTTP startup was 48.16 versus 50.09 seconds. The actual bracket
+boundary moved by less than a second when measured from target launch
+handoff, approximately 61.41 seconds versus 61.33 seconds in the
+earlier profiled run. The two resident panels again matched their
+separate-lifecycle arithmetic and response controls. The filesystem
+cache start state of the comparison run was not captured at equivalent
+granularity. This one arm does not establish a net experiment speedup
+or justify issuing prefetch by default.
+[Selective prefetch pilot receipt](../../benchmarks/results/20261214-ie026-a14/qwen4-selective-prefetch-pilot.json)
+
+For the next numerical session, retain the validated resident gating
+and return to the A12 checkpoint after layer 28. Grade the archived
+control first, then add the later-exit observations under the exact
+existing repair policy. Keep prepared-weight export and additional
+prefetch tuning separate unless a controlled trial shows a larger
+critical-path saving.
