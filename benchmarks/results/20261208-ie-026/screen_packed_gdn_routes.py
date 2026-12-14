@@ -107,16 +107,66 @@ def screen(observer, checkpoint, rank, heldout=False):
     }
 
 
+def screen_family(observer, checkpoint, rank):
+    historical_weight = checkpoint_weight(checkpoint, rank, 29)
+    operands = []
+    for rows, start in PLACEMENTS:
+        _, focal, _ = load_frame(observer, rank, rows, start, historical_weight)
+        name = f"gdn29-qkvz-rank-{rank}-m{rows}-start{start}.pt"
+        full = torch.load(observer / name, map_location="cpu", weights_only=True)["input"]
+        operands.append((rows, start, full.to("cuda"), focal))
+    if len({sha(focal) for _, _, _, focal in operands}) != 1:
+        raise ValueError("family witness focal operands differ")
+    stock = dispatch_unquantized_gemm()
+    module = torch.nn.Module()
+    receipt = {}
+    for layer in (0, 18, 30, 38):
+        weight_cpu = checkpoint_weight(checkpoint, rank, layer)
+        weight = weight_cpu.to("cuda")
+        refs, certificate = certify_tiled_fp64_bf16_projection(operands[0][3], weight_cpu)
+        routes = {"stock": [], "direct_linear": []}
+        for _, start, x, _ in operands:
+            for label, full in (
+                ("stock", stock(module, x, weight)),
+                ("direct_linear", torch.nn.functional.linear(x, weight)),
+            ):
+                routes[label].append(full[start:start + 4].cpu().contiguous())
+        receipt[layer] = {
+            "weight_sha256": sha(weight_cpu),
+            "reference_sha256": sha(refs),
+            "certified_words": sum(row["words"] for row in certificate),
+            "routes": {
+                label: [
+                    {"rows": rows, "focal_start": start,
+                     "result_sha256": sha(result),
+                     "words_different_from_own_solo": differing(result, results[0]),
+                     "words_different_from_reference": differing(result, refs),
+                     **error_envelope(result, refs)}
+                    for (rows, start, _, _), result in zip(operands, results, strict=True)
+                ]
+                for label, results in routes.items()
+            },
+        }
+    return {"rank": rank, "activation_origin_layer": 29,
+            "focal_input_sha256": sha(operands[0][3]), "layers": receipt}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--rank", type=int, choices=(0, 1), required=True)
-    parser.add_argument("--heldout", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--heldout", action="store_true")
+    mode.add_argument("--family", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     with torch.inference_mode():
-        print(json.dumps(screen(args.observer, args.checkpoint, args.rank, args.heldout), indent=2))
+        result = screen_family(args.observer, args.checkpoint, args.rank) if args.family else screen(
+            args.observer, args.checkpoint, args.rank, args.heldout
+        )
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
