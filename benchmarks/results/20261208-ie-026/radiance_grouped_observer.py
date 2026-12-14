@@ -192,6 +192,7 @@ def _drain_packet_capture(root):
     drain_draft_layers(root)
     drain_draft_scaled_mm(root)
     drain_draft_scaled_mm_replays(root)
+    drain_draft_coefficient_substitutions(root, key)
     _PACKET_DRAINED = True
 
 
@@ -739,6 +740,9 @@ def project_draft_coefficients(projection, inputs, layer):
         finally:
             _DRAFT_SCALED_MM_LAYER = None
     observe_draft_layer(layer, "coefficient_projection", output)
+    if (directory and _DRAFT_QUERY_BATCH is not None
+            and (Path(directory) / "draft-coefficient-substitution-enabled").is_file()):
+        return substitute_draft_coefficients(inputs, output)
     return output
 
 
@@ -836,4 +840,74 @@ def drain_draft_scaled_mm_replays(root):
         }
         with (root / f"draft-replay-rank-{row['rank']}-{row['index']:03}.json").open("x") as f:
             json.dump(row, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_COEFFICIENT_REFERENCE = None
+_DRAFT_COEFFICIENT_SUBSTITUTIONS = []
+
+
+def substitute_draft_coefficients(inputs, output):
+    """On the approved synthetic fixture, substitute only exact-matched focal rows."""
+    global _DRAFT_COEFFICIENT_REFERENCE
+    import torch
+
+    owners, selected = _DRAFT_QUERY_BATCH
+    focal = [slot for slot, prompt_tokens, _ in selected if prompt_tokens == 49]
+    if not focal:
+        return output
+    if (len(focal) != 1 or not 1 <= len(owners) <= 2 or inputs.ndim != 2 or output.ndim != 2
+            or len(inputs) != 4 * len(owners) or len(output) != len(inputs)
+            or inputs.dtype != torch.bfloat16 or output.dtype != torch.bfloat16
+            or 4 * (inputs.shape[1] + 2 * output.shape[1]) * 2 > 128 * 1024):
+        raise ValueError("coefficient substitution rejected its focal geometry")
+    slot, = focal
+    start = 4 * slot
+    observed_input = inputs[start:start + 4]
+    observed_output = output[start:start + 4]
+    if len(owners) == 1:
+        if _DRAFT_COEFFICIENT_REFERENCE is None:
+            _DRAFT_COEFFICIENT_REFERENCE = (observed_input.clone(), observed_output.clone())
+        return output
+    if _DRAFT_COEFFICIENT_REFERENCE is None or len(_DRAFT_COEFFICIENT_SUBSTITUTIONS) >= 2:
+        raise ValueError("coefficient substitution lacks a fresh same-wave solo reference")
+    reference_input, reference_output = _DRAFT_COEFFICIENT_REFERENCE
+    if reference_input.shape != observed_input.shape or reference_output.shape != observed_output.shape:
+        raise ValueError("coefficient substitution reference geometry changed")
+    exact = (reference_input.view(torch.uint8) == observed_input.view(torch.uint8)).all()
+    replacement = torch.where(exact, reference_output, observed_output)
+    result = output.clone()
+    result[start:start + 4].copy_(replacement)
+    _DRAFT_COEFFICIENT_SUBSTITUTIONS.append((
+        owners[slot], slot, exact, observed_input.clone(), observed_output.clone(),
+        replacement.clone(), output[4 - start:8 - start].clone(),
+        result[4 - start:8 - start].clone(),
+    ))
+    return result
+
+
+def drain_draft_coefficient_substitutions(root, key):
+    if not _DRAFT_COEFFICIENT_SUBSTITUTIONS:
+        return
+    import torch
+    import torch.distributed as dist
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    rank = dist.get_rank()
+    reference_input, reference_output = _DRAFT_COEFFICIENT_REFERENCE
+    for index, (owner, slot, exact, inp, stock, replaced, peer_stock, peer_replaced) in enumerate(
+        _DRAFT_COEFFICIENT_SUBSTITUTIONS
+    ):
+        record = dict(
+            rank=rank, index=index, slot=slot, matches_reference_input=bool(exact.cpu().item()),
+            owner=hmac.new(key, owner.encode(), hashlib.sha256).hexdigest(),
+            reference_input_sha256=digest(reference_input), reference_output_sha256=digest(reference_output),
+            focal_input_sha256=digest(inp), stock_output_sha256=digest(stock),
+            substituted_output_sha256=digest(replaced),
+            peer_output_unchanged=digest(peer_stock) == digest(peer_replaced),
+        )
+        with (root / f"draft-substitution-rank-{rank}-{index:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
             f.write("\n")
