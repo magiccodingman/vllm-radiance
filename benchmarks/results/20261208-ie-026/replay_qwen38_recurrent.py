@@ -96,7 +96,12 @@ def replay(entry, verifier_expected, *, unrounded=False, verifier_state_expected
             "r4d_output": stats(retained[4][0], out),
             "r4d_state": stats(retained[4][1], final),
         }
-    return {"unrounded_packed_candidate": unrounded, "fp64": comparisons, "serial_replay": {"output": native_out, "state": native_state},
+    native_replay = {"output": native_out, "state": native_state}
+    if unrounded:
+        native_replay["verifier_output_exact"] = digest(native[0, 0]) == verifier_expected
+        if verifier_state_expected is not None:
+            native_replay["verifier_state_exact"] = digest(state[1]) == verifier_state_expected
+    return {"unrounded_packed_candidate": unrounded, "fp64": comparisons, "serial_replay": native_replay,
             "r4d": results,
             "r4d_width_output": stats(retained[1][0], retained[4][0]),
             "r4d_width_state": stats(retained[1][1], retained[4][1])}
