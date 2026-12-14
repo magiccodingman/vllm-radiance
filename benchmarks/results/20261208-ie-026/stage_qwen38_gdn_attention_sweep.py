@@ -61,17 +61,18 @@ APPLY = '''
 '''
 
 
-def stage(raw, role):
+def stage(raw, role, *, include_frontier=False):
     if sha256(raw).hexdigest() != SOURCES[role]:
         raise ValueError("verified attention-family source drift")
     source = raw.decode()
+    gdn_layers = (*SWEEP, 32) if include_frontier else SWEEP
     if role == "gdn":
         anchor = 'frame["layer"] in (12, 13, 14) and frame["positions"] == [13]'
         if source.count(anchor) != 2:
             raise ValueError("serial state entry and exit scopes changed")
-        source = source.replace(anchor, f'frame["layer"] in {SWEEP!r} and frame["positions"] in ([13], [14])')
+        source = source.replace(anchor, f'frame["layer"] in {gdn_layers!r} and frame["positions"] in ([13], [14])')
         anchor = f'frame is not None and frame["layer"] in {EARLIER + (12, 13, 14)!r} and frame["positions"] == [12, 13, 14, 15]'
-        source = replace(source, anchor, anchor.replace(repr(EARLIER + (12, 13, 14)), repr(EARLIER + SWEEP)))
+        source = replace(source, anchor, anchor.replace(repr(EARLIER + (12, 13, 14)), repr(EARLIER + gdn_layers)))
     else:
         shared = "            sweep_open = {13: True, 14: True}\n"
         for layer in ATTENTION:
@@ -82,7 +83,7 @@ def stage(raw, role):
         source = replace(source, anchor, anchor + shared)
         if role == "control":
             anchor = f'{EARLIER + (12, 13, 14)!r} if step == 2 else ({EARLIER!r} if step == 3 else (0,))'
-            source = replace(source, anchor, f'{EARLIER + SWEEP!r} if step in (2, 3) else (0,)')
+            source = replace(source, anchor, f'{EARLIER + gdn_layers!r} if step in (2, 3) else (0,)')
         else:
             for layer, label in ATTENTION.items():
                 function = f"observe_layer_{label}_attention"
@@ -106,5 +107,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=SOURCES)
+    parser.add_argument("--include-frontier", action="store_true",
+                        help="Capture the next GDN block at layer 32 for both focal rows")
     args = parser.parse_args()
-    print(stage(args.source.read_bytes(), args.role), end="")
+    print(stage(args.source.read_bytes(), args.role, include_frontier=args.include_frontier), end="")

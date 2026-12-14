@@ -15,7 +15,8 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def grade(root, frozen):
+def grade(root, frozen, *, include_frontier=False):
+    gdn_layers = (*SWEEP, 32) if include_frontier else SWEEP
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     restored = read(root / "restored-stream.json")
@@ -67,7 +68,7 @@ def grade(root, frozen):
         gdn = []
         for item in decoder:
             pos, first = item["context_position"], item["first_unequal_layer"]
-            for layer in SWEEP:
+            for layer in gdn_layers:
                 if first is not None and layer > first:
                     break
                 left, right = (rows(root, mode, rank, layer=layer) for mode in ("control", "mtp"))
@@ -97,4 +98,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--include-frontier", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
