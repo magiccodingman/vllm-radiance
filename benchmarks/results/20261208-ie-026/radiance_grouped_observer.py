@@ -1024,8 +1024,13 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if site.startswith("gdn30."):
         if not (Path(directory) / "target-gdn30-passive").is_file():
             return
-        if (Path(directory) / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
-            if site != "gdn30.z" or not (Path(directory) / "target-gdn30-operands").is_file():
+        root = Path(directory)
+        if (root / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
+            raw_z = site == "gdn30.z" and (root / "target-gdn30-operands").is_file()
+            frontier = site in {"gdn30.a", "gdn30.b", "gdn30.conv"} and (
+                root / "target-gdn30-conv-frontier"
+            ).is_file()
+            if not (raw_z or frontier):
                 return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return

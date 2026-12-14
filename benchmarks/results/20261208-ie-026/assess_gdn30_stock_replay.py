@@ -15,7 +15,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def frames(root):
+def frames(root, frontier=False):
     values = {}
     for path in sorted((root / "observer").glob("target-layer-rank-*.json")):
         frame = read(path)
@@ -29,7 +29,8 @@ def frames(root):
         if (frame["owner"] != packet["owners"][slot] or frame["owner"] != verifier["owner"]
                 or verifier["slot"] != slot or stop-start != 4 or packet["graph_mode"] != "NONE"
                 or packet["positions"][start:stop] != [49, 50, 51, 52]
-                or any(len(frame["sites"][site]) != 4 for site in SITES)):
+                or any(len(frame["sites"][site]) != 4 for site in SITES
+                       + (("gdn30.a", "gdn30.b", "gdn30.conv") if frontier else ()))):
             raise ValueError(f"invalid focal frame {path.name}")
         values.setdefault(signature, []).append((frame, verifier))
     if sum(map(len, values.values())) != 8:
@@ -45,7 +46,8 @@ def grade(baseline, trial):
                    for wave in ("off-before", "off-after"))
             or (trial / "observer-key").read_bytes() != (baseline / "observer-key").read_bytes()):
         raise ValueError("rejected-wire or frozen control identity failed")
-    previous, live = frames(baseline), frames(trial)
+    frontier = (trial / "observer" / "target-gdn30-conv-frontier").is_file()
+    previous, live = frames(baseline), frames(trial, frontier)
     if previous.keys() != live.keys():
         raise ValueError("focal packet identity changed")
     family = {}
@@ -66,7 +68,7 @@ def grade(baseline, trial):
             if any(prior["sites"][site] != actual["sites"].get(site) for site in upstream):
                 raise ValueError("common upstream stage changed")
             if count == 1:
-                if prior["sites"] != actual["sites"]:
+                if any(prior["sites"][site] != actual["sites"].get(site) for site in prior["sites"]):
                     raise ValueError("stock solo layer receipts changed")
                 if (old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"]
                         or old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]):
@@ -87,7 +89,8 @@ def grade(baseline, trial):
          "changed_boundaries": [site for site in SITES if prior["sites"][site] != actual["sites"][site]],
          "differing_from_solo": [
              {"solo_step": control["step"],
-              "layer30": [site for site in SITES if actual["sites"][site] != control["sites"][site]],
+              "layer30": [site for site in SITES + (("gdn30.a", "gdn30.b", "gdn30.conv") if frontier else ())
+                          if actual["sites"][site] != control["sites"][site]],
               "raw_target_logits_exact": new_v["hashes"]["target_logits"] == sv["hashes"]["target_logits"],
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}
              for control, sv in solo[rank]
