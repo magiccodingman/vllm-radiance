@@ -72,3 +72,13 @@ values, and scales. Core outputs differed while both frozen rank traces
 and wires remained exact. This evidence localizes the discrepancy to
 attention core execution. The serial-matched paged shadow still needs
 independent qualification at this site.
+
+The first layer-19 paged-shadow attempt, `ie026-q38-layer19-paged-shadow.oWC5sNUA`,
+stopped on the initial unmarked verifier request. The request completed with
+HTTP 200 and the expected speculative counters, but failed the frozen-wire
+comparison. The marked hook never ran and no attention capture was emitted.
+The image and launch configuration matched the passing passive observer.
+The only changed model source was the additional paged call inside the
+marked hook. This leaves the source of the unmarked drift unproven. The
+experimental endpoint passed restoration. The diagnostic retry retains the
+exact gate and records token-ID and score-row equality on failure.
