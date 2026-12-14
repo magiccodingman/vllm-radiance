@@ -1510,3 +1510,20 @@ The probe-on wire digest changed and sampled IDs still agreed between
 solo and peer execution. Raw target verifier logits still differed.
 The next discriminator is a bounded decoder exit sweep after layer 26.
 See [the shared gate/up replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-shared-gate-up-replay.json).
+
+A passive follow-up moved the six decoder exit samples to layers 26–31
+with the same mounted replay, model image, and capture limit. All three
+wire files, common boundary fingerprints, and verifier arithmetic
+fingerprints matched the layer-26 shared gate/up run. The accepted-ID
+digests also matched across runs. Seven of eight raw sampled-buffer
+digests changed across runs, so the assessment records this separately.
+Early exit samples were taken in the predecessor and were omitted from
+this run to stay within the capture budget.
+
+The layer-26 and layer-27 residual, block, and injection were exact.
+Layer 28 was the first differing sampled exit in all eight comparisons
+on both ranks, on focal row 3. By layer 30 all four focal residual rows
+differed. Raw target logits still failed parity. Capture the input,
+attention and MLP boundaries at layer 28 before selecting an operation
+to replay.
+[Decoder exit sweep receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-exits-26-31.json)

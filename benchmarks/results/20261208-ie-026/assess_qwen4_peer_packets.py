@@ -5,6 +5,10 @@ import json
 from pathlib import Path
 import sys
 
+tail_predecessor = None
+if len(sys.argv) >= 4 and sys.argv[-2] == "--exits-26-31":
+    tail_predecessor = Path(sys.argv[-1])
+    del sys.argv[-2:]
 root = Path(sys.argv[1])
 paths = [root / f'{name}.json' for name in ('off-before', 'on', 'off-after')]
 wires = [json.loads(path.read_text()) for path in paths]
@@ -493,6 +497,8 @@ def assess_target_layers(root, verifier, packets):
     files = sorted((root / "observer").glob("target-layer-rank-*.json"))
     sweep_marker = root / "observer" / "target-layer-sweep"
     sweep = sweep_marker.is_file()
+    if tail_predecessor is not None and not sweep:
+        raise ValueError("Tail sweep requires the decoder sweep observer")
     layer_two = (root / "observer" / "target-layer-two").is_file()
     substitution = (root / "observer" / "target-gdn-substitution").is_file()
     norm_installed = (root / "observer" / "target-gdn-norm-installed-apply").is_file()
@@ -580,6 +586,8 @@ def assess_target_layers(root, verifier, packets):
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
+        if tail_predecessor is not None:
+            exit_layers = list(range(26, 32))
         sites += tuple(
             f"exit.{layer:02d}.{name}"
             for layer in exit_layers for name in ("residual", "block", "injection")
@@ -803,6 +811,37 @@ def assess_target_layers(root, verifier, packets):
 
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+    if tail_predecessor is not None:
+        for name in ("off-before.json", "on.json", "off-after.json"):
+            if (tail_predecessor / name).read_bytes() != (root / name).read_bytes():
+                raise ValueError(f"Tail sweep changed the predecessor wire at {name}")
+        prior_paths = sorted((tail_predecessor / "observer").glob("target-layer-rank-*.json"))
+        sampled_buffer_changes = 0
+        for prior, row in baseline_pairs(tail_predecessor, prior_paths):
+            prior_sites = prior["sites"]
+            live_sites = row["sites"]
+            expected = {name for name in prior_sites if not name.startswith("exit.")}
+            expected |= {f"exit.26.{name}" for name in ("residual", "block", "injection")}
+            if any(prior_sites[name] != live_sites.get(name) for name in expected):
+                raise ValueError("Tail sweep changed a predecessor boundary fingerprint")
+            verifier_name = "target-verifier-rank-{rank}-step-{step:03}.json"
+            prior_verifier = json.loads(
+                (tail_predecessor / "observer" / verifier_name.format(**prior)).read_text()
+            )
+            live_verifier = json.loads(
+                (root / "observer" / verifier_name.format(**row)).read_text()
+            )
+            prior_hashes = prior_verifier["hashes"]
+            live_hashes = live_verifier["hashes"]
+            if ({name: digest for name, digest in prior_hashes.items() if name != "sampled_ids"}
+                    != {name: digest for name, digest in live_hashes.items() if name != "sampled_ids"}
+                    or prior_verifier["accepted_wire_hmac"] != live_verifier["accepted_wire_hmac"]):
+                raise ValueError("Tail sweep changed predecessor verifier arithmetic or accepted IDs")
+            sampled_buffer_changes += prior_hashes["sampled_ids"] != live_hashes["sampled_ids"]
+        result["tail_predecessor_run"] = tail_predecessor.name
+        result["tail_predecessor_wire_and_common_boundaries_exact"] = True
+        result["early_exits_recaptured"] = False
+        result["cross_run_sampled_buffer_digest_changes"] = sampled_buffer_changes
     if substitution:
         if len(sys.argv) != (3 + qsa_substitution + qsa_out + layer_four_replay
                              + hc_four + hc_four_down + norm_replay + norm_shadow):
@@ -862,8 +901,10 @@ def assess_target_layers(root, verifier, packets):
         baseline = Path(sys.argv[5])
         paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
         for prior, row in baseline_pairs(baseline, paths):
-            for site in ("layer4.input", "layer4.attention_input", "exit.03.residual",
-                         "exit.03.block", "exit.03.injection"):
+            upstream_sites = ("layer4.input", "layer4.attention_input")
+            if tail_predecessor is None:
+                upstream_sites += ("exit.03.residual", "exit.03.block", "exit.03.injection")
+            for site in upstream_sites:
                 if row["sites"][site] != prior["sites"][site]:
                     raise ValueError(f"Layer-four replay changed its upstream baseline at {site}")
         result["gdn_four_baseline_run"] = baseline.name
@@ -957,8 +998,10 @@ def assess_target_layers(root, verifier, packets):
                         raise ValueError("GDN native apply did not reproduce the qualified shadow")
                 baseline_paths = sorted((shadow_baseline / "observer").glob("target-layer-rank-*.json"))
                 for prior, row in baseline_pairs(shadow_baseline, baseline_paths):
-                    for site in ("gdn13.normalized_replayed", "layer13.attention_result",
-                                 "exit.13.residual", "exit.13.block", "exit.13.injection"):
+                    norm_sites = ("gdn13.normalized_replayed", "layer13.attention_result")
+                    if tail_predecessor is None:
+                        norm_sites += ("exit.13.residual", "exit.13.block", "exit.13.injection")
+                    for site in norm_sites:
                         if row["sites"][site] != prior["sites"][site]:
                             raise ValueError(f"GDN native apply differs from the verified replay at {site}")
                 result["gdn_native_apply_exact"] = True
