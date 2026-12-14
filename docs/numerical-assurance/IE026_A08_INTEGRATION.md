@@ -492,3 +492,18 @@ first proposal token parity on this witness. It is insufficient for
 draft score parity or serving parity with solo. Observe the matched
 first verifier packet's target logits, rejection inputs and accepted
 rows before considering any broader repair.
+
+The [matched first target-verifier bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-matched-verifier-logits.json)
+kept the coefficient substitution and passed exact off/on/off full
+response and draft-counter comparisons. All eight rank-local focal
+comparisons had identical four input IDs at positions 49–52. Target
+hidden states and raw target logits differed in all eight. The stock
+sampler returned three tokens with one rejected row solo and one
+token with three rejected rows paired. The emitted IDs differed.
+One rank-zero first-row top-two margin was 0.125 solo and 0.0 paired.
+This greedy route exposed no cached draft logits to the rejection
+sampler. The target-side numerical difference therefore exists
+before sampling despite matched draft IDs. Existing layer-0 GDN state
+equality was measured on the separate 58-token control or outside
+the exact response fidelity bracket for this request. Bind the next
+target-state comparison to these exact position-49 packets.

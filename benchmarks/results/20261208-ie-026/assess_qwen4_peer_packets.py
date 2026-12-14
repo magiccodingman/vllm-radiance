@@ -417,6 +417,55 @@ def assess_draft_query(root):
     return result
 
 
+def assess_target_verifier(root, packets):
+    files = sorted((root / "observer").glob("target-verifier-rank-*.json"))
+    if not files:
+        return None
+    records = [{}, {}]
+    required = {"hidden", "target_logits", "sampled_ids", "sampled_count", "rejected_count"}
+    for path in files:
+        row = json.loads(path.read_text())
+        rank, step, slot = row["rank"], row["step"], row["slot"]
+        packet = packets[rank][step]
+        start, stop = packet["query_starts"][slot:slot + 2]
+        if (rank not in (0, 1) or step in records[rank] or row["owner"] != packet["owners"][slot]
+                or packet["positions"][start:stop] != [49, 50, 51, 52]
+                or not required <= set(row["hashes"]) or len(row["target_top2_margin"]) != 4
+                or not 0 <= row["sampled_count"] <= 4 or not 0 <= row["rejected_count"] <= 3):
+            raise ValueError("Target verifier record does not bind to its focal packet")
+        records[rank][step] = row
+    if set(records[0]) != set(records[1]) or len(records[0]) != 4:
+        raise ValueError("Expected four target verifier packets on both ranks")
+    comparisons = []
+    for rank, rank_rows in enumerate(records):
+        for solo_step, solo in rank_rows.items():
+            base = packets[rank][solo_step]
+            if len(base["owners"]) != 1:
+                continue
+            for peer_step, peer in rank_rows.items():
+                other = packets[rank][peer_step]
+                if len(other["owners"]) != 2:
+                    continue
+                if (base["input_hmac"][0] != other["input_hmac"][peer["slot"]]
+                        or set(solo["hashes"]) != set(peer["hashes"])):
+                    raise ValueError("Target verifier operands do not share exact input IDs")
+                comparisons.append(dict(
+                    rank=rank, solo_step=solo_step, peer_step=peer_step, peer_slot=peer["slot"],
+                    hidden_exact=solo["hashes"]["hidden"] == peer["hashes"]["hidden"],
+                    raw_target_logits_exact=solo["hashes"]["target_logits"] == peer["hashes"]["target_logits"],
+                    draft_logits_exact=(None if "draft_logits" not in solo["hashes"]
+                                        else solo["hashes"]["draft_logits"] == peer["hashes"]["draft_logits"]),
+                    sampled_counts=[solo["sampled_count"], peer["sampled_count"]],
+                    rejected_counts=[solo["rejected_count"], peer["rejected_count"]],
+                    sampled_ids_exact=solo["accepted_wire_hmac"] == peer["accepted_wire_hmac"],
+                    target_top2_margins=[solo["target_top2_margin"], peer["target_top2_margin"]],
+                ))
+    if len(comparisons) != 8:
+        raise ValueError("Missing solo and paired target verifier comparisons")
+    return dict(records_by_rank=list(map(len, records)), comparisons=comparisons,
+                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -430,5 +479,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       first_proposals=assess_first_proposals(root, ranks),
                       draft_features=assess_draft_features(root, ranks),
                       draft_query=assess_draft_query(root),
+                      target_verifier=assess_target_verifier(root, ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
