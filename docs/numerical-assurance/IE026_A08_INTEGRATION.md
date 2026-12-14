@@ -1901,3 +1901,15 @@ qualification. Do not repeat identical live instrumentation. First
 test the projection and capture mechanism in isolation, then isolate
 A/B and convolution observation independently if live fidelity can
 be established.
+
+The isolated B/A projection control reconstructed the split BF16
+weights in B-then-A order for layers 0, 18, 30 and 38 on both ranks.
+With the archived layer-29 activations, stock matched the independent
+reference in all 24 placements (3,072 output words), including
+all six layer-30 placements. Direct linear differed by one BF16
+word in the layer-30 rank-1 focal result at every placement.
+This reduces the evidence for a width-only B/A projection failure
+on the tested inputs. It does not test the live layer-30 hidden
+rows or the convolution and carried state paths.
+
+[Isolated B/A projection evidence](../../benchmarks/results/20261208-ie-026/qwen4-gdn-ba-family-screen.json)
