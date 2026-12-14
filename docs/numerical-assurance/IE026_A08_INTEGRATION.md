@@ -433,3 +433,16 @@ coefficient projection before any routing change. The 58-token C#
 control matched through the Q, K and V passed to Triton attention and
 first differed in its attention output, with an unchanged proposal.
 These are two distinct observed boundaries on the same model.
+
+The [coefficient projection bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-coefficients.json)
+preserved exact capture-off/on/off responses and draft counts. For
+transaction retry, input RMSNorm output matched byte-for-byte, and
+the full FP8 coefficient projection output differed in all eight
+rank-local comparisons. The C# control still first differed at the
+Triton attention output. The installed ROCm per-tensor scaled-MM
+wrapper (`9465a0af777a946f9a0a4897dfb076469b7a85ba5af6d1ff70618e9280629ad3`)
+selects `wvSplitKQ` at up to four physical rows under its remaining
+shape and bias guards, with `torch._scaled_mm` as the fallback.
+The source branch is a test lead. Capture physical M, quantized
+activations, activation/weight scales, and dispatch to distinguish
+batch-dependent quantization from arithmetic or reduction ordering.
