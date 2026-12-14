@@ -4444,3 +4444,13 @@ the recurrence output differed in 470 and 852 of 3,072 words, and the next
 state differed in 392,383 and 393,136 of 393,216 words. This confirms a
 separate recurrence discrepancy at the same held-out site. Endpoint
 restoration passed.
+
+The [layer-17 joint and layer-18 successor grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer18-successor.json)
+confirms that the combined intervention matches every measured layer-17
+GDN stage and the decoder through layer 17 on both ranks. The first
+remaining difference is the layer-18 split convolution. Its QKVZ, history,
+weight, bias and effective recurrence entry match. Both unmarked controls
+remain exact, and the original experimental endpoint passed restoration.
+Full logits still differ. The repeated pattern at layers 16–18 supports
+testing a common descriptor-scoped implementation against these held-out
+witnesses, with separate state and full-model gates.
