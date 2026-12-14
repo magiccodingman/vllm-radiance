@@ -25,6 +25,13 @@ MARKERS = {
 }
 
 
+LOAD_PHASE = re.compile(
+    r"Worker_TP(?P<rank>[0-9]+) .*Radiance startup phase=(?P<phase>[a-z_]+) "
+    r"wall_s=(?P<wall>[\d.]+) cpu_s=(?P<cpu>[\d.]+) "
+    r"minflt=(?P<minor>\d+) majflt=(?P<major>\d+) process_read_bytes=(?P<read>\d+)"
+)
+
+
 def timestamp(value):
     result = datetime.fromisoformat(value)
     if result.utcoffset() is None:
@@ -36,6 +43,20 @@ def summarize(raw, started, profile):
     events = {}
     for line in raw.decode(errors="replace").splitlines():
         stamp, _, message = line.partition(" ")
+        phase = LOAD_PHASE.search(message)
+        if phase:
+            offset = (timestamp(stamp) - started).total_seconds()
+            if offset >= 0:
+                events.setdefault("rank_loader_phases", []).append({
+                    "since_container_start_s": round(offset, 6),
+                    "rank": int(phase["rank"]),
+                    "phase": phase["phase"],
+                    "wall_s": float(phase["wall"]),
+                    "cpu_s": float(phase["cpu"]),
+                    "minor_faults": int(phase["minor"]),
+                    "major_faults": int(phase["major"]),
+                    "process_read_bytes": int(phase["read"]),
+                })
         for name, pattern in MARKERS.items():
             match = pattern.search(message)
             if match is None:

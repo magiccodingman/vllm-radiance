@@ -162,3 +162,57 @@ was exercised. Cross-image, cross-driver and Qwen4 reuse have separate
 invalidation and equivalence gates. Do not use surrogate binaries as a
 seed for Qwen4.
 [Warm-weight artifact A/B receipt](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-artifact-ab.json)
+
+## Qwen4 startup attribution and loader options
+
+The installed base loader puts kernel weight post-processing after
+weight loading and an allocator cleanup. The archived loader interval
+cannot identify the time spent building prepared kernel weights. The
+source-pinned [profiling stager](../../benchmarks/results/20261214-ie026-a14/stage_weight_startup_profile.py)
+separates materialization/copy, transient cleanup and post-load
+transforms. Each interval emits monotonic wall time, worker CPU time,
+page faults and process-attributed storage reads. It does not synchronize
+the GPU, so asynchronous transfer completion cannot be inferred from
+the host timer. Results require matching outputs and a separately timed
+plain startup. The stager passes syntax and source-drift checks on the
+exact shipped loader.
+
+Upstream documents mmap lazy loading, eager whole-file CPU loading and
+filesystem-cache prefetch. Weight-load attribution under the current
+loader is the first low-risk test. Eager whole-file staging can compete
+with KV and Engram for scarce host memory. File prefetch needs measured
+residency and I/O pressure so a shifted read does not look like a net
+startup improvement.
+[vLLM load configuration](https://docs.vllm.ai/en/latest/api/vllm/config/load/)
+
+The installed rank-local sharded-state loader copies named tensors
+directly to the initialized rank state. The base loader then still
+calls process_weights_after_loading. A post-processed export requires
+separate checks for layout changes, Quark repacking, Engram registration
+and DFlash2 component loading before reuse. Test a small pinned export
+before proposing Qwen4 use. CUDA IPC weight caching does not establish
+an AMD implementation.
+[vLLM sharded-state example](https://docs.vllm.ai/en/latest/examples/features/sharded_state/)
+
+## Qwen4 resident policy switch
+
+One guarded eager TP2 session ran the passive layer-28 GDN trace and
+then activated the scoped layer-28 QKVZ intervention in a new observer
+panel. Both panels independently matched their own prior
+separate-lifecycle responses, logical packet records, decoder and
+verifier arithmetic fingerprints, and all projection-family results.
+Panel one emitted 264 projection records; panel two emitted 268,
+including the four scoped layer-28 replay records. Changing request
+identities and cache slots were scoped to the physical run. Both
+rank acknowledgments preceded capture activation. The separate-run
+raw solo-versus-peer logit mismatch was reproduced.
+
+Whole-session wall time was 205.72 seconds including final restoration,
+or 102.86 seconds per panel. Excluding the measured request and drain
+waves gives about 78.4 lifecycle seconds per panel. The measured policy
+transition between brackets was 0.11 seconds. The original experimental
+endpoint passed health and streaming smoke and the lease was released.
+This validates a hot change in a prepared eager observer with sealed
+markers and no weight, graph, or engine configuration changes. It does
+not qualify arbitrary live operator substitution.
+[Timing and policy comparison receipt](../../benchmarks/results/20261214-ie026-a14/resident-eager-policy-switch.json)
