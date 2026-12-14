@@ -147,6 +147,54 @@ def assess_first_proposals(root, packets):
     return dict(scheduler_binding=binding, comparisons=comparisons)
 
 
+def assess_draft_features(root, packets):
+    files = sorted((root / "observer").glob("draft-feature-rank-*.json"))
+    if not files:
+        return None
+    ranks = [{}, {}]
+    for path in files:
+        row = json.loads(path.read_text())
+        rank, index = row["rank"], row["index"]
+        if rank not in (0, 1) or index in ranks[rank] or len(row["features"]) < 2:
+            raise ValueError("Invalid first-proposal feature receipt")
+        ranks[rank][index] = row
+    if any(set(rank) != set(range(8)) for rank in ranks):
+        raise ValueError("Expected all eight first-proposal feature rows on both ranks")
+    for index in range(8):
+        if any(ranks[0][index][key] != ranks[1][index][key]
+               for key in ("rows", "slot", "owners", "owner", "proposal_hmac")):
+            raise ValueError("First-proposal ownership or selected draft differs between ranks")
+    matches = []
+    for rank, records in enumerate(ranks):
+        steps = {}
+        for index, row in records.items():
+            first = []
+            for step, packet in packets[rank].items():
+                if row["owner"] not in packet["owners"]:
+                    continue
+                slot = packet["owners"].index(row["owner"])
+                if packet["computed_tokens_host"][slot] == row["rows"]:
+                    first.append((step, packet["draft_input_hmac"][slot]))
+            if len(first) != 1 or first[0][1] != row["proposal_hmac"]:
+                raise ValueError("Drafter proposal did not bind to its first device verifier packet")
+            steps[index] = first[0][0]
+        for solo in records.values():
+            if solo["owners"] != 1:
+                continue
+            for paired in records.values():
+                if paired["owners"] != 2 or paired["rows"] != solo["rows"]:
+                    continue
+                equal = [a == b for a, b in zip(solo["features"], paired["features"], strict=True)]
+                matches.append(dict(
+                    rank=rank, prompt_tokens=solo["rows"], solo_step=steps[solo["index"]],
+                    paired_step=steps[paired["index"]], paired_prefill_slot=paired["slot"],
+                    auxiliary_taps_equal=equal[:-1], combined_features_equal=equal[-1],
+                    proposal_equal=solo["proposal_hmac"] == paired["proposal_hmac"],
+                ))
+    return dict(records_by_rank=list(map(len, ranks)), comparisons=matches,
+                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -158,5 +206,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       draft_width_shapes=shapes, shared_solo_paired_packet_signatures=len(single & paired),
                       gdn_entry=assess_gdn(root, ranks),
                       first_proposals=assess_first_proposals(root, ranks),
+                      draft_features=assess_draft_features(root, ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))

@@ -358,3 +358,19 @@ four controls. The difference is present before the first target
 verification call. That does not establish whether draft feature
 production, draft execution, or selection caused it, or whether the
 proposal difference is sufficient to explain the final greedy split.
+
+The [first-draft feature bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-features.json)
+preserved the fixed-admission response and draft counters with capture
+off/on/off. Each rank recorded eight full-prompt feature snapshots.
+Every emitted first proposal bound to the same request's first device
+verifier packet. For transaction retry, all five auxiliary taps and
+the combined context features were byte-exact between solo and the two
+paired placements in all eight rank-local comparisons. Its first
+drafts still differed. For the C# control, all five taps matched while
+the combined feature bytes differed and the first drafts matched.
+That control demonstrates why feature inequality alone is insufficient
+to explain a proposal change. The transaction-retry divergence remains
+downstream of the captured combined features, among draft context-KV
+construction, query inputs and execution, and candidate scoring or
+selection. Capture context K/V and the query anchor first while
+preserving the same observed proposal and wire fidelity.
