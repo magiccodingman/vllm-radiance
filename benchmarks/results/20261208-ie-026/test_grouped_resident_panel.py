@@ -127,6 +127,28 @@ class ResidentPanelTest(unittest.TestCase):
             self.workers[1]._activate_resident_panel("NONE", 1)
         self.assertFalse((directory / "resident-rank-1.json").exists())
 
+    def test_focal_norm_budget_requires_preallocated_layer30_stock_replay(self):
+        directory = self.publish(1)
+        for name in (
+            "target-resident-layer29-boundary", "target-resident-exit30-after-gdn29",
+            "target-gdn29-qkvz-replay", "target-resident-layer30-boundary",
+            "target-gdn30-projection-only", "target-gdn30-qkvz-replay",
+            "target-gdn30-norm-frontier", "target-gdn30-norm-budget-focal",
+            "target-layer-enabled",
+        ):
+            (directory / name).touch()
+        with self.assertRaisesRegex(ValueError, "focal GDN norm budget"):
+            self.workers[0]._activate_resident_panel("NONE", 0)
+        (directory / "target-gdn30-norm-preallocated").touch()
+        module = self.workers[1]
+        module._activate_resident_panel("NONE", 1)
+        module._ACTIVE_PACKET = {}
+        # An excluded site returns before reading packet metadata or the tensor.
+        module.observe_target_layer("layer30.mlp_input", None)
+        self.assertEqual(module._TARGET_LAYER_BYTES, 0)
+        with self.assertRaises(KeyError):
+            module.observe_target_layer("layer30.attention_result", None)
+
     def test_module_global_writes_are_accounted_for(self):
         module = self.workers[0]
         declared = {name for node in ast.walk(ast.parse(SOURCE.read_text()))

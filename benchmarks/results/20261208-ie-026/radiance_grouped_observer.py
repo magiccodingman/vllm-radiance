@@ -1038,6 +1038,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         _TARGET_LAYER_BYTES += size
     if packet is None:
         return
+    if site == "layer30.mlp_input" and (
+        Path(directory) / "target-gdn30-norm-budget-focal"
+    ).is_file():
+        return
     if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
         return
     if site.startswith("gdn30."):
@@ -1624,6 +1628,13 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn30-norm-budget-focal").is_file() and not all(
+        (directory / marker).is_file() for marker in (
+            "target-gdn30-qkvz-replay", "target-gdn30-norm-frontier",
+            "target-gdn30-norm-preallocated",
+        )
+    ):
+        raise ValueError("focal GDN norm budget requires the pinned preallocated layer-30 replay")
     if (directory / "target-gdn30-qkvz-replay").is_file():
         if (not captures_layer30_boundary()
                 or not (directory / "target-gdn30-projection-only").is_file()

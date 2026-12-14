@@ -5118,3 +5118,16 @@ streaming with two content chunks and one finish event, and released the lease.
 This validates the capture method on the layer-29 witness. Layer-30 capture
 and the cause of its GDN return divergence remain open. The cold start reflects
 a changed observer identity. Both brackets reused the same resident session.
+
+The stopped normalization trials retained their Docker worker logs. Both logs
+contain `target layer capture exceeds its declared scope`. The preallocated
+trial pinpoints rank 1 at `layer30.mlp_input`, downstream of normalization.
+The request timeout alone was insufficient to identify the worker failure.
+Read rank-local exception logs before diagnosing an observer timeout as a
+synchronization problem.
+
+The next panel retains the same capture budget and substitutes the normalization
+measurement for the downstream MLP input measurement. The special marker requires
+the pinned preallocated stock replay. The independent assessor reports the
+omission explicitly and continues to require exact frozen wire hashes, matched
+ownership and geometry, upstream captures, and the strict verifier comparisons.

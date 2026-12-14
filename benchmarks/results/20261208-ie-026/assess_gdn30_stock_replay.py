@@ -15,7 +15,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def frames(root, extra_sites=()):
+def frames(root, required_sites=SITES):
     values = {}
     for path in sorted((root / "observer").glob("target-layer-rank-*.json")):
         frame = read(path)
@@ -29,7 +29,7 @@ def frames(root, extra_sites=()):
         if (frame["owner"] != packet["owners"][slot] or frame["owner"] != verifier["owner"]
                 or verifier["slot"] != slot or stop-start != 4 or packet["graph_mode"] != "NONE"
                 or packet["positions"][start:stop] != [49, 50, 51, 52]
-                or any(len(frame["sites"][site]) != 4 for site in SITES + extra_sites)):
+                or any(len(frame["sites"][site]) != 4 for site in required_sites)):
             raise ValueError(f"invalid focal frame {path.name}")
         values.setdefault(signature, []).append((frame, verifier))
     if sum(map(len, values.values())) != 8:
@@ -72,7 +72,15 @@ def grade(baseline, trial):
     if (trial / "observer" / "target-gdn30-norm-frontier").is_file():
         extra_sites += ("gdn30.normalized",)
     entry = (trial / "observer" / "target-gdn30-entry").is_file()
-    previous, live = frames(baseline), frames(trial, extra_sites)
+    focused = (trial / "observer" / "target-gdn30-norm-budget-focal").is_file()
+    omitted = ("layer30.mlp_input",) if focused else ()
+    if focused and "gdn30.normalized" not in extra_sites:
+        raise ValueError("focal budget trial is missing its normalization capture marker")
+    sites = tuple(site for site in SITES if site not in omitted)
+    previous, live = frames(baseline), frames(trial, sites + extra_sites)
+    if omitted and any(site in frame["sites"] for rows in live.values()
+                       for frame, _ in rows for site in omitted):
+        raise ValueError("focal budget trial captured an excluded site")
     if previous.keys() != live.keys():
         raise ValueError("focal packet identity changed")
     family = {}
@@ -93,7 +101,7 @@ def grade(baseline, trial):
             if any(prior["sites"][site] != actual["sites"].get(site) for site in upstream):
                 raise ValueError("common upstream stage changed")
             if count == 1:
-                if any(prior["sites"][site] != actual["sites"].get(site) for site in prior["sites"]):
+                if any(prior["sites"][site] != actual["sites"].get(site) for site in prior["sites"] if site not in omitted):
                     raise ValueError("stock solo layer receipts changed")
                 if (old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"]
                         or old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]):
@@ -124,13 +132,13 @@ def grade(baseline, trial):
                     "recurrent_state_exact": reference["recurrent_sha256"] == paired["recurrent_sha256"],
                 })
     return {"wire_sha256": wire, "strict_wire_accepted": False,
-            "entry_comparisons": entry_comparisons, "paired": [
+            "entry_comparisons": entry_comparisons, "omitted_sites": list(omitted), "paired": [
         {"rank": rank, "step": actual["step"], "slot": actual["slot"],
          "stock_projection_differing_rows": [i for i, equal in enumerate(row["stock_exact"]) if not equal],
-         "changed_boundaries": [site for site in SITES if prior["sites"][site] != actual["sites"][site]],
+         "changed_boundaries": [site for site in sites if prior["sites"][site] != actual["sites"][site]],
          "differing_from_solo": [
              {"solo_step": control["step"],
-              "layer30": [site for site in SITES + extra_sites
+              "layer30": [site for site in sites + extra_sites
                           if actual["sites"][site] != control["sites"][site]],
               "raw_target_logits_exact": new_v["hashes"]["target_logits"] == sv["hashes"]["target_logits"],
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}
