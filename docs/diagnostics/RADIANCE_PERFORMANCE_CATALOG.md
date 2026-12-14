@@ -1791,3 +1791,22 @@ artifacts. Graph, code, model and topology changes remain restart
 boundaries. No extrapolated resource savings over stock are claimed.
 [Machine-readable result](../../benchmarks/results/20261214-ie026-a14/resident-eager-four-panels.json)
 · [Reproduction and residual costs](../numerical-assurance/IE026_A14_LIFECYCLE.md#integrated-four-panel-result-and-a14-closeout)
+
+### A15 interactive eight-panel Qwen4 session
+
+Eight authentic guarded eager TP2 MXFP4/FP8 KV/DFlash2 brackets
+matched the frozen archived responses, packets, decoder, verifier,
+and projections. Wall time including initialization and verified
+restoration was 437.57 seconds, 54.70 seconds per valid bracket and
+65.82 brackets/hour. The A14 four-panel retained session measured
+62.56 seconds per bracket and the A13 separate-lifecycle reference
+was 181 seconds. The A15 eight used fresh artifacts after reboot,
+so the comparison is between complete workflows, with cache state
+and panel count differing. Device memory was sampled by phase. Peak
+sampled research usage was 18.02 GB per R9700 and original profile
+restoration reached 26.26 GB per R9700. These are research evidence
+production rates and sampled allocations, not serving TPS or
+allocator commitments. The earlier A15 device hang and incomplete
+pilot remain documented.
+[Eight-panel result](../../benchmarks/results/20261214-ie026-a15/a15-eight-fresh.json)
+· [Interactive and recovery ledger](../numerical-assurance/IE026_A15_RESIDENT.md)
