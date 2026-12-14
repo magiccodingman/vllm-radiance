@@ -7,11 +7,12 @@ from pathlib import Path
 from assess_qwen38_decoder_prefix import normalized_frame, read_frames
 from assess_qwen38_gdn0 import rows
 from assess_qwen38_holdout_decoder import require
+from assess_qwen38_holdout_family import compare, frame
 from assess_qwen38_holdout_gdn0 import STAGES, selected_sites
 from assess_qwen38_native_verifier import load_steps
 
 
-def grade(root, stock, joint=False, layer=0, reuse_verifier=False, verifier_ref=None):
+def grade(root, stock, joint=False, layer=0, reuse_verifier=False, verifier_ref=None, successor=None):
     verifier_ref = verifier_ref or stock
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded run did not exit cleanly")
@@ -27,6 +28,8 @@ def grade(root, stock, joint=False, layer=0, reuse_verifier=False, verifier_ref=
             "stock wire brackets changed")
     position = wire["initial_position"] + 1
     require(position == 12, "wrong live intervention context")
+    if successor is not None:
+        require(joint and successor == layer + 1, "successor requires a matched joint predecessor")
     reports = []
     for rank in (0, 1):
         lanes = ((stock, "control"), (root, "control"), (verifier_ref, "mtp"))
@@ -72,6 +75,13 @@ def grade(root, stock, joint=False, layer=0, reuse_verifier=False, verifier_ref=
                         "first_unequal_decoder_layer": next((layer for layer in left if left[layer] != right[layer]), None),
                         "logits_exact_to_mtp": target_rows[1]["logits_sha256"] == target_rows[2]["logits_sha256"],
                         "logits_changed_from_stock": target_rows[1]["logits_sha256"] != target_rows[0]["logits_sha256"]})
+        if successor is not None:
+            require(left[layer] == right[layer], "joint predecessor remains unequal")
+            reports[-1]["successor"] = {
+                "layer": successor,
+                **compare(frame(root / "capture" / "control", rank, successor, "control"),
+                          frame(verifier_ref / "capture" / "mtp", rank, successor, "mtp")),
+            }
     return {"run": root.name, "stock_run": stock.name, "wire": wire,
             **({"layer": layer} if layer else {}),
             **({"reused_verifier": stock.name} if reuse_verifier else {}),
@@ -87,4 +97,5 @@ if __name__ == "__main__":
     parser.add_argument("--layer", type=int, choices=(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16), default=0)
     parser.add_argument("--reuse-verifier", action="store_true")
     parser.add_argument("--verifier-ref", type=Path)
+    parser.add_argument("--successor", type=int)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

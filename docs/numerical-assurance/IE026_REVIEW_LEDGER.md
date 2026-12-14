@@ -4421,3 +4421,5 @@ outputs. Layer 18 already receives unequal inputs. This is another occurrence
 of the convolution failure signature. It motivates testing the family against
 matched operands across layers before proposing a shared repair. The original
 experimental endpoint passed restoration and the lease was released.
+
+The [successor replay grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-successor.json) also verifies equal effective recurrence entry on both ranks at layer 17. It reuses the completed GPU traces through the live grader and preserves the original joint grade.
