@@ -1012,27 +1012,29 @@ def drain_target_verifier(root, key):
 
 _TARGET_LAYER_FRAMES = {}
 _TARGET_LAYER_BYTES = 0
-_GDN30_NORM_ARENA = None
+_GDN_NORM_ARENA = None
 
 
 def observe_target_layer(site, tensor, *, owner_override=None):
     """Fingerprint focal target decoder rows after the measured waves."""
-    global _TARGET_LAYER_BYTES, _GDN30_NORM_ARENA
+    global _TARGET_LAYER_BYTES, _GDN_NORM_ARENA
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
-    prepared_norm = site == "gdn30.normalized" and (
-        Path(directory) / "target-gdn30-norm-preallocated"
-    ).is_file()
-    if prepared_norm and packet is None and _GDN30_NORM_ARENA is None:
+    marker = {
+        "gdn29.normalized": "target-gdn29-norm-preallocated",
+        "gdn30.normalized": "target-gdn30-norm-preallocated",
+    }.get(site)
+    prepared_norm = marker is not None and (Path(directory) / marker).is_file()
+    if prepared_norm and packet is None and _GDN_NORM_ARENA is None:
         from math import prod
 
         shape = (8, 4, *tensor.shape[1:])
         size = prod(shape) * tensor.element_size()
         if not 0 < size <= 128 * 1024 or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
             raise ValueError("prepared GDN norm exceeds its existing capture budget")
-        _GDN30_NORM_ARENA = tensor.new_empty(shape)
+        _GDN_NORM_ARENA = tensor.new_empty(shape)
         _TARGET_LAYER_BYTES += size
     if packet is None:
         return
@@ -1085,11 +1087,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if site in values or _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + charged > 16 * 1024**2:
         raise ValueError("target layer capture exceeds its declared scope")
     if prepared_norm:
-        if _GDN30_NORM_ARENA is None or step != next(reversed(_TARGET_LAYER_FRAMES)):
-            raise ValueError("missing or out-of-order prepared layer-30 norm slot")
-        destination = _GDN30_NORM_ARENA[len(_TARGET_LAYER_FRAMES) - 1]
+        if _GDN_NORM_ARENA is None or step != next(reversed(_TARGET_LAYER_FRAMES)):
+            raise ValueError("missing or out-of-order prepared GDN norm slot")
+        destination = _GDN_NORM_ARENA[len(_TARGET_LAYER_FRAMES) - 1]
         if rows.shape != destination.shape or rows.dtype != destination.dtype or rows.device != destination.device:
-            raise ValueError("prepared layer-30 norm layout changed")
+            raise ValueError("prepared GDN norm layout changed")
         destination.copy_(rows.detach())
         values[site] = destination
     else:
@@ -1539,7 +1541,7 @@ _PANEL_STATE = (
     "_DRAFT_SCALED_MM", "_DRAFT_SCALED_MM_REPLAYS", "_DRAFT_SCALED_MM_REPLAY_BYTES",
     "_DRAFT_COEFFICIENT_REFERENCE", "_DRAFT_COEFFICIENT_SUBSTITUTIONS",
     "_TARGET_VERIFIER_FRAMES", "_TARGET_VERIFIER_BYTES",
-    "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES", "_GDN30_NORM_ARENA",
+    "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES", "_GDN_NORM_ARENA",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
     "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
     "_GDN_OPERANDS",
@@ -1618,6 +1620,10 @@ def _activate_resident_panel(graph_mode, rank):
     _RESIDENT_EXIT30 = (directory / "target-resident-exit30-after-gdn29").is_file()
     if _RESIDENT_EXIT30 and not (_RESIDENT_LAYER29 and (directory / "target-gdn29-qkvz-replay").is_file()):
         raise ValueError("layer-30 exit requires the pinned layer-29 replay")
+    if all((directory / marker).is_file() for marker in (
+        "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
+    )):
+        raise ValueError("preallocated GDN norm capture requires one selected layer")
     if (directory / "target-gdn30-qkvz-replay").is_file():
         if (not captures_layer30_boundary()
                 or not (directory / "target-gdn30-projection-only").is_file()
