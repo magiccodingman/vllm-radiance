@@ -507,3 +507,15 @@ before sampling despite matched draft IDs. Existing layer-0 GDN state
 equality was measured on the separate 58-token control or outside
 the exact response fidelity bracket for this request. Bind the next
 target-state comparison to these exact position-49 packets.
+
+The [joined target GDN and verifier bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-verifier-gdn.json)
+linked each state receipt to the same position-49 device packet,
+request slot and sampler event. All eight matched comparisons
+retained exact layer-zero initial convolution history and recurrent
+bytes, despite different raw target logits and the same three-versus-one
+sampled-token split. The response and draft-counter fidelity bracket
+passed. This rules out a difference in the measured initial state of
+target layer zero for this failure. It leaves that layer's projection
+and recurrent arithmetic, all other layer states, and cache
+restoration open. Trace the earliest target-layer boundary on these
+same fixed inputs before choosing any numerical intervention.
