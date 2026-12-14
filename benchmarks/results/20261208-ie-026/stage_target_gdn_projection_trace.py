@@ -5,7 +5,7 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--substitution", "--qsa-output"}:
+if len(flags) != len(set(flags)) or set(flags) - {"--substitution", "--qsa-output", "--gdn-four"}:
     raise SystemExit("unexpected row-parallel projection trace mode")
 substitution = "--substitution" in flags
 qsa_output = "--qsa-output" in flags
@@ -69,6 +69,19 @@ if qsa_output:
     new += """
         if trace_qsa:
             observe_target_layer("qsa.out_reduced", output)
+"""
+if "--gdn-four" in flags:
+    anchor = "        if self.reduce_results and self.tp_size > 1:\n"
+    new = new.replace(anchor, """        trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")
+        if trace_gdn_four:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("gdn4.out_local", output_parallel)
+
+""" + anchor)
+    new += """
+        if trace_gdn_four:
+            observe_target_layer("gdn4.out_reduced", output)
 """
 if code.count(old) != 1:
     raise SystemExit("row-parallel projection trace anchor mismatch")

@@ -50,10 +50,14 @@ for name, wire in zip(('on', 'off-after'), wires[1:], strict=True):
     }
 def assess_gdn(root, packets):
     files = sorted((root / "observer").glob("gdn-rank-*-step-*.json"))
-    layer_index = 2 if (root / "observer" / "target-gdn-two").is_file() else 0
+    layer_index = 0
+    if (root / "observer" / "target-gdn-four").is_file():
+        layer_index = 4
+    elif (root / "observer" / "target-gdn-two").is_file():
+        layer_index = 2
     if not files:
-        if layer_index == 2:
-            raise ValueError("Missing required layer-two GDN state captures")
+        if layer_index:
+            raise ValueError(f"Missing required GDN state captures for layer {layer_index}")
         return None
     from itertools import product
 
@@ -531,6 +535,10 @@ def assess_target_layers(root, verifier, packets):
         sites = sites[:projection_output] + (
             "qsa.out_local", "qsa.out_replayed", "qsa.out_reduced",
         ) + sites[projection_output:]
+    if (root / "observer" / "target-gdn-four").is_file():
+        sites += ("layer4.input", "layer4.attention_input", "gdn4.qkv", "gdn4.a", "gdn4.b",
+                  "gdn4.conv", "gdn4.recurrent", "gdn4.z", "gdn4.normalized", "gdn4.out_local",
+                  "gdn4.out_reduced", "layer4.attention_result", "layer4.mlp_input", "layer4.mlp_result")
     records = {}
     for path in files:
         row = json.loads(path.read_text())

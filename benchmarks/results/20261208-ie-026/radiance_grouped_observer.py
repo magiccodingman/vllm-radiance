@@ -280,7 +280,11 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     if not directory:
         return
     root = Path(directory)
-    layer_index = 2 if (root / "target-gdn-two").is_file() else 0
+    layer_index = 0
+    if (root / "target-gdn-four").is_file():
+        layer_index = 4
+    elif (root / "target-gdn-two").is_file():
+        layer_index = 2
     if not layer.prefix.endswith(f".layers.{layer_index}.linear_attn"):
         return
     if not (root / "gdn-entry-enabled").is_file():

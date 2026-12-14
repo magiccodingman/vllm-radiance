@@ -687,3 +687,18 @@ It does not characterize later layers independently. Layer four is a
 GDN layer, and the earlier cache-producer witness first showed differing
 recurrent pages there. That historical observation does not establish
 whether this witness starts with carried state, QKVZ or another operation.
+
+The [layer-four stage trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-four.json)
+carried all three earlier replays. Initial GDN convolution and recurrent
+state and the attention input matched on both ranks. QKV differed on
+both ranks, while the measured post-convolution and recurrent outputs
+matched. The Z gate and gated-normalization result differed only at
+position 52 on rank 0. Rank 1 had exact normalized projection inputs
+but different local output contributions at positions 49, 50 and 52.
+The reduced GDN output differed only at position 52. Position 49
+differed again at the MLP input and result despite the equal reduced
+GDN output at that position. These observations motivate separate
+checks of the packed QKVZ projection, local output projection, and
+the MLP HyperConnection. The first two resemble previous projection
+families. Equal entry state and recurrence make a restore repair
+unjustified for this witness.

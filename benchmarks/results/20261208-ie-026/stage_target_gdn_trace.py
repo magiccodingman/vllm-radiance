@@ -3,7 +3,10 @@ import hashlib
 import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:])
+source, output = map(Path, sys.argv[1:3])
+layer_four = sys.argv[3:] == ["--layer-four"]
+if sys.argv[3:] and not layer_four:
+    raise SystemExit("expected --layer-four")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "4f176b721732104b62caed1610184ad433d7974172414fd723ad28c25a8223df":
     raise SystemExit("unexpected Qwen GDN diagnostic source")
@@ -44,6 +47,19 @@ anchors = {
 for old, new in anchors.items():
     if code.count(old) != 1:
         raise SystemExit(f"GDN trace anchor mismatch: {old!r}")
+    if layer_four:
+        new = new.replace(
+            'self.prefix.endswith(".layers.2.linear_attn")',
+            'self.prefix.endswith((".layers.2.linear_attn", ".layers.4.linear_attn"))',
+        )
+        new = new.replace(
+            'from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n',
+            'from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n'
+            + (
+                '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."\n'
+            ),
+        )
+        new = new.replace('observe_target_layer("gdn.', 'observe_target_layer(site_prefix + "')
     code = code.replace(old, new)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

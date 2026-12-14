@@ -10,6 +10,7 @@ parser.add_argument("--sweep", action="store_true")
 parser.add_argument("--sweep-limit", type=int, default=40)
 parser.add_argument("--layer-two", action="store_true")
 parser.add_argument("--qsa-three", action="store_true")
+parser.add_argument("--gdn-four", action="store_true")
 args = parser.parse_args()
 source, output = args.source, args.output
 sweep, layer_two, qsa_three = args.sweep, args.layer_two, args.qsa_three
@@ -103,7 +104,7 @@ if layer_two:
     if code.count(anchor) != 1:
         raise SystemExit("decoder attention-mix anchor mismatch")
     code = code.replace(anchor, replacement)
-if qsa_three:
+if qsa_three or args.gdn_four:
     for needle, insert in (
         ("        attn_hc = self.attn_hyper_connection\n", '            observe_target_layer("layer3.input", hidden_states)\n'),
         ("        if aux_taps is not None:\n", '            observe_target_layer("layer3.attention_input", block_input)\n'),
@@ -113,7 +114,12 @@ if qsa_three:
     ):
         if code.count(needle) != 1:
             raise SystemExit(f"layer three decoder trace anchor mismatch: {needle!r}")
-        code = code.replace(needle, "        if self.layer_idx == 3:\n" + insert + needle)
+        trace = ""
+        if qsa_three:
+            trace += "        if self.layer_idx == 3:\n" + insert
+        if args.gdn_four:
+            trace += "        if self.layer_idx == 4:\n" + insert.replace("layer3.", "layer4.")
+        code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
     stream.write(code)
