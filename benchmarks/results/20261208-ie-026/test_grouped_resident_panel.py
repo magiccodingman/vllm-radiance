@@ -80,6 +80,19 @@ class ResidentPanelTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid resident panel"):
             module._activate_resident_panel("NONE", 0)
 
+    def test_explicit_sixteen_panel_limit(self):
+        module = self.workers[0]
+        with patch.dict(os.environ, {"RADIANCE_GROUPED_OBSERVER_PANEL_LIMIT": "16"}):
+            for number in range(1, 17):
+                directory = self.publish(number)
+                module._activate_resident_panel("NONE", 0)
+                self.assertEqual(Path(module._observer_directory()), directory)
+                module._PACKET_DRAINED = True
+                module._PACKET_RECORDS = [{"sentinel": number}]
+            self.publish(17)
+            with self.assertRaisesRegex(ValueError, "invalid resident panel"):
+                module._activate_resident_panel("NONE", 0)
+
     def test_refuses_graph_stale_evidence_and_undrained_transition(self):
         first = self.publish(1)
         module = self.workers[0]

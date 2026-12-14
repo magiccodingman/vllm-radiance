@@ -13,6 +13,8 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^benchmarks/results/20261214-ie026-a15/(?:interactive_resident|test_interactive_resident)\.py$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:run_qwen4_cache_pair\.sh|test_qwen4_cache_inventory\.py)$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:assess_resident_recovery|test_assess_resident_recovery|test_research_session_watchdog|stage_recovery_wrapper)\.py$'
@@ -181,6 +183,14 @@ profiles:
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
+- id: qwen4-interactive-resident-admission-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python benchmarks/results/20261214-ie026-a15/test_interactive_resident.py
+  automatic: true
+  ci: true
+  description: Admit independently submitted synchronous panels and reject changed profile controls before activation.
 - id: qwen4-cache-inventory-cpu
   class: contract
   hardware: cpu

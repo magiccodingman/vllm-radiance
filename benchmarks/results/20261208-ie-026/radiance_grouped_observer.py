@@ -1425,7 +1425,12 @@ def _activate_resident_panel(graph_mode, rank):
             raise ValueError("resident panel identity disappeared")
         return
     identity = request.read_text().strip()
-    if identity not in {"1", "2", "3", "4"}:
+    limit = os.getenv("RADIANCE_GROUPED_OBSERVER_PANEL_LIMIT", "4")
+    if limit not in {"4", "8", "16"}:
+        raise ValueError("invalid resident panel limit")
+    if not identity.isascii() or not identity.isdecimal() or len(identity) > 2:
+        raise ValueError("invalid resident panel identity")
+    if identity != str(int(identity)) or not 1 <= int(identity) <= int(limit):
         raise ValueError("invalid resident panel identity")
     panel = int(identity)
     if panel == _RESIDENT_PANEL:
