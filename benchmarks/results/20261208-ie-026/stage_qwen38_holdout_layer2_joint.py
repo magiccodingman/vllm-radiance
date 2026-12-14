@@ -54,7 +54,7 @@ def stage(source, verifier, frozen, native, layer=2, *, serial=None):
     state_bytes = state_path.read_bytes()
     state = json.loads(state_bytes)
     if layer in (9, 10, 12, 13, 14, 16):
-        frozen_name = state["stock_run"] if layer in (9, 12) else state["verifier_reference"]
+        frozen_name = state["stock_run"] if layer in (9, 12, 16) else state["verifier_reference"]
         if verifier.resolve() != serial.resolve() or frozen_name != frozen.name:
             raise ValueError("wrong paired verifier")
         captures = {row["rank"]: row["verifier_recurrence_capture_sha256"] for row in state["ranks"]}
