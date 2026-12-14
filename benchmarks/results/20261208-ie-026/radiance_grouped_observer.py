@@ -1126,14 +1126,18 @@ def substitute_gdn_projection(inputs, output):
         inputs, output, site="gdn.out", rank=1, marker="target-gdn-substitution"
     )
 
-def replay_layer18_shared_gate_up(inputs, output):
+def replay_shared_gate_up(layer, inputs, output):
     packet = _ACTIVE_PACKET
-    if packet is None:
+    if packet is None or layer not in (18, 21):
         return output
     return substitute_target_projection(
-        inputs, output, site="18.mlp.shared_expert.gate_up", rank=packet["rank"],
-        marker="target-layer18-shared-gate-up-replay", compact=True,
+        inputs, output, site=f"{layer}.mlp.shared_expert.gate_up", rank=packet["rank"],
+        marker=f"target-layer{layer}-shared-gate-up-replay", compact=True,
     )
+
+
+def replay_layer18_shared_gate_up(inputs, output):
+    return replay_shared_gate_up(18, inputs, output)
 
 
 def replay_projection_family(prefix, kind, inputs, output):

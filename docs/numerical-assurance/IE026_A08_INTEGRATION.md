@@ -1249,3 +1249,18 @@ layer-18 operation-family signature on the opposite rank. A combined
 matched-input gate/up replay across layers 18 and 21 can test the shared
 contract without changing router or routed expert behavior.
 See [the layer-21 MLP split receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-mlp21-split.json).
+
+A combined shared gate/up replay verified layers 18 and 21 in the same
+run. Both used the same BF16 K2048/N512 geometry at stock M4 and M8.
+All focal inputs matched byte for byte, stock differed on row 1 at
+layer 18 rank 1 and layer 21 rank 0 in both mixed packets, and replay
+matched the solo focal outputs while preserving peer rows. With the
+earlier attention interventions carried, all eight comparisons matched
+through the layer-21 shared stages, combined expert output and decoder
+exit. Both stock wire controls matched. Probe-on responses changed in
+two cases, including tokens, logprobs and draft counters. Raw verifier
+logits still differed with matched captured sampled IDs. These two
+sites establish a recurring descriptor and motivate later exit sampling
+and an independent scalable arithmetic comparator, without qualifying
+an optimized serving implementation.
+See [the two-layer replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-mlp21-shared-replay.json).

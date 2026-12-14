@@ -21,7 +21,17 @@ first = prior.index("                def capture_gate_up(")
 last = prior.index("                self.shared_expert.down_proj.register_forward_pre_hook", first)
 trace = (
     prior[:first]
-    + '                self.shared_expert.gate_up_proj.register_forward_hook(shared_stage("mlp18.shared_gate_up"))\n'
+    + """                def capture_gate_up(_module, inputs, output):
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_shared_gate_up
+
+                    projected, bias = output
+                    replayed = replay_shared_gate_up(21, inputs[0], projected)
+                    observe_target_layer("mlp18.shared_gate_up", replayed)
+                    if replayed is not projected:
+                        return replayed, bias
+
+                self.shared_expert.gate_up_proj.register_forward_hook(capture_gate_up)
+"""
     + prior[last:]
 ).replace(".layers.18.mlp", ".layers.21.mlp").replace("mlp18.", "mlp21.")
 carry = '''        if prefix.endswith(".layers.18.mlp") and self.shared_expert is not None:
