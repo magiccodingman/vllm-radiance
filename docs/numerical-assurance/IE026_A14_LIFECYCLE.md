@@ -101,3 +101,35 @@ directories with the same pinned marker inventory and mount their
 parent as the observer root. Select resident mode only for this
 eager TP2 diagnostic image. The outer wrapper remains responsible for
 expiry, cancellation, endpoint restoration and resource pressure.
+
+## Small-model startup pair
+
+Two guarded eager TP2 starts used the same local Qwen3.5 0.8B
+checkpoint and pinned Qwen4 research image, with a fresh session-local
+compiler cache on the first arm and that same cache retained on the
+second. Prefix caching and general CPU weight offloading were disabled.
+The runtime reported 18 GDN attention layers and six ROCm AITER unified
+attention layers. Both starts produced identical token IDs, stop reason
+and full returned top-five logprobs for the 16-token fixture.
+
+| Measurement | First start | Second start |
+|---|---:|---:|
+| Shard resident before load | 0 bytes | 1,520,836,608 bytes (87.1%) |
+| Model NVMe block-device reads through smoke | 1,533,702,144 bytes | 0 bytes |
+| Docker start to HTTP startup | 84.56 s | 29.10 s |
+| Loader's shard timer | 0.45 s | 0.17 s |
+| Engine profile, cache creation and warmup | 41.01 s | 2.83 s |
+| First completion wall time | 2.45 s | 0.55 s |
+
+The block-device counts are system-wide. Neither the filesystem cache
+nor compiler state was externally flushed or forced. The two conditions
+changed together, and the startup gap cannot be attributed to either
+cache in isolation. Only 0.28 seconds of the observed difference is
+visible in the loader's shard timer. The bundled engine phase explains
+38.18 seconds of the 55.45-second HTTP startup gap. The cold first arm
+logged explicit Qwen GDN Triton warmup, but its bundled timer does not
+separate profiling, allocations and compilation. Preserve this
+surrogate for lifecycle checks and scope its coverage to observed
+dispatch and the repeated smoke. Exact Qwen4 operation-descriptor
+reproduction and independent numerical mechanism probes are still open.
+[Startup pair and evidence](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-startup-pair.json)

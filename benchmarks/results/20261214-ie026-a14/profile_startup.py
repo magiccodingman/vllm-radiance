@@ -9,6 +9,9 @@ import re
 
 
 MARKERS = {
+    "api_args_logged": re.compile(r"non-default args:"),
+    "architecture_resolved": re.compile(r"Resolved architecture:"),
+    "aiter_import_logged": re.compile(r"\[aiter\] import \[module_aiter_core\]"),
     "worker_group_declared": re.compile(r"DP group leader:.*world_size="),
     "rank_init_logged": re.compile(r"world_size=\d+ rank=\d+ local_rank=\d+"),
     "model_construction": re.compile(r"Initializing model took ([\d.]+) seconds"),

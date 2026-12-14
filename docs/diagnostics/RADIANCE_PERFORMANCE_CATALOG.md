@@ -1745,3 +1745,14 @@ and both resident panels used the same fixture and policy. This result
 measures research lifecycle time. It does not establish serving TPS or
 raw solo/peer verifier parity.
 [Lifecycle report](../numerical-assurance/IE026_A14_LIFECYCLE.md)
+
+### Qwen3.5 small-model startup with retained artifacts
+
+The local Qwen3.5 0.8B eager TP2 surrogate reached HTTP startup in
+84.56 seconds from a fresh session artifact cache and zero observed
+shard residency, then in 29.10 seconds with retained artifacts and 87.1%
+shard residency. The bundled engine timer fell from 41.01 to 2.83
+seconds, and the selected 16-token smoke output and logprobs matched.
+The two caches warmed together. This is an observed startup scenario,
+with no independent attribution to storage, compilation or Qwen4.
+[Surrogate lifecycle receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#small-model-startup-pair)

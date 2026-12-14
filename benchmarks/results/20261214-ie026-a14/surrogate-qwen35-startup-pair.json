@@ -1,0 +1,225 @@
+{
+  "run": "ie026-a14-surrogate.DCJSW3B4",
+  "model_device": "nvme0n1",
+  "model_metadata_sha256": [
+    "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204  /nvme/lexar-2/ai/models/Qwen3.5-0.8B-Qwen/config.json",
+    "d8a08838a613b025eb7952ed9db11696213e57e76a375661ef5c12f9dd5dcf4e  /nvme/lexar-2/ai/models/Qwen3.5-0.8B-Qwen/model.safetensors.index.json"
+  ],
+  "shard_stat_identity": "66309 245760065 1746942600 1787522327 1787522328",
+  "observed_exact_output": true,
+  "device_io_scope": "system-wide on model block device, through smoke",
+  "arms": [
+    {
+      "arm": "first",
+      "startup": {
+        "profile": "first",
+        "container_started_at": "2026-12-14T18:38:15.094732+00:00",
+        "log_sha256": "35cf17281f52e8b0d97950f8f1e637f5d6019fb1e12bf2780460dad110972956",
+        "events": {
+          "api_args_logged": [
+            {
+              "since_container_start_s": 7.428912
+            }
+          ],
+          "architecture_resolved": [
+            {
+              "since_container_start_s": 24.387429
+            }
+          ],
+          "aiter_import_logged": [
+            {
+              "since_container_start_s": 25.001329
+            },
+            {
+              "since_container_start_s": 39.532513
+            },
+            {
+              "since_container_start_s": 39.535349
+            }
+          ],
+          "worker_group_declared": [
+            {
+              "since_container_start_s": 33.703312
+            }
+          ],
+          "rank_init_logged": [
+            {
+              "since_container_start_s": 37.89465
+            },
+            {
+              "since_container_start_s": 37.896068
+            }
+          ],
+          "model_construction": [
+            {
+              "since_container_start_s": 40.802879,
+              "reported_s": 0.754095
+            }
+          ],
+          "weights": [
+            {
+              "since_container_start_s": 41.249147,
+              "reported_s": 0.45
+            }
+          ],
+          "rank_model_load": [
+            {
+              "since_container_start_s": 41.550499,
+              "reported_s": 2.22439
+            },
+            {
+              "since_container_start_s": 41.551466,
+              "reported_s": 1.564411
+            }
+          ],
+          "engine_profile_cache_warmup": [
+            {
+              "since_container_start_s": 82.589434,
+              "reported_s": 41.01
+            }
+          ],
+          "http_ready_logged": [
+            {
+              "since_container_start_s": 84.556726
+            }
+          ]
+        },
+        "unattributed": [
+          "checkpoint I/O vs deserialization vs upload vs weight transformations",
+          "allocation vs profiling vs warmup inside the bundled engine timer",
+          "GPU active time and cache state"
+        ]
+      },
+      "observed_attention_backends": {
+        "GDN_ATTN": 18,
+        "ROCM_AITER_UNIFIED_ATTN": 6
+      },
+      "cache_before": {
+        "resident_bytes": 0,
+        "resident_pages": 0,
+        "file_bytes": 1746942600,
+        "resident_fraction": 0.0
+      },
+      "cache_after": {
+        "resident_bytes": 1520836608,
+        "resident_pages": 371298,
+        "file_bytes": 1746942600,
+        "resident_fraction": 0.8705704514847826
+      },
+      "device_wide_io_delta": {
+        "read_ios": 12879,
+        "read_bytes": 1533702144
+      },
+      "smoke_health_wait_s": 84.67773406201741,
+      "smoke_completion_s": 2.4513759409892373,
+      "output_sha256": "a919857c63d1f6b0cb8b68ddfc44c21483d43a197831414dd0b4c9b25d0f7f9a"
+    },
+    {
+      "arm": "second",
+      "startup": {
+        "profile": "second",
+        "container_started_at": "2026-12-14T18:39:47.607327+00:00",
+        "log_sha256": "833c48193a737f3b732d7348ae54dbf6b6552e4eb3112e707904b392fbd13b64",
+        "events": {
+          "api_args_logged": [
+            {
+              "since_container_start_s": 7.059461
+            }
+          ],
+          "architecture_resolved": [
+            {
+              "since_container_start_s": 7.067064
+            }
+          ],
+          "aiter_import_logged": [
+            {
+              "since_container_start_s": 7.699721
+            },
+            {
+              "since_container_start_s": 22.448072
+            },
+            {
+              "since_container_start_s": 22.469818
+            }
+          ],
+          "worker_group_declared": [
+            {
+              "since_container_start_s": 16.695527
+            }
+          ],
+          "rank_init_logged": [
+            {
+              "since_container_start_s": 20.8684
+            },
+            {
+              "since_container_start_s": 20.868417
+            }
+          ],
+          "model_construction": [
+            {
+              "since_container_start_s": 23.707003,
+              "reported_s": 0.741648
+            }
+          ],
+          "weights": [
+            {
+              "since_container_start_s": 23.881481,
+              "reported_s": 0.17
+            }
+          ],
+          "rank_model_load": [
+            {
+              "since_container_start_s": 24.228063,
+              "reported_s": 1.326158
+            },
+            {
+              "since_container_start_s": 24.229402,
+              "reported_s": 1.979452
+            }
+          ],
+          "engine_profile_cache_warmup": [
+            {
+              "since_container_start_s": 27.084499,
+              "reported_s": 2.83
+            }
+          ],
+          "http_ready_logged": [
+            {
+              "since_container_start_s": 29.103464
+            }
+          ]
+        },
+        "unattributed": [
+          "checkpoint I/O vs deserialization vs upload vs weight transformations",
+          "allocation vs profiling vs warmup inside the bundled engine timer",
+          "GPU active time and cache state"
+        ]
+      },
+      "observed_attention_backends": {
+        "GDN_ATTN": 18,
+        "ROCM_AITER_UNIFIED_ATTN": 6
+      },
+      "cache_before": {
+        "resident_bytes": 1520836608,
+        "resident_pages": 371298,
+        "file_bytes": 1746942600,
+        "resident_fraction": 0.8705704514847826
+      },
+      "cache_after": {
+        "resident_bytes": 1520836608,
+        "resident_pages": 371298,
+        "file_bytes": 1746942600,
+        "resident_fraction": 0.8705704514847826
+      },
+      "device_wide_io_delta": {
+        "read_ios": 0,
+        "read_bytes": 0
+      },
+      "smoke_health_wait_s": 29.07193204201758,
+      "smoke_completion_s": 0.546994904987514,
+      "output_sha256": "a919857c63d1f6b0cb8b68ddfc44c21483d43a197831414dd0b4c9b25d0f7f9a"
+    }
+  ],
+  "exit_code": 0,
+  "restored_endpoint_streaming_health_and_lease_passed": true
+}
