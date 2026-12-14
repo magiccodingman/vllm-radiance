@@ -1,0 +1,132 @@
+{
+  "run": "ie026-qwen4-target-peers.qjYpDLRV",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "launch_sha256": "7578b0cc522a53919e574f73719ffc6515b0dee229ee7d26651177aedc72d0f3",
+  "scheduler_log_sha256": "29c921422166cff8c055a453f4d0d43812e77642665b7f3183bf2bceee51e9f5",
+  "observed_pure_two_request_two_generation_row_iterations": 60,
+  "observed_mixed_prefill_and_one_generation_row_iterations": 2,
+  "effective_kv": {
+    "target_only_gpu_tokens": 424991,
+    "dflash_gpu_tokens": 333921,
+    "target_only_mamba_padding_percent": 3.82,
+    "dflash_mamba_padding_percent": 1.49,
+    "reported_lcm_block_size": 2228224
+  },
+  "cases": {
+    "solo_before": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+          "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "9b1ade6cf932d624dd21f88fd86b8d57b6bdc4709324afb163e9245af1d9345f"
+        },
+        "transaction-retry": {
+          "token_ids": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+          "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "6efdfab7872a997e04cf6fa43606f6ebf50a77b1909bdae75c43f2e35cd70ef9"
+        }
+      },
+      "counters": {
+        "drafts": 0,
+        "drafted": 0,
+        "accepted": 0
+      }
+    },
+    "paired_first": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+          "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "2f1283abf9a61aa8fef9ceab680106a1006ee4b2af51c3f0dd1dcd96e124b1ef"
+        },
+        "transaction-retry": {
+          "token_ids": "eb5d26e8fa9792fba34e6babae53f713f80034f1636c5124b6a737cb6c35e2c6",
+          "text": "548f93173c2c5ca05afbbd02cb25ab40eaf6210cb7d9359ac32bf483a80e1446",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "02e88987aa68defea3bb7c8d92c7a201ff6a9f043e3db6205b826d8ddbee9782"
+        }
+      },
+      "counters": {
+        "drafts": 0,
+        "drafted": 0,
+        "accepted": 0
+      }
+    },
+    "paired_reversed": {
+      "fields": {
+        "transaction-retry": {
+          "token_ids": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+          "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "088a5ef04efbcd08e331ce10835277e0e701284314fdcf0d4a3689f9c390490c"
+        },
+        "csharp-first-duplicate": {
+          "token_ids": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+          "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "996a6166b64516780f3c2b35a0d63b03ce38bf46d48fab5217621855d9558f6a"
+        }
+      },
+      "counters": {
+        "drafts": 0,
+        "drafted": 0,
+        "accepted": 0
+      }
+    },
+    "solo_after": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+          "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "9b1ade6cf932d624dd21f88fd86b8d57b6bdc4709324afb163e9245af1d9345f"
+        },
+        "transaction-retry": {
+          "token_ids": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+          "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "6efdfab7872a997e04cf6fa43606f6ebf50a77b1909bdae75c43f2e35cd70ef9"
+        }
+      },
+      "counters": {
+        "drafts": 0,
+        "drafted": 0,
+        "accepted": 0
+      }
+    }
+  },
+  "stable_solo": true,
+  "comparisons": {
+    "paired_first": {
+      "csharp-first-duplicate": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "transaction-retry": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "transaction-retry": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-first-duplicate": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  }
+}

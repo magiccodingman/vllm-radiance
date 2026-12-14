@@ -191,7 +191,7 @@ reused the matched-answer image with two active sequences allowed. The
 scheduler recorded 24 pure decode iterations with two requests and eight
 generation rows, one mixed prefill/decode iteration and one two-request
 prefill. Both solo brackets were exactly repeatable with the same draft
-counters. Compared with solo, paired execution changed logits returned as
+counters. Compared with solo, paired execution changed returned
 logprobs in all four comparisons and token IDs/text in three. Both paired
 waves proposed 78 tokens, with 39 and 38 accepted, versus 90 proposed and
 34 accepted in each solo bracket. The two submission orderings do not
@@ -202,3 +202,15 @@ profile. A matched target-only peer bracket with the same effective KV
 and scheduler geometry is the next discriminator. Ownership and state
 receipts are required before attributing the difference to verification
 or expanding marked admission.
+
+The [target-only peer bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-peer-wire.json)
+removed the DFlash2 configuration and kept the image, workload and explicit
+cache settings. It issued zero draft counters and recorded 60 pure two-request
+decode iterations and two mixed prefill/decode iterations. Solo wires repeated
+exactly. Paired logprobs differed in all four comparisons and greedy token IDs
+differed once, for transaction retry. Both solo outputs retained their DFlash2
+token IDs with different logprobs. Paired numerical drift therefore occurs even
+without a verifier. The 1/4 versus 3/4 token split cannot be attributed solely to
+the verifier: startup reported 424,991 versus 333,921 GPU KV tokens and
+3.82% versus 1.49% Mamba page padding, despite equal configured block size and
+reported cache LCM. Neither run identifies actual peer slot order.
