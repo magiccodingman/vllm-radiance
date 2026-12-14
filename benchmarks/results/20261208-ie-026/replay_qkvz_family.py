@@ -26,10 +26,10 @@ def sha(value):
     return hashlib.sha256(value.detach().contiguous().view(torch.uint8).numpy()).hexdigest()
 
 
-def checkpoint_weight(checkpoint, rank, layer):
+def checkpoint_weight(checkpoint, rank, layer, sections=SECTIONS):
     index = json.loads((checkpoint / "model.safetensors.index.json").read_bytes())["weight_map"]
     rows = []
-    for tensor, start, width in SECTIONS:
+    for tensor, start, width in sections:
         key = PREFIX.format(layer=layer) + tensor + ".weight"
         with (checkpoint / index[key]).open("rb") as stream:
             header_length, = struct.unpack("<Q", stream.read(8))

@@ -107,7 +107,7 @@ def screen(observer, checkpoint, rank, heldout=False):
     }
 
 
-def screen_family(observer, checkpoint, rank):
+def screen_family(observer, checkpoint, rank, *, ba=False):
     historical_weight = checkpoint_weight(checkpoint, rank, 29)
     operands = []
     for rows, start in PLACEMENTS:
@@ -121,7 +121,12 @@ def screen_family(observer, checkpoint, rank):
     module = torch.nn.Module()
     receipt = {}
     for layer in (0, 18, 30, 38):
-        weight_cpu = checkpoint_weight(checkpoint, rank, layer)
+        if ba:
+            weight_cpu = checkpoint_weight(
+                checkpoint, rank, layer, sections=(("in_proj_b", 0, 32), ("in_proj_a", 0, 32)),
+            )
+        else:
+            weight_cpu = checkpoint_weight(checkpoint, rank, layer)
         weight = weight_cpu.to("cuda")
         refs, certificate = certify_tiled_fp64_bf16_projection(operands[0][3], weight_cpu)
         routes = {"stock": [], "direct_linear": []}
@@ -147,7 +152,7 @@ def screen_family(observer, checkpoint, rank):
                 for label, results in routes.items()
             },
         }
-    return {"rank": rank, "activation_origin_layer": 29,
+    return {"rank": rank, "projection": "B/A" if ba else "QKVZ", "activation_origin_layer": 29,
             "focal_input_sha256": sha(operands[0][3]), "layers": receipt}
 
 
@@ -160,12 +165,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--heldout", action="store_true")
     mode.add_argument("--family", action="store_true")
+    mode.add_argument("--ba-family", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     with torch.inference_mode():
-        result = screen_family(args.observer, args.checkpoint, args.rank) if args.family else screen(
-            args.observer, args.checkpoint, args.rank, args.heldout
-        )
+        if args.family or args.ba_family:
+            result = screen_family(args.observer, args.checkpoint, args.rank, ba=args.ba_family)
+        else:
+            result = screen(args.observer, args.checkpoint, args.rank, args.heldout)
         print(json.dumps(result, indent=2))
 
 
