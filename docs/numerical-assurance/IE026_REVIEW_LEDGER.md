@@ -5036,3 +5036,18 @@ integration, while the existing natural arm does not independently
 bind the recurrent operands or output buffers at the first step.
 Use a matched-state replay for arithmetic attribution. Experimental
 endpoint restoration and lease release passed.
+
+The [hybrid focal replay](../../benchmarks/results/20261208-ie-026/qwen38-hybrid-recurrent-focal.json)
+kept the stock convolution and used R4D recurrence. Both TP ranks
+matched the stock projected inputs, gate tensors, convolution entry
+and exit states, complete packed convolution output, and recurrent
+entry state at token two. The recurrent core and recurrent exit state
+still differed, followed by full logits. The candidate also passed
+its own archived response and marked/unmarked controls. This isolates
+a second difference at the recurrence boundary independently of the
+earlier convolution output difference. The receipt does not independently
+fingerprint the recurrence parameter transformations or establish which
+arithmetic is closer to a high-precision reference. The existing
+checkpoint-backed recurrence replay is the appropriate comparator for
+that question. The experimental endpoint passed restoration and the
+lease was released.
