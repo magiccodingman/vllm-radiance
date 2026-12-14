@@ -4796,3 +4796,14 @@ Stock attention output differs, while the existing paged computation
 matches serial on both ranks in shadow. No position-13 layer-11 output
 was substituted. Both raw-logit comparisons remain open. The isolated
 endpoint was restored and its lease released.
+
+The [live layer-eleven and consecutive GDN receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-eleven.json)
+matched the layer-11 attention output and projection at position 13 on
+both ranks using its authenticated paged result. The other attention rows
+were preserved at that boundary. Position 14 matched all measured GDN
+stages at layers 8–10, including logical convolution history carry and
+recurrent entry and exit state. Both later positions now agree through
+layer 10. Position 13 first differs at layer 12, and position 14 first
+differs at layer 11. The prefix, original focal row, unmarked wires and
+accepted packet counters passed their controls. Full logits still differ.
+The experimental endpoint restored and its lease was released.
