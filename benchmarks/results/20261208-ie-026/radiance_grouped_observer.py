@@ -1146,6 +1146,19 @@ def replay_layer18_shared_gate_up(inputs, output):
     return replay_shared_gate_up(18, inputs, output)
 
 
+_SCOPED_PROJECTION_REPLAYS = {
+    ("18.linear_attn", "qkvz"): "target-gdn18-qkvz-replay",
+    ("20.linear_attn.out_proj", "out"): "target-gdn20-out-replay",
+    ("21.linear_attn", "qkvz"): "target-gdn21-qkvz-replay",
+    ("21.linear_attn.out_proj", "out"): "target-gdn21-out-replay",
+    ("22.attn_hyper_connection.input_mix_weight_up", "down"): "target-hc22-down-replay",
+    ("22.linear_attn", "qkvz"): "target-gdn22-qkvz-replay",
+    ("23.self_attn.attn", "qkv"): "target-qsa23-qkv-replay",
+    ("23.self_attn.o_proj", "out"): "target-qsa23-out-replay",
+    ("25.linear_attn", "qkvz"): "target-gdn25-qkvz-replay",
+}
+
+
 def replay_projection_family(prefix, kind, inputs, output):
     """Carry only registered projection families on the synthetic witness."""
     packet = _ACTIVE_PACKET
@@ -1174,42 +1187,9 @@ def replay_projection_family(prefix, kind, inputs, output):
             and kind in {"down", "up"}
             and (root / "target-hc-projection-family-tail").is_file()
         )
-        gdn18_qkvz = (
-            suffix == "18.linear_attn" and kind == "qkvz"
-            and (root / "target-gdn18-qkvz-replay").is_file()
-        )
-        gdn20_out = (
-            suffix == "20.linear_attn.out_proj" and kind == "out"
-            and (root / "target-gdn20-out-replay").is_file()
-        )
-        gdn21_qkvz = (
-            suffix == "21.linear_attn" and kind == "qkvz"
-            and (root / "target-gdn21-qkvz-replay").is_file()
-        )
-        gdn21_out = (
-            suffix == "21.linear_attn.out_proj" and kind == "out"
-            and (root / "target-gdn21-out-replay").is_file()
-        )
-        hc22_down = (
-            suffix == "22.attn_hyper_connection.input_mix_weight_up" and kind == "down"
-            and (root / "target-hc22-down-replay").is_file()
-        )
-        gdn22_qkvz = (
-            suffix == "22.linear_attn" and kind == "qkvz"
-            and (root / "target-gdn22-qkvz-replay").is_file()
-        )
-        qsa23_qkv = (
-            suffix == "23.self_attn.attn" and kind == "qkv"
-            and (root / "target-qsa23-qkv-replay").is_file()
-        )
-        qsa23_out = (
-            suffix == "23.self_attn.o_proj" and kind == "out"
-            and (root / "target-qsa23-out-replay").is_file()
-        )
-        if not (
-            attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz
-            or gdn21_out or hc22_down or gdn22_qkvz or qsa23_qkv or qsa23_out
-        ):
+        replay_marker = _SCOPED_PROJECTION_REPLAYS.get((suffix, kind))
+        scoped_replay = replay_marker is not None and (root / replay_marker).is_file()
+        if not (attention_tail or hc_tail or scoped_replay):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],

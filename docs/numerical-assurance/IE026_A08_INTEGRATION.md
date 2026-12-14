@@ -1441,3 +1441,17 @@ exit. A packed QKVZ replay is the next causal check. It can align
 QKV and Z together before an independent local output comparison.
 Raw verifier logits remain unequal.
 See [the layer-25 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-gdn25.json).
+
+Layer-25 packed QKVZ replay used stock solo M4 as the reference for
+mixed M8 on the same loaded BF16 K2048/N6144 projection. Identical
+focal inputs reproduced stock differences on rows 1–3 on rank 0 and
+rows 0 and 2 on rank 1 in both mixed packets. Replay matched the solo
+focal outputs and preserved peer rows. QKV, Z, convolution, recurrence,
+normalization, reduced attention and the layer-25 exit then matched
+in all eight comparisons. The untouched local output projection
+still differed on rows 2–3 on rank 0 and row 0 on rank 1, with no
+measured residual difference after reduction. Both stock controls
+matched byte for byte. Raw verifier logits still differ, so the next
+sweep should sample exits beyond layer 25. Keep the local discrepancies
+as independent qualification evidence.
+See [the layer-25 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-gdn25-qkvz-replay.json).
