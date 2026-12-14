@@ -4474,3 +4474,10 @@ The output projection and decoder matched through layer 23 on both ranks.
 The first remaining difference is layer 24, a GDN layer. Full logits still
 differ on this position-12 witness. The original experimental endpoint
 passed its restoration checks.
+
+The [layers 24–26 shared serial cohort](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-24-26-live.json)
+matched every measured GDN stage and extended exact decoder parity through
+layer 26 on both ranks. The verifier wire and both raw and decoder captures
+were byte-identical to the frozen layer-23 causal run. The first remaining
+decoder mismatch is full-attention layer 27. Full logits still differ, and
+the original experimental endpoint passed restoration.
