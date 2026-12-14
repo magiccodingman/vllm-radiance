@@ -1,0 +1,221 @@
+{
+  "run": "ie026-qwen4-verifier-after18-tail.v9461xoQ",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "44735642cd2f5a913cba3b679cdc489a7012defccaf03b0e3da6c5ce3d03d143",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "2cec67c7b5873630cb9140ad9c1f270c6b245a0029da810b73d09a3467d58892",
+  "target_layers": {
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      13,
+      19,
+      24,
+      31,
+      39
+    ],
+    "bundle_sha256": "ccda451f47aa46c8c72d568463eadcb8807108049deae6963f8e3f5e35cd1a3a",
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.24.residual",
+        "differing_row_indices": {
+          "exit.24.residual": "123",
+          "exit.24.block": "123",
+          "exit.24.injection": "12",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      }
+    ]
+  },
+  "verifier": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    }
+  ]
+}

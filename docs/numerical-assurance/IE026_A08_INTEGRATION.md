@@ -1112,3 +1112,13 @@ logits still differed in all eight comparisons. A later exit sweep can
 bound the next surviving divergence while retaining these interventions.
 Kernel selection and scalable serving behavior remain unqualified.
 See [the shared gate/up replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-shared-gate-up-replay.json).
+
+A passive exit sweep retained the layer-18 QKVZ and shared gate/up
+interventions and reproduced their wire bracket byte for byte. Both ranks
+matched at exit 19 across all eight comparisons. The first later sample,
+exit 24, differed on residual and block rows 1–3 and injection rows 1–2.
+All four residual and block rows differed at exits 31 and 39. Raw verifier
+logits still differed in every comparison, while captured sampled IDs
+matched. The first surviving exit mismatch is bounded to layers 20–24;
+this trace sampled no intermediate exit within that interval.
+See [the tail sweep receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-tail.json).

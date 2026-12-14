@@ -538,6 +538,8 @@ def assess_target_layers(root, verifier, packets):
         if post_norm_boundary:
             sweep_limit = 4
             tail_layers = {13, 16, 17, 18, 19}
+        if (root / "observer" / "target-post-layer-eighteen-tail").is_file():
+            tail_layers = {13, 19, 24, 31, 39}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
