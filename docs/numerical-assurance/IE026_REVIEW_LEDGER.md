@@ -4773,3 +4773,15 @@ ranks. Position 13 retains its separate layer-8 boundary, and full logits
 still differ. The experiment changed one marked serial row and reused the
 authenticated frozen verifier. The endpoint passed restoration and its lease
 was released.
+
+The [third GDN cohort and later layer-seven shadow](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-third-gdn.json)
+kept the canonical serial norm and prior paged interventions. At
+position 13, the serial route matched all measured GDN stages, recurrent
+entry and exit slots, and convolution carry at layers 8–10 on both ranks.
+This advances its first decoder difference to layer 11. At position 14,
+layer-7 query, QKV projection and logical FP8 cache match. The stock
+grouped attention output differs, and the already-computed paged shadow
+matches serial exactly. Position 14 remained on the stock attention
+output in this run. The passive verifier wire and full decoder traces
+reproduced the previous run. Full logits still differ at both later
+positions. The experimental endpoint restored and its lease was released.
