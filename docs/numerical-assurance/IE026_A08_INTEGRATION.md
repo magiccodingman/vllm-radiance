@@ -1913,3 +1913,20 @@ on the tested inputs. It does not test the live layer-30 hidden
 rows or the convolution and carried state paths.
 
 [Isolated B/A projection evidence](../../benchmarks/results/20261208-ie-026/qwen4-gdn-ba-family-screen.json)
+
+The corrected isolated convolution screen used nonzero state slots
+and the packed 6144-element row stride. The reserved null slot stayed
+untouched. On both ranks, native convolution output and updated
+state were byte-identical between solo and both peer placements for
+each measured acceptance count (1, 2, 4) and both state layouts.
+All 36 resulting state windows matched the independent history
+rollover. The FP64 convolution-plus-SiLU reference rounded to BF16
+differed on up to 8,153 of 16,384 output words in a focal result.
+This comparison measures the difference from mathematical arithmetic,
+while the stock path uses narrower intermediate products. The
+fixture uses layer-29 packed output values and constructed histories
+with layer-30 weights. It does not resolve live cache lineage or
+the remaining live GDN divergence. The earlier fixture used state
+slot zero, which the kernel reserves as null, and was excluded.
+
+[Corrected isolated convolution evidence](../../benchmarks/results/20261208-ie-026/qwen4-layer30-isolated-convolution.json)
