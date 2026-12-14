@@ -4887,3 +4887,15 @@ reference for the forced fixture, with explicit per-site
 interventions. Ordinary serving, sampled behavior, and performance
 remain unqualified. The original experimental endpoint passed smoke
 and streaming restoration, and the lease was independently released.
+
+The [natural greedy paged-only A/B](../../benchmarks/results/20261208-ie-026/qwen38-paged-natural-ab.json)
+used the same pinned image, MTP-3, TP2 and three prompts in both arms.
+The candidate logged physical dispatch. Within-arm repeats matched for
+each prompt. Two prompts preserved greedy IDs across arms, while the
+third first differed at zero-based output offset 39. Top logprobs differed
+from offset zero for all three prompts. The stock and candidate arms
+each drafted 282 tokens and accepted 202 and 200, respectively.
+This is a negative parity result for enabling paged continuation alone.
+The comparison did not include a non-speculative oracle or the paired
+GDN intervention, so it does not identify which arm is closer to the
+serial target. Restoration, streaming smoke and lease release passed.
