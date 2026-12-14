@@ -4410,3 +4410,14 @@ reproduced both paths and matched the grouped output with the single-row
 candidate while preserving the serial next convolution state on each
 rank. The original endpoint passed restoration. Live recurrence and
 full-logit parity remain separate checks.
+
+The [combined layer-16 live grade](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer16-joint.json)
+matched every observed GDN stage and the decoder output through layer 16 on
+both ranks at position 12. Both unmarked stock requests reproduced the frozen
+wire. Full logits still differed, with layer 17 now the first unequal decoder
+layer. The saved stage traces show identical layer-17 input, QKVZ, BA, and
+convolution-operand fingerprints on both ranks, followed by unequal convolution
+outputs. Layer 18 already receives unequal inputs. This is another occurrence
+of the convolution failure signature. It motivates testing the family against
+matched operands across layers before proposing a shared repair. The original
+experimental endpoint passed restoration and the lease was released.
