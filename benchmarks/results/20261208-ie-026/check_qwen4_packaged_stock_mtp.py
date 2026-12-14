@@ -63,7 +63,8 @@ def run(root, frozen, *, full_decode=False):
         json.dump(result, stream, indent=2, allow_nan=False)
 
 
-def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker_base=1601):
+def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker_base=1601,
+                      target_only=False):
     fields = ("token_ids", "text", "finish_reason", "logprobs")
     prompt, _ = TASKS[task] if task is not None else next(iter(TASKS.values()))
     cases = {}
@@ -80,8 +81,10 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         with request("/v1/completions", payload) as response:
             choice, = json.load(response)["choices"]
         delta = {key: value - before[key] for key, value in counters().items()}
+        expected_counters = (not any(delta.values()) if target_only else
+                             delta["drafts"] > 0 and delta["drafted"] >= delta["accepted"] > 0)
         if (len(choice["token_ids"]) != 32 or choice["finish_reason"] != "length"
-                or not delta["drafts"] > 0 or not delta["drafted"] >= delta["accepted"] > 0):
+                or not expected_counters):
             raise ValueError("Marked stock test did not supply complete speculative evidence")
         cases[arm] = {"wire_sha256": digest([choice[field] for field in fields]),
                       "field_sha256": {field: digest(choice[field]) for field in fields},
@@ -107,6 +110,8 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
     marked_exact_stock = cases["before"] == cases["marked"]
     marked_repeats = cases["marked"] == cases["repeat"] if certified else marked_exact_stock
     filename = "marked-certified-mtp.json" if certified else "marked-stock-mtp.json"
+    if target_only:
+        filename = "marked-certified-target-only.json"
     if task is not None:
         filename = f"{task}-temperature-{temperature}-{filename}"
     with (root / filename).open("x") as stream:
@@ -129,9 +134,13 @@ if __name__ == "__main__":
     modes.add_argument("--marked-stock-bypass", action="store_true")
     modes.add_argument("--marked-certified-prefill", action="store_true")
     modes.add_argument("--marked-certified-panel", action="store_true")
+    modes.add_argument("--marked-certified-target-only", choices=tuple(TASKS))
     parser.add_argument("--full-decode", action="store_true")
     args = parser.parse_args()
-    if args.marked_certified_panel:
+    if args.marked_certified_target_only:
+        run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
+                          target_only=True)
+    elif args.marked_certified_panel:
         for index, task in enumerate(TASKS):
             for offset, temperature in enumerate((0, 0.6)):
                 run_marked_bypass(args.root, certified=True, task=task, temperature=temperature,
