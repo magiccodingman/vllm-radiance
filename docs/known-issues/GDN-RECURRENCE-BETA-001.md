@@ -98,3 +98,18 @@ is another independent site with the same measured recurrence signature.
 It establishes a candidate for the layer-14 joint intervention. Full
 decoder parity for the held-out position and later rollover still require
 their separate gates.
+
+## Qwen3.8 natural serving witness
+
+For the transaction-isolation prompt, the stock-convolution/R4D-recurrence
+arm held packed Q/K/V, gate inputs, and recurrent entry state exact at
+output token two, but changed the recurrent output and exit state on both
+ranks. Replaying that row on the pinned image reproduced both live paths.
+The FP64 diagnostic with rounded sigmoid beta followed stock, while
+unrounded beta followed R4D. The historical D7 beta-only ablation matched
+the live R4D BF16 output exactly on both ranks, with residual FP32
+next-state relative L2 of 4.64e-8 and 5.09e-8. Bitwise next-state identity
+remains a separate qualification gate. The beta-only change stays
+diagnostic and retains the stock reference.
+[Matched native replay](../../benchmarks/results/20261208-ie-026/qwen38-focal-recurrence-native.json)
+and [ablation receipt](../../benchmarks/results/20261208-ie-026/qwen38-focal-beta-ablation.json).

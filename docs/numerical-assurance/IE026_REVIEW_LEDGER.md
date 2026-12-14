@@ -5067,3 +5067,14 @@ for this captured row. It does not change the stock serving contract.
 A verifier-side rounded-beta option or a separately qualified canonical
 contract would need renewed held-out quality and serving gates.
 Restoration and lease release passed.
+
+The [historical beta-only ablation on the new focal row](../../benchmarks/results/20261208-ie-026/qwen38-focal-beta-ablation.json)
+reused the existing D7 source transform against the exact pinned packed
+decode source. Removing the sigmoid-beta cast alone made both packed
+decode BF16 outputs bit-identical to live R4D. The FP32 next state still
+differed from live R4D by relative L2 of 4.64e-8 and 5.09e-8, with
+maximum absolute errors of 1.91e-6 and 3.81e-6. Both R4D replay widths
+continued to match the live R4D next state exactly. This distinguishes the
+output mismatch explained by beta rounding from the smaller remaining
+state difference. A beta-only source change fails the exact-state gate.
+Experimental endpoint restoration and lease release passed.
