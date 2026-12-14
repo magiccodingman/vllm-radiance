@@ -25,6 +25,25 @@ profile ran all 32 registered entries at
 `fde9598936e55c3baf3d3b298bcad27abe731281`, including the new
 attention evidence and certified admission cases.
 
+### Current qualification checkpoint
+
+All 45 registered CPU PR entries passed from a clean archive of
+`c96591b1f87af70e5e5b4e713af99b2d0a73d450`, including the new recurrence
+state rejection check and the artifact-preservation verifier. The GitLab
+branch ref matched that exact revision. The hosted draft still reported
+cached head `dbda86ed3d6926158fb001fc00725c8b6a5d1126` and no head pipeline. The
+exact source SHA also returned no pipeline.
+
+The full-decoder Qwen3.8 forced replay qualified the two focal rows with
+explicit interventions. The natural arms did not establish parity against
+the stock serial target. Matching the convolution output still leaves a
+recurrence difference, and removing the beta cast still leaves an exact
+state failure. The stock contract therefore remains the comparator. Any
+future candidate must qualify retained state and successor logits on
+matched live history. The Qwen4 packaged active-peer, speculative and
+certified cache-producer gates remain open. Flash-Next remains deferred
+under A12.
+
 ### Draft source and target reconciliation
 
 Git confirms that main at `eb98eb0f02221d053b969c428f8540f0c086746e`
