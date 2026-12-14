@@ -82,3 +82,11 @@ The only changed model source was the additional paged call inside the
 marked hook. This leaves the source of the unmarked drift unproven. The
 experimental endpoint passed restoration. The diagnostic retry retains the
 exact gate and records token-ID and score-row equality on failure.
+
+The [diagnostic retry](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer19-paged-shadow.json)
+passed both frozen requests and the complete raw trace comparison. Its
+verifier-side paged replay exactly reproduced the serial core output on both
+ranks and differed from the stock verifier on both. The retry preserved the
+original verifier output and passed endpoint restoration. This establishes
+the layer-19 operation-level candidate for that witness. The earlier
+unmarked failure remains unexplained.
