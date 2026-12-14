@@ -83,9 +83,63 @@ def grade(root, serial, shadow, frozen, *, layer=3):
             "position": 12, "layer": layer, "restored_stream": stream, "ranks": outcomes}
 
 
+def grade_family(root, serial, frozen, layers):
+    """Grade the position-12 focal replay against the frozen two-arm cohort."""
+    require(tuple(sorted(set(layers))) == layers and layers
+            and all(layer in range(35, 64, 4) for layer in layers),
+            "invalid family layer inventory")
+    require((root / "exit-status.txt").read_text().strip() == "0"
+            and not (root / "watchdog-stop").exists(), "guarded replay failed")
+    stream = json.loads((root / "restored-stream.json").read_text())
+    require(stream["done"] and stream["finish_events"] == 1 and stream["content_chunks"] > 0,
+            "endpoint restoration failed")
+    current, prior = (json.loads((p / "mtp.json").read_text()) for p in (root, frozen))
+    require(current.keys() == prior.keys()
+            and all(current[key] == prior[key] for key in prior if key != "arms"),
+            "wire metadata changed")
+    left, right = current["arms"], prior["arms"]
+    require([arm["marked"] for arm in left] == [False, True, False]
+            and left[0] == right[0] and left[2] == right[2]
+            and left[1]["metrics"] == right[1]["metrics"],
+            "unmarked wires or verifier counters changed")
+    results = []
+    for rank in (0, 1):
+        receipt = json.loads((root / "capture" / "mtp" /
+                              f"heldout-paged-family-rank{rank}.json").read_text())
+        require(receipt["rank"] == rank and receipt["position"] == 12
+                and list(receipt["sites"]) == list(map(str, layers))
+                and all(site["peer_rows_exact"] for site in receipt["sites"].values()),
+                "held-out attention admission or peer rows changed")
+        lanes = ((serial, "control"), (frozen, "mtp"), (root, "mtp"))
+        frames = [read_frames(run, mode, rank) for run, mode in lanes]
+        steps = [load_steps(run, mode, rank) for run, mode in lanes]
+        require(frames[1][0] == frames[2][0] and steps[1][0] == steps[2][0],
+                "preceding full raw or decoder trace changed")
+        focal = [lane[1]["rows"][0] for lane in steps]
+        require(all(row["position"] == 12 and row["token"] == focal[0]["token"] for row in focal),
+                "focal history changed")
+        reference, before, after = (normalized_frame(lane[1], 12)["layers"] for lane in frames)
+        require(list(reference) == list(before) == list(after) == list(range(64))
+                and all(reference[i] == before[i] == after[i] for i in range(layers[0])),
+                "decoder inventory or preceding layers changed")
+        results.append(dict(rank=rank, sites=receipt["sites"],
+                            first_unequal_layer=next((i for i in reference if reference[i] != after[i]), None),
+                            logits_exact=focal[0]["logits_sha256"] == focal[2]["logits_sha256"]))
+    return dict(run=root.name, serial=serial.name, verifier=frozen.name, position=12,
+                layers=layers, restored_stream=stream, ranks=results)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "serial", "shadow", "frozen"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--layer", type=int, choices=(3, 7, 11, 15, 19, 23, 27, 31), default=3)
-    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
+    parser.add_argument("--family-layers", nargs="+", type=int)
+    args = parser.parse_args()
+    if args.family_layers:
+        if args.shadow != args.frozen:
+            parser.error("family replay uses the same frozen run for both references")
+        result = grade_family(args.root, args.serial, args.frozen, tuple(args.family_layers))
+    else:
+        result = grade(args.root, args.serial, args.shadow, args.frozen, layer=args.layer)
+    print(json.dumps(result, indent=2))
