@@ -4723,3 +4723,23 @@ The 28,745,216-byte verifier archive is `8dc551c080ec0e6ddff0623552fdcb537f6759e
 Both validate as ordinary files/directories at relative paths. Warm
 reuse still requires a same-image guarded run and frozen wire and
 trace checks. No startup speedup has been measured.
+
+The [paired split-boundary capture](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-split-boundaries.json)
+reproduced 228 frozen wire and trace files while localizing both remaining
+differences in one guarded run. At position 14, layer-5 post-attention
+normalization is the first unequal output on both ranks. The residual
+output is exact, and the changed normalized row propagates through the
+gate/up projection, activation and down projection. The forward-hook
+argument digest agrees after execution. A pre-forward operand capture
+is still required before qualifying a normalization repair. At position
+13, layer-7 QKV, query and logical FP8 cache agree. Stock grouped attention
+differs, and the existing unused paged row matches serial exactly on both
+ranks. Both observations are passive. The endpoint restored and the
+isolated lease was independently released.
+
+The same run mounted the sealed per-arm Triton seeds on the exact image
+and passed the frozen custody gates. First successful completion arrived
+about 285 s after control start and 300 s after verifier start, versus
+308 s and 325 s in the preceding run without the mounts. The two runs
+differ in observer scope, and inference still reported JIT activity.
+These are startup observations without a matched cache speedup claim.
