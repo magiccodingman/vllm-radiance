@@ -316,3 +316,17 @@ differed between solo and paired, so the assessor rejected them as a
 matched-input state comparison. Positions 58–61 matched on both ranks
 with the focal request in worker slot zero solo and in both slots across
 the paired orders. That packet is the next focal state control.
+
+The [positions 58–61 bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-fixed-gdn58-entry.json)
+reproduced the fixed-admission wires and draft counters exactly with
+capture off/on/off and six two-request prefills. Two solo controls
+matched both paired slot placements. The initial convolution window
+and recurrent bytes matched in every rank-local comparison, eight
+in total. This clears the layer-0 GDN entry state for the first
+C# packet under stock eager DFlash2. It does not establish matching
+GDN inputs or outputs, later-layer state, or cache restoration.
+The C# greedy tokens matched but its scores changed. Transaction
+retry tokens changed in both paired orders, and its first verifier
+input packet already differed. Compare that request's prompt-end
+scores before issuing any drafts to distinguish a producer difference
+from a divergence within speculative execution.

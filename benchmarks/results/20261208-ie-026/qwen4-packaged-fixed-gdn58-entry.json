@@ -1,0 +1,381 @@
+{
+  "run": "ie026-qwen4-fixed-gdn58.LnBfVCMY",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    20,
+    20
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 20
+  },
+  "draft_width_shapes": {
+    "(3,)": 14,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 3,
+  "gdn_entry": {
+    "steps": 4,
+    "matches": [
+      {
+        "rank": 0,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 0,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 0,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 14,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 14,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 0,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 0,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 14,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          58,
+          59,
+          60,
+          61
+        ],
+        "computed_tokens": 58,
+        "solo_step": 14,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      }
+    ],
+    "storage_extent_recorded": true,
+    "bundle_sha256": "253487732447154cfe13e440bdb09bc2b4d2c493561d5fbd8f790f67b281a0e3"
+  },
+  "packet_bundle_sha256": "fa74b33091341676fe0089ffd9b06221f9fc7f6d1599a343bbda88b95ed57eba",
+  "launch_sha256": "6caba29f8c59b2a541cdb5eb68ea566dc6944c1551487e1de691318441551eb9",
+  "scheduler_log_sha256": "c8aba3daa87c94c474c167900a8254a1fd680302d24fe7d98a0b966cb72c0083",
+  "observed_paired_prefill_iterations": 6
+}
