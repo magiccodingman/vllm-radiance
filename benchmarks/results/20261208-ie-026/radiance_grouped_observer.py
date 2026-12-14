@@ -1126,6 +1126,16 @@ def substitute_gdn_projection(inputs, output):
         inputs, output, site="gdn.out", rank=1, marker="target-gdn-substitution"
     )
 
+def replay_layer18_shared_gate_up(inputs, output):
+    packet = _ACTIVE_PACKET
+    if packet is None:
+        return output
+    return substitute_target_projection(
+        inputs, output, site="18.mlp.shared_expert.gate_up", rank=packet["rank"],
+        marker="target-layer18-shared-gate-up-replay", compact=True,
+    )
+
+
 def replay_projection_family(prefix, kind, inputs, output):
     """Carry only registered projection families on the synthetic witness."""
     packet = _ACTIVE_PACKET

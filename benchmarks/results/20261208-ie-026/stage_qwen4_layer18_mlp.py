@@ -43,7 +43,16 @@ if runner_paths:
                         observe_target_layer(site, output[0] if isinstance(output, tuple) else output)
                     return capture
 
-                self.shared_expert.gate_up_proj.register_forward_hook(shared_stage("mlp18.shared_gate_up"))
+                def capture_gate_up(_module, inputs, output):
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_layer18_shared_gate_up
+
+                    projected, bias = output
+                    replayed = replay_layer18_shared_gate_up(inputs[0], projected)
+                    observe_target_layer("mlp18.shared_gate_up", replayed)
+                    if replayed is not projected:
+                        return replayed, bias
+
+                self.shared_expert.gate_up_proj.register_forward_hook(capture_gate_up)
                 self.shared_expert.down_proj.register_forward_pre_hook(
                     lambda _module, inputs: observe_target_layer("mlp18.shared_down_input", inputs[0])
                 )

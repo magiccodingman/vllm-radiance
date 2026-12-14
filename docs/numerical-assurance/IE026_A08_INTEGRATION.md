@@ -1097,3 +1097,18 @@ discriminator is a matched-input stock gate/up replay with the checkpoint
 weights and exact rank-1 descriptor. The trace does not establish kernel
 dispatch or a production repair.
 See [the split receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-mlp-split.json).
+
+A separate shared gate/up intervention used rank-local stock M4 outputs
+from the same loaded projection on each rank. With identical focal BF16
+inputs (K2048, N512 per rank) at mixed M8, stock rank 1 differed on row 1
+in both mixed packets. Rank 0 stock was exact. Replay matched the solo
+rows and left the peer rows unchanged. The shared and combined expert
+outputs now matched through both ranks' layer-18 exits. Every sampled
+exit through layer 19 matched. Layer-19 attention result still differed
+transiently on row 1, but its MLP input and exit matched. Both off controls
+were byte-identical, and the intentional intervention changed two probe-on
+logprob hashes while preserving token IDs, text and counters. Raw verifier
+logits still differed in all eight comparisons. A later exit sweep can
+bound the next surviving divergence while retaining these interventions.
+Kernel selection and scalable serving behavior remain unqualified.
+See [the shared gate/up replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-shared-gate-up-replay.json).
