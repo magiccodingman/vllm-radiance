@@ -463,3 +463,17 @@ representation when a peer has a larger magnitude. A matched operand
 replay should independently vary the scale and the kernel while
 preserving stock anchors. This bracket does not quantify each effect
 on the generated proposal or choose a production quantization contract.
+
+The [fixed four-row coefficient replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-coefficient-replay.json)
+passed the exact observer-off/on/off wires and counters. Each stock
+coefficient output matched the corresponding isolated replay. On both
+solo and paired operands, `wvSplitKQ` and `torch._scaled_mm` matched
+each other byte-for-byte at four rows. On transaction retry, the
+solo/paired coefficient difference persisted under either fixed kernel
+in all eight comparisons. The C# controls matched in all cells. This
+isolates the coefficient difference to the FP8 representation and
+scale for this witness. It does not establish that substituting that
+one operation is sufficient to recover the first proposal or long
+serving wire. A subsequent intervention should hold the stock
+convolution and selector fixed and substitute only the authenticated
+focal coefficient rows.

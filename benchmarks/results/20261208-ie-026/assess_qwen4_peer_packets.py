@@ -288,6 +288,19 @@ def assess_draft_query(root):
             scaled_mm[key] = row
     if scaled_mm_files and set(scaled_mm) != set(records):
         raise ValueError("Coefficient projection is missing a focal query owner")
+    replays = {}
+    replay_files = sorted((root / "observer").glob("draft-replay-rank-*.json"))
+    for path in replay_files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        site = next(name for name in layer_frames[key] if name.endswith("/coefficient_projection"))
+        if (key in replays or key not in scaled_mm or set(row["outputs"]) != {"stock", "wv", "torch"}
+                or [row["outputs"]["stock"]] != layer_frames[key][site]
+                or any(row[field] != records[key][field] for field in ("prompt_tokens", "owners", "slot"))):
+            raise ValueError("Fixed-row replay stock output or ownership does not match its live projection")
+        replays[key] = row
+    if replay_files and set(replays) != set(records):
+        raise ValueError("Fixed-row replay is missing a focal query owner")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -336,6 +349,20 @@ def assess_draft_query(root):
                         exact for site, exact in equal.items() if site.endswith("/quantized_coefficient_input")
                     ),
                 )
+            if replays:
+                a, b = replays[key], replays[peer_key]
+                comparisons[-1]["fixed_m4_replay"] = dict(
+                    solo_kernels_equal=a["outputs"]["wv"] == a["outputs"]["torch"],
+                    peer_kernels_equal=b["outputs"]["wv"] == b["outputs"]["torch"],
+                    solo_vs_peer_same_kernel={
+                        name: a["outputs"][name] == b["outputs"][name] for name in ("wv", "torch")
+                    },
+                    live_anchor_equal=[
+                        a["outputs"]["stock"] == a["outputs"]["wv"],
+                        b["outputs"]["stock"] == b["outputs"]["torch"],
+                    ],
+                    solo_errors=a["max_abs_errors"], paired_errors=b["max_abs_errors"],
+                )
     result = dict(receipts=len(records), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if context:
@@ -352,6 +379,9 @@ def assess_draft_query(root):
     if scaled_mm:
         result["scaled_mm_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in scaled_mm_files)).hexdigest()
+    if replays:
+        result["fixed_m4_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in replay_files)).hexdigest()
     return result
 
 
