@@ -4817,3 +4817,18 @@ matches serial on both ranks. No substitution was made for that row.
 The previous marked verifier output and the unmarked controls remained
 exact. Full logits still differ. The endpoint passed restoration smoke
 and its lease was released.
+
+The [layer-eleven causal and layer-fifteen shadow receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-attention-fifteen.json)
+matched position 14's layer-11 attention and output projection on both
+ranks. Unowned rows and earlier verifier traces remained exact, and
+position 14's first decoder difference moves to layer 12. Position 13
+still first differs at layer 15. Its QKV, query and logical FP8 cache
+match serial. The grouped output differs, and the existing paged result
+matches serial exactly on both ranks in shadow. Full logits still differ.
+The experimental endpoint passed restoration and its lease was released.
+
+The repeated operation signatures now justify a bounded family sweep
+across several subsequent blocks in a single diagnostic. Grade each
+row's exact input, cache and state custody at the first differing
+boundary. Treat observations after that boundary as propagated until the
+preceding inputs are verified.

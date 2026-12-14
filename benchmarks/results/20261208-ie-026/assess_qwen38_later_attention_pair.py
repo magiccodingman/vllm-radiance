@@ -23,7 +23,8 @@ def read_observation(root, mode, layer, position, rank):
     return result["stages"]
 
 
-def grade(root, frozen):
+def grade(root, frozen, *, next_pair=False):
+    applied, observed = (11, 15) if next_pair else (7, 11)
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     stream = read(root / "restored-stream.json")
@@ -52,27 +53,27 @@ def grade(root, frozen):
                 and live[1]["rows"][:2] == old[1]["rows"][:2]
                 and all(normalized_frame(frames[1], pos) == normalized_frame(old_frames[1], pos)
                         for pos in (12, 13)), "earlier verifier rows changed")
-        serial = read_observation(frozen, "control", 7, 14, rank)
-        verifier = read_observation(root, "mtp", 7, 14, rank)
-        shadow = read_observation(frozen, "mtp", 7, 14, rank)
+        serial = read_observation(frozen, "control", applied, 14, rank)
+        verifier = read_observation(root, "mtp", applied, 14, rank)
+        shadow = read_observation(frozen, "mtp", applied, 14, rank)
         require(verifier["qkv"] == shadow["qkv"]
                 and {key: value for key, value in verifier["core"].items() if key != "applied"}
                 == shadow["core"]
                 and verifier["core"]["applied"] == {"output": serial["core"]["output"],
                                                     "unowned_rows_exact": True},
-                "layer-seven causal replay missed the authenticated row")
-        eleven_serial = read_observation(root, "control", 11, 13, rank)
-        eleven_mtp = read_observation(root, "mtp", 11, 13, rank)
-        a, b = eleven_serial["core"], eleven_mtp["core"]
+                "later causal replay missed the authenticated row")
+        next_serial = read_observation(root, "control", observed, 13, rank)
+        next_mtp = read_observation(root, "mtp", observed, 13, rank)
+        a, b = next_serial["core"], next_mtp["core"]
         results.append({
             "rank": rank,
-            "position14_layer7": {
+            f"position14_layer{applied}": {
                 "paged_output_exact": True,
                 "unowned_attention_rows_exact": True,
                 "output_projection_exact": verifier["output"]["output"] == serial["output"]["output"],
             },
-            "position13_layer11": {
-                "qkv_exact": eleven_serial["qkv"] == eleven_mtp["qkv"],
+            f"position13_layer{observed}": {
+                "qkv_exact": next_serial["qkv"] == next_mtp["qkv"],
                 "query_exact": a["inputs"][0] == b["inputs"][0],
                 "logical_fp8_cache_exact": a["logical_cache"] == b["logical_cache"],
                 "stock_output_exact": a["output"] == b["output"],
@@ -87,4 +88,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
+    parser.add_argument("--next-pair", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
