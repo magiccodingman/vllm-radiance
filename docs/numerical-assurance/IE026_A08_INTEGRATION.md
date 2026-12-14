@@ -1539,3 +1539,15 @@ digest drift recurred in seven of eight cross-run frames while accepted
 IDs matched. Trace packed QKVZ, convolution/recurrent state, gated
 normalization, and local/reduced GDN output before selecting a replay.
 [Layer 28 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-boundary-28.json)
+
+The passive layer-28 GDN trace reproduced the preceding bracket and
+common boundary fingerprints. Attention inputs and A/B gates were
+exact. Packed QKV differed on rank 0 at focal row 0 and on rank 1 at
+rows 2 and 3. Z differed on rank 0 at row 3 and on rank 1 at row 1.
+Rank 1 had row-3 differences in convolution and recurrent output.
+Both ranks differed after gated normalization at row 3 and after
+the output reduction at row 3. These observations establish a packed
+projection difference before recurrence. They leave independent defects
+in subsequent stages untested. The next causal test is the existing
+guarded packed QKVZ replay scoped to layer 28.
+[Layer 28 GDN trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-gdn28.json)

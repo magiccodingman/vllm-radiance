@@ -7,8 +7,10 @@ import sys
 
 tail_predecessor = None
 trace_layer_28 = False
-if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28"):
-    trace_layer_28 = sys.argv[-2] == "--boundary-28"
+trace_gdn_28 = False
+if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28", "--gdn-28"):
+    trace_gdn_28 = sys.argv[-2] == "--gdn-28"
+    trace_layer_28 = trace_gdn_28 or sys.argv[-2] == "--boundary-28"
     tail_predecessor = Path(sys.argv[-1])
     del sys.argv[-2:]
 root = Path(sys.argv[1])
@@ -692,6 +694,10 @@ def assess_target_layers(root, verifier, packets):
         if not mlp26:
             stages = ("qkv", "a", "b", "conv", "recurrent", "z", "normalized") + stages
         sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in stages)
+    if trace_gdn_28:
+        sites += tuple(f"gdn28.{stage}" for stage in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
+        ))
     if trace_hc22:
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
