@@ -702,3 +702,18 @@ checks of the packed QKVZ projection, local output projection, and
 the MLP HyperConnection. The first two resemble previous projection
 families. Equal entry state and recurrence make a restore repair
 unjustified for this witness.
+
+The [combined layer-four GDN projection replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-four-replay.json)
+preserved the verified layer-three tuple and layer-four attention
+inputs. Exact-input replay of each rank's solo packed QKVZ made its
+effective projection, Z and gated normalization match. Local output
+projection drift persisted after that normalization matched, and a
+separate replay of the solo local contribution made the reduced
+attention output exact. The layer-four residual and injection then
+matched in all eight comparisons. Position 49 still differed at the
+MLP input and block output on both ranks, isolating an independent
+post-attention discrepancy. The paired verifier still sampled one
+token versus three solo, with unequal raw logits. Both off controls
+and all directly observed peer projection rows matched. For the next
+comparison bind the layer-four MLP HyperConnection's combine, norm,
+down projection, activation and up projection to this carried replay.

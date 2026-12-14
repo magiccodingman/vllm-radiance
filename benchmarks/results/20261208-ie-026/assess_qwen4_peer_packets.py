@@ -535,10 +535,16 @@ def assess_target_layers(root, verifier, packets):
         sites = sites[:projection_output] + (
             "qsa.out_local", "qsa.out_replayed", "qsa.out_reduced",
         ) + sites[projection_output:]
+    layer_four_replay = (root / "observer" / "target-gdn-four-replay").is_file()
     if (root / "observer" / "target-gdn-four").is_file():
         sites += ("layer4.input", "layer4.attention_input", "gdn4.qkv", "gdn4.a", "gdn4.b",
                   "gdn4.conv", "gdn4.recurrent", "gdn4.z", "gdn4.normalized", "gdn4.out_local",
                   "gdn4.out_reduced", "layer4.attention_result", "layer4.mlp_input", "layer4.mlp_result")
+    if layer_four_replay:
+        index = sites.index("gdn4.qkv")
+        sites = sites[:index] + ("gdn4.qkvz_raw", "gdn4.qkvz_replayed") + sites[index:]
+        index = sites.index("gdn4.out_reduced")
+        sites = sites[:index] + ("gdn4.out_replayed",) + sites[index:]
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -561,6 +567,12 @@ def assess_target_layers(root, verifier, packets):
             expected_sites |= {"qsa.out_peer_stock", "qsa.out_peer_replayed"}
             if row["sites"].get("qsa.out_peer_stock") != row["sites"].get("qsa.out_peer_replayed"):
                 raise ValueError("QSA output substitution modified a peer row")
+        if layer_four_replay and len(packet["owners"]) == 2:
+            for site in ("gdn4.qkvz", "gdn4.out"):
+                stock, replayed = site + "_peer_stock", site + "_peer_replayed"
+                expected_sites |= {stock, replayed}
+                if row["sites"].get(stock) != row["sites"].get(replayed):
+                    raise ValueError(f"Layer-four replay modified a peer row at {site}")
         if key in records or set(row["sites"]) != expected_sites:
             raise ValueError("Duplicate or incomplete target layer frame")
         if (row["owner"] != packet["owners"][row["slot"]]
@@ -638,7 +650,7 @@ def assess_target_layers(root, verifier, packets):
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if substitution:
-        if len(sys.argv) != 3 + qsa_substitution + qsa_out:
+        if len(sys.argv) != 3 + qsa_substitution + qsa_out + layer_four_replay:
             raise ValueError("Projection substitution requires the preserved stock run directories")
         baseline = Path(sys.argv[2])
         if not ((baseline / "off-before.json").read_bytes()
@@ -691,6 +703,18 @@ def assess_target_layers(root, verifier, packets):
             b"".join(path.read_bytes() for path in paths)).hexdigest()
         result["qsa_output_baseline_exact"] = True
         result["qsa_output_peer_local_rows_unchanged"] = True
+    if layer_four_replay:
+        baseline = Path(sys.argv[5])
+        paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
+        for prior, row in baseline_pairs(baseline, paths):
+            for site in ("layer4.input", "layer4.attention_input", "exit.03.residual",
+                         "exit.03.block", "exit.03.injection"):
+                if row["sites"][site] != prior["sites"][site]:
+                    raise ValueError(f"Layer-four replay changed its upstream baseline at {site}")
+        result["gdn_four_baseline_run"] = baseline.name
+        result["gdn_four_baseline_bundle_sha256"] = sha256(
+            b"".join(path.read_bytes() for path in paths)).hexdigest()
+        result["gdn_four_peer_rows_unchanged"] = True
     if sweep:
         result["exit_layers_compared"] = sweep_limit
     if substitution:

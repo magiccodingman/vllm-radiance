@@ -5,10 +5,12 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--substitution", "--qsa-output", "--gdn-four"}:
+if len(flags) != len(set(flags)) or set(flags) - {"--substitution", "--qsa-output", "--gdn-four", "--gdn-four-replay"}:
     raise SystemExit("unexpected row-parallel projection trace mode")
 substitution = "--substitution" in flags
 qsa_output = "--qsa-output" in flags
+if "--gdn-four-replay" in flags and "--gdn-four" not in flags:
+    raise SystemExit("--gdn-four-replay requires --gdn-four")
 if qsa_output and not substitution:
     raise SystemExit("--qsa-output requires the carried GDN substitution")
 raw = source.read_bytes()
@@ -83,6 +85,16 @@ if "--gdn-four" in flags:
         if trace_gdn_four:
             observe_target_layer("gdn4.out_reduced", output)
 """
+if "--gdn-four-replay" in flags:
+    anchor = '            observe_target_layer("gdn4.out_local", output_parallel)\n'
+    new = new.replace(anchor, anchor + """            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_target_projection
+
+            output_parallel = substitute_target_projection(
+                input_parallel, output_parallel, site="gdn4.out", rank=self.tp_rank,
+                marker="target-gdn-four-replay",
+            )
+            observe_target_layer("gdn4.out_replayed", output_parallel)
+""")
 if code.count(old) != 1:
     raise SystemExit("row-parallel projection trace anchor mismatch")
 code = code.replace(old, new)

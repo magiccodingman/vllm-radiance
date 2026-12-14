@@ -4,9 +4,13 @@ import sys
 from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
-layer_four = sys.argv[3:] == ["--layer-four"]
-if sys.argv[3:] and not layer_four:
-    raise SystemExit("expected --layer-four")
+flags = sys.argv[3:]
+if len(flags) != len(set(flags)) or set(flags) - {"--layer-four", "--layer-four-replay"}:
+    raise SystemExit("unexpected GDN trace mode")
+layer_four = "--layer-four" in flags
+layer_four_replay = "--layer-four-replay" in flags
+if layer_four_replay and not layer_four:
+    raise SystemExit("--layer-four-replay requires --layer-four")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "4f176b721732104b62caed1610184ad433d7974172414fd723ad28c25a8223df":
     raise SystemExit("unexpected Qwen GDN diagnostic source")
@@ -61,6 +65,22 @@ for old, new in anchors.items():
         )
         new = new.replace('observe_target_layer("gdn.', 'observe_target_layer(site_prefix + "')
     code = code.replace(old, new)
+if layer_four_replay:
+    anchor = "            projected_states_ba, _ = self.in_proj_ba(hidden_states)\n"
+    if code.count(anchor) != 1:
+        raise SystemExit("unexpected ROCm packed QKVZ projection anchor")
+    code = code.replace(anchor, """            if self.prefix.endswith(".layers.4.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    observe_target_layer, substitute_target_projection,
+                )
+
+                observe_target_layer("gdn4.qkvz_raw", projected_states_qkvz)
+                projected_states_qkvz = substitute_target_projection(
+                    hidden_states, projected_states_qkvz, site="gdn4.qkvz", rank=self.tp_rank,
+                    marker="target-gdn-four-replay",
+                )
+                observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)
+""" + anchor)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
     stream.write(code)
