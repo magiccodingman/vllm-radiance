@@ -108,6 +108,25 @@ class ResidentPanelTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "did not drain"):
             module._activate_resident_panel("NONE", 0)
 
+    def test_stock_replay_requires_an_exclusive_layer30_panel(self):
+        directory = self.publish(1)
+        required = {
+            "target-resident-layer29-boundary",
+            "target-resident-exit30-after-gdn29",
+            "target-gdn29-qkvz-replay",
+            "target-resident-layer30-boundary",
+            "target-gdn30-projection-only",
+            "target-gdn30-qkvz-replay",
+        }
+        for name in required:
+            (directory / name).touch()
+        self.workers[0]._activate_resident_panel("NONE", 0)
+        self.assertTrue(self.workers[0].captures_layer30_boundary())
+        (directory / "target-gdn30-direct-linear").touch()
+        with self.assertRaisesRegex(ValueError, "exclusive matched QKV panel"):
+            self.workers[1]._activate_resident_panel("NONE", 1)
+        self.assertFalse((directory / "resident-rank-1.json").exists())
+
     def test_module_global_writes_are_accounted_for(self):
         module = self.workers[0]
         declared = {name for node in ast.walk(ast.parse(SOURCE.read_text()))
