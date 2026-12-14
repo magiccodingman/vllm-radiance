@@ -16,6 +16,9 @@ if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28", "--
 root = Path(sys.argv[1])
 late_resident_exits = (root / "observer" / "target-resident-exits-28-30").is_file()
 trace_layer29 = (root / "observer" / "target-resident-layer29-boundary").is_file()
+trace_gdn29 = (root / "observer" / "target-gdn29-passive").is_file()
+if trace_gdn29 and not trace_layer29:
+    raise ValueError("Passive GDN 29 trace requires the archived layer-29 boundary")
 if trace_layer29 and not late_resident_exits:
     raise ValueError("Layer 29 boundary requires the resident late-exit panel")
 if late_resident_exits and not trace_gdn_28:
@@ -710,6 +713,10 @@ def assess_target_layers(root, verifier, packets):
         sites += tuple(f"gdn28.{stage}" for stage in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))
+    gdn29_sites = tuple(f"gdn29.{stage}" for stage in (
+        "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",
+    )) if trace_gdn29 else ()
+    sites += gdn29_sites
     if trace_hc22:
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
@@ -788,6 +795,9 @@ def assess_target_layers(root, verifier, packets):
         comparisons.append(dict(
             rank=case["rank"], solo_step=case["solo_step"], peer_step=case["peer_step"],
             first_differing_site=next((site for site in sites if not all(row_exact[site])), None),
+            **({"gdn29_first_differing_stage": next(
+                (site for site in gdn29_sites if not all(row_exact[site])), None
+            )} if trace_gdn29 else {}),
             **(
                 {
                     "first_differing_exit": next(
