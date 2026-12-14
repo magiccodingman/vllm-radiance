@@ -14,6 +14,36 @@ from assess_qwen38_attention_substitution import (
 )
 from assess_qwen38_attention_trace import compare
 from check_qwen38_control_fidelity import assess_toggle, qualify_layer7_control
+from stage_qwen38_attention_trace import stage_batched_verifier
+
+
+class PagedFamilyStageTests(unittest.TestCase):
+    SOURCE = (
+        "def observer():\n"
+        "    try:\n"
+        "        with stack:\n"
+        "            yield\n"
+        "    finally:\n"
+        "        ACTIVE.reset(handle)\n"
+    )
+
+    def test_heldout_binding_is_focal_and_preserves_archived_route(self):
+        archived = stage_batched_verifier(self.SOURCE)
+        heldout = stage_batched_verifier(self.SOURCE, heldout_layers=(35, 39))
+        compile(heldout, "<held-out verifier>", "exec")
+        self.assertIn('14 in frame["positions"]', archived)
+        self.assertIn("return result.reshape_as(output)", archived)
+        self.assertIn("intervene = step == 1", heldout)
+        self.assertIn("indices != [0, 1, 2, 3]", heldout)
+        self.assertIn("full_layers = (35, 39)", heldout)
+        self.assertIn("replacement[0].copy_", heldout)
+        self.assertIn("torch.equal(replacement[1:], output[1:])", heldout)
+        self.assertNotIn('frame["states"]', heldout)
+
+    def test_heldout_rejects_invalid_layer_sets(self):
+        for layers in ((31,), (36,), (39, 35), (35, 35), (67,)):
+            with self.subTest(layers=layers), self.assertRaisesRegex(ValueError, "layer inventory"):
+                stage_batched_verifier(self.SOURCE, heldout_layers=layers)
 
 
 class AttentionTraceGateTests(unittest.TestCase):

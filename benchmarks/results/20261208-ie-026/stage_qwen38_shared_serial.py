@@ -16,6 +16,10 @@ COHORTS = (
     (16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30, 32, 33, 34),
     (16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30, 32, 33, 34, 36, 37, 38),
 )
+TAIL_COHORT = COHORTS[-1] + (
+    40, 41, 42, 44, 45, 46, 48, 49, 50, 52, 53, 54, 56, 57, 58, 60, 61, 62,
+)
+CHECKPOINT_CONFIG = "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc"
 OBSERVER = "0fc69afc064925470126f7681190d4be3f3a61cb820c77d4961d3419e9750819"
 
 
@@ -32,9 +36,11 @@ def between(text, begin, end):
 
 
 def stage(candidate, observer, config=None, *, layers=(16, 17, 18)):
-    if layers not in COHORTS:
+    if layers not in COHORTS and layers != TAIL_COHORT:
         raise ValueError("unsupported held-out GDN cohort")
     if config is not None:
+        if layers == TAIL_COHORT:
+            pinned(config, CHECKPOINT_CONFIG)
         model = json.loads(config.read_bytes())
         descriptor = model.get("text_config", model)
         if any(descriptor["layer_types"][layer] != "linear_attention" for layer in layers):
