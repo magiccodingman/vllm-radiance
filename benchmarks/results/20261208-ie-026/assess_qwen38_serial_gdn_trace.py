@@ -56,7 +56,27 @@ def decoder_boundary(root, frozen, rank, summary):
 
 
 
-def grade(root, *, frozen=None):
+def focal_stages(root, rank, boundary):
+    receipts = [read(root / "capture" / mode / f"serial-gdn-stages-rank{rank}.json")
+                for mode in ("control", "mtp")]
+    position = boundary["context_position"]
+    if boundary["first_unequal_layer"] != 0 or any(
+        (frame["rank"], frame["step"], frame["position"]) != (rank, 1, position)
+        for frame in receipts
+    ):
+        raise ValueError("GDN focal row does not bind to the first unequal decoder boundary")
+    order = ("input", "gates", "conv_entry", "recurrent_entry",
+             "conv_output", "core", "conv_exit", "recurrent_exit")
+    left, right = (frame["stages"] for frame in receipts)
+    if any(set(frame) != set(order) for frame in (left, right)):
+        raise ValueError("missing serial GDN stage fingerprint")
+    return {key: left[key] == right[key] for key in order}
+
+
+
+def grade(root, *, frozen=None, include_gdn_stages=False):
+    if include_gdn_stages and frozen is None:
+        raise ValueError("stage attribution requires the frozen decoder trace")
     if (root / "exit-status.txt").read_text().strip() != "0" or (root / "watchdog-stop").exists():
         raise ValueError("guarded comparison did not pass")
     restored = read(root / "restored-stream.json")
@@ -79,7 +99,13 @@ def grade(root, *, frozen=None):
     ranks = [compare_rank(root, rank, shared, split) for rank in (0, 1)]
     if frozen is not None:
         for item in ranks:
-            item["decoder_boundary"] = decoder_boundary(root, frozen, item["rank"], item)
+            boundary = decoder_boundary(root, frozen, item["rank"], item)
+            item["decoder_boundary"] = boundary
+            if include_gdn_stages:
+                for mode in ("control", "mtp"):
+                    if read_frames(root, mode, item["rank"]) != read_frames(frozen, mode, item["rank"]):
+                        raise ValueError("focal observer changed the decoder layer trace")
+                item["gdn_stage_exact"] = focal_stages(root, item["rank"], boundary)
     return {"run": root.name, "first_wire_token_difference": split,
             "common_history_ranks": ranks, "restoration": restored}
 
@@ -88,4 +114,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--frozen", type=Path)
+    parser.add_argument("--include-gdn-stages", action="store_true")
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
