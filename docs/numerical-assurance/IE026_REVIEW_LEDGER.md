@@ -4527,3 +4527,9 @@ for the shared path. Enumerate the first remaining mismatch across all 64
 decoder layers and retain per-site admission and peer-row evidence. Any
 generalization needs its own observer-fidelity check because the earlier
 family observer changed an unmarked reference before reaching verification.
+
+The [layer-31 causal replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer31-paged-causal.json)
+restored exact decoder parity through layer 31, including its output
+projection, and preserved peer attention rows on both ranks. The first
+remaining mismatch moved to layer 32. The complete logits still differ.
+The original experimental endpoint passed restoration.
