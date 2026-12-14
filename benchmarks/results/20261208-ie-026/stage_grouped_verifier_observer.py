@@ -30,6 +30,10 @@ FEATURE_ANCHOR = """            if self.pcp_manager is not None:
                     draft_tokens, input_batch.idx_mapping, self.speculator.draft_logits
                 )
 """
+QUERY_ANCHOR = "            with self.draft_context():\n                draft_tokens = self.speculator.propose(\n"
+QUERY_HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import select_draft_query_rows
+            select_draft_query_rows(input_batch)
+"""
 FEATURE_HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_features
             observe_draft_features(input_batch, self.speculator, aux_hidden_states, draft_tokens)
 """
@@ -41,9 +45,11 @@ def stage(source):
     text = source.decode()
     if text.count(ANCHOR) != 1:
         raise ValueError("runner observation anchor moved")
-    if text.count(FEATURE_ANCHOR) != 1:
+    if text.count(FEATURE_ANCHOR) != 1 or text.count(QUERY_ANCHOR) != 1:
         raise ValueError("drafter feature observation anchor moved")
-    return text.replace(ANCHOR, ANCHOR + HOOK).replace(FEATURE_ANCHOR, FEATURE_HOOK + FEATURE_ANCHOR)
+    return (text.replace(ANCHOR, ANCHOR + HOOK)
+            .replace(FEATURE_ANCHOR, FEATURE_HOOK + FEATURE_ANCHOR)
+            .replace(QUERY_ANCHOR, QUERY_HOOK + QUERY_ANCHOR))
 
 
 def main():

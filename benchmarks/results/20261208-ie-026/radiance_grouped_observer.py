@@ -186,6 +186,7 @@ def _drain_packet_capture(root):
             f.write("\n")
     _drain_gdn_entries(root)
     drain_draft_features(root, key)
+    drain_draft_queries(root)
     _PACKET_DRAINED = True
 
 
@@ -437,5 +438,81 @@ def drain_draft_features(root, key):
         ]
         record["proposal_hmac"] = _token_hmac(key, tokens[index].tolist())
         with (root / f"draft-feature-rank-{record['rank']}-{index:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_QUERY_BATCH = None
+_DRAFT_QUERY_ENTRIES = []
+_DRAFT_QUERY_BUDGET = 4 * 1024**2
+_DRAFT_QUERY_BYTES = 0
+
+
+def select_draft_query_rows(batch):
+    global _DRAFT_QUERY_BATCH
+    _DRAFT_QUERY_BATCH = None
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory or not batch.has_prefill:
+        return
+    root = Path(directory)
+    if not (root / "draft-query-enabled").is_file() or not (root / "packet-enabled").is_file():
+        return
+    owners = len(batch.req_ids)
+    if not 1 <= owners <= 2 or batch.num_tokens != batch.num_tokens_after_padding:
+        return
+    selected = [
+        (slot, int(batch.prefill_len_np[slot]))
+        for slot in range(owners)
+        if (batch.is_prefilling_np[slot] and batch.num_computed_prefill_tokens_np[slot] == 0
+            and batch.prefill_len_np[slot] in (49, 58)
+            and int(batch.num_scheduled_tokens[slot]) == int(batch.prefill_len_np[slot]))
+    ]
+    if selected:
+        _DRAFT_QUERY_BATCH = (tuple(batch.req_ids), selected)
+
+
+def observe_draft_query(speculator, mode, model_output, candidate_ids, scores):
+    """Retain per-request query operands and outputs for a separate drain."""
+    global _DRAFT_QUERY_BYTES
+    if _DRAFT_QUERY_BATCH is None:
+        return
+    owners, selected = _DRAFT_QUERY_BATCH
+    width = speculator.num_query_per_req
+    if (mode != "NONE" or not 1 <= width <= 8 or len(model_output) != len(owners) * width
+            or candidate_ids.shape != scores.shape or candidate_ids.shape[:2] != (len(owners), 3)):
+        raise ValueError("unexpected first-draft query geometry")
+    from torch.distributed import get_rank
+
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+    for slot, prompt_tokens in selected:
+        start, end = slot * width, (slot + 1) * width
+        views = dict(input_ids=speculator.input_buffers.input_ids[start:end],
+                     positions=speculator.input_buffers.positions[start:end],
+                     output=model_output[start:end], candidate_ids=candidate_ids[slot],
+                     scores=scores[slot])
+        size = sum(t.numel() * t.element_size() for t in views.values())
+        if (len(_DRAFT_QUERY_ENTRIES) >= _DRAFT_FEATURE_LIMIT
+                or _DRAFT_QUERY_BYTES + size > _DRAFT_QUERY_BUDGET):
+            raise ValueError("first-draft query snapshots exceed their bound")
+        _DRAFT_QUERY_BYTES += size
+        record = dict(rank=get_rank(), index=len(_DRAFT_QUERY_ENTRIES), prompt_tokens=prompt_tokens,
+                      owners=len(owners), slot=slot,
+                      owner=hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest())
+        _DRAFT_QUERY_ENTRIES.append((record, {k: v.clone() for k, v in views.items()}))
+
+
+def drain_draft_queries(root):
+    if not _DRAFT_QUERY_ENTRIES:
+        return
+    import torch
+
+    for record, views in _DRAFT_QUERY_ENTRIES:
+        record["hashes"] = {
+            name: hashlib.sha256(tensor.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+            for name, tensor in views.items()
+        }
+        with (root / f"draft-query-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
