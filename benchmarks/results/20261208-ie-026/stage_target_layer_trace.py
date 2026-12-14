@@ -24,7 +24,10 @@ parser.add_argument("--layer-twenty-boundary", action="store_true")
 parser.add_argument("--post-layer-twenty-tail", action="store_true")
 parser.add_argument("--layer-twenty-one-boundary", action="store_true")
 parser.add_argument("--post-layer-twenty-one-tail", action="store_true")
+parser.add_argument("--layer-twenty-two-boundary", action="store_true")
 args = parser.parse_args()
+if args.layer_twenty_two_boundary and not args.post_layer_twenty_one_tail:
+    parser.error("--layer-twenty-two-boundary requires --post-layer-twenty-one-tail")
 if args.post_layer_twenty_one_tail and not args.layer_twenty_one_boundary:
     parser.error("--post-layer-twenty-one-tail requires --layer-twenty-one-boundary")
 if args.layer_twenty_one_boundary and not args.post_layer_twenty_tail:
@@ -202,7 +205,8 @@ if qsa_three or args.gdn_four or args.gdn_thirteen or args.post_norm_boundary:
             "        mlp_hc = self.mlp_hyper_connection\n",
             "        if self.use_sequence_parallel:\n            # MoE",
         ):
-            trace += "        if self.layer_idx == 21:\n" + insert.replace("layer3.", "layer21.")
+            layer = 22 if args.layer_twenty_two_boundary else 21
+            trace += f"        if self.layer_idx == {layer}:\n" + insert.replace("layer3.", f"layer{layer}.")
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

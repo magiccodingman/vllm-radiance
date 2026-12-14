@@ -632,10 +632,12 @@ def assess_target_layers(root, verifier, packets):
             "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",
             "layer20.attention_result", "layer20.mlp_input",
         )
+    gdn_layer = 22 if (root / "observer" / "target-layer-22-boundary").is_file() else 21
     if trace_21_boundary:
-        sites += ("layer21.attention_input", "layer21.attention_result", "layer21.mlp_input")
+        sites += tuple(f"layer{gdn_layer}.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
     if trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file():
-        gdn_layer = 21 if trace_21_boundary else 20
+        if not trace_21_boundary:
+            gdn_layer = 20
         sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))

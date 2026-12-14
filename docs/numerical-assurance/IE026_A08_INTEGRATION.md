@@ -1277,3 +1277,16 @@ row 3 differed. Raw verifier logits remain unequal. The next
 discriminator is the attention-to-MLP boundary and the GDN stages
 inside layer 22, using the same bounded capture strategy.
 See [the post-layer-21 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-tail.json).
+
+The layer-22 GDN trace kept all admitted replays and reproduced the
+preceding wire bracket byte for byte. The first measured difference
+was already present in the attention input on focal row 2 on both
+ranks. This checkpoint uses linear attention at layer 22 and PLE only
+at layer 2. The next causal trace should target the layer-22 attention
+HyperConnection before applying a GDN substitution. Row 3 attention
+input matched while rank 0 QKV differed on that row. Rank 1 local output
+projection also differed on rows 0–1 after matching normalized rows.
+Those are additional projection leads, with identical-row evidence
+only. The current whole-focal-packet substitution guard would reject
+the unequal layer-22 QKVZ input. Raw verifier logits remain unequal.
+See [the layer-22 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22.json).
