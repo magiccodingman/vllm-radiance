@@ -4860,3 +4860,12 @@ changes the serial execution path, so the shift does not by itself
 establish a repair for ordinary serving. Raw logits still differ.
 The guarded run exited successfully, the original experimental endpoint
 passed restoration, and the lease was independently released.
+
+The [replay through layer 34](../../benchmarks/results/20261208-ie-026/qwen38-gdn34-frontier.json)
+matched every captured stage at layers 33 and 34 for both focal rows
+and both ranks, including convolution history and recurrent state. The
+first unequal decoder layer is now 35, the next full-attention block.
+Raw logits remain unequal. The result supports extending the existing
+paged-attention comparison to later blocks with the same operand and
+rank guards. The run exited cleanly, the original experimental service
+passed restoration checks, and the lease was released.
