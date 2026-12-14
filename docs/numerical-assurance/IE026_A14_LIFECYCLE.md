@@ -320,3 +320,20 @@ container image identity, HTTP health, completed streaming response
 and lease release were independently verified. The restoration span
 was 89.07 seconds, including stopping the research container.
 [Live negative-control receipt](../../benchmarks/results/20261214-ie026-a14/resident-wire-rejection-recovery.json)
+
+### Orphan recovery retains exclusive ownership
+
+A bounded live fault test used a healthy eager research endpoint with
+no active panel. It killed only its own wrapper at the post-smoke
+fault gate. The lease-retaining watchdog identified the missing
+process, rejected a competing acquisition during recovery, stopped
+the research container, and restored the exact original experimental
+image. The guardian's 125 receipt recorded interrupted execution.
+The restored endpoint independently passed HTTP health and a complete
+streaming response, and the lease was reacquirable afterward.
+Restoration took 88.63 seconds after orphan detection. A CPU fault
+fixture also checks live process identity and lease ownership through
+recovery. The test did not inject a host reboot, Docker daemon failure,
+or in-flight request cancellation.
+[Live orphan-recovery receipt](../../benchmarks/results/20261214-ie026-a14/resident-wrapper-death-recovery.json)
+· [Pinned wrapper stager](../../benchmarks/results/20261214-ie026-a14/stage_recovery_wrapper.py)
