@@ -528,6 +528,7 @@ def assess_target_layers(root, verifier, packets):
     post_24 = (root / "observer" / "target-post-layer-twenty-four-tail").is_file()
     trace_25 = (root / "observer" / "target-layer-25-boundary").is_file()
     trace_26 = (root / "observer" / "target-layer-26-boundary").is_file()
+    mlp26 = (root / "observer" / "target-layer-26-mlp").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -574,6 +575,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 25}
         if trace_26:
             tail_layers = {13, 26, 28}
+        if mlp26:
+            tail_layers = {13, 26}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -639,8 +642,8 @@ def assess_target_layers(root, verifier, packets):
             "gdn18.conv", "gdn18.recurrent", "gdn18.z", "gdn18.normalized",
         )
     mlp21 = (root / "observer" / "target-layer-21-mlp").is_file()
-    mlp_layer = 21 if mlp21 else 18
-    trace_mlp = not (root / "observer" / "target-post-layer-twenty-one-tail").is_file()
+    mlp_layer = 26 if mlp26 else 21 if mlp21 else 18
+    trace_mlp = mlp26 or not (root / "observer" / "target-post-layer-twenty-one-tail").is_file()
     if trace_mlp and (mlp21 or (root / "observer" / "target-layer-eighteen-mlp").is_file()):
         sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
             "experts_input", "router_logits", "shared_output", "experts_output",
@@ -671,9 +674,10 @@ def assess_target_layers(root, verifier, packets):
             gdn_layer = 24
         elif not trace_21_boundary:
             gdn_layer = 20
-        sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in (
-            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
-        ))
+        stages = ("out_local", "out_reduced")
+        if not mlp26:
+            stages = ("qkv", "a", "b", "conv", "recurrent", "z", "normalized") + stages
+        sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in stages)
     if trace_hc22:
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
@@ -1028,6 +1032,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("25.linear_attn.qkvz")
     if (root / "observer" / "target-gdn26-qkvz-replay").is_file():
         expected.add("26.linear_attn.qkvz")
+    if (root / "observer" / "target-gdn26-out-replay").is_file():
+        expected.add("26.linear_attn.out_proj.out")
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:

@@ -1484,3 +1484,19 @@ and raw verifier logits remained unequal. The next check should
 pair local output replay with a passive split expert trace, while
 retaining the exact layer-26 MLP input control.
 See [the layer-26 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-qkvz-replay.json).
+
+With layer-26 packed QKVZ replay carried, the local BF16 K2048/N2048
+output projection reproduced stock M4/M8 differences on rows 0, 1,
+and 3 on rank 0 and rows 1 and 3 on rank 1, despite byte-identical
+focal inputs. Replay matched solo and preserved peer outputs, clearing
+the reduced attention difference. The simultaneous passive split
+expert trace showed identical MLP input, router logits, routed
+output before combination, and scalar shared gate. On rank 0, row 1
+first differed at the shared gate/up output and remained different
+through the shared down and combined expert outputs. The combined
+block differed on both ranks. This repeats the layer-18/21
+shared gate/up signature. All three wire files matched the QKVZ-only
+predecessor byte for byte, and raw verifier logits still differed.
+A guarded layer-26 shared gate/up replay can test the same family
+alongside the established layer-18 and layer-21 interventions.
+See [the output replay and MLP trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-out-mlp-split.json).

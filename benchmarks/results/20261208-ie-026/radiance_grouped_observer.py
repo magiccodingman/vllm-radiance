@@ -1014,6 +1014,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
         return
+    if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (
+        Path(directory) / "target-layer-26-mlp"
+    ).is_file():
+        return
     if (site.startswith("gdn18.") or site == "layer18.attention_input") and (
         Path(directory) / "target-omit-carried-gdn18-trace"
     ).is_file():
@@ -1134,7 +1138,7 @@ def substitute_gdn_projection(inputs, output):
 
 def replay_shared_gate_up(layer, inputs, output):
     packet = _ACTIVE_PACKET
-    if packet is None or layer not in (18, 21):
+    if packet is None or layer not in (18, 21, 26):
         return output
     return substitute_target_projection(
         inputs, output, site=f"{layer}.mlp.shared_expert.gate_up", rank=packet["rank"],
@@ -1157,6 +1161,7 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("23.self_attn.o_proj", "out"): "target-qsa23-out-replay",
     ("25.linear_attn", "qkvz"): "target-gdn25-qkvz-replay",
     ("26.linear_attn", "qkvz"): "target-gdn26-qkvz-replay",
+    ("26.linear_attn.out_proj", "out"): "target-gdn26-out-replay",
 }
 
 
