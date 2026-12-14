@@ -8,15 +8,15 @@ from assess_qwen38_decoder_prefix import normalized_frame, read_frames
 from assess_qwen38_holdout_decoder import compare, require
 from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
 from assess_qwen38_native_verifier import load_steps
-from stage_qwen38_gdn_attention_sweep import ATTENTION, SWEEP
+from stage_qwen38_gdn_attention_sweep import ATTENTION, gdn_layers_for
 
 
 def read(path):
     return json.loads(path.read_bytes())
 
 
-def grade(root, frozen, *, include_frontier=False):
-    gdn_layers = (*SWEEP, 32) if include_frontier else SWEEP
+def grade(root, frozen, *, frontier_end=31):
+    gdn_layers = gdn_layers_for(frontier_end)
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     restored = read(root / "restored-stream.json")
@@ -98,5 +98,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
-    parser.add_argument("--include-frontier", action="store_true")
+    frontier = parser.add_mutually_exclusive_group()
+    frontier.add_argument("--include-frontier", dest="frontier_end", action="store_const", const=32)
+    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34))
+    parser.set_defaults(frontier_end=31)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

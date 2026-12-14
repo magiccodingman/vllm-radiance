@@ -61,11 +61,17 @@ APPLY = '''
 '''
 
 
-def stage(raw, role, *, include_frontier=False):
+def gdn_layers_for(frontier_end):
+    if frontier_end not in (31, 32, 34):
+        raise ValueError("unsupported GDN frontier")
+    return (*SWEEP, *range(32, frontier_end + 1))
+
+
+def stage(raw, role, *, frontier_end=31):
     if sha256(raw).hexdigest() != SOURCES[role]:
         raise ValueError("verified attention-family source drift")
     source = raw.decode()
-    gdn_layers = (*SWEEP, 32) if include_frontier else SWEEP
+    gdn_layers = gdn_layers_for(frontier_end)
     if role == "gdn":
         anchor = 'frame["layer"] in (12, 13, 14) and frame["positions"] == [13]'
         if source.count(anchor) != 2:
@@ -107,7 +113,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("role", choices=SOURCES)
-    parser.add_argument("--include-frontier", action="store_true",
-                        help="Capture the next GDN block at layer 32 for both focal rows")
+    frontier = parser.add_mutually_exclusive_group()
+    frontier.add_argument("--include-frontier", dest="frontier_end", action="store_const", const=32)
+    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34))
+    parser.set_defaults(frontier_end=31)
     args = parser.parse_args()
-    print(stage(args.source.read_bytes(), args.role, include_frontier=args.include_frontier), end="")
+    print(stage(args.source.read_bytes(), args.role, frontier_end=args.frontier_end), end="")
