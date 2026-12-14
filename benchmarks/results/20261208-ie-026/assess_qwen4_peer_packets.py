@@ -50,7 +50,10 @@ for name, wire in zip(('on', 'off-after'), wires[1:], strict=True):
     }
 def assess_gdn(root, packets):
     files = sorted((root / "observer").glob("gdn-rank-*-step-*.json"))
+    layer_index = 2 if (root / "observer" / "target-gdn-two").is_file() else 0
     if not files:
+        if layer_index == 2:
+            raise ValueError("Missing required layer-two GDN state captures")
         return None
     from itertools import product
 
@@ -63,7 +66,7 @@ def assess_gdn(root, packets):
         packet = packets[rank][step]
         key = rank, step
         owner_slots = state.get("owner_slots", list(range(state["owners"])))
-        if (key in records or state["layer"] != 0 or state["query_starts"] != packet["query_starts"]
+        if (key in records or state["layer"] != layer_index or state["query_starts"] != packet["query_starts"]
                 or state["owners"] != len(packet["owners"])
                 or len(owner_slots) != len(state["states"]) or len(set(owner_slots)) != len(owner_slots)
                 or any(not 0 <= slot < state["owners"] for slot in owner_slots)):
@@ -106,7 +109,7 @@ def assess_gdn(root, packets):
                     convolution_equal=a[2]["convolution_sha256"] == b[2]["convolution_sha256"],
                     recurrent_equal=a[2]["recurrent_sha256"] == b[2]["recurrent_sha256"],
                 ))
-    return dict(steps=len(records) // 2, matches=matches,
+    return dict(layer=layer_index, steps=len(records) // 2, matches=matches,
                 storage_extent_recorded=all("history_tokens" in row for row in records.values()),
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
@@ -495,6 +498,11 @@ def assess_target_layers(root, verifier, packets):
                  "pre_mix_injection", "attention_residual", "attention_input",
                  "attention_injection", "attention_result", "mlp_input", "mlp_injection",
                  "mlp_residual", "mlp_result")
+    if (root / "observer" / "target-gdn-two").is_file():
+        attention_return = sites.index("attention_result")
+        gdn_sites = ("gdn.qkv", "gdn.a", "gdn.b", "gdn.conv",
+                     "gdn.recurrent", "gdn.z", "gdn.normalized")
+        sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     if sweep:
         sites += tuple(
             f"exit.{layer:02d}.{name}"

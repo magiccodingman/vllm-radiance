@@ -1,0 +1,50 @@
+"""Add deferred layer-two captures to the pinned stock Triton GDN diagnostic."""
+import hashlib
+import sys
+from pathlib import Path
+
+source, output = map(Path, sys.argv[1:])
+raw = source.read_bytes()
+if hashlib.sha256(raw).hexdigest() != "4f176b721732104b62caed1610184ad433d7974172414fd723ad28c25a8223df":
+    raise SystemExit("unexpected Qwen GDN diagnostic source")
+code = raw.decode()
+anchors = {
+    "        core_attn_out = self.norm(core_attn_out, z)\n": """        if self.prefix.endswith(".layers.2.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("gdn.recurrent", core_attn_out)
+            observe_target_layer("gdn.z", z)
+        core_attn_out = self.norm(core_attn_out, z)
+        if self.prefix.endswith(".layers.2.linear_attn"):
+            observe_target_layer("gdn.normalized", core_attn_out)
+""",
+    "        a = a[:num_actual_tokens]\n\n        # 1. Convolution sequence transformation\n": """        a = a[:num_actual_tokens]
+
+        trace_pure_spec = (
+            self.prefix.endswith(".layers.2.linear_attn")
+            and num_actual_tokens == mixed_qkv.shape[0]
+            and spec_sequence_masks is not None
+            and attn_metadata.num_prefills == attn_metadata.num_decodes == 0
+        )
+        if trace_pure_spec:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("gdn.qkv", mixed_qkv)
+            observe_target_layer("gdn.a", a)
+            observe_target_layer("gdn.b", b)
+
+        # 1. Convolution sequence transformation
+""",
+    "        # 1.2: Process the remaining part\n": """        if trace_pure_spec:
+            observe_target_layer("gdn.conv", mixed_qkv_spec)
+
+        # 1.2: Process the remaining part
+""",
+}
+for old, new in anchors.items():
+    if code.count(old) != 1:
+        raise SystemExit(f"GDN trace anchor mismatch: {old!r}")
+    code = code.replace(old, new)
+compile(code, str(output), "exec")
+with output.open("x") as stream:
+    stream.write(code)

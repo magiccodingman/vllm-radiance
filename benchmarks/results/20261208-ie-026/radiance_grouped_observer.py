@@ -274,12 +274,15 @@ def _prepare_gdn_entries(conv, recurrent):
 
 
 def observe_gdn_entry(layer, metadata, conv, recurrent):
-    """Snapshot the layer-0 stock Triton reads for one recorded pure packet."""
+    """Snapshot one selected layer’s stock Triton reads for a recorded pure packet."""
     global _STATE_ARENA
     directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-    if not directory or not layer.prefix.endswith(".layers.0.linear_attn"):
+    if not directory:
         return
     root = Path(directory)
+    layer_index = 2 if (root / "target-gdn-two").is_file() else 0
+    if not layer.prefix.endswith(f".layers.{layer_index}.linear_attn"):
+        return
     if not (root / "gdn-entry-enabled").is_file():
         return
     if layer.gdn_decode_kernel != "triton":
@@ -310,7 +313,7 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
             or starts is None or starts.numel() < owners + 1):
         raise ValueError("unsupported live GDN verifier metadata")
     if _STATE_ENTRIES and _STATE_ENTRIES[-1][0]["step"] == packet["step"]:
-        raise ValueError("layer-0 GDN entry reached twice in one verifier packet")
+        raise ValueError("Selected GDN entry reached twice in one verifier packet")
 
     import torch
 
@@ -328,7 +331,7 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
                        out=_STATE_ARENA[1][ordinal])
     _STATE_ENTRIES.append((
         dict(step=packet["step"], rank=packet["rank"], owners=owners, owner_slots=[focal],
-             focal_computed=focal_computed, layer=0,
+             focal_computed=focal_computed, layer=layer_index,
              kernel_width=layer.conv1d.weight.size(-1), conv_slots=conv.shape[0],
              recurrent_slots=recurrent.shape[0]),
         indices.clone(), accepted.clone(), starts[:owners + 1].clone(),

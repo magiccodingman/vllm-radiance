@@ -558,3 +558,18 @@ matched entry-state result was measured at layer zero. Check layer
 two's own carried convolution and recurrent state and trace its
 projection, recurrence, gated norm and output projection before
 selecting a repair.
+
+The [layer-two GDN trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-two.json)
+found exact initial convolution history and recurrent state across
+all eight comparisons. Packed QKV differed at position 51 on rank 0
+and at 50–51 on rank 1. Only rank 1 retained any difference after
+convolution and recurrence, at position 52. Gating inputs and all
+four final gated-normalization rows matched on both ranks. The output
+projection then returned a different position-51 row on both ranks.
+The full response and draft-counter bracket passed. This identifies
+two distinct differences in the measured path. The QKV differences
+disappeared at the measured normalized boundary, while the position-51
+mismatch appeared after that exact boundary. Compare rank-local output
+projection contributions and the tensor-parallel reduction before
+attributing the second difference to either. Qualify both projection
+families separately before attempting a combined repair.
