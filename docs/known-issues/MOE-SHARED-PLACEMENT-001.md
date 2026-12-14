@@ -400,3 +400,12 @@ combination now matches in all blocks, but the first independently
 different boundary is PLE output, in 33 of 34 blocks. The next
 isolated probe distinguishes lookup, projection, gate and convolution
 under the same frozen correction plan.
+
+A separate eager TP2 verifier witness exposed a recurring shared gate/up
+difference at layers 18, 21, and 26. At layer 26, the traced router, routed
+expert branch, scalar shared gate, and shared expert input were exact.
+Descriptor-scoped focal replay of the shared gate/up output cleared the
+layer-26 exit difference and preserved peer rows. Raw verifier logits still
+differed. This gate/up signature is distinct from the full-width TP1 down
+projection witness above.
+[TP2 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-shared-gate-up-replay.json)

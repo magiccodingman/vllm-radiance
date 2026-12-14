@@ -1500,3 +1500,13 @@ predecessor byte for byte, and raw verifier logits still differed.
 A guarded layer-26 shared gate/up replay can test the same family
 alongside the established layer-18 and layer-21 interventions.
 See [the output replay and MLP trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-out-mlp-split.json).
+
+Adding the descriptor-scoped layer-26 shared gate/up replay to the existing
+layer-18 and layer-21 replays removed the rank-0 focal row-1 difference at
+both paired steps. The focal inputs matched exactly, and the replay
+preserved peer rows. All six selected decoder exits (0, 1, 2, 3, 13, 26)
+matched on both ranks. Both probe-off wire digests matched the predecessor.
+The probe-on wire digest changed and sampled IDs still agreed between
+solo and peer execution. Raw target verifier logits still differed.
+The next discriminator is a bounded decoder exit sweep after layer 26.
+See [the shared gate/up replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-shared-gate-up-replay.json).

@@ -1034,6 +1034,8 @@ def assess_projection_family(root, packets, verifier):
         expected.add("26.linear_attn.qkvz")
     if (root / "observer" / "target-gdn26-out-replay").is_file():
         expected.add("26.linear_attn.out_proj.out")
+    if (root / "observer" / "target-layer26-shared-gate-up-replay").is_file():
+        expected.add("26.mlp.shared_expert.gate_up")
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:
