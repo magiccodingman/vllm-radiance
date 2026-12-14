@@ -133,3 +133,32 @@ surrogate for lifecycle checks and scope its coverage to observed
 dispatch and the repeated smoke. Exact Qwen4 operation-descriptor
 reproduction and independent numerical mechanism probes are still open.
 [Startup pair and evidence](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-startup-pair.json)
+
+## Warm-weight artifact comparison
+
+A second guarded TP2 pair changed only the artifact seed and order.
+The first arm received private byte-verified copies of the AITER and
+Triton namespaces from the earlier run. The second used a fresh empty
+artifact root. Both mounted the same checkpoint and used the pinned
+image on the same boot and PCI ranks. Other artifact namespaces were
+fresh in both arms. The copy manifest listed 1,356 files. A separate
+controlled corruption of a copied file was rejected by manifest
+verification. This is a scoped same-image/same-host reuse result.
+
+| Measurement | Retained AITER/Triton | Empty artifact root |
+|---|---:|---:|
+| Shard resident before startup | 87.042% | 87.057% |
+| Device-wide model NVMe reads through smoke | 13.12 MB | 0 |
+| Docker start to HTTP startup | 36.74 s | 83.33 s |
+| Loader shard timer | 0.13 s | 0.13 s |
+| Engine profile, cache creation and warmup | 2.84 s | 40.93 s |
+
+The difference is 46.59 seconds from Docker start to HTTP startup,
+including 38.09 seconds in the bundled engine stage. Both arms matched
+tokens, top-five logprobs and finish reason. The retained arm was faster
+despite slightly more model-device reads. The bracket does not separate
+AITER from Triton or count individual cache hits, and only one order
+was exercised. Cross-image, cross-driver and Qwen4 reuse have separate
+invalidation and equivalence gates. Do not use surrogate binaries as a
+seed for Qwen4.
+[Warm-weight artifact A/B receipt](../../benchmarks/results/20261214-ie026-a14/surrogate-qwen35-artifact-ab.json)

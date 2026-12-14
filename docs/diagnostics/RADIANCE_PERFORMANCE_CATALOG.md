@@ -1756,3 +1756,11 @@ seconds, and the selected 16-token smoke output and logprobs matched.
 The two caches warmed together. This is an observed startup scenario,
 with no independent attribution to storage, compilation or Qwen4.
 [Surrogate lifecycle receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#small-model-startup-pair)
+
+A warm-weight follow-up isolated the artifact seed. With about 87%
+weight-file residency in each arm, copying the verified AITER and Triton
+namespaces reduced observed HTTP startup from 83.33 to 36.74 seconds.
+The bundled engine phase fell from 40.93 to 2.84 seconds, the shard
+timer stayed 0.13 seconds, and the smoke wire remained exact. Evidence
+covers the surrogate's same image and host boot, with a single arm
+order. [Artifact A/B receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#warm-weight-artifact-comparison)

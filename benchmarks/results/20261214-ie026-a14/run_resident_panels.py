@@ -74,12 +74,12 @@ def verify_ack(observer, number):
             raise ValueError(f"wrong resident panel/rank acknowledgment: {data}")
 
 
-def run(root, predecessor, log):
+def run(root, predecessors, log):
     control = root / "observer"
     identity = control / "resident-panel"
     if identity.exists():
         raise ValueError("resident session already started")
-    for number in (1, 2):
+    for number, predecessor in enumerate(predecessors, start=1):
         observer = control / f"panel-{number}"
         panel = root / f"panel-{number}"
         panel.mkdir(exist_ok=False)
@@ -130,9 +130,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("predecessor", type=Path)
+    parser.add_argument("--second-predecessor", type=Path)
     args = parser.parse_args()
     with (args.root / "panel-timing.jsonl").open("x") as log:
-        run(args.root.resolve(), args.predecessor.resolve(), log)
+        first = args.predecessor.resolve()
+        second = args.second_predecessor.resolve() if args.second_predecessor else first
+        run(args.root.resolve(), (first, second), log)
 
 
 if __name__ == "__main__":

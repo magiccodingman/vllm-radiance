@@ -69,7 +69,7 @@ def main():
     identity = (args.root / "model-before.txt").read_text()
     if identity != (args.root / "model-after.txt").read_text():
         raise ValueError("model shard identity differed across boots")
-    print(json.dumps({
+    comparison = {
         "run": args.root.name,
         "model_device": args.model_device,
         "model_metadata_sha256": (args.root / "model-metadata.sha256").read_text().splitlines(),
@@ -77,7 +77,27 @@ def main():
         "observed_exact_output": True,
         "device_io_scope": "system-wide on model block device, through smoke",
         "arms": arms,
-    }, indent=2))
+    }
+    experiment = args.root / "artifact-ab.json"
+    if experiment.is_file():
+        descriptor = json.loads(experiment.read_text())
+        artifact_manifest = args.root / "artifact-manifest.sha256"
+        if hashlib.sha256(artifact_manifest.read_bytes()).hexdigest() != descriptor["manifest_sha256"]:
+            raise ValueError("artifact provenance digest mismatch")
+        retained, empty = arms
+        first = retained["cache_before"]["resident_fraction"]
+        second = empty["cache_before"]["resident_fraction"]
+        comparison["artifact_ab"] = {
+            "descriptor": descriptor,
+            "manifest_file_count": len(artifact_manifest.read_text().splitlines()),
+            "shard_residency_difference_fraction": abs(first - second),
+            "both_arms_at_least_85_percent_resident": min(first, second) >= 0.85,
+            "weight_residency_within_one_percentage_point": abs(first - second) <= 0.01,
+            "model_device_reads_zero_for_both": all(
+                arm["device_wide_io_delta"]["read_bytes"] == 0 for arm in arms
+            ),
+        }
+    print(json.dumps(comparison, indent=2))
 
 
 if __name__ == "__main__":

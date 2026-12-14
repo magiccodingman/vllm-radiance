@@ -11,10 +11,28 @@ test "$(readlink -f /dev/dri/by-path/pci-0000:03:00.0-render)" = /dev/dri/render
 test "$(readlink -f /dev/dri/by-path/pci-0000:06:00.0-render)" = /dev/dri/renderD129
 sudo -n sha256sum "$model/config.json" "$model/model.safetensors.index.json" >"$r/model-metadata.sha256"
 sudo -n stat -c '%d %i %s %Y %Z' "$shard" >"$r/model-before.txt"
-mkdir "$r/cache"
+if [[ -f "$r/artifact-ab.json" ]]; then
+  test -s "$r/artifact-manifest.sha256"
+  (
+    cd "$r/retained-artifacts"
+    test -z "$(find . ! -type d ! -type f -print -quit)"
+    diff -u <(cut -d ' ' -f3- "$r/artifact-manifest.sha256" | LC_ALL=C sort) \
+      <(find aiter triton -type f -print | LC_ALL=C sort)
+    sha256sum -c --quiet "$r/artifact-manifest.sha256"
+  )
+  test -d "$r/fresh-artifacts"
+  test -z "$(find "$r/fresh-artifacts" -mindepth 1 -maxdepth 1 -print -quit)"
+else
+  mkdir "$r/cache"
+fi
 for arm in first second; do
   dir="$r/$arm"
   mkdir "$dir"
+  cache="$r/cache"
+  if [[ -f "$r/artifact-ab.json" ]]; then
+    cache="$r/fresh-artifacts"
+    if [[ "$arm" == first ]]; then cache="$r/retained-artifacts"; fi
+  fi
   name="radiance-a14-${r##*/}-$arm"
   test ! -e "$r/watchdog-stop"
   test "$(sudo -n docker inspect -f '{{.State.Running}}' vllm-radiance)" = false
@@ -25,7 +43,7 @@ for arm in first second; do
   sudo -n docker run -d --name "$name" \
     --memory 44g --memory-swap 44g --cpus 4 --shm-size 24g \
     --device /dev/kfd --device /dev/dri/renderD128 --device /dev/dri/renderD129 \
-    -p 127.0.0.1:18746:8000 -v "$model:/model:ro" -v "$r/cache:/cache" \
+    -p 127.0.0.1:18746:8000 -v "$model:/model:ro" -v "$cache:/cache" \
     -e HF_HOME=/cache/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
     -e VLLM_CACHE_ROOT=/cache/vllm -e TRITON_CACHE_DIR=/cache/triton \
     -e AITER_JIT_DIR=/cache/aiter -e MAX_JOBS=2 -e ROCR_VISIBLE_DEVICES=0,1 \

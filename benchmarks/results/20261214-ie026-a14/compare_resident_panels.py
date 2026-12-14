@@ -30,7 +30,9 @@ def compare_files(previous, current, pattern, variable_fields):
 def compare(previous, panel, graded):
     baseline = previous / "observer"
     actual = panel / "observer"
-    if not graded["target_layers"]["tail_predecessor_off_wire_and_upstream_boundaries_exact"]:
+    checks = graded["target_layers"]
+    if not (checks.get("tail_predecessor_off_wire_and_upstream_boundaries_exact")
+            or checks.get("tail_predecessor_wire_and_common_boundaries_exact")):
         raise ValueError("panel did not pass the upstream boundary assessor")
     for wave in ("off-before", "on", "off-after"):
         if (previous / f"{wave}.json").read_bytes() != (panel / f"{wave}.json").read_bytes():
