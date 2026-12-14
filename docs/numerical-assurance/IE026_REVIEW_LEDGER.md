@@ -5140,3 +5140,18 @@ layer-30 MLP and exit snapshots in the baseline and measures normalization
 and attention return within the original cap. Capture failures now distinguish
 duplicate site registration from budget overflow and identify the rank,
 step, site and byte accounting in the worker log.
+
+The revised trial `ie026-a12-gdn30-norm-trim.joNCIYds` completed and drained both
+brackets. The independent [frontier assessment](../../benchmarks/results/20261208-ie-026/qwen4-layer30-normalization-frontier.json)
+matched the frozen probe-off bytes and the original rejected on-response hash.
+Across both ranks, both peer placements and both solo controls, all eight
+comparisons matched carried convolution history, recurrent state, QKV after
+replay, and all four normalized row hashes. Attention return and raw target
+logits differed in all eight comparisons. The next operation boundary is
+rank-local output projection versus TP reduction. These data do not establish
+which of those two operations introduces the first difference.
+
+The on wave completed in 8.59 seconds. The wrapper preserved the deliberate
+strict wire rejection with exit 1 after draining the capture. The target
+container exited, the original endpoint restored and passed streaming, and
+the lease was independently reacquired and released.
