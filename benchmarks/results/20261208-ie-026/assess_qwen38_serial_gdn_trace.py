@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from assess_qwen38_decoder_prefix import normalized_frame, read_frames
 from assess_qwen38_natural_oracle import first_difference, read
 from assess_qwen38_native_verifier import load_steps
 
@@ -36,7 +37,26 @@ def compare_rank(root, rank, shared, split):
                 [r["top_ids"][0] for r in left], [r["top_ids"][0] for r in right])}
 
 
-def grade(root):
+def decoder_boundary(root, frozen, rank, summary):
+    modes = ("control", "mtp")
+    for mode in modes:
+        if load_steps(root, mode, rank) != load_steps(frozen, mode, rank):
+            raise ValueError(f"{mode} rank {rank}: raw trace changed under decoder observer")
+    step = summary["first_hidden_difference"]
+    if step is None or not 0 <= step < 4:
+        raise ValueError("first hidden difference is outside the bounded decoder observer")
+    position = summary["init_position"] + step
+    left, right = (normalized_frame(read_frames(root, mode, rank)[step], position)
+                   for mode in modes)
+    if any(list(frame["layers"]) != list(range(64)) for frame in (left, right)):
+        raise ValueError("unexpected decoder layer inventory")
+    differences = [layer for layer in left["layers"] if left["layers"][layer] != right["layers"][layer]]
+    return {"context_position": position, "embedding_exact": left["embedding"] == right["embedding"],
+            "first_unequal_layer": next(iter(differences), None), "unequal_layers": len(differences)}
+
+
+
+def grade(root, *, frozen=None):
     if (root / "exit-status.txt").read_text().strip() != "0" or (root / "watchdog-stop").exists():
         raise ValueError("guarded comparison did not pass")
     restored = read(root / "restored-stream.json")
@@ -57,6 +77,9 @@ def grade(root):
     # The last common generated token is an input to scoring the divergent row.
     shared = len(ids[0]) - 1 if split is None else split
     ranks = [compare_rank(root, rank, shared, split) for rank in (0, 1)]
+    if frozen is not None:
+        for item in ranks:
+            item["decoder_boundary"] = decoder_boundary(root, frozen, item["rank"], item)
     return {"run": root.name, "first_wire_token_difference": split,
             "common_history_ranks": ranks, "restoration": restored}
 
@@ -64,4 +87,5 @@ def grade(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    print(json.dumps(grade(parser.parse_args().root), indent=2))
+    parser.add_argument("--frozen", type=Path)
+    print(json.dumps(grade(**vars(parser.parse_args())), indent=2))
