@@ -64,11 +64,25 @@ def evaluate(blob, checkpoint):
         weight = projection_weight(checkpoint, layer, 1)
         values, proofs = certify_tiled_fp64_bf16_projection(torch.cat(panels), weight)
         solo_output, mixed_output = values.split(4)
+        # A controlled sum with a fixed other-rank contribution. The archived
+        # activation belongs to rank 1, so reuse on rank 0 is synthetic.
+        other_weight = projection_weight(checkpoint, layer, 0)
+        other, other_proofs = certify_tiled_fp64_bf16_projection(panels[0], other_weight)
+        solo_sum = (other.float() + solo_output.float()).to(torch.bfloat16)
+        mixed_sum = (other.float() + mixed_output.float()).to(torch.bfloat16)
         responses[layer] = {
             "rank": 1, "weight_sha256": sha(weight),
             "reference_words": sum(row["words"] for row in proofs),
             "differing_words_by_row": [differing(a, b) for a, b in zip(solo_output, mixed_output, strict=True)],
             "max_abs_delta": float((solo_output.double() - mixed_output.double()).abs().max()),
+            "synthetic_other_rank": {
+                "weight_sha256": sha(other_weight),
+                "certified_words": sum(row["words"] for row in other_proofs),
+                "reduced_differing_words_by_row": [
+                    differing(a, b) for a, b in zip(solo_sum, mixed_sum, strict=True)
+                ],
+                "max_abs_delta": float((solo_sum.double() - mixed_sum.double()).abs().max()),
+            },
         }
     return {"fixture_sha256": FIXTURE_SHA256, "checkpoint": checkpoint.name,
             "source_activation_layer": 13, "normalized_differing_words": differing(*panels),
