@@ -11,7 +11,7 @@ SOURCE = "081386127f1d632416a213b67413fa8d8c6bd4811ff2d10ea21b92692d2036d9"
 
 
 CONTROL_OBSERVER = "5ec4a39b75c15df46a74f6d9f9b758ed78b987089a5f6687395be11d2fddd5af"
-COHORTS = ((0,), (0, 1, 2))
+COHORTS = ((0,), (0, 1, 2), (0, 1, 2, 4, 5, 6))
 
 
 def stage(raw, layers=(0,)):

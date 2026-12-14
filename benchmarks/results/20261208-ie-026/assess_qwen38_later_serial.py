@@ -4,8 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
+from assess_qwen38_decoder_prefix import normalized_frame, read_frames
 from assess_qwen38_holdout_decoder import compare, require
 from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
+from stage_qwen38_later_serial import COHORTS
 
 MODES = ("control", "mtp")
 
@@ -14,15 +16,17 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def grade(root, frozen, layers=(0,)):
-    require(layers in ((0,), (0, 1, 2)), "unknown later serial cohort")
+def grade(root, frozen, layers=(0,), *, serial_reference=None):
+    require(layers in COHORTS, "unknown later serial cohort")
+    serial_reference = frozen if serial_reference is None else serial_reference
     require((root / "exit-status.txt").read_text().strip() == "0"
             and not (root / "watchdog-stop").exists(), "guarded replay failed")
     stream = read(root / "restored-stream.json")
     require(stream["done"] and stream["finish_events"] == 1 and stream["content_chunks"] > 0,
             "experimental endpoint did not restore")
     for mode in MODES:
-        current, prior = (read(path / f"{mode}.json") for path in (root, frozen))
+        reference = frozen if mode == "mtp" else serial_reference
+        current, prior = (read(path / f"{mode}.json") for path in (root, reference))
         require(current.keys() == prior.keys()
                 and all(current[key] == prior[key] for key in prior if key != "arms"),
                 "wire metadata changed")
@@ -34,16 +38,37 @@ def grade(root, frozen, layers=(0,)):
             require(current == prior, "passive verifier wire changed")
 
     result = []
+    boundaries = []
+    missing = set()
     for rank in (0, 1):
         current = compare(root, 11, rank)["rows"]
-        prior = compare(frozen, 11, rank)["rows"]
+        prior = compare(frozen, 11, rank, serial_root=serial_reference)["rows"]
         require(current[:2] == prior[:2], "earlier serial intervention changed")
         for name in (f"rank{rank}.jsonl", f"layers-rank{rank}.jsonl",
                      f"heldout-paged-family-rank{rank}.json"):
             relative = Path("capture/mtp") / name
             require((root / relative).read_bytes() == (frozen / relative).read_bytes(),
                     "passive verifier trace changed")
+        control_frames = read_frames(root, "control", rank)
+        verifier_frames = read_frames(root, "mtp", rank)
+        for item in current[2:]:
+            pos = item["context_position"]
+            layer = item["first_unequal_layer"]
+            exact = None
+            if layer is not None:
+                left = normalized_frame(control_frames[item["output_offset"]], pos)["layers"][layer]
+                right = normalized_frame(verifier_frames[1], pos)["layers"][layer]
+                exact = [a == b for a, b in zip(left, right, strict=True)]
+            boundaries.append({**item, "rank": rank, "first_unequal_layer_outputs_exact": exact})
         for layer in layers:
+            if layer == 6:
+                relative = Path("capture/mtp") / f"gdn6-rank{rank}.jsonl"
+                if not (root / relative).exists() and not (frozen / relative).exists():
+                    control = rows(root, "control", rank, layer=layer)
+                    require(all(control[offset]["states"]["shared_serial_verify_applied"]
+                                for offset in (2, 3)), "serial layer-six route did not execute")
+                    missing.add(layer)
+                    continue
             serial, verifier = (rows(root, mode, rank, layer=layer) for mode in MODES)
             stock = rows(frozen, "mtp", rank, layer=layer)
             packet = verifier[1]
@@ -53,7 +78,10 @@ def grade(root, frozen, layers=(0,)):
                     "verifier recurrent write inventory changed")
             require(packet["rows"] == stock[1]["rows"]
                     and {key: value for key, value in packet["states"].items()
-                         if key != "later_packet_exit"} == stock[1]["states"],
+                         if key != "later_packet_exit"} == {
+                            key: value for key, value in stock[1]["states"].items()
+                            if key != "later_packet_exit"
+                        },
                     f"passive layer-{layer} verifier trace changed")
             for item in current[2:]:
                 pos = item["context_position"]
@@ -87,7 +115,8 @@ def grade(root, frozen, layers=(0,)):
                     ),
                 })
     return {"run": root.name, "reference": frozen.name,
-            "restored_stream": stream, "later_rows": result}
+            "restored_stream": stream, "later_rows": result, "decoder_boundaries": boundaries,
+            "missing_paired_gdn_layers": sorted(missing)}
 
 
 if __name__ == "__main__":
@@ -95,5 +124,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path)
     parser.add_argument("--layers", nargs="+", type=int, default=[0])
+    parser.add_argument("--serial-reference", type=Path)
     args = parser.parse_args()
-    print(json.dumps(grade(args.root, args.frozen, tuple(args.layers)), indent=2))
+    print(json.dumps(grade(args.root, args.frozen, tuple(args.layers), serial_reference=args.serial_reference), indent=2))

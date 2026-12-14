@@ -4700,3 +4700,26 @@ layer 4, and full logits still differ. The original endpoint passed
 restoration smoke and the lease was released. This supports testing the
 same serial GDN family through the next GDN cohort, with all row histories
 and state writes checked before testing the next attention boundary.
+
+The [second consecutive GDN cohort](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-second-gdn.json)
+retains the live layer-3 paged verifier while applying the serial GDN
+route at layers 0–2 and 4–6. All 20 paired GDN captures at layers 0–2,
+4 and 5 match every measured stage and recurrent entry, exit, and
+logical history write. Layer 6 dispatched on serial but has no retained
+paired verifier GDN trace, so the receipt leaves its internal state
+unverified. The decoder at position 13 matches through layer 6 and
+first differs at layer 7 on both ranks. At position 14, layer-5 GDN
+output and residual match, but the decoder hidden output differs.
+This separates the two next diagnostic sites. Observe layer-5
+post-attention normalization and MLP at position 14 alongside
+layer-7 attention at position 13. The frozen verifier and unmarked
+controls passed. The endpoint restored and the lease was released.
+
+For repeatable diagnostic startup, two Triton cache archives from
+completed, pinned-image control and verifier containers are retained
+in ai-deploy private scratch `ie026-q38-triton-seeds.JGtz460w`.
+The 27,764,736-byte control archive is `813159ff2a101b07b4685ea1fd71268fbf65f96ef37e5e0548ecb4e014347656`.
+The 28,745,216-byte verifier archive is `8dc551c080ec0e6ddff0623552fdcb537f6759e0d888c50cc18c9854cdcfd603`.
+Both validate as ordinary files/directories at relative paths. Warm
+reuse still requires a same-image guarded run and frozen wire and
+trace checks. No startup speedup has been measured.
