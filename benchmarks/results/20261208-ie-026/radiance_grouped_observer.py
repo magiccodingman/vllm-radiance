@@ -1194,7 +1194,14 @@ def replay_projection_family(prefix, kind, inputs, output):
             suffix == "22.attn_hyper_connection.input_mix_weight_up" and kind == "down"
             and (root / "target-hc22-down-replay").is_file()
         )
-        if not (attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz or gdn21_out or hc22_down):
+        gdn22_qkvz = (
+            suffix == "22.linear_attn" and kind == "qkvz"
+            and (root / "target-gdn22-qkvz-replay").is_file()
+        )
+        if not (
+            attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz
+            or gdn21_out or hc22_down or gdn22_qkvz
+        ):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],

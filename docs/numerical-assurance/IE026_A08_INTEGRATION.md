@@ -1333,3 +1333,22 @@ establishes that QKV differences persist under an aligned layer-22
 input and prioritizes the existing whole-packet QKVZ replay before a
 local output projection intervention. Raw verifier logits remain unequal.
 See [the aligned GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22-aligned.json).
+
+Layer-22 QKVZ replay used stock solo M4 outputs at mixed M8 on the
+same loaded BF16 K2048/N6144 projection. All focal inputs were
+byte-identical. Stock differed on rows 2–3 on rank 0 and row 2 on
+rank 1 in both mixed packets. Replay matched solo while preserving
+peer outputs. Layer-22 QKV, convolution, recurrence, normalization,
+reduced attention, and decoder exit then matched in all eight
+comparisons. The local output projection still differed on row 3 on
+rank 0 and rows 0–1 on rank 1. Those particular mismatches did not
+survive the measured reduction, and the output projection remained
+unmodified.
+
+Both stock controls matched byte for byte. The intentional
+intervention changed the probe-on wire. Raw verifier logits still
+differed while captured focal sampled IDs matched. Exit 24 was the
+next differing sample. The next trace can distinguish layers 23
+and 24 while retaining the local layer-22 projection discrepancies
+as separate numerical assurance evidence.
+See [the layer-22 QKVZ replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22-qkvz-replay.json).
