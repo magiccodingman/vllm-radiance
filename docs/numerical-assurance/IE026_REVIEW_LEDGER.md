@@ -4548,3 +4548,10 @@ verifier counters. The decoder matched serial through layer 35 and first
 differed at layer 36. Layer 39 dispatch was observed with upstream
 divergence present, and its numerical parity remains open. Full logits
 still differ. The original experimental endpoint passed restoration.
+
+The [layers 36–38 shared serial cohort](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-36-38-live.json)
+matched every measured GDN stage and the decoder through layer 39 on both
+ranks. The fresh verifier preserved the frozen request wire, raw traces,
+decoder traces and layers 35/39 attention receipts byte for byte. The
+first mismatch moved to layer 40 and full logits still differ. The
+experimental endpoint passed restoration before the combined tail run.
