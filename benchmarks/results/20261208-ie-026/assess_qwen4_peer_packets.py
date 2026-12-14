@@ -301,6 +301,34 @@ def assess_draft_query(root):
         replays[key] = row
     if replay_files and set(replays) != set(records):
         raise ValueError("Fixed-row replay is missing a focal query owner")
+    substitutions = {}
+    substitution_files = sorted((root / "observer").glob("draft-substitution-rank-*.json"))
+    for path in substitution_files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        query = records[key]
+        focal = layer_frames[key]
+        def get(frames, stage):
+            return next(value[0] for site, value in frames.items() if site.endswith("/" + stage))
+
+        references = [frames for (rank, owner), frames in layer_frames.items()
+                      if rank == row["rank"] and records[(rank, owner)]["owners"] == 1
+                      and records[(rank, owner)]["prompt_tokens"] == 49]
+        if (key in substitutions or query["prompt_tokens"] != 49 or query["owners"] != 2
+                or query["slot"] != row["slot"] or not row["peer_output_unchanged"]
+                or not row["matches_reference_input"] or len(references) != 2
+                or row["focal_input_sha256"] != get(focal, "input_rmsnorm")
+                or row["stock_output_sha256"] != get(focal, "coefficient_projection")
+                or row["reference_input_sha256"] != row["focal_input_sha256"]
+                or row["substituted_output_sha256"] != row["reference_output_sha256"]
+                or row["substituted_output_sha256"] == row["stock_output_sha256"]
+                or any(get(ref, "input_rmsnorm") != row["reference_input_sha256"]
+                       or get(ref, "coefficient_projection") != row["reference_output_sha256"]
+                       for ref in references)):
+            raise ValueError("Coefficient substitution failed the focal ownership or exact stock anchor")
+        substitutions[key] = row
+    if substitution_files and len(substitutions) != 4:
+        raise ValueError("Coefficient substitution requires both slots on both ranks")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -379,6 +407,10 @@ def assess_draft_query(root):
     if scaled_mm:
         result["scaled_mm_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in scaled_mm_files)).hexdigest()
+    if substitutions:
+        result["substitution_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in substitution_files)).hexdigest()
+        result["substitution_controls_pass"] = True
     if replays:
         result["fixed_m4_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in replay_files)).hexdigest()

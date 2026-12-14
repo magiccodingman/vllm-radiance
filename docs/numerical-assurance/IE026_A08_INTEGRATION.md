@@ -477,3 +477,18 @@ one operation is sufficient to recover the first proposal or long
 serving wire. A subsequent intervention should hold the stock
 convolution and selector fixed and substitute only the authenticated
 focal coefficient rows.
+
+The [coefficient substitution bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-coefficient-substitution.json)
+replaced exactly four transaction-retry coefficient rows with their
+same-wave solo values at the first draft query. The normalized inputs
+matched byte-for-byte, all four rank/placement substitution receipts
+matched the sealed solo coefficient output, and the peer's coefficient
+rows were unchanged. The transaction retry's first proposal recovered
+the solo draft IDs in all eight comparisons, versus zero in the stock
+control. The draft model output still differed. All 32-token response
+fields and draft counters remained exactly equal to the stock
+off/on/off brackets. The substitution is therefore sufficient for
+first proposal token parity on this witness. It is insufficient for
+draft score parity or serving parity with solo. Observe the matched
+first verifier packet's target logits, rejection inputs and accepted
+rows before considering any broader repair.
