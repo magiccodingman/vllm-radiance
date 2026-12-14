@@ -1198,9 +1198,13 @@ def replay_projection_family(prefix, kind, inputs, output):
             suffix == "22.linear_attn" and kind == "qkvz"
             and (root / "target-gdn22-qkvz-replay").is_file()
         )
+        qsa23_qkv = (
+            suffix == "23.self_attn.attn" and kind == "qkv"
+            and (root / "target-qsa23-qkv-replay").is_file()
+        )
         if not (
             attention_tail or hc_tail or gdn18_qkvz or gdn20_out or gdn21_qkvz
-            or gdn21_out or hc22_down or gdn22_qkvz
+            or gdn21_out or hc22_down or gdn22_qkvz or qsa23_qkv
         ):
             return output
     return substitute_target_projection(

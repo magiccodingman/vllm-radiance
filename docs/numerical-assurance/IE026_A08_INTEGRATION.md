@@ -1379,3 +1379,17 @@ projection differences. The measured selector receipt is exact for this
 witness. It does not independently qualify all selector shapes or state
 restoration paths. Raw verifier logits remain unequal.
 See [the layer-23 QSA receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23.json).
+
+The layer-23 packed QKV replay used the same loaded BF16 K2048/N4608
+projection at stock M4 and M8. Identical focal inputs reproduced the
+stock row-3 difference on rank 0 and rows 0, 1 and 3 on rank 1 in both
+mixed packets. Replay matched the solo focal rows and preserved peer
+outputs. Main query, measured selection, attention before output
+gating, and the output projection input then matched in all eight
+comparisons. The unmodified local output projection still differed on
+rank 0 rows 0–1 and rank 1 rows 1–3, with rows 1–2 differing after
+reduction and through exit 23. Both stock controls matched byte for
+byte. The intervention changed the probe-on wire and raw verifier
+logits remained unequal. This isolates an independent output projection
+discrepancy for a same-input replay with packed QKV carried.
+See [the layer-23 QKV replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23-qkv-replay.json).
