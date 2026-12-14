@@ -239,6 +239,34 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exclusive eager"), self.backend.scope(batch, "FULL"):
                 self.fail("unqualified graph verifier entered the stock bypass")
 
+    @patch.dict("os.environ", {
+        "RADIANCE_CERTIFIED_PREFILL_ALLOW_STOCK_SPEC_VERIFY": "1",
+        "RADIANCE_CERTIFIED_PREFILL_GROUPED": "1",
+    })
+    def test_mixed_verifier_geometries_never_enter_stock_bypass(self):
+        # The width-three / width-three descriptor was observed in the A11
+        # dual-owner run. The asymmetric cases probe both owner orderings.
+        for drafts in ((3, 3), (3, 0), (0, 3)):
+            left, right = (width + 1 for width in drafts)
+            for marked_slot in (0, 1):
+                for graph_mode in ("NONE", "FULL"):
+                    with self.subTest(drafts=drafts, marked_slot=marked_slot, graph=graph_mode):
+                        batch = self.batch(list(range(23, 23 + left)) +
+                                           list(range(67, 67 + right)))
+                        owners = ["peer-a", "peer-b"]
+                        owners[marked_slot] = batch.req_ids[0]
+                        batch.req_ids = owners
+                        batch.num_draft_tokens = sum(drafts)
+                        batch.num_draft_tokens_per_req = SimpleNamespace(tolist=lambda: list(drafts))
+                        self.set_grouped_metadata(batch, [0, left, left + right],
+                                                  [left, right], computed=(23, 67),
+                                                  prefilling=(False, False))
+                        self.assertFalse(self.backend.stock_spec_verify(
+                            batch, graph_mode, batch.positions.tolist()))
+                        with self.assertRaisesRegex(ValueError, "grouped certified prefill"):
+                            with self.backend.scope(batch, graph_mode):
+                                self.fail("mixed verifier packet bypassed admission")
+
     @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
     def test_grouped_prefill_requires_complete_uncomputed_scheduler_metadata(self):
         for lengths, computed, prefilling in (
