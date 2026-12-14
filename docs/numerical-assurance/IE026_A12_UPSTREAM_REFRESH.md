@@ -28,3 +28,28 @@ then pair correctness and timing at the same image, shape, dispatch and
 clock conditions. A documented upstream speedup alone cannot explain
 the historical stock session difference. The current local evidence is
 tracked in the [IE-026 ledger](IE026_REVIEW_LEDGER.md).
+
+### December 14 · packed BF16 decode dispatch discriminator
+
+Layer 29 of the pinned image has authenticated contiguous BF16
+`[6144,2048]` rank-local weights and M4/M8 focal operands. The
+installed `model_executor/layers/utils.py` SHA-256 is
+`73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2`.
+The container sets `VLLM_ROCM_USE_AITER=1` and leaves the skinny
+switch at its installed true default. The specific BF16 descriptor
+is outside the AITER Triton heuristic allowlist read in that source.
+If the installed unquantized dispatcher owns this call, its source
+selects separate skinny families at M4 and M8, subject to operand and
+bias conditions. A passive device trace or isolated pinned replay has
+not yet verified those launch symbols. Treat dispatch as a
+source-backed hypothesis.
+
+Upstream's separate RDNA4 SWMMAC path was introduced with the
+5–8-row route. The current utility still contains a distinct
+small-row wvSplitK branch. The published global batch-invariance
+hardware list does not include gfx1201. No upstream flag establishes
+parity for this pinned descriptor. Keep the independent reference
+and measure launch dispatch before proposing a kernel or configuration
+change. [SWMMAC change](https://github.com/vllm-project/vllm/pull/45559)
+· [Current vLLM source](https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/layers/utils.py)
+· [Batch-invariance hardware scope](https://docs.vllm.ai/en/latest/features/batch_invariance/)
