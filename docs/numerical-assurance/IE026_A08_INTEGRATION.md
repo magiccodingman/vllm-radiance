@@ -165,3 +165,21 @@ does not distinguish numerical fidelity or task quality among the four paths.
 
 [Main QKV receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-probe-main-qkv.json) ·
 [GDN QKVZ receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-probe-gdn-qkvz.json)
+
+### Matched objective-answer panel
+
+Run `ie026-qwen4-spec-answer.BFXTNodp` paired eager target-only and
+FP8 DFlash2 width-three on the same experimental image
+`sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9`.
+All 16 responses matched their target-only counterpart across token IDs,
+text, logprobs and finish reason. Both controls recorded 32 authenticated
+projection receipts per rank. Stock had 4/8 exact answers and certified
+prefill had 6/8 in either mode. The C# null-coalescing case accounts for
+the difference. Both arms missed the checked-conversion case on both
+repetitions. DFlash2 accepted 6/12 stock and 10/18 certified proposals.
+These four short questions test narrowly scoped answer quality, alongside the
+separate transaction-retry counterexample. They do not qualify general
+coding quality, longer generations or concurrent execution.
+
+[Target-only receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-answer-matched-target.json) ·
+[DFlash2 receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-answer-matched-dflash.json)
