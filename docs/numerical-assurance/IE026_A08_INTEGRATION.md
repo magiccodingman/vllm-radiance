@@ -1122,3 +1122,16 @@ logits still differed in every comparison, while captured sampled IDs
 matched. The first surviving exit mismatch is bounded to layers 20–24;
 this trace sampled no intermediate exit within that interval.
 See [the tail sweep receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-tail.json).
+
+A combined exit and attention trace for layers 20–24 exceeded the existing
+capture scope during the probe-on wave and produced HTTP 500. It was
+stopped and the endpoint restored. An exit-only retry kept the same
+capture limit and matched all three preceding wire files byte for byte.
+Combined with exact exit 19 under those controls, all eight comparisons
+showed the first surviving divergence at layer 20 residual, on focal row
+1 on both ranks. Layer 20 block and injection were exact. The mismatch
+spread to residual and block rows 1–3 at layer 21. The next trace should
+split layer 20 attention from the HyperConnection residual combine.
+The exit-only retry does not identify which operation introduced the
+difference.
+See [the exit 20–23 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-exit20-23.json).

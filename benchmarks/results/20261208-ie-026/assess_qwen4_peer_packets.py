@@ -518,6 +518,7 @@ def assess_target_layers(root, verifier, packets):
             gdn_sites += ("gdn.out_reduced",)
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     post_norm_boundary = (root / "observer" / "target-post-norm-boundary").is_file()
+    trace_20_23 = (root / "observer" / "target-layer-20-23-exits").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -540,6 +541,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 16, 17, 18, 19}
         if (root / "observer" / "target-post-layer-eighteen-tail").is_file():
             tail_layers = {13, 19, 24, 31, 39}
+        if trace_20_23:
+            tail_layers = {13, 20, 21, 22, 23}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]

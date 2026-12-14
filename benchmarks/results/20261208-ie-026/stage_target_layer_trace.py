@@ -19,7 +19,10 @@ parser.add_argument("--post-norm-family-tail", action="store_true")
 parser.add_argument("--post-norm-boundary", action="store_true")
 parser.add_argument("--layer-eighteen-gdn", action="store_true")
 parser.add_argument("--post-layer-eighteen-tail", action="store_true")
+parser.add_argument("--trace-layer-20-23-exits", action="store_true")
 args = parser.parse_args()
+if args.trace_layer_20_23_exits and not args.post_layer_eighteen_tail:
+    parser.error("--trace-layer-20-23-exits requires --post-layer-eighteen-tail")
 if args.post_layer_eighteen_tail and not args.layer_eighteen_gdn:
     parser.error("--post-layer-eighteen-tail requires --layer-eighteen-gdn")
 if args.layer_eighteen_gdn and not args.post_norm_boundary:
@@ -100,6 +103,8 @@ if sweep:
         tail_layers = (13, 16, 17, 18, 19)
     if args.post_layer_eighteen_tail:
         tail_layers = (13, 19, 24, 31, 39)
+    if args.trace_layer_20_23_exits:
+        tail_layers = (13, 20, 21, 22, 23)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
