@@ -1220,6 +1220,37 @@ def replay_projection_family(prefix, kind, inputs, output):
     )
 
 
+def apply_gdn30_direct_linear(inputs, weight, bias, stock):
+    """Apply the diagnostic candidate only to the acknowledged focal rows."""
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory or not (Path(directory) / "target-gdn30-direct-linear").is_file():
+        return stock
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    if not focus:
+        return stock
+    import torch
+
+    if len(focus) != 1 or not captures_layer30_boundary():
+        raise ValueError("direct GDN projection requires a unique layer-30 focal owner")
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE" or bias is not None
+            or (rows, len(packet["owners"])) not in {(4, 1), (8, 2)}
+            or start not in (0, 4) or stop - start != 4 or stop > rows
+            or (tuple(inputs.shape), tuple(weight.shape), tuple(stock.shape))
+            != ((rows, 2048), (6144, 2048), (rows, 6144))
+            or any(tensor.dtype != torch.bfloat16 or not tensor.is_contiguous()
+                   for tensor in (inputs, weight, stock))):
+        raise ValueError("direct GDN projection descriptor is outside the qualified screen")
+    candidate = torch.nn.functional.linear(inputs, weight)
+    # Keep stock peer rows when measuring focal causality.
+    result = stock.clone()
+    result[start:stop].copy_(candidate[start:stop])
+    return result
+
+
 _GDN_OPERANDS = {}
 
 
