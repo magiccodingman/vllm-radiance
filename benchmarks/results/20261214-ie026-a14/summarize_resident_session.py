@@ -79,6 +79,40 @@ def interactive_accounting(receipts, records, ready_ns):
     }
 
 
+def resource_peaks_by_phase(path, marks):
+    """Group sampled lower bounds on device peaks by the wrapper phases."""
+    windows = {
+        "startup": ("target_launch_begin", "resident_panels_begin"),
+        "resident": ("resident_panels_begin", "resident_panels_end"),
+        "teardown": ("resident_panels_end", "restore_begin"),
+        "restoration": ("restore_begin", "restore_end"),
+    }
+    samples = [json.loads(line) for line in path.read_text().splitlines()]
+    output = {}
+    for phase, (start, end) in windows.items():
+        if start not in marks or end not in marks:
+            continue
+        rows = [row for row in samples if marks[start] <= row["monotonic_ns"] / 1e9 < marks[end]]
+        if not rows:
+            continue
+        devices = set(rows[0]["gpu_bytes"])
+        if any(set(row["gpu_bytes"]) != devices for row in rows):
+            raise ValueError("sampled PCI identities changed")
+        output[phase] = {
+            "samples": len(rows),
+            "available_host_memory_min_kib": min(row["meminfo_kib"]["MemAvailable"] for row in rows),
+            "swap_free_min_kib": min(row["meminfo_kib"]["SwapFree"] for row in rows),
+            "gpu_sample_max_bytes": {
+                device: {
+                    key: max(row["gpu_bytes"][device][key] for row in rows)
+                    for key in ("vram_used", "gtt_used")
+                }
+                for device in sorted(devices)
+            },
+        }
+    return output
+
+
 def summarize(root, matches):
     if (root / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("resident session failed")
@@ -117,6 +151,8 @@ def summarize(root, matches):
         {**row, "elapsed_s": (row["end_ns"] - row["start_ns"]) / 1e9} for row in records
     ]
     bracket = sum(row["elapsed_s"] for row in stages_with_duration if row["stage"] != "transition")
+    samples = root / "resource-samples.jsonl"
+    phase_resources = resource_peaks_by_phase(samples, time) if samples.exists() else {}
     start = time["old_stop_begin"]
     total = time["restore_end"] - start
     host = [line.split() for line in (root / "host-watch.tsv").read_text().splitlines()]
@@ -134,6 +170,7 @@ def summarize(root, matches):
         "restored_inference_stream": stream,
         "sampled_resources": sampled_resources(root),
         **({"interactive_accounting": interactive} if interactive else {}),
+        **({"sampled_resource_peaks_by_phase": phase_resources} if phase_resources else {}),
     }
 
 
