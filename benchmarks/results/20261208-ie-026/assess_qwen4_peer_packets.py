@@ -520,6 +520,7 @@ def assess_target_layers(root, verifier, packets):
     post_norm_boundary = (root / "observer" / "target-post-norm-boundary").is_file()
     trace_20_23 = (root / "observer" / "target-layer-20-23-exits").is_file()
     trace_20_boundary = (root / "observer" / "target-layer-20-boundary").is_file()
+    trace_21_boundary = (root / "observer" / "target-layer-21-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -548,6 +549,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 19, 20}
         if (root / "observer" / "target-post-layer-twenty-tail").is_file():
             tail_layers = {13, 21, 24}
+        if trace_21_boundary:
+            tail_layers = {13, 21}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -626,8 +629,11 @@ def assess_target_layers(root, verifier, packets):
             "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",
             "layer20.attention_result", "layer20.mlp_input",
         )
-    if (root / "observer" / "target-layer-20-gdn").is_file():
-        sites += tuple(f"gdn20.{stage}" for stage in (
+    if trace_21_boundary:
+        sites += ("layer21.attention_input", "layer21.attention_result", "layer21.mlp_input")
+    if trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file():
+        gdn_layer = 21 if trace_21_boundary else 20
+        sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))
     records = {}

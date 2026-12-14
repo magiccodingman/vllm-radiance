@@ -1,9 +1,12 @@
-"""Observe the local and reduced Qwen4 layer-20 GDN projection outputs."""
+"""Observe local and reduced Qwen4 GDN projection outputs."""
 import hashlib
 import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:])
+source, output = map(Path, sys.argv[1:3])
+layer = int(sys.argv[3]) if len(sys.argv) == 4 else 20
+if layer not in (20, 21):
+    raise SystemExit("expected layer 20 or 21")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "82c8adf8b1faed5c5da2de8baea7287fad2aaa7bc2b519dafe798210a2d780b0":
     raise SystemExit("unexpected row-parallel diagnostic source")
@@ -23,6 +26,7 @@ for anchor, capture in (
 ):
     if code.count(anchor) != 1:
         raise SystemExit("unexpected layer-20 projection trace anchor")
+    capture = capture.replace(".layers.20.", f".layers.{layer}.").replace("gdn20.", f"gdn{layer}.")
     code = code.replace(anchor, anchor + capture)
 compile(code, str(output), "exec")
 with output.open("x") as stream:

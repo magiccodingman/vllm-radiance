@@ -1190,3 +1190,14 @@ The layer-20 exit was exact in the preceding replay under those controls.
 Raw verifier logits still differ. The next trace should isolate the first
 difference inside layer 21.
 See [the bounded tail receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-tail.json).
+
+The layer-21 GDN trace reused the layer-20 intervention and reproduced
+all three prior wire files byte for byte. In all eight comparisons the
+attention input and GDN A, B and Z matched. QKV was the earliest
+measured mismatch on both ranks. Convolution, recurrence, normalization,
+and the reduced output differed downstream. Separately, rank 0's row 0
+normalization matched while its local output projection differed. A
+packed QKVZ replay is the next causal test, with the local output
+projection retained as an independent discriminator if the replay leaves
+that mismatch intact. Raw verifier logits still differ.
+See [the layer-21 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21.json).
