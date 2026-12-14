@@ -1084,3 +1084,16 @@ activation, down and final gate, and observe the routed output before
 shared addition or TP reduction where the installed runner exposes it.
 Raw verifier logits remain unequal.
 See [the MLP receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-mlp.json).
+
+The split MLP trace preserved the prior wire bracket byte for byte. The
+routed tensor at the MoE runner's unpack boundary, before its explicit
+shared addition or further runner reductions, matched on both ranks in
+all eight comparisons. The shared expert's separate scalar gate matched.
+On rank 1, focal row 1 first differed at the shared gate/up projection
+output, and that mismatch propagated through the activated down input,
+down output and shared result. Rank 0 matched at all measured shared
+stages. The combined expert result still differed on both ranks. The next
+discriminator is a matched-input stock gate/up replay with the checkpoint
+weights and exact rank-1 descriptor. The trace does not establish kernel
+dispatch or a production repair.
+See [the split receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-mlp-split.json).

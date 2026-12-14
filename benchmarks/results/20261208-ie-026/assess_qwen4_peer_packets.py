@@ -606,6 +606,11 @@ def assess_target_layers(root, verifier, packets):
             "mlp18.experts_input", "mlp18.router_logits",
             "mlp18.shared_output", "mlp18.experts_output",
         )
+    if (root / "observer" / "target-layer-eighteen-mlp-split").is_file():
+        sites += (
+            "mlp18.shared_gate_up", "mlp18.shared_down_input", "mlp18.shared_down",
+            "mlp18.shared_gate", "mlp18.routed_before_combine",
+        )
     records = {}
     for path in files:
         row = json.loads(path.read_text())
