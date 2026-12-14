@@ -33,3 +33,38 @@ rank activation occur after each submission. Hot code loading and
 graph/model/TP/allocation changes require a fresh launch and independent
 admission. An invalid profile or changed source fails closed and exits
 into the wrapper's restoration logic.
+
+## Interactive pilot and physical stop
+
+The first ai-deploy trial admitted the passive panel after the process
+reported readiness. The replay submission was made after the passive
+receipt. Three full synchronous brackets drained and matched their
+frozen wires. Independent packet grading is pending because the host did
+not recover during the trial. The pilot used a private A14 compiler
+artifact copy despite a changed observer build identity. It is evidence
+of interactive submission and wire gating. It cannot establish A15
+same-identity reuse or qualified throughput.
+
+Panel four stopped during its probe-off tail. The kernel logged MES queue
+failures and a reset start for PCI 0000:03:00.0. The container logged
+GPU Hang, a segfault, and worker death. The existing restoration wrapper
+failed while stopping the research container and returned 1. A second
+bounded exact-target cancellation received no Docker exit event. At the
+last authoritative inspection, the research container remained running,
+the original experimental container was stopped, and the endpoint was
+unreachable. The wrapper's lock had been released. An available lock is
+not enough to admit any job in this state.
+
+The fresh A15 eight-panel candidate has been staged separately. Hold
+physical testing until the driver, original experimental endpoint and
+exclusive ownership have all been verified healthy. No host reboot,
+device reset or Docker daemon restart was issued. The continued
+authorization does not include a numerical investigation of the fault.
+Use the [pilot receipt](../../benchmarks/results/20261214-ie026-a15/interactive-pilot-hardware-stop.json)
+for the precise boundary.
+
+Future retained sessions use
+[the A15 cache admission helper](../../benchmarks/results/20261214-ie026-a15/admit_resident_artifacts.sh)
+to verify an identical launch identity and exact sealed inventory from
+a completed A15 run before copying. The stopped pilot's artifact tree
+is not a candidate seed.
