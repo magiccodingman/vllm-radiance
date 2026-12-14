@@ -524,6 +524,7 @@ def assess_target_layers(root, verifier, packets):
     trace_hc22 = (root / "observer" / "target-layer-22-hc").is_file()
     trace_23 = (root / "observer" / "target-layer-23-boundary").is_file()
     trace_qsa23 = (root / "observer" / "target-layer-23-qsa").is_file()
+    trace_24 = (root / "observer" / "target-layer-24-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -562,6 +563,8 @@ def assess_target_layers(root, verifier, packets):
             tail_layers = {13, 23, 24}
         if trace_qsa23:
             tail_layers = {13, 23}
+        if trace_24:
+            tail_layers = {13, 24}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -644,10 +647,13 @@ def assess_target_layers(root, verifier, packets):
         )
     gdn_layer = 22 if (root / "observer" / "target-layer-22-boundary").is_file() else 21
     if trace_21_boundary:
-        boundary_layer = 23 if trace_23 else gdn_layer
+        boundary_layer = 24 if trace_24 else 23 if trace_23 else gdn_layer
         sites += tuple(f"layer{boundary_layer}.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
-    if not (trace_hc22 or trace_23) and (trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file()):
-        if not trace_21_boundary:
+    if trace_24 or (not (trace_hc22 or trace_23)
+                    and (trace_21_boundary or (root / "observer" / "target-layer-20-gdn").is_file())):
+        if trace_24:
+            gdn_layer = 24
+        elif not trace_21_boundary:
             gdn_layer = 20
         sites += tuple(f"gdn{gdn_layer}.{stage}" for stage in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
@@ -656,7 +662,7 @@ def assess_target_layers(root, verifier, packets):
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
         ))
-    if trace_qsa23:
+    if trace_qsa23 and not trace_24:
         sites += tuple(f"qsa23.{stage}" for stage in (
             "raw-qkv", "selected", "main-query", "attention-result",
             "projection-input", "out_local", "out_reduced",

@@ -5,7 +5,7 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-allowed = {"--layer-four", "--layer-four-replay", "--layer-thirteen", "--norm-replay", "--layer-eighteen", "--layer-twenty", "--layer-twenty-one", "--layer-twenty-two"}
+allowed = {"--layer-four", "--layer-four-replay", "--layer-thirteen", "--norm-replay", "--layer-eighteen", "--layer-twenty", "--layer-twenty-one", "--layer-twenty-two", "--layer-twenty-four"}
 if len(flags) != len(set(flags)) or set(flags) - allowed:
     raise SystemExit("unexpected GDN trace mode")
 layer_four = "--layer-four" in flags
@@ -16,7 +16,8 @@ layer_eighteen = "--layer-eighteen" in flags
 layer_twenty = "--layer-twenty" in flags
 layer_twenty_one = "--layer-twenty-one" in flags
 layer_twenty_two = "--layer-twenty-two" in flags
-if (layer_eighteen or layer_twenty or layer_twenty_one or layer_twenty_two) and not layer_thirteen:
+layer_twenty_four = "--layer-twenty-four" in flags
+if (layer_eighteen or layer_twenty or layer_twenty_one or layer_twenty_two or layer_twenty_four) and not layer_thirteen:
     raise SystemExit("later GDN captures require --layer-thirteen")
 if norm_replay and not layer_thirteen:
     raise SystemExit("--norm-replay requires --layer-thirteen")
@@ -66,7 +67,7 @@ for old, new in anchors.items():
         raise SystemExit(f"GDN trace anchor mismatch: {old!r}")
     if layer_four:
         traced_layers = (2, 4, 13) if layer_thirteen else (2, 4)
-        later_layers = tuple(layer for layer, enabled in ((18, layer_eighteen), (20, layer_twenty), (21, layer_twenty_one), (22, layer_twenty_two)) if enabled)
+        later_layers = tuple(layer for layer, enabled in ((18, layer_eighteen), (20, layer_twenty), (21, layer_twenty_one), (22, layer_twenty_two), (24, layer_twenty_four)) if enabled)
         traced_layers += later_layers
         suffixes = tuple(f".layers.{layer}.linear_attn" for layer in traced_layers)
         site_prefix = '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."\n'

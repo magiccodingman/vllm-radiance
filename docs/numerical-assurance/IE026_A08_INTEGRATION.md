@@ -1407,3 +1407,15 @@ wire, and raw verifier logits still differed while captured sampled
 IDs matched. The next sweep should sample beyond exit 23 under the
 combined controls.
 See [the layer-23 output replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer22-qsa23-out-replay.json).
+
+With both layer-23 QSA replays active, the layer-24 GDN trace reproduced
+all three predecessor wire files byte for byte. Layer-24 attention input,
+A/B, convolution, recurrence, and normalization matched on both ranks.
+Rank 0 still differed on QKV row 3, Z row 1, and local output row 0.
+Rank 1 differed on local output rows 1–3. None of these local differences
+survived the measured reduction. The attention result, MLP input and
+exit 24 residual, block and injection matched across all eight
+comparisons. Raw verifier logits still differed. This preserves the
+layer-24 discrepancies as separate numerical evidence while moving the
+next exit sweep beyond layer 24.
+See [the layer-24 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer23-gdn24.json).
