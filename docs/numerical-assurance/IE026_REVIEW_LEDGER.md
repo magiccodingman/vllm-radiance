@@ -4509,3 +4509,21 @@ recurrence arithmetic. Its local opt-in runs prefill/recompute through tokenwise
 recurrence and is relevant to the grouped-prefill producer investigation.
 The position-12 full-attention discrepancy was measured with equal query and
 cache fingerprints, so this GDN report supplies a separate discriminator.
+
+#### Reuse the all-layer controls for the held-out continuation
+
+The position-14 all-layer paged run achieved exact logits at its marked
+position, yet the remaining 47 scored positions still differed. The
+position-21 family run admitted all 16 attention sites and restored only
+the first four decoder layers before the serial GDN trial. These are useful
+implementation and grading controls for wider held-out experiments. They
+also establish why a single held-out row with exact logits must keep a
+separate multi-position scored-wire gate.
+
+For a wider position-12 run, retain the marked focal row, rank and cache
+descriptor, and apply candidate attention only after the existing
+unmarked controls pass. Use the known layer-31 boundary as a discriminator
+for the shared path. Enumerate the first remaining mismatch across all 64
+decoder layers and retain per-site admission and peer-row evidence. Any
+generalization needs its own observer-fidelity check because the earlier
+family observer changed an unmarked reference before reaching verification.
