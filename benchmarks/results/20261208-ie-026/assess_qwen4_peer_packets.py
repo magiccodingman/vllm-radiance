@@ -483,12 +483,18 @@ def assess_target_verifier(root, packets):
 def assess_target_layers(root, verifier, packets):
     files = sorted((root / "observer").glob("target-layer-rank-*.json"))
     sweep = (root / "observer" / "target-layer-sweep").is_file()
+    layer_two = (root / "observer" / "target-layer-two").is_file()
     if not files:
-        if sweep:
-            raise ValueError("Missing target decoder sweep")
+        if sweep or layer_two:
+            raise ValueError("Missing requested target decoder trace")
         return None
     sites = ("input", "after_ple", "attention_input", "attention_injection",
              "attention_result", "mlp_input", "mlp_injection", "mlp_residual", "mlp_result")
+    if layer_two:
+        sites = ("input", "prior_block", "prior_injection", "after_ple", "pre_mix_block",
+                 "pre_mix_injection", "attention_residual", "attention_input",
+                 "attention_injection", "attention_result", "mlp_input", "mlp_injection",
+                 "mlp_residual", "mlp_result")
     if sweep:
         sites += tuple(
             f"exit.{layer:02d}.{name}"

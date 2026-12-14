@@ -546,3 +546,15 @@ position 51. Full response and draft-counter controls remained exact.
 The first differing exit identifies where to instrument next. It does
 not identify the operation within layer two that introduced the delta
 or establish that this delta alone caused the sampled token flip.
+
+The [detailed layer-two trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-two.json)
+found position 51 byte-identical at the input, prior delayed combine
+tuple, and layer-two attention HyperConnection residual, block input
+and injection. The layer-two GDN attention return was the first
+difference at this resolution, on both ranks in all eight comparisons.
+The ensuing MLP input, residual and result differed only on that row.
+Full response and draft-counter controls remained exact. The earlier
+matched entry-state result was measured at layer zero. Check layer
+two's own carried convolution and recurrent state and trace its
+projection, recurrence, gated norm and output projection before
+selecting a repair.

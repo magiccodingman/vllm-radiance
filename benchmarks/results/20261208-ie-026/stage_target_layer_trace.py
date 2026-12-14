@@ -5,8 +5,9 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 sweep = sys.argv[3:] == ["--sweep"]
-if sys.argv[3:] and not sweep:
-    raise SystemExit("expected --sweep")
+layer_two = sys.argv[3:] == ["--layer-two"]
+if sys.argv[3:] and not (sweep or layer_two):
+    raise SystemExit("expected --sweep or --layer-two")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")
@@ -54,7 +55,8 @@ code = code[:start] + layer + code[end:]
 anchor = '                aux_taps=aux_taps if layer_idx in self.aux_hidden_state_layers else None,\n'
 if code.count(anchor) != 1:
     raise SystemExit("decoder loop anchor mismatch")
-code = code.replace(anchor, anchor + '                observe_first_layer=layer_idx == 0,\n')
+focus = 2 if layer_two else 0
+code = code.replace(anchor, anchor + f"                observe_first_layer=layer_idx == {focus},\n")
 if sweep:
     anchor = "            if deepstack_input_embeds is not None and layer_idx < len(\n"
     if code.count(anchor) != 1:
@@ -66,6 +68,31 @@ if sweep:
             ):
                 observe_target_layer(f"exit.{layer_idx:02d}.{name}", tensor)
 """ + anchor)
+if layer_two:
+    anchor = '        attn_hc = self.attn_hyper_connection\n'
+    replacement = """            observe_target_layer("prior_block", prev_block_output)
+            observe_target_layer("prior_injection", prev_injection)
+        attn_hc = self.attn_hyper_connection
+"""
+    if code.count(anchor) != 1:
+        raise SystemExit("decoder prior-state anchor mismatch")
+    code = code.replace(anchor, replacement)
+    anchor = '        # Fuse a pending combine'
+    replacement = """            if prev_block_output is not None and prev_injection is not None:
+                observe_target_layer("pre_mix_block", prev_block_output)
+                observe_target_layer("pre_mix_injection", prev_injection)
+        # Fuse a pending combine"""
+    if code.count(anchor) != 1:
+        raise SystemExit("decoder pre-mix anchor mismatch")
+    code = code.replace(anchor, replacement)
+    anchor = '        if self.use_hc_sequence_parallel:\n            # Positions retain'
+    replacement = """        if observe_first_layer:
+            observe_target_layer("attention_residual", hidden_states)
+        if self.use_hc_sequence_parallel:
+            # Positions retain"""
+    if code.count(anchor) != 1:
+        raise SystemExit("decoder attention-mix anchor mismatch")
+    code = code.replace(anchor, replacement)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
     stream.write(code)
