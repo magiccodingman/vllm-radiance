@@ -3,7 +3,10 @@ import hashlib
 import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:])
+source, output = map(Path, sys.argv[1:3])
+down_replay = sys.argv[3:] == ["--down-replay"]
+if sys.argv[3:] and not down_replay:
+    raise SystemExit("expected --down-replay")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "b953cdf0288cadef1ae96cce14f22c66bfa6a97e796c61d34f1479d70be02a70":
     raise SystemExit("unexpected HyperConnection source")
@@ -52,6 +55,15 @@ edits = {
 """,
 }
 for old, new in edits.items():
+    if down_replay and old == "        lowrank = hc_silu(lowrank, self.hc_count)\n":
+        anchor = '            observe_target_layer("hc4.injection_out", injection)\n'
+        new = new.replace(anchor, anchor + """            import torch.distributed as dist
+
+            lowrank = substitute_target_projection(
+                xn, lowrank, site="hc4.down", rank=dist.get_rank(), marker="target-hc-four-down",
+            )
+            observe_target_layer("hc4.down_replayed", lowrank)
+""")
     if body.count(old) != 1:
         raise SystemExit(f"unexpected HyperConnection anchor: {old!r}")
     body = body.replace(old, new)

@@ -730,3 +730,18 @@ for that packet because its SiLU operands differed. Up projection
 causality remains open. Both off controls and directly observed peer
 rows matched. Test the exact-input low-rank down output independently
 and preserve the injection slice before reconsidering the up path.
+
+The [low-rank-only HyperConnection replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-four-hc-down-replay.json)
+preserved the packed injection slice, normalized input, unmodified
+down-projection fingerprint and directly observed peer rows. The
+single scoped down replay made SiLU and the stock up projection exact.
+The earlier up replay had no differing focal outputs left to correct.
+The complete exit tuple matched through layer four. In the bounded
+layers 0–11 sweep, the first remaining difference appeared at the
+layer-five residual, position 51, on both ranks in all eight
+comparisons. The sampled first three tokens matched again, but raw
+verifier logits still differed and the paired wave changed relative
+to stock. Treat the exact layer boundary and first-verifier tokens
+as separate results. The repeated GDN and HyperConnection projection
+signatures justify a matched operation-family panel on subsequent
+layers, under the same capture cap and exact-operand guards.
