@@ -9,6 +9,7 @@ parser.add_argument("output", type=Path)
 parser.add_argument("--sweep", action="store_true")
 parser.add_argument("--sweep-limit", type=int, default=40)
 parser.add_argument("--sweep-sample-tail", action="store_true")
+parser.add_argument("--sweep-layer-ten", action="store_true")
 parser.add_argument("--layer-two", action="store_true")
 parser.add_argument("--qsa-three", action="store_true")
 parser.add_argument("--gdn-four", action="store_true")
@@ -19,6 +20,8 @@ if qsa_three and not layer_two:
     parser.error("--qsa-three requires the layer-two carry trace")
 if not 1 <= args.sweep_limit <= 40 or ((args.sweep_limit != 40 or args.sweep_sample_tail) and not sweep):
     parser.error("--sweep-limit requires an enabled sweep with at most 40 layers")
+if args.sweep_layer_ten and not args.sweep_sample_tail:
+    parser.error("--sweep-layer-ten requires --sweep-sample-tail")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")
@@ -72,7 +75,8 @@ if sweep:
     anchor = "            if deepstack_input_embeds is not None and layer_idx < len(\n"
     if code.count(anchor) != 1:
         raise SystemExit("decoder exit anchor mismatch")
-    tail_filter = " or layer_idx in (8, 9, 11, 19, 27, 39)" if args.sweep_sample_tail else ""
+    tail_layers = (8, 9, 10, 11) if args.sweep_layer_ten else (8, 9, 11, 19, 27, 39)
+    tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
 

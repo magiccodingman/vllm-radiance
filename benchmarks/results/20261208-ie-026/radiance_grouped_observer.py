@@ -1097,8 +1097,10 @@ def substitute_target_projection(inputs, output, *, site, rank, marker, compact=
     result[start:stop].copy_(replacement)
     peer_start = 4 - start
     if compact:
-        tail = (Path(directory) / "target-projection-family-tail").is_file()
-        if len(_FAMILY_PROJECTION_ROWS) >= (220 if tail else 96):
+        root = Path(directory)
+        tail = (root / "target-projection-family-tail").is_file()
+        hc_tail = (root / "target-hc-projection-family-tail").is_file()
+        if len(_FAMILY_PROJECTION_ROWS) >= (220 if tail else 96) + (24 if hc_tail else 0):
             raise ValueError("Projection-family receipt exceeds its packet limit")
         equal = lambda left, right: (left.view(torch.uint8) == right.view(torch.uint8)).flatten(1).all(1)
         _FAMILY_PROJECTION_ROWS.append((
@@ -1132,10 +1134,20 @@ def replay_projection_family(prefix, kind, inputs, output):
         return output
     if not 5 <= int(layer) <= 8:
         directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
-        if (not 9 <= int(layer) <= 39 or not directory
-                or not (Path(directory) / "target-projection-family-tail").is_file()
-                or not component.startswith(("linear_attn", "self_attn"))
-                or kind not in {"qkvz", "qkv", "out"}):
+        if not directory:
+            return output
+        root = Path(directory)
+        attention_tail = (
+            9 <= int(layer) <= 39 and component.startswith(("linear_attn", "self_attn"))
+            and kind in {"qkvz", "qkv", "out"}
+            and (root / "target-projection-family-tail").is_file()
+        )
+        hc_tail = (
+            9 <= int(layer) <= 11 and component.startswith(("attn_hyper_connection", "mlp_hyper_connection"))
+            and kind in {"down", "up"}
+            and (root / "target-hc-projection-family-tail").is_file()
+        )
+        if not (attention_tail or hc_tail):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],

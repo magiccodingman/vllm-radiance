@@ -519,7 +519,12 @@ def assess_target_layers(root, verifier, packets):
         if not 1 <= sweep_limit <= 40:
             raise ValueError("Invalid target layer sweep limit")
         tail_sample = (root / "observer" / "target-layer-sweep-sample-tail").is_file()
-        exit_layers = [layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in (8, 9, 11, 19, 27, 39))]
+        tail_layers = {8, 9, 11, 19, 27, 39}
+        if (root / "observer" / "target-hc-projection-family-tail").is_file():
+            tail_layers = {8, 9, 10, 11}
+        exit_layers = [
+            layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
+        ]
         sites += tuple(
             f"exit.{layer:02d}.{name}"
             for layer in exit_layers for name in ("residual", "block", "injection")
@@ -787,6 +792,11 @@ def assess_projection_family(root, packets, verifier):
                 expected |= {f"{layer}.self_attn.attn.qkv", f"{layer}.self_attn.o_proj.out"}
             else:
                 expected |= {f"{layer}.linear_attn.qkvz", f"{layer}.linear_attn.out_proj.out"}
+    if (root / "observer" / "target-hc-projection-family-tail").is_file():
+        expected |= {
+            f"{layer}.{boundary}_hyper_connection.input_mix_weight_up.{operation}"
+            for layer in range(9, 12) for boundary in ("attn", "mlp") for operation in ("down", "up")
+        }
     grouped = {}
     paths = sorted((root / "observer").glob("family-rank-*.json"))
     for path in paths:

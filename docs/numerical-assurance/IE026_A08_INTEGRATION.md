@@ -785,3 +785,22 @@ four rows, and raw verifier logits still failed parity despite an
 exact first sampled-token packet. The initial tail attempt hit
 the shared capture cap. The successful retry used fewer exit
 snapshots and retained the entire projection panel and cap.
+
+The [bounded HyperConnection tail panel](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-projection-family-hc-tail.json)
+added the paired attention and MLP HyperConnection projections in
+layers 9–11. The layer-ten MLP down projection repeated the layer-four
+signature at positions 49 and 52 on both ranks. Adding its
+exact-input replay made the full sampled tuples at layers 10 and 11
+match. No other HyperConnection site in the added panel required a
+change. The first later projection with unequal operands was the
+rank-one layer-13 GDN output projection. The prior layer-12 exit and
+layer-13 GDN state were outside these snapshots, so the next cause
+remains open.
+
+Of 392 local observations, 68 exact-input stock differences matched
+after replay, 114 already matched and 210 had unequal operands and
+ran stock. All observed peer projection rows and both off controls
+matched. The first three sampled tokens matched, but raw verifier
+logits still differed. The first attempt hit the unchanged capture cap.
+The retry dropped the distant exit snapshots and retained the
+layer-10/11 discriminator and the full operation panel.
