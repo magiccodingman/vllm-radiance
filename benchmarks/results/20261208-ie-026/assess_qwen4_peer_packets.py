@@ -20,6 +20,9 @@ trace_gdn29 = (root / "observer" / "target-gdn29-passive").is_file()
 replay_gdn29 = (root / "observer" / "target-gdn29-qkvz-replay").is_file()
 trace_exit30_after_gdn29 = (root / "observer" / "target-resident-exit30-after-gdn29").is_file()
 trace_layer30 = (root / "observer" / "target-resident-layer30-boundary").is_file()
+trace_gdn30 = (root / "observer" / "target-gdn30-passive").is_file()
+if trace_gdn30 and not trace_layer30:
+    raise ValueError("GDN 30 trace requires the layer-30 boundary receipts")
 if trace_layer30 and not trace_exit30_after_gdn29:
     raise ValueError("layer-30 boundaries require the layer-30 exit receipt")
 if trace_exit30_after_gdn29 and not (trace_layer29 and replay_gdn29):
@@ -734,6 +737,10 @@ def assess_target_layers(root, verifier, packets):
         "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",
     )) if trace_gdn29 else ()
     sites += gdn29_sites
+    if trace_gdn30:
+        sites += tuple(f"gdn30.{stage}" for stage in (
+            "qkv", "z", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced",
+        ))
     if trace_hc22:
         sites += tuple(f"hc22.{name}" for name in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
