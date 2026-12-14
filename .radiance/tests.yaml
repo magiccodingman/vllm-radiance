@@ -15,7 +15,7 @@ qualification_levels:
 change_map:
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess|stage)_qwen38_gdn_attention_sweep\.py$'
   areas: [conformance]
-- pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_holdout_rows|assess_qwen38_natural_oracle|check_qwen38_holdout_prefix|test_qwen38_gate_probe_scope|(?:assess_)?qwen38_sample_boundary|(?:assess|stage)_qwen38_later_(?:serial|attention|paged_apply|split_boundaries|norm_attention|norm_apply|third_gdn|attention_pair|eleven))\.py$'
+- pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_holdout_rows|assess_qwen38_natural_oracle|assess_qwen38_serial_gdn_routes|check_qwen38_holdout_prefix|test_qwen38_gate_probe_scope|(?:assess_)?qwen38_sample_boundary|(?:assess|stage)_qwen38_later_(?:serial|attention|paged_apply|split_boundaries|norm_attention|norm_apply|third_gdn|attention_pair|eleven))\.py$'
   areas: [conformance]
 - pattern: '^benchmarks/results/20261208-ie-026/(?:assess_qwen38_(?:conv_arithmetic|holdout_conv_live)|(?:assess|stage)_qwen38_holdout_(?:layer2_[a-z0-9_]+|successor_family)|replay_qwen38_(?:conv_native|holdout_recurrent))\.py$'
   areas: [conformance]

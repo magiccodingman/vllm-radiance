@@ -19,6 +19,25 @@ def load(root):
     return metrics, traces, restored
 
 
+def classify_beta_ablation(receipt):
+    ranks = receipt["ranks"]
+    if [row["rank"] for row in ranks] != [0, 1]:
+        raise ValueError("beta ablation requires both rank receipts")
+    if not all(row["result"]["unrounded_packed_candidate"] for row in ranks):
+        raise ValueError("wrong packed recurrence variant")
+    for row in ranks:
+        controls = row["result"]["r4d"]
+        if set(controls) != {"1", "4"} or not all(
+            case["verifier_output_exact"] and case["verifier_state_exact"]
+            for case in controls.values()
+        ):
+            raise ValueError("R4D replay failed to reproduce the live output and state")
+    output = all(row["result"]["serial_replay"]["verifier_output_exact"] for row in ranks)
+    state = all(row["result"]["serial_replay"]["verifier_state_exact"] for row in ranks)
+    return {"output_exact": output, "next_state_exact": state, "exact": output and state}
+
+
+
 def grade(candidate, stock, r4d):
     metrics, traces, restoration = load(candidate)
     log = (candidate / "control.log").read_text()

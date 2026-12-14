@@ -113,3 +113,12 @@ remains a separate qualification gate. The beta-only change stays
 diagnostic and retains the stock reference.
 [Matched native replay](../../benchmarks/results/20261208-ie-026/qwen38-focal-recurrence-native.json)
 and [ablation receipt](../../benchmarks/results/20261208-ie-026/qwen38-focal-beta-ablation.json).
+
+The pinned stock packed-decode source uses Triton reductions for
+normalization and state contraction, whereas the retained libr4d HIP
+source uses per-lane accumulation followed by a lane exchange. The
+source also uses different normalization and transcendental primitives.
+These are potential sources of the residual FP32 state difference.
+The measured beta ablation does not isolate one of them. The CPU
+regression classifies the actual receipt as exact output with unequal
+next state and rejects it if the live R4D replay control is broken.

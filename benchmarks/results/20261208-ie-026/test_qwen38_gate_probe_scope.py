@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import assess_qwen38_holdout_decoder as decoder
 from assess_qwen38_natural_oracle import compare as compare_natural, load_arm
+from assess_qwen38_serial_gdn_routes import classify_beta_ablation
 from qwen38_mtp_wire_capture import STATS, digest
 import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
@@ -121,6 +122,17 @@ class ProbeScopeTest(unittest.TestCase):
             (root / "control.private.json").write_text(json.dumps(private))
             with self.assertRaisesRegex(ValueError, "authenticate token trace"):
                 load_arm(root, "control", speculative=False)
+
+    def test_beta_ablation_does_not_pass_on_output_alone(self):
+        receipt = json.loads(Path(__file__).with_name("qwen38-focal-beta-ablation.json").read_bytes())
+        self.assertEqual(classify_beta_ablation(receipt),
+                         {"output_exact": True, "next_state_exact": False, "exact": False})
+        for rank in receipt["ranks"]:
+            rank["result"]["serial_replay"]["verifier_state_exact"] = True
+        self.assertTrue(classify_beta_ablation(receipt)["exact"])
+        receipt["ranks"][1]["result"]["r4d"]["4"]["verifier_state_exact"] = False
+        with self.assertRaisesRegex(ValueError, "failed to reproduce"):
+            classify_beta_ablation(receipt)
 
     def test_live_candidate_collector_retains_failed_later_window(self):
         prompt_ids, ids = [50, 51], list(range(40))
