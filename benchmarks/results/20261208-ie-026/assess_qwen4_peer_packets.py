@@ -567,10 +567,14 @@ def assess_target_layers(root, verifier, packets):
             activation = hc_sites.index("hc4.silu")
             hc_sites = hc_sites[:activation] + ("hc4.down_replayed",) + hc_sites[activation:]
         sites = sites[:index] + hc_sites + sites[index:]
+    norm_replay = (root / "observer" / "target-gdn-norm-replay").is_file()
     if (root / "observer" / "target-gdn-thirteen").is_file():
         sites += ("layer13.input", "layer13.attention_input", "gdn13.qkv", "gdn13.a",
                   "gdn13.b", "gdn13.conv", "gdn13.recurrent", "gdn13.z", "gdn13.normalized",
                   "layer13.attention_result", "layer13.mlp_input", "layer13.mlp_result")
+    if norm_replay:
+        index = sites.index("layer13.attention_result")
+        sites = sites[:index] + ("gdn13.normalized_replayed",) + sites[index:]
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -607,6 +611,10 @@ def assess_target_layers(root, verifier, packets):
             expected_sites |= {"hc4.down_peer_stock", "hc4.down_peer_replayed"}
             if row["sites"].get("hc4.down_peer_stock") != row["sites"].get("hc4.down_peer_replayed"):
                 raise ValueError("Layer-four HyperConnection down replay modified a peer row")
+        if norm_replay and row["rank"] == 1 and len(packet["owners"]) == 2:
+            expected_sites |= {"gdn13.norm_peer_stock", "gdn13.norm_peer_replayed"}
+            if row["sites"].get("gdn13.norm_peer_stock") != row["sites"].get("gdn13.norm_peer_replayed"):
+                raise ValueError("GDN normalization replay modified a peer row")
         if key in records or set(row["sites"]) != expected_sites:
             raise ValueError("Duplicate or incomplete target layer frame")
         if (row["owner"] != packet["owners"][row["slot"]]
@@ -684,7 +692,8 @@ def assess_target_layers(root, verifier, packets):
     result = dict(sites_compared=len(sites), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if substitution:
-        if len(sys.argv) != 3 + qsa_substitution + qsa_out + layer_four_replay + hc_four + hc_four_down:
+        if len(sys.argv) != (3 + qsa_substitution + qsa_out + layer_four_replay
+                             + hc_four + hc_four_down + norm_replay):
             raise ValueError("Projection substitution requires the preserved stock run directories")
         baseline = Path(sys.argv[2])
         if not ((baseline / "off-before.json").read_bytes()
@@ -772,6 +781,28 @@ def assess_target_layers(root, verifier, packets):
         result["hc_four_down_baseline_bundle_sha256"] = sha256(
             b"".join(path.read_bytes() for path in paths)).hexdigest()
         result["hc_four_down_peer_rows_unchanged"] = True
+    if norm_replay:
+        baseline = Path(sys.argv[8])
+        paths = sorted((baseline / "observer").glob("target-layer-rank-*.json"))
+        for prior, row in baseline_pairs(baseline, paths):
+            for site in ("layer13.input", "gdn13.recurrent", "gdn13.z", "gdn13.normalized"):
+                if row["sites"][site] != prior["sites"][site]:
+                    raise ValueError(f"GDN normalization replay changed its baseline at {site}")
+        norm_paths = sorted((root / "observer").glob("gdn-norm-rank-*.json"))
+        norm_rows = [json.loads(path.read_text()) for path in norm_paths]
+        expected = {key for key in records if key[0] == 1}
+        if len(norm_rows) != len(expected) or {(row["rank"], row["step"]) for row in norm_rows} != expected:
+            raise ValueError("Incomplete GDN normalization reference panel")
+        for row in norm_rows:
+            frame = records[row["rank"], row["step"]]
+            if (row["owner"], row["slot"]) != (frame["owner"], frame["slot"]):
+                raise ValueError("GDN normalization reference has different focal ownership")
+            del row["owner"]
+        if len({row["weight_sha256"] for row in norm_rows}) != 1:
+            raise ValueError("GDN normalization modified the reference weight")
+        result["gdn_norm_baseline_run"] = baseline.name
+        result["gdn_norm_fp64_reference"] = norm_rows
+        result["gdn_norm_peer_rows_unchanged"] = True
     if sweep:
         result["exit_layers_compared"] = len(exit_layers)
         result["exit_layer_indices"] = exit_layers

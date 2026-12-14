@@ -823,3 +823,23 @@ was found to omit the carried QKVZ projection-family hook. It produced
 no accepted evidence. The corrected run required the hook and repeated
 the off controls before grading. All first sampled tokens matched,
 while raw target logits remained different.
+
+The [layer-thirteen normalization reference and replay](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-layer-thirteen-norm-replay.json)
+bound the BF16 recurrent input, strided Z gate, shared BF16 norm
+weight, native HIP path, sigmoid epilogue and epsilon 1e-6 to the
+same position-49 verifier packet. Both solo observations matched
+the CPU FP64 reference rounded to BF16 at all 8,192 focal elements
+per observation. Each paired placement differed at one element
+on position 50. The raw normalization stage reproduced its
+archived outputs before the substitution.
+
+The exact-input solo replay on rank 1 corrected that element
+and made the attention output and complete layer-13 exit tuple
+match on both ranks in all eight comparisons. Directly measured
+peer rows and both stock off controls remained exact. First sampled
+tokens matched while raw logits still differed. This isolates a
+native gated-normalization rounding difference for this descriptor.
+It does not identify the producing device instruction or qualify
+the solo kernel as an independently invariant replacement for
+other geometries. A candidate needs its own precision, dispatch,
+graph and held-out checks.

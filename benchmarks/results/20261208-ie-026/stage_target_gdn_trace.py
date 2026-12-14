@@ -5,11 +5,14 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--layer-four", "--layer-four-replay", "--layer-thirteen"}:
+if len(flags) != len(set(flags)) or set(flags) - {"--layer-four", "--layer-four-replay", "--layer-thirteen", "--norm-replay"}:
     raise SystemExit("unexpected GDN trace mode")
 layer_four = "--layer-four" in flags
 layer_four_replay = "--layer-four-replay" in flags
 layer_thirteen = "--layer-thirteen" in flags
+norm_replay = "--norm-replay" in flags
+if norm_replay and not layer_thirteen:
+    raise SystemExit("--norm-replay requires --layer-thirteen")
 if layer_thirteen and not layer_four:
     raise SystemExit("--layer-thirteen requires --layer-four")
 if layer_four_replay and not layer_four:
@@ -97,6 +100,23 @@ if layer_thirteen:
                 self.prefix, "qkvz", hidden_states, projected_states_qkvz
             )
 """ + anchor)
+if norm_replay:
+    original = "        core_attn_out = self.norm(core_attn_out, z)\n"
+    if code.count(original) != 1:
+        raise SystemExit("unexpected GDN normalization anchor")
+    code = code.replace(original, '''        trace_norm = self.prefix.endswith(".layers.13.linear_attn")
+        if trace_norm:
+            norm_input = core_attn_out
+        core_attn_out = self.norm(core_attn_out, z)
+        if trace_norm:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn_norm
+
+            observe_target_layer("gdn13.normalized", core_attn_out)
+            core_attn_out = replay_gdn_norm(self.norm, norm_input, z, core_attn_out)
+            observe_target_layer("gdn13.normalized_replayed", core_attn_out)
+''')
+    code = code.replace('            observe_target_layer(site_prefix + "normalized", core_attn_out)',
+                        '            if not trace_norm:\n                observe_target_layer(site_prefix + "normalized", core_attn_out)')
 compile(code, str(output), "exec")
 with output.open("x") as stream:
     stream.write(code)

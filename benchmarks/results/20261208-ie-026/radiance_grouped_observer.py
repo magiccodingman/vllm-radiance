@@ -187,6 +187,7 @@ def _drain_packet_capture(root):
     _drain_gdn_entries(root)
     drain_target_layers(root)
     drain_projection_family(root)
+    drain_gdn_norm(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
     drain_draft_context(root)
@@ -1166,3 +1167,69 @@ def drain_projection_family(root):
         with (root / name).open("x") as stream:
             json.dump(row, stream, sort_keys=True)
             stream.write("\n")
+
+
+_GDN_NORM_FRAMES = []
+
+
+def replay_gdn_norm(norm, recurrent, z, output):
+    """Evaluate the layer-13 stock gated-norm witness against a CPU FP64 oracle."""
+    global _PROJECTION_REFERENCE_BYTES
+    packet = _ACTIVE_PACKET
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (packet is None or packet["rank"] != 1 or not directory
+            or not (Path(directory) / "target-gdn-norm-replay").is_file()):
+        return output
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    if not focus:
+        return output
+    import torch
+
+    if (len(focus) != 1 or not norm.norm_before_gate or norm.group_size is not None
+            or norm.activation not in {"silu", "swish", "sigmoid"}
+            or recurrent.shape != z.shape or output.shape != recurrent.shape
+            or recurrent.ndim != 3 or len(recurrent) != packet["real_rows"]
+            or len(norm.weight) != recurrent.shape[-1] or len(_GDN_NORM_FRAMES) >= 4):
+        raise ValueError("Unsupported GDN normalization reference descriptor")
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if stop - start != 4:
+        raise ValueError("Unexpected GDN normalization focal width")
+    operands = recurrent[start:stop], z[start:stop], output[start:stop], norm.weight
+    size = sum(value.numel() * value.element_size() for value in operands)
+    if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+        raise ValueError("GDN normalization reference exceeds capture budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    record = dict(rank=packet["rank"], step=packet["step"], slot=slot,
+                  owner=packet["owners"][slot], epsilon=norm.eps, activation=norm.activation,
+                  input_dtype=str(recurrent.dtype), gate_dtype=str(z.dtype),
+                  weight_dtype=str(norm.weight.dtype), output_dtype=str(output.dtype),
+                  shape=list(recurrent.shape), input_strides=list(recurrent.stride()),
+                  gate_strides=list(z.stride()),
+                  forward_method=norm._forward_method.__name__)
+    _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
+    paired_inputs = torch.cat((recurrent.flatten(1), z.flatten(1)), dim=-1)
+    replayed = substitute_target_projection(
+        paired_inputs, output.flatten(1), site="gdn13.norm", rank=1,
+        marker="target-gdn-norm-replay",
+    )
+    return replayed.reshape_as(output)
+
+
+def drain_gdn_norm(root):
+    import torch
+
+    for record, operands in _GDN_NORM_FRAMES:
+        x, z, stock, weight = (value.cpu() for value in operands)
+        a, b, w = x.double(), z.double(), weight.double()
+        gate = b.sigmoid() if record["activation"] == "sigmoid" else b * b.sigmoid()
+        reference = a * (a.square().mean(dim=-1, keepdim=True) + record["epsilon"]).rsqrt()
+        reference = (reference * w) * gate
+        rounded = reference.to(stock.dtype)
+        record["stock_vs_fp64_rounded_differences"] = (stock != rounded).flatten(1).sum(1).tolist()
+        record["stock_vs_fp64_max_abs"] = (stock.double() - reference).abs().flatten(1).amax(1).tolist()
+        record["weight_sha256"] = hashlib.sha256(weight.contiguous().view(-1).view(
+            torch.uint8).numpy()).hexdigest()
+        with (root / f"gdn-norm-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True, allow_nan=False)
+            f.write("\n")
