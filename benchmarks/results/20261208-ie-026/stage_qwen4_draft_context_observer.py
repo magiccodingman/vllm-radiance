@@ -7,7 +7,7 @@ from pathlib import Path
 SOURCE_SHA256 = "5e92a4f146db162db107bcf3c3cbb2834b06b32f139f55260fd7949e614537df"
 ANCHOR = "        all_k_final = all_k_normed.view(L, num_ctx, nkv, hd)\n"
 HOOK = """        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_context
-        observe_draft_context(context_positions, all_k_final, all_v)
+        observe_draft_context(context_positions, all_k_final, all_v, context_slot_mapping)
 """
 
 

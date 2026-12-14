@@ -188,6 +188,7 @@ def _drain_packet_capture(root):
     drain_draft_features(root, key)
     drain_draft_queries(root)
     drain_draft_context(root)
+    drain_draft_cache(root)
     _PACKET_DRAINED = True
 
 
@@ -528,7 +529,7 @@ _DRAFT_CONTEXT_BYTES = 0
 _DRAFT_CONTEXT_BUDGET = 16 * 1024**2
 
 
-def observe_draft_context(positions, keys, values):
+def observe_draft_context(positions, keys, values, slot_mapping):
     """Snapshot final K/V operands before cache insertion for full prefills."""
     global _DRAFT_CONTEXT_BYTES
     if _DRAFT_QUERY_BATCH is None:
@@ -543,12 +544,18 @@ def observe_draft_context(positions, keys, values):
     key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
     if len(key) != 32:
         raise ValueError("grouped observation requires a run-local 32-byte key")
+    from collections.abc import Sequence
+
+    write_slots = list(slot_mapping) if isinstance(slot_mapping, Sequence) else [slot_mapping] * len(keys)
+    if len(write_slots) != len(keys) or any(t is None or t.shape != positions.shape for t in write_slots):
+        raise ValueError("unexpected draft context cache write mapping")
     for slot, rows, start in selected:
         stop = start + rows
         if stop > len(positions):
             raise ValueError("draft context write did not span the entire focal prompt")
         views = dict(positions=positions[start:stop], keys=keys[:, start:stop],
                      values=values[:, start:stop])
+        views.update({f"write_slots_{i}": mapping[start:stop] for i, mapping in enumerate(write_slots)})
         size = sum(t.numel() * t.element_size() for t in views.values())
         if (len(_DRAFT_CONTEXT_ENTRIES) >= _DRAFT_FEATURE_LIMIT
                 or _DRAFT_CONTEXT_BYTES + size > _DRAFT_CONTEXT_BUDGET):
@@ -567,11 +574,86 @@ def drain_draft_context(root):
 
     for record, views in _DRAFT_CONTEXT_ENTRIES:
         record["positions"] = views["positions"].cpu().tolist()
+        record["write_slots"] = [value.cpu().tolist() for name, value in views.items()
+                                 if name.startswith("write_slots_")]
         record["hashes"] = {
             name: [hashlib.sha256(t.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
                    for t in views[name]]
             for name in ("keys", "values")
         }
         with (root / f"draft-context-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_CACHE_ENTRIES = []
+_DRAFT_CACHE_BUDGET = 8 * 1024**2
+_DRAFT_CACHE_BYTES = 0
+
+
+def observe_draft_cache(speculator, mode, metadata):
+    """Snapshot logical rows addressed by the installed Triton draft reader."""
+    global _DRAFT_CACHE_BYTES
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if (_DRAFT_QUERY_BATCH is None or not directory
+            or not (Path(directory) / "draft-cache-enabled").is_file()):
+        return
+    if mode != "NONE" or not isinstance(metadata, dict):
+        raise ValueError("draft cache observer requires eager per-layer metadata")
+
+    import torch
+    import torch.distributed as dist
+
+    owners, selected = _DRAFT_QUERY_BATCH
+    layers = speculator.model.model._attn_layers
+    if len(layers) != 5:
+        raise ValueError("draft cache layer count changed")
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+    for slot, rows, _ in selected:
+        size = sum(rows * layer.kv_cache.shape[1] * layer.kv_cache.shape[3]
+                   for layer in layers)
+        if (len(_DRAFT_CACHE_ENTRIES) >= _DRAFT_FEATURE_LIMIT
+                or _DRAFT_CACHE_BYTES + size + len(layers) * (rows + 1) * 8 > _DRAFT_CACHE_BUDGET):
+            raise ValueError("draft cache snapshot exceeds the allocation bound")
+        _DRAFT_CACHE_BYTES += size + len(layers) * (rows + 1) * 8
+        cache_rows = []
+        for layer in layers:
+            cache = layer.kv_cache
+            if (cache.ndim != 4 or cache.element_size() != 1
+                    or cache.shape[3] != 2 * layer.impl.head_size
+                    or type(layer.impl).__name__ != "TritonAttentionImpl"):
+                raise ValueError("unexpected Triton FP8 cache layout")
+            table = metadata[layer.layer_name].block_table
+            block_size = cache.shape[2]
+            required = (rows + block_size - 1) // block_size
+            if slot >= table.shape[0] or required > table.shape[1]:
+                raise ValueError("draft query block table does not cover the focal prompt")
+            logical = torch.arange(rows, device=cache.device)
+            offset = logical % block_size
+            block = table[slot, :required].long()[logical // block_size]
+            physical = block * block_size + offset
+            raw = cache.view(torch.uint8).transpose(1, 2)
+            contents = raw[block.clamp(0, cache.shape[0] - 1), offset]
+            cache_rows.append((cache.shape[0] * block_size, physical, contents,
+                               metadata[layer.layer_name].seq_lens[slot:slot + 1].clone()))
+        index = len(_DRAFT_CACHE_ENTRIES)
+        record = dict(rank=dist.get_rank(), index=index, prompt_tokens=rows, slot=slot, owners=len(owners),
+                      owner=hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest())
+        _DRAFT_CACHE_ENTRIES.append((record, cache_rows))
+
+
+def drain_draft_cache(root):
+    for record, layers in _DRAFT_CACHE_ENTRIES:
+        record["layers"] = []
+        for limit, physical, contents, seq_len in layers:
+            slots = physical.cpu().tolist()
+            visible = int(seq_len.cpu().item())
+            if any(not 0 <= slot < limit for slot in slots) or visible < record["prompt_tokens"]:
+                raise ValueError("captured cache read does not cover valid prompt slots")
+            record["layers"].append(dict(slots=slots, visible=visible, sha256=hashlib.sha256(
+                contents.cpu().contiguous().numpy()).hexdigest()))
+        with (root / f"draft-cache-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
