@@ -63,10 +63,53 @@ def run(root, frozen, *, full_decode=False):
         json.dump(result, stream, indent=2, allow_nan=False)
 
 
+def run_marked_bypass(root):
+    fields = ("token_ids", "text", "finish_reason", "logprobs")
+    prompt, _ = next(iter(TASKS.values()))
+    cases = {}
+    for arm, owner in (("before", None), ("marked", "ie026-mhm-stock-1601"), ("after", None)):
+        payload = dict(model=MODEL, prompt=prompt, temperature=0, seed=125, max_tokens=32,
+                       ignore_eos=True, logprobs=5, return_token_ids=True)
+        if owner is not None:
+            payload["request_id"] = owner
+        before = counters()
+        with request("/v1/completions", payload) as response:
+            choice, = json.load(response)["choices"]
+        delta = {key: value - before[key] for key, value in counters().items()}
+        if (len(choice["token_ids"]) != 32 or choice["finish_reason"] != "length"
+                or not delta["drafts"] > 0 or not delta["drafted"] >= delta["accepted"] > 0):
+            raise ValueError("Marked stock test did not supply complete speculative evidence")
+        cases[arm] = {"wire_sha256": digest([choice[field] for field in fields]), "counters": delta}
+    receipts = [
+        json.loads(line)
+        for rank in (0, 1)
+        for line in (root / "capture" / f"rank{rank}.jsonl").read_text().splitlines()
+    ]
+    owners = {(row["rank"], row["site"]) for row in receipts}
+    owned_stock = (len(receipts) == 4
+                   and owners == {(rank, site) for rank in (0, 1)
+                                  for site in ("main_qkv", "gdn_qkvz")}
+                   and len({row["request"] for row in receipts}) == 1
+                   and all(row["request"].startswith("cmpl-ie026-mhm-stock-1601-0")
+                           and row["mode"] == "stock" and row["graph_mode"] == "NONE" for row in receipts))
+    matched = cases["before"] == cases["marked"] == cases["after"]
+    with (root / "marked-stock-mtp.json").open("x") as stream:
+        json.dump(dict(cases=cases, same_wire_and_counters=matched,
+                       marked_prefill_stock_only=owned_stock, projection_receipts=receipts), stream, indent=2)
+    if not matched or not owned_stock:
+        raise ValueError("Marked verifier did not preserve the stock MTP controls")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("frozen", type=Path)
+    parser.add_argument("frozen", type=Path, nargs="?")
+    parser.add_argument("--marked-stock-bypass", action="store_true")
     parser.add_argument("--full-decode", action="store_true")
     args = parser.parse_args()
-    run(args.root, args.frozen, full_decode=args.full_decode)
+    if args.marked_stock_bypass:
+        run_marked_bypass(args.root)
+    else:
+        if args.frozen is None:
+            parser.error("frozen wire is required for the stock panel")
+        run(args.root, args.frozen, full_decode=args.full_decode)
