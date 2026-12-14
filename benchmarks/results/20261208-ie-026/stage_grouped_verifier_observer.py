@@ -25,13 +25,25 @@ HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import o
 """
 
 
+FEATURE_ANCHOR = """            if self.pcp_manager is not None:
+                self.pcp_manager.sync_drafts(
+                    draft_tokens, input_batch.idx_mapping, self.speculator.draft_logits
+                )
+"""
+FEATURE_HOOK = """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_features
+            observe_draft_features(input_batch, self.speculator, aux_hidden_states, draft_tokens)
+"""
+
+
 def stage(source):
     if hashlib.sha256(source).hexdigest() != RUNNER_SHA256:
         raise ValueError("installed runner source digest changed")
     text = source.decode()
     if text.count(ANCHOR) != 1:
         raise ValueError("runner observation anchor moved")
-    return text.replace(ANCHOR, ANCHOR + HOOK)
+    if text.count(FEATURE_ANCHOR) != 1:
+        raise ValueError("drafter feature observation anchor moved")
+    return text.replace(ANCHOR, ANCHOR + HOOK).replace(FEATURE_ANCHOR, FEATURE_HOOK + FEATURE_ANCHOR)
 
 
 def main():

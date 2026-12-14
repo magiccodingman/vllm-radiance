@@ -185,6 +185,7 @@ def _drain_packet_capture(root):
             json.dump(record, f, sort_keys=True)
             f.write("\n")
     _drain_gdn_entries(root)
+    drain_draft_features(root, key)
     _PACKET_DRAINED = True
 
 
@@ -349,5 +350,92 @@ def _drain_gdn_entries(root):
                                  torch.uint8).numpy()).hexdigest()))
         record.update(query_starts=starts.tolist(), states=rows, history_tokens=conv.shape[-1])
         with (root / f"gdn-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_FEATURE_LIMIT = 8
+_DRAFT_FEATURE_ROWS = 58
+_DRAFT_FEATURE_BUDGET = 32 * 1024**2
+_DRAFT_FEATURE_ARENA = None
+_DRAFT_FEATURE_RECORDS = []
+
+
+def observe_draft_features(batch, speculator, auxiliary, drafts):
+    """Defer the first draft's full prompt features and emitted IDs."""
+    global _DRAFT_FEATURE_ARENA
+    directory = os.getenv("RADIANCE_GROUPED_OBSERVER_DIR")
+    if not directory or type(speculator).__name__ != "DFlash2Speculator":
+        return
+    root = Path(directory)
+    if not (root / "draft-features-enabled").is_file():
+        return
+    if not auxiliary or not batch.has_prefill:
+        return
+    num = len(batch.req_ids)
+    starts = batch.query_start_loc_np[:num + 1].tolist()
+    if (not 1 <= num <= 2 or batch.num_tokens != batch.num_tokens_after_padding
+            or starts[0] != 0 or starts[-1] != batch.num_tokens):
+        return
+    sources = (*auxiliary, speculator.hidden_states)
+    if any(t.ndim != 2 or len(t) < starts[-1] or t.device != drafts.device for t in sources):
+        raise ValueError("unsupported DFlash2 feature storage")
+    if _DRAFT_FEATURE_ARENA is None and (root / "packet-prepare").is_file():
+        import torch
+
+        size = _DRAFT_FEATURE_ROWS * sum(t.shape[1] * t.element_size() for t in sources)
+        if _DRAFT_FEATURE_LIMIT * (size + 3 * 8) > _DRAFT_FEATURE_BUDGET:
+            raise ValueError("DFlash2 feature snapshots exceed the allocation cap")
+        _DRAFT_FEATURE_ARENA = (
+            tuple(torch.empty((_DRAFT_FEATURE_LIMIT, _DRAFT_FEATURE_ROWS, t.shape[1]),
+                              device=t.device, dtype=t.dtype) for t in sources),
+            torch.empty((_DRAFT_FEATURE_LIMIT, 3), device=drafts.device, dtype=drafts.dtype),
+        )
+    if not (root / "packet-enabled").is_file() or _PACKET_DRAINED:
+        return
+    if _DRAFT_FEATURE_ARENA is None or drafts.ndim != 2 or drafts.shape != (num, 3):
+        raise ValueError("missing prepared DFlash2 feature arena or unexpected draft geometry")
+    features, tokens = _DRAFT_FEATURE_ARENA
+    if len(features) != len(sources) or any(a.dtype != t.dtype or a.shape[-1] != t.shape[1]
+                                           for a, t in zip(features, sources)):
+        raise ValueError("DFlash2 feature layout changed after preparation")
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+
+    import torch.distributed as dist
+
+    for slot, (start, end) in enumerate(zip(starts, starts[1:])):
+        rows = end - start
+        if (rows not in (49, 58) or int(batch.num_computed_prefill_tokens_np[slot]) != 0
+                or not bool(batch.is_prefilling_np[slot])
+                or int(batch.prefill_len_np[slot]) != rows):
+            continue
+        index = len(_DRAFT_FEATURE_RECORDS)
+        if index >= _DRAFT_FEATURE_LIMIT:
+            raise ValueError("too many first-draft feature snapshots")
+        for arena, source in zip(features, sources, strict=True):
+            arena[index, :rows].copy_(source[start:end])
+        tokens[index].copy_(drafts[slot])
+        _DRAFT_FEATURE_RECORDS.append(dict(
+            rank=dist.get_rank(), index=index, rows=rows, slot=slot, owners=num,
+            owner=hmac.new(key, batch.req_ids[slot].encode(), hashlib.sha256).hexdigest(),
+        ))
+
+
+def drain_draft_features(root, key):
+    if not _DRAFT_FEATURE_RECORDS:
+        return
+    import torch
+
+    features, tokens = _DRAFT_FEATURE_ARENA
+    for record in _DRAFT_FEATURE_RECORDS:
+        index, rows = record["index"], record["rows"]
+        record["features"] = [
+            hashlib.sha256(arena[index, :rows].cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+            for arena in features
+        ]
+        record["proposal_hmac"] = _token_hmac(key, tokens[index].tolist())
+        with (root / f"draft-feature-rank-{record['rank']}-{index:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
