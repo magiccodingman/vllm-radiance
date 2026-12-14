@@ -1419,3 +1419,13 @@ comparisons. Raw verifier logits still differed. This preserves the
 layer-24 discrepancies as separate numerical evidence while moving the
 next exit sweep beyond layer 24.
 See [the layer-24 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer23-gdn24.json).
+
+The next exit sweep retained the layer-23 QKV and output replays and
+matched the layer-24 run's three wire files byte for byte. The preceding
+run matched at exit 24. In the new run, exit 25 was the first later
+sample and differed on residual and block row 2 on both ranks in all
+eight comparisons, with injection exact. At exit 28, residual, block
+and injection all differed on rows 1–3. Raw verifier logits still
+differed. The next trace should split the layer-25 attention input,
+GDN computation and residual/MLP boundary under the same replays.
+See [the post-layer-24 receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer24-tail.json).

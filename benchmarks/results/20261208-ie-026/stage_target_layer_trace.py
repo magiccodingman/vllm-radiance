@@ -29,7 +29,10 @@ parser.add_argument("--layer-twenty-two-hc", action="store_true")
 parser.add_argument("--layer-twenty-three-boundary", action="store_true")
 parser.add_argument("--layer-twenty-three-qsa", action="store_true")
 parser.add_argument("--layer-twenty-four-boundary", action="store_true")
+parser.add_argument("--post-layer-twenty-four-tail", action="store_true")
 args = parser.parse_args()
+if args.post_layer_twenty_four_tail and not args.layer_twenty_four_boundary:
+    parser.error("--post-layer-twenty-four-tail requires --layer-twenty-four-boundary")
 if args.layer_twenty_four_boundary and not args.layer_twenty_three_qsa:
     parser.error("--layer-twenty-four-boundary requires --layer-twenty-three-qsa")
 if args.layer_twenty_three_qsa and not args.layer_twenty_three_boundary:
@@ -148,6 +151,8 @@ if sweep:
         tail_layers = (13, 23)
     if args.layer_twenty_four_boundary:
         tail_layers = (13, 24)
+    if args.post_layer_twenty_four_tail:
+        tail_layers = (13, 25, 28)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
