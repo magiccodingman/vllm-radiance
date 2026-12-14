@@ -1794,3 +1794,17 @@ device kernels for the reproduced rank-1 geometry, while leaving the
 exact live-serving dispatch and accumulation order unmeasured.
 
 [Isolated packed dispatch receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-dispatch.json)
+
+The isolated route screen matched the archived stock controls and
+compared direct PyTorch linear with forcing the installed path to M8
+by zero-padding the M4 case. Each route was invariant across the
+three archived placements on both ranks. Direct linear differed from
+the correctly rounded BF16 reference at four words per rank, with a
+maximum distance of one BF16 word step. Forced M8 differed at six
+words on rank 0 and five on rank 1. Rank 0 retained the eight-step
+maximum observed for stock M8. Direct linear is the better candidate
+to investigate on these operands. This screen has no dispatch,
+latency, live serving, held-out or correctness promotion result for
+either candidate.
+
+[Packed route screen](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-route-screen.json)
