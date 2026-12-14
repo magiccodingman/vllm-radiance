@@ -63,11 +63,14 @@ def run(root, frozen, *, full_decode=False):
         json.dump(result, stream, indent=2, allow_nan=False)
 
 
-def run_marked_bypass(root):
+def run_marked_bypass(root, *, certified=False):
     fields = ("token_ids", "text", "finish_reason", "logprobs")
     prompt, _ = next(iter(TASKS.values()))
     cases = {}
-    for arm, owner in (("before", None), ("marked", "ie026-mhm-stock-1601"), ("after", None)):
+    marked = (("marked", "ie026-mhm-cert-1601"), ("repeat", "ie026-mhm-cert-1602")) if certified else (
+        ("marked", "ie026-mhm-stock-1601"),
+    )
+    for arm, owner in (("before", None), *marked, ("after", None)):
         payload = dict(model=MODEL, prompt=prompt, temperature=0, seed=125, max_tokens=32,
                        ignore_eos=True, logprobs=5, return_token_ids=True)
         if owner is not None:
@@ -85,30 +88,40 @@ def run_marked_bypass(root):
         for rank in (0, 1)
         for line in (root / "capture" / f"rank{rank}.jsonl").read_text().splitlines()
     ]
-    owners = {(row["rank"], row["site"]) for row in receipts}
-    owned_stock = (len(receipts) == 4
-                   and owners == {(rank, site) for rank in (0, 1)
-                                  for site in ("main_qkv", "gdn_qkvz")}
-                   and len({row["request"] for row in receipts}) == 1
-                   and all(row["request"].startswith("cmpl-ie026-mhm-stock-1601-0")
-                           and row["mode"] == "stock" and row["graph_mode"] == "NONE" for row in receipts))
-    matched = cases["before"] == cases["marked"] == cases["after"]
-    with (root / "marked-stock-mtp.json").open("x") as stream:
-        json.dump(dict(cases=cases, same_wire_and_counters=matched,
-                       marked_prefill_stock_only=owned_stock, projection_receipts=receipts), stream, indent=2)
-    if not matched or not owned_stock:
-        raise ValueError("Marked verifier did not preserve the stock MTP controls")
+    expected_mode = "cert" if certified else "stock"
+    owners = {(rank, site) for rank in (0, 1) for site in ("main_qkv", "gdn_qkvz")}
+    all_owned = len(receipts) == 4 * len(marked)
+    for _, owner in marked:
+        rows = [row for row in receipts if row["request"].startswith(f"cmpl-{owner}-0")]
+        all_owned &= (len(rows) == 4 and {(row["rank"], row["site"]) for row in rows} == owners
+                      and len({row["request"] for row in rows}) == 1
+                      and all(row["mode"] == expected_mode and row["graph_mode"] == "NONE"
+                              and row["focal_start"] == 0 and row["focal_rows"] == row["rows"]
+                              for row in rows))
+    stock_repeats = cases["before"] == cases["after"]
+    marked_exact_stock = cases["before"] == cases["marked"]
+    marked_repeats = cases["marked"] == cases["repeat"] if certified else marked_exact_stock
+    filename = "marked-certified-mtp.json" if certified else "marked-stock-mtp.json"
+    with (root / filename).open("x") as stream:
+        json.dump(dict(cases=cases, stock_repeats_exact=stock_repeats,
+                       marked_repeats_exact=marked_repeats,
+                       marked_exact_stock=marked_exact_stock,
+                       marked_prefill_expected_mode=all_owned, projection_receipts=receipts), stream, indent=2)
+    if not stock_repeats or not marked_repeats or not all_owned:
+        raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("frozen", type=Path, nargs="?")
-    parser.add_argument("--marked-stock-bypass", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--marked-stock-bypass", action="store_true")
+    modes.add_argument("--marked-certified-prefill", action="store_true")
     parser.add_argument("--full-decode", action="store_true")
     args = parser.parse_args()
-    if args.marked_stock_bypass:
-        run_marked_bypass(args.root)
+    if args.marked_stock_bypass or args.marked_certified_prefill:
+        run_marked_bypass(args.root, certified=args.marked_certified_prefill)
     else:
         if args.frozen is None:
             parser.error("frozen wire is required for the stock panel")
