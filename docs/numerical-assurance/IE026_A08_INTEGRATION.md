@@ -616,3 +616,18 @@ the bracket. Layer three is the checkpoint's first full-attention
 layer. The next discriminator is its attention HyperConnection,
 rank-local QSA projections, selector and output stages on the exact
 post-replay operands.
+
+The [carried layer-three QSA trace](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-carry-qsa.json)
+reused the earlier QSA boundary probe with the matched verifier
+observer. The layer-three attention HyperConnection and QSA inputs
+matched on both ranks. The packed main QKV projection first differed
+on rank 0, on all four rows. The rank-0 prepared main query and raw
+attention output differed only at positions 49 and 52. The selector's
+returned index sequence matched on every row, and rank 1's QKV, query,
+attention output and output-projection input matched. The reduced
+attention result differed on both ranks at positions 49 and 52. The
+archived stock layer-two projection and the full wire controls were
+reproduced. As in the earlier cache-producer witness, the QKV boundary
+is actionable even with an exact selector. Test an exact-input
+rank-0 focal QKV replay before concluding that this projection explains
+the full attention-output difference or downstream verifier behavior.

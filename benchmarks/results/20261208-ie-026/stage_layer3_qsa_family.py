@@ -1,10 +1,11 @@
 """Stage read-only QSA boundary observations against the installed source."""
 import argparse
 import ast
+import hashlib
 from pathlib import Path
 
 
-def instrument(source, *, boundary_only=False):
+def instrument(source, *, boundary_only=False, grouped_verifier=False):
     anchor = '        qkv, _ = self.qkv_proj(hidden_states)\n'
     if source.count(anchor) != 1:
         raise ValueError("ambiguous QSA projection anchor")
@@ -17,13 +18,21 @@ def instrument(source, *, boundary_only=False):
 
         observe_qsa("input", hidden_states)
 '''
+    if grouped_verifier:
+        observations = observations.replace(
+            "from ie026_qwen4_prefill_boundary import observe_attention_family",
+            "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer",
+        ).replace(
+            'observe_attention_family(stage, value, positions, layer=3, site="qsa")',
+            'observe_target_layer("qsa." + stage, value)',
+        )
     capture = '''        observe_qsa("raw-qkv", qkv)
         if ".layers.3." in self.layer_name:
             from ie026_qwen4_prefill_boundary import intervene_layer3_qkv, retain_layer3_qsa_replay
             retain_layer3_qsa_replay(hidden_states, qkv, self.qkv_proj.weight, positions)
             intervene_layer3_qkv(hidden_states, qkv, self.qkv_proj.weight, positions)
 '''
-    if boundary_only:
+    if boundary_only or grouped_verifier:
         capture = '        observe_qsa("raw-qkv", qkv)\n'
     body = observations + body.replace(anchor, anchor + capture, 1)
     anchor = "        num_tokens = hidden_states.shape[0]\n"
@@ -54,6 +63,18 @@ def instrument(source, *, boundary_only=False):
         ]
         body = "".join(lines)
     result = head + body
+    if grouped_verifier:
+        anchor = "        assert query is not None\n        impl.forward(\n"
+        if result.count(anchor) != 1:
+            raise ValueError("ambiguous QSA transaction anchor")
+        result = result.replace(anchor, """        assert query is not None
+        if ".layers.3." in self.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("qsa.selected", selected)
+            observe_target_layer("qsa.main-query", query)
+        impl.forward(
+""")
     ast.parse(result)
     return result
 
@@ -63,6 +84,13 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--boundary-only", action="store_true")
+    parser.add_argument("--grouped-verifier", action="store_true")
     args = parser.parse_args()
+    raw = args.source.read_bytes()
+    if args.grouped_verifier and hashlib.sha256(raw).hexdigest() != (
+        "d035b321ae01586d999b4e65b265560bf90d0c2c019383badc69385638ead928"
+    ):
+        raise SystemExit("unexpected grouped verifier QSA source")
     with args.output.open("x") as stream:
-        stream.write(instrument(args.source.read_text(), boundary_only=args.boundary_only))
+        stream.write(instrument(raw.decode(), boundary_only=args.boundary_only,
+                                grouped_verifier=args.grouped_verifier))

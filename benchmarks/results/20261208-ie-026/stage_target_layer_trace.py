@@ -5,10 +5,13 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--sweep", "--layer-two"}:
-    raise SystemExit("expected --sweep and/or --layer-two")
+if len(flags) != len(set(flags)) or set(flags) - {"--sweep", "--layer-two", "--qsa-three"}:
+    raise SystemExit("unexpected target decoder trace mode")
 sweep = "--sweep" in flags
 layer_two = "--layer-two" in flags
+qsa_three = "--qsa-three" in flags
+if qsa_three and not layer_two:
+    raise SystemExit("--qsa-three requires the layer-two carry trace")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")
@@ -94,6 +97,17 @@ if layer_two:
     if code.count(anchor) != 1:
         raise SystemExit("decoder attention-mix anchor mismatch")
     code = code.replace(anchor, replacement)
+if qsa_three:
+    for needle, insert in (
+        ("        attn_hc = self.attn_hyper_connection\n", '            observe_target_layer("layer3.input", hidden_states)\n'),
+        ("        if aux_taps is not None:\n", '            observe_target_layer("layer3.attention_input", block_input)\n'),
+        ("        mlp_hc = self.mlp_hyper_connection\n", '            observe_target_layer("layer3.attention_result", attn_out)\n'),
+        ("        if self.use_sequence_parallel:\n            # MoE", '            observe_target_layer("layer3.mlp_input", block_input)\n'),
+        ("        return hidden_states, mlp_out, injection\n", '            observe_target_layer("layer3.mlp_result", mlp_out)\n'),
+    ):
+        if code.count(needle) != 1:
+            raise SystemExit(f"layer three decoder trace anchor mismatch: {needle!r}")
+        code = code.replace(needle, "        if self.layer_idx == 3:\n" + insert + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
     stream.write(code)

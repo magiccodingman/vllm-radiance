@@ -514,6 +514,12 @@ def assess_target_layers(root, verifier, packets):
             f"exit.{layer:02d}.{name}"
             for layer in range(40) for name in ("residual", "block", "injection")
         )
+    qsa_three = (root / "observer" / "target-qsa-three").is_file()
+    if qsa_three:
+        sites += ("layer3.input", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
+                  "qsa.effective-qkv", "qsa.selected", "qsa.main-query",
+                  "qsa.attention-result", "qsa.projection-input", "qsa.projection-output",
+                  "layer3.attention_result", "layer3.mlp_input", "layer3.mlp_result")
     records = {}
     for path in files:
         row = json.loads(path.read_text())
@@ -521,6 +527,9 @@ def assess_target_layers(root, verifier, packets):
         peer_sites = {"gdn.out_peer_stock", "gdn.out_peer_replayed"}
         packet = packets[row["rank"]][row["step"]]
         expected_sites = set(sites)
+        explicit_qkv = {"qsa.query", "qsa.key", "qsa.value", "qsa.gate"}
+        if qsa_three and explicit_qkv & set(row["sites"]):
+            expected_sites |= explicit_qkv
         if substitution and row["rank"] == 1 and len(packet["owners"]) == 2:
             expected_sites |= peer_sites
             if row["sites"].get("gdn.out_peer_stock") != row["sites"].get("gdn.out_peer_replayed"):
@@ -531,6 +540,13 @@ def assess_target_layers(root, verifier, packets):
                 or any(len(row["sites"][name]) != 4 for name in sites)):
             raise ValueError("Target layer frame does not bind to its four verifier rows")
         records[key] = row
+    if qsa_three:
+        paths_used = {frozenset(row["sites"]) & explicit_qkv for row in records.values()}
+        if len(paths_used) != 1:
+            raise ValueError("QSA prepare route changed across the matched packets")
+        if paths_used.pop():
+            insertion = sites.index("qsa.selected")
+            sites = sites[:insertion] + ("qsa.query", "qsa.key", "qsa.value", "qsa.gate") + sites[insertion:]
     comparisons = []
     used = set()
     for case in verifier["comparisons"]:
