@@ -14,8 +14,10 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def compare(root, initial, rank):
-    serial, grouped = (load_steps(root, mode, rank) for mode in ("control", "mtp"))
+def compare(root, initial, rank, *, serial_root=None):
+    serial_root = root if serial_root is None else serial_root
+    serial = load_steps(serial_root, "control", rank)
+    grouped = load_steps(root, "mtp", rank)
     require([len(s["rows"]) for s in serial] == [1, 1, 1, 1]
             and [len(s["rows"]) for s in grouped[:2]] == [1, 4],
             "unexpected serial or verifier packet geometry")
@@ -24,7 +26,7 @@ def compare(root, initial, rank):
             "later probe packet overlapped the first verifier packet")
     target = [(s["step"], s["rows"][0]) for s in serial]
     verifier = [(s["step"], row) for s in grouped for row in s["rows"]][:4]
-    frames = [read_frames(root, mode, rank) for mode in ("control", "mtp")]
+    frames = [read_frames(serial_root, "control", rank), read_frames(root, "mtp", rank)]
     result = []
     for offset, ((left_step, left), (right_step, right)) in enumerate(zip(target, verifier, strict=True)):
         position = initial + offset

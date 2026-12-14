@@ -4688,3 +4688,15 @@ A clean source archive at `43bb379db7dcc625ba65f70294b022dabcc6ac07` passed
 all 45 local PR gates. The virtual merge with `eb98eb0f` preserved the
 candidate source tree. GitLab's cached !110 head still resolves to
 `dbda86ed`, so hosted exact-head validation remains open.
+
+The [two-row causal paged replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-later-paged-live.json)
+substituted the authenticated paged attention output at layer 3 for
+positions 13 and 14. It kept the historical position-12 intervention and
+verified that the fourth packet row remained byte-identical at the
+attention core. Unmarked wires and accepted-packet counters remained
+unchanged. Both later rows now match the serial attention output and its
+output projection on both ranks. The first decoder difference moves to
+layer 4, and full logits still differ. The original endpoint passed
+restoration smoke and the lease was released. This supports testing the
+same serial GDN family through the next GDN cohort, with all row histories
+and state writes checked before testing the next attention boundary.

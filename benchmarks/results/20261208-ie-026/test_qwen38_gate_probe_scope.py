@@ -12,6 +12,7 @@ import assess_qwen38_holdout_decoder as decoder
 import check_qwen38_holdout_prefix as collector
 from assess_qwen38_holdout_rows import compare_scored_panel
 from qwen38_sample_boundary import stage as stage_sample_boundary
+from stage_qwen38_later_paged_apply import contract as later_paged_contract
 from stage_qwen38_gate17 import NORM_HOOK, specialize_probe
 
 
@@ -153,6 +154,35 @@ class ProbeScopeTest(unittest.TestCase):
         for invalid in (source, source + anchor + "\n" + anchor):
             with self.assertRaisesRegex(ValueError, "anchor drift"):
                 stage_sample_boundary(invalid)
+
+    def test_paged_contract_rejects_changed_cache_and_unmatched_shadow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for mode in ("control", "mtp"):
+                (root / "capture" / mode).mkdir(parents=True)
+                for rank in (0, 1):
+                    for pos in (13, 14):
+                        core = dict(inputs=["query"], logical_cache={"keys": "same"},
+                                    output=["serial" if mode == "control" else "grouped"])
+                        if mode == "mtp":
+                            core["paged_shadow"] = ["serial"]
+                        receipt = dict(rank=rank, position=pos,
+                                       packet=[pos] if mode == "control" else [12, 13, 14, 15],
+                                       stages={"qkv": "same", "core": core})
+                        path = root / "capture" / mode / f"later-attention-p{pos}-rank{rank}.json"
+                        path.write_text(json.dumps(receipt))
+            self.assertEqual(set(later_paged_contract(root)[1]), {13, 14})
+            path = root / "capture/mtp/later-attention-p14-rank1.json"
+            receipt = json.loads(path.read_bytes())
+            core = receipt["stages"]["core"]
+            for key, wrong in (("logical_cache", {"keys": "drift"}),
+                               ("paged_shadow", ["unverified"])):
+                original = core[key]
+                core[key] = wrong
+                path.write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(ValueError, "unproven"):
+                    later_paged_contract(root)
+                core[key] = original
 
 
 if __name__ == "__main__":
