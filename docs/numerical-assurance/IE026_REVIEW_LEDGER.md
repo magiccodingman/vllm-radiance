@@ -4970,3 +4970,9 @@ configurations have different source mounts, so it does not establish
 equivalence between those containers. Use the same-process controls
 for observer fidelity and pin the runtime mounts independently when
 making externally comparable claims.
+
+The bracketed trace retains the exact archived frame sequence as a
+prefix on both ranks, including exact hidden state and logits at the
+position-26 focal row. The whole-file hashes differ because the
+bracketed observer captured additional frames. The external wire
+difference begins after the token-14 witness.
