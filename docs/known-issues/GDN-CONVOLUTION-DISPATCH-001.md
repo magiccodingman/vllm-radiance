@@ -78,3 +78,19 @@ establishes a third consecutive matched-operand convolution mismatch at
 position 12. The [layer-17 recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-native-recurrent.json)
 also establishes exact agreement when the verifier update receives the
 serial entry state, so the shared candidate needs to cover both operations.
+
+## Shared candidate evidence
+
+`RADIANCE_GDN_SERIAL_VERIFY=1` enables the experimental eager, single-row
+TP2 descriptor. In a [direct-state replay](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-direct-write.json),
+it reproduced verifier output and next recurrent state on both ranks, preserved
+the expected convolution update, and left adjacent slots unchanged. Four
+invalid-slot controls and the flag-off control left both caches unchanged.
+
+In the [marked live witness](../../benchmarks/results/20261208-ie-026/qwen38-shared-serial-live.json),
+the same route dispatched at layers 16–18 on both ranks. Every observed GDN
+stage and decoder layer through layer 18 matched the verifier. Both surrounding
+stock controls matched. Layer 19 is full attention and contains the first
+remaining decoder difference. Full logits still differ. Live use was limited
+to one marked request at position 12, with no integrated throughput
+measurement or graph, TP1, or production qualification.
