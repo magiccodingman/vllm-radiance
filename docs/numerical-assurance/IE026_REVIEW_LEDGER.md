@@ -5051,3 +5051,19 @@ arithmetic is closer to a high-precision reference. The existing
 checkpoint-backed recurrence replay is the appropriate comparator for
 that question. The experimental endpoint passed restoration and the
 lease was released.
+
+The [checkpoint-backed recurrence replay](../../benchmarks/results/20261208-ie-026/qwen38-focal-recurrence-native.json)
+used the exact stock packed convolution output and recurrence entry
+state from the transaction-isolation first changed row. Stock replay
+reproduced its live output and next state bit for bit on both ranks.
+R4D reproduced the hybrid live output and next state exactly at widths
+one and four. The FP64 model with input-dtype rounding of sigmoid beta
+matched stock output exactly on rank zero and to 1.62e-9 relative L2
+on rank one. The unrounded FP64 model matched both R4D outputs exactly.
+Each matching FP64 state comparator was within 6.1e-8 relative L2.
+The alternate beta convention produced materially larger residuals.
+Thus sigmoid-beta rounding explains the measured recurrence difference
+for this captured row. It does not change the stock serving contract.
+A verifier-side rounded-beta option or a separately qualified canonical
+contract would need renewed held-out quality and serving gates.
+Restoration and lease release passed.
