@@ -233,3 +233,9 @@ windows to the serial reference, retains repeatability and speculation
 counters, and writes failed numerical comparisons to the receipt. The
 forced-panel verdict covers token IDs and reported top-five scores. Pair this
 receipt with route and geometry evidence to prove the candidate was active.
+
+For the existing position-12 diagnostic only, add `--marked-window 1/4`.
+The runner issues one marked request and checks exact unmarked output and
+scheduler counters before and after it. The marked result is reported
+separately from the ordinary panel. The other two windows do not exercise
+the position-12 intervention.

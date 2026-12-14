@@ -103,6 +103,10 @@ class ProbeScopeTest(unittest.TestCase):
             observed = scores if offset != 24 else [*scores[:-1], {"token": -1}]
             response = {"ids": ids[offset:offset + width], "scores": observed}
             responses.extend([(response, metrics)] * 2)
+            if (offset, width) == (1, 4):
+                marked = {"ids": response["ids"],
+                          "scores": [scores[0], {"token": -2}, *scores[2:]]}
+                responses.extend([(marked, metrics), (response, metrics)])
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -122,9 +126,11 @@ class ProbeScopeTest(unittest.TestCase):
                 patch.object(collector, "complete", return_value=(None, serial)),
                 patch.object(collector, "post", return_value={"tokens": prompt_ids}),
                 patch.object(collector, "completion", return_value={"ids": ids[:4]}),
-                patch.object(collector, "measured_completion", side_effect=responses),
+                patch.object(collector, "measured_completion", side_effect=responses) as measure,
             ):
-                collector.run("mtp", output, root, True, reference)
+                collector.run("mtp", output, root, True, reference, marked_window="1/4")
+                self.assertEqual([call.args[-1] for call in measure.call_args_list
+                                  if len(call.args) == 3], ["ie026-native-verifier"])
             receipt = json.loads(output.read_bytes())
 
         self.assertTrue(receipt["candidate_vs_serial_natural_exact"])
@@ -132,6 +138,10 @@ class ProbeScopeTest(unittest.TestCase):
         panel = receipt["candidate_vs_serial"]
         self.assertFalse(panel["exact"])
         self.assertEqual(panel["windows"]["24/4"]["differing_output_positions_zero_based"], [27])
+        marked = receipt["marked_window_vs_serial"]
+        self.assertFalse(marked["exact"])
+        self.assertTrue(panel["windows"]["1/4"]["score_stream_exact"])
+        self.assertEqual(marked["windows"]["1/4"]["differing_output_positions_zero_based"], [2])
 
 
 if __name__ == "__main__":
