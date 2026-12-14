@@ -8,7 +8,7 @@ from assess_qwen38_decoder_prefix import normalized_frame, read_frames
 from assess_qwen38_holdout_decoder import compare, require
 from assess_qwen38_holdout_gdn0 import STAGES, rows, selected_sites
 from assess_qwen38_native_verifier import load_steps
-from stage_qwen38_gdn_attention_sweep import ATTENTION, gdn_layers_for
+from stage_qwen38_gdn_attention_sweep import attention_layers_for, gdn_layers_for
 
 
 def read(path):
@@ -43,7 +43,7 @@ def grade(root, frozen, *, frontier_end=31):
         attention = []
         for pos in (13, 14):
             admitted = True
-            for layer in ATTENTION:
+            for layer in attention_layers_for(frontier_end):
                 name = f"sweep-layer{layer}-p{pos}-rank{rank}.json"
                 left, right = (read(root / "capture" / mode / name) for mode in ("control", "mtp"))
                 require((left["rank"], left["position"], left["packet"],
@@ -100,6 +100,6 @@ if __name__ == "__main__":
     parser.add_argument("frozen", type=Path)
     frontier = parser.add_mutually_exclusive_group()
     frontier.add_argument("--include-frontier", dest="frontier_end", action="store_const", const=32)
-    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34))
+    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34, 63))
     parser.set_defaults(frontier_end=31)
     print(json.dumps(grade(**vars(parser.parse_args())), indent=2))

@@ -62,9 +62,39 @@ APPLY = '''
 
 
 def gdn_layers_for(frontier_end):
-    if frontier_end not in (31, 32, 34):
+    if frontier_end not in (31, 32, 34, 63):
         raise ValueError("unsupported GDN frontier")
-    return (*SWEEP, *range(32, frontier_end + 1))
+    return (*SWEEP, *(layer for layer in range(32, frontier_end + 1) if layer % 4 != 3))
+
+
+def attention_layers_for(frontier_end):
+    return (*ATTENTION, *range(35, frontier_end + 1, 4))
+
+
+def stage_tail_attention(source, layers):
+    template = "observe_layer_thirty_one_attention"
+    start = source.index(f"\ndef {template}(")
+    stop = source.index("\nHOLDOUT_PAGED_LAYER31_REFS", start)
+    helper = source[start:stop]
+    begin = helper.index('                    stages[site]["cache"] = dict(')
+    end = helper.index('                    return replacement', begin)
+    helper = helper[:begin] + "                    replacement = output.clone()\n" + helper[end:]
+    call = f"""                {template}(runner, stack, [pos for _, pos in targets],
+                                            'mtp', torch.distributed.get_rank(), Path("/ie026-capture"), sweep31_stages, sweep_open)"""
+    extra_calls = []
+    helpers = []
+    for layer in layers:
+        name = f"observe_sweep_layer_{layer}_attention"
+        extra = (helper.replace(template, name)
+                 .replace("int(match[1]) == 31", f"int(match[1]) == {layer}")
+                 .replace("attention12-layer31", f"attention12-layer{layer}"))
+        anchor = '                    return replacement\n                if site == "output":'
+        extra = replace(extra, anchor, APPLY.replace("SWEEP_LAYER", str(layer)) + anchor)
+        helpers.append(extra)
+        extra_calls.append(call.replace(template, name).replace("sweep31_stages", f"sweep{layer}_stages"))
+    source = source[:start] + "".join(helpers) + source[start:]
+    return replace(source, call, "\n".join((call, *extra_calls)))
+
 
 
 def stage(raw, role, *, frontier_end=31):
@@ -81,7 +111,7 @@ def stage(raw, role, *, frontier_end=31):
         source = replace(source, anchor, anchor.replace(repr(EARLIER + (12, 13, 14)), repr(EARLIER + gdn_layers)))
     else:
         shared = "            sweep_open = {13: True, 14: True}\n"
-        for layer in ATTENTION:
+        for layer in attention_layers_for(frontier_end):
             shared += (HOOK.replace("later_", f"sweep{layer}_")
                        .replace("modules[3]", f"modules[{layer}]")
                        .replace("later-attention-p", f"sweep-layer{layer}-p"))
@@ -105,6 +135,8 @@ def stage(raw, role, *, frontier_end=31):
                 call = f'''                {function}(runner, stack, [pos for _, pos in targets],
                                             'mtp', torch.distributed.get_rank(), Path("/ie026-capture"){args})'''
                 source = replace(source, call, call[:-1] + f", sweep{layer}_stages, sweep_open)")
+            if frontier_end == 63:
+                source = stage_tail_attention(source, range(35, 64, 4))
     compile(source, "<Qwen3.8 bounded operation-family sweep>", "exec")
     return source
 
@@ -115,7 +147,7 @@ if __name__ == "__main__":
     parser.add_argument("role", choices=SOURCES)
     frontier = parser.add_mutually_exclusive_group()
     frontier.add_argument("--include-frontier", dest="frontier_end", action="store_const", const=32)
-    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34))
+    frontier.add_argument("--frontier-end", type=int, choices=(31, 32, 34, 63))
     parser.set_defaults(frontier_end=31)
     args = parser.parse_args()
     print(stage(args.source.read_bytes(), args.role, frontier_end=args.frontier_end), end="")
