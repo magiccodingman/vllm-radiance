@@ -14,8 +14,8 @@ PLACEMENTS = ((4, 0), (8, 0), (8, 4))
 PARTS = {"qkv": slice(0, 4096), "z": slice(4096, 6144)}
 
 
-def load_frame(observer, rank, rows, start, weight):
-    name = f"gdn29-qkvz-rank-{rank}-m{rows}-start{start}"
+def load_frame(observer, rank, rows, start, weight, layer=29):
+    name = f"gdn{layer}-qkvz-rank-{rank}-m{rows}-start{start}"
     meta = json.loads((observer / f"{name}.json").read_text())
     if ((meta["rank"], meta["rows"], meta["focal_start"]) != (rank, rows, start)
             or sha(weight) != meta["weight_sha256"]
@@ -37,8 +37,8 @@ def load_frame(observer, rank, rows, start, weight):
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
     focal_input, focal_output = [frame[key][start:start + 4] for key in ("input", "stock")]
-    fingerprints = {"layer29.attention_input": [sha(row) for row in focal_input]}
-    fingerprints.update({f"gdn29.{part}": [sha(row) for row in focal_output[:, section]]
+    fingerprints = {f"layer{layer}.attention_input": [sha(row) for row in focal_input]}
+    fingerprints.update({f"gdn{layer}.{part}": [sha(row) for row in focal_output[:, section]]
                          for part, section in PARTS.items()})
     if any(trace["sites"][site] != hashes for site, hashes in fingerprints.items()):
         raise ValueError(f"raw operands disagree with existing frame fingerprints: {name}")
@@ -59,9 +59,9 @@ def error_envelope(stock, reference):
     }
 
 
-def compare(observer, checkpoint, rank):
-    weight = checkpoint_weight(checkpoint, rank, 29)
-    frames = [load_frame(observer, rank, rows, start, weight) for rows, start in PLACEMENTS]
+def compare(observer, checkpoint, rank, layer=29):
+    weight = checkpoint_weight(checkpoint, rank, layer)
+    frames = [load_frame(observer, rank, rows, start, weight, layer) for rows, start in PLACEMENTS]
     if any(differing(frames[0][1], operand) for _, operand, _ in frames[1:]):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
@@ -91,9 +91,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("--layer", type=int, choices=(29, 30), default=29)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps({rank: compare(args.observer, args.checkpoint, rank)
+    print(json.dumps({rank: compare(args.observer, args.checkpoint, rank, args.layer)
                       for rank in (0, 1)}, indent=2))
 
 
