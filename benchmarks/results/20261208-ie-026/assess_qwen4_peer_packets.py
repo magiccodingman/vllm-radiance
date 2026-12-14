@@ -485,7 +485,8 @@ def assess_target_verifier(root, packets):
 
 def assess_target_layers(root, verifier, packets):
     files = sorted((root / "observer").glob("target-layer-rank-*.json"))
-    sweep = (root / "observer" / "target-layer-sweep").is_file()
+    sweep_marker = root / "observer" / "target-layer-sweep"
+    sweep = sweep_marker.is_file()
     layer_two = (root / "observer" / "target-layer-two").is_file()
     substitution = (root / "observer" / "target-gdn-substitution").is_file()
     if not files:
@@ -510,9 +511,12 @@ def assess_target_layers(root, verifier, packets):
             gdn_sites += ("gdn.out_reduced",)
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
     if sweep:
+        sweep_limit = int(sweep_marker.read_text().strip() or 40)
+        if not 1 <= sweep_limit <= 40:
+            raise ValueError("Invalid target layer sweep limit")
         sites += tuple(
             f"exit.{layer:02d}.{name}"
-            for layer in range(40) for name in ("residual", "block", "injection")
+            for layer in range(sweep_limit) for name in ("residual", "block", "injection")
         )
     qsa_three = (root / "observer" / "target-qsa-three").is_file()
     qsa_substitution = (root / "observer" / "target-qsa-substitution").is_file()
@@ -679,6 +683,8 @@ def assess_target_layers(root, verifier, packets):
             b"".join(path.read_bytes() for path in paths)).hexdigest()
         result["qsa_output_baseline_exact"] = True
         result["qsa_output_peer_local_rows_unchanged"] = True
+    if sweep:
+        result["exit_layers_compared"] = sweep_limit
     if substitution:
         result["relocated_physical_cache_packets"] = relocations
         result["remapped_observer_steps"] = step_remaps

@@ -1,17 +1,22 @@
 """Stage an observation-only target decoder overlay for the pinned IE-026 image."""
+import argparse
 import hashlib
-import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:3])
-flags = sys.argv[3:]
-if len(flags) != len(set(flags)) or set(flags) - {"--sweep", "--layer-two", "--qsa-three"}:
-    raise SystemExit("unexpected target decoder trace mode")
-sweep = "--sweep" in flags
-layer_two = "--layer-two" in flags
-qsa_three = "--qsa-three" in flags
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("source", type=Path)
+parser.add_argument("output", type=Path)
+parser.add_argument("--sweep", action="store_true")
+parser.add_argument("--sweep-limit", type=int, default=40)
+parser.add_argument("--layer-two", action="store_true")
+parser.add_argument("--qsa-three", action="store_true")
+args = parser.parse_args()
+source, output = args.source, args.output
+sweep, layer_two, qsa_three = args.sweep, args.layer_two, args.qsa_three
 if qsa_three and not layer_two:
-    raise SystemExit("--qsa-three requires the layer-two carry trace")
+    parser.error("--qsa-three requires the layer-two carry trace")
+if not 1 <= args.sweep_limit <= 40 or (args.sweep_limit != 40 and not sweep):
+    parser.error("--sweep-limit requires an enabled sweep with at most 40 layers")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")
@@ -65,12 +70,13 @@ if sweep:
     anchor = "            if deepstack_input_embeds is not None and layer_idx < len(\n"
     if code.count(anchor) != 1:
         raise SystemExit("decoder exit anchor mismatch")
-    code = code.replace(anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+    code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
 
-            for name, tensor in (
-                ("residual", hidden_states), ("block", block_output), ("injection", injection)
-            ):
-                observe_target_layer(f"exit.{layer_idx:02d}.{name}", tensor)
+                for name, tensor in (
+                    ("residual", hidden_states), ("block", block_output), ("injection", injection)
+                ):
+                    observe_target_layer(f"exit.{{layer_idx:02d}}.{{name}}", tensor)
 """ + anchor)
 if layer_two:
     anchor = '        attn_hc = self.attn_hyper_connection\n'

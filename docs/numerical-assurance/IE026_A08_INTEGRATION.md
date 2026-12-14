@@ -673,3 +673,17 @@ matched. The changed continuation moved two observer ordinals.
 The assessor preserved the remaps and required equal logical packets,
 token fingerprints, focal projection operands and carried replay
 outputs before making the cross-run comparison.
+
+The [bounded exit sweep with all three projection replays](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-gdn-qsa-out-sweep.json)
+covered layers 0–19. The complete delayed residual/block/injection
+tuple matched through layer three. Layer four's residual was the first
+remaining difference, at position 52 on both ranks in all eight
+comparisons. Raw logits and the three-versus-one sampled-token split
+persisted. The first attempt to retain every exit alongside the
+detailed probes tripped the fixed capture-arena limit. The bounded
+retry preserved that limit and reproduced the original off controls.
+The result localizes the next difference within the measured span.
+It does not characterize later layers independently. Layer four is a
+GDN layer, and the earlier cache-producer witness first showed differing
+recurrent pages there. That historical observation does not establish
+whether this witness starts with carried state, QKVZ or another operation.
