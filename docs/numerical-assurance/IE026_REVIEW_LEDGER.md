@@ -4431,3 +4431,8 @@ exactly. The serial and verifier differed in 2,697 and 2,681 of 5,120 BF16
 output words. Direct FP64 arithmetic followed by BF16 rounding reproduced
 every verifier word on each rank. Native device replay and the logical
 next-state check remain separate gates.
+
+The [layer-17 native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer17-native-conv.json)
+reproduced the two stock arms and matched every grouped verifier word with
+single-row R4D. The candidate preserved the serial logical next convolution
+state on both ranks. The experimental endpoint passed its restoration checks.
