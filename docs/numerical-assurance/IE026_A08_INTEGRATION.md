@@ -1147,3 +1147,17 @@ combine. The next trace should split the layer-20 attention input
 projections, convolution, recurrent output, normalization, local output
 projection and TP reduction to discriminate among those stages.
 See [the layer-20 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-layer20-boundary.json).
+
+The layer-20 GDN trace reproduced all three wire controls byte for byte.
+QKV differed in all four focal rows on rank 0 and in rows 0, 2 and 3 on
+rank 1. The measured convolution, recurrent, Z and normalized outputs
+nevertheless matched on both ranks, as did A and B. After normalization,
+the rank-0 local output projection differed on focal row 1 while the
+rank-1 local projection matched. The reduced output differed on row 1
+on both ranks. These are separate measured discrepancies. The QKV
+difference is not needed to explain the reappearance of a difference at
+the output projection in this witness. The next discriminator is a
+same-input layer-20 output projection replay, preserving the QKV
+difference as a separate regression lead. No kernel or scalable repair
+was established.
+See [the layer-20 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer18-gdn20.json).

@@ -5,7 +5,7 @@ from pathlib import Path
 
 source, output = map(Path, sys.argv[1:3])
 flags = sys.argv[3:]
-allowed = {"--layer-four", "--layer-four-replay", "--layer-thirteen", "--norm-replay", "--layer-eighteen"}
+allowed = {"--layer-four", "--layer-four-replay", "--layer-thirteen", "--norm-replay", "--layer-eighteen", "--layer-twenty"}
 if len(flags) != len(set(flags)) or set(flags) - allowed:
     raise SystemExit("unexpected GDN trace mode")
 layer_four = "--layer-four" in flags
@@ -13,8 +13,9 @@ layer_four_replay = "--layer-four-replay" in flags
 layer_thirteen = "--layer-thirteen" in flags
 norm_replay = "--norm-replay" in flags
 layer_eighteen = "--layer-eighteen" in flags
-if layer_eighteen and not layer_thirteen:
-    raise SystemExit("--layer-eighteen requires --layer-thirteen")
+layer_twenty = "--layer-twenty" in flags
+if (layer_eighteen or layer_twenty) and not layer_thirteen:
+    raise SystemExit("later GDN captures require --layer-thirteen")
 if norm_replay and not layer_thirteen:
     raise SystemExit("--norm-replay requires --layer-thirteen")
 if layer_thirteen and not layer_four:
@@ -63,14 +64,17 @@ for old, new in anchors.items():
         raise SystemExit(f"GDN trace anchor mismatch: {old!r}")
     if layer_four:
         traced_layers = (2, 4, 13) if layer_thirteen else (2, 4)
-        if layer_eighteen:
-            traced_layers += (18,)
+        later_layers = tuple(layer for layer, enabled in ((18, layer_eighteen), (20, layer_twenty)) if enabled)
+        traced_layers += later_layers
         suffixes = tuple(f".layers.{layer}.linear_attn" for layer in traced_layers)
         site_prefix = '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."\n'
         if layer_thirteen:
             site_prefix += '            if self.prefix.endswith(".layers.13.linear_attn"):\n                site_prefix = "gdn13."\n'
-        if layer_eighteen:
-            site_prefix += '            if self.prefix.endswith(".layers.18.linear_attn"):\n                site_prefix = "gdn18."\n'
+        for layer in later_layers:
+            site_prefix += (
+                f'            if self.prefix.endswith(".layers.{layer}.linear_attn"):\n'
+                f'                site_prefix = "gdn{layer}."\n'
+            )
         new = new.replace(
             'self.prefix.endswith(".layers.2.linear_attn")',
             f'self.prefix.endswith({suffixes!r})',

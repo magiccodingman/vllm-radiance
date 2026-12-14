@@ -624,6 +624,10 @@ def assess_target_layers(root, verifier, packets):
             "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",
             "layer20.attention_result", "layer20.mlp_input",
         )
+    if (root / "observer" / "target-layer-20-gdn").is_file():
+        sites += tuple(f"gdn20.{stage}" for stage in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
+        ))
     records = {}
     for path in files:
         row = json.loads(path.read_text())
