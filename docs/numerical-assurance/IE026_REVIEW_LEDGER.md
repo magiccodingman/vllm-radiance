@@ -4914,3 +4914,23 @@ paged-only promotion. The shared token-14 witness is the clean next
 comparison for the GDN route on identical history, separately from the
 paged-only token-40 regression. Experimental endpoint restoration and
 lease release passed.
+
+The [token-14 custody check](../../benchmarks/results/20261208-ie-026/qwen38-natural-token14-custody.json)
+links the natural failure to the existing C# forced-prefix investigation.
+The current target trace matches the historical target across all 48
+tokens and their returned scores. The historical and both current MTP
+arms share the exact 13-token prefix and select the same alternate at
+token 14. Stock MTP gives that alternate a 0.125 logprob advantage
+in both captures. The paged arm reports equal top-five logprobs for
+the two tokens at the API precision. The full MTP traces differ, so
+this evidence identifies the same output witness while leaving the
+underlying operation unproven for the current route.
+
+The [existing forced-prefix control](../../benchmarks/results/20261208-ie-026/qwen38-mtp-forced-prefix.json)
+already found that starting a fresh one-token request from the exact
+13-token prefix returns the serial choice on both modes with exact
+scores. A fresh four-token request also returns the serial choice at
+its first row, while its later scores differ. Repeating the same prefix
+request alone would discard the live verifier schedule needed to
+explain the current failure. The next comparison must preserve
+continuous generation and observe the actual accepted-packet row.
