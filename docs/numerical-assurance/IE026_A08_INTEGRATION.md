@@ -412,3 +412,11 @@ for the observed prompt context. This leaves arithmetic in the first
 draft query, including attention with otherwise matched prompt K/V,
 and query-generated K/V to localize. These checks do not cover cache
 restoration or arbitrary prefix reuse.
+
+The [decoder layer-output bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-draft-layer-boundaries.json)
+retained exact observer-off/on/off responses and counters. The earliest
+measured difference for either prompt was the first draft decoder layer's
+output, at absolute layer 40. The detailed stage filter expected layer
+zero and did not activate. The assessor records this as a layer-output
+comparison, and the staging filters now target layer 40 for this pinned
+model. No operation within the layer is identified by this run.

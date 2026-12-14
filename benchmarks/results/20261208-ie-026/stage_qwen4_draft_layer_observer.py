@@ -37,7 +37,7 @@ def stage(source):
         if stage_name == "embedding":
             call = ("        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_layer\n"
                     "        layer_name = self.self_attn.attn.layer_name\n"
-                    '        trace_first = ".layers.0." in "." + layer_name\n'
+                    '        trace_first = ".layers.40." in "." + layer_name\n'
                     "        if trace_first:\n    " + call)
         elif stage_name != "layer_output":
             call = "        if trace_first:\n    " + call

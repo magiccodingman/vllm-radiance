@@ -250,6 +250,7 @@ def assess_draft_query(root):
         raise ValueError("Draft cache comparison is missing a query owner")
     layer_frames = {}
     layer_files = sorted((root / "observer").glob("draft-layer-rank-*.json"))
+    detailed_layer_frames = True
     first_sites = (
         "embedding", "attention_conv", "qkv_projection", "attention_kernel_inputs",
         "attention_kernel_output", "attention_projected", "attention_finish",
@@ -261,9 +262,12 @@ def assess_draft_query(root):
         query = records[key]
         hashes = row["hashes"]
         names = tuple(site.rsplit("/", 1)[1] for site in hashes)
+        coarse_sites = tuple(f"model.layers.{i}.self_attn.attn/layer_output" for i in range(40, 45))
+        coarse = tuple(hashes) == coarse_sites
         if (key in layer_frames or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
-                or names != (*first_sites, *("layer_output",) * 4)):
+                or (not coarse and names != (*first_sites, *("layer_output",) * 4))):
             raise ValueError("Draft layer snapshot boundaries or query ownership differ")
+        detailed_layer_frames &= not coarse
         layer_frames[key] = hashes
     if layer_files and set(layer_frames) != set(records):
         raise ValueError("Draft layer comparison is missing a query owner")
@@ -313,6 +317,7 @@ def assess_draft_query(root):
             path.read_bytes() for path in cache_files)).hexdigest()
         result["cache_writer_slots_match_reader"] = True
     if layer_frames:
+        result["detailed_first_layer"] = detailed_layer_frames
         result["layer_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in layer_files)).hexdigest()
     return result

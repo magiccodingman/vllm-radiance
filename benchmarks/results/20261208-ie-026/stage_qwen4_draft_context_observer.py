@@ -28,7 +28,7 @@ def stage(source):
         if text.count(anchor) != 1:
             raise ValueError(f"DFlash attention anchor moved at {name}")
         tap = (
-            '        if ".layers.0." in "." + self.attn.layer_name:\n'
+            '        if ".layers.40." in "." + self.attn.layer_name:\n'
             "            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_draft_layer\n"
             f'            observe_draft_layer(self.attn.layer_name, "{name}", {args})\n'
         )
