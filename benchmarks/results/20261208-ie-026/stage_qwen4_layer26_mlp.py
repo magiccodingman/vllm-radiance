@@ -6,7 +6,9 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 for operand in ("model_source", "model_output", "runner_source", "runner_output"):
     parser.add_argument(operand, type=Path)
-parser.add_argument("--exits-26-31", action="store_true")
+sample_options = parser.add_mutually_exclusive_group()
+sample_options.add_argument("--exits-26-31", action="store_true")
+sample_options.add_argument("--boundary-28", action="store_true")
 args = parser.parse_args()
 
 
@@ -26,10 +28,24 @@ model = model[:stop] + trace + model[stop:]
 sample = "if layer_idx < 4 or layer_idx in (13, 26, 28):"
 if model.count(sample) != 1:
     raise SystemExit("unexpected decoder sample set")
-replacement = (
-    "if 26 <= layer_idx <= 31:"
-    if args.exits_26_31 else "if layer_idx < 4 or layer_idx in (13, 26):"
-)
+replacement = "if layer_idx < 4 or layer_idx in (13, 26):"
+if args.exits_26_31:
+    replacement = "if 26 <= layer_idx <= 31:"
+if args.boundary_28:
+    replacement = "if 26 <= layer_idx <= 28:"
+    for name, tensor, previous_layer in (
+        ("attention_input", "block_input", 26),
+        ("attention_result", "attn_out", 26),
+        ("mlp_input", "block_input", 26),
+        ("mlp_result", "mlp_out", 13),
+    ):
+        anchor = (
+            f"        if self.layer_idx == {previous_layer}:\n"
+            f'            observe_target_layer("layer{previous_layer}.{name}", {tensor})\n'
+        )
+        if model.count(anchor) != 1:
+            raise SystemExit(f"unexpected decoder boundary anchor: {name}")
+        model = model.replace(anchor, anchor + anchor.replace(str(previous_layer), "28"))
 model = model.replace(sample, replacement)
 
 runner = read_pinned(args.runner_source, "e034244c73a00d027efd1bc22fd6e2f629789a92597c853aea97d8bd906425de")

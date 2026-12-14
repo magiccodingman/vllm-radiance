@@ -6,7 +6,9 @@ from pathlib import Path
 import sys
 
 tail_predecessor = None
-if len(sys.argv) >= 4 and sys.argv[-2] == "--exits-26-31":
+trace_layer_28 = False
+if len(sys.argv) >= 4 and sys.argv[-2] in ("--exits-26-31", "--boundary-28"):
+    trace_layer_28 = sys.argv[-2] == "--boundary-28"
     tail_predecessor = Path(sys.argv[-1])
     del sys.argv[-2:]
 root = Path(sys.argv[1])
@@ -587,7 +589,11 @@ def assess_target_layers(root, verifier, packets):
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
         if tail_predecessor is not None:
-            exit_layers = list(range(26, 32))
+            exit_layers = list(range(26, 29 if trace_layer_28 else 32))
+        if trace_layer_28:
+            sites += tuple(f"layer28.{name}" for name in (
+                "attention_input", "attention_result", "mlp_input", "mlp_result",
+            ))
         sites += tuple(
             f"exit.{layer:02d}.{name}"
             for layer in exit_layers for name in ("residual", "block", "injection")
@@ -821,7 +827,9 @@ def assess_target_layers(root, verifier, packets):
             prior_sites = prior["sites"]
             live_sites = row["sites"]
             expected = {name for name in prior_sites if not name.startswith("exit.")}
-            expected |= {f"exit.26.{name}" for name in ("residual", "block", "injection")}
+            preserved_exits = (26, 27, 28) if trace_layer_28 else (26,)
+            expected |= {f"exit.{layer:02d}.{name}" for layer in preserved_exits
+                         for name in ("residual", "block", "injection")}
             if any(prior_sites[name] != live_sites.get(name) for name in expected):
                 raise ValueError("Tail sweep changed a predecessor boundary fingerprint")
             verifier_name = "target-verifier-rank-{rank}-step-{step:03}.json"

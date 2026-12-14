@@ -1527,3 +1527,15 @@ differed. Raw target logits still failed parity. Capture the input,
 attention and MLP boundaries at layer 28 before selecting an operation
 to replay.
 [Decoder exit sweep receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-exits-26-31.json)
+
+The next passive run instrumented layer 28 and retained exits 26–28.
+The model identifies layer 28 as linear attention. Its attention input
+matched on both ranks in all eight solo/peer comparisons. The first
+measured difference was in the GDN attention return on focal row 3.
+The same row differed at the MLP input, MLP result, and decoder exit.
+The three wire files, common boundaries, and raw verifier arithmetic
+fingerprints matched the preceding sweep. The separate sampled-buffer
+digest drift recurred in seven of eight cross-run frames while accepted
+IDs matched. Trace packed QKVZ, convolution/recurrent state, gated
+normalization, and local/reduced GDN output before selecting a replay.
+[Layer 28 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer26-boundary-28.json)
