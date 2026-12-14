@@ -343,3 +343,18 @@ proposal unobserved. Compare draft input features and proposal IDs on
 the original 32-token route before attributing the transaction-retry
 difference to verifier arithmetic. A source of divergence can precede
 verification even when the first target token and its returned scores match.
+
+The [first-proposal bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-first-proposals.json)
+preserved exact off/on/off wires and counters under fixed admission.
+Both ranks agreed on 20 packets. All 26 recorded owner entries had
+scheduler draft lists made of `-1` placeholders. The installed
+`combine_sampled_and_draft_tokens` reads actual draft IDs from the
+worker's draft-token tensor and places them at the end of each query
+span. The assessor therefore compares the device rows and validates the
+placeholder representation separately. In all four comparisons at
+position 49, transaction retry had the same initial target token and
+different actual first drafts. At position 58, both matched in all
+four controls. The difference is present before the first target
+verification call. That does not establish whether draft feature
+production, draft execution, or selection caused it, or whether the
+proposal difference is sufficient to explain the final greedy split.

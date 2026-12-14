@@ -1,5 +1,6 @@
 from collections import Counter
 from hashlib import sha256
+import hmac
 import json
 from pathlib import Path
 import sys
@@ -110,24 +111,40 @@ def assess_gdn(root, packets):
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
 
-def assess_first_proposals(packets):
+def assess_first_proposals(root, packets):
     records = []
+    binding = Counter()
+    if not any("proposal_hmac" in packet for packet in packets[0].values()):
+        return None
+    key = bytes.fromhex((root / "observer-key").read_text())
+    if len(key) != 32:
+        raise ValueError("expected the private packet key")
     for step, packet in sorted(packets[0].items()):
         if "proposal_hmac" not in packet:
             continue
-        if packet["proposal_hmac"] != packet["draft_input_hmac"]:
-            raise ValueError("Scheduler proposal did not match device verifier draft rows")
+        for count, placeholder, device in zip(packet["proposed_drafts"], packet["proposal_hmac"],
+                                              packet["draft_input_hmac"], strict=True):
+            sentinel = hmac.new(key, json.dumps([-1] * count).encode(), sha256).hexdigest()
+            if count and placeholder == sentinel:
+                binding["scheduler_placeholder"] += 1
+                if device == sentinel:
+                    raise ValueError("Device verifier rows contain scheduler placeholders")
+            elif placeholder == device:
+                binding["scheduler_device_exact"] += 1
+            else:
+                raise ValueError("Scheduler proposal did not match device verifier draft rows")
         for slot, (start, end) in enumerate(zip(packet["query_starts"], packet["query_starts"][1:])):
             position = packet["computed_tokens_host"][slot]
             if position in (49, 58) and packet["positions"][start:end] == list(range(position, position + 4)):
                 records.append((position, step, slot, len(packet["owners"]),
-                                packet["seed_hmac"][slot], packet["proposal_hmac"][slot]))
-    return [
+                                packet["seed_hmac"][slot], packet["draft_input_hmac"][slot]))
+    comparisons = [
         dict(position=solo[0], solo_step=solo[1], paired_step=paired[1], paired_slot=paired[2],
              seed_exact=solo[4] == paired[4], draft_proposal_exact=solo[5] == paired[5])
         for solo in records if solo[3] == 1
         for paired in records if paired[3] == 2 and paired[0] == solo[0]
     ]
+    return dict(scheduler_binding=binding, comparisons=comparisons)
 
 
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
@@ -140,6 +157,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       rank_slot_vectors_match=same_slots, cache_group_counts=groups,
                       draft_width_shapes=shapes, shared_solo_paired_packet_signatures=len(single & paired),
                       gdn_entry=assess_gdn(root, ranks),
-                      first_proposal_comparisons=assess_first_proposals(ranks),
+                      first_proposals=assess_first_proposals(root, ranks),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
