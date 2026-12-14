@@ -134,3 +134,18 @@ did not preserve stock tokens and is not an end-to-end speed measure.
 Results support fixture-scoped repeatability while rejecting strict
 stock parity across the expanded panel. Restoration and lease
 release passed.
+
+### Packaged target-only transaction-retry control
+
+The guarded TP2 run `ie026-qwen4-packaged-target-split.y0Q1W36s` reused
+the panel image `sha256:2fd0341485992afb4c6adfdde3f99f842da669a4490882863d73cc3d5564df0b`
+and removed the speculative configuration. The 32-token greedy transaction-retry
+case again split between stock and certified prefill. Both arms repeated
+exactly, draft counters stayed zero throughout, and the marked requests
+dispatched both certified projections on both ranks. Within each arm, token IDs,
+text and finish reason matched the DFlash2 panel, while logprob hashes differed.
+The greedy sequence split therefore does not require DFlash2 for this witness.
+It does not identify which prefill projection is necessary or establish
+quality equivalence. Preserve both contracts and keep the candidate opt-in.
+
+[Target-only receipt](../../benchmarks/results/20261208-ie-026/qwen4-packaged-target-only-transaction-retry.json)
