@@ -517,6 +517,7 @@ def assess_target_layers(root, verifier, packets):
                 gdn_sites += ("gdn.out_replayed",)
             gdn_sites += ("gdn.out_reduced",)
         sites = sites[:attention_return] + gdn_sites + sites[attention_return:]
+    post_norm_boundary = (root / "observer" / "target-post-norm-boundary").is_file()
     if sweep:
         sweep_limit = int(sweep_marker.read_text().strip() or 40)
         if not 1 <= sweep_limit <= 40:
@@ -534,6 +535,9 @@ def assess_target_layers(root, verifier, packets):
         )):
             sweep_limit = 4
             tail_layers = {13, 16, 17, 19, 23}
+        if post_norm_boundary:
+            sweep_limit = 4
+            tail_layers = {13, 16, 17, 18, 19}
         exit_layers = [
             layer for layer in range(40) if layer < sweep_limit or (tail_sample and layer in tail_layers)
         ]
@@ -587,6 +591,11 @@ def assess_target_layers(root, verifier, packets):
     if norm_replay:
         index = sites.index("layer13.attention_result")
         sites = sites[:index] + ("gdn13.normalized_replayed",) + sites[index:]
+    if post_norm_boundary:
+        sites += tuple(
+            f"layer{layer}.{boundary}"
+            for layer in (18, 19) for boundary in ("attention_result", "mlp_input")
+        )
     records = {}
     for path in files:
         row = json.loads(path.read_text())

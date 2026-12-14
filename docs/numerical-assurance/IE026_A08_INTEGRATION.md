@@ -1029,3 +1029,13 @@ exit 19 (residual). Exit 18 was unsampled. This bounds the next trace to layers
 18–19 and leaves the terminal verifier divergence unresolved. The original
 experimental endpoint passed restoration smoke and the lease was reacquirable.
 See [the compact receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-exit-tail.json).
+
+The guarded layer 18–19 boundary capture reproduced all three wire files
+byte for byte. In all eight comparisons across both ranks, exit 17 matched.
+Layer 18 attention result already differed on focal rows 2 and 3, and the
+same rows differed at its MLP input and residual exit. Layer 19 therefore
+received a divergent upstream state. The capture did not include the layer 18
+attention input, so it does not distinguish an input difference from one
+introduced inside attention. The next trace should compare that input before
+selecting a projection, recurrence or normalization replay.
+See [the boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-norm-layer18-boundary.json).

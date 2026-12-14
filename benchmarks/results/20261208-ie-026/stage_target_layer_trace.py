@@ -16,6 +16,7 @@ parser.add_argument("--gdn-four", action="store_true")
 parser.add_argument("--gdn-thirteen", action="store_true")
 parser.add_argument("--post-gdn-thirteen", action="store_true")
 parser.add_argument("--post-norm-family-tail", action="store_true")
+parser.add_argument("--post-norm-boundary", action="store_true")
 args = parser.parse_args()
 source, output = args.source, args.output
 sweep, layer_two, qsa_three = args.sweep, args.layer_two, args.qsa_three
@@ -25,6 +26,10 @@ if not 1 <= args.sweep_limit <= 40 or ((args.sweep_limit != 40 or args.sweep_sam
     parser.error("--sweep-limit requires an enabled sweep with at most 40 layers")
 if args.sweep_layer_ten and not args.sweep_sample_tail:
     parser.error("--sweep-layer-ten requires --sweep-sample-tail")
+if args.post_norm_boundary and not (
+    args.sweep_sample_tail and args.sweep_limit == 4 and args.gdn_thirteen
+):
+    parser.error("--post-norm-boundary requires the layer-13 trace and a sampled four-layer sweep")
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02":
     raise SystemExit("unexpected Qwen4 decoder source")
@@ -85,6 +90,8 @@ if sweep:
         tail_layers += (14, 15, 16)
     if args.post_norm_family_tail:
         tail_layers = (13, 16, 17, 19, 23)
+    if args.post_norm_boundary:
+        tail_layers = (13, 16, 17, 18, 19)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
@@ -119,7 +126,7 @@ if layer_two:
     if code.count(anchor) != 1:
         raise SystemExit("decoder attention-mix anchor mismatch")
     code = code.replace(anchor, replacement)
-if qsa_three or args.gdn_four or args.gdn_thirteen:
+if qsa_three or args.gdn_four or args.gdn_thirteen or args.post_norm_boundary:
     for needle, insert in (
         ("        attn_hc = self.attn_hyper_connection\n", '            observe_target_layer("layer3.input", hidden_states)\n'),
         ("        if aux_taps is not None:\n", '            observe_target_layer("layer3.attention_input", block_input)\n'),
@@ -136,6 +143,14 @@ if qsa_three or args.gdn_four or args.gdn_thirteen:
             trace += "        if self.layer_idx == 4:\n" + insert.replace("layer3.", "layer4.")
         if args.gdn_thirteen:
             trace += "        if self.layer_idx == 13:\n" + insert.replace("layer3.", "layer13.")
+        if args.post_norm_boundary and needle in (
+            "        mlp_hc = self.mlp_hyper_connection\n",
+            "        if self.use_sequence_parallel:\n            # MoE",
+        ):
+            trace += (
+                "        if self.layer_idx in (18, 19):\n"
+                + insert.replace('"layer3.', 'f"layer{self.layer_idx}.')
+            )
         code = code.replace(needle, trace + needle)
 compile(code, str(output), "exec")
 with output.open("x") as stream:
