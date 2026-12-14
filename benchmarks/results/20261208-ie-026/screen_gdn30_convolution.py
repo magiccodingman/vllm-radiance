@@ -8,7 +8,7 @@ import torch
 from safetensors import safe_open
 from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
-from assess_gdn29_packed_reference import PLACEMENTS, load_frame
+from assess_gdn29_packed_reference import PLACEMENTS, error_envelope, load_frame
 from replay_qkvz_family import SECTIONS, checkpoint_weight, differing, sha
 
 
@@ -42,7 +42,15 @@ def screen(observer, checkpoint, rank):
     focal = local[4, 0]
     peer = local[8, 0][4:]
     result = []
+    history = torch.cat((focal, focal[:2])).T.contiguous()
     for accepted in (1, 2, 4):
+        # The accepted count picks the three retained predecessor samples.
+        offset = accepted - 1
+        serial = torch.cat((history[:, offset:offset+3].T, focal)).double()
+        windows = serial.unfold(0, 4, 1)
+        reduced = (windows * conv_cpu.double()).sum(dim=-1)
+        oracle = torch.nn.functional.silu(reduced).to(torch.bfloat16).contiguous()
+        expected_state = torch.cat((history[:, accepted:accepted+2], focal.T), dim=1)
         for dim_first in (True, False):
             for placement in (0, 1, 2):
                 starts = (0, 4) if placement == 0 else (0, 4, 8)
@@ -53,7 +61,6 @@ def screen(observer, checkpoint, rank):
                 state = torch.zeros((3, 4096, 6), dtype=torch.bfloat16, device="cuda") if dim_first else (
                     torch.zeros((3, 6, 4096), dtype=torch.bfloat16, device="cuda").transpose(1, 2)
                 )
-                history = torch.cat((focal, focal[:2])).T.contiguous()
                 state[slot+1].copy_(history)
                 state[2-slot].copy_(torch.flip(history, (0,)))
                 # Slot zero is the installed kernel's null block.
@@ -74,6 +81,9 @@ def screen(observer, checkpoint, rank):
                     solo_output, solo_state = output, final_state
                 result.append({"accepted": accepted, "dim_first": dim_first, "placement": placement,
                                "output_sha256": sha(output), "state_sha256": sha(final_state),
+                               "reference_output_mismatch_words": differing(output, oracle),
+                               "reference_state_mismatch_words": differing(final_state, expected_state),
+                               "reference_error": error_envelope(output, oracle),
                                "output_words_different": differing(output, solo_output),
                                "state_words_different": differing(final_state, solo_state)})
     return {"rank": rank, "activation_origin_layer": 29, "weight_layer": 30,
