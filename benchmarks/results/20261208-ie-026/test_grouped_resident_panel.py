@@ -144,7 +144,8 @@ class ResidentPanelTest(unittest.TestCase):
         module._activate_resident_panel("NONE", 1)
         module._ACTIVE_PACKET = {}
         # An excluded site returns before reading packet metadata or the tensor.
-        module.observe_target_layer("layer30.mlp_input", None)
+        for site in ("layer30.mlp_input", "exit.30.residual", "exit.30.block", "exit.30.injection"):
+            module.observe_target_layer(site, None)
         self.assertEqual(module._TARGET_LAYER_BYTES, 0)
         with self.assertRaises(KeyError):
             module.observe_target_layer("layer30.attention_result", None)

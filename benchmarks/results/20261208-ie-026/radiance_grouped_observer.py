@@ -1038,7 +1038,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         _TARGET_LAYER_BYTES += size
     if packet is None:
         return
-    if site == "layer30.mlp_input" and (
+    if (site == "layer30.mlp_input" or site.startswith("exit.30.")) and (
         Path(directory) / "target-gdn30-norm-budget-focal"
     ).is_file():
         return
@@ -1088,8 +1088,14 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     rows = tensor[start:stop] if owner_override is None else tensor
     size = rows.numel() * rows.element_size()
     charged = 0 if prepared_norm else size
-    if site in values or _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + charged > 16 * 1024**2:
-        raise ValueError("target layer capture exceeds its declared scope")
+    if site in values:
+        raise ValueError(f"duplicate target layer capture at {site}")
+    used = _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES
+    if used + charged > 16 * 1024**2:
+        raise ValueError(
+            f"target layer capture exceeds its declared scope at {site}: "
+            f"rank={packet['rank']} step={step} used={used} requested={charged}"
+        )
     if prepared_norm:
         if _GDN_NORM_ARENA is None or step != next(reversed(_TARGET_LAYER_FRAMES)):
             raise ValueError("missing or out-of-order prepared GDN norm slot")

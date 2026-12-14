@@ -5131,3 +5131,12 @@ measurement for the downstream MLP input measurement. The special marker require
 the pinned preallocated stock replay. The independent assessor reports the
 omission explicitly and continues to require exact frozen wire hashes, matched
 ownership and geometry, upstream captures, and the strict verifier comparisons.
+
+The first budget-rebalanced trial `ie026-a12-gdn30-norm-focal.7SsMAqxa`
+completed the control bracket and matched candidate off-before. Rank 1 then
+reached the same guard in the exit-30 observer. Dropping the MLP input alone
+did not free enough space. The next capture leaves the archived downstream
+layer-30 MLP and exit snapshots in the baseline and measures normalization
+and attention return within the original cap. Capture failures now distinguish
+duplicate site registration from budget overflow and identify the rank,
+step, site and byte accounting in the worker log.

@@ -73,7 +73,8 @@ def grade(baseline, trial):
         extra_sites += ("gdn30.normalized",)
     entry = (trial / "observer" / "target-gdn30-entry").is_file()
     focused = (trial / "observer" / "target-gdn30-norm-budget-focal").is_file()
-    omitted = ("layer30.mlp_input",) if focused else ()
+    omitted = tuple(site for site in SITES if site == "layer30.mlp_input"
+                    or site.startswith("exit.30.")) if focused else ()
     if focused and "gdn30.normalized" not in extra_sites:
         raise ValueError("focal budget trial is missing its normalization capture marker")
     sites = tuple(site for site in SITES if site not in omitted)
