@@ -4400,3 +4400,13 @@ weight and bias match. The split convolution is the first unequal
 stage on both ranks. Layers 17 and 18 receive different GDN inputs.
 The original endpoint has passed restoration. Layer 16 still needs
 the direct current-operand capture before isolated arithmetic replay.
+
+The [paired layer-16 operands](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer16-operands.json)
+authenticated equal current values, history, weight and bias on both
+ranks. Serial and grouped convolution output differed at 2,666 and
+2,758 of 5,120 BF16 words respectively. FP64 arithmetic rounded to the
+grouped words exactly. The [native replay](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer16-native-conv.json)
+reproduced both paths and matched the grouped output with the single-row
+candidate while preserving the serial next convolution state on each
+rank. The original endpoint passed restoration. Live recurrence and
+full-logit parity remain separate checks.
