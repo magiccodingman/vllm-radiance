@@ -1743,3 +1743,15 @@ for the measured gfx1201 packed-BF16 projection contract.
   retaining packet and row-ownership controls, with separate evidence
   needed for the Radiance BF16 route.
   [vLLM #59764](https://github.com/vllm-project/vllm/issues/59764)
+
+The first internal trace exceeded the existing 16 MiB capture guard.
+A QKV-only replay kept the guard and preserved all common archived
+records and frozen wire hashes. The QKV output already differed before
+convolution, on rows 0 and 1 on rank 0 and rows 0, 1 and 3 on rank 1.
+Both peer placements gave the same per-rank row mask. This extends the
+shape-sensitive projection witness to a second layer. The run did not
+collect packed raw operands, identify the selected kernel, or test a
+layer-30 intervention. The layer-29 independent oracle reproduced its
+entire archived result with the now layer-selectable assessor.
+
+[Authenticated QKV receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-authenticated-qkv.json)
