@@ -1290,3 +1290,15 @@ Those are additional projection leads, with identical-row evidence
 only. The current whole-focal-packet substitution guard would reject
 the unequal layer-22 QKVZ input. Raw verifier logits remain unequal.
 See [the layer-22 GDN receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-gdn22.json).
+
+The layer-22 attention HyperConnection trace reproduced the prior GDN
+trace's three wire files byte for byte. In all eight comparisons both
+ranks agreed at the incoming residual, block and injection, the combined
+residual, and the normalized input. Focal row 2 first differed at the
+low-rank down projection, then at the up projection and GDN input.
+This repeats a previously observed HyperConnection operation family
+with a new layer and witness. The next test is a descriptor-scoped
+down-projection replay with same-input admission. Up projection and
+GDN behavior remain separate until measured with the down output
+aligned. Raw verifier logits remain unequal.
+See [the layer-22 HyperConnection receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer21-hc22.json).

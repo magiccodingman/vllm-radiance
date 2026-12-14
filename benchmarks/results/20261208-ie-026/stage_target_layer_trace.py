@@ -25,7 +25,10 @@ parser.add_argument("--post-layer-twenty-tail", action="store_true")
 parser.add_argument("--layer-twenty-one-boundary", action="store_true")
 parser.add_argument("--post-layer-twenty-one-tail", action="store_true")
 parser.add_argument("--layer-twenty-two-boundary", action="store_true")
+parser.add_argument("--layer-twenty-two-hc", action="store_true")
 args = parser.parse_args()
+if args.layer_twenty_two_hc and not args.layer_twenty_two_boundary:
+    parser.error("--layer-twenty-two-hc requires --layer-twenty-two-boundary")
 if args.layer_twenty_two_boundary and not args.post_layer_twenty_one_tail:
     parser.error("--layer-twenty-two-boundary requires --post-layer-twenty-one-tail")
 if args.post_layer_twenty_one_tail and not args.layer_twenty_one_boundary:
@@ -128,6 +131,8 @@ if sweep:
         tail_layers = (13, 21)
     if args.post_layer_twenty_one_tail:
         tail_layers = (13, 22, 24)
+    if args.layer_twenty_two_hc:
+        tail_layers = (13, 22)
     tail_filter = f" or layer_idx in {tail_layers}" if args.sweep_sample_tail else ""
     code = code.replace(anchor, f"""            if layer_idx < {args.sweep_limit}{tail_filter}:
                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer

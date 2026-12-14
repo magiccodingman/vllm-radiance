@@ -1,0 +1,43 @@
+"""Capture layer-22 attention HyperConnection stages in the pinned verifier."""
+import hashlib
+import sys
+from pathlib import Path
+
+source, output = map(Path, sys.argv[1:])
+raw = source.read_bytes()
+if hashlib.sha256(raw).hexdigest() != "31c129a2c8ebf6a717aff669e99f4a966e5c7d732fa10a2e1cf789f8ef9039f4":
+    raise SystemExit("unexpected HyperConnection replay source")
+code = raw.decode()
+start = code.index("    def combine_and_mix(")
+end = code.index("    def combine(", start)
+body = code[start:end]
+for anchor, inserted in (
+    ("        if trace:\n", """        trace_hc22 = self.input_mix_weight_up.prefix.endswith(
+            ".layers.22.attn_hyper_connection.input_mix_weight_up"
+        )
+        if trace_hc22:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("hc22.residual_in", hidden_states)
+            observe_target_layer("hc22.block_in", prev_block_output)
+            observe_target_layer("hc22.injection_in", prev_injection)
+"""),
+    ("        if self.use_combine:\n", """        if trace_hc22:
+            observe_target_layer("hc22.residual_out", hidden_states)
+            observe_target_layer("hc22.norm", xn)
+"""),
+    ('        lowrank = replay_projection_family(hc_prefix, "down", xn, lowrank)\n', """        if trace_hc22:
+            observe_target_layer("hc22.down", lowrank)
+"""),
+    ('        gate = replay_projection_family(hc_prefix, "up", lowrank, gate)\n', """        if trace_hc22:
+            observe_target_layer("hc22.up", gate)
+"""),
+):
+    if anchor not in body:
+        raise SystemExit(f"missing HyperConnection trace anchor {anchor!r}")
+    body = body.replace(anchor, inserted + anchor, 1)
+
+code = code[:start] + body + code[end:]
+compile(code, str(output), "exec")
+with output.open("x") as stream:
+    stream.write(code)
