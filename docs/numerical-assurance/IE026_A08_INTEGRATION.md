@@ -245,3 +245,18 @@ geometry. Compare host row ownership, actual cache/state indices and
 carried bytes before comparing verifier logits. This separates the
 numerical comparison from the cross-profile allocator difference. Keep
 the target-only peer bracket as an independent negative control.
+
+### Synchronous verifier capture fails fidelity
+
+The [observer bracket](../../benchmarks/results/20261208-ie-026/qwen4-packaged-peer-observer-stop.json)
+on the same DFlash2 image captured 21 packets per rank, including six
+two-owner width-three packets. Rank semantics and cache-slot vectors
+matched. Four solo/paired logical position and input-packet fingerprints
+overlapped. The two observer-off brackets matched exactly. Observer-on
+changed logprobs in both requests and greedy tokens in one request of
+the first paired wave. The other paired wave and both solo waves
+retained the same response fields. Reject the synchronous capture as
+a causal witness for the changed paired wave. The captured addresses
+establish dispatch observability, with no proof of carried state byte
+equality. Reuse deferred on-device snapshots and drain them after
+the wave before attempting a state-byte causal replay.
