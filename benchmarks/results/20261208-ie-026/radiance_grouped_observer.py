@@ -187,6 +187,7 @@ def _drain_packet_capture(root):
     _drain_gdn_entries(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
+    drain_draft_context(root)
     _PACKET_DRAINED = True
 
 
@@ -461,7 +462,7 @@ def select_draft_query_rows(batch):
     if not 1 <= owners <= 2 or batch.num_tokens != batch.num_tokens_after_padding:
         return
     selected = [
-        (slot, int(batch.prefill_len_np[slot]))
+        (slot, int(batch.prefill_len_np[slot]), int(batch.query_start_loc_np[slot]))
         for slot in range(owners)
         if (batch.is_prefilling_np[slot] and batch.num_computed_prefill_tokens_np[slot] == 0
             and batch.prefill_len_np[slot] in (49, 58)
@@ -490,7 +491,7 @@ def observe_draft_query(speculator, mode, model_output, candidate_ids, scores):
     key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
     if len(key) != 32:
         raise ValueError("grouped observation requires a run-local 32-byte key")
-    for slot, prompt_tokens in selected:
+    for slot, prompt_tokens, _ in selected:
         start, end = slot * width, (slot + 1) * width
         views = dict(input_ids=speculator.input_buffers.input_ids[start:end],
                      positions=speculator.input_buffers.positions[start:end],
@@ -518,5 +519,59 @@ def drain_draft_queries(root):
             for name, tensor in views.items()
         }
         with (root / f"draft-query-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
+            json.dump(record, f, sort_keys=True)
+            f.write("\n")
+
+
+_DRAFT_CONTEXT_ENTRIES = []
+_DRAFT_CONTEXT_BYTES = 0
+_DRAFT_CONTEXT_BUDGET = 16 * 1024**2
+
+
+def observe_draft_context(positions, keys, values):
+    """Snapshot final K/V operands before cache insertion for full prefills."""
+    global _DRAFT_CONTEXT_BYTES
+    if _DRAFT_QUERY_BATCH is None:
+        return
+    owners, selected = _DRAFT_QUERY_BATCH
+    if (positions.ndim != 1 or keys.shape != values.shape or keys.ndim != 4
+            or keys.shape[1] != len(positions) or len(positions) > 107):
+        raise ValueError("unexpected first-draft context K/V geometry")
+
+    import torch.distributed as dist
+
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32:
+        raise ValueError("grouped observation requires a run-local 32-byte key")
+    for slot, rows, start in selected:
+        stop = start + rows
+        if stop > len(positions):
+            raise ValueError("draft context write did not span the entire focal prompt")
+        views = dict(positions=positions[start:stop], keys=keys[:, start:stop],
+                     values=values[:, start:stop])
+        size = sum(t.numel() * t.element_size() for t in views.values())
+        if (len(_DRAFT_CONTEXT_ENTRIES) >= _DRAFT_FEATURE_LIMIT
+                or _DRAFT_CONTEXT_BYTES + size > _DRAFT_CONTEXT_BUDGET):
+            raise ValueError("first-draft context snapshots exceed their bound")
+        _DRAFT_CONTEXT_BYTES += size
+        record = dict(rank=dist.get_rank(), index=len(_DRAFT_CONTEXT_ENTRIES),
+                      prompt_tokens=rows, owners=len(owners), slot=slot,
+                      owner=hmac.new(key, owners[slot].encode(), hashlib.sha256).hexdigest())
+        _DRAFT_CONTEXT_ENTRIES.append((record, {name: value.clone() for name, value in views.items()}))
+
+
+def drain_draft_context(root):
+    if not _DRAFT_CONTEXT_ENTRIES:
+        return
+    import torch
+
+    for record, views in _DRAFT_CONTEXT_ENTRIES:
+        record["positions"] = views["positions"].cpu().tolist()
+        record["hashes"] = {
+            name: [hashlib.sha256(t.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                   for t in views[name]]
+            for name in ("keys", "values")
+        }
+        with (root / f"draft-context-rank-{record['rank']}-{record['index']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
