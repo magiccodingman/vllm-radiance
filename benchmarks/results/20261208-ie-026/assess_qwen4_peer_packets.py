@@ -230,6 +230,24 @@ def assess_draft_query(root):
         context[key] = row
     if context_files and set(context) != set(records):
         raise ValueError("Draft context comparison is missing a query owner")
+    cache = {}
+    cache_files = sorted((root / "observer").glob("draft-cache-rank-*.json"))
+    for path in cache_files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        query = records[key]
+        writer = context[key]["write_slots"]
+        layers = row["layers"]
+        if (key in cache or any(row[k] != query[k] for k in ("prompt_tokens", "owners", "slot"))
+                or len(layers) != len(writer) or len(layers) != len(context[key]["hashes"]["keys"])):
+            raise ValueError("Draft cache observation did not match the query owner and layer set")
+        for entry, written in zip(layers, writer, strict=True):
+            if (entry["slots"] != written or len(written) != row["prompt_tokens"]
+                    or len(set(written)) != len(written) or entry["visible"] < row["prompt_tokens"]):
+                raise ValueError("Draft query cache addresses do not match its observed writer slots")
+        cache[key] = layers
+    if cache_files and set(cache) != set(records):
+        raise ValueError("Draft cache comparison is missing a query owner")
     comparisons = []
     for key, solo in records.items():
         if solo["owners"] != 1:
@@ -249,11 +267,22 @@ def assess_draft_query(root):
                                                  context[peer_key]["hashes"][name], strict=True)]
                     for name in ("keys", "values")
                 }
+            if cache:
+                comparisons[-1]["stored_fp8_kv_equal"] = [
+                    a["sha256"] == b["sha256"] for a, b in zip(cache[key], cache[peer_key], strict=True)
+                ]
+                comparisons[-1]["visible_lengths_equal"] = [
+                    a["visible"] == b["visible"] for a, b in zip(cache[key], cache[peer_key], strict=True)
+                ]
     result = dict(receipts=len(records), comparisons=comparisons,
                   bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
     if context:
         result["context_bundle_sha256"] = sha256(b"".join(
             path.read_bytes() for path in context_files)).hexdigest()
+    if cache:
+        result["cache_bundle_sha256"] = sha256(b"".join(
+            path.read_bytes() for path in cache_files)).hexdigest()
+        result["cache_writer_slots_match_reader"] = True
     return result
 
 
