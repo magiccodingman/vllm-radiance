@@ -79,6 +79,24 @@ def cache_producer_prefill(batch, graph_mode):
     )
 
 
+def stock_spec_verify(batch, graph_mode, positions):
+    """Recognize an eager native verifier packet with one request owner."""
+    drafts = getattr(batch, "num_draft_tokens", 0)
+    per_request = getattr(batch, "num_draft_tokens_per_req", None)
+    rows = batch.num_tokens
+    return (
+        graph_mode == "NONE"
+        and len(batch.req_ids) == 1
+        and 1 <= drafts <= 3
+        and per_request is not None and per_request.tolist() == [drafts]
+        and rows == drafts + 1 == batch.num_tokens_after_padding
+        and batch.query_start_loc.tolist() == [0, rows]
+        and batch.is_prefilling_np.tolist() == [False]
+        and len(positions) == rows and positions[0] > 0
+        and positions == list(range(positions[0], positions[0] + rows))
+    )
+
+
 @contextmanager
 def scope(batch, graph_mode):
     if manifest() is None:
@@ -91,6 +109,10 @@ def scope(batch, graph_mode):
         return
     num=batch.num_tokens
     positions=batch.positions.tolist()
+    if (os.getenv("RADIANCE_CERTIFIED_PREFILL_ALLOW_STOCK_SPEC_VERIFY") == "1"
+            and stock_spec_verify(batch, graph_mode, positions)):
+        yield
+        return
     allow_stock_full_decode = (
         len(marked) == 1 and graph_mode == "FULL"
         and os.getenv("RADIANCE_CERTIFIED_PREFILL_ALLOW_FULL_DECODE") == "1"

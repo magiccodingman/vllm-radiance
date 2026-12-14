@@ -190,6 +190,38 @@ class CertifiedPrefillAdmissionTests(unittest.TestCase):
         batch.num_computed_prefill_tokens_np = SimpleNamespace(tolist=lambda: list(computed))
         batch.is_prefilling_np = SimpleNamespace(tolist=lambda: list(prefilling))
 
+    def test_explicit_stock_verifier_bypass_checks_scheduler_ownership(self):
+        def vector(values):
+            return SimpleNamespace(tolist=lambda: values)
+
+        batch = self.batch([23, 24, 25, 26])
+        batch.num_draft_tokens = 3
+        batch.num_draft_tokens_per_req = vector([3])
+        batch.query_start_loc = vector([0, 4])
+        batch.is_prefilling_np = vector([False])
+        flag = "RADIANCE_CERTIFIED_PREFILL_ALLOW_STOCK_SPEC_VERIFY"
+        with patch.dict("os.environ", {flag: "0"}):
+            with self.assertRaisesRegex(ValueError, "unexpected grouped decode"):
+                with self.backend.scope(batch, "NONE"):
+                    self.fail("stock verifier bypass activated by default")
+        with patch.dict("os.environ", {flag: "1"}):
+            with self.backend.scope(batch, "NONE"):
+                self.assertIsNone(self.backend.SCOPE.get())
+            for attr, invalid in (
+                ("req_ids", ["cmpl-ie026-mhm-check-1-0", "peer"]),
+                ("positions", vector([23, 25, 24, 26])),
+                ("num_tokens_after_padding", 5),
+                ("num_draft_tokens_per_req", vector([2])),
+                ("num_draft_tokens", 0),
+                ("query_start_loc", vector([0, 3])),
+                ("is_prefilling_np", vector([True])),
+            ):
+                with self.subTest(attr=attr), patch.object(batch, attr, invalid):
+                    with self.assertRaises(ValueError), self.backend.scope(batch, "NONE"):
+                        self.fail("unsupported verifier packet entered the stock bypass")
+            with self.assertRaisesRegex(ValueError, "exclusive eager"), self.backend.scope(batch, "FULL"):
+                self.fail("unqualified graph verifier entered the stock bypass")
+
     @patch.dict("os.environ", {"RADIANCE_CERTIFIED_PREFILL_GROUPED": "1"})
     def test_grouped_prefill_requires_complete_uncomputed_scheduler_metadata(self):
         for lengths, computed, prefilling in (
