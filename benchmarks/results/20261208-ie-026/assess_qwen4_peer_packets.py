@@ -195,6 +195,44 @@ def assess_draft_features(root, packets):
                 bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
 
 
+def assess_draft_query(root):
+    files = sorted((root / "observer").glob("draft-query-rank-*.json"))
+    if not files:
+        return None
+    required = {"input_ids", "positions", "output", "candidate_ids", "scores"}
+    records = {}
+    for path in files:
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        if key in records or set(row["hashes"]) != required:
+            raise ValueError("Duplicate owner or incomplete first-query evidence")
+        records[key] = row
+    features = {}
+    for path in sorted((root / "observer").glob("draft-feature-rank-*.json")):
+        row = json.loads(path.read_text())
+        key = row["rank"], row["owner"]
+        if key in features:
+            raise ValueError("Duplicate first-proposal feature owner")
+        features[key] = row
+    if len(records) != 16 or set(records) != set(features):
+        raise ValueError("First-query and first-draft feature ownership differ")
+    comparisons = []
+    for key, solo in records.items():
+        if solo["owners"] != 1:
+            continue
+        for peer_key, paired in records.items():
+            if (paired["owners"] != 2 or paired["rank"] != solo["rank"]
+                    or paired["prompt_tokens"] != solo["prompt_tokens"]):
+                continue
+            comparisons.append(dict(
+                rank=solo["rank"], prompt_tokens=solo["prompt_tokens"], paired_slot=paired["slot"],
+                equal={name: solo["hashes"][name] == paired["hashes"][name] for name in sorted(required)},
+                proposal_equal=features[key]["proposal_hmac"] == features[peer_key]["proposal_hmac"],
+            ))
+    return dict(receipts=len(records), comparisons=comparisons,
+                bundle_sha256=sha256(b"".join(path.read_bytes() for path in files)).hexdigest())
+
+
 print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_text().strip(),
                       wire_sha256={p.stem: sha256(p.read_bytes()).hexdigest() for p in paths},
                       wire_bracket_exact=wires[0] == wires[1] == wires[2],
@@ -207,5 +245,6 @@ print(json.dumps(dict(run=root.name, image=(root/'target/image-id.txt').read_tex
                       gdn_entry=assess_gdn(root, ranks),
                       first_proposals=assess_first_proposals(root, ranks),
                       draft_features=assess_draft_features(root, ranks),
+                      draft_query=assess_draft_query(root),
                       packet_bundle_sha256=sha256(b''.join(f.read_bytes() for f in files)).hexdigest()),
                  indent=2, allow_nan=False))
