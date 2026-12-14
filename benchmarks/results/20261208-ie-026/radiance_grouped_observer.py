@@ -187,6 +187,7 @@ def _drain_packet_capture(root):
     _drain_gdn_entries(root)
     drain_target_layers(root)
     drain_projection_family(root)
+    drain_gdn29_operands(root)
     drain_gdn_norm(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
@@ -1212,6 +1213,76 @@ def replay_projection_family(prefix, kind, inputs, output):
     )
 
 
+_GDN29_OPERANDS = {}
+
+
+def capture_gdn29_operands(inputs, weight, output):
+    """Retain one sealed raw frame per solo/paired focal placement."""
+    global _PROJECTION_REFERENCE_BYTES
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-gdn29-operands").is_file()):
+        return
+    focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == 49]
+    if not focus:
+        return
+    import torch
+
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    peers = len(packet["owners"])
+    if (packet["graph_mode"] != "NONE" or (rows, peers) not in {(4, 1), (8, 2)}
+            or stop - start != 4 or start not in (0, 4)
+            or any(t.ndim != 2 or t.dtype != torch.bfloat16 for t in (inputs, weight, output))
+            or inputs.shape != (rows, weight.shape[1])
+            or output.shape != (rows, weight.shape[0])):
+        raise ValueError("unexpected layer-29 QKVZ operand layout")
+    key = (rows, start)
+    if key in _GDN29_OPERANDS:
+        return
+    size = sum(t.numel() * t.element_size() for t in (inputs, output))
+    if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+        raise ValueError("layer-29 operands exceed panel capture budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _GDN29_OPERANDS[key] = (
+        dict(rank=packet["rank"], step=packet["step"], rows=rows, focal_start=start,
+             input_stride=list(inputs.stride()), weight_stride=list(weight.stride()),
+             output_stride=list(output.stride())),
+        inputs.detach().clone(), output.detach().clone(), weight.detach(),
+    )
+
+
+def drain_gdn29_operands(root):
+    if not _GDN29_OPERANDS:
+        return
+    import torch
+
+    if set(_GDN29_OPERANDS) != {(4, 0), (8, 0), (8, 4)}:
+        raise ValueError("incomplete layer-29 QKVZ operand placement coverage")
+    weight = next(iter(_GDN29_OPERANDS.values()))[-1]
+    weight_hash = hashlib.sha256()
+    for chunk in weight.split(128):
+        weight_hash.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+    for meta, activation, output, observed_weight in _GDN29_OPERANDS.values():
+        if observed_weight.data_ptr() != weight.data_ptr():
+            raise ValueError("layer-29 runtime weight changed between placements")
+        frame = {"input": activation.cpu(), "stock": output.cpu()}
+        for key, tensor in frame.items():
+            meta[f"{key}_sha256"] = hashlib.sha256(
+                tensor.contiguous().view(torch.uint8).numpy()
+            ).hexdigest()
+        meta["weight_sha256"] = weight_hash.hexdigest()
+        meta["weight_shape"] = list(weight.shape)
+        name = f"gdn29-qkvz-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
+        with (root / f"{name}.pt").open("xb") as stream:
+            torch.save(frame, stream)
+        with (root / f"{name}.json").open("x") as stream:
+            json.dump(meta, stream, sort_keys=True)
+            stream.write("\n")
+
+
 def drain_projection_family(root):
     for row, comparison in _FAMILY_PROJECTION_ROWS:
         row.update(zip(("input_exact", "stock_exact", "replay_exact", "peer_exact"),
@@ -1390,6 +1461,7 @@ _PANEL_STATE = (
     "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
     "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
+    "_GDN29_OPERANDS",
 )
 _PANEL_INITIAL = {name: globals()[name].__class__ for name in _PANEL_STATE}
 
