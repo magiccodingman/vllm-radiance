@@ -614,16 +614,16 @@ def assess_target_layers(root, verifier, packets):
             "layer18.attention_input", "gdn18.qkv", "gdn18.a", "gdn18.b",
             "gdn18.conv", "gdn18.recurrent", "gdn18.z", "gdn18.normalized",
         )
-    if (root / "observer" / "target-layer-eighteen-mlp").is_file():
-        sites += (
-            "mlp18.experts_input", "mlp18.router_logits",
-            "mlp18.shared_output", "mlp18.experts_output",
-        )
-    if (root / "observer" / "target-layer-eighteen-mlp-split").is_file():
-        sites += (
-            "mlp18.shared_gate_up", "mlp18.shared_down_input", "mlp18.shared_down",
-            "mlp18.shared_gate", "mlp18.routed_before_combine",
-        )
+    mlp21 = (root / "observer" / "target-layer-21-mlp").is_file()
+    mlp_layer = 21 if mlp21 else 18
+    if mlp21 or (root / "observer" / "target-layer-eighteen-mlp").is_file():
+        sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
+            "experts_input", "router_logits", "shared_output", "experts_output",
+        ))
+    if mlp21 or (root / "observer" / "target-layer-eighteen-mlp-split").is_file():
+        sites += tuple(f"mlp{mlp_layer}.{site}" for site in (
+            "shared_gate_up", "shared_down_input", "shared_down", "shared_gate", "routed_before_combine",
+        ))
     if trace_20_boundary:
         sites += (
             "layer20.attention_residual", "layer20.attention_input", "layer20.attention_injection",

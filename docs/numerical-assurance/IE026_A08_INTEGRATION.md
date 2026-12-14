@@ -1236,3 +1236,16 @@ Raw verifier logits remained unequal despite agreement in the captured
 focal sampled IDs. This establishes the independent output projection
 discrepancy without establishing serving parity.
 See [the layer-21 output replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-gdn21-out-replay.json).
+
+The split layer-21 MLP trace carried both layer-21 attention interventions
+and the layer-18 shared replay. It reproduced all three wire controls
+byte for byte. Expert input, router logits, routed output before
+combination, and scalar shared gate matched on both ranks in all eight
+comparisons. On rank 0, focal row 1 first differed at the shared gate/up
+output, then at the down input, down output and shared output. Rank 1
+matched every measured shared stage. The combined expert output and
+decoder block differed on row 1 on both ranks. This repeats the observed
+layer-18 operation-family signature on the opposite rank. A combined
+matched-input gate/up replay across layers 18 and 21 can test the shared
+contract without changing router or routed expert behavior.
+See [the layer-21 MLP split receipt](../../benchmarks/results/20261208-ie-026/qwen4-post-layer20-mlp21-split.json).
