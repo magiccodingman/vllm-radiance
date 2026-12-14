@@ -42,10 +42,12 @@ POST_LAYER15 = {
 PRIVATE_CAPTURE_PIN = "732f73670c2831fcbaa34179574585962b18a20bb0722c80c3bda0bba6a70fa8"
 
 
-def stage_private_capture(source, config, *, after_layer15=False):
+def stage_private_capture(source, config, *, after_layer15=False, after_layer16=False):
     """Reuse the authenticated, bounded convolution observer for the next cohort."""
     raw = source.read_bytes()
     pin, prior, layers = (
+        ("21251753f3f48eec4dd26874e2a03dc7f545135e3d918933ee8cf0e7ec047c7d", (16,), (17,))
+        if after_layer16 else
         ("47457345ac7fa28ba96a16350a6bf45bcb1cf87d8e4138398812e7abde409ca3",
          (12, 13, 14), (16,))
         if after_layer15 else (PRIVATE_CAPTURE_PIN, (9, 10), (12, 13, 14))
@@ -98,12 +100,16 @@ if __name__ == "__main__":
     cohort = parser.add_mutually_exclusive_group()
     cohort.add_argument("--after-layer11", action="store_true")
     cohort.add_argument("--after-layer15", action="store_true")
+    cohort.add_argument("--after-layer16", action="store_true")
     parser.add_argument("--private-capture", action="store_true")
     args = parser.parse_args()
     if args.private_capture:
-        if not (args.after_layer11 or args.after_layer15):
+        if not (args.after_layer11 or args.after_layer15 or args.after_layer16):
             parser.error("--private-capture requires a successor cohort")
-        print(stage_private_capture(args.source, args.config, after_layer15=args.after_layer15), end="")
+        print(stage_private_capture(args.source, args.config, after_layer15=args.after_layer15,
+                                    after_layer16=args.after_layer16), end="")
     else:
+        if args.after_layer16:
+            parser.error("--after-layer16 requires --private-capture")
         print(stage(args.source, args.mode, args.config, args.after_layer11,
                     after_layer15=args.after_layer15), end="")
