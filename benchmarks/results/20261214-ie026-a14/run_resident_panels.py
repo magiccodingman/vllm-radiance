@@ -82,6 +82,10 @@ def require_prepared_panel(root, number):
     for marker in ("packet-enabled", "packet-drain"):
         if (observer / marker).exists():
             raise ValueError(f"resident panel {number} has stale lifecycle marker {marker}")
+    # The worker rejects all preexisting JSON as capture evidence.
+    stale = next((path for path in observer.iterdir() if path.suffix == ".json"), None)
+    if stale is not None:
+        raise ValueError(f"resident panel {number} has stale evidence {stale.name}")
     if (root / f"panel-{number}").exists():
         raise ValueError(f"resident panel {number} already has an output directory")
 

@@ -71,6 +71,22 @@ class RejectedDrainTest(unittest.TestCase):
                 run_panel.assert_not_called()
             self.assertFalse((root / "observer/resident-panel").exists())
 
+    def test_preflight_rejects_prepared_json_before_endpoint_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for number in (1, 2):
+                observer = root / "observer" / f"panel-{number}"
+                observer.mkdir(parents=True)
+                (observer / "packet-prepare").touch()
+            fixture = observer / "oracle.json"
+            fixture.write_text("{}")
+            with patch.object(runner, "run_panel") as run_panel:
+                with self.assertRaisesRegex(ValueError, "panel 2.*stale evidence oracle.json"):
+                    runner.run(root, (root, root), StringIO())
+                run_panel.assert_not_called()
+            fixture.rename(fixture.with_suffix(".fixture"))
+            runner.preflight(root, 2)
+
     def test_default_rejects_without_drain(self):
         self.run_case(None, False)
 
