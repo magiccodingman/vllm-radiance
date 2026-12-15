@@ -6814,3 +6814,19 @@ binds the checkpoint weights and authenticated histories and seals
 the causal fixture. Both ranks had unequal output-projection inputs,
 so the [output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-out.json)
 cannot yet isolate local output arithmetic.
+
+The [layer-18 packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-after-packed.json)
+from `ie026-a12-gdn18-packed.keimnc18` passed frozen responses,
+positions and all eight packed replay and peer checks. It corrected
+convolution, recurrence, normalization and reduced attention across
+all eight comparisons. The prior attempt had aborted after a copied
+layer-18 observer inadvertently invoked a layer-16 replay fixture.
+The [output reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-after-packed-out.json)
+isolates two rank-0 and one rank-1 stock BF16 differences at both
+mixed placements on exact operands, with equal observed reductions.
+MLP input, router logits and routed pre-combine output match.
+The [shared gate/up reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared18-grade.json)
+isolates one stock BF16 difference on each rank at both mixed
+placements. Shared down and combined expert output differ downstream.
+Both output and shared fixtures are sealed. The MLP, block exit
+and full target logits still differ.
