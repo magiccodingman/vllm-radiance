@@ -135,6 +135,10 @@ def grade(baseline, trial):
             extra_sites += tuple(f"hc39.{site}" for site in (
                 "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
             ))
+        if (observer / "target-hc39-replay").is_file():
+            extra_sites = tuple(site for site in extra_sites if site not in {
+                "hc39.residual_in", "hc39.block_in", "hc39.injection_in",
+            })
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
@@ -163,6 +167,9 @@ def grade(baseline, trial):
         for site in (("self_attn.attn.qkv", "self_attn.o_proj.out") if layer in (35, 39)
                      else ("linear_attn.qkvz", "linear_attn.out_proj.out"))
     ] if (observer / "target-late-projection-replay").is_file() else []
+    if (observer / "target-hc39-replay").is_file():
+        late_operations.extend(f"39.mlp_hyper_connection.input_mix_weight_up.{kind}"
+                               for kind in ("down", "up"))
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)

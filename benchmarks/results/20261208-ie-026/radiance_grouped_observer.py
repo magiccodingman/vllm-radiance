@@ -1026,6 +1026,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     hc39 = (root / "target-hc39-frontier").is_file()
     if site.startswith("hc39.") and not hc39:
         return
+    if (root / "target-hc39-replay").is_file() and site in {
+        "hc39.residual_in", "hc39.block_in", "hc39.injection_in",
+    }:
+        return
     if hc39 and site.startswith("exit.38."):
         return
     tail_after33 = (root / "target-decoder-tail-after33").is_file()
@@ -1266,6 +1270,8 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("31.self_attn.o_proj", "out"): "target-qsa31-out-replay",
     ("33.linear_attn", "qkvz"): "target-gdn33-qkvz-replay",
     ("33.linear_attn.out_proj", "out"): "target-gdn33-out-replay",
+    ("39.mlp_hyper_connection.input_mix_weight_up", "down"): "target-hc39-replay",
+    ("39.mlp_hyper_connection.input_mix_weight_up", "up"): "target-hc39-replay",
 }
 
 
@@ -1727,6 +1733,11 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-hc39-replay").is_file() and not (
+        (directory / "target-hc39-frontier").is_file()
+        and (directory / "target-layer39-boundary").is_file()
+    ):
+        raise ValueError("layer-39 HyperConnection replay requires the matched frontier")
     if (directory / "target-layer39-boundary").is_file() and not (
         directory / "target-late-projection-replay"
     ).is_file():
