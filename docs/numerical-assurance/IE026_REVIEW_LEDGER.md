@@ -6673,3 +6673,15 @@ in this bracket. Its matched inputs isolate one rank-0 word: stock
 mixed matches the independent reference and stock solo differs.
 Rank 1 matches throughout. The sealed six-placement fixture supports
 a causal shared gate/up replay while retaining the stock evidence.
+
+The [combined layer-15 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared15-after-replay.json)
+from `ie026-a12-shared15-replay.q8ltyr86` passed frozen response and
+position receipts and all eight authenticated shared gate/up and
+attention output substitutions. The shared gate/up substitution
+made the shared path, combined expert output, MLP result and layer-15
+exit exact in every comparison. The only unequal captured layer-15
+sites are the two pre-substitution stock QSA projections, retained
+as controls. The final verifier hidden state and full logits still
+differ in every comparison. The next exit sweep should retain all
+three layer-15 substitutions and locate the first divergent block
+after layer 15.
