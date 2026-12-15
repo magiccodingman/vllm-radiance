@@ -6438,3 +6438,12 @@ rank 0 and one on rank 1. Stock rank contributions reproduce the live
 reduction. A sealed output fixture now covers those six cells.
 Layer-12 attention and decoder exit still differ before this output
 intervention.
+
+The [combined layer-12 replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-combined.json)
+from `ie026-a12-layer12-out-replay.j3dhMg0u` passed the frozen control
+panels and probe-off wires and positions. Its sealed rank-local output
+replacement cleared the reduced attention, MLP, and layer-12 exit
+differences in all eight comparisons. The stock local tap retains the
+original arithmetic discrepancy. Final verifier hidden states and full
+target logits remain unequal. Carry the three layer-12 interventions
+together in the next later-exit sweep.
