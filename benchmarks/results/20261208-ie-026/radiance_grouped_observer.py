@@ -1602,6 +1602,10 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     if kind not in {"qkvz", "qkv", "out", "down"}:
         raise ValueError(f"unknown packed operand capture: {kind}")
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
+    if (family == "gdn" and layer == 12 and kind == "qkvz" and directory
+            and (Path(directory) / "target-gdn12-norm-operands").is_file()):
+        return
+
     if (family == "gdn" and layer == 10 and directory
             and any((Path(directory) / name).is_file() for name in (
                 "target-checkpoint53-late-exits", "target-qsa11-followup", "target-gdn12-operands"))):
@@ -1979,15 +1983,18 @@ _GDN_NORM_FRAMES = []
 _GDN_NORM_BENCHMARK_FRAMES = {}
 
 
-def replay_gdn_norm(norm, recurrent, z, output):
+def replay_gdn_norm(norm, recurrent, z, output, *, layer=13):
     """Evaluate the layer-13 stock gated-norm witness against a CPU FP64 oracle."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
-    if (packet is None or packet["rank"] != 1 or not directory
-            or not (Path(directory) / "target-gdn-norm-replay").is_file()):
+    marker = "target-gdn12-norm-operands" if layer == 12 else "target-gdn-norm-replay"
+    if (packet is None or (layer == 13 and packet["rank"] != 1) or not directory
+            or not (Path(directory) / marker).is_file()):
         return output
-    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    checkpoint = 53 if layer == 12 else 49
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"])
+             if position == checkpoint]
     if not focus:
         return output
     import torch
@@ -2002,7 +2009,7 @@ def replay_gdn_norm(norm, recurrent, z, output):
     start, stop = packet["query_starts"][slot:slot + 2]
     if stop - start != 4:
         raise ValueError("Unexpected GDN normalization focal width")
-    shadow_native = (Path(directory) / "target-gdn-norm-native-shadow").is_file()
+    shadow_native = layer == 13 and (Path(directory) / "target-gdn-norm-native-shadow").is_file()
     shadow_fused = (Path(directory) / "target-gdn-norm-fused-apply").is_file()
     fused_math = "fp64" if (Path(directory) / "target-gdn-norm-fp64-apply").is_file() else "precise_sigmoid"
     installed_apply = (Path(directory) / "target-gdn-norm-installed-apply").is_file()
@@ -2048,7 +2055,12 @@ def replay_gdn_norm(norm, recurrent, z, output):
                       "installed_fp64" if installed_apply else
                       f"fused_{fused_math}" if shadow_fused else "packaged_fp32"
                   ) if shadow_native else None)
+    if layer == 12:
+        record["layer"] = layer
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
+    if layer == 12:
+        return output
+
     if ((Path(directory) / "target-gdn-norm-benchmark").is_file()
             and len(recurrent) not in _GDN_NORM_BENCHMARK_FRAMES):
         tensors = dict(x=recurrent, z=z, stock=output, weight=norm.weight)
@@ -2114,6 +2126,11 @@ def drain_gdn_norm(root):
             ]
         record["weight_sha256"] = hashlib.sha256(weight.contiguous().view(-1).view(
             torch.uint8).numpy()).hexdigest()
+        if record.get("layer") == 12:
+            name = f"gdn12-norm-rank-{record['rank']}-step-{record['step']:03}.pt"
+            with open(root / name, "xb", opener=_open_private_capture) as stream:
+                torch.save({"x": x, "z": z, "stock": stock}, stream)
+
         with (root / f"gdn-norm-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True, allow_nan=False)
             f.write("\n")

@@ -101,6 +101,20 @@ def stage_layer10_boundaries(source):
     return stage(source, "9ea9fa70e3aa77558c418ce725519d7bb0851b1f8fb7b8376398065d39c55783", edits)
 
 
+def stage_layer12_norm(source):
+    anchor = "        core_attn_out = self.norm(core_attn_out, z)\n"
+    hook = """        trace_norm12 = self.prefix.endswith(".layers.12.linear_attn")
+        if trace_norm12:
+            norm_input12 = core_attn_out
+""" + anchor + """        if trace_norm12:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn_norm
+
+            core_attn_out = replay_gdn_norm(self.norm, norm_input12, z, core_attn_out, layer=12)
+"""
+    return stage(source, "b741165de244acdd3c903127ccc8550f3f3fd11cbb9db792a136a725877f07d2",
+                 ((anchor, hook, 1),))
+
+
 def stage_output_reference(source, layer):
     digest = {
         8: "78550f52f135e7aea2e4e6f968cb634bd54afd187675f1eb12c8b57ad586b456",
@@ -183,11 +197,15 @@ def main():
     parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer10-boundaries", action="store_true")
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
-    parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
+    parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm"))
     args = parser.parse_args()
     if args.layer12_probe:
-        staged = (stage_packed_reference(args.source, 12) if args.layer12_probe == "qkvz-reference"
-                  else stage_gdn_frontier(args.source, args.layer12_probe, 12))
+        if args.layer12_probe == "qkvz-reference":
+            staged = stage_packed_reference(args.source, 12)
+        elif args.layer12_probe == "norm":
+            staged = stage_layer12_norm(args.source)
+        else:
+            staged = stage_gdn_frontier(args.source, args.layer12_probe, 12)
         with args.output.open("x") as stream:
             stream.write(staged)
         return
