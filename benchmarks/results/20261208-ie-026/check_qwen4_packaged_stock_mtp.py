@@ -131,10 +131,29 @@ def run_marked_bypass(root, *, certified=False, task=None, temperature=0, marker
         raise ValueError("Marked verifier failed its stock controls or the declared projection mode")
 
 
+def position_fingerprints(choice, prompt_tokens, output_tokens):
+    """Retain per-position digests for the synthetic diagnostic request."""
+    if not isinstance(prompt_tokens, int) or prompt_tokens < 1:
+        raise ValueError("missing prompt length for positional wire evidence")
+    logprobs = choice["logprobs"]
+    score_fields = ("token_logprobs", "top_logprobs")
+    if not isinstance(logprobs, dict) or any(
+        not isinstance(logprobs.get(field), list) or len(logprobs[field]) != output_tokens
+        for field in score_fields
+    ):
+        raise ValueError("incomplete positional logprobs")
+    return [
+        {"query_position": prompt_tokens - 1 + offset, "token_id": digest(token),
+         **{field: digest(logprobs[field][offset]) for field in score_fields}}
+        for offset, token in enumerate(choice["token_ids"])
+    ]
+
+
 def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=False):
     """Compare solo and paired stock wires without using certified markers."""
     output_tokens = 1 if prompt_end else 32
     fields = ("token_ids", "text", "finish_reason", "logprobs")
+    positional = (root / "observer/target-positional-wire").is_file()
 
     def complete(task, start=None, owner=None):
         prompt, _ = TASKS[task]
@@ -145,12 +164,15 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=F
         if start is not None:
             start.wait(10)
         with request("/v1/completions", payload) as response:
-            choice, = json.load(response)["choices"]
+            body = json.load(response)
+            choice, = body["choices"]
         if len(choice["token_ids"]) != output_tokens or choice["finish_reason"] != "length":
             raise ValueError("Stock peer control returned incomplete generation")
-        return {field: digest(choice[field]) for field in fields}
+        positions = position_fingerprints(choice, body["usage"]["prompt_tokens"], output_tokens) if positional else None
+        return {field: digest(choice[field]) for field in fields}, positions
 
     cases = {}
+    position_cases = {}
     for wave in ("solo_before", "paired_first", "paired_reversed", "solo_after"):
         before = counters()
         tasks = tuple(reversed(TASKS)) if wave == "paired_reversed" else tuple(TASKS)
@@ -185,7 +207,9 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=F
             delta["drafts"] > 0 and delta["accepted"] > 0
         ):
             raise ValueError("Stock peer control did not exercise DFlash2")
-        cases[wave] = dict(fields=answers, counters=delta)
+        cases[wave] = dict(fields={task: result[0] for task, result in answers.items()}, counters=delta)
+        if positional:
+            position_cases[wave] = {task: result[1] for task, result in answers.items()}
     stable = cases["solo_before"] == cases["solo_after"]
     comparisons = {
         wave: {task: {field: observed == cases["solo_before"]["fields"][task][field]
@@ -196,6 +220,9 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=F
     with (root / "stock-peer-wire.json").open("x") as stream:
         json.dump(dict(cases=cases, stable_solo=stable, comparisons=comparisons), stream,
                   indent=2, allow_nan=False)
+    if positional:
+        with (root / "stock-peer-positions.json").open("x") as stream:
+            json.dump(position_cases, stream, indent=2, allow_nan=False)
     if not stable:
         raise ValueError("Solo wires or speculation counters changed across the bracket")
 

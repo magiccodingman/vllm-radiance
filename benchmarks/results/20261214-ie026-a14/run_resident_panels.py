@@ -133,6 +133,8 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
                 marker.unlink(missing_ok=True)
             current = panel / f"{wave}.json"
             (panel / "stock-peer-wire.json").rename(current)
+            if (observer / "target-positional-wire").is_file():
+                (panel / "stock-peer-positions.json").rename(panel / f"{wave}-positions.json")
             observed = current.read_bytes()
             if wave == "on" and diagnostic_on:
                 observed_on = sha256(observed).hexdigest()
