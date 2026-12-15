@@ -6540,3 +6540,14 @@ shows inherited operand drift on rank 0 and two cross-shape stock
 words on exact rank-1 operands. Both stock contributions reproduce the
 live reduction. The packed replay is the next causal discriminator.
 Full target logits remain unequal.
+
+The [layer-14 QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-after-qkvz-boundaries.json)
+from `ie026-a12-layer14-qkvz-replay.rGi0gnQ6` passed the frozen controls.
+It restored exact packed, convolution, recurrent, normalized, MLP and
+layer-14 exit hashes in all eight comparisons. Reduced attention and
+full verifier logits remain unequal. The [output reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-after-qkvz-out.json)
+shows identical inputs in all six rank/placement cells. Stock M4/M8
+differ by one word on rank 0 and two on rank 1. The isolated
+checkpoint reference also differs from both stock solo ranks. The
+sealed output fixture retains each stock comparison and uses the
+checkpoint reference under the canonical research contract.
