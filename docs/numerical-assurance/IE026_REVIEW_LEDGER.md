@@ -5470,3 +5470,12 @@ difference and needs a matched decoder and state trace at checkpoint 53.
 The prior focal packet still passed strict raw equality. The complete
 diagnostic response and both off responses retained their previous hashes.
 Endpoint health, streaming and lease release passed.
+
+The [checkpoint-53 block scan](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-decoder-blocks.json)
+`ie026-a12-followup-decoder.SRObG7VT` found layer 0 block output exact
+and layer 1 block output different in all eight comparisons. The scheduled
+inputs remained exact and the earlier intervention was unchanged.
+Layer 0 residual and injection were outside this scan, so the next trace
+must separate those exit components from the operations within layer 1.
+Both frozen off responses matched, and endpoint health, streaming and
+lease release were verified.
