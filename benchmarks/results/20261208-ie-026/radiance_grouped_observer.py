@@ -1390,6 +1390,8 @@ def drain_target_layers(root):
 _TARGET_PROJECTION_REFERENCES = {}
 _PROJECTION_REFERENCE_BYTES = 0
 _FAMILY_PROJECTION_ROWS = []
+_CHECKPOINT53_PROJECTION_ROWS = []
+_CHECKPOINT53_PROJECTION_LIMIT = 128
 
 
 def substitute_target_projection(inputs, output, *, site, rank, marker, compact=False, focal_computed=49):
@@ -1803,7 +1805,7 @@ def _replay_checkpoint53_projection(
     rows, rank = packet["real_rows"], packet["rank"]
     if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
             or (rows, start, len(packet["owners"])) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
-            or stop - start != 4 or len(_FAMILY_PROJECTION_ROWS) >= 256
+            or stop - start != 4 or len(_CHECKPOINT53_PROJECTION_ROWS) >= _CHECKPOINT53_PROJECTION_LIMIT
             or inputs.shape != (rows, input_width) or stock.shape != (rows, output_width)
             or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
         raise ValueError(f"unexpected canonical verifier geometry: {site}")
@@ -1826,7 +1828,7 @@ def _replay_checkpoint53_projection(
     result[start:stop].copy_(canonical)
     peer = slice(4 - start, 8 - start)
     peer_exact = equal(result[peer], stock[peer]).cpu() if rows == 8 else torch.ones(4, dtype=torch.bool)
-    _FAMILY_PROJECTION_ROWS.append((
+    _CHECKPOINT53_PROJECTION_ROWS.append((
         dict(rank=rank, step=packet["step"], slot=slot, owner=packet["owners"][slot],
              site=site, descriptor=[str(inputs.dtype), list(inputs.shape), list(stock.shape)]),
         torch.stack((input_exact, stock_exact, equal(result[start:stop].cpu(), canonical), peer_exact)),
@@ -1865,7 +1867,7 @@ def replay_gdn2_convolution(native, layer, inputs, state, weight, bias, activati
             or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16
             or bias is not None or activation != "silu"
             or indices.numel() != owners or starts[:owners + 1].tolist() != packet["query_starts"]
-            or counts[slot].item() != 3 or len(_FAMILY_PROJECTION_ROWS) >= 256):
+            or counts[slot].item() != 3 or len(_CHECKPOINT53_PROJECTION_ROWS) >= _CHECKPOINT53_PROJECTION_LIMIT):
         raise ValueError(
             "unexpected live layer-2 convolution descriptor: "
             f"graph={packet['graph_mode']} rank={rank} rows={rows} owners={owners} "
@@ -1875,7 +1877,7 @@ def replay_gdn2_convolution(native, layer, inputs, state, weight, bias, activati
             f"bias={bias is not None} activation={activation} "
             f"indices={indices.numel()} starts={starts[:owners + 1].tolist()} "
             f"packet_starts={packet['query_starts']} accepted={counts[slot].item()} "
-            f"receipts={len(_FAMILY_PROJECTION_ROWS)}"
+            f"receipts={len(_CHECKPOINT53_PROJECTION_ROWS)}"
         )
     slots = indices.tolist()
     if len(set(slots)) != owners or not all(0 < index < state.shape[0] for index in slots):
@@ -1939,7 +1941,7 @@ def replay_gdn2_convolution(native, layer, inputs, state, weight, bias, activati
     if not peer_exact.all().item():
         raise ValueError("layer-2 convolution intervention modified a live peer")
     exact = torch.ones_like(peer_exact)
-    _FAMILY_PROJECTION_ROWS.append((
+    _CHECKPOINT53_PROJECTION_ROWS.append((
         dict(rank=rank, step=packet["step"], slot=slot, owner=packet["owners"][slot],
              site="gdn2.conv.53", descriptor=[str(inputs.dtype), list(inputs.shape), list(result.shape)]),
         torch.stack((exact, exact, qkv_exact.to(result.device), peer_exact)),
@@ -1997,7 +1999,7 @@ def drain_gdn_operands(root):
 
 
 def drain_projection_family(root):
-    for row, comparison in _FAMILY_PROJECTION_ROWS:
+    for row, comparison in (*_FAMILY_PROJECTION_ROWS, *_CHECKPOINT53_PROJECTION_ROWS):
         row.update(zip(("input_exact", "stock_exact", "replay_exact", "peer_exact"),
                        comparison.cpu().tolist(), strict=True))
         name = f"family-rank-{row['rank']}-step-{row['step']:03}-{row['site']}.json"
@@ -2197,7 +2199,7 @@ _PANEL_STATE = (
     "_TARGET_VERIFIER_FRAMES", "_TARGET_VERIFIER_BYTES",
     "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES", "_GDN_NORM_ARENA",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
-    "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
+    "_FAMILY_PROJECTION_ROWS", "_CHECKPOINT53_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
     "_GDN_OPERANDS", "_LM_HEAD_WEIGHT",
 )
 _PANEL_INITIAL = {name: globals()[name].__class__ for name in _PANEL_STATE}

@@ -6551,3 +6551,12 @@ differ by one word on rank 0 and two on rank 1. The isolated
 checkpoint reference also differs from both stock solo ranks. The
 sealed output fixture retains each stock comparison and uses the
 checkpoint reference under the canonical research contract.
+
+The first layer-14 output replay stopped in panel 3 at the shared
+projection receipt count guard. The preceding accepted panel already
+retained 256 receipts per rank, including 178 legacy sites and 78
+checkpoint-53 sites. Adding the four layer-14 output receipts exhausted
+that shared quota and the carried layer-12 output guard raised. The
+observer now uses an independently bounded 128-record pool per rank for
+checkpoint 53. It retains the legacy family's bounds, verifies every
+receipt on drain, and preserves the 16 MiB tensor capture cap.
