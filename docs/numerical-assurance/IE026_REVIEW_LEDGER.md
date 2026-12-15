@@ -6736,3 +6736,12 @@ reference and rank 0 matches throughout. The same shared gate/up
 failure mechanism measured at layer 15 now has a held-out layer-16
 witness with the affected rank reversed. The causal layer-16
 fixture is sealed for the next bracket.
+
+The [layer-16 shared replay and downstream sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared16-after-replay.json)
+from `ie026-a12-shared16-replay.b0dkbdpt` passed frozen response,
+position, verifier packet and replay peer checks. The shared and
+combined MLP outputs and layer-16 exit match in all eight
+comparisons. The measured rank-local GDN output difference still
+cancels in the live reduction. Layer 17 is the first unequal block
+exit in all eight comparisons. The final hidden state and full
+target logits remain unequal throughout.
