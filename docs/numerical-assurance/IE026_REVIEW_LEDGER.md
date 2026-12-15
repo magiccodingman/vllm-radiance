@@ -6357,3 +6357,17 @@ whereas rank 1 exhibits two stock output word changes with identical
 inputs. Preserve K and V during the packed causal replay and use the
 resulting output inputs to distinguish inherited effects from local
 output arithmetic. Full target logits remain unequal.
+
+The [layer-11 Q-and-gate replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer11-after-q-gate-boundaries.json)
+from `ie026-a12-layer11-q-gate-replay.0n0K15YO` passed both frozen
+control panels and the final probe-off wires and positions. The sealed
+replacement preserved the stock K/V slice, restored exact effective QKV
+and main query, and left selected indices exact. Layer-11 MLP output
+now matches, while reduced attention and full logits remain unequal.
+The [fresh projection grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer11-after-q-gate-projections.json)
+prove equal output-projection inputs in all six cells and reconstruct
+the live TP reduction. Both ranks have two M4-to-M8 stock word changes
+per paired placement. The exact reference also differs from rank 1
+stock solo by two words. The sealed output fixture therefore uses the
+checkpoint reference on both ranks under the authorized numerical
+research contract.
