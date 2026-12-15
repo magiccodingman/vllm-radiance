@@ -7084,3 +7084,13 @@ mixed placements. Each differs by one BF16 word from the rounded
 checkpoint reference and from stock solo. The solo, injection
 and padding fields match the reference. The guarded replay also
 captures the following GDN packed projection for attribution.
+
+The [layer-22 attention HyperConnection replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer22-hc-down-apply.json)
+made the GDN attention input exact in all eight comparisons.
+The simultaneous packed capture authenticated a new shape-dependent
+difference on those identical inputs. Both mixed placements
+differ by one QKV and one gate word on rank 0 and four QKV words
+on rank 1. The checkpoint reference certified 24,576 BF16 words
+per rank. The first attempt reached the existing target capture
+cap at layer 38. The retry retained block exits through layer 24
+and the final raw-logit checks.
