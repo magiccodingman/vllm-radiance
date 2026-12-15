@@ -6526,3 +6526,17 @@ stopped the candidate and entered restoration of the original
 experimental endpoint. No manual GPU reset, host reboot, or new
 experiment was launched. Preserve the layer-13 result at `e1704419`
 and the staged layer-14 methodology at `8dd906ba`.
+
+The owner rebooted ai-deploy. SSH and both R9700 PCI identities were
+verified, and the original pinned experimental endpoint passed
+inference and streaming before the retry. Post-reboot run
+`ie026-a12-layer14-post-reboot.Q1wc3dO4` passed all frozen wires and
+positions, with exact entry states in all eight comparisons. The
+[layer-14 boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-gdn-boundaries.json)
+and [packed reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-qkvz.json)
+show identical focal inputs but stock M4/M8 changes of three QKV and
+one Z word on rank 0 and two QKV words on rank 1. The [output reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-out.json)
+shows inherited operand drift on rank 0 and two cross-shape stock
+words on exact rank-1 operands. Both stock contributions reproduce the
+live reduction. The packed replay is the next causal discriminator.
+Full target logits remain unequal.
