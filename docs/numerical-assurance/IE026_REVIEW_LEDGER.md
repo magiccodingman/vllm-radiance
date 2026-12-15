@@ -7103,3 +7103,11 @@ by two BF16 words in both mixed placements. The independent
 rank-local reference matches across placements and the TP sum
 matches the observed stock reduction. The attention return,
 block exit and final logits still differ before output replay.
+
+The [layer-22 output replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer22-output-apply.json)
+passed all eight rank and placement receipts and matched the
+independent rank-local and reduced-output digests. Its
+attention return, MLP path, and block exit now match. Layer 23
+is first unequal in all eight comparisons. Raw final logits
+still differ. The next trace observes both HyperConnections
+and the QSA boundaries in the same bracket.
