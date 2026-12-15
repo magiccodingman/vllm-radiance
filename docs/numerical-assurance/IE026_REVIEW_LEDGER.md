@@ -6595,3 +6595,13 @@ state receipts that this bracket did not capture. This result uses
 the verifier emission grader and a comparison against the earlier
 scoped boundary and replay receipts. The next discriminator is a
 budgeted downstream block-exit trace from the layer-14 intervention.
+
+The [post-layer-14 exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits-after14.json)
+from `ie026-a12-late-exits-after14.ugjcac1h` passed both frozen panels
+and both probe-off response and position checks. The verifier grader
+validated the complete packet geometry and identical scheduled
+histories. The layer-14 canonical projection retained exact inputs,
+replay and unchanged peers at every placement. Exits 11 through 14
+remain exact. Layer 15 is the first unequal downstream block exit
+in all eight comparisons, with differences at exits 15–39 and the
+final verifier tensors. This localizes the next trace to layer 15.
