@@ -65,6 +65,15 @@ def stage_layer5(source, component):
 
 
 def stage_layer6(source, component):
+    if component == "qkvz-reference":
+        anchor = "                capture_gdn_operands(6, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+        hook = """                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn_qkvz_reference
+
+                projected_states_qkvz = replay_gdn_qkvz_reference(6, hidden_states, projected_states_qkvz)
+"""
+        return stage(source, "4544f6a40cb646a9eb4645969a8fba19d3271c984e3dd808add7927deb745ea9",
+                     ((anchor, anchor + hook, 1),))
+
     if component == "decoder":
         edits = []
         for site, value in (("input", "hidden_states"), ("attention_input", "block_input"),
@@ -113,7 +122,7 @@ def main():
     parser.add_argument("--layer2-convolution", action="store_true")
     parser.add_argument("--layer2-output-reference", action="store_true")
     parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
-    parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear"))
+    parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     args = parser.parse_args()
     if args.layer6_probe:
         source = stage_layer6(args.source, args.layer6_probe)

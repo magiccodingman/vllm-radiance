@@ -1643,9 +1643,13 @@ def replay_qsa3_output_reference(inputs, stock):
 
 
 def replay_gdn5_qkvz_reference(inputs, stock):
+    return replay_gdn_qkvz_reference(5, inputs, stock)
+
+
+def replay_gdn_qkvz_reference(layer, inputs, stock):
     return _replay_checkpoint53_projection(
-        inputs, stock, marker_name="target-gdn5-qkvz-canonical", fixture_name="gdn5-qkvz-oracle.pt",
-        site="gdn5.qkvz.53", output_width=6144,
+        inputs, stock, marker_name=f"target-gdn{layer}-qkvz-canonical", fixture_name=f"gdn{layer}-qkvz-oracle.pt",
+        site=f"gdn{layer}.qkvz.53", output_width=6144,
     )
 
 

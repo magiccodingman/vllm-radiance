@@ -93,6 +93,8 @@ def grade(panel):
         canonical_sites.append("gdn5.qkvz.53")
     if (observer / "target-gdn5-out-canonical").is_file():
         canonical_sites.append("gdn5.out.53")
+    if (observer / "target-gdn6-qkvz-canonical").is_file():
+        canonical_sites.append("gdn6.qkvz.53")
     replay_receipts = {}
     for site in replay_sites + canonical_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):

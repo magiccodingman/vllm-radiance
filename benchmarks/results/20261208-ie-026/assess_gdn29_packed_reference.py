@@ -83,7 +83,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             raise ValueError("fixture requires all four matched histories per rank")
         solo_history = None
         for (rows, start), (meta, operand, stock) in zip(PLACEMENTS, frames, strict=True):
-            if layer == 5:
+            if layer in (5, 6):
                 fixture[(rank, rows, start)] = (operand.clone(), stock.clone(), reference)
                 continue
             suffix = f"rank-{rank}-step-{meta['step']:03}.json"
@@ -165,8 +165,8 @@ def main():
     parser.add_argument("--layer", type=int, choices=(2, 5, 6, 29, 30), default=29)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
-    if args.write_verifier_fixture and args.layer not in (2, 5):
-        parser.error("the verifier fixture requires layer 2 or 5")
+    if args.write_verifier_fixture and args.layer not in (2, 5, 6):
+        parser.error("the verifier fixture requires layer 2, 5 or 6")
     torch.set_num_threads(2)
     fixture = {} if args.write_verifier_fixture else None
     result = {rank: compare(args.observer, args.checkpoint, rank, args.layer, fixture=fixture)

@@ -6102,3 +6102,35 @@ The exact projection output grade digests are recorded with the
 machine-readable receipt. The deliberate diagnostic stop restored the
 original endpoint, passed health and terminal streaming, and released
 the exclusive lease.
+
+The guarded layer-6 packed QKVZ trial `ie026-a12-gdn6-qkvz-ref.008_pt3x`
+reused the authenticated layer-5 reference application. Both frozen
+off responses and all diagnostic token-position records stayed
+byte-identical. The packed replay guards held on both ranks and
+placements. QKV, Z, convolution, recurrence, normalized projection
+input, reduced attention return and the layer-6 exit matched in all
+eight checkpoint-53 comparisons. All eight checkpoint-49 raw logits
+remained exact. All eight checkpoint-53 raw-logit comparisons still
+differed.
+
+The [output reference after packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn6-out-after-qkvz.json)
+bound the now-identical output projection operands to the two
+checkpoint weight shards. Rank 0 stock M8 still differs from stock
+M4 by one local BF16 word in each placement. Both are one word away
+from the independently rounded rank-local reference. Rank 1 is
+already exact to its reference. The live TP reduction matches the
+independent canonical sum in every tested geometry. An additional
+layer-6 output substitution would therefore leave the reduced
+focal result unchanged in this witness. Preserve that local
+difference as family evidence and use a bounded later-exit sweep
+to locate the remaining verifier difference.
+
+The input seal was
+`a153af8dbfb7e7dd8e60c845b50605d35063fa1841366478a9f7b1d2eebd2d53`.
+The decoder grade was
+`13455e0ae185a79a78685452dcfbfb50605c3710f7131cb821a8d7f3762f1b0c`;
+the output reference was
+`d316aab0aa354709b958f8e497f1dce62d6c9b410afe28552b1ed826e9551d3b`.
+Both panels drained before the intentional diagnostic stop. The
+original experimental endpoint passed health and streaming and the
+exclusive lease was verified free.
