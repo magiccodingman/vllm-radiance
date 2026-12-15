@@ -1702,10 +1702,10 @@ def replay_gdn5_output_reference(inputs, stock):
     )
 
 
-def replay_gdn8_output_reference(inputs, stock):
+def replay_gdn_output_reference(layer, inputs, stock):
     return _replay_checkpoint53_projection(
-        inputs, stock, marker_name="target-gdn8-out-canonical", fixture_name="gdn8-out-oracle.pt",
-        site="gdn8.out.53", output_width=2048,
+        inputs, stock, marker_name=f"target-gdn{layer}-out-canonical", fixture_name=f"gdn{layer}-out-oracle.pt",
+        site=f"gdn{layer}.out.53", output_width=2048,
     )
 
 
