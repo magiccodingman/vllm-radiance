@@ -143,7 +143,7 @@ def stage_gdn_frontier(source, component, layer):
         12: (10, "a8aa3fcaaa2a801dbda6ec468910a54dcde14f7fcd60b957e1cf34bfa1f573fe",
              "9cdd1f54bdc6ce4a104bb2d3021c2fc23937ec7a5fa7f96762921896d5a0c785",
              "61c5cdd31c36f84b0cc06505367e3f69537d4f7417ad424f4c678bf9f4e0196d"),
-        13: (12, "a2153af6a7f433d5182c443b475edf1ae94d1ec0346b3f42c368f005a8a5c8ce",
+        13: (12, "unused",
              "9e6b1550b9201a48ffbf0e50105381fb6ea9f38adcbe7264f588c5eea215bf77",
              "ddffe02437d04d5baeb9b48a2830d3d215c23d2629b50a8dbc223d1d7c00b687"),
     }[layer]
@@ -204,7 +204,7 @@ def main():
     parser.add_argument("--layer10-boundaries", action="store_true")
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm", "out-reference"))
-    parser.add_argument("--layer13-probe", choices=("decoder", "gdn", "linear"))
+    parser.add_argument("--layer13-probe", choices=("gdn", "linear"))
     args = parser.parse_args()
     if args.layer13_probe:
         staged = stage_gdn_frontier(args.source, args.layer13_probe, 13)

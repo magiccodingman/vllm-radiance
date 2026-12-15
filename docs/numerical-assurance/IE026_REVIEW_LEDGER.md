@@ -6468,3 +6468,11 @@ GPU run. Layer 13 uses GDN linear attention, and final hidden states
 and full target logits remain unequal. Reuse the archived layer-13
 norm controls at checkpoint 49 while distinguishing the new
 checkpoint-53 witness.
+
+The first layer-13 checkpoint-53 run
+`ie026-a12-layer13-gdn.CYOizNPB` passed the two frozen control panels
+but rejected duplicate `layer13.input` capture on both ranks in the
+measured panel. The pinned decoder already includes all five layer-13
+boundary hooks from the checkpoint-49 investigation. Reuse that
+decoder source with the new checkpoint-53 marker and keep the
+duplicate guard. No numerical evidence was admitted from this attempt.
