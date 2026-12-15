@@ -34,6 +34,16 @@ def grade(panel):
             "attention-result", "projection-input", "out_local", "out_replayed",
             "out_reduced", "projection-output",
         ))
+    if (observer / "target-qsa7-followup").is_file():
+        expected.update(f"exit.07.{part}" for part in ("block", "injection", "residual"))
+        expected.update(f"exit.{layer:02d}.block" for layer in range(8, 13))
+        expected.update(f"layer7.{site}" for site in (
+            "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+        ))
+        expected.update(f"qsa7.{site}" for site in (
+            "input", "raw-qkv", "effective-qkv", "selected", "main-query",
+            "attention-result", "projection-input", "out_local", "out_reduced", "projection-output",
+        ))
     gdn1 = (observer / "target-gdn1-followup").is_file()
     gdn2 = (observer / "target-gdn2-followup").is_file()
     gdn5 = (observer / "target-gdn5-followup").is_file()

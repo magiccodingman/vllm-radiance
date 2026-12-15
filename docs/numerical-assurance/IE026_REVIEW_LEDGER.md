@@ -6134,3 +6134,31 @@ the output reference was
 Both panels drained before the intentional diagnostic stop. The
 original experimental endpoint passed health and streaming and the
 exclusive lease was verified free.
+
+The [layer-7 QSA and decoder sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa7-projection-reference.json)
+`ie026-a12-qsa7-c53.4gokbkeh` retained the layer-6 packed replay and
+checked block exits through layer 12 with the fixed capture cap. The
+three wires and on-wave positions reproduced the preceding diagnostic.
+Layer-7 attention input, derived main query, selector indices,
+attention result, gated projection input, TP-reduced attention return,
+MLP boundaries and exit matched in all eight comparisons. The first
+remaining differing block exit is zero-based layer 8. Hidden states
+and raw logits remain unequal in all eight checkpoint-53 comparisons.
+
+The twelve authenticated QSA frames and checkpoint references explain
+why layer 7 needs no additional correction on this witness. In each
+mixed placement one rank-1 word in the packed Q/gate section differs
+from solo. K and V match the independent reference on both ranks and
+all geometries. The rank-0 output projection differs by four local
+words between sole and paired execution, but the live TP-reduced
+outputs match the independent canonical sum exactly in all placements.
+The separate layer-3 carried-KV question remains open.
+
+The input seal was
+`f7374e09e1212a5309978e949b0c81dbd944420835b38c3192df869b749492db`;
+the boundary and projection grades were
+`f378e5028f524b956e705289f2b18dc2a3aecbeced52fb8000337229ad5ce949`
+and `b2b10a1399895946f0012466248a8f3320e18d091bc55ad65166835cd69a2690`.
+Both panels drained before the deliberate diagnostic exit. The
+experimental endpoint passed health and terminal streaming and the
+exclusive lease was verified free.

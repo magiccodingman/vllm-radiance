@@ -89,6 +89,68 @@ def instrument(source, *, boundary_only=False, grouped_verifier=False, grouped_s
     return result
 
 
+def stage_layer7(raw, component):
+    digests = {
+        "decoder": "f0ac04c3a80262060de90872c25ca8ca2125512a1c9c45d9ced97706b1f50aea",
+        "qsa": "8634ca60f04cab87719912354b6e96c15aeafbd63a13a09054326e92b2068d87",
+        "linear": "4d9759ef6d4d8c6142fd9674ad5bc1665fa137f5ebbe9410ac453b780b9beefb",
+    }
+    if hashlib.sha256(raw).hexdigest() != digests[component]:
+        raise ValueError("unexpected layer-7 verifier source")
+    source = raw.decode()
+    if component == "decoder":
+        edits = []
+        for site, tensor in (("input", "hidden_states"), ("attention_input", "block_input"),
+                             ("attention_result", "attn_out"), ("mlp_input", "block_input"),
+                             ("mlp_result", "mlp_out")):
+            old = f'        if self.layer_idx == 3:\n            observe_target_layer("layer3.{site}", {tensor})\n'
+            edits.append((old, old + old.replace("== 3", "== 7").replace("layer3.", "layer7.")))
+    elif component == "qsa":
+        observe = '                observe_target_layer("qsa." + stage, value)\n'
+        selected = '            observe_target_layer("qsa.main-query", query)\n'
+        producer = '        observe_qsa("raw-qkv", qkv)\n'
+        edits = [
+            (observe, observe + """            if ".layers.7." in self.layer_name:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer("qsa7." + stage, value)
+"""),
+            (selected, selected + """        if ".layers.7." in self.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("qsa7.selected", selected)
+            observe_target_layer("qsa7.main-query", query)
+"""),
+            (producer, producer + """        if ".layers.7." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa_operands
+
+            capture_qsa_operands(7, hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
+"""),
+        ]
+    else:
+        pre = '        trace_qsa = self.prefix.endswith(".layers.3.self_attn.o_proj")\n'
+        post = '            observe_target_layer("qsa.out_reduced", output)\n'
+        edits = [
+            (pre, pre + """        trace_qsa7 = self.prefix.endswith(".layers.7.self_attn.o_proj")
+        if trace_qsa7:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa_operands, observe_target_layer
+
+            observe_target_layer("qsa7.out_local", output_parallel)
+            if bias_ is None and self.bias is None:
+                capture_qsa_operands(7, input_parallel, self.weight, output_parallel, kind="out")
+"""),
+            (post, post + """        if trace_qsa7:
+            observe_target_layer("qsa7.out_reduced", output)
+"""),
+        ]
+    for old, new in edits:
+        if source.count(old) != 1:
+            raise ValueError("unexpected layer-7 verifier anchor")
+        source = source.replace(old, new)
+    ast.parse(source)
+    return source
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -97,8 +159,13 @@ if __name__ == "__main__":
     parser.add_argument("--grouped-verifier", action="store_true")
     parser.add_argument("--grouped-substitution", action="store_true")
     parser.add_argument("--checkpoint53-projection", choices=("qkv", "out", "out-reference"))
+    parser.add_argument("--layer7-probe", choices=("decoder", "qsa", "linear"))
     args = parser.parse_args()
     raw = args.source.read_bytes()
+    if args.layer7_probe:
+        with args.output.open("x") as stream:
+            stream.write(stage_layer7(raw, args.layer7_probe))
+        raise SystemExit(0)
     if args.checkpoint53_projection:
         kind = args.checkpoint53_projection.removesuffix("-reference")
         digests = {

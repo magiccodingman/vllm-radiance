@@ -1114,6 +1114,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             root / f"target-gdn{layer}-followup"
         ).is_file():
             return
+    qsa7 = (root / "target-qsa7-followup").is_file()
+    if site.startswith(("qsa7.", "layer7.")) and not qsa7:
+        return
     if site.startswith("ple1.") and not ple1:
         return
     if site.startswith("attn_hc1.") and not attn_hc1:
@@ -1147,7 +1150,12 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             layer6_sites = (root / "target-gdn6-followup").is_file() and site.startswith(
                 ("gdn6.", "layer6.", "exit.04.", "exit.05.", "exit.06.")
             )
-            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites or layer5_tail or layer6_sites or (hc1 and site.startswith("hc1."))
+            layer7_sites = qsa7 and (
+                site.startswith(("qsa7.", "layer7.", "exit.07."))
+                or site in {f"exit.{layer:02d}.block" for layer in range(8, 13)}
+            )
+            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
+                    or layer5_tail or layer6_sites or layer7_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (ple1 and site.startswith("ple1."))):
                 return
@@ -1532,7 +1540,11 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
 
 
 def capture_qsa3_operands(inputs, weight, output, *, kind):
-    _capture_packed_operands("qsa", 3, inputs, weight, output, kind=kind)
+    capture_qsa_operands(3, inputs, weight, output, kind=kind)
+
+
+def capture_qsa_operands(layer, inputs, weight, output, *, kind):
+    _capture_packed_operands("qsa", layer, inputs, weight, output, kind=kind)
 
 
 def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
@@ -2115,6 +2127,8 @@ def captures_decoder_exit(layer):
             early_stop = 13 if (root / "target-gdn5-early-tail").is_file() else 6
         if (root / "target-gdn6-followup").is_file():
             early_stop = 7
+        if (root / "target-qsa7-followup").is_file():
+            early_stop = 13
         return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
