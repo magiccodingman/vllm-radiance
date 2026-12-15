@@ -44,7 +44,7 @@ qsa = insert_before(qsa, '        observe_qsa("input", hidden_states)\n', """
 
 linear_digests = {
     23: "82c8adf8b1faed5c5da2de8baea7287fad2aaa7bc2b519dafe798210a2d780b0",
-    31: "9549494d351448f42a218fc46c91f8076bcab6f56ed073c173d1266fc6f67aa700be",
+    31: "9549494d351448f42a218fc46c91f8076bcab6f56ed073c173d1266fc9d64700",
 }
 linear = read_pinned(linear_source, linear_digests[args.layer])
 linear = insert_before(linear, '        if self.prefix.endswith((".linear_attn.out_proj", ".self_attn.o_proj")):\n', """
