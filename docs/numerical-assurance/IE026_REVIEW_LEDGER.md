@@ -5178,3 +5178,17 @@ from it in 5 and 6. A causal stock-solo intervention and a canonical-reference
 intervention therefore test different numerical contracts. The run ended
 with the expected strict rejection. The original endpoint passed health and
 streaming, and the lease was released.
+
+The [stock-solo causal intervention](../../benchmarks/results/20261208-ie-026/qwen4-layer30-output-solo-causal.json)
+`ie026-a12-gdn30-out-solo.09khdHP4` applied the same-wave M4 projection to the
+four matching focal rows before reduction. All four rank/placement receipts
+proved exact replacement and preserved stock peer rows. Compared with the
+prior QKV-only substitution, all four pairs changed attention-return and raw
+verifier hashes. The return then matched the solo controls in all eight
+comparisons, but raw verifier logits still differed in all eight. Accepted
+IDs matched at the captured position. The complete on response remained
+byte-identical to the earlier rejection. This establishes causality at the
+attention return and leaves a separate downstream divergence. The diagnostic
+runner exited 1 as designed after both brackets drained. The original
+endpoint restored with passing health and streaming checks and the lease
+was released.
