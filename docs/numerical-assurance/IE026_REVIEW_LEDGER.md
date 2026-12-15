@@ -7094,3 +7094,12 @@ on rank 1. The checkpoint reference certified 24,576 BF16 words
 per rank. The first attempt reached the existing target capture
 cap at layer 38. The retry retained block exits through layer 24
 and the final raw-logit checks.
+
+The [layer-22 packed replay and output capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer22-packed-apply.json)
+made the packed, convolution, recurrent and normalized rows
+exact in all eight comparisons. On those identical normalized
+inputs, each rank's stock output projection differs from solo
+by two BF16 words in both mixed placements. The independent
+rank-local reference matches across placements and the TP sum
+matches the observed stock reduction. The attention return,
+block exit and final logits still differ before output replay.
