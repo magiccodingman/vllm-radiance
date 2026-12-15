@@ -6685,3 +6685,12 @@ as controls. The final verifier hidden state and full logits still
 differ in every comparison. The next exit sweep should retain all
 three layer-15 substitutions and locate the first divergent block
 after layer 15.
+
+The [post-layer-15 exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits-after15.json)
+from `ie026-a12-late-exits-after15.z65xw_qw` passed frozen responses,
+positions and the complete verifier packet geometry. The layer-14
+output and all three layer-15 substitutions preserved exact focal
+inputs, replay outputs and peers. Exits 11–15 matched across all
+eight comparisons. The first unequal exit is layer 16 in every
+comparison, and exits 16–39 and the final verifier tensors differ.
+The pinned model config identifies layer 16 as linear attention.
