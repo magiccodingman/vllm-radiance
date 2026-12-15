@@ -5540,3 +5540,27 @@ attention mix. The revised probe fingerprints the residual immediately
 after the pending combine and immediately after PLE on that actual path.
 The first trace was not graded for that boundary. Endpoint health,
 streaming and lease release were verified.
+
+The checkpoint-53 PLE boundary trace `ie026-a12-ple1.t24murew` at
+`6f60856bc229ce4c8e030e04dd4fb0b8dbc21588` drained both panels.
+The second panel matched all three wires from the previous HC trace,
+including the rejected diagnostic response. Its scheduled inputs and
+guarded replay checks passed. Across both ranks and both peer placements
+(eight paired-to-solo comparisons), the four focal residual rows matched
+before PLE. Rows 2 and 3 (zero-based) differed after PLE in every
+comparison. The GDN attention return still matched after substitution.
+This isolates the first observed residual mismatch to the PLE branch at
+this checkpoint. It does not distinguish retrieval, projection, gating,
+convolution, or state entry. Reuse the existing PLE internal taps and
+checkpoint-backed K/V reference at the verifier geometry before proposing
+a repair.
+
+The sealed input manifest SHA-256 is
+`b957449ea35ce42fada15e07a05434e3b2abfe8552292e09c2cf4bb4762ee786`.
+The independent decoder grade in `assessment/ple1.json` has SHA-256
+`503f1b704df648bcb94b6e86bbb91d0a0e667b87bef9246202ef64b072220d77`.
+The wrapper returned 1 at the deliberate diagnostic-only gate after
+drain. The original experimental endpoint passed health and streaming
+with two content chunks, a finish event and the terminal marker. The
+research container exited and the exclusive lease was reacquired and
+released independently.
