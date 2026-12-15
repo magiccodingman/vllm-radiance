@@ -1687,7 +1687,16 @@ def replay_gdn5_output_reference(inputs, stock):
     )
 
 
-def _replay_checkpoint53_projection(inputs, stock, *, marker_name, fixture_name, site, output_width):
+def replay_hc8_down_reference(inputs, stock):
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-hc8-down-canonical", fixture_name="hc8-down-oracle.pt",
+        site="attn_hc8.down.53", input_width=8192, output_width=256,
+    )
+
+
+def _replay_checkpoint53_projection(
+    inputs, stock, *, marker_name, fixture_name, site, output_width, input_width=2048,
+):
     """Apply sealed reference words only to the authenticated eager focal rows."""
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
@@ -1710,7 +1719,7 @@ def _replay_checkpoint53_projection(inputs, stock, *, marker_name, fixture_name,
     if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
             or (rows, start, len(packet["owners"])) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
             or stop - start != 4 or len(_FAMILY_PROJECTION_ROWS) >= 256
-            or inputs.shape != (rows, 2048) or stock.shape != (rows, output_width)
+            or inputs.shape != (rows, input_width) or stock.shape != (rows, output_width)
             or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
         raise ValueError(f"unexpected canonical verifier geometry: {site}")
     with (root / fixture_name).open("rb") as stream:

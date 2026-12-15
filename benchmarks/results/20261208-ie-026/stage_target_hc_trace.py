@@ -44,7 +44,7 @@ def stage_layer8(raw):
     return text[:start] + body + text[end:]
 
 
-def stage_layer8_packed(raw):
+def stage_layer8_packed(raw, *, replay=False):
     if hashlib.sha256(raw).hexdigest() != "a84e0e4527d407e186bcb0f687b86ff3ca3b41df601ea0c079ecdcba43fbedf4":
         raise ValueError("unexpected traced layer-8 HyperConnection source")
     text = raw.decode()
@@ -65,12 +65,22 @@ def stage_layer8_packed(raw):
     body = body.replace(anchor, anchor + hook).replace(
         split, split + '            if trace_hc8:\n                observe_target_layer("attn_hc8.injection_out", injection)\n',
     )
+    if replay:
+        anchor = '        lowrank = hc_silu(lowrank, self.hc_count)\n'
+        if body.count(anchor) != 1:
+            raise ValueError("unexpected layer-8 replay anchor")
+        body = body.replace(anchor, """        if trace_hc8:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_hc8_down_reference
+
+            lowrank = replay_hc8_down_reference(xn, lowrank)
+            observe_target_layer("attn_hc8.down_replayed", lowrank)
+""" + anchor)
     return text[:start] + body + text[end:]
 
 
 source, output = map(Path, sys.argv[1:3])
-if sys.argv[3:] == ["--layer8-packed"]:
-    staged = stage_layer8_packed(source.read_bytes())
+if sys.argv[3:] in (["--layer8-packed"], ["--layer8-replay"]):
+    staged = stage_layer8_packed(source.read_bytes(), replay=sys.argv[3] == "--layer8-replay")
     compile(staged, str(output), "exec")
     with output.open("x") as stream:
         stream.write(staged)
