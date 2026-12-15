@@ -8,12 +8,13 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
-parser.add_argument("--layer", type=int, choices=(29, 31, 33), default=29)
+parser.add_argument("--layer", type=int, choices=(29, 31, 33, 39), default=29)
 args = parser.parse_args()
 digests = {
     29: "36532fb53af74af8660ae75684f4e01a29cd3d443658f83e8901256e95dfdb53",
     31: "21d85d7ccbd45ff243074d3fadbf6a93aa7fb4ba45d873f6067dbcf69205d94e",
     33: "e3ae41b901d88e599211fef1d2323d37e3ccd42fc703f827ce80dd899c98edd7",
+    39: "d525f23763b5b33e2fb93bdb06d53a178791349d0438726ad9c2e882e55bf852",
 }
 function = f"captures_layer{args.layer}_boundary"
 raw = args.source.read_bytes()
@@ -24,7 +25,7 @@ for site, tensor in (
     ("attention_input", "block_input"), ("attention_result", "attn_out"),
     ("mlp_input", "block_input"),
 ):
-    prior = {29: 28, 31: 30, 33: 31}[args.layer]
+    prior = {29: 28, 31: 30, 33: 31, 39: 33}[args.layer]
     spaces = " " * (12 if prior == 28 else 16)
     anchor = f'{spaces}observe_target_layer("layer{prior}.{site}", {tensor})\n'
     if source.count(anchor) != 1:

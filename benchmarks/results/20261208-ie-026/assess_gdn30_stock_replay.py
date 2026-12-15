@@ -126,6 +126,10 @@ def grade(baseline, trial):
             extra_sites += tuple(f"gdn33.{site}" for site in (
                 "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
             ))
+        if (observer / "target-layer39-boundary").is_file():
+            extra_sites = ("layer31.attention_result", "exit.39.block") + tuple(
+                f"exit.38.{site}" for site in ("residual", "block", "injection")
+            ) + tuple(f"layer39.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
