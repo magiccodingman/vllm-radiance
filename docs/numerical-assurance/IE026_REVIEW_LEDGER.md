@@ -5791,3 +5791,12 @@ path also authenticates the current request, QKV and history bytes,
 reads back the replacement, and compares the actual peer output and
 state to the stock shadow. The staged compact run
 `ie026-a12-gdn2-compact.hkg30_7v` is a separate guarded trial.
+
+The compact trial reached the packet identity guard, past the live
+cache descriptor check. It stopped before mutation because the packet
+HMAC field exists only after drain. The next staged observer computes
+the identical digest from the four focal IDs in the bounded on-device
+packet snapshot. It preserves authentication before state mutation.
+The compact trial restored the experimental endpoint, verified terminal
+streaming and released the lease. No whole-model numerical pass is
+claimed from these stopped trials.

@@ -1692,7 +1692,13 @@ def replay_gdn2_convolution(native, layer, inputs, state, weight, bias, activati
     hmac, expected_qkv, expected_state, reference_qkv, reference_history, stock_hashes = torch.load(
         io.BytesIO(raw), map_location="cpu", weights_only=True
     )[(rank, rows, start)]
-    if (hmac != packet["input_hmac"][slot]
+    # input_hmac is serialized only after drain. Authenticate the same
+    # four rows against the live device snapshot before touching the slot.
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    if len(key) != 32 or _PACKET_ARENA is None:
+        raise ValueError("missing bounded live verifier packet snapshot")
+    live_ids = _PACKET_ARENA[packet["step"], 0, start:stop].tolist()
+    if (hmac != _token_hmac(key, live_ids)
             or not torch.equal(inputs[start:stop].cpu().view(torch.int16), expected_qkv.view(torch.int16))
             or not torch.equal(state[slots[slot]].cpu().view(torch.int16), expected_state.view(torch.int16))):
         raise ValueError("layer-2 convolution operand or history identity changed")
