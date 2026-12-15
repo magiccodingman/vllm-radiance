@@ -147,6 +147,9 @@ def stage_gdn_frontier(source, component, layer):
         13: (12, "unused",
              "9e6b1550b9201a48ffbf0e50105381fb6ea9f38adcbe7264f588c5eea215bf77",
              "ddffe02437d04d5baeb9b48a2830d3d215c23d2629b50a8dbc223d1d7c00b687"),
+        14: (12, "a2153af6a7f433d5182c443b475edf1ae94d1ec0346b3f42c368f005a8a5c8ce",
+             "57f6eed3ec0cf06ad892d07ddec77764e511ed487a64b30b98e9fc73658bbc0c",
+             "7f0564b8fc66636c3ad86badbc75611594a9ebb5cde71a2c5255eb22f9ebbd6c"),
     }[layer]
     if component == "decoder":
         edits = []
@@ -175,7 +178,7 @@ def stage_gdn_frontier(source, component, layer):
         ))
     before = '        trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")\n'
     after = '        if trace_gdn_five:\n            observe_target_layer("gdn5.out_reduced", output)\n'
-    trace = {6: "trace_gdn_six", 8: "trace_gdn_eight", 10: "trace_gdn_ten", 12: "trace_gdn_twelve", 13: "trace_gdn_thirteen"}[layer]
+    trace = {6: "trace_gdn_six", 8: "trace_gdn_eight", 10: "trace_gdn_ten", 12: "trace_gdn_twelve", 13: "trace_gdn_thirteen", 14: "trace_gdn_fourteen"}[layer]
     local = f"""        {trace} = self.prefix.endswith(".layers.{layer}.linear_attn.out_proj")
         if {trace}:
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands, observe_target_layer
@@ -206,7 +209,13 @@ def main():
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm", "out-reference"))
     parser.add_argument("--layer13-probe", choices=("gdn", "linear", "qkvz-reference"))
+    parser.add_argument("--layer14-probe", choices=("decoder", "gdn", "linear"))
     args = parser.parse_args()
+    if args.layer14_probe:
+        staged = stage_gdn_frontier(args.source, args.layer14_probe, 14)
+        with args.output.open("x") as stream:
+            stream.write(staged)
+        return
     if args.layer13_probe:
         staged = (stage_packed_reference(args.source, 13) if args.layer13_probe == "qkvz-reference"
                   else stage_gdn_frontier(args.source, args.layer13_probe, 13))

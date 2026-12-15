@@ -299,7 +299,10 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     followup_layer10 = (root / "target-gdn10-operands").is_file()
     followup_layer12 = (root / "target-gdn12-operands").is_file()
     followup_layer13 = (root / "target-gdn13-operands").is_file()
-    if followup_layer13:
+    followup_layer14 = (root / "target-gdn14-operands").is_file()
+    if followup_layer14:
+        layer_index = 14
+    elif followup_layer13:
         layer_index = 13
     elif followup_layer12:
         layer_index = 12
@@ -337,7 +340,8 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     owners = len(packet["owners"])
     focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
     checkpoint53 = any((followup_layer1, followup_layer2, followup_layer5, followup_layer6,
-                        followup_layer8, followup_layer10, followup_layer12, followup_layer13))
+                        followup_layer8, followup_layer10, followup_layer12, followup_layer13,
+                        followup_layer14))
     if checkpoint53:
         focal_computed = 53
     if focal_computed not in _GDN_FOCAL_ALLOWED and not checkpoint53:
@@ -414,7 +418,7 @@ def _drain_gdn_entries(root):
                                  torch.uint8).numpy()).hexdigest()))
         record.update(query_starts=starts.tolist(), states=rows, history_tokens=conv.shape[-1])
         layer = record["layer"]
-        if layer in (2, 5, 6, 8, 10, 12, 13) and (root / f"target-gdn{layer}-operands").is_file():
+        if layer in (2, 5, 6, 8, 10, 12, 13, 14) and (root / f"target-gdn{layer}-operands").is_file():
             # Retain the same native slot already charged to the bounded entry arena.
             path = root / f"gdn{layer}-history-rank-{record['rank']}-step-{record['step']:03}.pt"
             with open(path, "xb", opener=_open_private_capture) as stream:
@@ -1135,6 +1139,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     gdn10_operands = (root / "target-gdn10-operands").is_file()
     gdn12_operands = (root / "target-gdn12-operands").is_file()
     gdn13_operands = (root / "target-gdn13-operands").is_file()
+    gdn14_operands = (root / "target-gdn14-operands").is_file()
+    if site.startswith(("layer14.", "gdn14.")) and not gdn14_operands:
+        return
+    if gdn14_operands and site.startswith(("gdn13.", "layer13.")):
+        return
     if gdn13_operands and site.startswith(("gdn12.", "layer12.")):
         return
     if site.startswith("layer13.") and not gdn13_operands:
@@ -1210,6 +1219,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                                            or site in {"exit.11.block", "exit.12.block"}))
                     or (gdn13_operands and (site.startswith(("layer13.", "gdn13."))
                                            or site == "exit.13.block"))
+                    or (gdn14_operands and (site.startswith(("layer14.", "gdn14."))
+                                           or site == "exit.14.block"))
                     or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (attn_hc8 and site.startswith("attn_hc8."))
@@ -1615,6 +1626,9 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     if kind not in {"qkvz", "qkv", "out", "down"}:
         raise ValueError(f"unknown packed operand capture: {kind}")
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
+    if (family == "gdn" and layer == 13 and directory
+            and (Path(directory) / "target-gdn14-operands").is_file()):
+        return
     if (family == "gdn" and layer == 12 and kind == "qkvz" and directory
             and (Path(directory) / "target-gdn12-norm-operands").is_file()):
         return
@@ -1625,7 +1639,7 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
         return
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
-    checkpoint = 53 if layer in (2, 5, 6, 8, 10, 12, 13) or family == "qsa" else 49
+    checkpoint = 53 if layer in (2, 5, 6, 8, 10, 12, 13, 14) or family == "qsa" else 49
     focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == checkpoint]
     if not focus:
         return
@@ -1973,7 +1987,7 @@ def drain_gdn_operands(root):
         if kind.startswith(("qsa-", "hc-")):
             family, operation = kind.split("-", 1)
             name = name.replace(f"gdn{layer}-{kind}", f"{family}{layer}-{operation}", 1)
-        private = kind == "ple-kv" or layer in (2, 5, 6, 8, 10, 12, 13) or kind.startswith(("qsa-", "hc-"))
+        private = kind == "ple-kv" or layer in (2, 5, 6, 8, 10, 12, 13, 14) or kind.startswith(("qsa-", "hc-"))
         opener = _open_private_capture if private else None
         with open(root / f"{name}.pt", "xb", opener=opener) as stream:
             torch.save(frame, stream)
@@ -2251,6 +2265,8 @@ def captures_decoder_exit(layer):
             early_stop = 13
         if (root / "target-gdn8-followup").is_file():
             early_stop = 11
+        if layer == 14 and (root / "target-gdn14-operands").is_file():
+            return True
         if layer == 13 and (root / "target-gdn13-operands").is_file():
             return True
         if layer in (11, 12) and (root / "target-gdn12-operands").is_file():
