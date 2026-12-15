@@ -6381,3 +6381,11 @@ frozen control panels and the final probe-off wires and positions
 passed. Final hidden states and full target logits remain unequal.
 This panel did not capture layer-11 or later decoder exits. Extend the
 existing late-exit sweep under the combined layer-11 replay.
+
+The [post-layer-11 exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits-after11.json)
+from `ie026-a12-late-exits-after11.r3p2ZLJ7` passed all frozen
+response brackets and reproduced the prior combined panel's positions.
+Layer 11 now matches in all eight comparisons. Layer 12 is the first
+divergent decoder exit on both ranks and both placements. Its checkpoint
+dispatch is GDN linear attention. The remaining exits through layer 39,
+final verifier hidden state, and full target logits still differ.
