@@ -5329,3 +5329,12 @@ path between the exact attention return and the first differing MLP input.
 The panel preserved both frozen off responses and the preceding diagnostic
 on hash. Raw logits remained divergent. Endpoint health and streaming
 passed after restore and the lease was released.
+
+The first layer-39 HyperConnection trace `ie026-a12-hc39-frontier.EmEKhEnu`
+ended before the intervention panel. The new tap leaked into the frozen
+control panel and worker logs confirmed that the 16 MiB capture cap stopped
+it. The follow-up gates all new site captures on the intervention marker
+and replaces redundant layer-38 exit measurements with the layer-39
+HyperConnection inputs. The archived layer-38 comparisons remain available.
+The original endpoint passed health, streaming and lease release. No
+operation-level result was graded from the interrupted run.

@@ -1023,6 +1023,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    hc39 = (root / "target-hc39-frontier").is_file()
+    if site.startswith("hc39.") and not hc39:
+        return
+    if hc39 and site.startswith("exit.38."):
+        return
     tail_after33 = (root / "target-decoder-tail-after33").is_file()
     gdn33 = (root / "target-gdn33-frontier").is_file() and not tail_after33
     if site.startswith("gdn33.") and not gdn33:
@@ -1031,7 +1036,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         boundary = site in {"layer30.attention_result", "layer31.attention_result"}
         if (root / "target-layer39-boundary").is_file():
             boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
-            if (root / "target-hc39-frontier").is_file():
+            if hc39:
                 boundary = boundary or site.startswith("hc39.")
         elif gdn33:
             boundary = boundary or site in {"layer33.attention_input", "layer33.attention_result"}

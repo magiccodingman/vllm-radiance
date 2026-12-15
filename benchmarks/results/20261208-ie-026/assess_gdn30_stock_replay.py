@@ -131,6 +131,7 @@ def grade(baseline, trial):
                 f"exit.38.{site}" for site in ("residual", "block", "injection")
             ) + tuple(f"layer39.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
         if (observer / "target-hc39-frontier").is_file():
+            extra_sites = tuple(site for site in extra_sites if not site.startswith("exit.38."))
             extra_sites += tuple(f"hc39.{site}" for site in (
                 "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
             ))
