@@ -7155,3 +7155,12 @@ with matching attention inputs. Rank 0 also differs in the
 gate operand, while rank 1 differs at the convolution and
 recurrent outputs. The next capture records the packed and
 output projections plus native GDN entry state in one bracket.
+
+The [layer-24 packed projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer24-packed.json)
+authenticated identical projection inputs and native entry
+convolution, recurring state and accepted counts in all eight
+comparisons. The independently rounded projection confirms
+two QKV words and one gate word differ from solo on rank 0,
+and three QKV words on rank 1, in each mixed placement. The
+guarded replay keeps the native history and records the
+downstream projection in the same bracket.
