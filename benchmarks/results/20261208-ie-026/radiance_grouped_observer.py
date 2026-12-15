@@ -1597,10 +1597,15 @@ def captures_layer30_boundary():
     return _RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file()
 
 
+def captures_layer31_boundary():
+    directory = _observer_directory()
+    return bool(directory and (Path(directory) / "target-layer31-boundary").is_file())
+
+
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if directory and (Path(directory) / "target-gdn30-exit-frontier").is_file():
-        return layer in (30, 31)
+        return layer == 30 or (layer == 31 and not captures_layer31_boundary())
     if _RESIDENT_LAYER29:
         return 28 <= layer <= (30 if _RESIDENT_EXIT30 else 29)
     if _RESIDENT_LATE_EXITS:
@@ -1660,6 +1665,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-layer31-boundary").is_file() and not (
+        directory / "target-gdn30-exit-frontier"
+    ).is_file():
+        raise ValueError("the layer-31 boundary requires the corrected layer-30 exit frontier")
     if (directory / "target-gdn30-exit-frontier").is_file() and not (
         directory / "target-gdn30-post-attention-frontier"
     ).is_file():

@@ -74,7 +74,12 @@ def grade(baseline, trial):
     observer = trial / "observer"
     downstream = (observer / "target-gdn30-post-attention-frontier").is_file()
     exit_frontier = (observer / "target-gdn30-exit-frontier").is_file()
-    extra_sites = tuple(f"exit.31.{part}" for part in ("residual", "block", "injection")) if exit_frontier else ()
+    layer31 = (observer / "target-layer31-boundary").is_file()
+    extra_sites = ()
+    if layer31:
+        extra_sites = tuple(f"layer31.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
+    elif exit_frontier:
+        extra_sites = tuple(f"exit.31.{part}" for part in ("residual", "block", "injection"))
     if (observer / "target-gdn30-conv-frontier").is_file():
         extra_sites += ("gdn30.a", "gdn30.b", "gdn30.conv")
     if not downstream:
