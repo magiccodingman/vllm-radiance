@@ -7055,3 +7055,10 @@ the post-combine residual and normalization. The low-rank down
 projection first differs on both ranks in all eight comparisons.
 The injection logits remain exact. The downstream SiLU, up
 projection, MLP input and block exit remain unequal.
+
+The [layer-21 packed MLP HyperConnection certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-hc-down.json)
+confirmed an exact checkpoint match for the normalized operands,
+weight and packed fields. Each mixed placement differs from both
+solo and the independent reference by one low-rank BF16 word on
+each rank. Solo, injection and padding match the rounded reference.
+The sealed live replay targets only the low-rank field before SiLU.
