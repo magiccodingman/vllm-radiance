@@ -6313,3 +6313,16 @@ Rank 1 has inherited drift at the output input. Both stock rank
 contributions reconstruct the live reduction. These results establish
 two local effects. Regrade rank 1 output operands after packed QKVZ
 replay before sealing a combined projection intervention.
+
+The sealed rank-1 QKVZ replay `ie026-a12-layer10-qkvz-replay.M927NMIk`
+passed both frozen panels and the third panel's probe-off controls.
+The [boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-after-qkvz-boundaries.json)
+shows exact packed QKV, convolution, recurrent, and normalized
+boundaries across all eight comparisons. Layer-10 attention remains
+unequal but its MLP and decoder exit now match. Full target logits and
+final verifier hidden states remain unequal. The [fresh output certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-after-qkvz-out.json)
+shows identical output inputs in all six rank/placement cells. Stock
+solo agrees with the exact reference on both ranks, whereas M8 differs
+by three words on rank 0 and two on rank 1. The stock TP sum reproduces
+the live reduction. The six cells support a sealed output intervention
+without changing inputs, weights, or peer rows.
