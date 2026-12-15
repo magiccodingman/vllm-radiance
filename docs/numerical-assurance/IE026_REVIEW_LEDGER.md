@@ -7298,3 +7298,18 @@ still differed from both stock solo frames. This single intervention
 does not establish that canonical solo would match canonical mixed.
 Test that matched counterpart before inferring whether the local
 projection discrepancy accounts for the residual divergence.
+
+The [matched canonical pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-out-canonical-pair.json)
+passed independent solo and mixed one-step receipts. The focal token
+and draft histories, proposals and positions match. Both runs produced
+the same canonical rank-local projection output and TP reduction.
+The CPU sum independently authenticated the live solo and both mixed
+stock reductions. The canonical reduction differs from stock solo
+by one BF16 word on focal row 1 and equals stock mixed. Applying
+the same canonical reference to each arm cleared layer 27's
+residual mismatch and restored exact block exits through layer 28.
+Layer 29 is the first divergent block on both ranks. Raw verifier
+hidden states and full logits still differ. Rank-0 packed QKV/query
+drift at layer 27 remains visible before the otherwise matched
+attention core and output-projection inputs. This is one authenticated
+solo/mixed witness. Broader live or serving qualification remains open.
