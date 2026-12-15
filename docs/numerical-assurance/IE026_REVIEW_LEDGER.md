@@ -7463,3 +7463,22 @@ both packed QKV and local output projection differences. Use that
 observer and capture both operations with the current checkpoint-53
 packet and prepared layer-30 control. Current block-level evidence
 does not yet distinguish the earliest differing layer-31 operation.
+
+### Checkpoint 53 layer-31 QSA projection comparison
+
+The [layer-31 paired receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa31-projection-frontier.json)
+reproduced the focal packet, the block-exit sweep and the raw logits in
+each arm. Checkpoint weight fingerprints and the sealed activation and
+stock-output words authenticated both projections on both ranks. The
+independent CPU computation certified 53,248 BF16 words across the
+distinct rank-local operand sets. On identical operands, the packed QKV
+stock outputs differed by one word on rank 0 and two on rank 1. The
+local output projection independently differed by one and three words.
+The selector, pre-projection attention output, gated projection input,
+reduced projection and attention projection return all matched across
+geometries. Thus the measured local discrepancies remain QSA family
+evidence, while the operative block-31 mismatch requires tracing the
+carried residual and injection and the post-attention and MLP boundaries.
+The historical QSA checkpoint-49 result exhibited different downstream
+propagation. Both checkpoint-53 runners restored the experimental stream
+and released the lease after focal capture.
