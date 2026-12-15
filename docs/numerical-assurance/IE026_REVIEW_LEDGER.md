@@ -6476,3 +6476,16 @@ measured panel. The pinned decoder already includes all five layer-13
 boundary hooks from the checkpoint-49 investigation. Reuse that
 decoder source with the new checkpoint-53 marker and keep the
 duplicate guard. No numerical evidence was admitted from this attempt.
+
+The corrected [layer-13 checkpoint-53 capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer13-gdn-boundaries.json)
+`ie026-a12-layer13-gdn-scoped.zG7e2GI2` passed all frozen response
+and position checks. Layer-12 exit, layer-13 packed inputs, and all
+measured entry states matched. The [packed QKVZ certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer13-qkvz.json)
+shows five QKV and two Z stock cross-shape word differences on rank 0,
+and three QKV words on rank 1. The [output projection grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer13-out.json)
+show a further stock rank-0 difference of three words despite
+identical operands, while rank 1 inherits operand drift. The live TP
+reduction is reproduced from both stock contributions. Replay the
+checkpoint-53 packed reference before adjudicating downstream
+norm and output on common operands. Keep the separate checkpoint-49
+normalization path and its frozen controls intact.
