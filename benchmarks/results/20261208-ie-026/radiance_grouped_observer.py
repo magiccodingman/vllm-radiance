@@ -1028,10 +1028,7 @@ def trace_target_logits(processor, head, hidden):
         raise ValueError("verifier projection rows differ from the sealed focal selection")
     token = _TARGET_LM_HEAD.set(True)
     try:
-        output = processor(head, hidden)
-        if output is not None:
-            observe_target_layer("lm-head.processed", output)
-        return output
+        return processor(head, hidden)
     finally:
         _TARGET_LM_HEAD.reset(token)
 

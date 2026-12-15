@@ -5381,3 +5381,10 @@ the measured witness. The next live discriminator should capture the
 projection output before masking and separate rank-local vocabulary
 projection from gather or logits processing. The assessor now reports
 hidden equality explicitly.
+
+The first LM-head panel `ie026-a12-head-frontier.29cxSPF5` reached the
+fourth focal packet but exceeded the 16 MiB budget while cloning the
+second full-vocabulary tensor. No comparison was graded. The follow-up
+captures only the rank-local pre-gather output and uses the existing
+verifier receipt for the post-mask comparison. Endpoint health, streaming
+and lease release passed after the diagnostic exited.
