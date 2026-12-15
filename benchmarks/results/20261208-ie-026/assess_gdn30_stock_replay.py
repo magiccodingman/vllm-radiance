@@ -115,10 +115,18 @@ def grade(baseline, trial):
         raise ValueError("focal budget trial captured an excluded site")
     if previous.keys() != live.keys():
         raise ValueError("focal packet identity changed")
+    qsa_operations = [site for marker, site in (
+        ("target-qsa31-qkv-replay", "31.self_attn.attn.qkv"),
+        ("target-qsa31-out-replay", "31.self_attn.o_proj.out"),
+    ) if (observer / marker).is_file()]
+    operations = ["30.linear_attn.qkvz"]
+    if output_replay:
+        operations.append("30.linear_attn.out_proj.out")
+    operations += qsa_operations
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)
-        if row["site"] in ("30.linear_attn.qkvz", "30.linear_attn.out_proj.out"):
+        if row["site"] in operations:
             key = row["rank"], row["step"], row["site"]
             if key in family:
                 raise ValueError("duplicate layer-30 substitution receipt")
@@ -140,9 +148,6 @@ def grade(baseline, trial):
                     raise ValueError("stock solo verifier changed")
                 solo.setdefault(rank, []).append((actual, new_v))
                 continue
-            operations = ["30.linear_attn.qkvz"]
-            if output_replay:
-                operations.append("30.linear_attn.out_proj.out")
             receipts = {}
             for operation in operations:
                 receipt = family.pop((rank, actual["step"], operation))
@@ -152,7 +157,7 @@ def grade(baseline, trial):
                         or not all(receipt["peer_exact"])):
                     raise ValueError(f"layer-30 substitution failed its focal or peer contract: {operation}")
             row = receipts[operations[0]]
-            results.append((rank, prior, actual, old_v, new_v, row, receipts.get("30.linear_attn.out_proj.out")))
+            results.append((rank, prior, actual, old_v, new_v, row, receipts))
     if family or len(results) != 4 or any(len(solo[rank]) != 2 for rank in (0, 1)):
         raise ValueError("incomplete paired substitution or solo evidence")
     entry_comparisons = []
@@ -184,10 +189,11 @@ def grade(baseline, trial):
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}
              for control, sv in solo[rank]
          ],
-         "output_replay_receipt": output_receipt,
+         "output_replay_receipt": receipts.get("30.linear_attn.out_proj.out"),
+         "qsa_replay_receipts": [receipts[site] for site in qsa_operations],
          "raw_target_logits_changed": old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"],
          "accepted_ids_changed": old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]}
-        for rank, prior, actual, old_v, new_v, row, output_receipt in results
+        for rank, prior, actual, old_v, new_v, row, receipts in results
     ]}
 
 
