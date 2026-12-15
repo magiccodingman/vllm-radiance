@@ -6907,3 +6907,14 @@ exact input at both mixed placements. The live reduction matches
 across placements despite these local differences. The output
 fixture is sealed. The MLP and block exit still differ on exact
 MLP input and warrant branch-level capture.
+
+The [layer-19 MLP trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-mlp.json)
+from `ie026-a12-qsa19-mlp.bw0ih9b6` passed the frozen checks.
+MLP input, router logits and routed output before combination
+matched throughout. The shared path first differs at gate/up,
+with the difference carried into down and shared output in four
+comparisons and combined output in all eight. The
+[checkpoint-backed grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared19-grade.json)
+binds all six placements and isolates one rank-0 BF16 word at
+each mixed placement on identical inputs. Rank 1 matches.
+The fixture is sealed for the causal replay.
