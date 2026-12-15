@@ -7274,3 +7274,15 @@ The successful run omitted five already verified upstream residual
 samples, preserving the same budget and frozen response, input,
 geometry and raw verifier evidence. The canonical fixture is sealed
 for a separate causal replay.
+
+The first sealed layer-27 output application drained both control
+panels and reproduced the diagnostic probe-off wave. The probe-on
+wave aborted before capture drain. Rank 1 rejected the layer-24
+packed verifier geometry and rank 0 rejected the layer-25 stock or
+operand guard. No layer-27 application receipt survived the failed
+wave. The result establishes that this mounted replay failed its
+frozen witness contract. It cannot determine whether the layer-27
+application changed earlier guards on a subsequent verifier iteration.
+The next replay needs request-local, authenticated forced history
+or a one-step diagnostic with immediate receipt preservation.
+Keep the exact stock and operand guards in either case.
