@@ -5236,3 +5236,15 @@ tested separately and in combination with identical peers and frozen raw
 verifier checks. Both brackets drained with the exact prior rejected response.
 The original endpoint passed health and streaming after restore and the
 lease was released.
+
+The [layer-31 QKV intervention](../../benchmarks/results/20261208-ie-026/qwen4-layer31-qkv-solo-causal.json)
+`ie026-a12-qsa31-qkv-replay.eVZkHUc1` verified the same-wave solo
+replacement and exact peer preservation. Selection, pre-projection attention
+output and gated projection input now match in all eight comparisons.
+Rank-local output still differs in all eight, independently of the input
+difference. Raw verifier logits and the full wire remain rejected. The rank-0
+unrepaired QKV path had different output-projection inputs, so an output-only
+replay for both ranks cannot isolate projection arithmetic on that control.
+The QKV replay establishes exact inputs on both ranks for the combined trial.
+Both brackets drained, endpoint health and streaming passed after restore,
+and the lease was released.
