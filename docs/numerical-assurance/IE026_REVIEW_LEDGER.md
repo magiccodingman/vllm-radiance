@@ -7313,3 +7313,17 @@ hidden states and full logits still differ. Rank-0 packed QKV/query
 drift at layer 27 remains visible before the otherwise matched
 attention core and output-projection inputs. This is one authenticated
 solo/mixed witness. Broader live or serving qualification remains open.
+
+### Owner direction on batched captures and family-level research
+
+The [December 15 owner directive](https://docs.google.com/document/d/1_45a7BUbRPWX68BvQIneT8iNZ1_OQ7H5rXeA4PTmRvA/edit)
+continues A12 in Supervised Autonomy Mode. At the next applicable
+boundary, group compatible fixed-input captures and independent
+reference checks under the existing authenticated resident harness.
+Keep the corrected integrated witness distinct from fixed-input
+screening. Shadow reusable arithmetic across matching descriptors,
+then qualify held-outs, negative controls, peer isolation, and cost.
+Retain the checkpoint-49 control and original finite convergence
+gates. The next substantive milestone will report useful authenticated
+sites per bracket, measured timing and CPU grading cost where
+available, and separately label estimated capture cycles avoided.
