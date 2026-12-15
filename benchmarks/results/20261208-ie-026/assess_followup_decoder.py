@@ -20,6 +20,9 @@ def grade(panel):
          for part in ("residual", "block", "injection")} if early
         else {f"exit.{layer:02d}.block" for layer in range(40)}
     )
+    gdn1 = (observer / "target-gdn1-followup").is_file()
+    if gdn1:
+        expected.update(f"layer1.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
     for row in rows:
         rank, step = row["rank"], row["step"]
         suffix = f"rank-{rank}-step-{step:03}.json"
@@ -30,13 +33,21 @@ def grade(panel):
                 or layer["owner"] != packet["owners"][row["slot"]] or sites.keys() != expected
                 or any(len(values) != 4 for values in sites.values())):
             raise ValueError("incomplete or misaligned follow-up decoder capture")
-        by_rank.setdefault(rank, []).append((row, sites))
+        state = None
+        if gdn1:
+            receipt = read(observer / f"gdn-{suffix}")
+            (state,) = receipt["states"]
+            if (receipt["layer"] != 1 or receipt["rank"] != rank or receipt["step"] != step
+                    or receipt["owner_slots"] != [row["slot"]]
+                    or receipt["query_starts"] != packet["query_starts"]):
+                raise ValueError("layer-1 state did not match its verifier packet")
+        by_rank.setdefault(rank, []).append((row, sites, state))
     comparisons = []
     for rank, frames in sorted(by_rank.items()):
-        solo = [(r, s) for r, s in frames if r["owners"] == 1]
-        paired = [(r, s) for r, s in frames if r["owners"] == 2]
-        for mixed, measured in paired:
-            for control, baseline in solo:
+        solo = [(r, s, state) for r, s, state in frames if r["owners"] == 1]
+        paired = [(r, s, state) for r, s, state in frames if r["owners"] == 2]
+        for mixed, measured, mixed_state in paired:
+            for control, baseline, solo_state in solo:
                 if early:
                     comparison = {"different_exits": [
                         site for site in sorted(expected) if measured[site] != baseline[site]
@@ -46,6 +57,11 @@ def grade(panel):
                         layer for layer in range(40)
                         if measured[f"exit.{layer:02d}.block"] != baseline[f"exit.{layer:02d}.block"]
                     ]}
+                if gdn1:
+                    comparison["entry_state_exact"] = {
+                        field: mixed_state[field] == solo_state[field]
+                        for field in ("convolution_sha256", "recurrent_sha256", "accepted_tokens")
+                    }
                 comparisons.append({
                     "rank": rank, "paired_step": mixed["step"], "solo_step": control["step"],
                     **comparison,

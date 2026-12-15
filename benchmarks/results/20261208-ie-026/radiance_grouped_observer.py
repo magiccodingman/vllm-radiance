@@ -291,7 +291,10 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     root = Path(directory)
     layer_index = 0
-    if (root / "target-gdn30-entry").is_file():
+    followup_layer1 = (root / "target-gdn1-followup").is_file()
+    if followup_layer1:
+        layer_index = 1
+    elif (root / "target-gdn30-entry").is_file():
         layer_index = 30
     elif (root / "target-gdn-thirteen").is_file():
         layer_index = 13
@@ -312,7 +315,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     owners = len(packet["owners"])
     focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
-    if focal_computed not in _GDN_FOCAL_ALLOWED:
+    if followup_layer1:
+        focal_computed = 53
+    if focal_computed not in _GDN_FOCAL_ALLOWED and not followup_layer1:
         raise ValueError("GDN entry capture must use an archived focal position")
     focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
              if computed == focal_computed]
@@ -1081,7 +1086,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     followup = (root / "target-decoder-followup").is_file()
     if followup:
         if (root / "target-decoder-followup-early").is_file():
-            if not site.startswith(("exit.00.", "exit.01.")):
+            if not site.startswith(("exit.00.", "exit.01.", "layer1.")):
                 return
         elif not (site.startswith("exit.") and site.endswith(".block")):
             return
@@ -1742,6 +1747,11 @@ def captures_layer31_boundary():
 def captures_layer33_boundary():
     directory = _observer_directory()
     return bool(directory and (Path(directory) / "target-layer33-boundary").is_file())
+
+
+def captures_layer1_boundary():
+    directory = _observer_directory()
+    return bool(directory and (Path(directory) / "target-gdn1-followup").is_file())
 
 
 def captures_layer39_boundary():

@@ -8,10 +8,11 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
-parser.add_argument("--layer", type=int, choices=(29, 31, 33, 39), default=29)
+parser.add_argument("--layer", type=int, choices=(1, 29, 31, 33, 39), default=29)
 parser.add_argument("--final-mixer", action="store_true")
 args = parser.parse_args()
 digests = {
+    1: "03a49fb164e8f800fa5854b0aaa06f62dfe261d7519a9c20a7f1c6f216c108c5",
     29: "36532fb53af74af8660ae75684f4e01a29cd3d443658f83e8901256e95dfdb53",
     31: "21d85d7ccbd45ff243074d3fadbf6a93aa7fb4ba45d873f6067dbcf69205d94e",
     33: "e3ae41b901d88e599211fef1d2323d37e3ccd42fc703f827ce80dd899c98edd7",
@@ -52,8 +53,8 @@ else:
         ("attention_input", "block_input"), ("attention_result", "attn_out"),
         ("mlp_input", "block_input"),
     ):
-        prior = {29: 28, 31: 30, 33: 31, 39: 33}[args.layer]
-        spaces = " " * (12 if prior == 28 else 16)
+        prior = {1: 3, 29: 28, 31: 30, 33: 31, 39: 33}[args.layer]
+        spaces = " " * (12 if prior in (3, 28) else 16)
         anchor = f'{spaces}observe_target_layer("layer{prior}.{site}", {tensor})\n'
         if source.count(anchor) != 1:
             raise ValueError(f"Unexpected layer boundary anchor: {site}")
