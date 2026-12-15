@@ -5248,3 +5248,14 @@ replay for both ranks cannot isolate projection arithmetic on that control.
 The QKV replay establishes exact inputs on both ranks for the combined trial.
 Both brackets drained, endpoint health and streaming passed after restore,
 and the lease was released.
+
+The [combined layer-31 replay](../../benchmarks/results/20261208-ie-026/qwen4-layer31-combined-solo-causal.json)
+`ie026-a12-qsa31-combined.6BhMBe0X` verified exact QKV and output replacements
+and stock peer preservation on both ranks and both placements. The full
+attention return matched the solo controls in all eight comparisons.
+Raw verifier logits still differed in all eight. Compared to the original
+frozen on-response from the layer-29 operand panel, the only differing
+fields were the transaction-retry logprobs at the two paired placements.
+Token IDs, text and speculative counters matched that frozen response.
+The wire remains rejected under strict acceptance. Both brackets drained,
+the original endpoint passed health and streaming, and the lease was released.
