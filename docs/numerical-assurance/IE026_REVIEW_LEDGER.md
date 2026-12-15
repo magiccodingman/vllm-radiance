@@ -6830,3 +6830,14 @@ isolates one stock BF16 difference on each rank at both mixed
 placements. Shared down and combined expert output differ downstream.
 Both output and shared fixtures are sealed. The MLP, block exit
 and full target logits still differ.
+
+The [combined layer-18 replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-combined.json)
+from `ie026-a12-gdn18-combined.e4liswfw` passed frozen response,
+position, verifier and focal replay checks. Packed, attention
+output and shared gate/up substitutions restored exact shared
+output, MLP result and layer-18 block exit in all eight comparisons.
+Entry state and reduced attention are exact. The pre-substitution
+stock local output still differs, as expected. The first remaining
+unequal exit is layer 19 in all eight, and final logits remain
+unequal. Layer-18 adds a held-out witness for both packed GDN
+and shared gate/up arithmetic on the pinned model.
