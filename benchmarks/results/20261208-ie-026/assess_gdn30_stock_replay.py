@@ -176,6 +176,8 @@ def grade(baseline, trial):
     if (observer / "target-hc39-replay").is_file():
         late_operations.extend(f"39.mlp_hyper_connection.input_mix_weight_up.{kind}"
                                for kind in ("down", "up"))
+    if (observer / "target-lm-head-replay").is_file():
+        operations.append("lm-head.local")
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)
@@ -257,6 +259,7 @@ def grade(baseline, trial):
          "qsa_replay_receipts": [receipts[site] for site in qsa_operations],
          "gdn33_replay_receipts": [receipts[site] for site in gdn33_operations],
          "late_projection_receipts": late_receipts,
+         "lm_head_replay_receipt": receipts.get("lm-head.local"),
          "raw_target_logits_changed": old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"],
          "accepted_ids_changed": old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]}
         for rank, prior, actual, old_v, new_v, row, receipts, late_receipts in results

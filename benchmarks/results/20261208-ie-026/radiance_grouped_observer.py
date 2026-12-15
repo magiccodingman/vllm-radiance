@@ -1033,9 +1033,14 @@ def trace_target_logits(processor, head, hidden):
         _TARGET_LM_HEAD.reset(token)
 
 
-def observe_local_target_logits(logits):
-    if _TARGET_LM_HEAD.get():
-        observe_target_layer("lm-head.local", logits)
+def observe_local_target_logits(hidden, logits):
+    if not _TARGET_LM_HEAD.get():
+        return logits
+    observe_target_layer("lm-head.local", logits)
+    return substitute_target_projection(
+        hidden, logits, site="lm-head.local", rank=_ACTIVE_PACKET["rank"],
+        marker="target-lm-head-replay", compact=True,
+    )
 
 _TARGET_LAYER_FRAMES = {}
 _TARGET_LAYER_BYTES = 0
@@ -1215,11 +1220,14 @@ def substitute_target_projection(inputs, output, *, site, rank, marker, compact=
 
     start, stop = packet["query_starts"][focus[0]:focus[0] + 2]
     count = len(packet["owners"])
+    head = site == "lm-head.local"
+    output_types = {torch.bfloat16, torch.float32} if head else {torch.bfloat16}
+    focal_bytes = 4 * (inputs.shape[-1] * inputs.element_size() + output.shape[-1] * output.element_size())
     if (len(focus) != 1 or count not in (1, 2) or stop - start != 4
             or len(inputs) != len(output) or len(output) != 4 * count
             or inputs.ndim != 2 or output.ndim != 2
-            or inputs.dtype != torch.bfloat16 or output.dtype != torch.bfloat16
-            or 8 * (inputs.shape[1] + output.shape[1]) > 128 * 1024):
+            or inputs.dtype != torch.bfloat16 or output.dtype not in output_types
+            or focal_bytes > (2 * 1024**2 if head else 128 * 1024)):
         raise ValueError(f"Unexpected focal projection substitution geometry for {site}")
     focal_input, focal_output = inputs[start:stop], output[start:stop]
     if count == 1:
@@ -1771,6 +1779,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-lm-head-replay").is_file() and not (
+        directory / "target-lm-head-frontier"
+    ).is_file():
+        raise ValueError("LM-head replay requires the matched pre-gather frontier")
     if (directory / "target-lm-head-frontier").is_file() and not (
         directory / "target-final-mixer-frontier"
     ).is_file():

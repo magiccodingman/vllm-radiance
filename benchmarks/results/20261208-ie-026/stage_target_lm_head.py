@@ -25,7 +25,7 @@ def main():
             "4bc7741ec90326792f47841c06f476b9d786301cd5cf85aa5ef8f5bc1ade65bc", (
                 (processor,
                  "        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_local_target_logits\n"
-                 "        observe_local_target_logits(logits)\n" + processor, 1),
+                 "        logits = observe_local_target_logits(hidden_states, logits)\n" + processor, 1),
             )),
     }
     for name, code in sources.items():
