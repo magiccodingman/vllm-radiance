@@ -5827,3 +5827,30 @@ and the independent grade was
 The wrapper reached its deliberate diagnostic-only exit. The original
 experimental endpoint passed health and terminal streaming, the research
 container exited and the lease was verified free.
+
+The [layer-2 GDN output projection reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn2-out-reference.json)
+`ie026-a12-gdn2-out.t931ef6e` reproduced the three prior wires and
+on-wave positional records under the joint convolution correction.
+The checkpoint shards authenticated all six captured projection frames.
+Focal normalized operands were exact across M4 and both M8 placements.
+Each M8 differs from M4 by two rank-local BF16 words on rank 0 and four
+on rank 1. Both stock shapes differ from the independent reference by
+two words on rank 0 and three words on rank 1.
+
+The BF16 sum of the captured stock rank outputs matched the observed
+TP-reduced output on both ranks for all three geometries. The sum of
+the canonical rank references matched both M8 reduced outputs and
+differed from the stock M4 reduced output by one BF16 word. The
+observed TP difference is explained by the rank-local projection
+on this witness. The result supports canonical rank-local replay
+through the native collective with unchanged peer rows and continued
+raw-logit checks. It makes no general claim about collective arithmetic
+or other decoder layers.
+
+The input seal was
+`bfb9b928dc76139ba74976dec961e195783bfba4b6fe29a8ca42f79b13565767`;
+the offline collective grade was
+`b380c3c68066a3ea7f7671c95f96d9aa243145cae7aa7b4644f4eec91477547c`.
+The wrapper reached the deliberate diagnostic-only exit. Endpoint
+health and terminal streaming passed on restoration, the research
+container exited, and the exclusive lease was verified free.

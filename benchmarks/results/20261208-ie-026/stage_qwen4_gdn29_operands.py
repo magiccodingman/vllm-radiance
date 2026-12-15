@@ -17,16 +17,20 @@ def main():
     if args.layer2_convolution and args.layer != 2:
         parser.error("the convolution intervention requires layer 2")
     if args.projection == "out":
-        if args.layer != 30:
-            parser.error("output projection capture is pinned to layer 30")
-        anchor = '            observe_target_layer("gdn30.out_local", output_parallel)\n'
-        hook = '''            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
-
-            if bias_ is None:
-                capture_gdn_operands(30, input_parallel, self.weight, output_parallel, kind="out")
-'''
-        source = stage(args.source, "9549494d351448f42a218fc46c91f8076bcab6f56ed073c173d1266fc9d64700",
-                       ((anchor, anchor + hook, 1),))
+        digests = {
+            2: "921d1935fb28c70015eddef40122d8956f191dfc5fd8663361eac8a052363c88",
+            30: "9549494d351448f42a218fc46c91f8076bcab6f56ed073c173d1266fc9d64700",
+        }
+        if args.layer not in digests:
+            parser.error("output projection capture requires a pinned layer-2 or layer-30 source")
+        prefix = "gdn" if args.layer == 2 else "gdn30"
+        anchor = f'            observe_target_layer("{prefix}.out_local", output_parallel)\n'
+        hook = (
+            "            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n\n"
+            "            if bias_ is None:\n"
+            f'                capture_gdn_operands({args.layer}, input_parallel, self.weight, output_parallel, kind="out")\n'
+        )
+        source = stage(args.source, digests[args.layer], ((anchor, anchor + hook, 1),))
         with args.output.open("x") as stream:
             stream.write(source)
         return

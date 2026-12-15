@@ -89,15 +89,20 @@ def evaluate(blob, checkpoint):
             "hypothetical_rank_local_output_projection": responses}
 
 
-def evaluate_live(archive, checkpoint):
+def evaluate_live(archive, checkpoint, layer=30):
     panels = []
+    collective = {}
+    prefix = "gdn" if layer == 2 else f"gdn{layer}"
     for rank in (0, 1):
-        weight = projection_weight(checkpoint, 30, rank)
+        weight = projection_weight(checkpoint, layer, rank)
         solo = None
         for rows, start in ((4, 0), (8, 0), (8, 4)):
-            stem = f"gdn30-out-rank-{rank}-m{rows}-start{start}"
+            stem = f"gdn{layer}-out-rank-{rank}-m{rows}-start{start}"
             meta = json.loads((archive / f"{stem}.json").read_text())
-            blob = (archive / f"{stem}.pt").read_bytes()
+            frame_path = archive / f"{stem}.pt"
+            if layer == 2 and (frame_path.is_symlink() or frame_path.stat().st_mode & 0o077):
+                raise ValueError("layer-2 output projection frame must be private")
+            blob = frame_path.read_bytes()
             if len(blob) > 256 * 1024:
                 raise ValueError("live projection frame exceeds the bounded capture")
             frame = torch.load(io.BytesIO(blob), map_location="cpu", weights_only=True)
@@ -113,16 +118,27 @@ def evaluate_live(archive, checkpoint):
                     or any(meta[f"{key}_sha256"] != sha(tensor) for key, tensor in frame.items())):
                 raise ValueError(f"invalid runtime operand or checkpoint identity for {stem}")
             capture = archive / f"target-layer-rank-{rank}-step-{meta['step']:03}.json"
-            sites = json.loads(capture.read_text())["sites"]
+            record = json.loads(capture.read_text())
+            sites = record["sites"]
+            if layer == 2:
+                packet = json.loads((archive / f"packet-rank-{rank}-step-{meta['step']:03}.json").read_text())
+                slot = record["slot"]
+                if (packet["rank"] != rank or packet["real_rows"] != rows
+                        or packet["computed_tokens_host"][slot] != 53
+                        or packet["query_starts"][slot:slot + 2] != [start, start + 4]
+                        or packet["owners"][slot] != record["owner"]):
+                    raise ValueError("layer-2 output capture changed its verifier placement")
             focal = inputs[start:start + 4]
-            if ([sha(row) for row in focal] != sites["gdn30.normalized"]
-                    or [sha(row) for row in stock] != sites["gdn30.out_local"]):
+            if ([sha(row) for row in focal] != sites[f"{prefix}.normalized"]
+                    or [sha(row) for row in stock] != sites[f"{prefix}.out_local"]):
                 raise ValueError(f"operand payload differs from observer hashes for {stem}")
             if solo is None:
                 solo = focal, stock
                 exact, proof = certify_tiled_fp64_bf16_projection(focal, weight)
             if not torch.equal(focal.view(torch.int16), solo[0].view(torch.int16)):
                 raise ValueError(f"paired focal operands changed for {stem}")
+            if layer == 2:
+                collective.setdefault((rows, start), []).append((stock, exact, sites["gdn.out_reduced"]))
             panels.append({
                 "rank": rank, "rows": rows, "focal_start": start,
                 "weight_sha256": meta["weight_sha256"],
@@ -131,17 +147,31 @@ def evaluate_live(archive, checkpoint):
                 "stock_words_different_from_solo": differing(solo[1], stock),
                 "reference_rows_sha256": [sha(row) for row in exact],
             })
-    return {"activation_origin_layer": 30, "checkpoint": checkpoint.name, "panels": panels}
+    report = {"activation_origin_layer": layer, "checkpoint": checkpoint.name, "panels": panels}
+    if collective:
+        reductions = []
+        for (rows, start), ((stock0, exact0, observed0), (stock1, exact1, observed1)) in collective.items():
+            stock_sum = (stock0.float() + stock1.float()).to(torch.bfloat16)
+            reference_sum = (exact0.float() + exact1.float()).to(torch.bfloat16)
+            hashes = [sha(row) for row in stock_sum]
+            if hashes != observed0 or hashes != observed1:
+                raise ValueError(f"stock TP sum does not reproduce live output at M{rows}@{start}")
+            reductions.append({"rows": rows, "focal_start": start, "stock_sum_exact": True,
+                               "reference_sum_sha256": sha(reference_sum),
+                               "reference_sum_words_different_from_stock": differing(reference_sum, stock_sum)})
+        report["collective"] = reductions
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--live-archive", type=Path)
+    parser.add_argument("--layer", type=int, choices=(2, 30), default=30)
     args = parser.parse_args()
     torch.set_num_threads(2)
     if args.live_archive:
-        result = evaluate_live(args.live_archive, args.checkpoint)
+        result = evaluate_live(args.live_archive, args.checkpoint, args.layer)
     else:
         result = evaluate(sys.stdin.buffer.read(1024**2 + 1), args.checkpoint)
     print(json.dumps(result, indent=2))
