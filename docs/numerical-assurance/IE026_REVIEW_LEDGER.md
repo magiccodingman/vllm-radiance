@@ -5457,3 +5457,16 @@ materialized them. The revised observer obtains the coordinates at drain
 after verifying packet ownership. Both interrupted sessions restored
 endpoint health and streaming and released the lease. No new live emission
 comparison was graded.
+
+The [packet emission join](../../benchmarks/results/20261208-ie-026/qwen4-verifier-packet-emissions.json)
+`ie026-a12-emissions.MEwV65yD` mapped the first packet (host checkpoint 49)
+to returned positions 49–51 and the following packet (host checkpoint 53)
+to position 52 in every solo and paired arm. The match was unique within
+each packet's recorded coordinates by emitted token digest. At checkpoint
+53, the scheduled focal input HMAC remained exact across both ranks and
+placements, but selected hidden states and raw logits differed. The
+remaining logprob mismatch therefore carries a new target hidden-state
+difference and needs a matched decoder and state trace at checkpoint 53.
+The prior focal packet still passed strict raw equality. The complete
+diagnostic response and both off responses retained their previous hashes.
+Endpoint health, streaming and lease release passed.
