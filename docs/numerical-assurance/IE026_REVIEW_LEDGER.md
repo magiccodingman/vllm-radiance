@@ -5612,3 +5612,23 @@ The diagnostic bracket drained and returned the expected rejection.
 The original endpoint passed health and streaming after restoration, the
 research container exited, and the exclusive lease was independently
 reacquired and released. Raw frames remain mode 0600 in ai-deploy scratch.
+
+The [isolated native PLE verifier replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-ple-kv-native.json)
+`ie026-a12-ple1-native.22zNvDZs` reproduced every packed stock output
+word, including peer rows, on both original R9700 ranks in all six
+rank/placement cells. It used the pinned packaged ROCm implementation,
+replicated checkpoint weight and complete captured inputs. The one-row
+native call matched M4 for both halves but retained the same two K-word
+differences from the independent reference in every cell. It is a
+reproducible stock-order control and fails the canonical K contract.
+The isolated stock GPU-event medians were 76.08–83.52 μs at M4 and
+86.80–87.32 μs at M8. These measurements include the GPU launch gap
+between events and do not measure serving latency. Device kernel symbols
+were not collected.
+
+The run seal SHA-256 is
+`c4019fa5331d96e735b946f65ba19c3ae7c4ab79efa2c8159cdee8a94b3997d5`.
+It exited 0, verified endpoint health and streaming after restoration,
+and released the exclusive lease. Preserve the six exact stock results
+as negative controls for a guarded causal substitution of the independent
+reference at the PLE output boundary.
