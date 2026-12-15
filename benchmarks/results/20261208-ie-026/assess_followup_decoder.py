@@ -28,12 +28,19 @@ def grade(panel):
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
         ))
     replay = (observer / "target-gdn1-output-replay").is_file()
+    hc1 = (observer / "target-hc1-followup-replay").is_file()
+    replay_sites = ["gdn1.out.53"] if replay else []
+    if hc1:
+        replay_sites += ["hc1.down.53", "hc1.up.53"]
+        expected.update(f"hc1.{site}" for site in (
+            "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
+        ))
     replay_receipts = {}
-    if replay:
-        for path in observer.glob("family-rank-*-gdn1.out.53.json"):
+    for site in replay_sites:
+        for path in observer.glob(f"family-rank-*-{site}.json"):
             receipt = read(path)
-            key = receipt["rank"], receipt["step"]
-            if key in replay_receipts or receipt["site"] != "gdn1.out.53":
+            key = receipt["rank"], receipt["step"], site
+            if key in replay_receipts or receipt["site"] != site:
                 raise ValueError("invalid duplicate layer-1 replay receipt")
             replay_receipts[key] = receipt
     for row in rows:
@@ -47,12 +54,17 @@ def grade(panel):
                 or any(len(values) != 4 for values in sites.values())):
             raise ValueError("incomplete or misaligned follow-up decoder capture")
         if replay and row["owners"] == 2:
-            receipt = replay_receipts.pop((rank, step))
-            if (receipt["owner"] != layer["owner"] or receipt["slot"] != row["slot"]
-                    or not all(receipt["input_exact"]) or not all(receipt["replay_exact"])
-                    or not all(receipt["peer_exact"])):
-                raise ValueError("layer-1 replay did not preserve focal and peer contracts")
-            row["output_replay"] = receipt
+            row["output_replay"] = {}
+            for site in replay_sites:
+                receipt = replay_receipts.pop((rank, step, site))
+                exact = all(receipt["input_exact"])
+                if (receipt["owner"] != layer["owner"] or receipt["slot"] != row["slot"]
+                        or not all(receipt["peer_exact"])
+                        or (exact and not all(receipt["replay_exact"]))
+                        or (not exact and (site == "gdn1.out.53"
+                                          or receipt["replay_exact"] != receipt["stock_exact"]))):
+                    raise ValueError(f"layer-1 replay did not preserve focal and peer contracts: {site}")
+                row["output_replay"][site] = receipt
         state = None
         if gdn1:
             receipt = read(observer / f"gdn-{suffix}")

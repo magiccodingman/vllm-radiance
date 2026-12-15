@@ -6,11 +6,14 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
-parser.add_argument("--layer", type=int, choices=(22, 39), default=22)
+parser.add_argument("--layer", type=int, choices=(1, 22, 39), default=22)
 args = parser.parse_args()
 source, output = args.source, args.output
 raw = source.read_bytes()
-if hashlib.sha256(raw).hexdigest() != "31c129a2c8ebf6a717aff669e99f4a966e5c7d732fa10a2e1cf789f8ef9039f4":
+expected = ("1af606cd0d0c34fd996dc9c90f803f125e926aa99e8d00672f444821ccec7283"
+            if args.layer == 1 else
+            "31c129a2c8ebf6a717aff669e99f4a966e5c7d732fa10a2e1cf789f8ef9039f4")
+if hashlib.sha256(raw).hexdigest() != expected:
     raise SystemExit("unexpected HyperConnection replay source")
 code = raw.decode()
 start = code.index("    def combine_and_mix(")
@@ -40,9 +43,9 @@ for anchor, inserted in (
 ):
     if anchor not in body:
         raise SystemExit(f"missing HyperConnection trace anchor {anchor!r}")
-    if args.layer == 39:
-        inserted = inserted.replace("hc22", "hc39").replace(
-            ".layers.22.attn_hyper_connection.", ".layers.39.mlp_hyper_connection."
+    if args.layer in (1, 39):
+        inserted = inserted.replace("hc22", f"hc{args.layer}").replace(
+            ".layers.22.attn_hyper_connection.", f".layers.{args.layer}.mlp_hyper_connection."
         )
     body = body.replace(anchor, inserted + anchor, 1)
 

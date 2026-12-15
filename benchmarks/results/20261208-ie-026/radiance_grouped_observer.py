@@ -1085,13 +1085,16 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     root = Path(directory)
     followup = (root / "target-decoder-followup").is_file()
     gdn1 = (root / "target-gdn1-operations").is_file()
+    hc1 = (root / "target-hc1-followup-replay").is_file()
+    if site.startswith("hc1.") and not hc1:
+        return
     if site.startswith("gdn1.") and not gdn1:
         return
     if followup:
         if (root / "target-decoder-followup-early").is_file():
             early_sites = site.startswith(("exit.00.", "exit.01.", "layer1."))
             gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
-            if not (early_sites or gdn_sites):
+            if not (early_sites or gdn_sites or (hc1 and site.startswith("hc1."))):
                 return
         elif not (site.startswith("exit.") and site.endswith(".block")):
             return
@@ -1390,6 +1393,11 @@ def replay_projection_family(prefix, kind, inputs, output):
     layer, _, component = suffix.partition(".")
     if not separator or not layer.isdecimal():
         return output
+    if suffix == "1.mlp_hyper_connection.input_mix_weight_up" and kind in ("down", "up"):
+        return substitute_target_projection(
+            inputs, output, site=f"hc1.{kind}.53", rank=packet["rank"],
+            marker="target-hc1-followup-replay", compact=True, focal_computed=53,
+        )
     if (suffix, kind) == ("1.linear_attn.out_proj", "out"):
         return substitute_target_projection(
             inputs, output, site="gdn1.out.53", rank=packet["rank"],
@@ -1851,6 +1859,10 @@ def _activate_resident_panel(graph_mode, rank):
         or (directory / "target-lm-head-replay").is_file()
     ):
         raise ValueError("LM-head operands require the unmodified pre-gather frontier")
+    if (directory / "target-hc1-followup-replay").is_file() and not (
+        directory / "target-gdn1-output-replay"
+    ).is_file():
+        raise ValueError("layer-1 HyperConnection replay requires the matched GDN return")
     if (directory / "target-gdn1-output-replay").is_file() and not all(
         (directory / marker).is_file()
         for marker in ("target-gdn1-operations", "target-gdn1-followup",
