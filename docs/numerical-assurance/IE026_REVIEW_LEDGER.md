@@ -7068,3 +7068,12 @@ passed all eight guarded receipts. The effective down result,
 SiLU, up projection, MLP input, MLP result and layer-21 block
 exit now match across placements. Layer 22 is the first unequal
 block on both ranks. Final raw logits remain unequal.
+
+The [layer-22 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer22-boundary.json)
+preserved the prior layer-21 digests. Both ranks first differ
+at the attention HyperConnection low-rank down projection
+despite matching carried inputs and normalized operands. Its
+injection logits match. The layer-22 GDN and MLP consume already
+divergent inputs in this witness. A duplicate observer label
+stopped the first attempt, and the retry repaired only the
+label placement and retained the duplicate guard.
