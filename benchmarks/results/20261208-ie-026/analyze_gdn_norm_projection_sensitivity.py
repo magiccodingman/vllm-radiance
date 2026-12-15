@@ -222,7 +222,7 @@ def evaluate_qsa_qkv(archive, checkpoint, layer, *, fixture=None):
             exact = certify_tiled_fp64_bf16_projection(focal, weight)[0] if input_difference else solo_exact
             pieces = {"q_and_gate": slice(0, 4096), "k": slice(4096, 4352), "v": slice(4352, 4608)}
             if fixture is not None:
-                preserved_start = 4352 if layer == 15 else 4096
+                preserved_start = {15: 4352, 19: 4608}.get(layer, 4096)
                 preserved = stock[:, preserved_start:]
                 if input_difference or any(differing(preserved, other[:, preserved_start:])
                                            for other in (solo_stock, exact)):
