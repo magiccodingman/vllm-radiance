@@ -1078,6 +1078,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    followup = (root / "target-decoder-followup").is_file()
+    if followup and not (site.startswith("exit.") and site.endswith(".block")):
+        return
     hc39 = (root / "target-hc39-frontier").is_file()
     if site.startswith("hc39.") and not hc39:
         return
@@ -1165,7 +1168,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         Path(directory) / "target-omit-carried-gdn18-trace"
     ).is_file():
         return
-    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == (53 if followup else 49)]
     if not focus:
         return
     if len(focus) != 1 or packet["graph_mode"] != "NONE":
@@ -1745,6 +1748,8 @@ def captures_final_mixer_boundary():
 
 def captures_decoder_exit(layer):
     directory = _observer_directory()
+    if directory and (Path(directory) / "target-decoder-followup").is_file():
+        return 0 <= layer < 40
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
             return False
@@ -1818,6 +1823,11 @@ def _activate_resident_panel(graph_mode, rank):
         or (directory / "target-lm-head-replay").is_file()
     ):
         raise ValueError("LM-head operands require the unmodified pre-gather frontier")
+    if (directory / "target-decoder-followup").is_file() and not all(
+        (directory / marker).is_file()
+        for marker in ("target-verifier-followup", "target-lm-head-replay")
+    ):
+        raise ValueError("decoder follow-up requires the matched verifier and head controls")
     if (directory / "target-lm-head-replay").is_file() and not (
         directory / "target-lm-head-frontier"
     ).is_file():
