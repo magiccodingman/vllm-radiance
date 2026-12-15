@@ -5319,3 +5319,13 @@ were the rank-1 layer-37 output projection. Decoder block outputs matched
 through layer 38 in all eight comparisons. Layer 39 block output and raw
 verifier logits still differed in all eight. The probes preserve the frozen
 off responses. Endpoint health and streaming restored and the lease released.
+
+The [layer-39 boundary panel](../../benchmarks/results/20261208-ie-026/qwen4-layer39-attention-mlp-boundary.json)
+`ie026-a12-layer39-boundary.WQIre0Xu` found all three layer-38 exit tensors,
+layer-39 attention input and the replayed attention return exact in all
+eight comparisons. Layer-39 MLP input and block output differed in all
+eight. The next discriminator is the MLP HyperConnection combine-and-mix
+path between the exact attention return and the first differing MLP input.
+The panel preserved both frozen off responses and the preceding diagnostic
+on hash. Raw logits remained divergent. Endpoint health and streaming
+passed after restore and the lease was released.
