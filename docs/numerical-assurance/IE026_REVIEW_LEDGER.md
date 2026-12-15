@@ -5488,3 +5488,12 @@ The next trace should bracket layer-1 attention inputs and returns and
 compare recurrent and convolution entry state under the same history.
 The prior on wire and frozen off responses matched. Endpoint health,
 streaming and lease release passed.
+
+The [checkpoint-53 layer-1 state trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer1-state.json)
+`ie026-a12-gdn1-followup.1irkRAoz` found exact layer-1 attention input,
+convolution and recurrent entry-state hashes, and accepted-token count
+in all eight comparisons. The attention return, MLP input, block output
+and residual differed in all eight. The prior rejected wire and both
+frozen off responses matched. This narrows the first observed difference
+to in-layer GDN arithmetic on equal observed input and carried state.
+Endpoint health, streaming and lease release passed.
