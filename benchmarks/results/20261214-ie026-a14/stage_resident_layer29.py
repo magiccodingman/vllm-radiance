@@ -12,6 +12,7 @@ parser.add_argument("--layer", type=int, choices=(1, 29, 31, 33, 39), default=29
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--final-mixer", action="store_true")
 mode.add_argument("--layer1-ple", action="store_true")
+mode.add_argument("--layer1-ple-operations", action="store_true")
 args = parser.parse_args()
 digests = {
     1: "03a49fb164e8f800fa5854b0aaa06f62dfe261d7519a9c20a7f1c6f216c108c5",
@@ -26,6 +27,8 @@ expected = ("e8430b23bf93b783cff87860d0bc7a9b63c1c3cff73ebb4ee66163bc64c953a9"
             if args.final_mixer else digests[args.layer])
 if args.layer1_ple:
     expected = "dc1350673237b077fc8ef7e310440755f9e426f97fab1f44cd0e33738beb5986"
+if args.layer1_ple_operations:
+    expected = "81c716e0207715a306300babb6c66e49ca49202644fa20d9a43619a953bc0d56"
 if sha256(raw).hexdigest() != expected:
     raise ValueError("Unexpected resident decoder observer identity")
 source = raw.decode()
@@ -52,6 +55,30 @@ if args.final_mixer:
         "            captures_final_mixer_boundary, observe_target_layer,\n"
         "        )\n" + anchor
     ))
+elif args.layer1_ple_operations:
+    # Reuse the historical internal PLE tap boundaries with resident focal rows.
+    anchors = (
+        ("        embeddings = self.ple_embedding(input_ids, query_start_loc, ngram_context)\n", ()),
+        ("        kv, _ = self.kv_proj(embeddings)\n", (("embedding", "embeddings"),)),
+        ("        gated_output, conv_input = torch.ops.vllm.qwen4_exp_ple_gate(\n",
+         (("key", "key"), ("value", "value"))),
+        ("        # The short-conv op is a piecewise-graph splitting op: state routing\n",
+         (("gated", "gated_output"), ("conv_input", "conv_input"))),
+    )
+    for anchor, sites in anchors:
+        if source.count(anchor) != 1:
+            raise ValueError(f"Unexpected PLE operation anchor: {anchor.strip()}")
+        if not sites:
+            hook = (
+                "        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n"
+                '        watch_ple = ".layers.1." in "." + self.prefix\n'
+            )
+        else:
+            hook = "        if watch_ple:\n" + "".join(
+                f'            observe_target_layer("ple1.{site}", {tensor})\n'
+                for site, tensor in sites
+            )
+        source = source.replace(anchor, hook + anchor)
 elif args.layer1_ple:
     before = "            if input_ids is None or query_start_loc is None or ngram_context is None:\n"
     after = '        if observe_first_layer:\n            observe_target_layer("after_ple", hidden_states)\n'

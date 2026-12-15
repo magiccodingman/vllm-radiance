@@ -41,6 +41,10 @@ def grade(panel):
         ))
     if (observer / "target-ple1-followup").is_file():
         expected.update(("ple1.before", "ple1.after"))
+    if (observer / "target-ple1-operations").is_file():
+        expected.update(f"ple1.{site}" for site in (
+            "embedding", "key", "value", "gated", "conv_input",
+        ))
     replay_receipts = {}
     for site in replay_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):

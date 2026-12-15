@@ -5564,3 +5564,30 @@ drain. The original experimental endpoint passed health and streaming
 with two content chunks, a finish event and the terminal marker. The
 research container exited and the exclusive lease was reacquired and
 released independently.
+
+The internal PLE trace `ie026-a12-ple1-ops.101mzkf8` reused the
+historical embedding, K/V, gate and convolution-input boundaries with
+the resident verifier's focal-row observer. Both panels drained, and
+the three panel-two wires matched the preceding run byte-for-byte.
+The assessor verified the packet and replay contracts in all eight
+paired-to-solo comparisons. Dequantized embeddings and the incoming
+residual matched across all four focal rows. The packed projection was
+the first differing operation on both ranks and peer placements.
+Key differed on all four rows. Value, gate output, convolution input
+and final PLE output differed on zero-based rows 2 and 3. The trace
+identifies the same operation family as the prior prefill witness at
+this separate verifier geometry. It does not independently qualify the
+projection or establish short-convolution parity on equal operands.
+
+The sealed input manifest SHA-256 is
+`de8fe5c9b47eb70135625d05c013f5f9f5d69c1671097df43100897a01956cbf`.
+The grade `assessment/ple1-operations.json` has SHA-256
+`3046d5b956a34bdd81023efe115d55941d55ec1d07deded3d5027e93b601a8cd`.
+The wrapper reached the deliberate diagnostic-only stop after drain.
+The next discriminator is checkpoint-backed replay of both packed halves
+at the actual solo and mixed verifier geometries with the independent
+K/V arithmetic reference.
+
+Final readback verified original endpoint health, two streamed content
+chunks, one finish event and the terminal marker. The research container
+exited and the exclusive lease was independently reacquired and released.
