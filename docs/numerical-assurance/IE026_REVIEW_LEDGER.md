@@ -7239,3 +7239,15 @@ each run's packet. Seven sampled-buffer digests changed while the
 emitted-token and accepted-wire digests matched. The historical A08
 witness had an exact layer-27 residual. Resolve the current discrepancy
 within layer 27 before attributing it to layer-28 GDN.
+
+The [layer-27 internal trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-attention-boundary.json)
+localized the first measured inequality to the full-attention return
+in all eight comparisons. Layer entry residual, carried block and
+injection, attention residual, attention injection, and attention input
+match. The MLP input and block exit also match while the residual
+does not. The pinned model has no PLE module at this layer. The next
+discriminator is the existing QSA split trace for Q/K and selector
+outputs, attention core, and local/reduced output projection. The
+frozen wire, positional evidence, scheduled operands, common
+boundaries, and raw verifier arithmetic matched the predecessor.
+The uncommitted sampled-buffer digests differed in all eight frames.
