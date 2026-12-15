@@ -6006,3 +6006,37 @@ the boundary grade was
 The experimental endpoint passed health and terminal streaming after
 restoration, the research container exited, and the lease was verified
 free. Both runs reached a safe exit under their original safeguards.
+
+The guarded layer-5 QKVZ trial `ie026-a12-gdn5-qkvz-ref.3_2nvncd`
+substituted the independently rounded packed projection at checkpoint
+53, leaving live GDN state handling unchanged. The guards verified all
+eight focal input, stock output, canonical output and packed peer-row
+receipts. QKV, Z, convolution output, recurrence and normalized output
+projection input matched solo in all eight comparisons. The layer-5
+block output and injection matched, but the attention return and exit
+residual still differed. Both raw verifier comparisons remained unequal.
+
+The [captured output projection after QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn5-out-after-qkvz.json)
+authenticated equal normalized operands across the three geometries on
+both ranks. In each M8 placement the rank-local stock output differed
+from stock M4 by two BF16 words on rank 0 and three on rank 1. The BF16
+sum of captured contributions matched both live ranks. The certified
+sum matched both mixed outputs exactly and differed from M4 by two
+words. This establishes a matched rank-0 output witness after fixing
+its upstream operand and a repeated rank-1 output witness.
+
+The two off responses and all peer position records were byte-identical
+to the previous panel. Versus that rejected diagnostic, each paired
+focal response changed 24 token IDs and 28 position-score records.
+Each solo focal response changed 22 IDs and 28 position-score records.
+These new rejected wires must be carried forward as controls.
+
+The sealed input hash was
+`94c48671ce9e5b2edc9b3d53bdac064bdc3a6727b235cae0daaa988c64e4ba00`.
+The boundary grade was
+`dacf070f550706818f5caf34d3aa1b4e384236f7f9a5b2d990f7df6259ee8162`;
+the output reference receipt was
+`cef14dbc561803c0d3c299506f8600903b2063ce1ba011e9fa71a8539398b2e5`.
+Both panels drained before the deliberate diagnostic stop. The original
+endpoint passed health and terminal streaming, the research container
+exited, and the exclusive lease was independently verified free.

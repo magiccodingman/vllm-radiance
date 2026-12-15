@@ -76,10 +76,13 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
     history = compare_history(observer, rank, layer) if layer in (2, 5) else None
     if fixture is not None:
-        if history is None or len(history) != 4:
+        if layer == 2 and (history is None or len(history) != 4):
             raise ValueError("fixture requires all four matched histories per rank")
         solo_history = None
-        for (rows, start), (meta, _, stock) in zip(PLACEMENTS, frames, strict=True):
+        for (rows, start), (meta, operand, stock) in zip(PLACEMENTS, frames, strict=True):
+            if layer == 5:
+                fixture[(rank, rows, start)] = (operand.clone(), stock.clone(), reference)
+                continue
             suffix = f"rank-{rank}-step-{meta['step']:03}.json"
             packet = json.loads((observer / f"packet-{suffix}").read_text())
             trace = json.loads((observer / f"target-layer-{suffix}").read_text())
@@ -156,8 +159,8 @@ def main():
     parser.add_argument("--layer", type=int, choices=(2, 5, 29, 30), default=29)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
-    if args.write_verifier_fixture and args.layer != 2:
-        parser.error("the verifier fixture requires layer 2")
+    if args.write_verifier_fixture and args.layer not in (2, 5):
+        parser.error("the verifier fixture requires layer 2 or 5")
     torch.set_num_threads(2)
     fixture = {} if args.write_verifier_fixture else None
     result = {rank: compare(args.observer, args.checkpoint, rank, args.layer, fixture=fixture)

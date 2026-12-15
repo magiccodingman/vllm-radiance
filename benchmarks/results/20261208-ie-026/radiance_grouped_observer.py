@@ -1630,6 +1630,13 @@ def replay_qsa3_output_reference(inputs, stock):
     )
 
 
+def replay_gdn5_qkvz_reference(inputs, stock):
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-gdn5-qkvz-canonical", fixture_name="gdn5-qkvz-oracle.pt",
+        site="gdn5.qkvz.53", output_width=6144,
+    )
+
+
 def _replay_checkpoint53_projection(inputs, stock, *, marker_name, fixture_name, site, output_width):
     """Apply sealed reference words only to the authenticated eager focal rows."""
     packet = _ACTIVE_PACKET

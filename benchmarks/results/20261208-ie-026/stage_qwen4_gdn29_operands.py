@@ -7,6 +7,15 @@ from stage_qwen4_gdn29 import stage
 
 
 def stage_layer5(source, component):
+    if component == "qkvz-reference":
+        anchor = "                capture_gdn_operands(5, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+        hook = """                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn5_qkvz_reference
+
+                projected_states_qkvz = replay_gdn5_qkvz_reference(hidden_states, projected_states_qkvz)
+"""
+        return stage(source, "4db0900379fc13f1d5a21479d4bfffa02dbfc64b2bd6c8165b5046328f6b0145",
+                     ((anchor, anchor + hook, 1),))
+
     if component == "decoder":
         edits = []
         for site, value in (("input", "hidden_states"), ("attention_input", "block_input"),
@@ -54,7 +63,7 @@ def main():
     parser.add_argument("--projection", choices=("qkvz", "out"), default="qkvz")
     parser.add_argument("--layer2-convolution", action="store_true")
     parser.add_argument("--layer2-output-reference", action="store_true")
-    parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear"))
+    parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     args = parser.parse_args()
     if args.layer5_probe:
         source = stage_layer5(args.source, args.layer5_probe)
