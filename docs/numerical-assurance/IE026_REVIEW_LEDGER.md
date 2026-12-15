@@ -7190,3 +7190,11 @@ per rank. Each rank's mixed QKV differed from solo by three
 BF16 words, with one additional gate word on rank 1. Both
 mixed placements reproduced the same result. The sealed replay
 keeps native state and captures the output projection.
+
+The [layer-25 packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer25-packed-apply.json)
+passed all eight guarded receipts. The GDN attention return,
+MLP and block exit now match. Rank-local stock projections
+still differ by two BF16 words on rank 0 and three on rank 1
+in both mixed placements. The live reduced output matches the
+independent reference sum in every placement. Layer 26 is now
+the first unequal block and raw verifier logits still differ.
