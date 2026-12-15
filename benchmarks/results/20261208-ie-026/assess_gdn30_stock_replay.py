@@ -71,19 +71,27 @@ def grade(baseline, trial):
                    for wave in ("off-before", "off-after"))
             or (trial / "observer-key").read_bytes() != (baseline / "observer-key").read_bytes()):
         raise ValueError("rejected-wire or frozen control identity failed")
+    observer = trial / "observer"
+    downstream = (observer / "target-gdn30-post-attention-frontier").is_file()
     extra_sites = ()
-    if (trial / "observer" / "target-gdn30-conv-frontier").is_file():
+    if (observer / "target-gdn30-conv-frontier").is_file():
         extra_sites += ("gdn30.a", "gdn30.b", "gdn30.conv")
-    if (trial / "observer" / "target-gdn30-norm-frontier").is_file():
-        extra_sites += ("gdn30.normalized",)
-    if (trial / "observer" / "target-gdn30-local-frontier").is_file():
-        extra_sites += ("gdn30.out_local",)
-    entry = (trial / "observer" / "target-gdn30-entry").is_file()
-    focused = (trial / "observer" / "target-gdn30-norm-budget-focal").is_file()
-    omitted = tuple(site for site in SITES if site == "layer30.mlp_input"
-                    or site.startswith("exit.30.")) if focused else ()
-    if focused and "gdn30.normalized" not in extra_sites:
+    if not downstream:
+        if (observer / "target-gdn30-norm-frontier").is_file():
+            extra_sites += ("gdn30.normalized",)
+        if (observer / "target-gdn30-local-frontier").is_file():
+            extra_sites += ("gdn30.out_local",)
+    entry = (observer / "target-gdn30-entry").is_file()
+    focused = (observer / "target-gdn30-norm-budget-focal").is_file()
+    omitted = ()
+    if focused:
+        omitted = ("exit.30.residual", "exit.30.injection")
+        if not downstream:
+            omitted += ("layer30.mlp_input", "exit.30.block")
+    if focused and not (observer / "target-gdn30-norm-frontier").is_file():
         raise ValueError("focal budget trial is missing its normalization capture marker")
+    if downstream and not output_replay:
+        raise ValueError("post-attention frontier requires the output replay")
     sites = tuple(site for site in SITES if site not in omitted)
     previous, live = frames(baseline), frames(trial, sites + extra_sites)
     if omitted and any(site in frame["sites"] for rows in live.values()
