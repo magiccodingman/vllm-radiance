@@ -133,6 +133,8 @@ def grade(panel):
     if (observer / "target-hc8-down-canonical").is_file():
         expected.update(("attn_hc8.injection_out", "attn_hc8.down_replayed"))
         canonical_sites.append("attn_hc8.down.53")
+    if (observer / "target-gdn10-qkvz-canonical").is_file():
+        canonical_sites.append("gdn10.qkvz.53")
     replay_receipts = {}
     for site in replay_sites + canonical_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):
