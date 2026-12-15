@@ -6660,3 +6660,16 @@ expert output differed in all eight. This identifies shared gate/up
 as a candidate for independent operand replay alongside the attention
 output projection. The present captures do not establish that these
 two substitutions are sufficient for exact MLP output or logits.
+
+The [layer-15 attention output replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-after-output.json)
+passed frozen response and position comparisons and all eight
+live output substitution and peer checks. Reduced attention and
+the attention result now match in every comparison. MLP input and
+routed pre-combine output remain exact. Shared gate/up still differs
+in four comparisons and final target logits differ in all eight.
+The [shared gate/up grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared15-gate-up-grade.json)
+binds all six frames to checkpoint weights and prior live fingerprints
+in this bracket. Its matched inputs isolate one rank-0 word: stock
+mixed matches the independent reference and stock solo differs.
+Rank 1 matches throughout. The sealed six-placement fixture supports
+a causal shared gate/up replay while retaining the stock evidence.
