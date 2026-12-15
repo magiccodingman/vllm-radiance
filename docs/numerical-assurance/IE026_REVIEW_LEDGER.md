@@ -7175,3 +7175,9 @@ exact across placements. The packed-only correction is
 sufficient for layer-24 block parity on this witness. Final
 raw logits still differ. A bounded block-exit sweep locates
 the next divergent block.
+
+The [block-exit sweep after layer 24](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-after-gdn24-exits.json)
+reproduced the exact layer-24 reduced output and block exit
+with the frozen controls and carried replay receipts. Layer 25
+is the first unequal block on both ranks in all eight
+comparisons. Final hidden states and raw logits remain unequal.
