@@ -5270,3 +5270,12 @@ outputs only for the tail. Residual and injection at layers 31 and 32 remain
 open, as does the first differing operation. Strict raw-logit equality still
 fails. Both brackets drained, the original stream was restored, and the
 lease was released.
+
+The [layer-33 boundary panel](../../benchmarks/results/20261208-ie-026/qwen4-layer33-attention-boundary.json)
+confirmed that all three exit components at layers 31 and 32 and the
+layer-33 attention input matched solo in all eight comparisons. The
+layer-33 linear-attention return, MLP input and block output differed in
+all eight. Thus the next first observed difference is inside layer-33 GDN.
+The raw verifier and transaction logprob differences continued under the
+same diagnostic wire hash. The original endpoint passed health and streaming
+after restoration, and the lease was released.
