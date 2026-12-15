@@ -5497,3 +5497,13 @@ and residual differed in all eight. The prior rejected wire and both
 frozen off responses matched. This narrows the first observed difference
 to in-layer GDN arithmetic on equal observed input and carried state.
 Endpoint health, streaming and lease release passed.
+
+The [checkpoint-53 layer-1 operation trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer1-operations.json)
+`ie026-a12-gdn1-operations.3cB7cIXQ` matched convolution and recurrent
+entry state, QKV, A/B, convolution output, recurrence, Z and normalized
+projection input in all eight comparisons. The first differing operation
+was the rank-local GDN output projection on both ranks at both placements.
+This repeats the descriptor-family failure on a later verifier packet,
+with no measured state restoration difference at entry. Both brackets
+drained and preserved the previous diagnostic response and frozen off
+responses. Endpoint health, streaming and lease release passed.
