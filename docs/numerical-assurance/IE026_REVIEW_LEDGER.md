@@ -6447,3 +6447,12 @@ differences in all eight comparisons. The stock local tap retains the
 original arithmetic discrepancy. Final verifier hidden states and full
 target logits remain unequal. Carry the three layer-12 interventions
 together in the next later-exit sweep.
+
+The first post-layer-12 exit sweep `ie026-a12-late-exits-after12.ahT3964q`
+passed the two earlier panels but stopped at layer 31 on rank 1, step 22,
+when the preserved internal tensors plus late exit blocks reached the
+16 MiB cap. No result from the measured panel was admitted. The sweep
+marker now limits target-layer tensor storage to exit block hashes'
+operands. Canonical replay and state receipts remain independently
+checked under the same cap. Previously captured diagnostic panels
+preserve the internal evidence.

@@ -88,6 +88,7 @@ def grade(panel):
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))
     if (observer / "target-checkpoint53-late-exits").is_file():
+        expected = {site for site in expected if site.startswith("exit.") and site.endswith(".block")}
         expected.update(f"exit.{layer:02d}.block" for layer in range(11, 40))
     if (observer / "target-qsa11-followup").is_file():
         expected.update(f"layer11.{site}" for site in (

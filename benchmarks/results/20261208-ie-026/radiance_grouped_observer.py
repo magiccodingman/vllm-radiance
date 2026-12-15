@@ -1116,6 +1116,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     root = Path(directory)
     followup = (root / "target-decoder-followup").is_file()
+    late_exit_sweep = (root / "target-checkpoint53-late-exits").is_file()
+    if late_exit_sweep and not (site.startswith("exit.") and site.endswith(".block")):
+        return
     gdn1 = (root / "target-gdn1-operations").is_file()
     hc1 = (root / "target-hc1-followup-replay").is_file()
     attn_hc1 = (root / "target-attn-hc1-followup").is_file()
@@ -1155,7 +1158,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if site.startswith("gdn1.") and not gdn1:
         return
     if followup:
-        late_exit = ((root / "target-checkpoint53-late-exits").is_file()
+        late_exit = (late_exit_sweep
                      and site.startswith("exit.") and site.endswith(".block")
                      and "exit.11.block" <= site <= "exit.39.block")
         if (root / "target-decoder-followup-early").is_file():
