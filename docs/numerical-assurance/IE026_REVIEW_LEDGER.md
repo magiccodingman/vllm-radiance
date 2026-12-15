@@ -6326,3 +6326,13 @@ solo agrees with the exact reference on both ranks, whereas M8 differs
 by three words on rank 0 and two on rank 1. The stock TP sum reproduces
 the live reduction. The six cells support a sealed output intervention
 without changing inputs, weights, or peer rows.
+
+The [combined layer-10 replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-combined.json)
+from `ie026-a12-layer10-out-replay.1uS0JUim` authenticated the stock
+operands, substituted the certified rank-local output before TP reduction,
+and preserved peer rows. The reduced attention output, MLP and measured
+decoder exits through layer 10 now match in all eight comparisons.
+The stock local output tap still shows the original discrepancy. Both
+frozen control panels and probe-off positions passed. Final verifier hidden
+states and full target logits still differ. The trace ends at layer 10.
+Use a bounded later-exit sweep before selecting the next operation.
