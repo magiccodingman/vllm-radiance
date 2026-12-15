@@ -120,6 +120,7 @@ def stage_layer12_norm(source):
 def stage_output_reference(source, layer):
     digest = {
         8: "78550f52f135e7aea2e4e6f968cb634bd54afd187675f1eb12c8b57ad586b456",
+        14: "a8b2d4a8a6cd635fa295f7392c14414178df0f9a3ed05f5f6b766eb1b8d40473",
         12: "a6a9f6639927851428b0b2cde04fbcd0059ec41ae13a995edc7743220d6faa0e",
         10: "2c2f5c4c4017defcb7570fb01bdae202d0d91358f436a51ad2d091ce88ede5b2",
     }[layer]
@@ -210,9 +211,13 @@ def main():
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm", "out-reference"))
     parser.add_argument("--layer13-probe", choices=("gdn", "linear", "qkvz-reference"))
-    parser.add_argument("--layer14-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
+    parser.add_argument("--layer14-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     args = parser.parse_args()
     if args.layer14_probe:
+        if args.layer14_probe == "out-reference":
+            with args.output.open("x") as stream:
+                stream.write(stage_output_reference(args.source, 14))
+            return
         staged = (stage_packed_reference(args.source, 14) if args.layer14_probe == "qkvz-reference"
                   else stage_gdn_frontier(args.source, args.layer14_probe, 14))
         with args.output.open("x") as stream:
