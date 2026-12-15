@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 _COUNTER = 0
@@ -1010,6 +1011,35 @@ def drain_target_verifier(root, key):
             f.write("\n")
 
 
+
+_TARGET_LM_HEAD = ContextVar("target_lm_head_observer", default=False)
+
+
+def trace_target_logits(processor, head, hidden):
+    """Scope the installed processor tap to the target model call."""
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-lm-head-frontier").is_file()
+            or 49 not in packet["computed_tokens_host"]):
+        return processor(head, hidden)
+    if (packet["query_starts"] != packet["logit_offsets"]
+            or hidden.ndim != 2 or hidden.shape[0] != packet["real_rows"]):
+        raise ValueError("verifier projection rows differ from the sealed focal selection")
+    token = _TARGET_LM_HEAD.set(True)
+    try:
+        output = processor(head, hidden)
+        if output is not None:
+            observe_target_layer("lm-head.processed", output)
+        return output
+    finally:
+        _TARGET_LM_HEAD.reset(token)
+
+
+def observe_local_target_logits(logits):
+    if _TARGET_LM_HEAD.get():
+        observe_target_layer("lm-head.local", logits)
+
 _TARGET_LAYER_FRAMES = {}
 _TARGET_LAYER_BYTES = 0
 _GDN_NORM_ARENA = None
@@ -1040,6 +1070,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         boundary = site in {"layer30.attention_result", "layer31.attention_result"}
         if (root / "target-final-mixer-frontier").is_file():
             boundary = boundary or site.startswith("final.")
+            if (root / "target-lm-head-frontier").is_file():
+                boundary = boundary or site.startswith("lm-head.")
         elif (root / "target-layer39-boundary").is_file():
             boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
             if hc39:
@@ -1742,6 +1774,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-lm-head-frontier").is_file() and not (
+        directory / "target-final-mixer-frontier"
+    ).is_file():
+        raise ValueError("LM-head capture requires the matched final mixer panel")
     if (directory / "target-final-mixer-frontier").is_file() and not (
         directory / "target-hc39-replay"
     ).is_file():

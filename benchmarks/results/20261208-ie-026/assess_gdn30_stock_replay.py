@@ -143,6 +143,8 @@ def grade(baseline, trial):
             extra_sites = ("layer31.attention_result",) + tuple(
                 f"final.{site}" for site in ("residual_in", "block_in", "injection_in", "multistream", "sample")
             )
+        if (observer / "target-lm-head-frontier").is_file():
+            extra_sites += ("lm-head.local", "lm-head.processed")
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
