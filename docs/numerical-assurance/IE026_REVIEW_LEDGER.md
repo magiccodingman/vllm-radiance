@@ -6869,3 +6869,15 @@ QSA input inherit the divergence. This is a held-out witness for
 the attention HC down-projection family on the pinned Qwen4
 checkpoint. Next, authenticate the raw packed down projection
 and qualify a low-rank-only substitution with preserved injection.
+
+The [layer-19 packed HC grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc19-down.json)
+authenticates six private frames against the loaded checkpoint
+and the admitted live normalized input, low-rank output and
+injection fingerprints. Stock solo matches the independently
+certified reference throughout. Both mixed placements differ
+by one low-rank BF16 word per rank. Injection and padding
+match the reference in all six placements. The
+[capture bracket](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc19-capture-boundary.json)
+passed the frozen checks and matches the layer-19 HC diagnosis.
+The sealed fixture covers only the low-rank output and retains
+the original stock snapshots for the live causal test.
