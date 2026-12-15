@@ -46,7 +46,7 @@ def fixture_panels(blob):
 
 def projection_weight(checkpoint, layer, rank):
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
-    component = "self_attn.o_proj" if layer in (3, 7, 11, 15) else "linear_attn.out_proj"
+    component = "self_attn.o_proj" if layer in (3, 7, 11, 15, 19) else "linear_attn.out_proj"
     key = f"model.language_model.layers.{layer}.{component}.weight"
     with safe_open(checkpoint / index[key], framework="pt", device="cpu") as source:
         view = source.get_slice(key)
@@ -93,16 +93,16 @@ def evaluate(blob, checkpoint):
 def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
     panels = []
     collective = {}
-    prefix = {2: "gdn", 3: "qsa", 5: "gdn5", 6: "gdn6", 7: "qsa7", 8: "gdn8", 10: "gdn10", 11: "qsa11", 12: "gdn12", 13: "gdn13", 14: "gdn14", 15: "qsa15", 16: "gdn16", 17: "gdn17", 18: "gdn18", 30: "gdn30"}[layer]
+    prefix = {2: "gdn", 3: "qsa", 5: "gdn5", 6: "gdn6", 7: "qsa7", 8: "gdn8", 10: "gdn10", 11: "qsa11", 12: "gdn12", 13: "gdn13", 14: "gdn14", 15: "qsa15", 16: "gdn16", 17: "gdn17", 18: "gdn18", 19: "qsa19", 30: "gdn30"}[layer]
     for rank in (0, 1):
         weight = projection_weight(checkpoint, layer, rank)
         solo = None
         for rows, start in ((4, 0), (8, 0), (8, 4)):
-            family = "qsa" if layer in (3, 7, 11, 15) else "gdn"
+            family = "qsa" if layer in (3, 7, 11, 15, 19) else "gdn"
             stem = f"{family}{layer}-out-rank-{rank}-m{rows}-start{start}"
             meta = json.loads((archive / f"{stem}.json").read_text())
             frame_path = archive / f"{stem}.pt"
-            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18) and (frame_path.is_symlink() or frame_path.stat().st_mode & 0o077):
+            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19) and (frame_path.is_symlink() or frame_path.stat().st_mode & 0o077):
                 raise ValueError("verifier output projection frame must be private")
             blob = frame_path.read_bytes()
             if len(blob) > 256 * 1024:
@@ -122,7 +122,7 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
             capture = archive / f"target-layer-rank-{rank}-step-{meta['step']:03}.json"
             record = json.loads(capture.read_text())
             sites = record["sites"]
-            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18):
+            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
                 packet = json.loads((archive / f"packet-rank-{rank}-step-{meta['step']:03}.json").read_text())
                 slot = record["slot"]
                 if (packet["rank"] != rank or packet["real_rows"] != rows
@@ -131,7 +131,7 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
                         or packet["owners"][slot] != record["owner"]):
                     raise ValueError("output capture changed its verifier placement")
             focal = inputs[start:start + 4]
-            input_site = f"{prefix}.projection-input" if layer in (3, 7, 11, 15) else f"{prefix}.normalized"
+            input_site = f"{prefix}.projection-input" if layer in (3, 7, 11, 15, 19) else f"{prefix}.normalized"
             if ([sha(row) for row in focal] != sites[input_site]
                     or [sha(row) for row in stock] != sites[f"{prefix}.out_local"]):
                 raise ValueError(f"operand payload differs from observer hashes for {stem}")
@@ -139,13 +139,13 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
                 solo = focal, stock
                 solo_exact, solo_proof = certify_tiled_fp64_bf16_projection(focal, weight)
             focal_matches_solo = torch.equal(focal.view(torch.int16), solo[0].view(torch.int16))
-            if not focal_matches_solo and (layer not in (5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18) or fixture is not None):
+            if not focal_matches_solo and (layer not in (5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19) or fixture is not None):
                 raise ValueError(f"paired focal operands changed for {stem}")
             exact, proof = ((solo_exact, solo_proof) if focal_matches_solo else
                             certify_tiled_fp64_bf16_projection(focal, weight))
             if fixture is not None:
                 fixture[(rank, rows, start)] = (focal.clone(), stock, exact)
-            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18):
+            if layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
                 collective.setdefault((rows, start), []).append((stock, exact, sites[f"{prefix}.out_reduced"]))
             panels.append({
                 "rank": rank, "rows": rows, "focal_start": start,
@@ -155,7 +155,7 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
                 "stock_words_different_from_solo": differing(solo[1], stock),
                 "reference_rows_sha256": [sha(row) for row in exact],
                 **({"focal_matches_solo": focal_matches_solo,
-                    "reference_words_different_from_solo": differing(exact, solo_exact)} if layer in (5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18) else {}),
+                    "reference_words_different_from_solo": differing(exact, solo_exact)} if layer in (5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19) else {}),
             })
     report = {"activation_origin_layer": layer, "checkpoint": checkpoint.name, "panels": panels}
     if collective:
@@ -217,7 +217,7 @@ def evaluate_qsa_qkv(archive, checkpoint, layer, *, fixture=None):
                 solo_input, solo_stock = focal, stock
                 solo_exact, proof = certify_tiled_fp64_bf16_projection(focal, weight)
             input_difference = differing(focal, solo_input)
-            if input_difference and layer != 7:
+            if input_difference and (layer not in (7, 19) or fixture is not None):
                 raise ValueError("QSA QKV focal input differs across geometries")
             exact = certify_tiled_fp64_bf16_projection(focal, weight)[0] if input_difference else solo_exact
             pieces = {"q_and_gate": slice(0, 4096), "k": slice(4096, 4352), "v": slice(4352, 4608)}
@@ -233,7 +233,7 @@ def evaluate_qsa_qkv(archive, checkpoint, layer, *, fixture=None):
 
             reports.append({
                 "rows": rows, "focal_start": start,
-                **({"input_words_different_from_solo": input_difference} if layer == 7 else {}),
+                **({"input_words_different_from_solo": input_difference} if layer in (7, 19) else {}),
                 "stock_vs_solo": {key: differing(stock[:, sec], solo_stock[:, sec]) for key, sec in pieces.items()},
                 "stock_vs_reference": {key: differing(stock[:, sec], exact[:, sec]) for key, sec in pieces.items()},
             })
@@ -264,7 +264,7 @@ def main():
             torch.save(fixture, stream)
         print(json.dumps(result, indent=2))
         return
-    if args.write_verifier_fixture and not (args.live_archive and args.layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18)):
+    if args.write_verifier_fixture and not (args.live_archive and args.layer in (2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 19)):
         parser.error("the sealed fixture requires a supported live verifier archive")
     fixture = {} if args.write_verifier_fixture else None
     torch.set_num_threads(2)

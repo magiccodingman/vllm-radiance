@@ -18,7 +18,7 @@ def digest(value):
 
 
 def checkpoint_qkv(checkpoint, rank, *, layer=3):
-    if layer not in (3, 7, 11, 15):
+    if layer not in (3, 7, 11, 15, 19):
         raise ValueError("unsupported QSA replay descriptor layer")
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
     sections = []

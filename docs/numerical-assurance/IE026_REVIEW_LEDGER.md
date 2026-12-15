@@ -6841,3 +6841,19 @@ stock local output still differs, as expected. The first remaining
 unequal exit is layer 19 in all eight, and final logits remain
 unequal. Layer-18 adds a held-out witness for both packed GDN
 and shared gate/up arithmetic on the pinned model.
+
+The [layer-19 QSA trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-boundary.json)
+from `ie026-a12-qsa19-boundary.y6tufsrs` passed frozen control
+responses and positions. The layer-18 exit and layer-19 block
+input match in all eight comparisons, but the layer-19 attention
+input differs in all eight. The
+[checkpoint grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-qkv.json)
+binds the packed QKV to three differing input words on each rank
+in either mixed placement. That small input difference reaches
+Q-and-gate, K and V. The selected indices still match. Both
+[output projection inputs](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-out.json)
+differ. These are inherited-input comparisons and do not
+isolate QSA arithmetic. The grader explicitly rejects a sealed
+fixture for unequal inputs. The next trace should distinguish
+incoming carried injection and residual from the layer-19
+attention HyperConnection and PLE path.
