@@ -6345,3 +6345,15 @@ comparisons, with differences through layer 39 and unequal final
 verifier hidden states and full logits. The sweep confirms the frontier
 and does not identify layer 11's first differing operation. Carry the
 verified layer-10 replay into a layer-11 boundary trace.
+
+The [layer-11 QSA boundaries](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer11-boundaries.json)
+and [checkpoint projection grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer11-projections.json)
+from `ie026-a12-layer11-qsa.zkosZnER` passed all frozen wires and
+position receipts. On exact focal input, packed Q-and-gate changes by
+five words on rank 0 and one on rank 1. K, V, and selected indices
+match in the measured comparisons. Main query differs after the packed
+projection. Rank 0 carries that drift into its output-projection input,
+whereas rank 1 exhibits two stock output word changes with identical
+inputs. Preserve K and V during the packed causal replay and use the
+resulting output inputs to distinguish inherited effects from local
+output arithmetic. Full target logits remain unequal.
