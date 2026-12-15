@@ -5440,3 +5440,20 @@ at 58–88 in both arms. The next discriminator is to associate accepted
 or replacement emissions with their precise verifier packet positions
 and retain a matched forced-history control at the first later failure.
 Both brackets drained, and endpoint health, streaming and lease release passed.
+
+Archived transaction-retry packets after the focal LM-head replay share
+scheduled input and proposal HMACs at host checkpoints 49, 53 and 56
+across solo and both paired placements. Their device query windows are
+49–52, 52–55 and 53–56, respectively. Thus API query position 52 overlaps
+two windows. The first verifier receipt emitted three tokens with one
+rejection, so seeing exact raw logits across all four scheduled rows does
+not identify which packet supplied the returned score at position 52.
+
+The expanded trace initially stopped during startup because a reused
+processor passed the old observer signature. Staging the matching processor
+restored startup and the frozen control. The intervention then exposed a
+second observer bug: device coordinates were read before the packet drain
+materialized them. The revised observer obtains the coordinates at drain
+after verifying packet ownership. Both interrupted sessions restored
+endpoint health and streaming and released the lease. No new live emission
+comparison was graded.

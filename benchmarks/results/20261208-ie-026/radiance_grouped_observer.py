@@ -989,9 +989,7 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
     _TARGET_VERIFIER_BYTES += size
     _TARGET_VERIFIER_FRAMES[step] = (
         dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot],
-             **({"query_positions": packet["positions"][packet["query_starts"][slot]:
-                                                        packet["query_starts"][slot + 1]]}
-                if followup else {})),
+             **({"include_emission_positions": True} if followup else {})),
         {key: tensor.clone() for key, tensor in views.items()},
     )
 
@@ -1008,7 +1006,13 @@ def drain_target_verifier(root, key):
         record["rejected_count"] = values["rejected_count"].cpu().item()
         sampled = values["sampled_ids"].cpu().tolist()[:record["sampled_count"]]
         record["accepted_wire_hmac"] = _token_hmac(key, sampled)
-        if "query_positions" in record:
+        if record.pop("include_emission_positions", False):
+            packet = _PACKET_RECORDS[record["step"]]
+            slot = record["slot"]
+            if packet["owners"][slot] != record["owner"]:
+                raise ValueError("verifier emission owner changed before drain")
+            start, stop = packet["query_starts"][slot:slot + 2]
+            record["query_positions"] = packet["positions"][start:stop]
             record["emitted_token_sha256"] = [
                 hashlib.sha256(json.dumps(token).encode()).hexdigest() for token in sampled
             ]
