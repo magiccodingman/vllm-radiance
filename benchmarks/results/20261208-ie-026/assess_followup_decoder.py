@@ -27,6 +27,15 @@ def grade(panel):
         expected.update(f"gdn1.{site}" for site in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
         ))
+    replay = (observer / "target-gdn1-output-replay").is_file()
+    replay_receipts = {}
+    if replay:
+        for path in observer.glob("family-rank-*-gdn1.out.53.json"):
+            receipt = read(path)
+            key = receipt["rank"], receipt["step"]
+            if key in replay_receipts or receipt["site"] != "gdn1.out.53":
+                raise ValueError("invalid duplicate layer-1 replay receipt")
+            replay_receipts[key] = receipt
     for row in rows:
         rank, step = row["rank"], row["step"]
         suffix = f"rank-{rank}-step-{step:03}.json"
@@ -37,6 +46,13 @@ def grade(panel):
                 or layer["owner"] != packet["owners"][row["slot"]] or sites.keys() != expected
                 or any(len(values) != 4 for values in sites.values())):
             raise ValueError("incomplete or misaligned follow-up decoder capture")
+        if replay and row["owners"] == 2:
+            receipt = replay_receipts.pop((rank, step))
+            if (receipt["owner"] != layer["owner"] or receipt["slot"] != row["slot"]
+                    or not all(receipt["input_exact"]) or not all(receipt["replay_exact"])
+                    or not all(receipt["peer_exact"])):
+                raise ValueError("layer-1 replay did not preserve focal and peer contracts")
+            row["output_replay"] = receipt
         state = None
         if gdn1:
             receipt = read(observer / f"gdn-{suffix}")
@@ -46,6 +62,8 @@ def grade(panel):
                     or receipt["query_starts"] != packet["query_starts"]):
                 raise ValueError("layer-1 state did not match its verifier packet")
         by_rank.setdefault(rank, []).append((row, sites, state))
+    if replay_receipts:
+        raise ValueError("unexpected layer-1 replay receipt")
     comparisons = []
     for rank, frames in sorted(by_rank.items()):
         solo = [(r, s, state) for r, s, state in frames if r["owners"] == 1]
@@ -69,6 +87,7 @@ def grade(panel):
                 comparisons.append({
                     "rank": rank, "paired_step": mixed["step"], "solo_step": control["step"],
                     **comparison,
+                    **({"output_replay": mixed["output_replay"]} if replay else {}),
                 })
     return {"checkpoint": 53, "comparisons": comparisons}
 

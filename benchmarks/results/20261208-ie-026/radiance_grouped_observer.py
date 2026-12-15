@@ -1259,7 +1259,7 @@ _PROJECTION_REFERENCE_BYTES = 0
 _FAMILY_PROJECTION_ROWS = []
 
 
-def substitute_target_projection(inputs, output, *, site, rank, marker, compact=False):
+def substitute_target_projection(inputs, output, *, site, rank, marker, compact=False, focal_computed=49):
     """Replay only the four synthetic focal rows from the stock solo M4 call."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
@@ -1267,7 +1267,7 @@ def substitute_target_projection(inputs, output, *, site, rank, marker, compact=
     if (packet is None or packet["rank"] != rank or not directory
             or not (Path(directory) / marker).is_file()):
         return output
-    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == focal_computed]
     if not focus:
         return output
 
@@ -1390,6 +1390,11 @@ def replay_projection_family(prefix, kind, inputs, output):
     layer, _, component = suffix.partition(".")
     if not separator or not layer.isdecimal():
         return output
+    if (suffix, kind) == ("1.linear_attn.out_proj", "out"):
+        return substitute_target_projection(
+            inputs, output, site="gdn1.out.53", rank=packet["rank"],
+            marker="target-gdn1-output-replay", compact=True, focal_computed=53,
+        )
     if not 5 <= int(layer) <= 8:
         directory = _observer_directory()
         if not directory:
@@ -1846,6 +1851,12 @@ def _activate_resident_panel(graph_mode, rank):
         or (directory / "target-lm-head-replay").is_file()
     ):
         raise ValueError("LM-head operands require the unmodified pre-gather frontier")
+    if (directory / "target-gdn1-output-replay").is_file() and not all(
+        (directory / marker).is_file()
+        for marker in ("target-gdn1-operations", "target-gdn1-followup",
+                       "target-decoder-followup-early")
+    ):
+        raise ValueError("checkpoint-53 GDN replay requires matched input and state controls")
     if (directory / "target-decoder-followup-early").is_file() and not (
         directory / "target-decoder-followup"
     ).is_file():
