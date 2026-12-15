@@ -7394,3 +7394,19 @@ because of a loader argument error. The corrected screen passed.
 Next test the prepared route on the authenticated causal witness
 with real peer rows preserved. Graph, negative, and natural
 serving coverage remain open for this packed descriptor.
+
+The [live prepared layer-29 pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer29-prepared-causal-pair.json)
+matched the independent packed BF16 reference on both ranks in
+both geometries. The scoped application authenticated stock inputs
+and outputs and preserved live peer output words. GDN entry state,
+QKV, A/B, convolution, recurrence, Z and normalization match.
+Rank 1 still differs before output TP reduction, which restores
+exact attention output on both ranks. Block exits match through
+layer 29. Layer 30 is the first differing measured block and raw
+verifier logits remain unequal. The packed loader's eight positive
+captures and 16 cross-rank or wrong-step negatives passed.
+The first live launch stopped at panel activation because a sealed
+input had a reserved receipt suffix. The corrected fixture layout
+passed all control waves preceding the one-step receipts.
+Layer-30 post-correction operands require fresh capture before
+reusing any projection reference for the integrated witness.
