@@ -89,6 +89,15 @@ def grade(panel):
         ))
     if (observer / "target-checkpoint53-late-exits").is_file():
         expected.update(f"exit.{layer:02d}.block" for layer in range(11, 40))
+    if (observer / "target-qsa11-followup").is_file():
+        expected.update(f"layer11.{site}" for site in (
+            "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+        ))
+        expected.update(f"qsa11.{site}" for site in (
+            "input", "raw-qkv", "effective-qkv", "selected", "main-query",
+            "attention-result", "projection-input", "out_local", "out_reduced",
+            "projection-output",
+        ))
     replay = (observer / "target-gdn1-output-replay").is_file()
     hc1 = (observer / "target-hc1-followup-replay").is_file()
     replay_sites = ["gdn1.out.53"] if replay else []

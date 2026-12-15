@@ -1129,6 +1129,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if ((site.startswith("layer10.") and not layer10_boundaries)
             or (site.startswith("gdn10.") and not gdn10_operands)):
         return
+    qsa11 = (root / "target-qsa11-followup").is_file()
+    if site.startswith(("qsa11.", "layer11.")) and not qsa11:
+        return
     qsa7 = (root / "target-qsa7-followup").is_file()
     if site.startswith(("qsa7.", "layer7.")) and not qsa7:
         return
@@ -1183,6 +1186,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                     or layer5_tail or layer6_sites or layer7_sites or layer8_sites or late_exit
                     or (layer10_boundaries and site.startswith("layer10."))
                     or (gdn10_operands and site.startswith("gdn10."))
+                    or (qsa11 and site.startswith(("layer11.", "qsa11.")))
                     or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (attn_hc8 and site.startswith("attn_hc8."))
@@ -1589,7 +1593,8 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
         raise ValueError(f"unknown packed operand capture: {kind}")
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
     if (family == "gdn" and layer == 10 and directory
-            and (Path(directory) / "target-checkpoint53-late-exits").is_file()):
+            and any((Path(directory) / name).is_file() for name in (
+                "target-checkpoint53-late-exits", "target-qsa11-followup"))):
         return
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return

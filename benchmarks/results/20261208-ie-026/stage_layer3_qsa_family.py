@@ -151,6 +151,53 @@ def stage_layer7(raw, component):
     return source
 
 
+def stage_layer11(raw, component):
+    digests = {
+        "decoder": "b1daed86fadd84d5270d51b79a9ec9658683bbddb0e5775619d8d4967380b5c6",
+        "qsa": "8506c61f0e34e359ef34b907bc8a9c7cb89c1592f86c6467ff305a8db547545c",
+        "linear": "cf25dca5314b99d27685ad0b456889b902031f2703fa1a8a8837eaa531ae5c3c",
+    }
+    if hashlib.sha256(raw).hexdigest() != digests[component]:
+        raise ValueError("unexpected layer-11 verifier source")
+    source = raw.decode()
+    if component == "decoder":
+        snippets = [
+            f'        if self.layer_idx == 10:\n            observe_target_layer("layer10.{site}", {value})\n'
+            for site, value in (("input", "hidden_states"), ("attention_input", "block_input"),
+                                ("attention_result", "attn_out"), ("mlp_input", "block_input"),
+                                ("mlp_result", "mlp_out"))
+        ]
+        replacements = [(old, old.replace("== 10", "== 11").replace("layer10.", "layer11."))
+                        for old in snippets]
+    else:
+        if component == "qsa":
+            spans = (
+                ('        if ".layers.7." in self.layer_name:', '\n        if ".layers.31."'),
+                ('            if ".layers.7." in self.layer_name:', '\n\n\n            if ".layers.31."'),
+                ('        if ".layers.7." in self.layer_name and self.qkv_proj.bias is None:',
+                 '\n        if ".layers.3."'),
+            )
+        else:
+            spans = (
+                ('        trace_qsa7 = ', '\n        trace_gdn'),
+                ('        if trace_qsa7:\n            observe_target_layer("qsa7.out_reduced", output)',
+                 '\n        if trace_'),
+            )
+        replacements = []
+        for start, end in spans:
+            begin = source.index(start)
+            block = source[begin:source.index(end, begin)]
+            patched = (block.replace(".layers.7.", ".layers.11.").replace("qsa7", "qsa11")
+                       .replace("capture_qsa_operands(7,", "capture_qsa_operands(11,"))
+            replacements.append((block, "\n" + patched))
+    for old, new in replacements:
+        if source.count(old) != 1:
+            raise ValueError("unexpected layer-11 verifier anchor")
+        source = source.replace(old, old + new)
+    ast.parse(source)
+    return source
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -160,7 +207,13 @@ if __name__ == "__main__":
     parser.add_argument("--grouped-substitution", action="store_true")
     parser.add_argument("--checkpoint53-projection", choices=("qkv", "out", "out-reference"))
     parser.add_argument("--layer7-probe", choices=("decoder", "qsa", "linear"))
+    parser.add_argument("--layer11-probe", choices=("decoder", "qsa", "linear"))
     args = parser.parse_args()
+    if args.layer11_probe:
+        staged = stage_layer11(args.source.read_bytes(), args.layer11_probe)
+        with args.output.open("x") as stream:
+            stream.write(staged)
+        raise SystemExit(0)
     raw = args.source.read_bytes()
     if args.layer7_probe:
         with args.output.open("x") as stream:
