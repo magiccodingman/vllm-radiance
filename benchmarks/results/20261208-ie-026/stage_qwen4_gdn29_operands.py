@@ -118,6 +118,7 @@ def stage_layer12_norm(source):
 def stage_output_reference(source, layer):
     digest = {
         8: "78550f52f135e7aea2e4e6f968cb634bd54afd187675f1eb12c8b57ad586b456",
+        12: "a6a9f6639927851428b0b2cde04fbcd0059ec41ae13a995edc7743220d6faa0e",
         10: "2c2f5c4c4017defcb7570fb01bdae202d0d91358f436a51ad2d091ce88ede5b2",
     }[layer]
     anchor = f'                capture_gdn_operands({layer}, input_parallel, self.weight, output_parallel, kind="out")\n'
@@ -197,11 +198,13 @@ def main():
     parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer10-boundaries", action="store_true")
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
-    parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm"))
+    parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm", "out-reference"))
     args = parser.parse_args()
     if args.layer12_probe:
         if args.layer12_probe == "qkvz-reference":
             staged = stage_packed_reference(args.source, 12)
+        elif args.layer12_probe == "out-reference":
+            staged = stage_output_reference(args.source, 12)
         elif args.layer12_probe == "norm":
             staged = stage_layer12_norm(args.source)
         else:

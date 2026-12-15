@@ -6426,3 +6426,15 @@ checkpoint-weight FP64 rounded reference by one BF16 word in
 both repeats. Rank 0 paired and all rank 1 results match the
 reference. Seal a causal norm replay, then grade both output projections
 on the resulting common inputs.
+
+The [sealed normalization replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-after-norm-boundaries.json)
+from `ie026-a12-layer12-norm-replay.GftM4cEU` restored the gated
+normalization hash in all eight comparisons. Both control panels and
+the final probe-off wires and positions passed. The [fresh output
+certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-after-norm-out.json)
+shows identical focal operands and exact stock M4 on both ranks.
+Each M8 placement differs from the reference by two BF16 words on
+rank 0 and one on rank 1. Stock rank contributions reproduce the live
+reduction. A sealed output fixture now covers those six cells.
+Layer-12 attention and decoder exit still differ before this output
+intervention.
