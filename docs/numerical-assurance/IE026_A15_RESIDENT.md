@@ -34,6 +34,17 @@ graph/model/TP/allocation changes require a fresh launch and independent
 admission. An invalid profile or changed source fails closed and exits
 into the wrapper's restoration logic.
 
+## Fixed-panel staging checks
+
+For a fixed A14 bracket sequence, run the maintained
+`run_resident_panels.py` with the staged run root and predecessors
+plus `--preflight-only` before stopping the control endpoint. This
+checks all prepared panels without sending an inference request.
+Copy only files named in the input seal. Use a fixture suffix such as
+`.fixture` for JSON-encoded inputs in an observer panel directory.
+The worker reserves `.json` there for receipts and rejects those files
+if they exist before activation.
+
 ## Interactive pilot and physical stop
 
 The first ai-deploy trial admitted the passive panel after the process
