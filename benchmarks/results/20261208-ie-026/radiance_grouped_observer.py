@@ -364,6 +364,12 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     ))
 
 
+def _open_private_capture(path, flags):
+    import os
+
+    return os.open(path, flags, 0o600)
+
+
 def _drain_gdn_entries(root):
     if not _STATE_ENTRIES:
         return
@@ -387,6 +393,11 @@ def _drain_gdn_entries(root):
                              recurrent_sha256=hashlib.sha256(state.contiguous().view(
                                  torch.uint8).numpy()).hexdigest()))
         record.update(query_starts=starts.tolist(), states=rows, history_tokens=conv.shape[-1])
+        if record["layer"] == 2 and (root / "target-gdn2-operands").is_file():
+            # Retain the same native slot already charged to the bounded entry arena.
+            path = root / f"gdn2-history-rank-{record['rank']}-step-{record['step']:03}.pt"
+            with open(path, "xb", opener=_open_private_capture) as stream:
+                torch.save(conv[ordinal, 0].clone(), stream)
         with (root / f"gdn-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
@@ -1498,7 +1509,8 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     marker = f"target-gdn{layer}-" + ("operands" if kind == "qkvz" else "out-operands")
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
-    focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == 49]
+    checkpoint = 53 if layer == 2 else 49
+    focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == checkpoint]
     if not focus:
         return
     import torch
@@ -1661,18 +1673,10 @@ def drain_gdn_operands(root):
             meta["stock_focal_only"] = True
         name = f"gdn{layer}-{kind}-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
         if kind == "ple-kv":
-            from os import O_CREAT, O_EXCL, O_WRONLY, open as open_fd
-
             name = name.replace("gdn1-ple-kv", "ple1-kv", 1)
-
-            def private_file(opener_path, flags):
-                return open_fd(opener_path, flags | O_CREAT | O_EXCL | O_WRONLY, 0o600)
-
-            with open(root / f"{name}.pt", "xb", opener=private_file) as stream:
-                torch.save(frame, stream)
-        else:
-            with (root / f"{name}.pt").open("xb") as stream:
-                torch.save(frame, stream)
+        opener = _open_private_capture if kind == "ple-kv" or layer == 2 else None
+        with open(root / f"{name}.pt", "xb", opener=opener) as stream:
+            torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:
             json.dump(meta, stream, sort_keys=True)
             stream.write("\n")

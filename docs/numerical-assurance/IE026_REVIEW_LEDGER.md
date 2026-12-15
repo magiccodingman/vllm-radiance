@@ -5716,3 +5716,30 @@ corrected grader validated the existing layer-2 capture without rerunning
 the model. The wrapper reached its deliberate diagnostic-only exit after
 drain. The original experimental endpoint passed health and terminal
 streaming, the research container exited, and the lease was verified free.
+
+The [layer-2 QKVZ and history capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn2-operands.json)
+`ie026-a12-gdn2-operands.l9dqg1ns` replayed all three frozen wires and
+on-wave token positions exactly. The six complete packed operands were
+authenticated against rank-local checkpoint weights and the live
+attention/QKV/Z fingerprints. The independent FP64/BF16 reference
+certified 24,576 focal words per rank. Both M8 placements differed from
+M4 by four QKV words per rank, with exact Z. Rank 0 stock M4 and M8 each
+differed from the reference by two QKV words at different coordinates.
+Rank 1 M4 matched the reference and both M8 placements differed by four.
+
+The eight state comparisons verified the actual contiguous read window
+[2,5) selected by three accepted tokens against the live entry receipts.
+Rank 0 had one different word at the newest retained history sample.
+Rank 1 had two at the middle sample and one at the newest. All other
+words in the six-sample slots matched. The raw frames remain private in
+ai-deploy scratch. The next native control should substitute QKV and
+the three history samples independently, then jointly, preserving
+peer slots and holding the recurrence entry fixed.
+
+The input seal was
+`276d3bb56e3f55df685ae222538b303f80c7d03d47c1ce34cfc66ada44f6cf49`
+and the independent report was
+`cd8ae28b18804fb69e83c9531fb90241b44c23e61556056c5f537fde6f484e8e`.
+The wrapper reached its deliberate diagnostic stop after drain. The
+experimental endpoint passed health and terminal streaming, the research
+container exited and the exclusive lease was independently released.

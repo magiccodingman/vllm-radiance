@@ -10,7 +10,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--layer", type=int, choices=(29, 30), default=29)
+    parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
     parser.add_argument("--projection", choices=("qkvz", "out"), default="qkvz")
     args = parser.parse_args()
     if args.projection == "out":
@@ -36,6 +36,11 @@ def main():
                 )
 '''
     digest = "4ee020e1cba8c5a237b8a2c40bdfec5c485c4955011cacef348fc6f67aa700be"
+    if args.layer == 2:
+        digest = "b2ede10b1525f02530740c3446abb20fa63f65cd370a9ad4b991b52c3b720b5b"
+        observer = observer.replace(".layers.29.", ".layers.2.").replace(
+            "capture_gdn29_operands", "capture_gdn_operands"
+        ).replace("                    hidden_states,", "                    2, hidden_states,")
     if args.layer == 30:
         digest = "310f8d75f5620b5e5f2d3ee70ebdeea9bacc1d418e1300d227f067ef50dd9b7c"
         observer = observer.replace(".layers.29.", ".layers.30.").replace(

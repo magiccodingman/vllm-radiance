@@ -21,7 +21,11 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or sha(weight) != meta["weight_sha256"]
             or list(weight.shape) != meta["weight_shape"]):
         raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
-    frame = torch.load(observer / f"{name}.pt", map_location="cpu", weights_only=True)
+    path = observer / f"{name}.pt"
+    if layer == 2 and (path.is_symlink() or path.stat().st_mode & 0o077
+                       or path.stat().st_size > 256 * 1024):
+        raise ValueError(f"invalid private packed verifier frame: {name}")
+    frame = torch.load(path, map_location="cpu", weights_only=True)
     focal_only = layer == 30
     if meta.get("focal_only", False) is not focal_only:
         raise ValueError(f"unexpected packed capture format: {name}")
@@ -35,14 +39,15 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
     trace = json.loads((observer / f"target-layer-{packet_name}").read_text())
     slot = trace["slot"]
     if (packet["rank"] != rank or packet["real_rows"] != rows
-            or packet["computed_tokens_host"][slot] != 49
+            or packet["computed_tokens_host"][slot] != (53 if layer == 2 else 49)
             or packet["query_starts"][slot:slot + 2] != [start, start + 4]
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
     focal_slice = slice(None) if focal_only else slice(start, start + 4)
     focal_input, focal_output = [frame[key][focal_slice] for key in ("input", "stock")]
     fingerprints = {f"layer{layer}.attention_input": [sha(row) for row in focal_input]}
-    fingerprints.update({f"gdn{layer}.{part}": [sha(row) for row in focal_output[:, section]]
+    prefix = "gdn" if layer == 2 else f"gdn{layer}"
+    fingerprints.update({f"{prefix}.{part}": [sha(row) for row in focal_output[:, section]]
                          for part, section in PARTS.items()})
     if any(trace["sites"][site] != hashes for site, hashes in fingerprints.items()):
         raise ValueError(f"raw operands disagree with existing frame fingerprints: {name}")
@@ -71,6 +76,7 @@ def compare(observer, checkpoint, rank, layer=29):
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
     return {
         "rank": rank,
+        **({"history": compare_history(observer, rank)} if layer == 2 else {}),
         "weight_sha256": sha(weight),
         "reference_sha256": sha(reference),
         "certified_words": sum(a["words"] for a in accounts),
@@ -91,11 +97,45 @@ def compare(observer, checkpoint, rank, layer=29):
     }
 
 
+def compare_history(observer, rank):
+    snapshot = {}
+    for path in sorted(observer.glob(f"gdn2-history-rank-{rank}-step-*.pt")):
+        if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 64 * 1024:
+            raise ValueError(f"invalid private GDN history: {path.name}")
+        suffix = path.stem.removeprefix("gdn2-history-")
+        state = json.loads((observer / f"gdn-{suffix}.json").read_text())
+        packet = json.loads((observer / f"packet-{suffix}.json").read_text())
+        slot, = state["owner_slots"]
+        receipt, = state["states"]
+        begin, end = receipt["history_window"]
+        full = torch.load(path, map_location="cpu", weights_only=True)
+        history = full[:, begin:end]
+        if (state["rank"] != rank or state["layer"] != 2 or state["focal_computed"] != 53
+                or packet["computed_tokens_host"][slot] != 53
+                or packet["query_starts"] != state["query_starts"]
+                or full.shape != (4096, 6) or full.dtype != torch.bfloat16
+                or end - begin != 3 or begin != receipt["accepted_tokens"] - 1
+                or not 0 <= begin < end <= full.shape[1] or sha(history) != receipt["convolution_sha256"]):
+            raise ValueError(f"invalid verifier state receipt: {path.name}")
+        snapshot[state["step"]] = (state["owners"], slot, begin, history, full)
+    if sorted((owners, slot) for owners, slot, *_ in snapshot.values()) != [(1, 0), (1, 0), (2, 0), (2, 1)]:
+        raise ValueError("incomplete layer-2 verifier history placements")
+    return [
+        {"mixed_step": m_step, "solo_step": s_step, "focal_slot": slot, "history_start": offset,
+         "history_delta_words": [differing(x.contiguous(), y.contiguous())
+                                 for x, y in zip(mixed.T, solo.T, strict=True)],
+         "full_slot_delta_words": differing(full, base)}
+        for m_step, (owners, slot, offset, mixed, full) in snapshot.items() if owners == 2
+        for s_step, (solo_owners, _, solo_offset, solo, base) in snapshot.items()
+        if solo_owners == 1 and offset == solo_offset
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--layer", type=int, choices=(29, 30), default=29)
+    parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps({rank: compare(args.observer, args.checkpoint, rank, args.layer)
