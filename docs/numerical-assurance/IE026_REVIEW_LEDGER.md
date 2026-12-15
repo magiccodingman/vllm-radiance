@@ -6774,3 +6774,18 @@ the layer exit and full verifier logits remain unequal. This
 isolates the inherited history as a separate causal question;
 a bounded native history substitution should preserve the stock
 path and compare its isolated downstream effect.
+
+The [layer-17 native history replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-history-replay.json)
+passed six authenticated placement fixtures across eight comparisons,
+including compact native stock-shadow parity and unchanged peer
+output and state. Replacing only the history window made convolution,
+recurrence, normalization, MLP output and the layer-17 block exit
+exact. Current packed inputs were already exact. Rank-local and
+reduced attention still differ, and the final verifier logits
+remain unequal. The [corrected-input output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-after-history-out.json)
+isolates two BF16 words on rank 0 and three on rank 1 with matched
+operands at both mixed placements and authenticates the live
+reduction. The checkpoint-derived output fixture is sealed.
+The native history replay is a causal diagnostic against the
+authenticated solo history; its result does not qualify a general
+history producer correction.
