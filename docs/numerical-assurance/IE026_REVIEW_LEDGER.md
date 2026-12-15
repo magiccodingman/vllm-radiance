@@ -7111,3 +7111,12 @@ attention return, MLP path, and block exit now match. Layer 23
 is first unequal in all eight comparisons. Raw final logits
 still differ. The next trace observes both HyperConnections
 and the QSA boundaries in the same bracket.
+
+The [layer-23 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer23-boundary.json)
+reproduced the frozen controls, block exits and carried replay
+receipts. The attention HyperConnection and its QSA input match
+across placements. The first observed unequal output is the
+raw QSA QKV projection on both ranks. The selector indices match.
+The first attempt reached the capture byte cap, and the retry
+retained the layer-23 details while limiting earlier captures
+to block exits and the preceding reduced attention output.
