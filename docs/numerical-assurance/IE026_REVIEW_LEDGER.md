@@ -6996,3 +6996,13 @@ Raw target logits are still unequal. The next boundary trace
 checks carried HC inputs as well as the layer-21 GDN and MLP
 path, since exact layer-20 block output alone does not establish
 that every tensor consumed by layer 21 is exact.
+
+The [layer-21 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-boundary.json)
+matched the decoder input, carried block, carried injection and
+attention input on every checkpoint-53 comparison. The GDN gate
+operand Z differed on both ranks with identical attention input.
+The recurrent output also differed on rank 0. The trace did not
+capture layer-21 QKV, A/B or convolution because the speculative
+route has a separate observer allowlist. The first attempt stopped
+at its capture byte cap in a control panel. The retry gated
+layer-21 capture to its marked panel and preserved the cap.
