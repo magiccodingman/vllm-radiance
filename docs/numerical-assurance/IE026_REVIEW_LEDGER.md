@@ -6761,3 +6761,16 @@ observed entry-history mismatch since the layer-14 post-reboot
 chain. The next discriminator must capture the authenticated history
 window and distinguish the current projection from inherited history
 before judging downstream parity.
+
+The [layer-17 packed replay and raw history grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-after-packed.json)
+from `ie026-a12-gdn17-packed-history.v7atkogj` passed frozen
+responses, positions and all eight exact replay and peer checks.
+The current packed QKV and Z now match throughout. The authenticated
+entry window still differs by exactly one BF16 word in its newest
+history column on each rank across all eight comparisons. The two
+older columns, recurrent entry and accepted-token count match.
+Convolution is now the first unequal live operation. Recurrence,
+the layer exit and full verifier logits remain unequal. This
+isolates the inherited history as a separate causal question;
+a bounded native history substitution should preserve the stock
+path and compare its isolated downstream effect.
