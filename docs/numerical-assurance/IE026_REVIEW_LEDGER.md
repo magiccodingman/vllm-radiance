@@ -5369,3 +5369,15 @@ Raw verifier logits still differed, narrowing the next trace to verifier
 row selection, LM-head dispatch and logits processing. Both frozen off
 responses and the preceding diagnostic on hash matched. Endpoint health,
 streaming and lease release passed.
+
+The [verifier hidden-state receipt](../../benchmarks/results/20261208-ie-026/qwen4-final-verifier-hidden-identity.json)
+cross-checked packet ownership and positions 49–52 against the existing
+verifier capture. The exact hidden tensor passed to logits computation
+matched across all eight rank/placement frames. Output logits formed two
+distinct hashes, one shared by all four M4 frames and one shared by all
+four M8 frames. The verifier tap is after optional masking and precedes
+rejection sampling. This rules out selecting different hidden values on
+the measured witness. The next live discriminator should capture the
+projection output before masking and separate rank-local vocabulary
+projection from gather or logits processing. The assessor now reports
+hidden equality explicitly.

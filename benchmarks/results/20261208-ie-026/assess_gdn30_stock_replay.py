@@ -246,6 +246,7 @@ def grade(baseline, trial):
              {"solo_step": control["step"],
               "layer30": [site for site in sites + extra_sites
                           if actual["sites"][site] != control["sites"][site]],
+              "verifier_hidden_exact": new_v["hashes"]["hidden"] == sv["hashes"]["hidden"],
               "raw_target_logits_exact": new_v["hashes"]["target_logits"] == sv["hashes"]["target_logits"],
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}
              for control, sv in solo[rank]
