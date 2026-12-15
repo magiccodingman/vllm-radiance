@@ -162,6 +162,8 @@ def grade(panel):
         canonical_sites.append("qsa11.q_gate.53")
     if (observer / "target-qsa11-out-canonical").is_file():
         canonical_sites.append("qsa11.out.53")
+    if (observer / "target-gdn12-qkvz-canonical").is_file():
+        canonical_sites.append("gdn12.qkvz.53")
     replay_receipts = {}
     for site in replay_sites + canonical_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):
