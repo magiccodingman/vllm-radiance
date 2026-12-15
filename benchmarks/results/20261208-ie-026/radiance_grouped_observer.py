@@ -1084,9 +1084,14 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     root = Path(directory)
     followup = (root / "target-decoder-followup").is_file()
+    gdn1 = (root / "target-gdn1-operations").is_file()
+    if site.startswith("gdn1.") and not gdn1:
+        return
     if followup:
         if (root / "target-decoder-followup-early").is_file():
-            if not site.startswith(("exit.00.", "exit.01.", "layer1.")):
+            early_sites = site.startswith(("exit.00.", "exit.01.", "layer1."))
+            gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
+            if not (early_sites or gdn_sites):
                 return
         elif not (site.startswith("exit.") and site.endswith(".block")):
             return

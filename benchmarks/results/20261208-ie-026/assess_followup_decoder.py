@@ -23,6 +23,10 @@ def grade(panel):
     gdn1 = (observer / "target-gdn1-followup").is_file()
     if gdn1:
         expected.update(f"layer1.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
+    if (observer / "target-gdn1-operations").is_file():
+        expected.update(f"gdn1.{site}" for site in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
+        ))
     for row in rows:
         rank, step = row["rank"], row["step"]
         suffix = f"rank-{rank}-step-{step:03}.json"

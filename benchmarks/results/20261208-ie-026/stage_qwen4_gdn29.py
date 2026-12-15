@@ -22,10 +22,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pinned", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--layer", type=int, choices=(29, 33), default=29)
+    parser.add_argument("--layer", type=int, choices=(1, 29, 33), default=29)
     args = parser.parse_args()
     layer = args.layer
     prior, gdn_digest, linear_digest = {
+        1: (33, "a3f9febe46418c8ef9944d4c18fb3292f7f151390b4ae441627ff6e49b307a13",
+            "72321a42b954eb7de448dee0b5293e34123facf38bbfdafd5a222a3171889d5f"),
         29: (28, "8612e2ced00313083e5a8b6c9dc9893f6201ecbadc73641b9f3789e96ad38d95",
              "82a9304f2bb2c3558d2644b0fef8d71590dc798c779a3a120dbf1bb01af7a8c3"),
         33: (30, "310f8d75f5620b5e5f2d3ee70ebdeea9bacc1d418e1300d227f067ef50dd9b7c",
