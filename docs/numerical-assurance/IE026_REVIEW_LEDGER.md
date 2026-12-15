@@ -5425,3 +5425,18 @@ request-wide parity. Comparison with the frozen request still found
 transaction-retry token IDs, text, logprobs and speculative counters
 different at both paired placements after the focal head replay.
 Endpoint health, streaming and lease release were verified.
+
+The [positional response evidence](../../benchmarks/results/20261208-ie-026/qwen4-position-wire-after-head-replay.json)
+from `ie026-a12-position-wire.3wCtLcKj` reproduced the preceding causal
+replay, including exact focal verifier logits, the same diagnostic on
+hash and both frozen off responses. In both paired placements the
+transaction-retry first differing returned token moved from zero-based
+query position 49 to 56. Its first reported chosen-token and top-logprob
+differences moved from 49 to 52. These are API output positions derived
+from the reported prompt token count. They do not establish that the
+row at 52 in the captured verifier packet supplied that returned score.
+The C# request kept identical tokens but differed in both logprob fields
+at 58–88 in both arms. The next discriminator is to associate accepted
+or replacement emissions with their precise verifier packet positions
+and retain a matched forced-history control at the first later failure.
+Both brackets drained, and endpoint health, streaming and lease release passed.
