@@ -5800,3 +5800,30 @@ packet snapshot. It preserves authentication before state mutation.
 The compact trial restored the experimental endpoint, verified terminal
 streaming and released the lease. No whole-model numerical pass is
 claimed from these stopped trials.
+
+The authenticated live layer-2 joint run
+`ie026-a12-gdn2-live-auth.dodcvf94` drained both panels and preserved
+both frozen off responses. The eight live verifier receipts proved
+stock-shadow focal fidelity, checked QKV and history readback, and
+preserved actual peer convolution output and state. Paired focal
+convolution, recurrence and normalized projection input matched their
+solo counterparts in all eight comparisons. Layer-2 exit block,
+residual and injection also matched. Its rank-local output projection
+and TP-reduced attention return still differed on the same normalized
+inputs. This supplies a direct next operation-family witness. The raw
+verifier hidden state and logits still differed in all eight comparisons.
+
+The diagnostic on response changed. Each paired focal stream had
+24 differing emitted token IDs and 28 differing position-score records
+out of 32 versus the preceding rejected response. The peer and both solo
+position records remained byte-identical. The wire change must stay
+visible in any subsequent assessment. This is a causal diagnostic result
+with an open end-to-end gate.
+
+The input seal was
+`98c2e90370c33905a76a8334b94ef45c87d661202cc956a79df2b2d3e48e38a6`
+and the independent grade was
+`8225902465c559cb647b8693fc226d7461532fb9eac5a01408713cc6e42c5aec`.
+The wrapper reached its deliberate diagnostic-only exit. The original
+experimental endpoint passed health and terminal streaming, the research
+container exited and the lease was verified free.
