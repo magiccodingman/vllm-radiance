@@ -7164,3 +7164,14 @@ two QKV words and one gate word differ from solo on rank 0,
 and three QKV words on rank 1, in each mixed placement. The
 guarded replay keeps the native history and records the
 downstream projection in the same bracket.
+
+The [layer-24 packed replay and output capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer24-packed-apply.json)
+passed all eight replay receipts. Native entry state,
+normalized rows, the attention return and the block exit
+match. Each rank-local output projection retains a two-word
+mixed-versus-solo difference. The live reduced result matches
+the independent reference sum in every placement, and it is
+exact across placements. The packed-only correction is
+sufficient for layer-24 block parity on this witness. Final
+raw logits still differ. A bounded block-exit sweep locates
+the next divergent block.
