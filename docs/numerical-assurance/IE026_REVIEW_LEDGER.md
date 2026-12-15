@@ -6605,3 +6605,15 @@ replay and unchanged peers at every placement. Exits 11 through 14
 remain exact. Layer 15 is the first unequal downstream block exit
 in all eight comparisons, with differences at exits 15–39 and the
 final verifier tensors. This localizes the next trace to layer 15.
+
+The [layer-15 QSA trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-boundary.json)
+from `ie026-a12-qsa15-boundary.5_8v9ghc` passed the frozen response
+and position checks and retained exact layer-14 replay inputs,
+outputs and peers. Across all eight comparisons, layer-15 block
+entry, attention input and the QSA projection input matched.
+The first measured difference was the stock packed QKV projection.
+Selected indices remained exact. The effective QKV, main query,
+attention output, MLP input, block exit and final verifier logits
+differed. This is a second full-attention-layer witness for the
+descriptor-scoped QSA projection investigation. The checked trace
+has not yet resolved which packed slices account for the difference.
