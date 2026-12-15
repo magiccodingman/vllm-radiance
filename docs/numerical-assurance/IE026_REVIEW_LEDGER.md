@@ -6336,3 +6336,12 @@ The stock local output tap still shows the original discrepancy. Both
 frozen control panels and probe-off positions passed. Final verifier hidden
 states and full target logits still differ. The trace ends at layer 10.
 Use a bounded later-exit sweep before selecting the next operation.
+
+The [late-exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits.json)
+from `ie026-a12-late-exits.lCBNUHnX` passed all three frozen response
+brackets and reproduced the prior combined panel's positions byte for
+byte. Layer 11 is the first divergent recorded block exit in all eight
+comparisons, with differences through layer 39 and unequal final
+verifier hidden states and full logits. The sweep confirms the frontier
+and does not identify layer 11's first differing operation. Carry the
+verified layer-10 replay into a layer-11 boundary trace.
