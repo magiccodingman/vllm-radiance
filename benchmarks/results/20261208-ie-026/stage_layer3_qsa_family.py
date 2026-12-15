@@ -155,12 +155,24 @@ def stage_layer11(raw, component):
     digests = {
         "decoder": "b1daed86fadd84d5270d51b79a9ec9658683bbddb0e5775619d8d4967380b5c6",
         "qsa": "8506c61f0e34e359ef34b907bc8a9c7cb89c1592f86c6467ff305a8db547545c",
+        "out-reference": "6cd74d155a21775334c33c8b537c570cd90949cd7e52d1e09f4991b9361e5819",
         "q-gate-reference": "d7d2bb57bdc20b202ab5ef6ce0acbdc3c3a2b4e0006aa71731514f25606e58f8",
         "linear": "cf25dca5314b99d27685ad0b456889b902031f2703fa1a8a8837eaa531ae5c3c",
     }
     if hashlib.sha256(raw).hexdigest() != digests[component]:
         raise ValueError("unexpected layer-11 verifier source")
     source = raw.decode()
+    if component == "out-reference":
+        anchor = '                capture_qsa_operands(11, input_parallel, self.weight, output_parallel, kind="out")\n'
+        hook = """                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa_output_reference
+
+                output_parallel = replay_qsa_output_reference(11, input_parallel, output_parallel)
+"""
+        if source.count(anchor) != 1:
+            raise ValueError("unexpected layer-11 output replay anchor")
+        source = source.replace(anchor, anchor + hook)
+        ast.parse(source)
+        return source
     if component == "q-gate-reference":
         anchor = '        observe_qsa("effective-qkv", qkv)\n'
         hook = """        if ".layers.11." in self.layer_name:
@@ -220,7 +232,7 @@ if __name__ == "__main__":
     parser.add_argument("--grouped-substitution", action="store_true")
     parser.add_argument("--checkpoint53-projection", choices=("qkv", "out", "out-reference"))
     parser.add_argument("--layer7-probe", choices=("decoder", "qsa", "linear"))
-    parser.add_argument("--layer11-probe", choices=("decoder", "qsa", "linear", "q-gate-reference"))
+    parser.add_argument("--layer11-probe", choices=("decoder", "qsa", "linear", "q-gate-reference", "out-reference"))
     args = parser.parse_args()
     if args.layer11_probe:
         staged = stage_layer11(args.source.read_bytes(), args.layer11_probe)

@@ -1689,9 +1689,13 @@ def replay_gdn2_output_reference(inputs, stock):
 
 
 def replay_qsa3_output_reference(inputs, stock):
+    return replay_qsa_output_reference(3, inputs, stock)
+
+
+def replay_qsa_output_reference(layer, inputs, stock):
     return _replay_checkpoint53_projection(
-        inputs, stock, marker_name="target-qsa3-out-canonical", fixture_name="qsa3-out-oracle.pt",
-        site="qsa3.out.53", output_width=2048,
+        inputs, stock, marker_name=f"target-qsa{layer}-out-canonical", fixture_name=f"qsa{layer}-out-oracle.pt",
+        site=f"qsa{layer}.out.53", output_width=2048,
     )
 
 
