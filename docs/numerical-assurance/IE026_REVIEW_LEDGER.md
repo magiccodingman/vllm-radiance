@@ -5360,3 +5360,12 @@ solo in all eight comparisons. The frozen off responses and prior diagnostic
 on hash remained exact. Raw verifier logits still differed. The final
 layer's residual and outgoing injection, final combine and norm, and LM
 head remain to be distinguished. Health, streaming and lease release passed.
+
+The [final mixer trace](../../benchmarks/results/20261208-ie-026/qwen4-final-mixer-frontier.json)
+`ie026-a12-final-mixer.23kuAZIu` preserved the full decoder replay and
+all peer rows. The outgoing layer-39 residual, block and injection and both
+final mixer outputs matched the solo controls in all eight comparisons.
+Raw verifier logits still differed, narrowing the next trace to verifier
+row selection, LM-head dispatch and logits processing. Both frozen off
+responses and the preceding diagnostic on hash matched. Endpoint health,
+streaming and lease release passed.
