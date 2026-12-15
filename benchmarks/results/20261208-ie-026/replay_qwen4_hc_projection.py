@@ -39,11 +39,11 @@ def load_activations(root, rank):
     return result
 
 
-def load_weight(model):
+def load_weight(model, *, layer=0, branch="mlp"):
     import torch
     from safetensors import safe_open
 
-    prefix = "model.language_model.layers.0.mlp_hyper_connection."
+    prefix = f"model.language_model.layers.{layer}.{branch}_hyper_connection."
     index = json.loads((model / "model.safetensors.index.json").read_bytes())["weight_map"]
     tensors = {}
     for suffix, rows in (("input_mix_weight_down.weight", 256), ("block_inject_weight.weight", 4)):

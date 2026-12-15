@@ -6220,3 +6220,18 @@ The raw target logits remain unequal at checkpoint 53. Both panels
 drained before the deliberate diagnostic exit, the original endpoint
 passed health and terminal streaming, and the exclusive lease was
 verified free.
+
+### Checkpoint 53 layer-8 attention HyperConnection packed reference
+
+The [packed projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc8-packed-reference.json)
+authenticates six private frames from guarded run `ie026-a12-hc8-packed.7hrwyvyc`.
+Both ranks and all three placements used identical focal BF16 operands and
+the same checkpoint-reconstructed 272 × 8192 packed weight. The independent
+CPU rounding certificate with integer spot checks agreed with stock M4 on
+every word. Each M8 placement differed by one low-rank word per rank.
+Injection and padding had zero differences against both M4 and the
+independent reference. The paired probe-off wires passed their frozen
+comparisons. The final diagnostic-on wave was deliberately retained without
+a serving acceptance claim. This establishes the packed low-rank numerical
+discrepancy at the measured checkpoint. Causal substitution, held-out
+qualification, and full-logit parity remain outstanding.

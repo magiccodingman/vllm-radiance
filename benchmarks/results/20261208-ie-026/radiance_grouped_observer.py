@@ -1558,12 +1558,16 @@ def capture_qsa_operands(layer, inputs, weight, output, *, kind):
     _capture_packed_operands("qsa", layer, inputs, weight, output, kind=kind)
 
 
+def capture_hc8_packed_down(inputs, weight, output):
+    _capture_packed_operands("hc", 8, inputs, weight, output, kind="down")
+
+
 def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     """Retain one sealed raw frame per solo/paired focal placement."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
-    if kind not in {"qkvz", "qkv", "out"}:
+    if kind not in {"qkvz", "qkv", "out", "down"}:
         raise ValueError(f"unknown packed operand capture: {kind}")
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
     if packet is None or not directory or not (Path(directory) / marker).is_file():
@@ -1584,7 +1588,7 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
             or inputs.shape != (rows, weight.shape[1])
             or output.shape != (rows, weight.shape[0])):
         raise ValueError(f"unexpected layer-{layer} {kind} operand layout")
-    stored_kind = f"qsa-{kind}" if family == "qsa" else kind
+    stored_kind = kind if family == "gdn" else f"{family}-{kind}"
     key = (layer, stored_kind, rows, start)
     if key in _GDN_OPERANDS:
         return
@@ -1886,9 +1890,11 @@ def drain_gdn_operands(root):
         name = f"gdn{layer}-{kind}-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
         if kind == "ple-kv":
             name = name.replace("gdn1-ple-kv", "ple1-kv", 1)
-        if kind.startswith("qsa-"):
-            name = name.replace(f"gdn{layer}-{kind}", f"qsa{layer}-{kind.removeprefix('qsa-')}", 1)
-        opener = _open_private_capture if kind == "ple-kv" or layer in (2, 5, 6, 8) or kind.startswith("qsa-") else None
+        if kind.startswith(("qsa-", "hc-")):
+            family, operation = kind.split("-", 1)
+            name = name.replace(f"gdn{layer}-{kind}", f"{family}{layer}-{operation}", 1)
+        private = kind == "ple-kv" or layer in (2, 5, 6, 8) or kind.startswith(("qsa-", "hc-"))
+        opener = _open_private_capture if private else None
         with open(root / f"{name}.pt", "xb", opener=opener) as stream:
             torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:

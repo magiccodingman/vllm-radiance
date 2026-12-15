@@ -44,7 +44,38 @@ def stage_layer8(raw):
     return text[:start] + body + text[end:]
 
 
+def stage_layer8_packed(raw):
+    if hashlib.sha256(raw).hexdigest() != "a84e0e4527d407e186bcb0f687b86ff3ca3b41df601ea0c079ecdcba43fbedf4":
+        raise ValueError("unexpected traced layer-8 HyperConnection source")
+    text = raw.decode()
+    start = text.index("    def combine_and_mix(")
+    end = text.index("    def combine(", start)
+    body = text[start:end]
+    anchor = "            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n"
+    if body.count(anchor) != 1:
+        raise ValueError("unexpected packed HyperConnection trace anchor")
+    hook = """            if trace_hc8:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_hc8_packed_down
+
+                capture_hc8_packed_down(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)
+"""
+    split = "            lowrank, injection, _ = down_and_injection.split(split_sizes, dim=-1)\n"
+    if body.count(split) != 1:
+        raise ValueError("unexpected HyperConnection injection split")
+    body = body.replace(anchor, anchor + hook).replace(
+        split, split + '            if trace_hc8:\n                observe_target_layer("attn_hc8.injection_out", injection)\n',
+    )
+    return text[:start] + body + text[end:]
+
+
 source, output = map(Path, sys.argv[1:3])
+if sys.argv[3:] == ["--layer8-packed"]:
+    staged = stage_layer8_packed(source.read_bytes())
+    compile(staged, str(output), "exec")
+    with output.open("x") as stream:
+        stream.write(staged)
+    raise SystemExit(0)
+
 if sys.argv[3:] == ["--layer8-attention"]:
     staged = stage_layer8(source.read_bytes())
     compile(staged, str(output), "exec")
