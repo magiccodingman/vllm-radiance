@@ -7033,3 +7033,11 @@ reduction matched an independent sum of stock rank outputs in
 all three geometries. The checkpoint-derived reference agrees
 across geometries on both ranks and after reduction. Its
 sealed replay tests the effect on the full block and raw logits.
+
+The [layer-21 output projection replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-output-apply.json)
+passed all eight guarded receipts and matched the independent
+rank-local and reduced output digests. The layer-21 attention
+return is now exact. The MLP input and block exit still differ
+in all comparisons, and raw logits still differ. The next
+trace checks the tensors fed into the MLP HyperConnection,
+then follows the combine, normalization and projection stages.
