@@ -155,11 +155,24 @@ def stage_layer11(raw, component):
     digests = {
         "decoder": "b1daed86fadd84d5270d51b79a9ec9658683bbddb0e5775619d8d4967380b5c6",
         "qsa": "8506c61f0e34e359ef34b907bc8a9c7cb89c1592f86c6467ff305a8db547545c",
+        "q-gate-reference": "d7d2bb57bdc20b202ab5ef6ce0acbdc3c3a2b4e0006aa71731514f25606e58f8",
         "linear": "cf25dca5314b99d27685ad0b456889b902031f2703fa1a8a8837eaa531ae5c3c",
     }
     if hashlib.sha256(raw).hexdigest() != digests[component]:
         raise ValueError("unexpected layer-11 verifier source")
     source = raw.decode()
+    if component == "q-gate-reference":
+        anchor = '        observe_qsa("effective-qkv", qkv)\n'
+        hook = """        if ".layers.11." in self.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa11_q_gate_reference
+
+            qkv = replay_qsa11_q_gate_reference(hidden_states, qkv)
+"""
+        if source.count(anchor) != 1:
+            raise ValueError("unexpected effective QSA QKV anchor")
+        source = source.replace(anchor, hook + anchor)
+        ast.parse(source)
+        return source
     if component == "decoder":
         snippets = [
             f'        if self.layer_idx == 10:\n            observe_target_layer("layer10.{site}", {value})\n'
@@ -207,7 +220,7 @@ if __name__ == "__main__":
     parser.add_argument("--grouped-substitution", action="store_true")
     parser.add_argument("--checkpoint53-projection", choices=("qkv", "out", "out-reference"))
     parser.add_argument("--layer7-probe", choices=("decoder", "qsa", "linear"))
-    parser.add_argument("--layer11-probe", choices=("decoder", "qsa", "linear"))
+    parser.add_argument("--layer11-probe", choices=("decoder", "qsa", "linear", "q-gate-reference"))
     args = parser.parse_args()
     if args.layer11_probe:
         staged = stage_layer11(args.source.read_bytes(), args.layer11_probe)

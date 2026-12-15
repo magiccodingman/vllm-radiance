@@ -1713,6 +1713,13 @@ def replay_gdn5_output_reference(inputs, stock):
     )
 
 
+def replay_qsa11_q_gate_reference(inputs, stock):
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-qsa11-q-gate-canonical", fixture_name="qsa11-q-gate-oracle.pt",
+        site="qsa11.q_gate.53", output_width=4608,
+    )
+
+
 def replay_gdn_output_reference(layer, inputs, stock):
     return _replay_checkpoint53_projection(
         inputs, stock, marker_name=f"target-gdn{layer}-out-canonical", fixture_name=f"gdn{layer}-out-oracle.pt",

@@ -176,7 +176,7 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
     return report
 
 
-def evaluate_qsa_qkv(archive, checkpoint, layer):
+def evaluate_qsa_qkv(archive, checkpoint, layer, *, fixture=None):
     from replay_qsa3_qkv import checkpoint_qkv
 
     prefix = "qsa" if layer == 3 else f"qsa{layer}"
@@ -221,6 +221,14 @@ def evaluate_qsa_qkv(archive, checkpoint, layer):
                 raise ValueError("QSA QKV focal input differs across geometries")
             exact = certify_tiled_fp64_bf16_projection(focal, weight)[0] if input_difference else solo_exact
             pieces = {"q_and_gate": slice(0, 4096), "k": slice(4096, 4352), "v": slice(4352, 4608)}
+            if fixture is not None:
+                if input_difference or any(differing(stock[:, 4096:], other[:, 4096:])
+                                           for other in (solo_stock, exact)):
+                    raise ValueError("QSA Q-and-gate replay requires exact K/V and identical inputs")
+                replacement = stock.clone()
+                replacement[:, :4096].copy_(exact[:, :4096])
+                fixture[(rank, rows, start)] = (focal.clone(), stock.clone(), replacement)
+
             reports.append({
                 "rows": rows, "focal_start": start,
                 **({"input_words_different_from_solo": input_difference} if layer == 7 else {}),
@@ -239,7 +247,21 @@ def main():
     parser.add_argument("--live-archive", type=Path)
     parser.add_argument("--layer", type=int, choices=(2, 3, 5, 6, 7, 8, 10, 11, 30), default=30)
     parser.add_argument("--write-verifier-fixture", type=Path)
+    parser.add_argument("--write-qsa-q-gate-fixture", type=Path)
     args = parser.parse_args()
+    if args.write_qsa_q_gate_fixture:
+        if not args.live_archive or args.layer != 11 or args.write_verifier_fixture:
+            parser.error("the Q-and-gate fixture requires the layer-11 live archive")
+        import os
+
+        torch.set_num_threads(2)
+        fixture = {}
+        result = evaluate_qsa_qkv(args.live_archive, args.checkpoint, 11, fixture=fixture)
+        fd = os.open(args.write_qsa_q_gate_fixture, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            torch.save(fixture, stream)
+        print(json.dumps(result, indent=2))
+        return
     if args.write_verifier_fixture and not (args.live_archive and args.layer in (2, 3, 5, 6, 7, 8, 10, 11)):
         parser.error("the sealed fixture requires a supported live verifier archive")
     fixture = {} if args.write_verifier_fixture else None
