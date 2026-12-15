@@ -5411,3 +5411,17 @@ captured position range, without qualifying a numerical implementation.
 An independent checkpoint-backed head reference and broader failing
 position coverage are still needed. Both frozen off responses matched.
 Endpoint health, streaming and lease release passed.
+
+The [independent vocabulary projection reference](../../benchmarks/results/20261208-ie-026/qwen4-lm-head-independent-reference.json)
+for `ie026-a12-head-operands.N73JnaQd` verified the captured inputs and
+stock outputs against the witness hashes, matched both runtime weight
+digests to the BF16 checkpoint shards at `3a6923b9`, and certified
+496,640 BF16 output words per rank. Both M8 placements differed from
+stock M4 by 170 and 188 words on ranks 0 and 1 respectively. Against
+correct rounding, M4 differed by 132 and 178 words, and M8 by 99 and 125.
+The successful causal stock replay and the certified invariant reference
+therefore have different numerical contracts. Neither establishes
+request-wide parity. Comparison with the frozen request still found
+transaction-retry token IDs, text, logprobs and speculative counters
+different at both paired placements after the focal head replay.
+Endpoint health, streaming and lease release were verified.
