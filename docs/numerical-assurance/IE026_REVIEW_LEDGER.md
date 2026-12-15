@@ -7146,3 +7146,12 @@ rank-local and reduced-output hashes. Layer 23's attention
 return, MLP and block exit now match. The first unequal block
 is layer 24 on both ranks in every comparison. Final target
 logits still differ.
+
+The [layer-24 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer24-boundary.json)
+preserved the prior block-exit and replay checks. The carried
+state and attention HyperConnection inputs match. The first
+observed mismatch is the GDN packed projection on both ranks
+with matching attention inputs. Rank 0 also differs in the
+gate operand, while rank 1 differs at the convolution and
+recurrent outputs. The next capture records the packed and
+output projections plus native GDN entry state in one bracket.

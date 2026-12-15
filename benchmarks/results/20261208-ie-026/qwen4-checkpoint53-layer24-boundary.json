@@ -1,0 +1,246 @@
+{
+  "run": "ie026-a12-layer24-boundary.p40__rxx",
+  "frozen_control": "ie026-a12-layer23-output-apply.rtmoxkk1",
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.qkv",
+        "gdn24.z",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.qkv",
+        "gdn24.z",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.qkv",
+        "gdn24.z",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.qkv",
+        "gdn24.z",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.conv",
+        "gdn24.normalized",
+        "gdn24.qkv",
+        "gdn24.recurrent",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.conv",
+        "gdn24.normalized",
+        "gdn24.qkv",
+        "gdn24.recurrent",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.conv",
+        "gdn24.normalized",
+        "gdn24.qkv",
+        "gdn24.recurrent",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.24.block",
+        "gdn24.conv",
+        "gdn24.normalized",
+        "gdn24.qkv",
+        "gdn24.recurrent",
+        "layer24.attention_result",
+        "layer24.mlp_hc_block_in",
+        "layer24.mlp_hc_down",
+        "layer24.mlp_hc_norm",
+        "layer24.mlp_hc_residual_out",
+        "layer24.mlp_hc_silu",
+        "layer24.mlp_hc_up",
+        "layer24.mlp_input",
+        "layer24.mlp_result"
+      ],
+      "first_different_block": "exit.24.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    }
+  ]
+}
