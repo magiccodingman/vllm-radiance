@@ -1013,6 +1013,7 @@ def drain_target_verifier(root, key):
 
 
 _TARGET_LM_HEAD = ContextVar("target_lm_head_observer", default=False)
+_LM_HEAD_WEIGHT = None
 
 
 def trace_target_logits(processor, head, hidden):
@@ -1033,9 +1034,18 @@ def trace_target_logits(processor, head, hidden):
         _TARGET_LM_HEAD.reset(token)
 
 
-def observe_local_target_logits(hidden, logits):
+def observe_local_target_logits(hidden, logits, weight):
+    global _LM_HEAD_WEIGHT
     if not _TARGET_LM_HEAD.get():
         return logits
+    directory = Path(_observer_directory())
+    if (directory / "target-lm-head-operands").is_file():
+        if weight.ndim != 2 or weight.shape != (logits.shape[1], hidden.shape[1]) or weight.dtype != hidden.dtype:
+            raise ValueError("unexpected vocabulary projection weight descriptor")
+        if _LM_HEAD_WEIGHT is not None and _LM_HEAD_WEIGHT.data_ptr() != weight.data_ptr():
+            raise ValueError("vocabulary projection weight changed within the panel")
+        _LM_HEAD_WEIGHT = weight.detach()
+        observe_target_layer("lm-head.hidden", hidden)
     observe_target_layer("lm-head.local", logits)
     return substitute_target_projection(
         hidden, logits, site="lm-head.local", rank=_ACTIVE_PACKET["rank"],
@@ -1188,7 +1198,18 @@ def observe_target_layer(site, tensor, *, owner_override=None):
 def drain_target_layers(root):
     import torch
 
+    if _LM_HEAD_WEIGHT is not None:
+        digest = hashlib.sha256()
+        for chunk in _LM_HEAD_WEIGHT.split(1024):
+            digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+        with (root / f"lm-head-weight-rank-{next(iter(_TARGET_LAYER_FRAMES.values()))[0]['rank']}.json").open("x") as f:
+            json.dump({"sha256": digest.hexdigest(), "shape": list(_LM_HEAD_WEIGHT.shape),
+                       "dtype": str(_LM_HEAD_WEIGHT.dtype)}, f)
     for record, values in _TARGET_LAYER_FRAMES.values():
+        if "lm-head.hidden" in values:
+            frame = {name: values[f"lm-head.{name}"].cpu() for name in ("hidden", "local")}
+            with (root / f"lm-head-rank-{record['rank']}-step-{record['step']:03}.pt").open("xb") as f:
+                torch.save(frame, f)
         record["sites"] = {
             name: [hashlib.sha256(row.contiguous().view(torch.uint8).numpy()).hexdigest()
                    for row in tensor.cpu()]
@@ -1669,7 +1690,7 @@ _PANEL_STATE = (
     "_TARGET_LAYER_FRAMES", "_TARGET_LAYER_BYTES", "_GDN_NORM_ARENA",
     "_TARGET_PROJECTION_REFERENCES", "_PROJECTION_REFERENCE_BYTES",
     "_FAMILY_PROJECTION_ROWS", "_GDN_NORM_FRAMES", "_GDN_NORM_BENCHMARK_FRAMES",
-    "_GDN_OPERANDS",
+    "_GDN_OPERANDS", "_LM_HEAD_WEIGHT",
 )
 _PANEL_INITIAL = {name: globals()[name].__class__ for name in _PANEL_STATE}
 
@@ -1779,6 +1800,11 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-lm-head-operands").is_file() and (
+        not (directory / "target-lm-head-frontier").is_file()
+        or (directory / "target-lm-head-replay").is_file()
+    ):
+        raise ValueError("LM-head operands require the unmodified pre-gather frontier")
     if (directory / "target-lm-head-replay").is_file() and not (
         directory / "target-lm-head-frontier"
     ).is_file():

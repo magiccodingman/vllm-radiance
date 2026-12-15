@@ -145,6 +145,8 @@ def grade(baseline, trial):
             )
         if (observer / "target-lm-head-frontier").is_file():
             extra_sites += ("lm-head.local",)
+        if (observer / "target-lm-head-operands").is_file():
+            extra_sites += ("lm-head.hidden",)
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
