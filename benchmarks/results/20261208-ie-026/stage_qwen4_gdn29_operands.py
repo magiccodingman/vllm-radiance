@@ -124,6 +124,9 @@ def stage_gdn_frontier(source, component, layer):
         10: (8, "unused",
              "fe5f6cf72683bf1194f0690565e88045bfd96cc06b701a754723c5ee6ea68fb2",
              "78550f52f135e7aea2e4e6f968cb634bd54afd187675f1eb12c8b57ad586b456"),
+        12: (10, "a8aa3fcaaa2a801dbda6ec468910a54dcde14f7fcd60b957e1cf34bfa1f573fe",
+             "9cdd1f54bdc6ce4a104bb2d3021c2fc23937ec7a5fa7f96762921896d5a0c785",
+             "61c5cdd31c36f84b0cc06505367e3f69537d4f7417ad424f4c678bf9f4e0196d"),
     }[layer]
     if component == "decoder":
         edits = []
@@ -150,7 +153,7 @@ def stage_gdn_frontier(source, component, layer):
         ))
     before = '        trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")\n'
     after = '        if trace_gdn_five:\n            observe_target_layer("gdn5.out_reduced", output)\n'
-    trace = {6: "trace_gdn_six", 8: "trace_gdn_eight", 10: "trace_gdn_ten"}[layer]
+    trace = {6: "trace_gdn_six", 8: "trace_gdn_eight", 10: "trace_gdn_ten", 12: "trace_gdn_twelve"}[layer]
     local = f"""        {trace} = self.prefix.endswith(".layers.{layer}.linear_attn.out_proj")
         if {trace}:
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands, observe_target_layer
@@ -179,7 +182,13 @@ def main():
     parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer10-boundaries", action="store_true")
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
+    parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear"))
     args = parser.parse_args()
+    if args.layer12_probe:
+        staged = stage_gdn_frontier(args.source, args.layer12_probe, 12)
+        with args.output.open("x") as stream:
+            stream.write(staged)
+        return
     if args.layer10_probe:
         if args.layer10_probe == "qkvz-reference":
             staged = stage_packed_reference(args.source, 10)

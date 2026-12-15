@@ -98,6 +98,16 @@ def grade(panel):
             "attention-result", "projection-input", "out_local", "out_reduced",
             "projection-output",
         ))
+    gdn12 = (observer / "target-gdn12-operands").is_file()
+    if gdn12:
+        expected = {site for site in expected if not site.startswith(("gdn10.", "layer10."))}
+        expected.update(("exit.11.block", "exit.12.block"))
+        expected.update(f"layer12.{site}" for site in (
+            "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+        ))
+        expected.update(f"gdn12.{site}" for site in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
+        ))
     replay = (observer / "target-gdn1-output-replay").is_file()
     hc1 = (observer / "target-hc1-followup-replay").is_file()
     replay_sites = ["gdn1.out.53"] if replay else []
@@ -190,7 +200,7 @@ def grade(panel):
                 row["output_replay"][site] = receipt
         state = None
         if gdn1 or gdn2 or frontier:
-            state_layer = 10 if gdn10 else frontier or (2 if gdn2 else 1)
+            state_layer = 12 if gdn12 else 10 if gdn10 else frontier or (2 if gdn2 else 1)
             receipt = read(observer / f"gdn-{suffix}")
             (state,) = receipt["states"]
             if (receipt["layer"] != state_layer or receipt["rank"] != rank or receipt["step"] != step
