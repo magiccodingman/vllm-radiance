@@ -7062,3 +7062,9 @@ weight and packed fields. Each mixed placement differs from both
 solo and the independent reference by one low-rank BF16 word on
 each rank. Solo, injection and padding match the rounded reference.
 The sealed live replay targets only the low-rank field before SiLU.
+
+The [layer-21 low-rank replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-hc-down-apply.json)
+passed all eight guarded receipts. The effective down result,
+SiLU, up projection, MLP input, MLP result and layer-21 block
+exit now match across placements. Layer 22 is the first unequal
+block on both ranks. Final raw logits remain unequal.
