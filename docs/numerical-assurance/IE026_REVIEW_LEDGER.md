@@ -6299,3 +6299,17 @@ diagnostic. Preserve those prior receipts and omit those duplicate
 operands and internal hashes from the next layer-10 capture. Keep the
 layer-8 replay and frozen output gates. The second capture has no
 admissible numerical result.
+
+The layer-10-only capture `ie026-a12-layer10-gdn-only.Rig6s27s` passed
+all frozen wires and positions under the original 16 MiB limit. The
+[GDN boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-gdn-boundaries.json)
+shows exact entry convolution and recurrent states and accepted counts.
+The [packed reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-qkvz.json)
+confirms identical inputs on both ranks. Rank 1 stock M4/M8 differs by
+two QKV words in each paired placement, while rank 0 stock is invariant
+and all Z slices are exact. The [output reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-out.json)
+confirms three rank-0 output word changes despite identical operands.
+Rank 1 has inherited drift at the output input. Both stock rank
+contributions reconstruct the live reduction. These results establish
+two local effects. Regrade rank 1 output operands after packed QKVZ
+replay before sealing a combined projection intervention.
