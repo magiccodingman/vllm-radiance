@@ -1391,7 +1391,7 @@ _TARGET_PROJECTION_REFERENCES = {}
 _PROJECTION_REFERENCE_BYTES = 0
 _FAMILY_PROJECTION_ROWS = []
 _CHECKPOINT53_PROJECTION_ROWS = []
-_CHECKPOINT53_PROJECTION_LIMIT = 128
+_CHECKPOINT53_PROJECTION_LIMIT = 144
 
 
 def substitute_target_projection(inputs, output, *, site, rank, marker, compact=False, focal_computed=49):

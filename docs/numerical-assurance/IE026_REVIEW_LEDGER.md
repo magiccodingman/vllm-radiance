@@ -6918,3 +6918,14 @@ comparisons and combined output in all eight. The
 binds all six placements and isolates one rank-0 BF16 word at
 each mixed placement on identical inputs. Rank 1 matches.
 The fixture is sealed for the causal replay.
+
+The [combined layer-19 replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-combined.json)
+from `ie026-a12-qsa19-combined.wiei_829` passed the frozen
+controls and authenticated HC, packed QKV, output projection,
+and shared gate/up receipts on both ranks. The preceding attempt
+hit the shared checkpoint-53 receipt guard before completion.
+The retry raised its bounded cap from 128 to 144 while retaining
+all individual geometry, operand and peer guards. Reduced
+attention, MLP result and the layer-19 block exit now match in
+all eight comparisons. The first unequal exit is layer 20 in
+every comparison. Final target logits remain unequal.
