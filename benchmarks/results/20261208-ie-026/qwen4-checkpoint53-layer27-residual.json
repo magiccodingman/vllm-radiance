@@ -1,0 +1,127 @@
+{
+  "run": "ie026-a12-upstream-residual.wqQyZMVc",
+  "frozen_control": "ie026-a12-layer28-boundary-clean.aRHLgbnI",
+  "sampled_buffer_drift": [
+    "rank-0-step-004.json",
+    "rank-0-step-007.json",
+    "rank-0-step-013.json",
+    "rank-0-step-022.json",
+    "rank-1-step-004.json",
+    "rank-1-step-007.json",
+    "rank-1-step-022.json"
+  ],
+  "comparisons": [
+    {
+      "rank": 0,
+      "solo_step": 4,
+      "mixed_step": 7,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 0,
+      "solo_step": 4,
+      "mixed_step": 13,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 0,
+      "solo_step": 22,
+      "mixed_step": 7,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 0,
+      "solo_step": 22,
+      "mixed_step": 13,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 1,
+      "solo_step": 4,
+      "mixed_step": 7,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 1,
+      "solo_step": 4,
+      "mixed_step": 13,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 1,
+      "solo_step": 22,
+      "mixed_step": 7,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    },
+    {
+      "rank": 1,
+      "solo_step": 22,
+      "mixed_step": 13,
+      "residual_exact": {
+        "layer28.upstream.exit.00.residual": true,
+        "layer28.upstream.exit.11.residual": true,
+        "layer28.upstream.exit.16.residual": true,
+        "layer28.upstream.exit.20.residual": true,
+        "layer28.upstream.exit.24.residual": true,
+        "layer28.upstream.exit.26.residual": true,
+        "layer28.upstream.exit.27.residual": false
+      }
+    }
+  ]
+}

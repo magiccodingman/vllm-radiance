@@ -7227,3 +7227,15 @@ injection checked at the same boundary. The diagnostic runner
 reported its expected-rejection mismatch because the final on wave
 completed. All waves drained and the retained data passed the
 independent boundary grader.
+
+The [upstream residual sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-residual.json)
+localized the first residual mismatch among the sampled exits to layer 27
+in all eight comparisons. Exits 0, 11, 16, 20, 24, and 26 match. The
+layer-27 residual exit equals the recorded input to layer 28 in each case.
+All nine response waves and the positional wire, scheduled inputs,
+common boundary fingerprints, and raw verifier arithmetic matched the
+frozen predecessor. Run-local owner identifiers were checked against
+each run's packet. Seven sampled-buffer digests changed while the
+emitted-token and accepted-wire digests matched. The historical A08
+witness had an exact layer-27 residual. Resolve the current discrepancy
+within layer 27 before attributing it to layer-28 GDN.
