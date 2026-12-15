@@ -6929,3 +6929,18 @@ all individual geometry, operand and peer guards. Reduced
 attention, MLP result and the layer-19 block exit now match in
 all eight comparisons. The first unequal exit is layer 20 in
 every comparison. Final target logits remain unequal.
+
+The [layer-20 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-boundary.json)
+passed frozen responses, positions and the carried replay checks.
+Layer-20 entry and packed projection inputs match, but the current
+QKV and carried convolution history differ in all eight comparisons.
+Recurrent entry state, recurrent output and accepted-token counts
+match. The [authenticated history and packed grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-qkvz.json)
+finds old-to-new history column differences of 2/1/2 words on
+rank 0 and 1/0/1 on rank 1, consistent across both placements and
+solo repetitions. A checkpoint-backed current packed fixture is
+sealed. The [output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-out.json)
+finds four rank-0 stock differences on identical operands;
+rank 1 has inherited operand drift. The next test should replay
+the current packed projection while retaining the raw native
+history, so the two effects can be measured independently.
