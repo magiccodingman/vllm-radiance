@@ -96,8 +96,39 @@ if __name__ == "__main__":
     parser.add_argument("--boundary-only", action="store_true")
     parser.add_argument("--grouped-verifier", action="store_true")
     parser.add_argument("--grouped-substitution", action="store_true")
+    parser.add_argument("--checkpoint53-projection", choices=("qkv", "out"))
     args = parser.parse_args()
     raw = args.source.read_bytes()
+    if args.checkpoint53_projection:
+        kind = args.checkpoint53_projection
+        digests = {
+            "qkv": "8634ca60f04cab87719912354b6e96c15aeafbd63a13a09054326e92b2068d87",
+            "out": "392baa476b35208f6ece2ef1cdf6e54223aa13627776508773505b881d76b7d1",
+        }
+        if hashlib.sha256(raw).hexdigest() != digests[kind]:
+            parser.error("unexpected QSA verifier projection source")
+        if kind == "qkv":
+            anchor = '        observe_qsa("raw-qkv", qkv)\n'
+            hook = """        if ".layers.3." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa3_operands
+
+            capture_qsa3_operands(hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
+"""
+        else:
+            anchor = '            observe_target_layer("qsa.out_local", output_parallel)\n'
+            hook = """            if bias_ is None and self.bias is None:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa3_operands
+
+                capture_qsa3_operands(input_parallel, self.weight, output_parallel, kind="out")
+"""
+        source = raw.decode()
+        if source.count(anchor) != 1:
+            raise ValueError("unexpected QSA verifier capture anchor")
+        result = source.replace(anchor, anchor + hook)
+        ast.parse(result)
+        with args.output.open("x") as stream:
+            stream.write(result)
+        raise SystemExit(0)
     if args.grouped_verifier and hashlib.sha256(raw).hexdigest() != (
         "d035b321ae01586d999b4e65b265560bf90d0c2c019383badc69385638ead928"
     ):

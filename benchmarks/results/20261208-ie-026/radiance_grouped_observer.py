@@ -1507,16 +1507,24 @@ def capture_gdn29_operands(inputs, weight, output):
 
 
 def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
+    _capture_packed_operands("gdn", layer, inputs, weight, output, kind=kind)
+
+
+def capture_qsa3_operands(inputs, weight, output, *, kind):
+    _capture_packed_operands("qsa", 3, inputs, weight, output, kind=kind)
+
+
+def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     """Retain one sealed raw frame per solo/paired focal placement."""
     global _PROJECTION_REFERENCE_BYTES
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
-    if kind not in {"qkvz", "out"}:
-        raise ValueError(f"unknown GDN operand capture: {kind}")
-    marker = f"target-gdn{layer}-" + ("operands" if kind == "qkvz" else "out-operands")
+    if kind not in {"qkvz", "qkv", "out"}:
+        raise ValueError(f"unknown packed operand capture: {kind}")
+    marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
-    checkpoint = 53 if layer == 2 else 49
+    checkpoint = 53 if layer == 2 or family == "qsa" else 49
     focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == checkpoint]
     if not focus:
         return
@@ -1532,7 +1540,8 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
             or inputs.shape != (rows, weight.shape[1])
             or output.shape != (rows, weight.shape[0])):
         raise ValueError(f"unexpected layer-{layer} {kind} operand layout")
-    key = (layer, kind, rows, start)
+    stored_kind = f"qsa-{kind}" if family == "qsa" else kind
+    key = (layer, stored_kind, rows, start)
     if key in _GDN_OPERANDS:
         return
     if layer == 30 and kind == "qkvz":
@@ -1803,12 +1812,14 @@ def drain_gdn_operands(root):
         meta["weight_shape"] = list(weight.shape)
         if layer == 30 and kind == "qkvz":
             meta["focal_only"] = True
-        if kind == "out":
+        if kind in {"out", "qsa-out"}:
             meta["stock_focal_only"] = True
         name = f"gdn{layer}-{kind}-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
         if kind == "ple-kv":
             name = name.replace("gdn1-ple-kv", "ple1-kv", 1)
-        opener = _open_private_capture if kind == "ple-kv" or layer == 2 else None
+        if kind.startswith("qsa-"):
+            name = name.replace(f"gdn{layer}-{kind}", f"qsa{layer}-{kind.removeprefix('qsa-')}", 1)
+        opener = _open_private_capture if kind == "ple-kv" or layer == 2 or kind.startswith("qsa-") else None
         with open(root / f"{name}.pt", "xb", opener=opener) as stream:
             torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:

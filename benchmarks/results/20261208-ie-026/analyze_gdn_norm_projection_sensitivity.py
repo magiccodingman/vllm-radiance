@@ -46,7 +46,8 @@ def fixture_panels(blob):
 
 def projection_weight(checkpoint, layer, rank):
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
-    key = f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
+    component = "self_attn.o_proj" if layer == 3 else "linear_attn.out_proj"
+    key = f"model.language_model.layers.{layer}.{component}.weight"
     with safe_open(checkpoint / index[key], framework="pt", device="cpu") as source:
         view = source.get_slice(key)
         if view.get_shape() != [2048, 4096]:
@@ -92,16 +93,17 @@ def evaluate(blob, checkpoint):
 def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
     panels = []
     collective = {}
-    prefix = "gdn" if layer == 2 else f"gdn{layer}"
+    prefix = {2: "gdn", 3: "qsa", 30: "gdn30"}[layer]
     for rank in (0, 1):
         weight = projection_weight(checkpoint, layer, rank)
         solo = None
         for rows, start in ((4, 0), (8, 0), (8, 4)):
-            stem = f"gdn{layer}-out-rank-{rank}-m{rows}-start{start}"
+            family = "qsa" if layer == 3 else "gdn"
+            stem = f"{family}{layer}-out-rank-{rank}-m{rows}-start{start}"
             meta = json.loads((archive / f"{stem}.json").read_text())
             frame_path = archive / f"{stem}.pt"
-            if layer == 2 and (frame_path.is_symlink() or frame_path.stat().st_mode & 0o077):
-                raise ValueError("layer-2 output projection frame must be private")
+            if layer in (2, 3) and (frame_path.is_symlink() or frame_path.stat().st_mode & 0o077):
+                raise ValueError("verifier output projection frame must be private")
             blob = frame_path.read_bytes()
             if len(blob) > 256 * 1024:
                 raise ValueError("live projection frame exceeds the bounded capture")
@@ -120,16 +122,17 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
             capture = archive / f"target-layer-rank-{rank}-step-{meta['step']:03}.json"
             record = json.loads(capture.read_text())
             sites = record["sites"]
-            if layer == 2:
+            if layer in (2, 3):
                 packet = json.loads((archive / f"packet-rank-{rank}-step-{meta['step']:03}.json").read_text())
                 slot = record["slot"]
                 if (packet["rank"] != rank or packet["real_rows"] != rows
                         or packet["computed_tokens_host"][slot] != 53
                         or packet["query_starts"][slot:slot + 2] != [start, start + 4]
                         or packet["owners"][slot] != record["owner"]):
-                    raise ValueError("layer-2 output capture changed its verifier placement")
+                    raise ValueError("output capture changed its verifier placement")
             focal = inputs[start:start + 4]
-            if ([sha(row) for row in focal] != sites[f"{prefix}.normalized"]
+            input_site = "qsa.projection-input" if layer == 3 else f"{prefix}.normalized"
+            if ([sha(row) for row in focal] != sites[input_site]
                     or [sha(row) for row in stock] != sites[f"{prefix}.out_local"]):
                 raise ValueError(f"operand payload differs from observer hashes for {stem}")
             if solo is None:
@@ -139,8 +142,8 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
                 raise ValueError(f"paired focal operands changed for {stem}")
             if fixture is not None:
                 fixture[(rank, rows, start)] = (focal.clone(), stock, exact)
-            if layer == 2:
-                collective.setdefault((rows, start), []).append((stock, exact, sites["gdn.out_reduced"]))
+            if layer in (2, 3):
+                collective.setdefault((rows, start), []).append((stock, exact, sites[f"{prefix}.out_reduced"]))
             panels.append({
                 "rank": rank, "rows": rows, "focal_start": start,
                 "weight_sha256": meta["weight_sha256"],
@@ -163,14 +166,69 @@ def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
                                "reference_sum_rows": [sha(row) for row in reference_sum],
                                "reference_sum_words_different_from_stock": differing(reference_sum, stock_sum)})
         report["collective"] = reductions
+    if layer == 3:
+        report["packed_qkv"] = evaluate_qsa3_qkv(archive, checkpoint)
     return report
+
+
+def evaluate_qsa3_qkv(archive, checkpoint):
+    from replay_qsa3_qkv import checkpoint_qkv
+
+    ranks = {}
+    for rank in (0, 1):
+        weight = checkpoint_qkv(checkpoint, rank)
+        weight_hash = sha(weight)
+        reports = []
+        solo_input = solo_stock = exact = None
+        for rows, start in ((4, 0), (8, 0), (8, 4)):
+            name = f"qsa3-qkv-rank-{rank}-m{rows}-start{start}"
+            path = archive / f"{name}.pt"
+            if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 256 * 1024:
+                raise ValueError("invalid private QSA QKV capture")
+            meta = json.loads((archive / f"{name}.json").read_text())
+            frame = torch.load(path, map_location="cpu", weights_only=True)
+            suffix = f"rank-{rank}-step-{meta['step']:03}.json"
+            packet = json.loads((archive / f"packet-{suffix}").read_text())
+            trace = json.loads((archive / f"target-layer-{suffix}").read_text())
+            slot = trace["slot"]
+            if (meta["weight_sha256"] != weight_hash or meta["weight_shape"] != list(weight.shape)
+                    or (meta["rank"], meta["rows"], meta["focal_start"]) != (rank, rows, start)
+                    or packet["computed_tokens_host"][slot] != 53
+                    or packet["owners"][slot] != trace["owner"]
+                    or packet["query_starts"][slot:slot + 2] != [start, start + 4]
+                    or packet["real_rows"] != rows or packet["rank"] != rank):
+                raise ValueError("QSA QKV frame failed checkpoint or placement authentication")
+            for field, width in (("input", 2048), ("stock", 4608)):
+                tensor = frame[field]
+                if (tensor.shape != (rows, width) or tensor.dtype != torch.bfloat16
+                        or sha(tensor) != meta[f"{field}_sha256"]):
+                    raise ValueError(f"QSA QKV frame has invalid {field} payload")
+            focal, stock = (frame[key][start:start + 4] for key in ("input", "stock"))
+            if ([sha(row) for row in focal] != trace["sites"]["qsa.input"]
+                    or [sha(row) for row in stock] != trace["sites"]["qsa.raw-qkv"]):
+                raise ValueError("QSA QKV frame differs from frozen observer fingerprints")
+            if solo_input is None:
+                solo_input, solo_stock = focal, stock
+                exact, proof = certify_tiled_fp64_bf16_projection(focal, weight)
+            if differing(focal, solo_input):
+                raise ValueError("QSA QKV focal input differs across geometries")
+            pieces = {"q_and_gate": slice(0, 4096), "k": slice(4096, 4352), "v": slice(4352, 4608)}
+            reports.append({
+                "rows": rows, "focal_start": start,
+                "stock_vs_solo": {key: differing(stock[:, sec], solo_stock[:, sec]) for key, sec in pieces.items()},
+                "stock_vs_reference": {key: differing(stock[:, sec], exact[:, sec]) for key, sec in pieces.items()},
+            })
+        ranks[str(rank)] = {"weight_sha256": weight_hash,
+                           "certified_words": sum(tile["words"] for tile in proof),
+                           "placements": reports}
+    return ranks
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--live-archive", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 30), default=30)
+    parser.add_argument("--layer", type=int, choices=(2, 3, 30), default=30)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
     if args.write_verifier_fixture and not (args.live_archive and args.layer == 2):

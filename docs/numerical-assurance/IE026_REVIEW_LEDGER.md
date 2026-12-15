@@ -5907,3 +5907,33 @@ and the independent grade was
 The original experimental endpoint passed health and terminal streaming
 after the intentional diagnostic exit. The research container exited and
 the exclusive lease was verified free.
+
+The [QSA projection reference panel](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa3-projection-reference.json)
+`ie026-a12-qsa3-projections.jx2tw93j` captured packed QKV and rank-local
+output operands for both ranks and all three verifier geometries in
+one resident run. Both projections reproduced the prior observer
+fingerprints. The checkpoint stack authenticated all twelve private
+frames and the two independent reference calculations. The three
+wires and on-wave token positions matched the prior diagnostic panel.
+
+At the packed QKV boundary, each mixed placement differed from solo
+by two Q/gate words on both ranks, plus one K and one V word on rank 1.
+Rank 0 stock solo was exact to the reference. Rank 1 differed by one
+Q/gate and one K word in solo and one Q/gate and one V word in mixed.
+The K/V differences warrant a separate carried-state check even though
+the current attention result matched.
+
+At the output projection, each mixed placement differed from solo
+by two local words on each rank. The sum of captured stock ranks
+reproduced the live collective exactly. The independently certified
+sum matched stock solo and differed by one BF16 word from both mixed
+placements. This supports guarded rank-local output substitution
+independently of a QKV producer experiment.
+
+The run seal was
+`f9b8fd47a43380b1a64bc654eb8403687d6eaadf7622916e7ce74bb2a9ec0e4f`
+and the offline grade was
+`95d82910f6d2212499bcd37e57051339327422cfd0e4cec7a8e0969ae00add4e`.
+Both panels drained and the original experimental endpoint passed
+health and terminal streaming after the deliberate diagnostic exit.
+The research container exited and the lease was verified free.
