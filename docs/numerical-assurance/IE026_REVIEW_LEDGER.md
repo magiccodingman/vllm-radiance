@@ -6617,3 +6617,15 @@ attention output, MLP input, block exit and final verifier logits
 differed. This is a second full-attention-layer witness for the
 descriptor-scoped QSA projection investigation. The checked trace
 has not yet resolved which packed slices account for the difference.
+
+The [layer-15 packed QKV grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-qkv-grade.json)
+from `ie026-a12-qsa15-operands.s2hnayz4` binds both rank-local
+checkpoint weights and six placement frames to live input and
+output fingerprints. Against stock solo, both mixed placements
+differ by four Q-and-gate words on rank 0 and two Q-and-gate words
+plus one K word on rank 1. V is exact. The independently certified
+reference also matches K and V at solo geometry and identifies
+one Q-and-gate difference in rank-1 stock solo. This witness needs
+a Q-and-gate plus K causal test under the approved canonical
+contract. The layer-11 Q-and-gate-only recipe leaves a measured
+rank-1 K discrepancy here.
