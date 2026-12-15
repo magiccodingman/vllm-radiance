@@ -7426,3 +7426,22 @@ does not establish a second independent projection defect. Block 30 and
 the raw target logits remain unequal. Both trials restored the experimental
 stream. The next causal test is the prepared packed reference on both
 arms while preserving stock peer rows and checking downstream stages.
+
+### Checkpoint 53 layer-30 prepared causal replay
+
+The [paired prepared replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer30-prepared-causal-pair.json)
+used the production checkpoint's rank-local weights and the prior CPU
+certificate. The packed intervention matched the independent reference on
+both ranks at M4 and M8 while preserving the mixed stock peer rows. The
+earlier frozen panel wires, final probe-off wire and positions, incoming
+state, and layer-29 block agreed with their controls. After intervention,
+the QKV, convolution, recurrence, Z, normalized states, reduced
+projection, and block-30 output matched across geometries. The rank-1
+local output projection still differed before reduction. Its difference
+does not survive the reduction on this draw.
+
+The full target logits still differed. This panel observed exits through
+layer 30. The remaining divergence requires a downstream exit sweep before
+another operation is selected. Both diagnostic runners stopped after the
+authenticated focal step and restored the experimental streaming
+endpoint. The endpoint was healthy and the exclusive lease was released.
