@@ -1564,6 +1564,59 @@ def capture_ple1_operands(inputs, weight, output):
     )
 
 
+def replay_ple1_reference(inputs, stock):
+    """Apply the sealed canonical K/V rows only to the authenticated eager witness."""
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory:
+        return stock
+    root = Path(directory)
+    marker = root / "target-ple1-canonical"
+    if not marker.is_file():
+        return stock
+    focus = [i for i, position in enumerate(packet["computed_tokens_host"]) if position == 53]
+    if not focus:
+        return stock
+
+    import io
+    import torch
+
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows, rank = packet["real_rows"], packet["rank"]
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or (rows, start, len(packet["owners"])) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
+            or stop - start != 4 or len(_FAMILY_PROJECTION_ROWS) >= 256
+            or inputs.shape != (rows, 2048) or stock.shape != (rows, 10240)
+            or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
+        raise ValueError("unexpected PLE canonical verifier geometry")
+    with (root / "ple1-oracle.pt").open("rb") as stream:
+        raw = stream.read(2 * 1024**2 + 1)
+    if len(raw) > 2 * 1024**2 or hashlib.sha256(raw).hexdigest() != marker.read_text().strip():
+        raise ValueError("PLE canonical verifier fixture failed its seal")
+    expected_in, expected_out, canonical = torch.load(
+        io.BytesIO(raw), map_location="cpu", weights_only=True
+    )[(rank, rows, start)]
+
+    def equal(left, right):
+        return (left.view(torch.int16) == right.view(torch.int16)).all(dim=1)
+
+    input_exact = equal(inputs[start:stop].cpu(), expected_in)
+    stock_exact = equal(stock[start:stop].cpu(), expected_out)
+    if not (input_exact.all() and stock_exact.all()):
+        raise ValueError("PLE canonical verifier operands or stock output changed")
+    result = stock.clone()
+    result[start:stop].copy_(canonical)
+    peer = slice(4 - start, 8 - start)
+    peer_exact = equal(result[peer], stock[peer]).cpu() if rows == 8 else torch.ones(4, dtype=torch.bool)
+    _FAMILY_PROJECTION_ROWS.append((
+        dict(rank=rank, step=packet["step"], slot=slot, owner=packet["owners"][slot],
+             site="ple1.kv.53", descriptor=[str(inputs.dtype), list(inputs.shape), list(stock.shape)]),
+        torch.stack((input_exact, stock_exact, equal(result[start:stop].cpu(), canonical), peer_exact)),
+    ))
+    return result
+
+
 def drain_gdn_operands(root):
     if not _GDN_OPERANDS:
         return

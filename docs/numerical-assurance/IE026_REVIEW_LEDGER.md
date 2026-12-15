@@ -5632,3 +5632,29 @@ It exited 0, verified endpoint health and streaming after restoration,
 and released the exclusive lease. Preserve the six exact stock results
 as negative controls for a guarded causal substitution of the independent
 reference at the PLE output boundary.
+
+The guarded canonical PLE intervention `ie026-a12-ple1-canonical.00yem_pb`
+substituted only the four checkpoint-53 rows, in both solo and both
+paired placements on each rank. It required exact authenticated input
+and stock bytes, verified the written canonical bytes, and compared
+native and substituted peer rows directly. All eight receipts passed.
+Both frozen off responses, the full diagnostic on response and all
+positional response records reproduced byte-for-byte. PLE internal
+boundaries, the residual after PLE, and the layer-1 exit residual,
+injection and block output matched in every paired-to-solo comparison.
+The only differing measured layer-1 site was the pre-substitution
+rank-local GDN projection. The existing GDN replay still restored its
+attention return. Hidden states and raw verifier logits differed in all
+eight comparisons. This establishes the local contribution and leaves
+later decoder stages and integrated correctness open.
+
+The sealed inputs were
+`69e7bb672e35e7f66006b2f1f94d980ec67a0b0b9ca1ac20dd270fed5a283cb7`;
+the independent guard and decoder grade in `reference/canonical-grade.json`
+was `566581f293304173241bbf9f79c9fc4c4eb23f6a3bf1b2d57b026f2bd8c9b221`.
+The wrapper reached its deliberate diagnostic-only stop after drain.
+The original endpoint passed health and terminal streaming after
+restoration, the research container exited, and the exclusive lease was
+independently reacquired and released. The next matched bracket should
+trace subsequent checkpoints and decoder exits with the same guarded
+intervention chain, retaining the raw-logit gate.

@@ -82,8 +82,9 @@ elif args.layer1_ple_operations:
     anchor = "        kv, _ = self.kv_proj(embeddings)\n"
     source = source.replace(anchor, anchor + (
         "        if watch_ple:\n"
-        "            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_ple1_operands\n"
+        "            from vllm.v1.worker.gpu.radiance_grouped_observer import (capture_ple1_operands, replay_ple1_reference)\n"
         "            capture_ple1_operands(embeddings, self.kv_proj.weight, kv)\n"
+        "            kv = replay_ple1_reference(embeddings, kv)\n"
     ))
 elif args.layer1_ple:
     before = "            if input_ids is None or query_start_loc is None or ngram_context is None:\n"

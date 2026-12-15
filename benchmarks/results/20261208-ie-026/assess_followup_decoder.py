@@ -45,8 +45,10 @@ def grade(panel):
         expected.update(f"ple1.{site}" for site in (
             "embedding", "key", "value", "gated", "conv_input",
         ))
+    canonical = (observer / "target-ple1-canonical").is_file()
+    canonical_site = "ple1.kv.53"
     replay_receipts = {}
-    for site in replay_sites:
+    for site in replay_sites + ([canonical_site] if canonical else []):
         for path in observer.glob(f"family-rank-*-{site}.json"):
             receipt = read(path)
             key = receipt["rank"], receipt["step"], site
@@ -63,6 +65,12 @@ def grade(panel):
                 or layer["owner"] != packet["owners"][row["slot"]] or sites.keys() != expected
                 or any(len(values) != 4 for values in sites.values())):
             raise ValueError("incomplete or misaligned follow-up decoder capture")
+        if canonical:
+            receipt = replay_receipts.pop((rank, step, canonical_site))
+            if (receipt["owner"] != layer["owner"] or receipt["slot"] != row["slot"]
+                    or not all(receipt[field] == [True] * 4
+                               for field in ("input_exact", "stock_exact", "replay_exact", "peer_exact"))):
+                raise ValueError("PLE canonical receipt failed operand, output or peer checks")
         if replay and row["owners"] == 2:
             row["output_replay"] = {}
             for site in replay_sites:
@@ -101,6 +109,11 @@ def grade(panel):
                         layer for layer in range(40)
                         if measured[f"exit.{layer:02d}.block"] != baseline[f"exit.{layer:02d}.block"]
                     ]}
+                if canonical:
+                    comparison["verifier_exact"] = {
+                        field: mixed["score_hashes"][field] == control["score_hashes"][field]
+                        for field in ("hidden", "target_logits")
+                    }
                 if gdn1:
                     comparison["entry_state_exact"] = {
                         field: mixed_state[field] == solo_state[field]

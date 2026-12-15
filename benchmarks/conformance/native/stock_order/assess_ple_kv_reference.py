@@ -75,7 +75,7 @@ def tensor_digest(tensor):
     return sha256(tensor.contiguous().view(torch.uint8).numpy()).hexdigest()
 
 
-def assess_verifier(panel, frozen, model):
+def assess_verifier(panel, frozen, model, *, fixture=None):
     """Certify the captured checkpoint-53 PLE decode geometries."""
     waves = ("off-before", "on", "off-after")
     if any((panel / f"{wave}.json").read_bytes() != (frozen / f"{wave}.json").read_bytes()
@@ -133,8 +133,10 @@ def assess_verifier(panel, frozen, model):
         if any(tensor_digest(value) != tensor_digest(solo) for value in inputs.values()):
             raise ValueError("focal verifier embedding bytes do not match")
         result[str(rank)] = {}
+        reference_pieces = []
         for piece, weight in weights.items():
             oracle, certs = certify_tiled_fp64_bf16_projection(solo, weight)
+            reference_pieces.append(oracle)
             stock = {label: arms[piece] for label, arms in outputs.items()}
             result[str(rank)][piece] = dict(
                 compared_words=oracle.numel(),
@@ -143,6 +145,13 @@ def assess_verifier(panel, frozen, model):
                 stock_vs_reference={label: indices(value, oracle) for label, value in stock.items()},
                 reference_sha256=tensor_digest(oracle),
             )
+        if fixture is not None:
+            canonical = torch.cat(reference_pieces, dim=-1)
+            for rows, start in placements:
+                label = f"M{rows}@{start}"
+                fixture[(rank, rows, start)] = (
+                    inputs[label].clone(), torch.cat(list(outputs[label].values()), dim=-1), canonical,
+                )
     return {"checkpoint": 53, "weight_sha256": weight_digest, "ranks": result}
 
 
@@ -151,7 +160,17 @@ if __name__ == "__main__":
     parser.add_argument("capture_dir", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--frozen-verifier-panel", type=Path)
+    parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
-    result = (assess_verifier(args.capture_dir, args.frozen_verifier_panel, args.checkpoint)
+    if args.write_verifier_fixture and not args.frozen_verifier_panel:
+        parser.error("the fixture requires a frozen verifier panel")
+    fixture = {} if args.write_verifier_fixture else None
+    result = (assess_verifier(args.capture_dir, args.frozen_verifier_panel, args.checkpoint, fixture=fixture)
               if args.frozen_verifier_panel else assess(args.capture_dir, args.checkpoint))
+    if fixture is not None:
+        import os
+
+        fd = os.open(args.write_verifier_fixture, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            torch.save(fixture, stream)
     print(json.dumps(result, indent=2))
