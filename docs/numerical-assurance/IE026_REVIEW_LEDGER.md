@@ -6503,3 +6503,11 @@ is unnecessary to localize the next decoder divergence at this witness.
 Preserve the local evidence for family qualification. Full target logits
 and final verifier hidden states remain unequal. Sweep later exits under
 the packed replay and retain the checkpoint-49 norm control.
+
+The [post-layer-13 exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits-after13.json)
+from `ie026-a12-late-exits-after13.uBtjMeDQ` passed all frozen
+response and token-position checks under the exit-only budget. Layer
+13 matches in all eight comparisons. Layer 14, another GDN layer,
+is the first unequal block exit in all eight. Exits 14–39 and the
+final verifier tensors still differ. The result preserves local
+layer-13 discrepancies separately for operation-family qualification.
