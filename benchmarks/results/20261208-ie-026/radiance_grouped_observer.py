@@ -1031,6 +1031,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         boundary = site in {"layer30.attention_result", "layer31.attention_result"}
         if (root / "target-layer39-boundary").is_file():
             boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
+            if (root / "target-hc39-frontier").is_file():
+                boundary = boundary or site.startswith("hc39.")
         elif gdn33:
             boundary = boundary or site in {"layer33.attention_input", "layer33.attention_result"}
             boundary = boundary or (site.startswith("gdn33.") and site != "gdn33.out_reduced")

@@ -1,9 +1,14 @@
 """Capture layer-22 attention HyperConnection stages in the pinned verifier."""
+import argparse
 import hashlib
-import sys
 from pathlib import Path
 
-source, output = map(Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("source", type=Path)
+parser.add_argument("output", type=Path)
+parser.add_argument("--layer", type=int, choices=(22, 39), default=22)
+args = parser.parse_args()
+source, output = args.source, args.output
 raw = source.read_bytes()
 if hashlib.sha256(raw).hexdigest() != "31c129a2c8ebf6a717aff669e99f4a966e5c7d732fa10a2e1cf789f8ef9039f4":
     raise SystemExit("unexpected HyperConnection replay source")
@@ -35,6 +40,10 @@ for anchor, inserted in (
 ):
     if anchor not in body:
         raise SystemExit(f"missing HyperConnection trace anchor {anchor!r}")
+    if args.layer == 39:
+        inserted = inserted.replace("hc22", "hc39").replace(
+            ".layers.22.attn_hyper_connection.", ".layers.39.mlp_hyper_connection."
+        )
     body = body.replace(anchor, inserted + anchor, 1)
 
 code = code[:start] + body + code[end:]

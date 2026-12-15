@@ -130,6 +130,10 @@ def grade(baseline, trial):
             extra_sites = ("layer31.attention_result", "exit.39.block") + tuple(
                 f"exit.38.{site}" for site in ("residual", "block", "injection")
             ) + tuple(f"layer39.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
+        if (observer / "target-hc39-frontier").is_file():
+            extra_sites += tuple(f"hc39.{site}" for site in (
+                "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
+            ))
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
