@@ -1124,6 +1124,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             return
     layer10_boundaries = (root / "target-layer10-boundaries").is_file()
     gdn10_operands = (root / "target-gdn10-operands").is_file()
+    if gdn10_operands and site.startswith(("gdn8.", "layer8.")):
+        return
     if ((site.startswith("layer10.") and not layer10_boundaries)
             or (site.startswith("gdn10.") and not gdn10_operands)):
         return

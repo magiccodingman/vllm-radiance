@@ -6290,3 +6290,12 @@ reported the cap violation and serving returned HTTP 500. No numerical
 result is admissible from that attempt. The layer-10 taps now require
 their respective panel markers before using any capture storage. The
 capture cap and frozen controls remain in force.
+
+The second capture, `ie026-a12-layer10-gdn-scoped.F1mnFizR`, passed and
+drained both frozen control panels. The measured panel still exceeded
+16 MiB at rank 1 step 22 at the layer-10 reduced output. Its staging
+had inherited layer-8 raw and internal capture markers from the prior
+diagnostic. Preserve those prior receipts and omit those duplicate
+operands and internal hashes from the next layer-10 capture. Keep the
+layer-8 replay and frozen output gates. The second capture has no
+admissible numerical result.

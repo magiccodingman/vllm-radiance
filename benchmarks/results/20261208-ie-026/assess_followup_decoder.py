@@ -83,6 +83,7 @@ def grade(panel):
         ))
     gdn10 = (observer / "target-gdn10-operands").is_file()
     if gdn10:
+        expected = {site for site in expected if not site.startswith(("gdn8.", "layer8."))}
         expected.update(f"gdn10.{site}" for site in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))
