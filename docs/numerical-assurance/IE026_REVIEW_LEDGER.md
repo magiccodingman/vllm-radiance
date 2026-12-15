@@ -6789,3 +6789,13 @@ reduction. The checkpoint-derived output fixture is sealed.
 The native history replay is a causal diagnostic against the
 authenticated solo history; its result does not qualify a general
 history producer correction.
+
+The [layer-17 output replay and downstream sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-out-tail.json)
+from `ie026-a12-gdn17-out-tail.jjtrdh40` passed frozen response,
+position and verifier packet checks and retained the authenticated
+current input, history and output-projection substitutions on
+both ranks. Reduced attention and all measured layer-17 boundaries
+after substitution agree. Layer 18 is the first unequal exit in
+all eight comparisons. The full verifier logits remain unequal.
+The captured entry history still records native pre-substitution
+drift as intended.
