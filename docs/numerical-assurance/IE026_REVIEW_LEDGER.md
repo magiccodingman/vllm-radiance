@@ -7410,3 +7410,19 @@ input had a reserved receipt suffix. The corrected fixture layout
 passed all control waves preceding the one-step receipts.
 Layer-30 post-correction operands require fresh capture before
 reusing any projection reference for the integrated witness.
+
+### Checkpoint 53 layer-30 paired frontier
+
+The [paired layer-30 receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer30-paired-frontier.json)
+shows identical attention inputs, incoming convolution and recurrent state,
+history windows, and acceptance metadata on both ranks. The packed QKVZ
+projection is the first differing operation with identical focal operands
+and weight fingerprints. Across its four sections, stock solo and mixed
+differ at two BF16 words on rank 0 and five on rank 1. Both arms differ
+from the independent CPU reference. Rank 1 differences propagate through
+convolution, recurrence, and normalization before the output projection.
+That projection has unequal operands on rank 1, so its output difference
+does not establish a second independent projection defect. Block 30 and
+the raw target logits remain unequal. Both trials restored the experimental
+stream. The next causal test is the prepared packed reference on both
+arms while preserving stock peer rows and checking downstream stages.
