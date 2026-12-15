@@ -5388,3 +5388,13 @@ second full-vocabulary tensor. No comparison was graded. The follow-up
 captures only the rank-local pre-gather output and uses the existing
 verifier receipt for the post-mask comparison. Endpoint health, streaming
 and lease release passed after the diagnostic exited.
+
+The [bounded LM-head trace](../../benchmarks/results/20261208-ie-026/qwen4-lm-head-local-frontier.json)
+`ie026-a12-head-local.0HwvlzQb` found rank-local vocabulary projection
+outputs different in all eight comparisons, despite identical selected
+hidden tensors. The tap is immediately after the head projection, before
+vocabulary gather, scaling, masking or sampling. The strict verifier
+still differed and the previous diagnostic wire hash and both frozen
+off responses matched. Both brackets drained. Endpoint health, streaming
+and lease release passed. The next test is a guarded causal head replay
+with an independent arithmetic reference for the measured head descriptor.
