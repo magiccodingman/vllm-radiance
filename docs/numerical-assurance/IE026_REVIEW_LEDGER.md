@@ -6629,3 +6629,17 @@ one Q-and-gate difference in rank-1 stock solo. This witness needs
 a Q-and-gate plus K causal test under the approved canonical
 contract. The layer-11 Q-and-gate-only recipe leaves a measured
 rank-1 K discrepancy here.
+
+The [layer-15 Q-and-gate plus K replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-after-qk-gate.json)
+from `ie026-a12-qsa15-qk-gate.0do2kqpw` passed the frozen wires and
+positions along with the live input, stock-output, replay and peer
+checks. The privately staged fixture SHA-256 was
+`db335b341da3ad6d7aed33fa495f74dec9b2f660f296b80666a7fd627b178693`.
+The effective QKV, selected indices, main query, attention result
+before the output projection, output-projection input and MLP input
+were exact across all eight comparisons. Rank-local output projection
+and its reduction still differed, as did the MLP result, block exit
+and full target logits. The output projection is the next independently
+observable mismatch on matched operands. The MLP result on matched
+MLP input also merits independent tracing, before assuming that
+repairing the attention output suffices.
