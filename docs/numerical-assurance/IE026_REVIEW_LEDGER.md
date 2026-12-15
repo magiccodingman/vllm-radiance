@@ -6745,3 +6745,19 @@ comparisons. The measured rank-local GDN output difference still
 cancels in the live reduction. Layer 17 is the first unequal block
 exit in all eight comparisons. The final hidden state and full
 target logits remain unequal throughout.
+
+The [layer-17 GDN trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-boundary.json)
+from `ie026-a12-gdn17-boundary.z467gus0` passed the frozen controls.
+The decoder and attention inputs match, but GDN convolution entry
+history differs on both ranks in all eight comparisons. Recurrent
+entry state and accepted-token counts match. Current packed
+projection also differs, in QKV on one rank and Z on the other.
+The [packed grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-qkvz.json)
+certifies the current projection replay independently. Both output
+projection ranks have unequal operands, so the
+[output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn17-out.json)
+does not establish independent output drift. This is the first
+observed entry-history mismatch since the layer-14 post-reboot
+chain. The next discriminator must capture the authenticated history
+window and distinguish the current projection from inherited history
+before judging downstream parity.

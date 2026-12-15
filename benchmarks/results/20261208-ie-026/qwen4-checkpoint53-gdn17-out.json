@@ -1,0 +1,149 @@
+{
+  "activation_origin_layer": 17,
+  "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "panels": [
+    {
+      "rank": 0,
+      "rows": 4,
+      "focal_start": 0,
+      "weight_sha256": "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 1,
+      "stock_words_different_from_solo": 0,
+      "reference_rows_sha256": [
+        "ff2d911b90575dee53e159eaff6bce46a328afa1c49493918ed3ebfe6e41680a",
+        "acde121a66d59c3c88e707a0d042cc72ced74e1945ae968c775fd3011cd99dd7",
+        "5be90e5e8dc5c00d1ecace003a3dd48562af378117f18fe2840d205d93cc7d99",
+        "e1259d5e28c31cf07f18e90c7cca6fcf1b33875a64a1b3890fdd34f5911d37e5"
+      ],
+      "focal_matches_solo": true,
+      "reference_words_different_from_solo": 0
+    },
+    {
+      "rank": 0,
+      "rows": 8,
+      "focal_start": 0,
+      "weight_sha256": "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 3,
+      "stock_words_different_from_solo": 476,
+      "reference_rows_sha256": [
+        "ff2d911b90575dee53e159eaff6bce46a328afa1c49493918ed3ebfe6e41680a",
+        "acde121a66d59c3c88e707a0d042cc72ced74e1945ae968c775fd3011cd99dd7",
+        "ac0260713aeeaa1afb85ee0cf5ff1d90c25f862248ceb61da8aa42a1636ae5d6",
+        "e1259d5e28c31cf07f18e90c7cca6fcf1b33875a64a1b3890fdd34f5911d37e5"
+      ],
+      "focal_matches_solo": false,
+      "reference_words_different_from_solo": 472
+    },
+    {
+      "rank": 0,
+      "rows": 8,
+      "focal_start": 4,
+      "weight_sha256": "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 3,
+      "stock_words_different_from_solo": 476,
+      "reference_rows_sha256": [
+        "ff2d911b90575dee53e159eaff6bce46a328afa1c49493918ed3ebfe6e41680a",
+        "acde121a66d59c3c88e707a0d042cc72ced74e1945ae968c775fd3011cd99dd7",
+        "ac0260713aeeaa1afb85ee0cf5ff1d90c25f862248ceb61da8aa42a1636ae5d6",
+        "e1259d5e28c31cf07f18e90c7cca6fcf1b33875a64a1b3890fdd34f5911d37e5"
+      ],
+      "focal_matches_solo": false,
+      "reference_words_different_from_solo": 472
+    },
+    {
+      "rank": 1,
+      "rows": 4,
+      "focal_start": 0,
+      "weight_sha256": "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 0,
+      "stock_words_different_from_solo": 0,
+      "reference_rows_sha256": [
+        "8628b324b9ae7019c933c1338799050d074898b1cef1054f5793de1efbbe1679",
+        "edaaef19f1c908df4eb0d1d20286ede27c6d649d2ecb42b6c03256b4ee5e296f",
+        "79de2152367bc3c5c01b9b446c84f2e01ebd9bb8c5301582dbd1c4135d99dafc",
+        "b43284ddfa189532302a729768b272c5364e84cd1e8603e1c3c7370fdae08401"
+      ],
+      "focal_matches_solo": true,
+      "reference_words_different_from_solo": 0
+    },
+    {
+      "rank": 1,
+      "rows": 8,
+      "focal_start": 0,
+      "weight_sha256": "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 4,
+      "stock_words_different_from_solo": 73,
+      "reference_rows_sha256": [
+        "8628b324b9ae7019c933c1338799050d074898b1cef1054f5793de1efbbe1679",
+        "edaaef19f1c908df4eb0d1d20286ede27c6d649d2ecb42b6c03256b4ee5e296f",
+        "79de2152367bc3c5c01b9b446c84f2e01ebd9bb8c5301582dbd1c4135d99dafc",
+        "aef4f87d49c79a1bbf570a989dcb43b20a2567fb0767d56a53b83ca3b9cdf36e"
+      ],
+      "focal_matches_solo": false,
+      "reference_words_different_from_solo": 69
+    },
+    {
+      "rank": 1,
+      "rows": 8,
+      "focal_start": 4,
+      "weight_sha256": "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec",
+      "certified_words": 8192,
+      "exact_words_different_from_stock": 4,
+      "stock_words_different_from_solo": 73,
+      "reference_rows_sha256": [
+        "8628b324b9ae7019c933c1338799050d074898b1cef1054f5793de1efbbe1679",
+        "edaaef19f1c908df4eb0d1d20286ede27c6d649d2ecb42b6c03256b4ee5e296f",
+        "79de2152367bc3c5c01b9b446c84f2e01ebd9bb8c5301582dbd1c4135d99dafc",
+        "aef4f87d49c79a1bbf570a989dcb43b20a2567fb0767d56a53b83ca3b9cdf36e"
+      ],
+      "focal_matches_solo": false,
+      "reference_words_different_from_solo": 69
+    }
+  ],
+  "collective": [
+    {
+      "rows": 4,
+      "focal_start": 0,
+      "stock_sum_exact": true,
+      "reference_sum_sha256": "274ebd440a0e992ad1eda35e89118db93ce1d2dbd37c206be3158465f7b4969b",
+      "reference_sum_rows": [
+        "be30249b13bfc7377dd1e5d9fc07ebc42ebcbcf195bd37544c5517066b212938",
+        "fed1106f27e93ab3fe00289cfa7baf5b6cf2a8f050560cc316c50e8d18ac110f",
+        "af333460379b90e239970cbcb4bffa01fcb01f70feb321e1b8f382ec2355ee18",
+        "90d6da8f571a2bbbc4cc61518e3b0d803059d9bbc3a9e029dcf56f4a93189814"
+      ],
+      "reference_sum_words_different_from_stock": 1
+    },
+    {
+      "rows": 8,
+      "focal_start": 0,
+      "stock_sum_exact": true,
+      "reference_sum_sha256": "b2f146a125ec875c5f1fdaf1989416e5d0944bdb3392f3f5dfd8672d909bc523",
+      "reference_sum_rows": [
+        "be30249b13bfc7377dd1e5d9fc07ebc42ebcbcf195bd37544c5517066b212938",
+        "fed1106f27e93ab3fe00289cfa7baf5b6cf2a8f050560cc316c50e8d18ac110f",
+        "584e0a9fe42a866b325ab85cdf4321def373390194716df1d4402c06a95eecd1",
+        "bb241c3c86fa201bf9895fa61abd84a91ec628e906ea158d799ca085af8e44f4"
+      ],
+      "reference_sum_words_different_from_stock": 1
+    },
+    {
+      "rows": 8,
+      "focal_start": 4,
+      "stock_sum_exact": true,
+      "reference_sum_sha256": "b2f146a125ec875c5f1fdaf1989416e5d0944bdb3392f3f5dfd8672d909bc523",
+      "reference_sum_rows": [
+        "be30249b13bfc7377dd1e5d9fc07ebc42ebcbcf195bd37544c5517066b212938",
+        "fed1106f27e93ab3fe00289cfa7baf5b6cf2a8f050560cc316c50e8d18ac110f",
+        "584e0a9fe42a866b325ab85cdf4321def373390194716df1d4402c06a95eecd1",
+        "bb241c3c86fa201bf9895fa61abd84a91ec628e906ea158d799ca085af8e44f4"
+      ],
+      "reference_sum_words_different_from_stock": 1
+    }
+  ]
+}
