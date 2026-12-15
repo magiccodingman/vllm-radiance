@@ -7,12 +7,17 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("--layer", type=int, choices=(1, 22, 39), default=22)
+parser.add_argument("--attention", action="store_true")
 args = parser.parse_args()
+if args.attention and args.layer != 1:
+    parser.error("the additional attention tap is pinned to layer 1")
 source, output = args.source, args.output
 raw = source.read_bytes()
 expected = ("1af606cd0d0c34fd996dc9c90f803f125e926aa99e8d00672f444821ccec7283"
             if args.layer == 1 else
             "31c129a2c8ebf6a717aff669e99f4a966e5c7d732fa10a2e1cf789f8ef9039f4")
+if args.attention:
+    expected = "b4787c9a8450ab7de000f990b4aa46dd9f59b6c8f391e7b01a5ce7a50eacc2ea"
 if hashlib.sha256(raw).hexdigest() != expected:
     raise SystemExit("unexpected HyperConnection replay source")
 code = raw.decode()
@@ -43,7 +48,11 @@ for anchor, inserted in (
 ):
     if anchor not in body:
         raise SystemExit(f"missing HyperConnection trace anchor {anchor!r}")
-    if args.layer in (1, 39):
+    if args.attention:
+        inserted = inserted.replace("hc22", "attn_hc1").replace(
+            ".layers.22.attn_hyper_connection.", ".layers.1.attn_hyper_connection."
+        )
+    elif args.layer in (1, 39):
         inserted = inserted.replace("hc22", f"hc{args.layer}").replace(
             ".layers.22.attn_hyper_connection.", f".layers.{args.layer}.mlp_hyper_connection."
         )

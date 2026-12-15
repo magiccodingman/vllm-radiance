@@ -35,6 +35,10 @@ def grade(panel):
         expected.update(f"hc1.{site}" for site in (
             "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
         ))
+    if (observer / "target-attn-hc1-followup").is_file():
+        expected.update(f"attn_hc1.{site}" for site in (
+            "residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up",
+        ))
     replay_receipts = {}
     for site in replay_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):
