@@ -7024,3 +7024,12 @@ in all eight comparisons with native layer-21 state. Its attention
 result and block exit still differ, and raw logits remain unequal.
 The next capture separates the rank-local output projection from
 its TP reduction using the now-matched normalized operands.
+
+The [layer-21 output projection capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-output.json)
+reproduced all previous boundary digests. Both mixed placements
+differed from solo by two local BF16 words on rank 0 and eight
+on rank 1 with byte-identical normalized operands. The live TP
+reduction matched an independent sum of stock rank outputs in
+all three geometries. The checkpoint-derived reference agrees
+across geometries on both ranks and after reduction. Its
+sealed replay tests the effect on the full block and raw logits.
