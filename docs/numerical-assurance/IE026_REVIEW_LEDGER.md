@@ -5517,3 +5517,16 @@ leaving an independent post-attention discrepancy. The observed local
 projection tap precedes the substitution and retains the stock mismatch.
 Both frozen controls matched and endpoint health, streaming and lease
 release passed.
+
+The [checkpoint-53 layer-1 HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer1-hc-frontier.json)
+`ie026-a12-hc1-followup.O3kvPhWu` found that the MLP HyperConnection
+already receives a differing residual on the third focal row in both
+peer placements and on both ranks. Its attention block input and
+incoming injection matched after the GDN output replay. Normalization,
+down and up inputs then differed on that row. Both guarded HyperConnection
+replacements preserved stock because their operands were unequal.
+This locates an earlier residual-only difference between layer-0 exit
+and the layer-1 attention residual, despite exact layer-1 attention
+input. The pending combine, the PLE contribution when present, and the
+attention HyperConnection mix need separate taps. The endpoint passed
+health and streaming after restoration and the lease was released.
