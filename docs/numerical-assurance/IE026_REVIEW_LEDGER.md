@@ -5291,3 +5291,13 @@ A matched QKV intervention is needed before attributing the rank-1 output
 difference independently. Strict raw logits and the same diagnostic wire
 remained rejected. Endpoint health and streaming recovered and the lease
 was released.
+
+The [combined layer-33 replay](../../benchmarks/results/20261208-ie-026/qwen4-layer33-combined-solo-causal.json)
+`ie026-a12-gdn33-combined.ccPrYo8q` verified both guarded replacements on
+both ranks and both mixed placements with exact stock peer preservation.
+The effective QKV, convolution, recurrence, normalization and full GDN return
+matched solo in all eight comparisons. The stock rank-local output tap,
+which runs before replay, still differed despite exact normalized input.
+The raw verifier still differed in all eight comparisons and the diagnostic
+on response changed. Both frozen off responses matched. The endpoint was
+restored and its health, streaming and lease release were verified.
