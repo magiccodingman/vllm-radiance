@@ -7130,3 +7130,12 @@ query-or-gate slice already differs from the reference by one
 word. The scoped canonical replay preserves the stock value
 slice and all peers while testing the certified query, gate
 and key result.
+
+The [layer-23 query/key replay and output certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer23-qk-apply.json)
+passed all eight guarded receipts. Effective QKV, selected
+indices, main query, attention calculation and output-projection
+input match across placements. Stock output projections differ
+from solo by one BF16 word on rank 0 and two on rank 1 in both
+mixed placements. The checkpoint reference is exact across
+placements, and the observed stock reductions match independent
+sums. The remaining difference reaches the block exit and raw logits.
