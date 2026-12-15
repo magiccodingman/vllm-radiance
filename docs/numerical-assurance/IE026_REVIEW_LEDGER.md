@@ -7048,3 +7048,10 @@ then follows the combine, normalization and projection stages.
 - AITER merged deterministic unified-attention decode at `8d9dd98e97f5e0ceaf0b122c279ca2fcf5db4ead`. The adjacent Qwen4 MXFP4 dispatch work at `b334c1e1a71cf111b65636801bc29defea469456` targets gfx950 A4W4 decode. Both are useful dispatch references. The current divergence occurs in the layer-21 MLP HyperConnection after the GDN return has matched. [AITER deterministic decode](https://github.com/ROCm/aiter/pull/6876) · [AITER gfx950 tuning](https://github.com/ROCm/aiter/pull/9276)
 - PyTorch's HIP notes at `84f39a7229c24f4c963575e4f83d3adf304f7686` document hipBLASLt heuristic inputs including matrix dimensions and strides. Triton's gfx11/gfx12 BF16 instruction-selection change merged at `2e205939563748597ae70eb95fdb16058fd3b4bf`. These motivate recording the actual kernel and layout in matched-operand tests. The current projection evidence establishes shape dependence without identifying a specific backend instruction. [HIP notes](https://github.com/pytorch/pytorch/blob/84f39a7229c24f4c963575e4f83d3adf304f7686/docs/source/notes/hip.rst) · [Triton BF16 lowering](https://github.com/triton-lang/triton/pull/8444)
 - The Qwen4 MoE Transformers implementation at `9682135a77461179bc0e9e4cfeb9139578800f4f` provides an independent source for stage order and tensor semantics. Use the pinned checkpoint and actual Radiance operands for the numerical oracle. [Qwen4 MoE reference](https://github.com/huggingface/transformers/blob/9682135a77461179bc0e9e4cfeb9139578800f4f/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py)
+
+The [layer-21 MLP HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-mlp-hc.json)
+matched its residual, attention block and injection inputs, plus
+the post-combine residual and normalization. The low-rank down
+projection first differs on both ranks in all eight comparisons.
+The injection logits remain exact. The downstream SiLU, up
+projection, MLP input and block exit remain unequal.
