@@ -7139,3 +7139,10 @@ from solo by one BF16 word on rank 0 and two on rank 1 in both
 mixed placements. The checkpoint reference is exact across
 placements, and the observed stock reductions match independent
 sums. The remaining difference reaches the block exit and raw logits.
+
+The [layer-23 output replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer23-output-apply.json)
+passed all eight guarded receipts and matched the independent
+rank-local and reduced-output hashes. Layer 23's attention
+return, MLP and block exit now match. The first unequal block
+is layer 24 on both ranks in every comparison. Final target
+logits still differ.
