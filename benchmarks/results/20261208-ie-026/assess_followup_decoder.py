@@ -77,6 +77,10 @@ def grade(panel):
         expected.update(f"gdn1.{site}" for site in (
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
         ))
+    if (observer / "target-layer10-boundaries").is_file():
+        expected.update(f"layer10.{site}" for site in (
+            "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+        ))
     replay = (observer / "target-gdn1-output-replay").is_file()
     hc1 = (observer / "target-hc1-followup-replay").is_file()
     replay_sites = ["gdn1.out.53"] if replay else []

@@ -87,6 +87,16 @@ def stage_layer8_reference(source):
                  ((anchor, anchor + hook, 1),))
 
 
+def stage_layer10_boundaries(source):
+    edits = []
+    for site, value in (("input", "hidden_states"), ("attention_input", "block_input"),
+                        ("attention_result", "attn_out"), ("mlp_input", "block_input"),
+                        ("mlp_result", "mlp_out")):
+        anchor = f'        if self.layer_idx == 8:\n            observe_target_layer("layer8.{site}", {value})\n'
+        edits.append((anchor, anchor + anchor.replace("== 8", "== 10").replace("layer8.", "layer10."), 1))
+    return stage(source, "9ea9fa70e3aa77558c418ce725519d7bb0851b1f8fb7b8376398065d39c55783", edits)
+
+
 def stage_layer8_output_reference(source):
     anchor = '                capture_gdn_operands(8, input_parallel, self.weight, output_parallel, kind="out")\n'
     hook = """                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn8_output_reference
@@ -158,7 +168,12 @@ def main():
     parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
+    parser.add_argument("--layer10-boundaries", action="store_true")
     args = parser.parse_args()
+    if args.layer10_boundaries:
+        with args.output.open("x") as stream:
+            stream.write(stage_layer10_boundaries(args.source))
+        return
     if args.layer8_probe:
         if args.layer8_probe == "qkvz-reference":
             source = stage_layer8_reference(args.source)

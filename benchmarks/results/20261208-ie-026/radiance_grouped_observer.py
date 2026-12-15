@@ -1165,7 +1165,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 or site in {"exit.06.block", "exit.07.block", "exit.09.block", "exit.10.block"}
             )
             if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
-                    or layer5_tail or layer6_sites or layer7_sites or layer8_sites or (hc1 and site.startswith("hc1."))
+                    or layer5_tail or layer6_sites or layer7_sites or layer8_sites
+                    or ((root / "target-layer10-boundaries").is_file() and site.startswith("layer10."))
+                    or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (attn_hc8 and site.startswith("attn_hc8."))
                     or (ple1 and site.startswith("ple1."))):
