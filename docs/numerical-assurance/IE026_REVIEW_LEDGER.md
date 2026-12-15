@@ -5743,3 +5743,32 @@ and the independent report was
 The wrapper reached its deliberate diagnostic stop after drain. The
 experimental endpoint passed health and terminal streaming, the research
 container exited and the exclusive lease was independently released.
+
+The [native layer-2 convolution counterfactual](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn2-convolution-native.json)
+`ie026-a12-gdn2-conv-native.U3o6HKrP` replayed the captured checkpoint-53
+focal convolution output byte-for-byte on both ranks in M4 and both M8
+placements. The compact scratch used actual packed QKV and authenticated
+focal history with a fixed synthetic peer history. The peer output and
+next-state slot stayed exact across all mixed counterfactual arms.
+
+On rank 0, the two differing convolution words cleared with current QKV
+substitution alone, while history substitution alone preserved both
+differences. On rank 1, the one differing word cleared with history
+substitution alone, while current QKV alone preserved the difference.
+Joint substitution cleared all four rank/placement cells. The same
+held for the joint arm with independently rounded canonical QKV, whose
+solo convolution output matched stock solo on both ranks. The history
+controls changed at least 11,939 output words per rank/placement.
+The wrong accepted-position and shifted stale-slot controls selected the
+same effective three-sample history on this fixture. They validate the
+sensitivity to that history shift, rather than two independent failure
+mechanisms.
+
+The input seal was
+`580d1a11603c11ef728dd69db147254c119b0956598b09150ebc7cb3c331da85`.
+The isolated run exited 0. Endpoint health and terminal streaming
+passed after restoration and the GPU lease was verified free. This
+qualifies the local native convolution counterfactual. A guarded
+whole-model intervention must still verify live history placement,
+unaltered peer state, recurrent output, decoder boundaries and raw
+verifier logits.
