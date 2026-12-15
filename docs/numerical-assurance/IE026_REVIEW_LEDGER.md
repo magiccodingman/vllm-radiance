@@ -7215,3 +7215,15 @@ and the independent reference sum matches the live reduced
 output in every geometry despite rank-0 local drift. Layer 27
 also matches in all comparisons. Layer 28 is first unequal
 on both ranks, and final verifier logits still differ.
+
+The [layer-28 boundary capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer28-boundary.json)
+reproduced the previous block and raw-logit comparisons in all eight
+cases. Both controls passed. At entry to layer 28, the carried block,
+injection, and GDN state match. The incoming HyperConnection residual
+already differs in every case. The layer-28 projection therefore
+receives unequal inputs. The next discriminator is the earliest
+unequal residual exit before layer 28, with the carried block and
+injection checked at the same boundary. The diagnostic runner
+reported its expected-rejection mismatch because the final on wave
+completed. All waves drained and the retained data passed the
+independent boundary grader.
