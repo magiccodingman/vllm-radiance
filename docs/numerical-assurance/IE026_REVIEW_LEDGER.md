@@ -6235,3 +6235,15 @@ comparisons. The final diagnostic-on wave was deliberately retained without
 a serving acceptance claim. This establishes the packed low-rank numerical
 discrepancy at the measured checkpoint. Causal substitution, held-out
 qualification, and full-logit parity remain outstanding.
+
+The [causal replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc8-causal-replay.json)
+from `ie026-a12-hc8-replay.Hdg8ysjh` brackets the intervention with frozen
+probe-off wires and a guarded stock no-op. The no-op preserved the on-wire
+and positional evidence byte for byte. Substituting only the low-rank
+slice restored the SiLU, up projection, mixing, and layer-8 attention
+input in all eight comparisons. Injection and entry-state evidence stayed
+exact. Layer-8 GDN QKV still differs in four comparisons even after its
+attention input matches, while its output projection remains unequal
+across all eight. The full target logits remain unequal. The next
+discriminator is the layer-8 GDN packed projection on the restored
+attention input, using the existing operand and checkpoint reference path.
