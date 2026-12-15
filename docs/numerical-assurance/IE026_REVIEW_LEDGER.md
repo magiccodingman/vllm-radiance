@@ -7120,3 +7120,13 @@ raw QSA QKV projection on both ranks. The selector indices match.
 The first attempt reached the capture byte cap, and the retry
 retained the layer-23 details while limiting earlier captures
 to block exits and the preceding reduced attention output.
+
+The [layer-23 QSA packed certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer23-qkv.json)
+matched the runtime weights and operands and certified 18,432
+BF16 words per rank. Each mixed placement differs from solo by
+one query-or-gate word and one key word per rank. All value
+words match the mathematical reference. Rank 0's solo
+query-or-gate slice already differs from the reference by one
+word. The scoped canonical replay preserves the stock value
+slice and all peers while testing the certified query, gate
+and key result.
