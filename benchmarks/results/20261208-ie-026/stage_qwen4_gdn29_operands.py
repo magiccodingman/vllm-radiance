@@ -64,6 +64,46 @@ def stage_layer5(source, component):
     ))
 
 
+def stage_layer6(source, component):
+    if component == "decoder":
+        edits = []
+        for site, value in (("input", "hidden_states"), ("attention_input", "block_input"),
+                            ("attention_result", "attn_out"), ("mlp_input", "block_input"),
+                            ("mlp_result", "mlp_out")):
+            anchor = f'        if self.layer_idx == 5:\n            observe_target_layer("layer5.{site}", {value})\n'
+            edits.append((anchor, anchor + anchor.replace("== 5", "== 6").replace("layer5.", "layer6."), 1))
+        return stage(source, "45dd6885624743fd6c53d9dbe2044a6804ab4b4a5aeb02d635fdae41fafead1d", edits)
+    if component == "gdn":
+        anchor = "'.layers.5.linear_attn'))"
+        prefix = '                site_prefix = "gdn5."\n'
+        capture = "            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_projection_family\n"
+        hook = """            if self.prefix.endswith(".layers.6.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
+
+                capture_gdn_operands(6, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)
+"""
+        return stage(source, "8bd0769dc78067900fc0b795bd3b1a056bb77125865d7eea1e7d014f853e6696", (
+            (anchor, "'.layers.5.linear_attn', '.layers.6.linear_attn'))", 3),
+            (prefix, prefix + '            if self.prefix.endswith(".layers.6.linear_attn"):\n                site_prefix = "gdn6."\n', 2),
+            (capture, hook + capture, 1),
+        ))
+    before = '        trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")\n'
+    after = '        if trace_gdn_five:\n            observe_target_layer("gdn5.out_reduced", output)\n'
+    local = """        trace_gdn_six = self.prefix.endswith(".layers.6.linear_attn.out_proj")
+        if trace_gdn_six:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands, observe_target_layer
+
+            observe_target_layer("gdn6.out_local", output_parallel)
+            if bias_ is None:
+                capture_gdn_operands(6, input_parallel, self.weight, output_parallel, kind="out")
+
+"""
+    return stage(source, "78b53f8d61e353b5bde0b6c0b2b269b43ed850fc9b9491d9b2a5ef1506fa5da9", (
+        (before, local + before, 1),
+        (after, after + '        if trace_gdn_six:\n            observe_target_layer("gdn6.out_reduced", output)\n', 1),
+    ))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -73,7 +113,13 @@ def main():
     parser.add_argument("--layer2-convolution", action="store_true")
     parser.add_argument("--layer2-output-reference", action="store_true")
     parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
+    parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear"))
     args = parser.parse_args()
+    if args.layer6_probe:
+        source = stage_layer6(args.source, args.layer6_probe)
+        with args.output.open("x") as stream:
+            stream.write(source)
+        return
     if args.layer5_probe:
         source = stage_layer5(args.source, args.layer5_probe)
         with args.output.open("x") as stream:

@@ -6070,3 +6070,35 @@ the matched cross-checkpoint emission grade was
 The deliberate diagnostic exit restored the original experimental
 endpoint with passing health and terminal streaming. The research
 container exited and the exclusive lease was verified free.
+
+The [layer-6 GDN verifier references](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn6-reference.json)
+`ie026-a12-gdn6-c53.aike59s_` retained the earlier guarded corrections
+and captured the layer-6 boundary, both projection operands, and
+native entry state in one run. The three wires and on-wave positions
+reproduced the prior diagnostic. Layer-5 exit, layer-6 current
+attention input, accepted counts, and convolution and recurrent entry
+state matched in all eight comparisons. Packed QKV differs on both
+ranks, by one word on rank 0 and four on rank 1 in each mixed geometry.
+Z differs by two words on rank 1 only. The independent checkpoint
+reference certified all 24,576 focal packed outputs per rank.
+
+This repeats the layer-5 projection family pattern with the rank roles
+reversed. Rank 0 has exact normalized output-projection operands across
+geometries, while each native output differs from the independent
+reference by one word. Rank 1 receives different normalized operands
+after the QKV/Z divergence, and its native output matches the
+independent result for each actual operand. The independent rank-1
+outputs differ from solo by 74 words. Both observed rank outputs
+reconstruct the native TP reduction. The raw verifier logit gate
+remains open in all eight checkpoint-53 comparisons. The evidence
+supports applying the same staged QKV/Z and output-projection
+methodology, with native GDN history preserved on this witness.
+
+The input seal was
+`190aec75ac6dd26913ccd7009995da184ae4a8b75bb5cbceb34234fbcce9c885`;
+the boundary grade was
+`a2e6ab6a8b955aff59b14cbfe82a2197dfdd5f20034a246b708eb375abf88679`.
+The exact projection output grade digests are recorded with the
+machine-readable receipt. The deliberate diagnostic stop restored the
+original endpoint, passed health and terminal streaming, and released
+the exclusive lease.
