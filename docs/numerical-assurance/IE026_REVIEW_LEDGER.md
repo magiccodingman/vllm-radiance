@@ -7378,3 +7378,19 @@ per site would have required up to six extra brackets across these
 geometries. This is an estimate. The 256 KiB raw operand allowance
 per rank, existing capture budget, and frozen precursor witness
 remained in force.
+
+The [prepared BF16 family screen](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-packed-family-prepared-screen.json)
+matched the independent correctly rounded reference in all 24
+site/rank/placement cases, including every controlled peer word.
+The existing staged backend reused the authenticated mixed focal
+operands. Reordered peers were synthetic and graded independently.
+All calls were eager and isolated on ai-deploy gfx1201. With
+preparation excluded, warm median operation times were 0.078–0.092 ms
+for the candidate and 0.059–0.122 ms for isolated stock. Workspace
+was 36.36–36.59 MiB per plan. The timings do not establish an
+end-to-end speedup, and the runtime reported use of a system-memory
+queue in this build. The first launch failed before GPU measurement
+because of a loader argument error. The corrected screen passed.
+Next test the prepared route on the authenticated causal witness
+with real peer rows preserved. Graph, negative, and natural
+serving coverage remain open for this packed descriptor.
