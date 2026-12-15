@@ -6040,3 +6040,33 @@ the output reference receipt was
 Both panels drained before the deliberate diagnostic stop. The original
 endpoint passed health and terminal streaming, the research container
 exited, and the exclusive lease was independently verified free.
+
+The first layer-5 output trial `ie026-a12-gdn5-out-ref.otljd8u2`
+stopped when the 40-layer capture exceeded the fixed 16 MiB cap.
+It restored the original endpoint and produced no complete grade.
+The bounded retry `ie026-a12-gdn5-out-narrow.y691o8iq` retained all
+earlier numerical interventions and the same cap while limiting
+additional block exit observations to layers 6–12. Both panels drained.
+
+The rank-local output reference passed every focal and peer guard.
+The live reduced rows matched the certified sum for both ranks and
+all frozen placements. Layer-5 output projection, attention return,
+residual, injection and block exit now match in all eight comparisons.
+The next differing block exit is zero-based layer 6. The matched
+emission grader confirmed raw target-logit equality in all eight
+checkpoint-49 comparisons and inequality in all eight checkpoint-53
+comparisons. Every captured solo, peer and paired focal token-position
+record remained byte-identical to the preceding rejected panel. The
+frozen off responses also matched. This leaves integrated correctness
+open despite the exact local intervention.
+
+The input seal was
+`13c0af28c2027ab93467fc2ce890fd8742647cdbe601e7db499f26c54d528f41`;
+the decoder grade was
+`6a5a50eec87c93284c8dd56ca5b4b9bafabc8dc096d8856e6b299892010ffeb5`;
+the matched cross-checkpoint emission grade was
+`931af7cacf8d12d57988c442f513e2b0484a6dd271e69622ab7d826a53c9e8e5`.
+
+The deliberate diagnostic exit restored the original experimental
+endpoint with passing health and terminal streaming. The research
+container exited and the exclusive lease was verified free.

@@ -1135,7 +1135,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             layer5_sites = (root / "target-gdn5-followup").is_file() and site.startswith(
                 ("gdn5.", "layer5.", "exit.04.", "exit.05.")
             )
-            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites or (hc1 and site.startswith("hc1."))
+            layer5_tail = (root / "target-gdn5-early-tail").is_file() and site in {
+                f"exit.{layer:02d}.block" for layer in range(6, 13)
+            }
+            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites or layer5_tail or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (ple1 and site.startswith("ple1."))):
                 return
@@ -1637,6 +1640,13 @@ def replay_gdn5_qkvz_reference(inputs, stock):
     )
 
 
+def replay_gdn5_output_reference(inputs, stock):
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-gdn5-out-canonical", fixture_name="gdn5-out-oracle.pt",
+        site="gdn5.out.53", output_width=2048,
+    )
+
+
 def _replay_checkpoint53_projection(inputs, stock, *, marker_name, fixture_name, site, output_width):
     """Apply sealed reference words only to the authenticated eager focal rows."""
     packet = _ACTIVE_PACKET
@@ -2089,7 +2099,7 @@ def captures_decoder_exit(layer):
         if (root / "target-qsa3-followup").is_file():
             early_stop = 4
         if (root / "target-gdn5-followup").is_file():
-            early_stop = 6
+            early_stop = 13 if (root / "target-gdn5-early-tail").is_file() else 6
         return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():

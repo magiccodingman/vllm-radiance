@@ -79,6 +79,17 @@ class ResidentPanelTest(unittest.TestCase):
         self.assertEqual(module._TARGET_LAYER_BYTES, 0)
         self.assertFalse(module._TARGET_LAYER_FRAMES)
 
+    def test_layer5_early_tail_has_bounded_decoder_exits(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        for name in ("target-decoder-followup", "target-decoder-followup-early",
+                     "target-gdn5-followup", "target-gdn5-early-tail"):
+            (directory / name).touch()
+        self.assertTrue(module.captures_decoder_exit(5))
+        self.assertTrue(module.captures_decoder_exit(12))
+        self.assertFalse(module.captures_decoder_exit(13))
+
     def test_four_panels_are_allowed_but_fifth_is_rejected(self):
         module = self.workers[0]
         for number in range(1, 5):

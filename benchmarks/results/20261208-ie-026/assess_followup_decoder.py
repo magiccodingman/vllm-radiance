@@ -37,6 +37,8 @@ def grade(panel):
     gdn1 = (observer / "target-gdn1-followup").is_file()
     gdn2 = (observer / "target-gdn2-followup").is_file()
     gdn5 = (observer / "target-gdn5-followup").is_file()
+    if (observer / "target-gdn5-early-tail").is_file():
+        expected.update(f"exit.{layer:02d}.block" for layer in range(6, 13))
     if gdn5:
         expected.update(f"exit.{layer:02d}.{part}"
                         for layer in (4, 5) for part in ("block", "injection", "residual"))
@@ -87,6 +89,8 @@ def grade(panel):
         canonical_sites.append("qsa3.out.53")
     if (observer / "target-gdn5-qkvz-canonical").is_file():
         canonical_sites.append("gdn5.qkvz.53")
+    if (observer / "target-gdn5-out-canonical").is_file():
+        canonical_sites.append("gdn5.out.53")
     replay_receipts = {}
     for site in replay_sites + canonical_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):
