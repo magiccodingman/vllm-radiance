@@ -6953,3 +6953,16 @@ state and accepted-token counts still match. Layer-20 block and
 raw target logits remain unequal. This isolates the limit of the
 current packed-only intervention. The next discriminator is a
 guarded substitution of the authenticated carried history.
+
+The [guarded history replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-after-history.json)
+authenticated all eight substitutions, including the uninjected
+compact shadow and live-peer checks. The entry trace is taken
+before substitution. Every recorded layer-20 site matched the
+packed-only run, so changing those history words did not change
+this witness's current normalized or downstream outputs.
+Rank 0 still first differs at the output projection with equal
+normalized inputs. Rank 1 first differs at normalization despite
+matching recorded recurrent and gate rows. Independent output
+projection references agree across rank-0 placements. The
+reference TP sum still has one differing row across geometries,
+so projection arithmetic alone cannot establish block parity.
