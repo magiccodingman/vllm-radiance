@@ -5479,3 +5479,12 @@ Layer 0 residual and injection were outside this scan, so the next trace
 must separate those exit components from the operations within layer 1.
 Both frozen off responses matched, and endpoint health, streaming and
 lease release were verified.
+
+The [checkpoint-53 early exit trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-early-exits.json)
+`ie026-a12-followup-early.uJQgrBbl` verified exact block, residual and
+injection at layer 0 in all eight comparisons. At layer 1, the residual
+and block output differed in all eight while outgoing injection matched.
+The next trace should bracket layer-1 attention inputs and returns and
+compare recurrent and convolution entry state under the same history.
+The prior on wire and frozen off responses matched. Endpoint health,
+streaming and lease release passed.
