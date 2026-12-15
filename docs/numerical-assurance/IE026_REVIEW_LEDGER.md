@@ -7251,3 +7251,13 @@ outputs, attention core, and local/reduced output projection. The
 frozen wire, positional evidence, scheduled operands, common
 boundaries, and raw verifier arithmetic matched the predecessor.
 The uncommitted sampled-buffer digests differed in all eight frames.
+
+The [layer-27 QSA split](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-qsa-split.json)
+found two distinct effects. Packed QKV and main query differ in four
+rank-local comparisons, but the selector outputs, attention core
+output and output-projection inputs are exact in all eight.
+The output projection differs locally and after TP reduction in
+all eight. This identifies the projection as an independent
+given-equal-input discriminator for the residual mismatch. Qualify
+it with the established checkpoint-backed QSA output reference while
+retaining the packed-QKV drift as a separate finding.
