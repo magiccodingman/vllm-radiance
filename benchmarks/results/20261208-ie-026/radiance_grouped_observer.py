@@ -1254,6 +1254,8 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("30.linear_attn", "qkvz"): "target-gdn30-qkvz-replay",
     ("31.self_attn.attn", "qkv"): "target-qsa31-qkv-replay",
     ("31.self_attn.o_proj", "out"): "target-qsa31-out-replay",
+    ("33.linear_attn", "qkvz"): "target-gdn33-qkvz-replay",
+    ("33.linear_attn.out_proj", "out"): "target-gdn33-out-replay",
 }
 
 
@@ -1693,6 +1695,15 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn33-qkvz-replay").is_file() and not (
+        (directory / "target-gdn33-frontier").is_file()
+        and (directory / "target-qsa31-out-replay").is_file()
+    ):
+        raise ValueError("layer-33 QKVZ replay requires the matched GDN and layer-31 controls")
+    if (directory / "target-gdn33-out-replay").is_file() and not (
+        directory / "target-gdn33-qkvz-replay"
+    ).is_file():
+        raise ValueError("layer-33 output replay requires the layer-33 QKVZ control")
     if (directory / "target-layer33-boundary").is_file() and not (
         directory / "target-decoder-tail-frontier"
     ).is_file():

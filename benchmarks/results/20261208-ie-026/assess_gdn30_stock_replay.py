@@ -142,7 +142,11 @@ def grade(baseline, trial):
     operations = ["30.linear_attn.qkvz"]
     if output_replay:
         operations.append("30.linear_attn.out_proj.out")
-    operations += qsa_operations
+    gdn33_operations = [site for marker, site in (
+        ("target-gdn33-qkvz-replay", "33.linear_attn.qkvz"),
+        ("target-gdn33-out-replay", "33.linear_attn.out_proj.out"),
+    ) if (observer / marker).is_file()]
+    operations += qsa_operations + gdn33_operations
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)
@@ -211,6 +215,7 @@ def grade(baseline, trial):
          ],
          "output_replay_receipt": receipts.get("30.linear_attn.out_proj.out"),
          "qsa_replay_receipts": [receipts[site] for site in qsa_operations],
+         "gdn33_replay_receipts": [receipts[site] for site in gdn33_operations],
          "raw_target_logits_changed": old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"],
          "accepted_ids_changed": old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]}
         for rank, prior, actual, old_v, new_v, row, receipts in results
