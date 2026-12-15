@@ -71,9 +71,87 @@ def assess(root, model):
     return result
 
 
+def tensor_digest(tensor):
+    return sha256(tensor.contiguous().view(torch.uint8).numpy()).hexdigest()
+
+
+def assess_verifier(panel, frozen, model):
+    """Certify the captured checkpoint-53 PLE decode geometries."""
+    waves = ("off-before", "on", "off-after")
+    if any((panel / f"{wave}.json").read_bytes() != (frozen / f"{wave}.json").read_bytes()
+           for wave in waves):
+        raise ValueError("frozen verifier wire changed")
+    pieces = {"key": 8192, "value": 2048}
+    weights = {piece: checkpoint_weight(model, piece, width) for piece, width in pieces.items()}
+    merged_weight = torch.cat(list(weights.values()))
+    weight_digest = tensor_digest(merged_weight)
+    placements = ((4, 0), (8, 0), (8, 4))
+    observer = panel / "observer"
+    result = {}
+    for rank in (0, 1):
+        inputs, outputs = {}, {}
+        for rows, start in placements:
+            name = f"ple1-kv-rank-{rank}-m{rows}-start{start}"
+            path = observer / f"{name}.pt"
+            if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 256 * 1024:
+                raise ValueError(f"invalid private verifier frame: {name}")
+            meta = json.loads((observer / f"{name}.json").read_text())
+            frame = torch.load(path, map_location="cpu", weights_only=True)
+            suffix = f"rank-{rank}-step-{meta['step']:03}.json"
+            layer_path = f"target-layer-{suffix}"
+            packet = json.loads((observer / f"packet-{suffix}").read_text())
+            layer = json.loads((observer / layer_path).read_text())
+            old_layer = json.loads((frozen / "observer" / layer_path).read_text())
+            slot = layer["slot"]
+            if (meta["rank"] != rank or meta["rows"] != rows or meta["focal_start"] != start
+                    or meta["weight_shape"] != list(merged_weight.shape)
+                    or meta["weight_stride"] != list(merged_weight.stride())
+                    or meta["weight_sha256"] != weight_digest
+                    or packet["graph_mode"] != "NONE" or packet["computed_tokens_host"][slot] != 53
+                    or packet["query_starts"][slot:slot + 2] != [start, start + 4]
+                    or packet["real_rows"] != rows or packet["owners"][slot] != layer["owner"]
+                    or layer["sites"] != old_layer["sites"]):
+                raise ValueError(f"verifier descriptor or frozen fingerprints changed: {name}")
+            tensors = {"input": (2048, "embedding"), "stock": (10240, None)}
+            for field, (width, site) in tensors.items():
+                tensor = frame[field]
+                stride = "output_stride" if field == "stock" else "input_stride"
+                if (tensor.shape != (rows, width) or tensor.dtype != torch.bfloat16
+                        or list(tensor.stride()) != meta[stride]
+                        or tensor_digest(tensor) != meta[f"{field}_sha256"]):
+                    raise ValueError(f"invalid verifier tensor {name}/{field}")
+                if site and [tensor_digest(row) for row in tensor[start:start + 4]] != layer["sites"][f"ple1.{site}"]:
+                    raise ValueError(f"raw tensor does not match frozen {site} receipt")
+            label = f"M{rows}@{start}"
+            inputs[label] = frame["input"][start:start + 4]
+            outputs[label] = dict(zip(pieces, frame["stock"][start:start + 4].split(list(pieces.values()), dim=-1),
+                                      strict=True))
+            for piece, tensor in outputs[label].items():
+                if [tensor_digest(row) for row in tensor] != layer["sites"][f"ple1.{piece}"]:
+                    raise ValueError(f"raw stock does not match frozen {piece} receipt")
+        solo = inputs["M4@0"]
+        if any(tensor_digest(value) != tensor_digest(solo) for value in inputs.values()):
+            raise ValueError("focal verifier embedding bytes do not match")
+        result[str(rank)] = {}
+        for piece, weight in weights.items():
+            oracle, certs = certify_tiled_fp64_bf16_projection(solo, weight)
+            stock = {label: arms[piece] for label, arms in outputs.items()}
+            result[str(rank)][piece] = dict(
+                compared_words=oracle.numel(),
+                rational_checks=sum(item["exact_rational_checks"] for item in certs),
+                stock_vs_solo={label: indices(value, stock["M4@0"]) for label, value in stock.items()},
+                stock_vs_reference={label: indices(value, oracle) for label, value in stock.items()},
+                reference_sha256=tensor_digest(oracle),
+            )
+    return {"checkpoint": 53, "weight_sha256": weight_digest, "ranks": result}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture_dir", type=Path)
     parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("--frozen-verifier-panel", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.capture_dir, args.checkpoint), indent=2))
+    result = (assess_verifier(args.capture_dir, args.frozen_verifier_panel, args.checkpoint)
+              if args.frozen_verifier_panel else assess(args.capture_dir, args.checkpoint))
+    print(json.dumps(result, indent=2))

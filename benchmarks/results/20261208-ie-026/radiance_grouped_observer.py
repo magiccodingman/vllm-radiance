@@ -1524,6 +1524,46 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     )
 
 
+def capture_ple1_operands(inputs, weight, output):
+    """Retain packed checkpoint-53 PLE inputs and stock outputs by placement."""
+    global _PROJECTION_REFERENCE_BYTES
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-ple1-operands").is_file()):
+        return
+    focus = [i for i, position in enumerate(packet["computed_tokens_host"]) if position == 53]
+    if not focus:
+        return
+
+    import torch
+
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE"
+            or (rows, len(packet["owners"])) not in {(4, 1), (8, 2)}
+            or start not in (0, 4) or stop - start != 4 or stop > rows
+            or (tuple(inputs.shape), tuple(weight.shape), tuple(output.shape))
+            != ((rows, 2048), (10240, 2048), (rows, 10240))
+            or any(t.dtype != torch.bfloat16 or not t.is_contiguous()
+                   for t in (inputs, weight, output))):
+        raise ValueError("unexpected checkpoint-53 PLE operand layout")
+    key = (1, "ple-kv", rows, start)
+    if key in _GDN_OPERANDS:
+        return
+    size = inputs.numel() * inputs.element_size() + output.numel() * output.element_size()
+    if _TARGET_LAYER_BYTES + _PROJECTION_REFERENCE_BYTES + size > 16 * 1024**2:
+        raise ValueError("PLE operands exceed panel capture budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _GDN_OPERANDS[key] = (
+        dict(rank=packet["rank"], step=packet["step"], rows=rows, focal_start=start,
+             input_stride=list(inputs.stride()), weight_stride=list(weight.stride()),
+             output_stride=list(output.stride())),
+        inputs.detach().clone(), output.detach().clone(), weight.detach(), 1,
+    )
+
+
 def drain_gdn_operands(root):
     if not _GDN_OPERANDS:
         return
@@ -1559,8 +1599,19 @@ def drain_gdn_operands(root):
         if kind == "out":
             meta["stock_focal_only"] = True
         name = f"gdn{layer}-{kind}-rank-{meta['rank']}-m{meta['rows']}-start{meta['focal_start']}"
-        with (root / f"{name}.pt").open("xb") as stream:
-            torch.save(frame, stream)
+        if kind == "ple-kv":
+            from os import O_CREAT, O_EXCL, O_WRONLY, open as open_fd
+
+            name = name.replace("gdn1-ple-kv", "ple1-kv", 1)
+
+            def private_file(opener_path, flags):
+                return open_fd(opener_path, flags | O_CREAT | O_EXCL | O_WRONLY, 0o600)
+
+            with open(root / f"{name}.pt", "xb", opener=private_file) as stream:
+                torch.save(frame, stream)
+        else:
+            with (root / f"{name}.pt").open("xb") as stream:
+                torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:
             json.dump(meta, stream, sort_keys=True)
             stream.write("\n")

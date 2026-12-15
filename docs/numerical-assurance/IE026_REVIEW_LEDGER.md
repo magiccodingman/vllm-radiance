@@ -5591,3 +5591,24 @@ K/V arithmetic reference.
 Final readback verified original endpoint health, two streamed content
 chunks, one finish event and the terminal marker. The research container
 exited and the exclusive lease was independently reacquired and released.
+
+The [checkpoint-backed PLE verifier reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-ple-kv-reference.json)
+used six private raw frames from `ie026-a12-ple1-operands.36dq3mcs`.
+It verified the previous wires and layer fingerprints, raw row hashes,
+and the replicated live packed weight against the pinned checkpoint.
+With identical focal embeddings, each M8 placement differed from M4
+by five K words and two V words per rank. The independent rounded FP64
+reference certified all 40,960 focal words per rank. Stock M4 differs
+from that reference by two K words and zero V words. Stock M8 differs
+by five K words and two V words. Neither stock geometry is therefore
+the canonical arithmetic reference for packed K/V. The reference
+resolved all rounding intervals without rational fallback. Isolated
+native dispatch replay, held-out qualification and downstream causal
+substitution remain open.
+
+The input seal SHA-256 is
+`a75c303d743831f13f2c86f67f5283d499d132cbe15eebeabce4946ff1931802`.
+The diagnostic bracket drained and returned the expected rejection.
+The original endpoint passed health and streaming after restoration, the
+research container exited, and the exclusive lease was independently
+reacquired and released. Raw frames remain mode 0600 in ai-deploy scratch.

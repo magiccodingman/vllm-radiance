@@ -79,6 +79,12 @@ elif args.layer1_ple_operations:
                 for site, tensor in sites
             )
         source = source.replace(anchor, hook + anchor)
+    anchor = "        kv, _ = self.kv_proj(embeddings)\n"
+    source = source.replace(anchor, anchor + (
+        "        if watch_ple:\n"
+        "            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_ple1_operands\n"
+        "            capture_ple1_operands(embeddings, self.kv_proj.weight, kv)\n"
+    ))
 elif args.layer1_ple:
     before = "            if input_ids is None or query_start_loc is None or ngram_context is None:\n"
     after = '        if observe_first_layer:\n            observe_target_layer("after_ple", hidden_states)\n'
