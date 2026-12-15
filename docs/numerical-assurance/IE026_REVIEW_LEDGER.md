@@ -6976,3 +6976,14 @@ both placements. Both solo repeats match FP64 on rank 1.
 Rank 0 has a separate one-word FP64 difference on focal row 3
 in every geometry. A rank-1-only reference intervention can
 test causality while preserving rank 0's stock normalization.
+
+The [rank-1 FP64 normalization intervention](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-norm-apply.json)
+matched the authenticated solo output for all four rank-1
+positions and preserved peers. Both ranks now agree at the
+normalization, MLP input and block-exit boundaries across all
+eight comparisons. The local output projection, its TP
+reduction and the raw attention result remain unequal, and
+final target logits remain unequal. The first attempt stopped
+before the intervention because its fixture used the extension
+reserved for output evidence. The retry changed the fixture
+suffix while preserving its seal and the resident guard.
