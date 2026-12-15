@@ -2060,7 +2060,15 @@ def replay_gdn_norm(norm, recurrent, z, output, *, layer=13):
         record["layer"] = layer
     _GDN_NORM_FRAMES.append((record, tuple(value.detach().clone() for value in operands)))
     if layer == 12:
-        return output
+        if not (Path(directory) / "target-gdn12-norm-canonical").is_file():
+            return output
+        paired_inputs = torch.cat((recurrent.flatten(1), z.flatten(1)), dim=-1)
+        replayed = _replay_checkpoint53_projection(
+            paired_inputs, output.flatten(1), marker_name="target-gdn12-norm-canonical",
+            fixture_name="gdn12-norm-oracle.pt", site="gdn12.norm.53",
+            input_width=4096, output_width=2048,
+        )
+        return replayed.reshape_as(output)
 
     if ((Path(directory) / "target-gdn-norm-benchmark").is_file()
             and len(recurrent) not in _GDN_NORM_BENCHMARK_FRAMES):

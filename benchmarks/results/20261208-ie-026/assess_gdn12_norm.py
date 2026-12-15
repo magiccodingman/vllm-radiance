@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from safetensors import safe_open
@@ -10,7 +11,7 @@ import torch
 from replay_qkvz_family import sha, differing
 
 
-def grade(observer, checkpoint):
+def grade(observer, checkpoint, *, fixture=None):
     key = "model.language_model.layers.12.linear_attn.norm.weight"
     weight_map = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
     with safe_open(checkpoint / weight_map[key], framework="pt", device="cpu") as source:
@@ -54,6 +55,13 @@ def grade(observer, checkpoint):
             if any(differing(left, right) for left, right in zip((x, z, exact),
                                                                 (baseline[0], baseline[1], baseline[3]))):
                 raise ValueError("focal operands or CPU reference differ across placements")
+            if fixture is not None:
+                key = (rank, rows, start)
+                tensors = (torch.cat((x.flatten(1), z.flatten(1)), dim=-1),
+                           stock.flatten(1).clone(), exact.flatten(1).clone())
+                previous = fixture.setdefault(key, tensors)
+                if any(differing(a, b) for a, b in zip(previous, tensors, strict=True)):
+                    raise ValueError("normalization repeats disagree")
             placements.append((rows, start))
             report.append({
                 "rank": rank, "step": meta["step"], "rows": rows, "start": start,
@@ -70,5 +78,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("--fixture", type=Path)
     args = parser.parse_args()
-    print(json.dumps(grade(args.observer, args.checkpoint), indent=2, sort_keys=True))
+    fixture = {} if args.fixture else None
+    result = grade(args.observer, args.checkpoint, fixture=fixture)
+    if fixture is not None:
+        fd = os.open(args.fixture, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            torch.save(fixture, stream)
+    print(json.dumps(result, indent=2, sort_keys=True))
