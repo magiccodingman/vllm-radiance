@@ -6489,3 +6489,17 @@ reduction is reproduced from both stock contributions. Replay the
 checkpoint-53 packed reference before adjudicating downstream
 norm and output on common operands. Keep the separate checkpoint-49
 normalization path and its frozen controls intact.
+
+The [sealed layer-13 QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer13-after-qkvz-boundaries.json)
+from `ie026-a12-layer13-qkvz-replay.DMbDra2H` passed both frozen
+control panels and the final probe-off wires and positions. At
+checkpoint 53 it restored exact packed, recurrent, normalization,
+reduced attention, MLP, and layer-13 block exit hashes in all eight
+comparisons. The [output certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer13-after-qkvz-out.json)
+still records local stock discrepancies on identical operands: three
+cross-shape words on rank 0 and one on rank 1. Their live TP reduction
+already matches across placements, so changing those stock results
+is unnecessary to localize the next decoder divergence at this witness.
+Preserve the local evidence for family qualification. Full target logits
+and final verifier hidden states remain unequal. Sweep later exits under
+the packed replay and retain the checkpoint-49 norm control.
