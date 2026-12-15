@@ -1079,8 +1079,12 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     root = Path(directory)
     followup = (root / "target-decoder-followup").is_file()
-    if followup and not (site.startswith("exit.") and site.endswith(".block")):
-        return
+    if followup:
+        if (root / "target-decoder-followup-early").is_file():
+            if not site.startswith(("exit.00.", "exit.01.")):
+                return
+        elif not (site.startswith("exit.") and site.endswith(".block")):
+            return
     if packet is None and followup:
         return
     prepared_norm = False
@@ -1753,7 +1757,7 @@ def captures_final_mixer_boundary():
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if directory and (Path(directory) / "target-decoder-followup").is_file():
-        return 0 <= layer < 40
+        return 0 <= layer < (2 if (Path(directory) / "target-decoder-followup-early").is_file() else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
             return False
@@ -1827,6 +1831,10 @@ def _activate_resident_panel(graph_mode, rank):
         or (directory / "target-lm-head-replay").is_file()
     ):
         raise ValueError("LM-head operands require the unmodified pre-gather frontier")
+    if (directory / "target-decoder-followup-early").is_file() and not (
+        directory / "target-decoder-followup"
+    ).is_file():
+        raise ValueError("early exit capture requires the matched decoder follow-up")
     if (directory / "target-decoder-followup").is_file() and not all(
         (directory / marker).is_file()
         for marker in ("target-verifier-followup", "target-lm-head-replay")

@@ -14,7 +14,12 @@ def grade(panel):
     rows = [row for row in evidence["frames"] if row["computed_tokens_host"] == 53]
     observer = panel / "observer"
     by_rank = {}
-    expected = {f"exit.{layer:02d}.block" for layer in range(40)}
+    early = (observer / "target-decoder-followup-early").is_file()
+    expected = (
+        {f"exit.{layer:02d}.{part}" for layer in (0, 1)
+         for part in ("residual", "block", "injection")} if early
+        else {f"exit.{layer:02d}.block" for layer in range(40)}
+    )
     for row in rows:
         rank, step = row["rank"], row["step"]
         suffix = f"rank-{rank}-step-{step:03}.json"
@@ -32,12 +37,18 @@ def grade(panel):
         paired = [(r, s) for r, s in frames if r["owners"] == 2]
         for mixed, measured in paired:
             for control, baseline in solo:
-                comparisons.append({
-                    "rank": rank, "paired_step": mixed["step"], "solo_step": control["step"],
-                    "different_blocks": [
+                if early:
+                    comparison = {"different_exits": [
+                        site for site in sorted(expected) if measured[site] != baseline[site]
+                    ]}
+                else:
+                    comparison = {"different_blocks": [
                         layer for layer in range(40)
                         if measured[f"exit.{layer:02d}.block"] != baseline[f"exit.{layer:02d}.block"]
-                    ],
+                    ]}
+                comparisons.append({
+                    "rank": rank, "paired_step": mixed["step"], "solo_step": control["step"],
+                    **comparison,
                 })
     return {"checkpoint": 53, "comparisons": comparisons}
 
