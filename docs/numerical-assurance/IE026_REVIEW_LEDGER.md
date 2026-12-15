@@ -5192,3 +5192,14 @@ attention return and leaves a separate downstream divergence. The diagnostic
 runner exited 1 as designed after both brackets drained. The original
 endpoint restored with passing health and streaming checks and the lease
 was released.
+
+The [post-attention boundary replay](../../benchmarks/results/20261208-ie-026/qwen4-layer30-post-attention-frontier.json)
+`ie026-a12-gdn30-post-attn.FwHwBQLY` preserved the exact focal QKV and output
+replacements and the frozen peer rows. Attention input, attention return, MLP
+input and MLP block output matched the solo rows in all eight comparisons.
+The layer-exit residual and injection were outside this bounded capture.
+Raw verifier logits still differed in all eight comparisons and the full
+response retained the same rejection hash. Continuing localization requires
+the omitted layer-exit components and the later decoder or logit boundaries.
+Both brackets drained, the experimental endpoint passed health and streaming
+after restore, and the lease was released.
