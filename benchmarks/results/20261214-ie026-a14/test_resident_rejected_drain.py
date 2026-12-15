@@ -11,7 +11,7 @@ import run_resident_panels as runner
 
 
 class RejectedDrainTest(unittest.TestCase):
-    def run_case(self, expected_digest, retain):
+    def run_case(self, expected_digest, retain, *, diagnostic=False, on=b"changed", off_after=b"frozen"):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             observer = root / "observer/panel-1"
@@ -21,7 +21,7 @@ class RejectedDrainTest(unittest.TestCase):
             reference.mkdir()
             for name in runner.WAVES:
                 (reference / f"{name}.json").write_bytes(b"frozen")
-            responses = iter((b"frozen", b"changed", b"frozen"))
+            responses = iter((b"frozen", on, off_after))
 
             def wave(*_args, **_kwargs):
                 (root / "panel-1/stock-peer-wire.json").write_bytes(next(responses))
@@ -35,11 +35,27 @@ class RejectedDrainTest(unittest.TestCase):
             with (patch.object(runner, "require_idle"), patch.object(runner, "verify_ack"),
                   patch.object(runner, "tick", side_effect=tick),
                   patch.object(runner.subprocess, "run", side_effect=wave)):
-                with self.assertRaisesRegex(ValueError, "changed its frozen on wire"):
+                error = ("diagnostic-only" if diagnostic and retain else
+                         "changed its frozen off-after wire" if off_after != b"frozen" else
+                         "changed its frozen on wire")
+                with self.assertRaisesRegex(ValueError, error):
                     runner.run_panel(root, 1, reference, StringIO(),
-                                     retain_rejected_on_sha256=expected_digest)
+                                     retain_rejected_on_sha256=expected_digest, diagnostic_on=diagnostic)
             self.assertEqual((observer / "packet-drain").exists(), retain)
-            self.assertEqual((root / "panel-1/rejected-on-retained.sha256").exists(), retain)
+            self.assertEqual((root / "panel-1/rejected-on-retained.sha256").exists(),
+                             retain and not diagnostic)
+            receipt = root / "panel-1/diagnostic-on.sha256"
+            self.assertEqual(receipt.exists(), retain and diagnostic)
+            if receipt.exists():
+                self.assertEqual(receipt.read_text().strip(), sha256(on).hexdigest())
+
+    def test_diagnostic_on_drains_but_cannot_pass(self):
+        for on in (b"changed", b"frozen"):
+            with self.subTest(on=on):
+                self.run_case(None, True, diagnostic=True, on=on)
+
+    def test_diagnostic_on_does_not_waive_off_after(self):
+        self.run_case(None, False, diagnostic=True, off_after=b"changed")
 
     def test_later_stale_panel_rejects_before_first_endpoint_request(self):
         with tempfile.TemporaryDirectory() as temp:

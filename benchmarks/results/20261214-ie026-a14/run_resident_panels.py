@@ -95,7 +95,7 @@ def preflight(root, panel_count):
         require_prepared_panel(root, number)
 
 
-def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None):
+def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None, diagnostic_on=False):
     """Execute and drain one already-admitted, frozen bracket."""
     require_prepared_panel(root, number)
     control = root / "observer"
@@ -116,6 +116,7 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None)
         require_idle()
         verify_ack(observer, number)
     retained_rejection = False
+    observed_on = None
     for wave in WAVES:
         marker = observer / "packet-enabled"
         with stage(log, number, wave):
@@ -133,6 +134,9 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None)
             current = panel / f"{wave}.json"
             (panel / "stock-peer-wire.json").rename(current)
             observed = current.read_bytes()
+            if wave == "on" and diagnostic_on:
+                observed_on = sha256(observed).hexdigest()
+                continue
             if observed != (predecessor / current.name).read_bytes():
                 if (wave != "on" or retain_rejected_on_sha256 is None
                         or sha256(observed).hexdigest() != retain_rejected_on_sha256):
@@ -147,18 +151,21 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None)
         for rank in (0, 1):
             if not (observer / f"packet-rank-{rank}-step-000.json").is_file():
                 raise ValueError(f"resident panel {number} did not drain rank {rank}")
+    if diagnostic_on:
+        (panel / "diagnostic-on.sha256").write_text(observed_on + "\n")
+        raise ValueError(f"resident panel {number} completed a diagnostic-only on wave")
     if retained_rejection:
         (panel / "rejected-on-retained.sha256").write_text(retain_rejected_on_sha256 + "\n")
         raise ValueError(f"resident panel {number} changed its frozen on wire; diagnostic drain retained")
     return panel
 
 
-def run(root, predecessors, log, *, retain_rejected_on_sha256=None):
+def run(root, predecessors, log, *, retain_rejected_on_sha256=None, diagnostic_on=False):
     preflight(root, len(predecessors))
     for number, predecessor in enumerate(predecessors, start=1):
         run_panel(root, number, predecessor, log, retain_rejected_on_sha256=(
             retain_rejected_on_sha256 if number == len(predecessors) else None
-        ))
+        ), diagnostic_on=diagnostic_on and number == len(predecessors))
 
 
 def main():
@@ -169,7 +176,10 @@ def main():
     mode.add_argument("--second-predecessor", type=Path)
     mode.add_argument("--single-panel", action="store_true")
     parser.add_argument("--extra-predecessor", type=Path, action="append", default=[])
-    parser.add_argument("--retain-rejected-on-sha256",
+    retention = parser.add_mutually_exclusive_group()
+    retention.add_argument("--diagnostic-on", action="store_true",
+                           help="retain the final intervention on wave, then fail closed")
+    retention.add_argument("--retain-rejected-on-sha256",
                         help="drain a pinned rejected on response on the final panel, then fail")
     parser.add_argument("--preflight-only", action="store_true",
                         help="check all prepared panel directories without opening an endpoint")
@@ -190,7 +200,8 @@ def main():
     if args.preflight_only:
         return
     with (root / "panel-timing.jsonl").open("x") as log:
-        run(root, predecessors, log, retain_rejected_on_sha256=digest)
+        run(root, predecessors, log, retain_rejected_on_sha256=digest,
+            diagnostic_on=args.diagnostic_on)
 
 
 if __name__ == "__main__":

@@ -61,8 +61,13 @@ def entry_state(root, frame):
 def grade(baseline, trial):
     wire = {wave: sha256((trial / f"{wave}.json").read_bytes()).hexdigest()
             for wave in ("off-before", "on", "off-after")}
-    if (wire["on"] != PIN or (trial / "rejected-on-retained.sha256").read_text().strip() != PIN
-            or any((trial / f"{wave}.json").read_bytes() != (baseline / f"{wave}.json").read_bytes()
+    output_replay = (trial / "observer" / "target-gdn30-out-solo-replay").is_file()
+    if output_replay:
+        if (trial / "diagnostic-on.sha256").read_text().strip() != wire["on"]:
+            raise ValueError("missing or changed diagnostic on-wave receipt")
+    elif wire["on"] != PIN or (trial / "rejected-on-retained.sha256").read_text().strip() != PIN:
+        raise ValueError("pinned rejected on wave changed")
+    if (any((trial / f"{wave}.json").read_bytes() != (baseline / f"{wave}.json").read_bytes()
                    for wave in ("off-before", "off-after"))
             or (trial / "observer-key").read_bytes() != (baseline / "observer-key").read_bytes()):
         raise ValueError("rejected-wire or frozen control identity failed")
@@ -89,8 +94,8 @@ def grade(baseline, trial):
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)
-        if row["site"] == "30.linear_attn.qkvz":
-            key = row["rank"], row["step"]
+        if row["site"] in ("30.linear_attn.qkvz", "30.linear_attn.out_proj.out"):
+            key = row["rank"], row["step"], row["site"]
             if key in family:
                 raise ValueError("duplicate layer-30 substitution receipt")
             family[key] = row
@@ -111,19 +116,26 @@ def grade(baseline, trial):
                     raise ValueError("stock solo verifier changed")
                 solo.setdefault(rank, []).append((actual, new_v))
                 continue
-            row = family.pop((rank, actual["step"]))
-            if (row["slot"] != slot or row["owner"] != actual["owner"]
-                    or not all(row["input_exact"]) or not all(row["replay_exact"])
-                    or not all(row["peer_exact"])):
-                raise ValueError("layer-30 substitution did not preserve its focal and peer contracts")
-            results.append((rank, prior, actual, old_v, new_v, row))
+            operations = ["30.linear_attn.qkvz"]
+            if output_replay:
+                operations.append("30.linear_attn.out_proj.out")
+            receipts = {}
+            for operation in operations:
+                receipt = family.pop((rank, actual["step"], operation))
+                receipts[operation] = receipt
+                if (receipt["slot"] != slot or receipt["owner"] != actual["owner"]
+                        or not all(receipt["input_exact"]) or not all(receipt["replay_exact"])
+                        or not all(receipt["peer_exact"])):
+                    raise ValueError(f"layer-30 substitution failed its focal or peer contract: {operation}")
+            row = receipts[operations[0]]
+            results.append((rank, prior, actual, old_v, new_v, row, receipts.get("30.linear_attn.out_proj.out")))
     if family or len(results) != 4 or any(len(solo[rank]) != 2 for rank in (0, 1)):
         raise ValueError("incomplete paired substitution or solo evidence")
     entry_comparisons = []
     if entry:
         if len(list((trial / "observer").glob("gdn-rank-*-step-*.json"))) != 8:
             raise ValueError("incomplete focal GDN state inventory")
-        for rank, _, actual, _, _, _ in results:
+        for rank, _, actual, _, _, _, _ in results:
             paired = entry_state(trial, actual)
             for control, _ in solo[rank]:
                 reference = entry_state(trial, control)
@@ -135,6 +147,7 @@ def grade(baseline, trial):
                     "recurrent_state_exact": reference["recurrent_sha256"] == paired["recurrent_sha256"],
                 })
     return {"wire_sha256": wire, "strict_wire_accepted": False,
+            "output_replay": output_replay,
             "entry_comparisons": entry_comparisons, "omitted_sites": list(omitted), "paired": [
         {"rank": rank, "step": actual["step"], "slot": actual["slot"],
          "stock_projection_differing_rows": [i for i, equal in enumerate(row["stock_exact"]) if not equal],
@@ -147,9 +160,10 @@ def grade(baseline, trial):
               "accepted_ids_exact": new_v["accepted_wire_hmac"] == sv["accepted_wire_hmac"]}
              for control, sv in solo[rank]
          ],
+         "output_replay_receipt": output_receipt,
          "raw_target_logits_changed": old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"],
          "accepted_ids_changed": old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]}
-        for rank, prior, actual, old_v, new_v, row in results
+        for rank, prior, actual, old_v, new_v, row, output_receipt in results
     ]}
 
 

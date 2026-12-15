@@ -1225,6 +1225,7 @@ _SCOPED_PROJECTION_REPLAYS = {
     ("26.linear_attn.out_proj", "out"): "target-gdn26-out-replay",
     ("28.linear_attn", "qkvz"): "target-gdn28-qkvz-replay",
     ("29.linear_attn", "qkvz"): "target-gdn29-qkvz-replay",
+    ("30.linear_attn.out_proj", "out"): "target-gdn30-out-solo-replay",
     ("30.linear_attn", "qkvz"): "target-gdn30-qkvz-replay",
 }
 
@@ -1650,6 +1651,11 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn30-out-solo-replay").is_file() and (
+        not (directory / "target-gdn30-local-frontier").is_file()
+        or (directory / "target-gdn30-out-operands").is_file()
+    ):
+        raise ValueError("GDN output replay requires the bounded local frontier without raw capture")
     if (directory / "target-gdn30-out-operands").is_file() and not (
         directory / "target-gdn30-local-frontier"
     ).is_file():
