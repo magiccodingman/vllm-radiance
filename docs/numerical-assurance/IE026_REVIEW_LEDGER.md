@@ -7327,3 +7327,25 @@ Retain the checkpoint-49 control and original finite convergence
 gates. The next substantive milestone will report useful authenticated
 sites per bracket, measured timing and CPU grading cost where
 available, and separately label estimated capture cycles avoided.
+
+The first measured mixed layer-29 bracket retained 11 layer-29
+GDN/attention boundary fingerprints and authenticated convolution
+and recurrent entry states per rank. The same pre-sampling receipt
+preserved the exact frozen input, proposal, and prior projection
+controls. The capture kept the 16 MiB target-layer guard and 32 MiB
+GDN entry arena guard. Early residual samples and exits 31–39 were
+omitted in this diagnostic because they were already retained in
+the predecessor and are outside the first-divergence bracket.
+
+Both rank receipts were present approximately 5.01 seconds after
+the diagnostic on wave started, compared with approximately 4.92
+seconds in the layer-27-only one-step predecessor. Those estimates
+relate file timestamps to the recorded sweep start, and each mode
+has one observed run. The receipt grader took 0.01 seconds on CPU.
+Startup and smoke took 51.84 and 51.87 seconds, respectively.
+Both on waves later timed out after approximately 111 seconds, so
+those wall times do not represent completion or serving throughput.
+The 11 boundaries were acquired together in one mixed bracket.
+One bracket per boundary would require ten additional brackets
+per geometry. That is a planning estimate, with no measured
+individual-capture baseline and no claim of a measured speedup.
