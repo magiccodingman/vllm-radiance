@@ -7499,3 +7499,22 @@ difference or demonstrate causality through reduction. Capture shared
 gate-up, activation, down projection, and scalar gate under this same
 witness before choosing a replacement. Both runs restored the
 experimental stream and released the lease.
+
+### Checkpoint 53 shared expert projection comparison
+
+The [paired checkpoint-backed receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared31-projections.json)
+isolated a one-word difference at rank 0's packed gate-up projection
+despite exact input and authenticated weights. On the affected focal
+row, mixed stock matched the independent BF16 reference and solo stock
+differed by one word. The down projection saw a one-word activation
+change and produced 69 differing words. Each arm's down output matched
+its own CPU reference exactly. The scalar gate matched in both arms.
+Rank 1 was invariant across geometries, including a common gate-up
+difference from the independent reference on a different focal row.
+
+A causal test should apply the independently certified packed result on
+rank 0 only at this checkpoint and keep rank 1 stock. The common rank-1
+difference is separate mathematical-fidelity evidence and should remain
+controlled during this intervention. The expected first test outcome is
+exact shared expert return and block-31 parity with preserved peers.
+Both runs restored the original experimental endpoint and released the lease.

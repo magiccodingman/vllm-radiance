@@ -1,0 +1,190 @@
+{
+  "runs": {
+    "solo": "ie026-a12-shared31-solo.8FIGlZil",
+    "mixed": "ie026-a12-shared31-mixed.EmMCt5ar"
+  },
+  "receipt_sha256": {
+    "solo": {
+      "0": "4c453f05ecda2290f48bbe4248383cbcffcea4ce1be45ccc11e9c8b2ee658270",
+      "1": "0bd5b14628f1c37834befd99751488dbcf1bd3cc144cf47d1b052f07e2befb97"
+    },
+    "mixed": {
+      "0": "70b7106a555e862213aac6cc6b03d8ab63a91ddd5940530cec6abad40b3cac77",
+      "1": "344151fb29e4d03ebfa6521a2c30f0a1f4ec210b794016a2a7ffa1f2e50f0454"
+    }
+  },
+  "ranks": {
+    "0": {
+      "gate-up": {
+        "weight_sha256": "84864303204a0802f376ef9977c61fa264759c8152a07fa6db6b20e37a4c093d",
+        "input_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cpu_certified_words": 2048
+      },
+      "down": {
+        "weight_sha256": "f1a11a05b8efb62bd7e6b5526a4a2b77f40e0601a9782f2ae43ffe89c3c5f635",
+        "input_different_words": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          69,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cpu_certified_words": 16384
+      },
+      "gate": {
+        "weight_sha256": "654f602c0fd66c691f2450f4e916fc3373a0a5e2b5d5866444f1bba3b2340ca7",
+        "input_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cpu_certified_words": 4
+      }
+    },
+    "1": {
+      "gate-up": {
+        "weight_sha256": "a567f589b087d17ba1b2df22f45b994b6a33c35c43cf94332d855265a0d69437",
+        "input_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "cpu_certified_words": 2048
+      },
+      "down": {
+        "weight_sha256": "b73b6f433522917c888dfdac9edc49f3a1134748fafaa9876f2a52810f820a5e",
+        "input_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cpu_certified_words": 8192
+      },
+      "gate": {
+        "weight_sha256": "654f602c0fd66c691f2450f4e916fc3373a0a5e2b5d5866444f1bba3b2340ca7",
+        "input_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "solo_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mixed_vs_cpu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cpu_certified_words": 4
+      }
+    }
+  }
+}
