@@ -6799,3 +6799,18 @@ after substitution agree. Layer 18 is the first unequal exit in
 all eight comparisons. The full verifier logits remain unequal.
 The captured entry history still records native pre-substitution
 drift as intended.
+
+The [layer-18 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-boundary.json)
+passed after removing duplicate legacy observer taps and restoring
+the carried layer-17 history fixture names. Both earlier attempts
+ended at explicit guards and yielded no layer-18 grade. Successful
+run `ie026-a12-gdn18-boundary.9aoodsg_` preserved the frozen controls,
+layer-17 substitutions and exact layer-18 entry histories,
+recurrent state and accepted-token counts. The layer-18 QKV
+projection is the first unequal captured operation in all eight
+comparisons, followed by convolution and recurrence. The
+[packed reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-qkvz.json)
+binds the checkpoint weights and authenticated histories and seals
+the causal fixture. Both ranks had unequal output-projection inputs,
+so the [output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn18-out.json)
+cannot yet isolate local output arithmetic.
