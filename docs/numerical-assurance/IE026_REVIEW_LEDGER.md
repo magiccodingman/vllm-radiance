@@ -5279,3 +5279,15 @@ all eight. Thus the next first observed difference is inside layer-33 GDN.
 The raw verifier and transaction logprob differences continued under the
 same diagnostic wire hash. The original endpoint passed health and streaming
 after restoration, and the lease was released.
+
+The [layer-33 GDN operation trace](../../benchmarks/results/20261208-ie-026/qwen4-layer33-gdn-frontier.json)
+`ie026-a12-gdn33-frontier.w22n3rcA` found exact attention input and different
+QKV on both ranks in all eight comparisons. On rank 0, convolution, recurrent
+output, Z and normalized projection input matched the solo controls, but the
+rank-local output projection differed. On rank 1, the QKV difference
+persisted through convolution, recurrence and normalization. This recurs
+across the same two projection families already implicated at layers 29–31.
+A matched QKV intervention is needed before attributing the rank-1 output
+difference independently. Strict raw logits and the same diagnostic wire
+remained rejected. Endpoint health and streaming recovered and the lease
+was released.
