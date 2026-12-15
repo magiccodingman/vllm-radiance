@@ -5301,3 +5301,11 @@ which runs before replay, still differed despite exact normalized input.
 The raw verifier still differed in all eight comparisons and the diagnostic
 on response changed. Both frozen off responses matched. The endpoint was
 restored and its health, streaming and lease release were verified.
+
+The [tail replay after layer 33](../../benchmarks/results/20261208-ie-026/qwen4-decoder-tail-after-layer33-replay.json)
+`ie026-a12-tail-after33.hC4ePZx7` found the first remaining block output
+difference at layer 34 in all eight comparisons. The block outputs at layers
+31–33 were exact. Residual and injection at layer 33 were outside the trace.
+The previous diagnostic on hash and both frozen off responses matched. Raw
+verifier logits still differed. Endpoint health, streaming and lease release
+were verified.
