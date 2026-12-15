@@ -6580,3 +6580,18 @@ exact across every rank/placement comparison. The stock pre-replay
 local projection still differed. This restage omitted the dedicated
 verifier-logit capture marker, so the integrated full-logit gate
 remains open.
+
+The [full verifier receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-after-out-full-logits.json)
+from `ie026-a12-layer14-out-logits.bxkmlns7` reproduces the layer-14
+result with the dedicated verifier capture enabled. Both frozen
+panels and both panel-3 probe-off response and position records
+matched the predecessor. The verifier emission grader accepted both
+checkpoint matrices and identical scheduled histories. All eight
+checkpoint-53 pairings still differ in verifier hidden state and
+full target logits. Projection receipts match the prior replay aside
+from run-local owner identities, which were checked against the
+current packets. The generic boundary grader also required GDN
+state receipts that this bracket did not capture. This result uses
+the verifier emission grader and a comparison against the earlier
+scoped boundary and replay receipts. The next discriminator is a
+budgeted downstream block-exit trace from the layer-14 intervention.
