@@ -5213,3 +5213,14 @@ and block output differed in all eight comparisons. Layer 31 injection still
 matched. The first differing operation within layer 31 remains open.
 Both brackets drained. The original endpoint restored with passing health
 and streaming and the lease was released.
+
+The [layer-31 internal boundary panel](../../benchmarks/results/20261208-ie-026/qwen4-layer31-attention-boundary.json)
+`ie026-a12-layer31-boundary.yBnT3t94` confirmed exact focal attention input
+in all eight comparisons and different attention return and MLP input in
+all eight. Checkpoint `3a6923b9` identifies layer 31 as full attention.
+This narrows the first remaining difference to the layer-31 attention path.
+The next diagnostic should distinguish projection, attention/selector, and
+local output projection using the existing QSA instrumentation. The strict
+raw verifier and full response rejection persisted. Both brackets drained,
+the original endpoint passed restoration and streaming, and the lease was
+released.
