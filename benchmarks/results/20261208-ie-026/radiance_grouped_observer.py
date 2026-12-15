@@ -1585,13 +1585,27 @@ def capture_ple1_operands(inputs, weight, output):
 
 
 def replay_ple1_reference(inputs, stock):
-    """Apply the sealed canonical K/V rows only to the authenticated eager witness."""
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-ple1-canonical", fixture_name="ple1-oracle.pt",
+        site="ple1.kv.53", output_width=10240,
+    )
+
+
+def replay_gdn2_output_reference(inputs, stock):
+    return _replay_checkpoint53_projection(
+        inputs, stock, marker_name="target-gdn2-out-canonical", fixture_name="gdn2-out-oracle.pt",
+        site="gdn2.out.53", output_width=2048,
+    )
+
+
+def _replay_checkpoint53_projection(inputs, stock, *, marker_name, fixture_name, site, output_width):
+    """Apply sealed reference words only to the authenticated eager focal rows."""
     packet = _ACTIVE_PACKET
     directory = _observer_directory()
     if packet is None or not directory:
         return stock
     root = Path(directory)
-    marker = root / "target-ple1-canonical"
+    marker = root / marker_name
     if not marker.is_file():
         return stock
     focus = [i for i, position in enumerate(packet["computed_tokens_host"]) if position == 53]
@@ -1607,13 +1621,13 @@ def replay_ple1_reference(inputs, stock):
     if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
             or (rows, start, len(packet["owners"])) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
             or stop - start != 4 or len(_FAMILY_PROJECTION_ROWS) >= 256
-            or inputs.shape != (rows, 2048) or stock.shape != (rows, 10240)
+            or inputs.shape != (rows, 2048) or stock.shape != (rows, output_width)
             or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
-        raise ValueError("unexpected PLE canonical verifier geometry")
-    with (root / "ple1-oracle.pt").open("rb") as stream:
+        raise ValueError(f"unexpected canonical verifier geometry: {site}")
+    with (root / fixture_name).open("rb") as stream:
         raw = stream.read(2 * 1024**2 + 1)
     if len(raw) > 2 * 1024**2 or hashlib.sha256(raw).hexdigest() != marker.read_text().strip():
-        raise ValueError("PLE canonical verifier fixture failed its seal")
+        raise ValueError(f"canonical verifier fixture failed its seal: {site}")
     expected_in, expected_out, canonical = torch.load(
         io.BytesIO(raw), map_location="cpu", weights_only=True
     )[(rank, rows, start)]
@@ -1624,14 +1638,14 @@ def replay_ple1_reference(inputs, stock):
     input_exact = equal(inputs[start:stop].cpu(), expected_in)
     stock_exact = equal(stock[start:stop].cpu(), expected_out)
     if not (input_exact.all() and stock_exact.all()):
-        raise ValueError("PLE canonical verifier operands or stock output changed")
+        raise ValueError(f"canonical verifier operands or stock output changed: {site}")
     result = stock.clone()
     result[start:stop].copy_(canonical)
     peer = slice(4 - start, 8 - start)
     peer_exact = equal(result[peer], stock[peer]).cpu() if rows == 8 else torch.ones(4, dtype=torch.bool)
     _FAMILY_PROJECTION_ROWS.append((
         dict(rank=rank, step=packet["step"], slot=slot, owner=packet["owners"][slot],
-             site="ple1.kv.53", descriptor=[str(inputs.dtype), list(inputs.shape), list(stock.shape)]),
+             site=site, descriptor=[str(inputs.dtype), list(inputs.shape), list(stock.shape)]),
         torch.stack((input_exact, stock_exact, equal(result[start:stop].cpu(), canonical), peer_exact)),
     ))
     return result

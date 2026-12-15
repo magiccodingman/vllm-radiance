@@ -13,7 +13,10 @@ def main():
     parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
     parser.add_argument("--projection", choices=("qkvz", "out"), default="qkvz")
     parser.add_argument("--layer2-convolution", action="store_true")
+    parser.add_argument("--layer2-output-reference", action="store_true")
     args = parser.parse_args()
+    if args.layer2_output_reference and (args.layer, args.projection) != (2, "out"):
+        parser.error("the output reference requires layer 2 output projection")
     if args.layer2_convolution and args.layer != 2:
         parser.error("the convolution intervention requires layer 2")
     if args.projection == "out":
@@ -30,6 +33,11 @@ def main():
             "            if bias_ is None:\n"
             f'                capture_gdn_operands({args.layer}, input_parallel, self.weight, output_parallel, kind="out")\n'
         )
+        if args.layer2_output_reference:
+            hook += (
+                "                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn2_output_reference\n"
+                "                output_parallel = replay_gdn2_output_reference(input_parallel, output_parallel)\n"
+            )
         source = stage(args.source, digests[args.layer], ((anchor, anchor + hook, 1),))
         with args.output.open("x") as stream:
             stream.write(source)

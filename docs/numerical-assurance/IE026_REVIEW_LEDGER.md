@@ -5854,3 +5854,30 @@ the offline collective grade was
 The wrapper reached the deliberate diagnostic-only exit. Endpoint
 health and terminal streaming passed on restoration, the research
 container exited, and the exclusive lease was verified free.
+
+The guarded layer-2 output-reference trial
+`ie026-a12-gdn2-out-ref.7xfk1mty` applied the certified rank-local
+projection before the stock TP collective. All eight focal/peer
+receipts passed. Each reduced focal row matched the independent
+canonical sum in the solo and mixed placements on both ranks.
+Replayed rank-local output, reduced attention return and all three
+layer-2 exit components matched in all eight comparisons. The stock
+pre-substitution taps still showed the original QKV and output-projection
+differences. The first remaining decoder exit divergence is zero-based
+layer 3, a full-attention layer, whose block and residual differ while
+its outgoing injection matches. All eight verifier hidden and raw-logit
+comparisons still fail.
+
+The full diagnostic wire and every peer, solo and paired token-position
+record matched the preceding joint-convolution trial byte-for-byte.
+The unchanged paired wire is still the rejected control. The input seal
+was `403c7d5e6126feddbfd0fb383e01e79bbf60f9fc2e24fd66f087a434ddf02d80`
+and the independent grade was
+`334521bb64716eca3e564e2a5cc2dc731337008c43267494257599d515e10886`.
+The next operation-family check should reuse the historical layer-3
+QSA observers to separate query and selector behavior, carried KV,
+attention arithmetic and the output projection before any intervention.
+
+Both panels drained and the wrapper reached the deliberate diagnostic
+stop. The original endpoint passed health and terminal streaming, the
+research container exited, and the exclusive lease was verified free.

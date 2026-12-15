@@ -89,7 +89,7 @@ def evaluate(blob, checkpoint):
             "hypothetical_rank_local_output_projection": responses}
 
 
-def evaluate_live(archive, checkpoint, layer=30):
+def evaluate_live(archive, checkpoint, layer=30, *, fixture=None):
     panels = []
     collective = {}
     prefix = "gdn" if layer == 2 else f"gdn{layer}"
@@ -137,6 +137,8 @@ def evaluate_live(archive, checkpoint, layer=30):
                 exact, proof = certify_tiled_fp64_bf16_projection(focal, weight)
             if not torch.equal(focal.view(torch.int16), solo[0].view(torch.int16)):
                 raise ValueError(f"paired focal operands changed for {stem}")
+            if fixture is not None:
+                fixture[(rank, rows, start)] = (focal.clone(), stock, exact)
             if layer == 2:
                 collective.setdefault((rows, start), []).append((stock, exact, sites["gdn.out_reduced"]))
             panels.append({
@@ -158,6 +160,7 @@ def evaluate_live(archive, checkpoint, layer=30):
                 raise ValueError(f"stock TP sum does not reproduce live output at M{rows}@{start}")
             reductions.append({"rows": rows, "focal_start": start, "stock_sum_exact": True,
                                "reference_sum_sha256": sha(reference_sum),
+                               "reference_sum_rows": [sha(row) for row in reference_sum],
                                "reference_sum_words_different_from_stock": differing(reference_sum, stock_sum)})
         report["collective"] = reductions
     return report
@@ -168,12 +171,22 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--live-archive", type=Path)
     parser.add_argument("--layer", type=int, choices=(2, 30), default=30)
+    parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
+    if args.write_verifier_fixture and not (args.live_archive and args.layer == 2):
+        parser.error("the sealed fixture requires the live layer-2 archive")
+    fixture = {} if args.write_verifier_fixture else None
     torch.set_num_threads(2)
     if args.live_archive:
-        result = evaluate_live(args.live_archive, args.checkpoint, args.layer)
+        result = evaluate_live(args.live_archive, args.checkpoint, args.layer, fixture=fixture)
     else:
         result = evaluate(sys.stdin.buffer.read(1024**2 + 1), args.checkpoint)
+    if fixture is not None:
+        import os
+
+        fd = os.open(args.write_verifier_fixture, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            torch.save(fixture, stream)
     print(json.dumps(result, indent=2))
 
 
