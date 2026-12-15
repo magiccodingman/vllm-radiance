@@ -5686,3 +5686,33 @@ The wrapper reached its deliberate diagnostic-only exit after drain.
 The experimental endpoint passed health and terminal streaming after
 restoration. The research container exited and the exclusive lease was
 independently reacquired and released.
+
+The focused layer-2 trace `ie026-a12-gdn2-c53.j0bfvxu4` reused the native
+Triton GDN taps and captured the layer-2 state read at checkpoint 53.
+The three wires and on-wave positional records matched the frozen
+decoder-tail run. The independent grade verified both ranks and both
+mixed placements against the two solo captures. Current layer-2
+attention input, A/B and Z matched in all eight comparisons. Packed QKV
+and the convolution output differed in all eight. The incoming
+convolution history digest also differed in all eight, while the
+recurrent entry digest and accepted-token count matched. Recurrent
+output and normalized projection input differed in four comparisons
+each. The attention return and raw verifier logits differed in all eight.
+
+This identifies two unequal inputs to the layer-2 convolution at the
+same checkpoint, one from the current projection and one from prior
+history. The data do not establish whether the historical difference is
+an independent state-handling defect or inherited projection drift.
+Isolate the packed projection with checkpoint operands and qualify
+separate and joint substitutions of current QKV and convolution history,
+using wrong-position and stale-state controls. Keep the full-logit gate.
+
+The input seal was
+`ab969d5df979ee1e61064feb784eecb176cf21be15e6cf5beaf30483dd231b17`;
+the independent grade was
+`27066a661423c005dbd40f9771be3b548c848c717148a985896f0d664406df1b`.
+The initial offline grader expected layer 1 in the state receipt. The
+corrected grader validated the existing layer-2 capture without rerunning
+the model. The wrapper reached its deliberate diagnostic-only exit after
+drain. The original experimental endpoint passed health and terminal
+streaming, the research container exited, and the lease was verified free.

@@ -25,6 +25,14 @@ def grade(panel):
         expected.update(f"exit.{layer:02d}.{part}"
                         for layer in (2, 3, 4) for part in ("injection", "residual"))
     gdn1 = (observer / "target-gdn1-followup").is_file()
+    gdn2 = (observer / "target-gdn2-followup").is_file()
+    if gdn2:
+        expected.update(f"exit.02.{part}" for part in ("block", "injection", "residual"))
+        expected.update(f"layer2.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
+        expected.update(f"gdn.{site}" for site in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized",
+            "out_local", "out_replayed", "out_reduced",
+        ))
     if gdn1:
         expected.update(f"layer1.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
     if (observer / "target-gdn1-operations").is_file():
@@ -88,13 +96,14 @@ def grade(panel):
                     raise ValueError(f"layer-1 replay did not preserve focal and peer contracts: {site}")
                 row["output_replay"][site] = receipt
         state = None
-        if gdn1:
+        if gdn1 or gdn2:
+            state_layer = 2 if gdn2 else 1
             receipt = read(observer / f"gdn-{suffix}")
             (state,) = receipt["states"]
-            if (receipt["layer"] != 1 or receipt["rank"] != rank or receipt["step"] != step
+            if (receipt["layer"] != state_layer or receipt["rank"] != rank or receipt["step"] != step
                     or receipt["owner_slots"] != [row["slot"]]
                     or receipt["query_starts"] != packet["query_starts"]):
-                raise ValueError("layer-1 state did not match its verifier packet")
+                raise ValueError(f"layer-{state_layer} state did not match its verifier packet")
         by_rank.setdefault(rank, []).append((row, sites, state))
     if replay_receipts:
         raise ValueError("unexpected layer-1 replay receipt")
@@ -118,7 +127,7 @@ def grade(panel):
                         field: mixed["score_hashes"][field] == control["score_hashes"][field]
                         for field in ("hidden", "target_logits")
                     }
-                if gdn1:
+                if gdn1 or gdn2:
                     comparison["entry_state_exact"] = {
                         field: mixed_state[field] == solo_state[field]
                         for field in ("convolution_sha256", "recurrent_sha256", "accepted_tokens")

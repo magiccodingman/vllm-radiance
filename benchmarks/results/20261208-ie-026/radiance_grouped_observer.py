@@ -292,7 +292,10 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     root = Path(directory)
     layer_index = 0
     followup_layer1 = (root / "target-gdn1-followup").is_file()
-    if followup_layer1:
+    followup_layer2 = (root / "target-gdn2-followup").is_file()
+    if followup_layer2:
+        layer_index = 2
+    elif followup_layer1:
         layer_index = 1
     elif (root / "target-gdn30-entry").is_file():
         layer_index = 30
@@ -315,9 +318,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     owners = len(packet["owners"])
     focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
-    if followup_layer1:
+    if followup_layer1 or followup_layer2:
         focal_computed = 53
-    if focal_computed not in _GDN_FOCAL_ALLOWED and not followup_layer1:
+    if focal_computed not in _GDN_FOCAL_ALLOWED and not (followup_layer1 or followup_layer2):
         raise ValueError("GDN entry capture must use an archived focal position")
     focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
              if computed == focal_computed]
@@ -1104,7 +1107,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                     ("exit.02.", "exit.03.", "exit.04.")
                 )
             gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
-            if not (early_sites or gdn_sites or (hc1 and site.startswith("hc1."))
+            layer2_sites = (root / "target-gdn2-followup").is_file() and site.startswith(("gdn.", "layer2.", "exit.02."))
+            if not (early_sites or gdn_sites or layer2_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (ple1 and site.startswith("ple1."))):
                 return
@@ -1888,6 +1892,11 @@ def captures_layer1_boundary():
     return bool(directory and (Path(directory) / "target-gdn1-followup").is_file())
 
 
+def captures_layer2_boundary():
+    directory = _observer_directory()
+    return bool(directory and (Path(directory) / "target-gdn2-followup").is_file())
+
+
 def captures_layer39_boundary():
     directory = _observer_directory()
     return bool(directory and (Path(directory) / "target-layer39-boundary").is_file())
@@ -1904,7 +1913,8 @@ def captures_decoder_exit(layer):
         root = Path(directory)
         early = (root / "target-decoder-followup-early").is_file()
         tail = (root / "target-ple1-decoder-tail").is_file()
-        return 0 <= layer < (2 if early and not tail else 40)
+        early_stop = 3 if (root / "target-gdn2-followup").is_file() else 2
+        return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
             return False
