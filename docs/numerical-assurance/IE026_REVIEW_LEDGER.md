@@ -7198,3 +7198,13 @@ still differ by two BF16 words on rank 0 and three on rank 1
 in both mixed placements. The live reduced output matches the
 independent reference sum in every placement. Layer 26 is now
 the first unequal block and raw verifier logits still differ.
+
+The [layer-26 packed certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer26-packed.json)
+found an attention HyperConnection down difference that
+disappears by the attention input. Native entry state and
+packed projection inputs match. Each mixed placement differs
+by two QKV words on rank 0 and one QKV plus one gate word on
+rank 1. The independent reference authenticated 24,576 packed
+words per rank. The first capture hit its byte cap in an
+unmarked control panel. The retry scoped the new captures to
+the designated panel and preserved the frozen responses.

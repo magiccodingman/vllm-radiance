@@ -12,7 +12,7 @@ from replay_qkvz_family import checkpoint_weight, differing, sha
 
 PLACEMENTS = ((4, 0), (8, 0), (8, 4))
 PARTS = {"qkv": slice(0, 4096), "z": slice(4096, 6144)}
-CHECKPOINT53_LAYERS = (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25)
+CHECKPOINT53_LAYERS = (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26)
 PROJECTION_ONLY_FIXTURE_LAYERS = CHECKPOINT53_LAYERS[1:]
 
 
@@ -75,10 +75,10 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     weight = checkpoint_weight(checkpoint, rank, layer)
     frames = [load_frame(observer, rank, rows, start, weight, layer) for rows, start in PLACEMENTS]
     input_differences = [differing(frames[0][1], operand) for _, operand, _ in frames]
-    if any(input_differences) and (layer not in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25) or fixture is not None):
+    if any(input_differences) and (layer not in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26) or fixture is not None):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
-    history = compare_history(observer, rank, layer) if layer in (2, 5, 6, 8, 10, 12, 13, 14, 18, 20, 24, 25) else None
+    history = compare_history(observer, rank, layer) if layer in (2, 5, 6, 8, 10, 12, 13, 14, 18, 20, 24, 25, 26) else None
     references = [reference if not changed else certify_tiled_fp64_bf16_projection(operand, weight)[0]
                   for (_, operand, _), changed in zip(frames, input_differences, strict=True)]
     if fixture is not None:
@@ -117,7 +117,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             {**meta, "reference_error_envelope": error_envelope(stock, local_reference),
              **({"input_words_different_from_solo": changed,
                  "reference_words_different_from_solo": differing(reference, local_reference)}
-                if layer in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25) else {}),
+                if layer in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26) else {}),
              "differences_vs_reference": {
                 part: [differing(a, b) for a, b in zip(
                     stock[:, section], local_reference[:, section], strict=True
