@@ -80,6 +80,7 @@ def stage_layer6(source, component):
 def stage_packed_reference(source, layer):
     digest = {
         8: "10ff82411016a042316dfc55c208d40047672d0e749dc0c6f661139e4e61d75c",
+        14: "c9342a9f67999b127ed32fe49292491b2ed93995042c4b47070ad8b22dcb54d3",
         13: "88e5b37fa1e3e2dad4d21640c37f77415eb11e948a1a620f11acf9f108c6c676",
         12: "6195110db943873a4088ba7236ee36804352d7959957880b7a5eb65175c8780b",
         10: "663b8585f4068be47c83abe133a506a59493aad064a61890e53c7a9023bb1f84",
@@ -209,10 +210,11 @@ def main():
     parser.add_argument("--layer10-probe", choices=("gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer12-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "norm", "out-reference"))
     parser.add_argument("--layer13-probe", choices=("gdn", "linear", "qkvz-reference"))
-    parser.add_argument("--layer14-probe", choices=("decoder", "gdn", "linear"))
+    parser.add_argument("--layer14-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     args = parser.parse_args()
     if args.layer14_probe:
-        staged = stage_gdn_frontier(args.source, args.layer14_probe, 14)
+        staged = (stage_packed_reference(args.source, 14) if args.layer14_probe == "qkvz-reference"
+                  else stage_gdn_frontier(args.source, args.layer14_probe, 14))
         with args.output.open("x") as stream:
             stream.write(staged)
         return
