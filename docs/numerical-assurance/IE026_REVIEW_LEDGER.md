@@ -6371,3 +6371,13 @@ per paired placement. The exact reference also differs from rank 1
 stock solo by two words. The sealed output fixture therefore uses the
 checkpoint reference on both ranks under the authorized numerical
 research contract.
+
+The [combined layer-11 replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer11-combined.json)
+from `ie026-a12-layer11-out-replay.xp3D6DzE` authenticated both QSA
+fixtures and preserved peer rows. The reduced attention, projection
+output, and MLP result now match in all eight comparisons. Stock
+raw-QKV and local output taps retain the original mismatches. Both
+frozen control panels and the final probe-off wires and positions
+passed. Final hidden states and full target logits remain unequal.
+This panel did not capture layer-11 or later decoder exits. Extend the
+existing late-exit sweep under the combined layer-11 replay.
