@@ -5349,3 +5349,14 @@ and MLP input also differed. The up projection had different incoming
 arithmetic on this witness, so independent up-projection attribution
 requires the matched down replay first. Raw logits still differed.
 Endpoint health, streaming and lease release were verified.
+
+The [layer-39 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-layer39-hc-causal.json)
+`ie026-a12-hc39-replay.1cCVXnUh` proved exact down-projection inputs,
+with the stock discrepancy confined to the fourth focal row in all four
+rank/placement receipts. Down substitution preserved peers. At the up
+projection, all inputs and stock outputs already matched solo, so the
+up replay made no numerical change. The MLP input and block output matched
+solo in all eight comparisons. The frozen off responses and prior diagnostic
+on hash remained exact. Raw verifier logits still differed. The final
+layer's residual and outgoing injection, final combine and norm, and LM
+head remain to be distinguished. Health, streaming and lease release passed.
