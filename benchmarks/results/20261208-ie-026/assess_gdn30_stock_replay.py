@@ -120,6 +120,11 @@ def grade(baseline, trial):
                 f"exit.{layer}.{part}" for layer in (31, 32)
                 for part in ("residual", "block", "injection")
             ) + tuple(f"layer33.{part}" for part in ("attention_input", "attention_result", "mlp_input"))
+        if (observer / "target-gdn33-frontier").is_file():
+            extra_sites = ("layer31.attention_result", "layer33.attention_input", "layer33.attention_result")
+            extra_sites += tuple(f"gdn33.{site}" for site in (
+                "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",
+            ))
         omitted = tuple(sorted({
             site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
             if site not in sites + extra_sites
