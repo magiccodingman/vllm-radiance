@@ -7445,3 +7445,21 @@ layer 30. The remaining divergence requires a downstream exit sweep before
 another operation is selected. Both diagnostic runners stopped after the
 authenticated focal step and restored the experimental streaming
 endpoint. The endpoint was healthy and the exclusive lease was released.
+
+### Checkpoint 53 downstream block sweep
+
+The [paired downstream sweep](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-decoder-tail-exits.json)
+captured all nine remaining decoder blocks in one pass per geometry. The
+frozen panels, focal packet, layer-30 entry and output, and same-arm
+raw logits reproduced exactly. Block 31 was the first unequal exit on
+both ranks. The mismatch affected one of four focal rows at block 31,
+three at blocks 32–36, and all four at blocks 37–39. Later differences
+could follow from the block-31 mismatch. Full target logits remained
+unequal. Both runs restored the original experimental stream and
+released the lease.
+
+Earlier layer-31 QSA replays on the separate historical witness traced
+both packed QKV and local output projection differences. Use that
+observer and capture both operations with the current checkpoint-53
+packet and prepared layer-30 control. Current block-level evidence
+does not yet distinguish the earliest differing layer-31 operation.

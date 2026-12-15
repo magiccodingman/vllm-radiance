@@ -1,0 +1,142 @@
+{
+  "comparison": {
+    "0": {
+      "differing_focal_row_offsets_by_block": {
+        "30": [],
+        "31": [
+          1
+        ],
+        "32": [
+          1,
+          2,
+          3
+        ],
+        "33": [
+          1,
+          2,
+          3
+        ],
+        "34": [
+          1,
+          2,
+          3
+        ],
+        "35": [
+          1,
+          2,
+          3
+        ],
+        "36": [
+          1,
+          2,
+          3
+        ],
+        "37": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "38": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "39": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "earliest_unequal_block": 31,
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "differing_focal_row_offsets_by_block": {
+        "30": [],
+        "31": [
+          1
+        ],
+        "32": [
+          1,
+          2,
+          3
+        ],
+        "33": [
+          1,
+          2,
+          3
+        ],
+        "34": [
+          1,
+          2,
+          3
+        ],
+        "35": [
+          1,
+          2,
+          3
+        ],
+        "36": [
+          1,
+          2,
+          3
+        ],
+        "37": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "38": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "39": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "earliest_unequal_block": 31,
+      "raw_target_logits_exact": false
+    }
+  },
+  "observations": {
+    "mixed": {
+      "ranks": {
+        "0": {
+          "prior_packet_state_block30_and_logits_reproduce": true,
+          "source_receipt_sha256": "6f205fb038f99437bbe9394622f6895b9b149cbfb615bf5eb062737cb096ae34"
+        },
+        "1": {
+          "prior_packet_state_block30_and_logits_reproduce": true,
+          "source_receipt_sha256": "ff3cbfa0fdd478cb2dc76c394b5c30c4ba49ea4dc3a0ab22c10c684f9926a13c"
+        }
+      },
+      "run": "ie026-a12-tail-exits-mixed.j9pcxwYI",
+      "slot": 1,
+      "step": 7
+    },
+    "solo": {
+      "ranks": {
+        "0": {
+          "prior_packet_state_block30_and_logits_reproduce": true,
+          "source_receipt_sha256": "87b09bd30eeaef5d69f868de5959909e4f9380a9ca6761f7939c583f9ee3b407"
+        },
+        "1": {
+          "prior_packet_state_block30_and_logits_reproduce": true,
+          "source_receipt_sha256": "dc88c640199580f610507fefad83aa0cd678cbd18effad12985403b9a45ea7e1"
+        }
+      },
+      "run": "ie026-a12-tail-exits-solo.4DnxUzTw",
+      "slot": 0,
+      "step": 4
+    }
+  }
+}
