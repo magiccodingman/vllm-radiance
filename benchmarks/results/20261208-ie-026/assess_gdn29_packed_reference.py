@@ -22,7 +22,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or list(weight.shape) != meta["weight_shape"]):
         raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
     path = observer / f"{name}.pt"
-    if layer == 2 and (path.is_symlink() or path.stat().st_mode & 0o077
+    if layer in (2, 5) and (path.is_symlink() or path.stat().st_mode & 0o077
                        or path.stat().st_size > 256 * 1024):
         raise ValueError(f"invalid private packed verifier frame: {name}")
     frame = torch.load(path, map_location="cpu", weights_only=True)
@@ -39,7 +39,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
     trace = json.loads((observer / f"target-layer-{packet_name}").read_text())
     slot = trace["slot"]
     if (packet["rank"] != rank or packet["real_rows"] != rows
-            or packet["computed_tokens_host"][slot] != (53 if layer == 2 else 49)
+            or packet["computed_tokens_host"][slot] != (53 if layer in (2, 5) else 49)
             or packet["query_starts"][slot:slot + 2] != [start, start + 4]
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
@@ -74,7 +74,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     if any(differing(frames[0][1], operand) for _, operand, _ in frames[1:]):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
-    history = compare_history(observer, rank) if layer == 2 else None
+    history = compare_history(observer, rank, layer) if layer in (2, 5) else None
     if fixture is not None:
         if history is None or len(history) != 4:
             raise ValueError("fixture requires all four matched histories per rank")
@@ -84,7 +84,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             packet = json.loads((observer / f"packet-{suffix}").read_text())
             trace = json.loads((observer / f"target-layer-{suffix}").read_text())
             slot = trace["slot"]
-            full = torch.load(observer / f"gdn2-history-{suffix.removesuffix('.json')}.pt",
+            full = torch.load(observer / f"gdn{layer}-history-{suffix.removesuffix('.json')}.pt",
                               map_location="cpu", weights_only=True)
             if rows == 4:
                 solo_history = full[:, 2:5].contiguous()
@@ -115,12 +115,12 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     }
 
 
-def compare_history(observer, rank):
+def compare_history(observer, rank, layer):
     snapshot = {}
-    for path in sorted(observer.glob(f"gdn2-history-rank-{rank}-step-*.pt")):
+    for path in sorted(observer.glob(f"gdn{layer}-history-rank-{rank}-step-*.pt")):
         if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 64 * 1024:
             raise ValueError(f"invalid private GDN history: {path.name}")
-        suffix = path.stem.removeprefix("gdn2-history-")
+        suffix = path.stem.removeprefix(f"gdn{layer}-history-")
         state = json.loads((observer / f"gdn-{suffix}.json").read_text())
         packet = json.loads((observer / f"packet-{suffix}.json").read_text())
         slot, = state["owner_slots"]
@@ -128,7 +128,7 @@ def compare_history(observer, rank):
         begin, end = receipt["history_window"]
         full = torch.load(path, map_location="cpu", weights_only=True)
         history = full[:, begin:end]
-        if (state["rank"] != rank or state["layer"] != 2 or state["focal_computed"] != 53
+        if (state["rank"] != rank or state["layer"] != layer or state["focal_computed"] != 53
                 or packet["computed_tokens_host"][slot] != 53
                 or packet["query_starts"] != state["query_starts"]
                 or full.shape != (4096, 6) or full.dtype != torch.bfloat16
@@ -137,7 +137,7 @@ def compare_history(observer, rank):
             raise ValueError(f"invalid verifier state receipt: {path.name}")
         snapshot[state["step"]] = (state["owners"], slot, begin, history, full)
     if sorted((owners, slot) for owners, slot, *_ in snapshot.values()) != [(1, 0), (1, 0), (2, 0), (2, 1)]:
-        raise ValueError("incomplete layer-2 verifier history placements")
+        raise ValueError(f"incomplete layer-{layer} verifier history placements")
     return [
         {"mixed_step": m_step, "solo_step": s_step, "focal_slot": slot, "history_start": offset,
          "history_delta_words": [differing(x.contiguous(), y.contiguous())
@@ -153,7 +153,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
+    parser.add_argument("--layer", type=int, choices=(2, 5, 29, 30), default=29)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
     if args.write_verifier_fixture and args.layer != 2:

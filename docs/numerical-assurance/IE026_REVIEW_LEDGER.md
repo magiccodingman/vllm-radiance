@@ -5967,3 +5967,42 @@ Both panels drained before the deliberate diagnostic stop. The original
 experimental endpoint passed health and terminal streaming after
 restoration, the research container exited and the exclusive lease was
 independently verified free.
+
+The [layer-5 GDN verifier references](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn5-reference.json)
+`ie026-a12-gdn5-retry.or1e_rln` reused the native packed-projection
+and state taps while preserving all earlier checkpoint-53 interventions.
+The first attempt `ie026-a12-gdn5-c53.5mddvvkr` stopped at the
+16 MiB cap because the new taps leaked into the baseline panel. The
+retry explicitly restricted them to the marked panel and left the cap
+unchanged. A CPU regression verifies that an unmarked resident panel
+does not charge the layer-5 taps.
+
+Both panels drained on the retry. The three wires and on-wave token
+positions matched the preceding rejected diagnostic. Layer-4 exit,
+layer-5 attention input and the native convolution and recurrent entry
+state matched in all eight comparisons. The packed QKV and Z
+projections differ in both mixed placements on both ranks. The
+checkpoint-backed split counted one QKV word on each rank, plus two
+Z words on rank 0 and one on rank 1. The native convolution, recurrence
+and normalized input differed only on rank 0. On that rank, using the
+actual changed operand changes 40 independently rounded output words,
+so the observed output cannot be attributed to shape alone. On rank 1,
+the normalized input and its independent reference stayed exact
+across geometries, while the rank-local stock output differed from
+the reference by one word in solo and two in each mixed placement.
+The BF16 sum of the captured native outputs reproduced the live TP
+reduction. Raw verifier logits remained unequal.
+
+This is a second checkpoint-53 GDN occurrence with the packed
+projection and output-projection families separated. The incoming
+history is already exact on this witness. Canonical packed QKV/Z
+needs to precede a matched rank-0 output test. The rank-1 evidence is
+already a same-operand output-projection witness.
+
+The input seal was
+`7bbb029894a779154b4e99b758225120edc391c2bd0a9ea5979f2b2a9d19d822`;
+the boundary grade was
+`386c8d021d077db250329a2e27f463e486d968a8cf915144f62287bae0200c41`.
+The experimental endpoint passed health and terminal streaming after
+restoration, the research container exited, and the lease was verified
+free. Both runs reached a safe exit under their original safeguards.

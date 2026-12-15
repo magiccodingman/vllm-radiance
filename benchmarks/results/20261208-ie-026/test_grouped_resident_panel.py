@@ -68,6 +68,17 @@ class ResidentPanelTest(unittest.TestCase):
             self.assertEqual(json.loads((second / f"resident-rank-{rank}.json").read_text()),
                              {"panel": 2, "rank": rank, "graph_mode": "NONE"})
 
+    def test_layer5_taps_do_not_charge_an_unmarked_panel(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        (directory / "target-layer-enabled").touch()
+        module._ACTIVE_PACKET = {"computed_tokens_host": [49], "graph_mode": "FULL"}
+        for site in ("gdn5.qkv", "gdn5.out_local", "layer5.attention_input"):
+            module.observe_target_layer(site, None)
+        self.assertEqual(module._TARGET_LAYER_BYTES, 0)
+        self.assertFalse(module._TARGET_LAYER_FRAMES)
+
     def test_four_panels_are_allowed_but_fifth_is_rejected(self):
         module = self.workers[0]
         for number in range(1, 5):

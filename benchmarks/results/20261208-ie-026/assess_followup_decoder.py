@@ -36,6 +36,16 @@ def grade(panel):
         ))
     gdn1 = (observer / "target-gdn1-followup").is_file()
     gdn2 = (observer / "target-gdn2-followup").is_file()
+    gdn5 = (observer / "target-gdn5-followup").is_file()
+    if gdn5:
+        expected.update(f"exit.{layer:02d}.{part}"
+                        for layer in (4, 5) for part in ("block", "injection", "residual"))
+        expected.update(f"layer5.{site}" for site in (
+            "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+        ))
+        expected.update(f"gdn5.{site}" for site in (
+            "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
+        ))
     if gdn2:
         expected.update(f"exit.02.{part}" for part in ("block", "injection", "residual"))
         expected.update(f"layer2.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
@@ -112,8 +122,8 @@ def grade(panel):
                     raise ValueError(f"layer-1 replay did not preserve focal and peer contracts: {site}")
                 row["output_replay"][site] = receipt
         state = None
-        if gdn1 or gdn2:
-            state_layer = 2 if gdn2 else 1
+        if gdn1 or gdn2 or gdn5:
+            state_layer = 5 if gdn5 else 2 if gdn2 else 1
             receipt = read(observer / f"gdn-{suffix}")
             (state,) = receipt["states"]
             if (receipt["layer"] != state_layer or receipt["rank"] != rank or receipt["step"] != step
@@ -143,7 +153,7 @@ def grade(panel):
                         field: mixed["score_hashes"][field] == control["score_hashes"][field]
                         for field in ("hidden", "target_logits")
                     }
-                if gdn1 or gdn2:
+                if gdn1 or gdn2 or gdn5:
                     comparison["entry_state_exact"] = {
                         field: mixed_state[field] == solo_state[field]
                         for field in ("convolution_sha256", "recurrent_sha256", "accepted_tokens")
