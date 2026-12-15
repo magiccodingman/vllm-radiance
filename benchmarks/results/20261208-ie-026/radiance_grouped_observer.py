@@ -1260,6 +1260,18 @@ _SCOPED_PROJECTION_REPLAYS = {
 }
 
 
+# Only verified layer types from the pinned 40-layer checkpoint.
+_TAIL_PROJECTION_SITES = {
+    (f"{layer}.{component}", kind)
+    for layer in range(34, 40)
+    for component, kind in (
+        (("self_attn.attn", "qkv"), ("self_attn.o_proj", "out"))
+        if layer in (35, 39) else
+        (("linear_attn", "qkvz"), ("linear_attn.out_proj", "out"))
+    )
+}
+
+
 def replay_projection_family(prefix, kind, inputs, output):
     """Carry only registered projection families on the synthetic witness."""
     packet = _ACTIVE_PACKET
@@ -1290,7 +1302,9 @@ def replay_projection_family(prefix, kind, inputs, output):
         )
         replay_marker = _SCOPED_PROJECTION_REPLAYS.get((suffix, kind))
         scoped_replay = replay_marker is not None and (root / replay_marker).is_file()
-        if not (attention_tail or hc_tail or scoped_replay):
+        tail_replay = ((suffix, kind) in _TAIL_PROJECTION_SITES
+                       and (root / "target-late-projection-replay").is_file())
+        if not (attention_tail or hc_tail or scoped_replay or tail_replay):
             return output
     return substitute_target_projection(
         inputs, output, site=f"{suffix}.{kind}", rank=packet["rank"],
@@ -1697,6 +1711,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-late-projection-replay").is_file() and not (
+        directory / "target-decoder-tail-after33"
+    ).is_file():
+        raise ValueError("late projection replay requires the matched decoder tail")
     if (directory / "target-decoder-tail-after33").is_file() and not (
         (directory / "target-decoder-tail-frontier").is_file()
         and (directory / "target-gdn33-out-replay").is_file()

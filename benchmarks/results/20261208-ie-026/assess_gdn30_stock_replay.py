@@ -148,10 +148,16 @@ def grade(baseline, trial):
         ("target-gdn33-out-replay", "33.linear_attn.out_proj.out"),
     ) if (observer / marker).is_file()]
     operations += qsa_operations + gdn33_operations
+    late_operations = [
+        f"{layer}.{site}"
+        for layer in range(34, 40)
+        for site in (("self_attn.attn.qkv", "self_attn.o_proj.out") if layer in (35, 39)
+                     else ("linear_attn.qkvz", "linear_attn.out_proj.out"))
+    ] if (observer / "target-late-projection-replay").is_file() else []
     family = {}
     for path in (trial / "observer").glob("family-rank-*.json"):
         row = read(path)
-        if row["site"] in operations:
+        if row["site"] in operations or row["site"] in late_operations:
             key = row["rank"], row["step"], row["site"]
             if key in family:
                 raise ValueError("duplicate layer-30 substitution receipt")
@@ -181,15 +187,25 @@ def grade(baseline, trial):
                         or not all(receipt["input_exact"]) or not all(receipt["replay_exact"])
                         or not all(receipt["peer_exact"])):
                     raise ValueError(f"layer-30 substitution failed its focal or peer contract: {operation}")
+            late_receipts = []
+            for operation in late_operations:
+                receipt = family.pop((rank, actual["step"], operation))
+                exact_input = all(receipt["input_exact"])
+                if (receipt["slot"] != slot or receipt["owner"] != actual["owner"]
+                        or not all(receipt["peer_exact"])
+                        or (exact_input and not all(receipt["replay_exact"]))
+                        or (not exact_input and receipt["replay_exact"] != receipt["stock_exact"])):
+                    raise ValueError(f"late projection replay violated its guarded contract: {operation}")
+                late_receipts.append(receipt)
             row = receipts[operations[0]]
-            results.append((rank, prior, actual, old_v, new_v, row, receipts))
+            results.append((rank, prior, actual, old_v, new_v, row, receipts, late_receipts))
     if family or len(results) != 4 or any(len(solo[rank]) != 2 for rank in (0, 1)):
         raise ValueError("incomplete paired substitution or solo evidence")
     entry_comparisons = []
     if entry:
         if len(list((trial / "observer").glob("gdn-rank-*-step-*.json"))) != 8:
             raise ValueError("incomplete focal GDN state inventory")
-        for rank, _, actual, _, _, _, _ in results:
+        for rank, _, actual, _, _, _, _, _ in results:
             paired = entry_state(trial, actual)
             for control, _ in solo[rank]:
                 reference = entry_state(trial, control)
@@ -217,9 +233,10 @@ def grade(baseline, trial):
          "output_replay_receipt": receipts.get("30.linear_attn.out_proj.out"),
          "qsa_replay_receipts": [receipts[site] for site in qsa_operations],
          "gdn33_replay_receipts": [receipts[site] for site in gdn33_operations],
+         "late_projection_receipts": late_receipts,
          "raw_target_logits_changed": old_v["hashes"]["target_logits"] != new_v["hashes"]["target_logits"],
          "accepted_ids_changed": old_v["accepted_wire_hmac"] != new_v["accepted_wire_hmac"]}
-        for rank, prior, actual, old_v, new_v, row, receipts in results
+        for rank, prior, actual, old_v, new_v, row, receipts, late_receipts in results
     ]}
 
 
