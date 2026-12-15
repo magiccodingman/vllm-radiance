@@ -7364,3 +7364,17 @@ next operand capture can grade the packed layer-29 geometry and
 held-out compatible sites together. Any downstream output
 projection specimens with different inputs must be graded as
 independent fixed-input cases.
+
+The [paired packed GDN family certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-packed-gdn-family-grade.json)
+authenticated four sites across two geometries and both TP ranks.
+Layers 26, 28, and 29 had byte-identical focal operands. The stock
+M4/M8 output differed by 2/2, 4/4, and 4/6 words across ranks,
+respectively. Layer-30 operands already differed during upstream
+execution. Its outputs were certified separately against each
+arm's own inputs. The independent checker certified 245,760 BF16
+output words in 0.882 seconds, with no GPU grading. The batch
+captured four sites per geometry in two brackets. A separate bracket
+per site would have required up to six extra brackets across these
+geometries. This is an estimate. The 256 KiB raw operand allowance
+per rank, existing capture budget, and frozen precursor witness
+remained in force.
