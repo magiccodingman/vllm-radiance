@@ -6694,3 +6694,18 @@ inputs, replay outputs and peers. Exits 11–15 matched across all
 eight comparisons. The first unequal exit is layer 16 in every
 comparison, and exits 16–39 and the final verifier tensors differ.
 The pinned model config identifies layer 16 as linear attention.
+
+The [layer-16 GDN trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-boundary.json)
+from `ie026-a12-gdn16-boundary.7aj_gkf9` passed the frozen checks
+and retained exact entry state hashes and accepted-token counts.
+The first measured difference is the packed QKV projection across
+all eight comparisons. Convolution, recurrence and normalized
+output differ in four comparisons. The
+[packed reference](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-qkvz.json)
+certified 24,576 words per rank and sealed the causal fixture.
+This run retained entry-state hashes rather than raw history
+frames. The [output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-out.json)
+shows seven stock words on rank 0 with inherited input drift and
+one stock word on rank 1 with identical input. Repeat the output
+comparison on the corrected packed path before sealing a combined
+substitution.
