@@ -1119,7 +1119,14 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 )
             gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
             layer2_sites = (root / "target-gdn2-followup").is_file() and site.startswith(("gdn.", "layer2.", "exit.02."))
-            if not (early_sites or gdn_sites or layer2_sites or (hc1 and site.startswith("hc1."))
+            layer3_sites = (root / "target-qsa3-followup").is_file() and (
+                site.startswith(("layer3.", "exit.03.")) or site in {
+                    "qsa.input", "qsa.raw-qkv", "qsa.effective-qkv", "qsa.selected", "qsa.main-query",
+                    "qsa.attention-result", "qsa.projection-input", "qsa.out_local",
+                    "qsa.out_replayed", "qsa.out_reduced", "qsa.projection-output",
+                }
+            )
+            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (ple1 and site.startswith("ple1."))):
                 return
@@ -2045,6 +2052,8 @@ def captures_decoder_exit(layer):
         early = (root / "target-decoder-followup-early").is_file()
         tail = (root / "target-ple1-decoder-tail").is_file()
         early_stop = 3 if (root / "target-gdn2-followup").is_file() else 2
+        if (root / "target-qsa3-followup").is_file():
+            early_stop = 4
         return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():

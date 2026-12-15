@@ -5881,3 +5881,29 @@ attention arithmetic and the output projection before any intervention.
 Both panels drained and the wrapper reached the deliberate diagnostic
 stop. The original endpoint passed health and terminal streaming, the
 research container exited, and the exclusive lease was verified free.
+
+The layer-3 QSA follow-up `ie026-a12-qsa3-c53.19pd72i_` reused the
+existing attention and row-parallel projection taps at checkpoint 53.
+It retained the layer-1 PLE and layer-2 joint convolution and output
+interventions. Both panels drained, guards passed, and the three prior
+wires and on-wave token-position records matched byte-for-byte.
+
+The carried residual and layer-3 attention input matched in all eight
+comparisons. The raw and effective packed QKV and derived main query
+differed in all eight. Selector indices, attention output and gated
+output-projection inputs matched exactly. Rank-local output projection,
+TP-reduced attention return, downstream MLP and layer-3 exit block and
+residual differed in all eight. The exit injection matched. This shows
+two projection differences with separate boundaries. The upstream QKV
+difference did not change the measured current attention output. The
+rank-local output projection introduced a new difference on matched
+inputs. These observations do not qualify carried KV across later
+packets. Raw verifier hidden state and logits remained unequal.
+
+The input seal was
+`0c6886bec6c03171c56d4f8bf285fbafa53b5347c14ca39c2372e727f7fc249b`
+and the independent grade was
+`33ddd9d294ed94acdebc8dfff83820324ef5360decb2df26be49f7daaf1d437b`.
+The original experimental endpoint passed health and terminal streaming
+after the intentional diagnostic exit. The research container exited and
+the exclusive lease was verified free.
