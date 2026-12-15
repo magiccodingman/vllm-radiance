@@ -5338,3 +5338,14 @@ and replaces redundant layer-38 exit measurements with the layer-39
 HyperConnection inputs. The archived layer-38 comparisons remain available.
 The original endpoint passed health, streaming and lease release. No
 operation-level result was graded from the interrupted run.
+
+The [scoped layer-39 HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-layer39-hc-frontier.json)
+`ie026-a12-hc39-scoped.ydzS62wk` preserved both frozen off responses
+and the prior diagnostic on hash. Both ranks and placements matched
+the solo residual, attention output, incoming injection, combined
+residual and normalized input in all eight comparisons. The low-rank
+down projection was the first differing measured stage. Up projection
+and MLP input also differed. The up projection had different incoming
+arithmetic on this witness, so independent up-projection attribution
+requires the matched down replay first. Raw logits still differed.
+Endpoint health, streaming and lease release were verified.
