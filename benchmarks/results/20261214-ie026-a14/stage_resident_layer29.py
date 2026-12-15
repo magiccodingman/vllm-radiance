@@ -9,6 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("--layer", type=int, choices=(29, 31, 33, 39), default=29)
+parser.add_argument("--final-mixer", action="store_true")
 args = parser.parse_args()
 digests = {
     29: "36532fb53af74af8660ae75684f4e01a29cd3d443658f83e8901256e95dfdb53",
@@ -18,24 +19,50 @@ digests = {
 }
 function = f"captures_layer{args.layer}_boundary"
 raw = args.source.read_bytes()
-if sha256(raw).hexdigest() != digests[args.layer]:
+expected = ("e8430b23bf93b783cff87860d0bc7a9b63c1c3cff73ebb4ee66163bc64c953a9"
+            if args.final_mixer else digests[args.layer])
+if sha256(raw).hexdigest() != expected:
     raise ValueError("Unexpected resident decoder observer identity")
 source = raw.decode()
-for site, tensor in (
-    ("attention_input", "block_input"), ("attention_result", "attn_out"),
-    ("mlp_input", "block_input"),
-):
-    prior = {29: 28, 31: 30, 33: 31, 39: 33}[args.layer]
-    spaces = " " * (12 if prior == 28 else 16)
-    anchor = f'{spaces}observe_target_layer("layer{prior}.{site}", {tensor})\n'
+if args.final_mixer:
+    anchor = """        multi_hidden, sample_hidden_states, _ = final_mixer.combine_and_mix(
+            hidden_states, block_output, injection
+        )
+"""
     if source.count(anchor) != 1:
-        raise ValueError(f"Unexpected layer boundary anchor: {site}")
-    source = source.replace(anchor, anchor + (
-        f'        if self.layer_idx == {args.layer}:\n'
-        f'            from vllm.v1.worker.gpu.radiance_grouped_observer import {function}\n'
-        f'            if {function}():\n'
-        f'                observe_target_layer("layer{args.layer}.{site}", {tensor})\n'
+        raise ValueError("Unexpected final mixer call")
+    source = source.replace(anchor, """        if captures_final_mixer_boundary():
+            observe_target_layer("final.residual_in", hidden_states)
+            observe_target_layer("final.block_in", block_output)
+            observe_target_layer("final.injection_in", injection)
+""" + anchor + """        if captures_final_mixer_boundary():
+            observe_target_layer("final.multistream", multi_hidden)
+            observe_target_layer("final.sample", sample_hidden_states)
+""")
+    anchor = "        final_mixer = self.hyper_connection_mixer\n"
+    if source.count(anchor) != 1:
+        raise ValueError("Unexpected final mixer declaration")
+    source = source.replace(anchor, (
+        "        from vllm.v1.worker.gpu.radiance_grouped_observer import (\n"
+        "            captures_final_mixer_boundary, observe_target_layer,\n"
+        "        )\n" + anchor
     ))
+else:
+    for site, tensor in (
+        ("attention_input", "block_input"), ("attention_result", "attn_out"),
+        ("mlp_input", "block_input"),
+    ):
+        prior = {29: 28, 31: 30, 33: 31, 39: 33}[args.layer]
+        spaces = " " * (12 if prior == 28 else 16)
+        anchor = f'{spaces}observe_target_layer("layer{prior}.{site}", {tensor})\n'
+        if source.count(anchor) != 1:
+            raise ValueError(f"Unexpected layer boundary anchor: {site}")
+        source = source.replace(anchor, anchor + (
+            f'        if self.layer_idx == {args.layer}:\n'
+            f'            from vllm.v1.worker.gpu.radiance_grouped_observer import {function}\n'
+            f'            if {function}():\n'
+            f'                observe_target_layer("layer{args.layer}.{site}", {tensor})\n'
+        ))
 compile(source, str(args.output), "exec")
 with args.output.open("x") as output:
     output.write(source)

@@ -1038,7 +1038,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     if (root / "target-decoder-tail-frontier").is_file():
         boundary = site in {"layer30.attention_result", "layer31.attention_result"}
-        if (root / "target-layer39-boundary").is_file():
+        if (root / "target-final-mixer-frontier").is_file():
+            boundary = boundary or site.startswith("final.")
+        elif (root / "target-layer39-boundary").is_file():
             boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
             if hc39:
                 boundary = boundary or site.startswith("hc39.")
@@ -1665,9 +1667,16 @@ def captures_layer39_boundary():
     return bool(directory and (Path(directory) / "target-layer39-boundary").is_file())
 
 
+def captures_final_mixer_boundary():
+    directory = _observer_directory()
+    return bool(directory and (Path(directory) / "target-final-mixer-frontier").is_file())
+
+
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
+        if captures_final_mixer_boundary():
+            return False
         if captures_layer39_boundary():
             return layer in (38, 39)
         narrow = captures_layer33_boundary() and not (Path(directory) / "target-decoder-tail-after33").is_file()
@@ -1733,6 +1742,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-final-mixer-frontier").is_file() and not (
+        directory / "target-hc39-replay"
+    ).is_file():
+        raise ValueError("final mixer capture requires the matched decoder replay")
     if (directory / "target-hc39-replay").is_file() and not (
         (directory / "target-hc39-frontier").is_file()
         and (directory / "target-layer39-boundary").is_file()
