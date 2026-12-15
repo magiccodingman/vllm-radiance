@@ -6261,3 +6261,14 @@ projection, rank 0 still has inherited operand drift accounting for
 and a one-word stock M4/M8 discrepancy. Stock rank contributions
 reproduce the live TP reduction. Test the packed QKVZ reference first
 and regrade the output projection against the resulting operands.
+
+In `ie026-a12-gdn8-qkvz-replay.fDVkXHHQ`, the sealed packed reference
+restored the layer-8 recurrent path, attention result, MLP result, and
+decoder exit across all eight comparisons. The [decoder receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn8-qkvz-replay-decoder.json)
+retains the stock HC down tap as a control. Layer-10 exit and full target
+logits still differ in all eight comparisons. The [fresh output projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn8-after-qkvz-out.json)
+shows identical focal inputs on both ranks and both paired placements.
+Each rank changes one local stock BF16 word between M4 and M8, but the live
+reduced attention output already matches across placements. This local
+difference should be preserved as family evidence. It does not explain the
+measured layer-10 boundary under the current combined replay.

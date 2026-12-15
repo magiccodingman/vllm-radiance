@@ -116,6 +116,10 @@ def grade(panel):
         canonical_sites.append("gdn5.out.53")
     if (observer / "target-gdn6-qkvz-canonical").is_file():
         canonical_sites.append("gdn6.qkvz.53")
+    if (observer / "target-gdn8-qkvz-canonical").is_file():
+        canonical_sites.append("gdn8.qkvz.53")
+    if (observer / "target-gdn8-out-canonical").is_file():
+        canonical_sites.append("gdn8.out.53")
     if (observer / "target-hc8-down-canonical").is_file():
         expected.update(("attn_hc8.injection_out", "attn_hc8.down_replayed"))
         canonical_sites.append("attn_hc8.down.53")
