@@ -6610,7 +6610,7 @@ The [layer-15 QSA trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoi
 from `ie026-a12-qsa15-boundary.5_8v9ghc` passed the frozen response
 and position checks and retained exact layer-14 replay inputs,
 outputs and peers. Across all eight comparisons, layer-15 block
-entry, attention input and the QSA projection input matched.
+entry, attention input and the input to the packed QKV projection matched.
 The first measured difference was the stock packed QKV projection.
 Selected indices remained exact. The effective QKV, main query,
 attention output, MLP input, block exit and final verifier logits
