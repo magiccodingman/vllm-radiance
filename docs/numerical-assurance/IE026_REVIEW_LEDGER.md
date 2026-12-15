@@ -5224,3 +5224,15 @@ local output projection using the existing QSA instrumentation. The strict
 raw verifier and full response rejection persisted. Both brackets drained,
 the original endpoint passed restoration and streaming, and the lease was
 released.
+
+The [layer-31 QSA comparison](../../benchmarks/results/20261208-ie-026/qwen4-layer31-qsa-frontier.json)
+`ie026-a12-qsa31-frontier.OPCq6LIV` found a different packed QKV output
+with exact attention input on both ranks in all eight comparisons. Selected
+indices matched. On rank 0, attention output and the gated projection input
+differed. On rank 1 both matched, but rank-local output projection differed
+in all four comparisons. This independently implicates both projection
+families on the observed route. Layer-31 QKV and output replay should be
+tested separately and in combination with identical peers and frozen raw
+verifier checks. Both brackets drained with the exact prior rejected response.
+The original endpoint passed health and streaming after restore and the
+lease was released.
