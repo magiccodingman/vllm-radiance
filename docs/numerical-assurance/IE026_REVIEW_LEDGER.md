@@ -6966,3 +6966,13 @@ matching recorded recurrent and gate rows. Independent output
 projection references agree across rank-0 placements. The
 reference TP sum still has one differing row across geometries,
 so projection arithmetic alone cannot establish block parity.
+
+The [layer-20 gated-normalization trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-norm.json)
+preserved all three frozen response and position receipts plus
+layer and raw score hashes on the eight checkpoint-53 frames.
+The stock HIP path disagrees with independently rounded FP64
+on one rank-1 word only in mixed execution, at focal row 1 in
+both placements. Both solo repeats match FP64 on rank 1.
+Rank 0 has a separate one-word FP64 difference on focal row 3
+in every geometry. A rank-1-only reference intervention can
+test causality while preserving rank 0's stock normalization.
