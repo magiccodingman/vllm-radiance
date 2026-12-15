@@ -88,7 +88,6 @@ def grade(panel):
             "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced",
         ))
     if (observer / "target-checkpoint53-late-exits").is_file():
-        expected = {site for site in expected if site.startswith("exit.") and site.endswith(".block")}
         expected.update(f"exit.{layer:02d}.block" for layer in range(11, 40))
     if (observer / "target-qsa11-followup").is_file():
         expected.update(f"layer11.{site}" for site in (
@@ -177,6 +176,8 @@ def grade(panel):
             if key in replay_receipts or receipt["site"] != site:
                 raise ValueError("invalid duplicate layer-1 replay receipt")
             replay_receipts[key] = receipt
+    if (observer / "target-checkpoint53-late-exits").is_file():
+        expected = {site for site in expected if site.startswith("exit.") and site.endswith(".block")}
     for row in rows:
         rank, step = row["rank"], row["step"]
         suffix = f"rank-{rank}-step-{step:03}.json"

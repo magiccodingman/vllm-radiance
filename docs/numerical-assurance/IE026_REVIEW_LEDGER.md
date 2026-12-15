@@ -6456,3 +6456,15 @@ marker now limits target-layer tensor storage to exit block hashes'
 operands. Canonical replay and state receipts remain independently
 checked under the same cap. Previously captured diagnostic panels
 preserve the internal evidence.
+
+The scoped retry `ie026-a12-late-exits-after12-scoped.VHe2iuz7`
+passed all three frozen response brackets and matched every final-panel
+position receipt. The [exit-only grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-late-exits-after12.json)
+verified layer 12 is exact and layer 13 is the first remaining
+divergent block exit in all eight comparisons. The updated grader
+computes its exit-only expectation after processing all legacy trace
+markers, so the complete authentic capture did not require another
+GPU run. Layer 13 uses GDN linear attention, and final hidden states
+and full target logits remain unequal. Reuse the archived layer-13
+norm controls at checkpoint 49 while distinguishing the new
+checkpoint-53 witness.
