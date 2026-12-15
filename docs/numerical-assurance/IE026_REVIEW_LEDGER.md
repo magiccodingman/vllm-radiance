@@ -5164,3 +5164,17 @@ in all eight. This places the first observed difference after normalization
 inside the rank-local projection path on these witnessed rows. The reduced
 output may still contribute further differences. The strict wire remains
 rejected, and no candidate repair was applied.
+
+The operand run `ie026-a12-gdn30-out-raw.QyN1BX69` drained all six rank and
+placement frames with the frozen rejection preserved. The CPU replay verified
+the live row hashes against both normalized and rank-local taps and matched
+the runtime weight digests to the independently sliced Qwen4 Quark checkpoint
+at `3a6923b99623cdad0d42ad68935a7fbc7d85cce5`. The
+[reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer30-live-projection-reference.json)
+certifies 8,192 distinct output words per rank. Stock M8 differed from stock
+M4 in 6 and 7 words on ranks 0 and 1 at either focal placement. Stock M4
+differed from correctly rounded BF16 in 3 and 1 words, and stock M8 differed
+from it in 5 and 6. A causal stock-solo intervention and a canonical-reference
+intervention therefore test different numerical contracts. The run ended
+with the expected strict rejection. The original endpoint passed health and
+streaming, and the lease was released.

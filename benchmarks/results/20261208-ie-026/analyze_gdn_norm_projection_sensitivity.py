@@ -89,12 +89,62 @@ def evaluate(blob, checkpoint):
             "hypothetical_rank_local_output_projection": responses}
 
 
+def evaluate_live(archive, checkpoint):
+    panels = []
+    for rank in (0, 1):
+        weight = projection_weight(checkpoint, 30, rank)
+        solo = None
+        for rows, start in ((4, 0), (8, 0), (8, 4)):
+            stem = f"gdn30-out-rank-{rank}-m{rows}-start{start}"
+            meta = json.loads((archive / f"{stem}.json").read_text())
+            blob = (archive / f"{stem}.pt").read_bytes()
+            if len(blob) > 256 * 1024:
+                raise ValueError("live projection frame exceeds the bounded capture")
+            frame = torch.load(io.BytesIO(blob), map_location="cpu", weights_only=True)
+            inputs, stock = frame["input"], frame["stock"]
+            if (set(frame) != {"input", "stock"} or meta["rank"] != rank
+                    or meta["rows"] != rows or meta["focal_start"] != start
+                    or meta["stock_focal_only"] is not True
+                    or tuple(meta["weight_shape"]) != tuple(weight.shape)
+                    or meta["weight_sha256"] != sha(weight)
+                    or inputs.shape != (rows, weight.shape[1])
+                    or stock.shape != (4, weight.shape[0])
+                    or any(t.dtype != torch.bfloat16 for t in (inputs, stock))
+                    or any(meta[f"{key}_sha256"] != sha(tensor) for key, tensor in frame.items())):
+                raise ValueError(f"invalid runtime operand or checkpoint identity for {stem}")
+            capture = archive / f"target-layer-rank-{rank}-step-{meta['step']:03}.json"
+            sites = json.loads(capture.read_text())["sites"]
+            focal = inputs[start:start + 4]
+            if ([sha(row) for row in focal] != sites["gdn30.normalized"]
+                    or [sha(row) for row in stock] != sites["gdn30.out_local"]):
+                raise ValueError(f"operand payload differs from observer hashes for {stem}")
+            if solo is None:
+                solo = focal, stock
+                exact, proof = certify_tiled_fp64_bf16_projection(focal, weight)
+            if not torch.equal(focal.view(torch.int16), solo[0].view(torch.int16)):
+                raise ValueError(f"paired focal operands changed for {stem}")
+            panels.append({
+                "rank": rank, "rows": rows, "focal_start": start,
+                "weight_sha256": meta["weight_sha256"],
+                "certified_words": sum(tile["words"] for tile in proof),
+                "exact_words_different_from_stock": differing(exact, stock),
+                "stock_words_different_from_solo": differing(solo[1], stock),
+                "reference_rows_sha256": [sha(row) for row in exact],
+            })
+    return {"activation_origin_layer": 30, "checkpoint": checkpoint.name, "panels": panels}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("--live-archive", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps(evaluate(sys.stdin.buffer.read(1024**2 + 1), args.checkpoint), indent=2))
+    if args.live_archive:
+        result = evaluate_live(args.live_archive, args.checkpoint)
+    else:
+        result = evaluate(sys.stdin.buffer.read(1024**2 + 1), args.checkpoint)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
