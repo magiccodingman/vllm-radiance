@@ -1099,6 +1099,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if followup:
         if (root / "target-decoder-followup-early").is_file():
             early_sites = site.startswith(("exit.00.", "exit.01.", "layer1."))
+            if (root / "target-ple1-decoder-tail").is_file() and site.startswith("exit."):
+                early_sites = early_sites or site.endswith(".block") or site.startswith(
+                    ("exit.02.", "exit.03.", "exit.04.")
+                )
             gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
             if not (early_sites or gdn_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
@@ -1897,7 +1901,10 @@ def captures_final_mixer_boundary():
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if directory and (Path(directory) / "target-decoder-followup").is_file():
-        return 0 <= layer < (2 if (Path(directory) / "target-decoder-followup-early").is_file() else 40)
+        root = Path(directory)
+        early = (root / "target-decoder-followup-early").is_file()
+        tail = (root / "target-ple1-decoder-tail").is_file()
+        return 0 <= layer < (2 if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
             return False

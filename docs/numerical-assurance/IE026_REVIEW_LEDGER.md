@@ -5658,3 +5658,31 @@ restoration, the research container exited, and the exclusive lease was
 independently reacquired and released. The next matched bracket should
 trace subsequent checkpoints and decoder exits with the same guarded
 intervention chain, retaining the raw-logit gate.
+
+The checkpoint-53 decoder-tail panel `ie026-a12-ple1-tail.yscxbp28`
+retained the guarded PLE and GDN interventions and expanded the resident
+observer to all 40 block exits. It also captured residual and injection
+on layers 0–4. All three wires and the on-wave positional records
+matched the preceding canonical trial. The fixed 16 MiB capture guard
+remained active, both panels drained, and the independent grader verified
+the focal and peer replacement receipts.
+
+Layer 1 still exits exactly. The earliest differing decoder exit is
+zero-based layer 2, a GDN layer on this checkpoint. Its residual and
+block output differ in all eight comparisons. Its outgoing injection
+matches in all eight. Every subsequent measured block stays divergent,
+and the raw verifier hidden and logit comparisons still fail. These
+exit boundaries isolate the next layer to inspect. They do not establish
+whether layer 2 first differs in HyperConnection mixing, native recurrent
+state, GDN arithmetic, or another operation. Reuse the matched layer-2
+operator observers at checkpoint 53 before proposing an intervention.
+
+The input seal was
+`f7e1248f9536d99c057988edd3fca31ad72008fd6b2fb32ad0c5c63230a9d355`;
+the independent grade `reference/decoder-tail-grade.json` was
+`bf43b2b632fc0575bc084209dce8c977d311be79cabe209dc1218bb200693eff`.
+
+The wrapper reached its deliberate diagnostic-only exit after drain.
+The experimental endpoint passed health and terminal streaming after
+restoration. The research container exited and the exclusive lease was
+independently reacquired and released.

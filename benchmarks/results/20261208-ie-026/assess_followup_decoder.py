@@ -20,6 +20,10 @@ def grade(panel):
          for part in ("residual", "block", "injection")} if early
         else {f"exit.{layer:02d}.block" for layer in range(40)}
     )
+    if (observer / "target-ple1-decoder-tail").is_file():
+        expected.update(f"exit.{layer:02d}.block" for layer in range(2, 40))
+        expected.update(f"exit.{layer:02d}.{part}"
+                        for layer in (2, 3, 4) for part in ("injection", "residual"))
     gdn1 = (observer / "target-gdn1-followup").is_file()
     if gdn1:
         expected.update(f"layer1.{site}" for site in ("attention_input", "attention_result", "mlp_input"))
