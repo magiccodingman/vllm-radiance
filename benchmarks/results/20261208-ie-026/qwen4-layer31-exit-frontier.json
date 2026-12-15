@@ -1,0 +1,427 @@
+{
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "43bdfb0315e259f5d0f8855c5cde4684f752a8544b8f14d91f0d739421ea9b6d",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "strict_wire_accepted": false,
+  "output_replay": true,
+  "entry_comparisons": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "paired_step": 6,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "paired_step": 6,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "paired_step": 10,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "paired_step": 10,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "paired_step": 6,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "paired_step": 6,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "paired_step": 10,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "paired_step": 10,
+      "accepted": [
+        1,
+        1
+      ],
+      "convolution_history_exact": true,
+      "recurrent_state_exact": true
+    }
+  ],
+  "omitted_sites": [
+    "layer30.mlp_input",
+    "exit.30.block",
+    "exit.28.residual",
+    "exit.28.block",
+    "exit.28.injection",
+    "exit.29.residual",
+    "exit.29.block",
+    "exit.29.injection"
+  ],
+  "paired": [
+    {
+      "rank": 0,
+      "step": 6,
+      "slot": 1,
+      "stock_projection_differing_rows": [
+        0,
+        1,
+        3
+      ],
+      "changed_boundaries": [
+        "gdn30.qkv",
+        "layer30.attention_result",
+        "exit.30.residual"
+      ],
+      "differing_from_solo": [
+        {
+          "solo_step": 3,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        },
+        {
+          "solo_step": 17,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        }
+      ],
+      "output_replay_receipt": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "7a3d8496acaea21b3c0123f586c0b58569230937c1538f4a850a57f4b97533dd",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "30.linear_attn.out_proj.out",
+        "slot": 1,
+        "step": 6,
+        "stock_exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "raw_target_logits_changed": true,
+      "accepted_ids_changed": false
+    },
+    {
+      "rank": 0,
+      "step": 10,
+      "slot": 0,
+      "stock_projection_differing_rows": [
+        0,
+        1,
+        3
+      ],
+      "changed_boundaries": [
+        "gdn30.qkv",
+        "layer30.attention_result",
+        "exit.30.residual"
+      ],
+      "differing_from_solo": [
+        {
+          "solo_step": 3,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        },
+        {
+          "solo_step": 17,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        }
+      ],
+      "output_replay_receipt": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "6523bd30a06980f249a82e99fb337a531872afb9242119b5406bf0763d4f2ee9",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "30.linear_attn.out_proj.out",
+        "slot": 0,
+        "step": 10,
+        "stock_exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "raw_target_logits_changed": true,
+      "accepted_ids_changed": false
+    },
+    {
+      "rank": 1,
+      "step": 6,
+      "slot": 1,
+      "stock_projection_differing_rows": [
+        0,
+        1,
+        3
+      ],
+      "changed_boundaries": [
+        "gdn30.qkv",
+        "layer30.attention_result",
+        "exit.30.residual"
+      ],
+      "differing_from_solo": [
+        {
+          "solo_step": 3,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        },
+        {
+          "solo_step": 17,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        }
+      ],
+      "output_replay_receipt": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "7a3d8496acaea21b3c0123f586c0b58569230937c1538f4a850a57f4b97533dd",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "30.linear_attn.out_proj.out",
+        "slot": 1,
+        "step": 6,
+        "stock_exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "raw_target_logits_changed": true,
+      "accepted_ids_changed": false
+    },
+    {
+      "rank": 1,
+      "step": 10,
+      "slot": 0,
+      "stock_projection_differing_rows": [
+        0,
+        1,
+        3
+      ],
+      "changed_boundaries": [
+        "gdn30.qkv",
+        "layer30.attention_result",
+        "exit.30.residual"
+      ],
+      "differing_from_solo": [
+        {
+          "solo_step": 3,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        },
+        {
+          "solo_step": 17,
+          "layer30": [
+            "exit.31.residual",
+            "exit.31.block"
+          ],
+          "raw_target_logits_exact": false,
+          "accepted_ids_exact": true
+        }
+      ],
+      "output_replay_receipt": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "6523bd30a06980f249a82e99fb337a531872afb9242119b5406bf0763d4f2ee9",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "30.linear_attn.out_proj.out",
+        "slot": 0,
+        "step": 10,
+        "stock_exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "raw_target_logits_changed": true,
+      "accepted_ids_changed": false
+    }
+  ]
+}

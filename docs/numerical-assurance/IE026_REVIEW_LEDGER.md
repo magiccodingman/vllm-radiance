@@ -5203,3 +5203,13 @@ response retained the same rejection hash. Continuing localization requires
 the omitted layer-exit components and the later decoder or logit boundaries.
 Both brackets drained, the experimental endpoint passed health and streaming
 after restore, and the lease was released.
+
+The [decoder-exit comparison](../../benchmarks/results/20261208-ie-026/qwen4-layer31-exit-frontier.json)
+`ie026-a12-gdn30-exits.u4HKcZFt` preserved both focal projection replays,
+stock peer rows and the original rejected response. Layer 30 residual and
+injection together with the previous panel's block output matched all eight
+solo comparisons across the two ranks and peer placements. Layer 31 residual
+and block output differed in all eight comparisons. Layer 31 injection still
+matched. The first differing operation within layer 31 remains open.
+Both brackets drained. The original endpoint restored with passing health
+and streaming and the lease was released.
