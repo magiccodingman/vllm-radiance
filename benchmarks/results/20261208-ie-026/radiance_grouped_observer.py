@@ -2003,7 +2003,8 @@ def replay_gdn_norm(norm, recurrent, z, output, *, layer=13):
             or norm.activation not in {"silu", "swish", "sigmoid"}
             or recurrent.shape != z.shape or output.shape != recurrent.shape
             or recurrent.ndim != 3 or len(recurrent) != packet["real_rows"]
-            or len(norm.weight) != recurrent.shape[-1] or len(_GDN_NORM_FRAMES) >= 4):
+            or len(norm.weight) != recurrent.shape[-1]
+            or sum(record.get("layer", 13) == layer for record, _ in _GDN_NORM_FRAMES) >= 4):
         raise ValueError("Unsupported GDN normalization reference descriptor")
     slot, = focus
     start, stop = packet["query_starts"][slot:slot + 2]
@@ -2131,7 +2132,8 @@ def drain_gdn_norm(root):
             with open(root / name, "xb", opener=_open_private_capture) as stream:
                 torch.save({"x": x, "z": z, "stock": stock}, stream)
 
-        with (root / f"gdn-norm-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
+        prefix = "gdn12-norm" if record.get("layer") == 12 else "gdn-norm"
+        with (root / f"{prefix}-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True, allow_nan=False)
             f.write("\n")
 
