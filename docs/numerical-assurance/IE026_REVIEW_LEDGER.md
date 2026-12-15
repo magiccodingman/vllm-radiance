@@ -6722,3 +6722,17 @@ across placements in this bracket despite the rank-local
 differences. The MLP result and block exit still differ with exact
 MLP input. A local output fixture is sealed, and the next live
 discriminator should trace the MLP branches with exact inputs.
+
+The [layer-16 MLP trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-mlp.json)
+from `ie026-a12-gdn16-mlp.evg_aw0t` passed the frozen checks.
+On exact MLP inputs, router logits and routed pre-combine output
+remain exact. Shared gate/up is the first differing shared
+operation, followed by the shared down path in four comparisons.
+Combined expert output and the block exit differ in all eight.
+The [checkpoint grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared16-grade.json)
+authenticates all six placements and isolates a single rank-1
+stock solo word. Both rank-1 mixed placements match the certified
+reference and rank 0 matches throughout. The same shared gate/up
+failure mechanism measured at layer 15 now has a held-out layer-16
+witness with the affected rank reversed. The causal layer-16
+fixture is sealed for the next bracket.
