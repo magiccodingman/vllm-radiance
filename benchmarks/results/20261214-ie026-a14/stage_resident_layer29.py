@@ -9,7 +9,9 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("--layer", type=int, choices=(1, 29, 31, 33, 39), default=29)
-parser.add_argument("--final-mixer", action="store_true")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--final-mixer", action="store_true")
+mode.add_argument("--layer1-ple", action="store_true")
 args = parser.parse_args()
 digests = {
     1: "03a49fb164e8f800fa5854b0aaa06f62dfe261d7519a9c20a7f1c6f216c108c5",
@@ -22,6 +24,8 @@ function = f"captures_layer{args.layer}_boundary"
 raw = args.source.read_bytes()
 expected = ("e8430b23bf93b783cff87860d0bc7a9b63c1c3cff73ebb4ee66163bc64c953a9"
             if args.final_mixer else digests[args.layer])
+if args.layer1_ple:
+    expected = "dc1350673237b077fc8ef7e310440755f9e426f97fab1f44cd0e33738beb5986"
 if sha256(raw).hexdigest() != expected:
     raise ValueError("Unexpected resident decoder observer identity")
 source = raw.decode()
@@ -48,6 +52,16 @@ if args.final_mixer:
         "            captures_final_mixer_boundary, observe_target_layer,\n"
         "        )\n" + anchor
     ))
+elif args.layer1_ple:
+    before = "            if input_ids is None or query_start_loc is None or ngram_context is None:\n"
+    after = '        if observe_first_layer:\n            observe_target_layer("after_ple", hidden_states)\n'
+    for anchor, site in ((before, "before"), (after, "after")):
+        if source.count(anchor) != 1:
+            raise ValueError(f"Unexpected PLE anchor: {site}")
+        indent = " " * (12 if site == "before" else 8)
+        source = source.replace(anchor, indent + "if self.layer_idx == 1:\n"
+                                + indent + f'    observe_target_layer("ple1.{site}", hidden_states)\n'
+                                + anchor)
 else:
     for site, tensor in (
         ("attention_input", "block_input"), ("attention_result", "attn_out"),

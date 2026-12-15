@@ -5530,3 +5530,13 @@ and the layer-1 attention residual, despite exact layer-1 attention
 input. The pending combine, the PLE contribution when present, and the
 attention HyperConnection mix need separate taps. The endpoint passed
 health and streaming after restoration and the lease was released.
+
+The `ie026-a12-attn-hc1.ZZPGUgIk` trace drained but did not capture the
+attention HyperConnection combine-and-mix branch. Source reconciliation
+showed why: the published config names PLE layer `2` using one-based IDs,
+and the constructor compares `self.layer_idx + 1`. Decoder layer 1 therefore
+materializes the pending combine, applies PLE, then calls the standalone
+attention mix. The revised probe fingerprints the residual immediately
+after the pending combine and immediately after PLE on that actual path.
+The first trace was not graded for that boundary. Endpoint health,
+streaming and lease release were verified.

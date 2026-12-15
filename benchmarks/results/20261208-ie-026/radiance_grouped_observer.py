@@ -1087,6 +1087,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     gdn1 = (root / "target-gdn1-operations").is_file()
     hc1 = (root / "target-hc1-followup-replay").is_file()
     attn_hc1 = (root / "target-attn-hc1-followup").is_file()
+    ple1 = (root / "target-ple1-followup").is_file()
+    if site.startswith("ple1.") and not ple1:
+        return
     if site.startswith("attn_hc1.") and not attn_hc1:
         return
     if site.startswith("hc1.") and not hc1:
@@ -1098,7 +1101,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             early_sites = site.startswith(("exit.00.", "exit.01.", "layer1."))
             gdn_sites = gdn1 and site.startswith("gdn1.") and site != "gdn1.out_reduced"
             if not (early_sites or gdn_sites or (hc1 and site.startswith("hc1."))
-                    or (attn_hc1 and site.startswith("attn_hc1."))):
+                    or (attn_hc1 and site.startswith("attn_hc1."))
+                    or (ple1 and site.startswith("ple1."))):
                 return
         elif not (site.startswith("exit.") and site.endswith(".block")):
             return
