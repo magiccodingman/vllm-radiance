@@ -7482,3 +7482,20 @@ carried residual and injection and the post-attention and MLP boundaries.
 The historical QSA checkpoint-49 result exhibited different downstream
 propagation. Both checkpoint-53 runners restored the experimental stream
 and released the lease after focal capture.
+
+### Checkpoint 53 layer-31 MLP boundary
+
+The [paired boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-mlp31-boundary.json)
+reproduced the frozen controls and raw logits while comparing 15 extra
+stages. Carried residual, carried block, carried injection, attention
+return, post-attention residual, MLP input and injection, router logits,
+routed expert input and routed output before combination were exact on
+both ranks. The shared expert return differed on rank 0 at focal row
+offset 1. The fused expert return and complete block output differed
+at the same offset on both ranks. This identifies the rank-0 shared
+expert path as the first observed local application discrepancy in the
+layer. It does not identify which shared operation produced the
+difference or demonstrate causality through reduction. Capture shared
+gate-up, activation, down projection, and scalar gate under this same
+witness before choosing a replacement. Both runs restored the
+experimental stream and released the lease.
