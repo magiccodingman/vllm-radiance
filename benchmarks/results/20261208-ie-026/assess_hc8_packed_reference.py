@@ -15,7 +15,7 @@ from replay_qwen4_hc_projection import digest, load_weight
 
 def grade(observer, checkpoint, *, layer=8, fixture=None, stock_control=False):
     branch = "mlp" if layer == 21 else "attn"
-    site_prefix = "layer21.hc_" if layer == 21 else f"attn_hc{layer}."
+    site_prefix = {21: "layer21.hc_", 22: "layer22.attn_hc_"}.get(layer, f"attn_hc{layer}.")
     weight, components = load_weight(checkpoint, layer=layer, branch=branch)
     weight_sha = digest(weight)
     weight_words = weight.view(torch.uint16).numpy()
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--layer", type=int, choices=(8, 19, 21), default=8)
+    parser.add_argument("--layer", type=int, choices=(8, 19, 21, 22), default=8)
     parser.add_argument("--fixture", type=Path)
     parser.add_argument("--stock-control", action="store_true")
     args = parser.parse_args()

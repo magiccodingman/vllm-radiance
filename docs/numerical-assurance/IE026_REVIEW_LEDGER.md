@@ -7077,3 +7077,10 @@ injection logits match. The layer-22 GDN and MLP consume already
 divergent inputs in this witness. A duplicate observer label
 stopped the first attempt, and the retry repaired only the
 label placement and retained the duplicate guard.
+
+The [layer-22 packed attention HyperConnection certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer22-hc-down.json)
+reproduced the low-rank-only mismatch on both ranks and in both
+mixed placements. Each differs by one BF16 word from the rounded
+checkpoint reference and from stock solo. The solo, injection
+and padding fields match the reference. The guarded replay also
+captures the following GDN packed projection for attribution.
