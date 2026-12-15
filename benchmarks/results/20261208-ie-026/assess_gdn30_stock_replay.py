@@ -115,12 +115,13 @@ def grade(baseline, trial):
         extra_sites = ("layer31.attention_result",) + tuple(
             f"exit.{layer}.block" for layer in range(31, 40)
         )
-        if (observer / "target-layer33-boundary").is_file():
+        tail_after33 = (observer / "target-decoder-tail-after33").is_file()
+        if not tail_after33 and (observer / "target-layer33-boundary").is_file():
             extra_sites = ("layer31.attention_result", "exit.33.block") + tuple(
                 f"exit.{layer}.{part}" for layer in (31, 32)
                 for part in ("residual", "block", "injection")
             ) + tuple(f"layer33.{part}" for part in ("attention_input", "attention_result", "mlp_input"))
-        if (observer / "target-gdn33-frontier").is_file():
+        if not tail_after33 and (observer / "target-gdn33-frontier").is_file():
             extra_sites = ("layer31.attention_result", "layer33.attention_input", "layer33.attention_result")
             extra_sites += tuple(f"gdn33.{site}" for site in (
                 "qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local",

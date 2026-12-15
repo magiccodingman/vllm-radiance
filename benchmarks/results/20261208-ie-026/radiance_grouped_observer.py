@@ -1023,7 +1023,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
-    gdn33 = (root / "target-gdn33-frontier").is_file()
+    tail_after33 = (root / "target-decoder-tail-after33").is_file()
+    gdn33 = (root / "target-gdn33-frontier").is_file() and not tail_after33
     if site.startswith("gdn33.") and not gdn33:
         return
     if (root / "target-decoder-tail-frontier").is_file():
@@ -1031,7 +1032,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         if gdn33:
             boundary = boundary or site in {"layer33.attention_input", "layer33.attention_result"}
             boundary = boundary or (site.startswith("gdn33.") and site != "gdn33.out_reduced")
-        elif (root / "target-layer33-boundary").is_file():
+        elif not tail_after33 and (root / "target-layer33-boundary").is_file():
             boundary = boundary or site.startswith(("exit.31.", "exit.32.", "layer33.")) or site == "exit.33.block"
         else:
             boundary = boundary or (site.startswith("exit.") and site.endswith(".block"))
@@ -1633,7 +1634,8 @@ def captures_layer33_boundary():
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
-        return 31 <= layer <= (33 if captures_layer33_boundary() else 39)
+        narrow = captures_layer33_boundary() and not (Path(directory) / "target-decoder-tail-after33").is_file()
+        return 31 <= layer <= (33 if narrow else 39)
     if directory and (Path(directory) / "target-gdn30-exit-frontier").is_file():
         return layer == 30 or (layer == 31 and not captures_layer31_boundary())
     if _RESIDENT_LAYER29:
@@ -1695,6 +1697,11 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-decoder-tail-after33").is_file() and not (
+        (directory / "target-decoder-tail-frontier").is_file()
+        and (directory / "target-gdn33-out-replay").is_file()
+    ):
+        raise ValueError("the downstream decoder tail requires the matched layer-33 replay")
     if (directory / "target-gdn33-qkvz-replay").is_file() and not (
         (directory / "target-gdn33-frontier").is_file()
         and (directory / "target-qsa31-out-replay").is_file()
