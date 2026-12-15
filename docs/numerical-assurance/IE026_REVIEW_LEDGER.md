@@ -6881,3 +6881,18 @@ match the reference in all six placements. The
 passed the frozen checks and matches the layer-19 HC diagnosis.
 The sealed fixture covers only the low-rank output and retains
 the original stock snapshots for the live causal test.
+
+The [layer-19 low-rank HC replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc19-after-down.json)
+passed frozen controls and all eight authenticated input, stock,
+replay and peer checks. The corrected low-rank result restores
+exact SiLU, up, mixing and QSA input. Packed injection and
+residual remain exact. On the now-matched input, the
+[packed QKV grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-after-hc-qkv.json)
+finds one Q-and-gate word on rank 0 and two Q-and-gate words,
+one K and one V word on rank 1 at both mixed placements relative
+to stock solo. Selected indices match. The
+[output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-after-hc-out.json)
+also isolates one stock word on matched rank-0 inputs; rank 1
+still has inherited input drift. The next packed replay must
+account for the measured V discrepancy as well as Q-and-gate
+and K. Full logits remain unequal.
