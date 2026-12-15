@@ -6709,3 +6709,16 @@ shows seven stock words on rank 0 with inherited input drift and
 one stock word on rank 1 with identical input. Repeat the output
 comparison on the corrected packed path before sealing a combined
 substitution.
+
+The [layer-16 packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-after-packed.json)
+from `ie026-a12-gdn16-packed.adwhpagu` passed the frozen controls
+and all eight packed input, stock-output, replay and peer checks.
+Convolution, recurrence, normalization, reduced attention and MLP
+input now match in every comparison. The
+[output grade on corrected inputs](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn16-after-packed-out.json)
+isolates one stock BF16 word per rank at either mixed placement
+with identical focal operands. The actual reduced output matches
+across placements in this bracket despite the rank-local
+differences. The MLP result and block exit still differ with exact
+MLP input. A local output fixture is sealed, and the next live
+discriminator should trace the MLP branches with exact inputs.
