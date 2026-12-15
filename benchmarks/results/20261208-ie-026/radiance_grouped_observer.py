@@ -949,7 +949,10 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
     directory = _observer_directory()
     if packet is None or not directory or not (Path(directory) / "verifier-logits-enabled").is_file():
         return
-    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == 49]
+    followup = (Path(directory) / "target-verifier-followup").is_file()
+    checkpoints = {49, 53} if followup else {49}
+    focus = [slot for slot, position in enumerate(packet["computed_tokens_host"])
+             if position in checkpoints]
     if not focus:
         return
     if len(focus) != 1 or packet["graph_mode"] != "NONE":
@@ -985,7 +988,10 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
         raise ValueError("target verifier capture exceeds its declared scope")
     _TARGET_VERIFIER_BYTES += size
     _TARGET_VERIFIER_FRAMES[step] = (
-        dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot]),
+        dict(rank=packet["rank"], step=step, slot=slot, owner=packet["owners"][slot],
+             **({"query_positions": packet["positions"][packet["query_starts"][slot]:
+                                                        packet["query_starts"][slot + 1]]}
+                if followup else {})),
         {key: tensor.clone() for key, tensor in views.items()},
     )
 
@@ -1000,9 +1006,12 @@ def drain_target_verifier(root, key):
                             for name, value in values.items()}
         record["sampled_count"] = values["sampled_count"].cpu().item()
         record["rejected_count"] = values["rejected_count"].cpu().item()
-        record["accepted_wire_hmac"] = _token_hmac(
-            key, values["sampled_ids"].cpu().tolist()[:record["sampled_count"]]
-        )
+        sampled = values["sampled_ids"].cpu().tolist()[:record["sampled_count"]]
+        record["accepted_wire_hmac"] = _token_hmac(key, sampled)
+        if "query_positions" in record:
+            record["emitted_token_sha256"] = [
+                hashlib.sha256(json.dumps(token).encode()).hexdigest() for token in sampled
+            ]
         logits = values["target_logits"].cpu().float()
         top = logits.topk(2, dim=-1).values
         record["target_top2_margin"] = (top[:, 0] - top[:, 1]).tolist()
