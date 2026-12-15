@@ -5507,3 +5507,13 @@ This repeats the descriptor-family failure on a later verifier packet,
 with no measured state restoration difference at entry. Both brackets
 drained and preserved the previous diagnostic response and frozen off
 responses. Endpoint health, streaming and lease release passed.
+
+The [checkpoint-53 layer-1 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer1-replay.json)
+`ie026-a12-gdn1-replay.VqNnYei6` proved exact normalized inputs and
+replacements on both ranks and both placements, with native peer rows
+preserved. The attention return matched solo in all eight comparisons
+after replay. MLP input, residual and block output still differed,
+leaving an independent post-attention discrepancy. The observed local
+projection tap precedes the substitution and retains the stock mismatch.
+Both frozen controls matched and endpoint health, streaming and lease
+release passed.
