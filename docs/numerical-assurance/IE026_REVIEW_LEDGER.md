@@ -5309,3 +5309,13 @@ difference at layer 34 in all eight comparisons. The block outputs at layers
 The previous diagnostic on hash and both frozen off responses matched. Raw
 verifier logits still differed. Endpoint health, streaming and lease release
 were verified.
+
+The [late projection family replay](../../benchmarks/results/20261208-ie-026/qwen4-late-projection-family-replay.json)
+`ie026-a12-late-projection.lE2oEOLT` tested twelve layer-34–39 projection
+sites on both ranks and both placements in one run. All 48 paired receipts
+had exact focal inputs, exact solo replacements and preserved stock peer
+rows. Stock differed in 46 of the 48 receipts. The two exact stock cases
+were the rank-1 layer-37 output projection. Decoder block outputs matched
+through layer 38 in all eight comparisons. Layer 39 block output and raw
+verifier logits still differed in all eight. The probes preserve the frozen
+off responses. Endpoint health and streaming restored and the lease released.
