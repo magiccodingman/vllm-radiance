@@ -115,6 +115,9 @@ def stage_gdn_frontier(source, component, layer):
         8: (6, "3aef8d7de5b53d6549cb2ac8c9be6e4d07eecbb559470e3c7f02efcc38f1ecf1",
             "0f7758caa5a94663dd95b25b8dc29f292ddd4983c7a73bb5e1c0f15fe5f878cb",
             "7e2e5076e5b77895efe6dfa9bf556391cf2af98b752f546112bc890c75eb3c36"),
+        10: (8, "unused",
+             "fe5f6cf72683bf1194f0690565e88045bfd96cc06b701a754723c5ee6ea68fb2",
+             "78550f52f135e7aea2e4e6f968cb634bd54afd187675f1eb12c8b57ad586b456"),
     }[layer]
     if component == "decoder":
         edits = []
@@ -141,7 +144,7 @@ def stage_gdn_frontier(source, component, layer):
         ))
     before = '        trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")\n'
     after = '        if trace_gdn_five:\n            observe_target_layer("gdn5.out_reduced", output)\n'
-    trace = "trace_gdn_six" if layer == 6 else "trace_gdn_eight"
+    trace = {6: "trace_gdn_six", 8: "trace_gdn_eight", 10: "trace_gdn_ten"}[layer]
     local = f"""        {trace} = self.prefix.endswith(".layers.{layer}.linear_attn.out_proj")
         if {trace}:
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands, observe_target_layer
@@ -169,7 +172,13 @@ def main():
     parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer10-boundaries", action="store_true")
+    parser.add_argument("--layer10-probe", choices=("gdn", "linear"))
     args = parser.parse_args()
+    if args.layer10_probe:
+        staged = stage_gdn_frontier(args.source, args.layer10_probe, 10)
+        with args.output.open("x") as stream:
+            stream.write(staged)
+        return
     if args.layer10_boundaries:
         with args.output.open("x") as stream:
             stream.write(stage_layer10_boundaries(args.source))

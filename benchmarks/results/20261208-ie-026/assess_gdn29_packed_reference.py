@@ -22,7 +22,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or list(weight.shape) != meta["weight_shape"]):
         raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
     path = observer / f"{name}.pt"
-    if layer in (2, 5, 6, 8) and (path.is_symlink() or path.stat().st_mode & 0o077
+    if layer in (2, 5, 6, 8, 10) and (path.is_symlink() or path.stat().st_mode & 0o077
                        or path.stat().st_size > 256 * 1024):
         raise ValueError(f"invalid private packed verifier frame: {name}")
     frame = torch.load(path, map_location="cpu", weights_only=True)
@@ -39,7 +39,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
     trace = json.loads((observer / f"target-layer-{packet_name}").read_text())
     slot = trace["slot"]
     if (packet["rank"] != rank or packet["real_rows"] != rows
-            or packet["computed_tokens_host"][slot] != (53 if layer in (2, 5, 6, 8) else 49)
+            or packet["computed_tokens_host"][slot] != (53 if layer in (2, 5, 6, 8, 10) else 49)
             or packet["query_starts"][slot:slot + 2] != [start, start + 4]
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
@@ -72,10 +72,10 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     weight = checkpoint_weight(checkpoint, rank, layer)
     frames = [load_frame(observer, rank, rows, start, weight, layer) for rows, start in PLACEMENTS]
     input_differences = [differing(frames[0][1], operand) for _, operand, _ in frames]
-    if any(input_differences) and (layer not in (6, 8) or fixture is not None):
+    if any(input_differences) and (layer not in (6, 8, 10) or fixture is not None):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
-    history = compare_history(observer, rank, layer) if layer in (2, 5, 6, 8) else None
+    history = compare_history(observer, rank, layer) if layer in (2, 5, 6, 8, 10) else None
     references = [reference if not changed else certify_tiled_fp64_bf16_projection(operand, weight)[0]
                   for (_, operand, _), changed in zip(frames, input_differences, strict=True)]
     if fixture is not None:
@@ -109,7 +109,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             {**meta, "reference_error_envelope": error_envelope(stock, local_reference),
              **({"input_words_different_from_solo": changed,
                  "reference_words_different_from_solo": differing(reference, local_reference)}
-                if layer in (6, 8) else {}),
+                if layer in (6, 8, 10) else {}),
              "differences_vs_reference": {
                 part: [differing(a, b) for a, b in zip(
                     stock[:, section], local_reference[:, section], strict=True
@@ -162,7 +162,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 5, 6, 8, 29, 30), default=29)
+    parser.add_argument("--layer", type=int, choices=(2, 5, 6, 8, 10, 29, 30), default=29)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
     if args.write_verifier_fixture and args.layer not in (2, 5, 6, 8):
