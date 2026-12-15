@@ -1144,6 +1144,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if site.startswith("gdn1.") and not gdn1:
         return
     if followup:
+        late_exit = ((root / "target-checkpoint53-late-exits").is_file()
+                     and site.startswith("exit.") and site.endswith(".block")
+                     and "exit.11.block" <= site <= "exit.39.block")
         if (root / "target-decoder-followup-early").is_file():
             early_sites = site.startswith(("exit.00.", "exit.01.", "layer1."))
             if (root / "target-ple1-decoder-tail").is_file() and site.startswith("exit."):
@@ -1177,7 +1180,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 or site in {"exit.06.block", "exit.07.block", "exit.09.block", "exit.10.block"}
             )
             if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
-                    or layer5_tail or layer6_sites or layer7_sites or layer8_sites
+                    or layer5_tail or layer6_sites or layer7_sites or layer8_sites or late_exit
                     or (layer10_boundaries and site.startswith("layer10."))
                     or (gdn10_operands and site.startswith("gdn10."))
                     or (hc1 and site.startswith("hc1."))
@@ -1585,6 +1588,9 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     if kind not in {"qkvz", "qkv", "out", "down"}:
         raise ValueError(f"unknown packed operand capture: {kind}")
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
+    if (family == "gdn" and layer == 10 and directory
+            and (Path(directory) / "target-checkpoint53-late-exits").is_file()):
+        return
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
     checkpoint = 53 if layer in (2, 5, 6, 8, 10) or family == "qsa" else 49
@@ -2179,6 +2185,8 @@ def captures_decoder_exit(layer):
             early_stop = 13
         if (root / "target-gdn8-followup").is_file():
             early_stop = 11
+        if 11 <= layer < 40 and (root / "target-checkpoint53-late-exits").is_file():
+            return True
         return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
