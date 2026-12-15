@@ -6247,3 +6247,17 @@ attention input matches, while its output projection remains unequal
 across all eight. The full target logits remain unequal. The next
 discriminator is the layer-8 GDN packed projection on the restored
 attention input, using the existing operand and checkpoint reference path.
+
+The [packed QKVZ receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn8-after-hc-qkvz.json)
+and [output projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn8-after-hc-out.json)
+for `ie026-a12-gdn8-after-hc.r7TwnXNn` preserve all three wires and
+positions byte for byte against the HC replay. Both ranks have exact
+focal QKVZ inputs and matching convolution entry histories. Rank 0
+stock M4 differs from the reference by two QKV words and each M8
+placement differs by three. Stock M4 and M8 differ by three QKV words.
+Rank 1 and the Z slice match the reference throughout. At the output
+projection, rank 0 still has inherited operand drift accounting for
+78 certified word differences, while rank 1 has identical operands
+and a one-word stock M4/M8 discrepancy. Stock rank contributions
+reproduce the live TP reduction. Test the packed QKVZ reference first
+and regrade the output projection against the resulting operands.

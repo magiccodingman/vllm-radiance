@@ -77,6 +77,16 @@ def stage_layer6(source, component):
     return stage_gdn_frontier(source, component, 6)
 
 
+def stage_layer8_reference(source):
+    anchor = "                capture_gdn_operands(8, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    hook = """                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn_qkvz_reference
+
+                projected_states_qkvz = replay_gdn_qkvz_reference(8, hidden_states, projected_states_qkvz)
+"""
+    return stage(source, "10ff82411016a042316dfc55c208d40047672d0e749dc0c6f661139e4e61d75c",
+                 ((anchor, anchor + hook, 1),))
+
+
 def stage_gdn_frontier(source, component, layer):
     previous, decoder_digest, gdn_digest, linear_digest = {
         6: (5, "45dd6885624743fd6c53d9dbe2044a6804ab4b4a5aeb02d635fdae41fafead1d",
@@ -137,10 +147,11 @@ def main():
     parser.add_argument("--layer2-output-reference", action="store_true")
     parser.add_argument("--layer5-probe", choices=("decoder", "gdn", "linear", "qkvz-reference", "out-reference"))
     parser.add_argument("--layer6-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
-    parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear"))
+    parser.add_argument("--layer8-probe", choices=("decoder", "gdn", "linear", "qkvz-reference"))
     args = parser.parse_args()
     if args.layer8_probe:
-        source = stage_gdn_frontier(args.source, args.layer8_probe, 8)
+        source = (stage_layer8_reference(args.source) if args.layer8_probe == "qkvz-reference"
+                  else stage_gdn_frontier(args.source, args.layer8_probe, 8))
         with args.output.open("x") as stream:
             stream.write(source)
         return
