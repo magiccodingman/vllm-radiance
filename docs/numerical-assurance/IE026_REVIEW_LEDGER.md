@@ -6414,3 +6414,15 @@ output grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer
 reconstruct the live TP reduction. Localize rank-0 gated norm on the
 restored recurrent and Z inputs before sealing a common output fixture.
 The reduced result, layer-12 exit and full target logits still differ.
+
+The first layer-12 norm capture shared a four-frame guard with the
+carried layer-13 intervention. It stopped before admitting evidence.
+The scoped retry `ie026-a12-layer12-norm-scoped.9QN3PTk2` passed
+all frozen wires and positions with separate capture records and the
+same 16 MiB budget. The [checkpoint norm grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-norm-grade.json)
+authenticates eight frames and identical focal recurrent and gate
+inputs on each rank. Rank 0 stock HIP solo disagrees with the
+checkpoint-weight FP64 rounded reference by one BF16 word in
+both repeats. Rank 0 paired and all rank 1 results match the
+reference. Seal a causal norm replay, then grade both output projections
+on the resulting common inputs.
