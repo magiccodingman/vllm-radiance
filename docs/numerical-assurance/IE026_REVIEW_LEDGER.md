@@ -6272,3 +6272,13 @@ Each rank changes one local stock BF16 word between M4 and M8, but the live
 reduced attention output already matches across placements. This local
 difference should be preserved as family evidence. It does not explain the
 measured layer-10 boundary under the current combined replay.
+
+The [layer-10 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer10-boundaries.json)
+from `ie026-a12-layer10-frontier.XJRy1d4Y` passed all three resident
+wire brackets and matched the prior final panel's raw positional receipts.
+Layer-10 input and attention input are exact in all eight comparisons.
+The attention result is the first measured unequal layer-10 boundary,
+followed by the MLP input, MLP result, and decoder exit. The checkpoint
+uses GDN linear attention at layer 10. Reuse the GDN state and projection
+observer at this boundary to separate native state, packed QKVZ, and
+output projection. Full target logits remain unequal.
