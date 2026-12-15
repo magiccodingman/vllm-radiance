@@ -1023,6 +1023,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    if (root / "target-decoder-tail-frontier").is_file() and not (
+        site in {"layer30.attention_result", "layer31.attention_result"}
+        or site.startswith("exit.") and site.endswith(".block")
+    ):
+        return
     exit_frontier = (root / "target-gdn30-exit-frontier").is_file()
     downstream = (root / "target-gdn30-post-attention-frontier").is_file()
     qsa_frontier = (root / "target-qsa31-frontier").is_file()
@@ -1611,6 +1616,8 @@ def captures_layer31_boundary():
 
 def captures_decoder_exit(layer):
     directory = _observer_directory()
+    if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
+        return 31 <= layer <= 39
     if directory and (Path(directory) / "target-gdn30-exit-frontier").is_file():
         return layer == 30 or (layer == 31 and not captures_layer31_boundary())
     if _RESIDENT_LAYER29:
@@ -1672,6 +1679,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-decoder-tail-frontier").is_file() and not (
+        directory / "target-qsa31-out-replay"
+    ).is_file():
+        raise ValueError("the decoder tail requires the combined layer-31 replay")
     if (directory / "target-qsa31-qkv-replay").is_file() and not (
         (directory / "target-qsa31-frontier").is_file()
         and (directory / "target-gdn30-out-solo-replay").is_file()

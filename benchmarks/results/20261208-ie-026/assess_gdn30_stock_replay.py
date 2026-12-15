@@ -109,7 +109,17 @@ def grade(baseline, trial):
     if downstream and not output_replay:
         raise ValueError("post-attention frontier requires the output replay")
     sites = tuple(site for site in SITES if site not in omitted)
-    previous, live = frames(baseline), frames(trial, sites + extra_sites)
+    previous = frames(baseline)
+    if (observer / "target-decoder-tail-frontier").is_file():
+        sites = ("layer30.attention_result",)
+        extra_sites = ("layer31.attention_result",) + tuple(
+            f"exit.{layer}.block" for layer in range(31, 40)
+        )
+        omitted = tuple(sorted({
+            site for rows in previous.values() for frame, _ in rows for site in frame["sites"]
+            if site not in sites + extra_sites
+        }))
+    live = frames(trial, sites + extra_sites)
     if omitted and any(site in frame["sites"] for rows in live.values()
                        for frame, _ in rows for site in omitted):
         raise ValueError("focal budget trial captured an excluded site")
