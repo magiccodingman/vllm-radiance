@@ -7181,3 +7181,12 @@ reproduced the exact layer-24 reduced output and block exit
 with the frozen controls and carried replay receipts. Layer 25
 is the first unequal block on both ranks in all eight
 comparisons. Final hidden states and raw logits remain unequal.
+
+The [layer-25 boundary and packed certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer25-packed.json)
+matched the carried tensors, attention input, entry convolution
+history, recurrent state and accepted-token counts. The
+independent reference authenticated 24,576 packed output words
+per rank. Each rank's mixed QKV differed from solo by three
+BF16 words, with one additional gate word on rank 1. Both
+mixed placements reproduced the same result. The sealed replay
+keeps native state and captures the output projection.
