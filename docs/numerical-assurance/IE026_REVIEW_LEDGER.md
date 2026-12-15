@@ -6896,3 +6896,14 @@ also isolates one stock word on matched rank-0 inputs; rank 1
 still has inherited input drift. The next packed replay must
 account for the measured V discrepancy as well as Q-and-gate
 and K. Full logits remain unequal.
+
+The [layer-19 full packed QSA replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-after-packed.json)
+passed frozen controls and all eight authenticated HC and QKV
+replay and peer checks. Effective QKV, selected indices, query,
+attention before and after reduction, and MLP input now match.
+The [corrected-input output grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa19-after-packed-out.json)
+isolates one rank-0 and two rank-1 stock BF16 differences on
+exact input at both mixed placements. The live reduction matches
+across placements despite these local differences. The output
+fixture is sealed. The MLP and block exit still differ on exact
+MLP input and warrant branch-level capture.
