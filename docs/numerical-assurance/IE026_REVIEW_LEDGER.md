@@ -7016,3 +7016,11 @@ the same differences. The independent checkpoint reference
 certified 24,576 BF16 output words per rank, and the focal
 replay fixture is sealed. The next live test holds the carried
 state fixed to measure what the packed reference alone changes.
+
+The [layer-21 packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-packed-apply.json)
+passed all eight ownership, operand, stock, replay and peer receipts.
+QKV, gate, convolution, recurrent and normalization rows now agree
+in all eight comparisons with native layer-21 state. Its attention
+result and block exit still differ, and raw logits remain unequal.
+The next capture separates the rank-local output projection from
+its TP reduction using the now-matched normalized operands.
