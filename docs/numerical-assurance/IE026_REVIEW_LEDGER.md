@@ -7208,3 +7208,10 @@ rank 1. The independent reference authenticated 24,576 packed
 words per rank. The first capture hit its byte cap in an
 unmarked control panel. The retry scoped the new captures to
 the designated panel and preserved the frozen responses.
+
+The [layer-26 packed replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer26-packed-apply.json)
+passed all eight guarded receipts. The block exit matches,
+and the independent reference sum matches the live reduced
+output in every geometry despite rank-0 local drift. Layer 27
+also matches in all comparisons. Layer 28 is first unequal
+on both ranks, and final verifier logits still differ.
