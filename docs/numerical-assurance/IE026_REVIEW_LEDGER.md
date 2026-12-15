@@ -5398,3 +5398,16 @@ still differed and the previous diagnostic wire hash and both frozen
 off responses matched. Both brackets drained. Endpoint health, streaming
 and lease release passed. The next test is a guarded causal head replay
 with an independent arithmetic reference for the measured head descriptor.
+
+The [causal LM-head replay](../../benchmarks/results/20261208-ie-026/qwen4-lm-head-solo-causal.json)
+`ie026-a12-head-replay.PQmb2RDe` used matching BF16 hidden inputs at
+the two M8 placements per rank and preserved the native peer rows.
+The observed rank shard projects hidden width 2,048 to 124,160 vocabulary
+columns. Replacing only the four focal output rows before gather restored
+exact verifier logits in all eight comparisons at positions 49–52.
+The full diagnostic response retained its prior rejected hash, so
+request-wide parity is still open. This proves the causal operation on the
+captured position range, without qualifying a numerical implementation.
+An independent checkpoint-backed head reference and broader failing
+position coverage are still needed. Both frozen off responses matched.
+Endpoint health, streaming and lease release passed.
