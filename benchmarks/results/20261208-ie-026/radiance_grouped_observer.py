@@ -1025,6 +1025,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     root = Path(directory)
     exit_frontier = (root / "target-gdn30-exit-frontier").is_file()
     downstream = (root / "target-gdn30-post-attention-frontier").is_file()
+    qsa_frontier = (root / "target-qsa31-frontier").is_file()
+    if site.startswith("qsa31.") and not qsa_frontier:
+        return
+    if qsa_frontier and site in {"exit.30.residual", "exit.30.injection", "layer31.mlp_input"}:
+        return
     if downstream and site in {"gdn30.normalized", "gdn30.out_local"}:
         return
     marker = {
@@ -1665,6 +1670,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-qsa31-frontier").is_file() and not (
+        directory / "target-layer31-boundary"
+    ).is_file():
+        raise ValueError("the QSA frontier requires the matched layer-31 boundary")
     if (directory / "target-layer31-boundary").is_file() and not (
         directory / "target-gdn30-exit-frontier"
     ).is_file():

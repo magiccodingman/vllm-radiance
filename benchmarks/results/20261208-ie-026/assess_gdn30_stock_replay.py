@@ -98,6 +98,12 @@ def grade(baseline, trial):
         omitted = ("layer30.mlp_input", "exit.30.block") + tuple(
             f"exit.{layer}.{part}" for layer in (28, 29) for part in ("residual", "block", "injection")
         )
+    if (observer / "target-qsa31-frontier").is_file():
+        omitted += ("exit.30.residual", "exit.30.injection", "layer31.mlp_input")
+        extra_sites = tuple(site for site in extra_sites if site not in omitted)
+        extra_sites += tuple(f"qsa31.{site}" for site in (
+            "raw-qkv", "selected", "attention-result", "projection-input", "out_local",
+        ))
     if focused and not (observer / "target-gdn30-norm-frontier").is_file():
         raise ValueError("focal budget trial is missing its normalization capture marker")
     if downstream and not output_replay:
