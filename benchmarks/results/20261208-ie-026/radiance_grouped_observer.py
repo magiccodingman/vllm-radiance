@@ -1081,93 +1081,97 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     followup = (root / "target-decoder-followup").is_file()
     if followup and not (site.startswith("exit.") and site.endswith(".block")):
         return
-    hc39 = (root / "target-hc39-frontier").is_file()
-    if site.startswith("hc39.") and not hc39:
+    if packet is None and followup:
         return
-    if (root / "target-hc39-replay").is_file() and site in {
-        "hc39.residual_in", "hc39.block_in", "hc39.injection_in",
-    }:
-        return
-    if hc39 and site.startswith("exit.38."):
-        return
-    tail_after33 = (root / "target-decoder-tail-after33").is_file()
-    gdn33 = (root / "target-gdn33-frontier").is_file() and not tail_after33
-    if site.startswith("gdn33.") and not gdn33:
-        return
-    if (root / "target-decoder-tail-frontier").is_file():
-        boundary = site in {"layer30.attention_result", "layer31.attention_result"}
-        if (root / "target-final-mixer-frontier").is_file():
-            boundary = boundary or site.startswith("final.")
-            if (root / "target-lm-head-frontier").is_file():
-                boundary = boundary or site.startswith("lm-head.")
-        elif (root / "target-layer39-boundary").is_file():
-            boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
-            if hc39:
-                boundary = boundary or site.startswith("hc39.")
-        elif gdn33:
-            boundary = boundary or site in {"layer33.attention_input", "layer33.attention_result"}
-            boundary = boundary or (site.startswith("gdn33.") and site != "gdn33.out_reduced")
-        elif not tail_after33 and (root / "target-layer33-boundary").is_file():
-            boundary = boundary or site.startswith(("exit.31.", "exit.32.", "layer33.")) or site == "exit.33.block"
-        else:
-            boundary = boundary or (site.startswith("exit.") and site.endswith(".block"))
-        if not boundary:
+    prepared_norm = False
+    if not followup:
+        hc39 = (root / "target-hc39-frontier").is_file()
+        if site.startswith("hc39.") and not hc39:
             return
-    exit_frontier = (root / "target-gdn30-exit-frontier").is_file()
-    downstream = (root / "target-gdn30-post-attention-frontier").is_file()
-    qsa_frontier = (root / "target-qsa31-frontier").is_file()
-    if site.startswith("qsa31.") and not qsa_frontier:
-        return
-    if qsa_frontier and site in {"exit.30.residual", "exit.30.injection", "layer31.mlp_input"}:
-        return
-    if downstream and site in {"gdn30.normalized", "gdn30.out_local"}:
-        return
-    marker = {
-        "gdn29.normalized": "target-gdn29-norm-preallocated",
-        "gdn30.normalized": "target-gdn30-norm-preallocated",
-    }.get(site)
-    prepared_norm = marker is not None and (Path(directory) / marker).is_file()
-    if prepared_norm and packet is None and _GDN_NORM_ARENA is None:
-        from math import prod
-
-        shape = (8, 4, *tensor.shape[1:])
-        size = prod(shape) * tensor.element_size()
-        if not 0 < size <= 128 * 1024 or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
-            raise ValueError("prepared GDN norm exceeds its existing capture budget")
-        _GDN_NORM_ARENA = tensor.new_empty(shape)
-        _TARGET_LAYER_BYTES += size
-    if packet is None:
-        return
-    if (root / "target-gdn30-norm-budget-focal").is_file():
-        if not exit_frontier and site in {"exit.30.residual", "exit.30.injection"}:
+        if (root / "target-hc39-replay").is_file() and site in {
+            "hc39.residual_in", "hc39.block_in", "hc39.injection_in",
+        }:
             return
-        if (not downstream or exit_frontier) and site in {"layer30.mlp_input", "exit.30.block"}:
+        if hc39 and site.startswith("exit.38."):
             return
-    if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
-        return
-    if site.startswith("gdn30."):
-        if not (Path(directory) / "target-gdn30-passive").is_file():
+        tail_after33 = (root / "target-decoder-tail-after33").is_file()
+        gdn33 = (root / "target-gdn33-frontier").is_file() and not tail_after33
+        if site.startswith("gdn33.") and not gdn33:
             return
-        root = Path(directory)
-        if (root / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
-            raw_z = site == "gdn30.z" and (root / "target-gdn30-operands").is_file()
-            frontier = site in {"gdn30.a", "gdn30.b", "gdn30.conv"} and (
-                root / "target-gdn30-conv-frontier"
-            ).is_file()
-            normalized = site == "gdn30.normalized" and (root / "target-gdn30-norm-frontier").is_file()
-            local = site == "gdn30.out_local" and (root / "target-gdn30-local-frontier").is_file()
-            if not (raw_z or frontier or normalized or local):
+        if (root / "target-decoder-tail-frontier").is_file():
+            boundary = site in {"layer30.attention_result", "layer31.attention_result"}
+            if (root / "target-final-mixer-frontier").is_file():
+                boundary = boundary or site.startswith("final.")
+                if (root / "target-lm-head-frontier").is_file():
+                    boundary = boundary or site.startswith("lm-head.")
+            elif (root / "target-layer39-boundary").is_file():
+                boundary = boundary or site.startswith(("exit.38.", "layer39.")) or site == "exit.39.block"
+                if hc39:
+                    boundary = boundary or site.startswith("hc39.")
+            elif gdn33:
+                boundary = boundary or site in {"layer33.attention_input", "layer33.attention_result"}
+                boundary = boundary or (site.startswith("gdn33.") and site != "gdn33.out_reduced")
+            elif not tail_after33 and (root / "target-layer33-boundary").is_file():
+                boundary = boundary or site.startswith(("exit.31.", "exit.32.", "layer33.")) or site == "exit.33.block"
+            else:
+                boundary = boundary or (site.startswith("exit.") and site.endswith(".block"))
+            if not boundary:
                 return
-    if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
-        return
-    if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (
-        Path(directory) / "target-layer-26-mlp"
-    ).is_file():
-        return
-    if (site.startswith("gdn18.") or site == "layer18.attention_input") and (
-        Path(directory) / "target-omit-carried-gdn18-trace"
-    ).is_file():
-        return
+        exit_frontier = (root / "target-gdn30-exit-frontier").is_file()
+        downstream = (root / "target-gdn30-post-attention-frontier").is_file()
+        qsa_frontier = (root / "target-qsa31-frontier").is_file()
+        if site.startswith("qsa31.") and not qsa_frontier:
+            return
+        if qsa_frontier and site in {"exit.30.residual", "exit.30.injection", "layer31.mlp_input"}:
+            return
+        if downstream and site in {"gdn30.normalized", "gdn30.out_local"}:
+            return
+        marker = {
+            "gdn29.normalized": "target-gdn29-norm-preallocated",
+            "gdn30.normalized": "target-gdn30-norm-preallocated",
+        }.get(site)
+        prepared_norm = marker is not None and (Path(directory) / marker).is_file()
+        if prepared_norm and packet is None and _GDN_NORM_ARENA is None:
+            from math import prod
+
+            shape = (8, 4, *tensor.shape[1:])
+            size = prod(shape) * tensor.element_size()
+            if not 0 < size <= 128 * 1024 or _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+                raise ValueError("prepared GDN norm exceeds its existing capture budget")
+            _GDN_NORM_ARENA = tensor.new_empty(shape)
+            _TARGET_LAYER_BYTES += size
+        if packet is None:
+            return
+        if (root / "target-gdn30-norm-budget-focal").is_file():
+            if not exit_frontier and site in {"exit.30.residual", "exit.30.injection"}:
+                return
+            if (not downstream or exit_frontier) and site in {"layer30.mlp_input", "exit.30.block"}:
+                return
+        if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
+            return
+        if site.startswith("gdn30."):
+            if not (Path(directory) / "target-gdn30-passive").is_file():
+                return
+            root = Path(directory)
+            if (root / "target-gdn30-projection-only").is_file() and site != "gdn30.qkv":
+                raw_z = site == "gdn30.z" and (root / "target-gdn30-operands").is_file()
+                frontier = site in {"gdn30.a", "gdn30.b", "gdn30.conv"} and (
+                    root / "target-gdn30-conv-frontier"
+                ).is_file()
+                normalized = site == "gdn30.normalized" and (root / "target-gdn30-norm-frontier").is_file()
+                local = site == "gdn30.out_local" and (root / "target-gdn30-local-frontier").is_file()
+                if not (raw_z or frontier or normalized or local):
+                    return
+        if site.startswith("mlp21.") and (Path(directory) / "target-post-layer-twenty-one-tail").is_file():
+            return
+        if site.startswith("gdn26.") and site not in {"gdn26.out_local", "gdn26.out_reduced"} and (
+            Path(directory) / "target-layer-26-mlp"
+        ).is_file():
+            return
+        if (site.startswith("gdn18.") or site == "layer18.attention_input") and (
+            Path(directory) / "target-omit-carried-gdn18-trace"
+        ).is_file():
+            return
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"]) if position == (53 if followup else 49)]
     if not focus:
         return
