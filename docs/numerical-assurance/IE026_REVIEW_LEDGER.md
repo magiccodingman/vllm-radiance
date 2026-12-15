@@ -6944,3 +6944,12 @@ finds four rank-0 stock differences on identical operands;
 rank 1 has inherited operand drift. The next test should replay
 the current packed projection while retaining the raw native
 history, so the two effects can be measured independently.
+
+The [packed-only replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn20-after-packed.json)
+passed all eight ownership, operand, stock, replay, and peer checks.
+With native history retained, the same carried convolution words
+differ across both placements and solo repeats. Recurrent entry
+state and accepted-token counts still match. Layer-20 block and
+raw target logits remain unequal. This isolates the limit of the
+current packed-only intervention. The next discriminator is a
+guarded substitution of the authenticated carried history.
