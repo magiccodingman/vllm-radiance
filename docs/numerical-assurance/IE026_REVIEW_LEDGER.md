@@ -6643,3 +6643,20 @@ and full target logits. The output projection is the next independently
 observable mismatch on matched operands. The MLP result on matched
 MLP input also merits independent tracing, before assuming that
 repairing the attention output suffices.
+
+The [combined layer-15 trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-out-mlp-boundary.json)
+and [output projection grade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa15-output-grade.json)
+from `ie026-a12-qsa15-out-mlp.crdl6sqq` passed the frozen checks
+and the existing projection substitutions. Both rank-local
+output-projection inputs matched across placements. Mixed stock
+outputs differed from solo by three words on rank 0 and six on
+rank 1. The captured stock contributions reproduce the live TP
+sum, and the checkpoint calculation sealed a six-placement replay
+fixture (`9e0c4253ad9614005ec8690e9b11573fbbac5cfd5a7a840c45309c37a5be28b6`).
+In the MLP, the router logits and routed pre-combine outputs were
+exact in all eight comparisons. Shared gate/up, down input, down
+output and shared output differed in four comparisons. The combined
+expert output differed in all eight. This identifies shared gate/up
+as a candidate for independent operand replay alongside the attention
+output projection. The present captures do not establish that these
+two substitutions are sufficient for exact MLP output or logits.
