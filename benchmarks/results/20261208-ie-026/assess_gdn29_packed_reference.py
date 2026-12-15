@@ -12,6 +12,9 @@ from replay_qkvz_family import checkpoint_weight, differing, sha
 
 PLACEMENTS = ((4, 0), (8, 0), (8, 4))
 PARTS = {"qkv": slice(0, 4096), "z": slice(4096, 6144)}
+CHECKPOINT53_LAYERS = (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21)
+PROJECTION_ONLY_FIXTURE_LAYERS = CHECKPOINT53_LAYERS[1:]
+
 
 
 def load_frame(observer, rank, rows, start, weight, layer=29):
@@ -22,7 +25,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
             or list(weight.shape) != meta["weight_shape"]):
         raise ValueError(f"unverified rank-local QKVZ weight or placement: {name}")
     path = observer / f"{name}.pt"
-    if layer in (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20) and (path.is_symlink() or path.stat().st_mode & 0o077
+    if layer in CHECKPOINT53_LAYERS and (path.is_symlink() or path.stat().st_mode & 0o077
                        or path.stat().st_size > 256 * 1024):
         raise ValueError(f"invalid private packed verifier frame: {name}")
     frame = torch.load(path, map_location="cpu", weights_only=True)
@@ -39,7 +42,7 @@ def load_frame(observer, rank, rows, start, weight, layer=29):
     trace = json.loads((observer / f"target-layer-{packet_name}").read_text())
     slot = trace["slot"]
     if (packet["rank"] != rank or packet["real_rows"] != rows
-            or packet["computed_tokens_host"][slot] != (53 if layer in (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20) else 49)
+            or packet["computed_tokens_host"][slot] != (53 if layer in CHECKPOINT53_LAYERS else 49)
             or packet["query_starts"][slot:slot + 2] != [start, start + 4]
             or trace["owner"] != packet["owners"][slot]):
         raise ValueError(f"raw capture is outside its acknowledged focal packet: {name}")
@@ -72,7 +75,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     weight = checkpoint_weight(checkpoint, rank, layer)
     frames = [load_frame(observer, rank, rows, start, weight, layer) for rows, start in PLACEMENTS]
     input_differences = [differing(frames[0][1], operand) for _, operand, _ in frames]
-    if any(input_differences) and (layer not in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20) or fixture is not None):
+    if any(input_differences) and (layer not in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21) or fixture is not None):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
     history = compare_history(observer, rank, layer) if layer in (2, 5, 6, 8, 10, 12, 13, 14, 18, 20) else None
@@ -83,7 +86,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             raise ValueError("fixture requires all four matched histories per rank")
         solo_history = None
         for (rows, start), (meta, operand, stock) in zip(PLACEMENTS, frames, strict=True):
-            if layer in (5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20):
+            if layer in PROJECTION_ONLY_FIXTURE_LAYERS:
                 replacement = reference
                 if layer == 10 and rank == 0:
                     if differing(stock, frames[0][2]):
@@ -114,7 +117,7 @@ def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
             {**meta, "reference_error_envelope": error_envelope(stock, local_reference),
              **({"input_words_different_from_solo": changed,
                  "reference_words_different_from_solo": differing(reference, local_reference)}
-                if layer in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20) else {}),
+                if layer in (6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21) else {}),
              "differences_vs_reference": {
                 part: [differing(a, b) for a, b in zip(
                     stock[:, section], local_reference[:, section], strict=True
@@ -167,11 +170,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--layer", type=int, choices=(2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 29, 30), default=29)
+    parser.add_argument("--layer", type=int, choices=(*CHECKPOINT53_LAYERS, 29, 30), default=29)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
-    if args.write_verifier_fixture and args.layer not in (2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20):
-        parser.error("the verifier fixture requires layer 2, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18 or 20")
+    if args.write_verifier_fixture and args.layer not in CHECKPOINT53_LAYERS:
+        parser.error("the verifier fixture requires a supported checkpoint-53 layer")
     torch.set_num_threads(2)
     fixture = {} if args.write_verifier_fixture else None
     result = {rank: compare(args.observer, args.checkpoint, rank, args.layer, fixture=fixture)

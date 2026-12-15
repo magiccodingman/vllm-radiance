@@ -7006,3 +7006,13 @@ capture layer-21 QKV, A/B or convolution because the speculative
 route has a separate observer allowlist. The first attempt stopped
 at its capture byte cap in a control panel. The retry gated
 layer-21 capture to its marked panel and preserved the cap.
+
+The [layer-21 packed projection capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer21-packed.json)
+preserved the previous boundary digests and frozen controls.
+With byte-identical projection inputs, mixed execution differed
+from solo by two QKV and two gate words on rank 0, and one QKV
+and one gate word on rank 1. Both focal placements reproduced
+the same differences. The independent checkpoint reference
+certified 24,576 BF16 output words per rank, and the focal
+replay fixture is sealed. The next live test holds the carried
+state fixed to measure what the packed reference alone changes.
