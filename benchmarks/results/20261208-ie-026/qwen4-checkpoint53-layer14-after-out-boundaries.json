@@ -1,0 +1,440 @@
+{
+  "status": "scoped_boundary_only",
+  "verifier_logits_observed": false,
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ]
+    }
+  ],
+  "projection_receipts": [
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          4,
+          2048
+        ],
+        [
+          4,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "5c3af99f901d7024c6c7d96bd914780642c471c4ab6174cae5ff235393d53684",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 0,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 4,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          8,
+          2048
+        ],
+        [
+          8,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "1ab50ca2aa54551d9aa3f649009dbd61d6598f8fdb24e5a290ec12d2ed2a05a9",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 0,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 1,
+      "step": 7,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          8,
+          2048
+        ],
+        [
+          8,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "fef6b0bbc89f0b30e9c67405468c5e5f911a4265901ce102da01f29104d17051",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 0,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 13,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          4,
+          2048
+        ],
+        [
+          4,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "d9a758d156eeddd2cddc59fb8328485929c0a0ca6130d151090de9a754865560",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 0,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 22,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          4,
+          2048
+        ],
+        [
+          4,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "5c3af99f901d7024c6c7d96bd914780642c471c4ab6174cae5ff235393d53684",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 1,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 4,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          8,
+          2048
+        ],
+        [
+          8,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "1ab50ca2aa54551d9aa3f649009dbd61d6598f8fdb24e5a290ec12d2ed2a05a9",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 1,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 1,
+      "step": 7,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          8,
+          2048
+        ],
+        [
+          8,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "fef6b0bbc89f0b30e9c67405468c5e5f911a4265901ce102da01f29104d17051",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 1,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 13,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "descriptor": [
+        "torch.bfloat16",
+        [
+          4,
+          2048
+        ],
+        [
+          4,
+          2048
+        ]
+      ],
+      "input_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "owner": "d9a758d156eeddd2cddc59fb8328485929c0a0ca6130d151090de9a754865560",
+      "peer_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rank": 1,
+      "replay_exact": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "site": "gdn14.out.53",
+      "slot": 0,
+      "step": 22,
+      "stock_exact": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

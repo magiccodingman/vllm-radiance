@@ -6560,3 +6560,23 @@ that shared quota and the carried layer-12 output guard raised. The
 observer now uses an independently bounded 128-record pool per rank for
 checkpoint 53. It retains the legacy family's bounds, verifies every
 receipt on drain, and preserves the 16 MiB tensor capture cap.
+
+The post-reboot restage first failed before the panel-1 bracket because
+the new admission directory was unwritable. The writable retry
+passed panels 1 and 2 but stopped before layer 14 at the carried
+HC8 operand guard. The manifest-only restage had omitted historical
+observer markers. The final restage preserved the original marker
+set and excluded prior generated receipts before the first panel.
+
+In `ie026-a12-layer14-out-retry.il447226`, both frozen panels passed.
+Panel 3 completed the diagnostic bracket and its off-before and
+off-after responses and positions were byte-identical to the QKVZ
+predecessor. The runner intentionally exits nonzero after a
+diagnostic-only bracket. The
+[layer-14 output receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer14-after-out-boundaries.json)
+shows all eight focal substitutions and untouched peers passed.
+Reduced attention, the attention result and the layer-14 exit were
+exact across every rank/placement comparison. The stock pre-replay
+local projection still differed. This restage omitted the dedicated
+verifier-logit capture marker, so the integrated full-logit gate
+remains open.
