@@ -1637,6 +1637,113 @@ def replay_ple1_reference(inputs, stock):
     return result
 
 
+def replay_gdn2_convolution(native, layer, inputs, state, weight, bias, activation, **kwargs):
+    """Run a stock shadow and correct only the authenticated checkpoint-53 owner."""
+    packet = _ACTIVE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory or not layer.prefix.endswith(".layers.2.linear_attn")
+            or not (Path(directory) / "target-gdn2-canonical").is_file()):
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    focus = [i for i, position in enumerate(packet["computed_tokens_host"]) if position == 53]
+    if not focus:
+        return native(inputs, state, weight, bias, activation, **kwargs)
+
+    import io
+    import torch
+
+    slot, = focus
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows, rank = packet["real_rows"], packet["rank"]
+    owners = len(packet["owners"])
+    indices = kwargs["conv_state_indices"]
+    counts = kwargs["num_accepted_tokens"]
+    starts = kwargs["query_start_loc"]
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or (rows, start, owners) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
+            or stop - start != 4 or kwargs["max_query_len"] != 4
+            or inputs.shape != (rows, 4096) or inputs.stride() not in ((4096, 1), (6144, 1))
+            or state.ndim != 3 or tuple(state.shape[1:]) != (4096, 6)
+            or state.stride()[1:] not in ((6, 1), (1, 4096))
+            or state.stride(0) not in (24576, 6266880)
+            or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16
+            or bias is not None or activation != "silu"
+            or indices.numel() != owners or starts[:owners + 1].tolist() != packet["query_starts"]
+            or counts[slot].item() != 3 or len(_FAMILY_PROJECTION_ROWS) >= 256):
+        raise ValueError(
+            "unexpected live layer-2 convolution descriptor: "
+            f"graph={packet['graph_mode']} rank={rank} rows={rows} owners={owners} "
+            f"start={start} stop={stop} max_query_len={kwargs['max_query_len']} "
+            f"inputs={tuple(inputs.shape)}/{inputs.stride()}/{inputs.dtype} "
+            f"state={tuple(state.shape)}/{state.stride()}/{state.dtype} "
+            f"bias={bias is not None} activation={activation} "
+            f"indices={indices.numel()} starts={starts[:owners + 1].tolist()} "
+            f"packet_starts={packet['query_starts']} accepted={counts[slot].item()} "
+            f"receipts={len(_FAMILY_PROJECTION_ROWS)}"
+        )
+    slots = indices.tolist()
+    if len(set(slots)) != owners or not all(0 < index < state.shape[0] for index in slots):
+        raise ValueError("invalid compact convolution slot mapping")
+    root = Path(directory)
+    with (root / "gdn2-oracle.pt").open("rb") as stream:
+        raw = stream.read(2 * 1024**2 + 1)
+    if len(raw) > 2 * 1024**2 or hashlib.sha256(raw).hexdigest() != (
+            root / "target-gdn2-canonical").read_text().strip():
+        raise ValueError("invalid layer-2 convolution fixture seal")
+    hmac, expected_qkv, expected_state, reference_qkv, reference_history, stock_hashes = torch.load(
+        io.BytesIO(raw), map_location="cpu", weights_only=True
+    )[(rank, rows, start)]
+    if (hmac != packet["input_hmac"][slot]
+            or not torch.equal(inputs[start:stop].cpu().view(torch.int16), expected_qkv.view(torch.int16))
+            or not torch.equal(state[slots[slot]].cpu().view(torch.int16), expected_state.view(torch.int16))):
+        raise ValueError("layer-2 convolution operand or history identity changed")
+
+    shadow_input = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    shadow_input.copy_(inputs)
+    # The live cache interleaves layers between slots. Its outer pitch is
+    # not the compact allocation's pitch. Keep the native inner layout.
+    slot_span = 1 + sum((length - 1) * stride
+                        for length, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    shadow_bytes = (owners + 1) * slot_span * state.element_size()
+    if slot_span != 24576 or not 0 < shadow_bytes <= 144 * 1024:
+        raise ValueError("layer-2 compact convolution shadow exceeds its span")
+    shadow_state = torch.empty_strided((owners + 1, 4096, 6), (slot_span, *state.stride()[1:]),
+                                       dtype=state.dtype, device=state.device).zero_()
+    shadow_state[1:].copy_(state.index_select(0, indices.long()))
+    shadow_kwargs = {**kwargs, "conv_state_indices": torch.arange(
+        1, owners + 1, dtype=indices.dtype, device=indices.device)}
+    stock = native(shadow_input, shadow_state, weight, bias, activation, **shadow_kwargs)
+    observed = [hashlib.sha256(row.contiguous().view(torch.uint8).numpy()).hexdigest()
+                for row in stock[start:stop].cpu()]
+    if observed != stock_hashes:
+        raise ValueError("compact layer-2 stock shadow failed native fidelity")
+
+    corrected = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    corrected.copy_(inputs)
+    corrected[start:stop].copy_(reference_qkv)
+    state[slots[slot], :, 2:5].copy_(reference_history)
+    qkv_exact = (corrected[start:stop].cpu().view(torch.int16) == reference_qkv.view(torch.int16)).all(1)
+    history_exact = torch.equal(state[slots[slot], :, 2:5].cpu().view(torch.int16),
+                                reference_history.view(torch.int16))
+    if not qkv_exact.all() or not history_exact:
+        raise ValueError("layer-2 corrected input or history readback changed")
+    result = native(corrected, state, weight, bias, activation, **kwargs)
+    peer_exact = torch.ones(4, dtype=torch.bool, device=result.device)
+    if owners == 2:
+        peer = 1 - slot
+        peer_rows = slice(peer * 4, peer * 4 + 4)
+        peer_exact = (result[peer_rows].view(torch.int16) == stock[peer_rows].view(torch.int16)).all(1)
+        peer_exact &= (state[slots[peer]].view(torch.int16) == shadow_state[peer + 1].view(torch.int16)).all()
+    if not peer_exact.all().item():
+        raise ValueError("layer-2 convolution intervention modified a live peer")
+    exact = torch.ones_like(peer_exact)
+    _FAMILY_PROJECTION_ROWS.append((
+        dict(rank=rank, step=packet["step"], slot=slot, owner=packet["owners"][slot],
+             site="gdn2.conv.53", descriptor=[str(inputs.dtype), list(inputs.shape), list(result.shape)]),
+        torch.stack((exact, exact, qkv_exact.to(result.device), peer_exact)),
+    ))
+    return result
+
+
 def drain_gdn_operands(root):
     if not _GDN_OPERANDS:
         return

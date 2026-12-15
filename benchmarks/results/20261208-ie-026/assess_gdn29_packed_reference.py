@@ -68,15 +68,33 @@ def error_envelope(stock, reference):
     }
 
 
-def compare(observer, checkpoint, rank, layer=29):
+def compare(observer, checkpoint, rank, layer=29, *, fixture=None):
     weight = checkpoint_weight(checkpoint, rank, layer)
     frames = [load_frame(observer, rank, rows, start, weight, layer) for rows, start in PLACEMENTS]
     if any(differing(frames[0][1], operand) for _, operand, _ in frames[1:]):
         raise ValueError("packed projection focal inputs differ across placements")
     reference, accounts = certify_tiled_fp64_bf16_projection(frames[0][1], weight)
+    history = compare_history(observer, rank) if layer == 2 else None
+    if fixture is not None:
+        if history is None or len(history) != 4:
+            raise ValueError("fixture requires all four matched histories per rank")
+        solo_history = None
+        for (rows, start), (meta, _, stock) in zip(PLACEMENTS, frames, strict=True):
+            suffix = f"rank-{rank}-step-{meta['step']:03}.json"
+            packet = json.loads((observer / f"packet-{suffix}").read_text())
+            trace = json.loads((observer / f"target-layer-{suffix}").read_text())
+            slot = trace["slot"]
+            full = torch.load(observer / f"gdn2-history-{suffix.removesuffix('.json')}.pt",
+                              map_location="cpu", weights_only=True)
+            if rows == 4:
+                solo_history = full[:, 2:5].contiguous()
+            fixture[(rank, rows, start)] = (
+                packet["input_hmac"][slot], stock[:, :4096].contiguous(), full,
+                reference[:, :4096].contiguous(), solo_history, trace["sites"]["gdn.conv"],
+            )
     return {
         "rank": rank,
-        **({"history": compare_history(observer, rank)} if layer == 2 else {}),
+        **({"history": history} if history is not None else {}),
         "weight_sha256": sha(weight),
         "reference_sha256": sha(reference),
         "certified_words": sum(a["words"] for a in accounts),
@@ -136,10 +154,21 @@ def main():
     parser.add_argument("observer", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
+    parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
+    if args.write_verifier_fixture and args.layer != 2:
+        parser.error("the verifier fixture requires layer 2")
     torch.set_num_threads(2)
-    print(json.dumps({rank: compare(args.observer, args.checkpoint, rank, args.layer)
-                      for rank in (0, 1)}, indent=2))
+    fixture = {} if args.write_verifier_fixture else None
+    result = {rank: compare(args.observer, args.checkpoint, rank, args.layer, fixture=fixture)
+              for rank in (0, 1)}
+    if fixture is not None:
+        import os
+
+        fd = os.open(args.write_verifier_fixture, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            torch.save(fixture, stream)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

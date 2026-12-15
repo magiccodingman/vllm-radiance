@@ -58,9 +58,11 @@ def grade(panel):
             "embedding", "key", "value", "gated", "conv_input",
         ))
     canonical = (observer / "target-ple1-canonical").is_file()
-    canonical_site = "ple1.kv.53"
+    canonical_sites = ["ple1.kv.53"] if canonical else []
+    if (observer / "target-gdn2-canonical").is_file():
+        canonical_sites.append("gdn2.conv.53")
     replay_receipts = {}
-    for site in replay_sites + ([canonical_site] if canonical else []):
+    for site in replay_sites + canonical_sites:
         for path in observer.glob(f"family-rank-*-{site}.json"):
             receipt = read(path)
             key = receipt["rank"], receipt["step"], site
@@ -77,12 +79,12 @@ def grade(panel):
                 or layer["owner"] != packet["owners"][row["slot"]] or sites.keys() != expected
                 or any(len(values) != 4 for values in sites.values())):
             raise ValueError("incomplete or misaligned follow-up decoder capture")
-        if canonical:
+        for canonical_site in canonical_sites:
             receipt = replay_receipts.pop((rank, step, canonical_site))
             if (receipt["owner"] != layer["owner"] or receipt["slot"] != row["slot"]
                     or not all(receipt[field] == [True] * 4
                                for field in ("input_exact", "stock_exact", "replay_exact", "peer_exact"))):
-                raise ValueError("PLE canonical receipt failed operand, output or peer checks")
+                raise ValueError(f"canonical receipt failed operand, output or peer checks: {canonical_site}")
         if replay and row["owners"] == 2:
             row["output_replay"] = {}
             for site in replay_sites:

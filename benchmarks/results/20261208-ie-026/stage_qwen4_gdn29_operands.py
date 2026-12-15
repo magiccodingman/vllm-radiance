@@ -12,7 +12,10 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--layer", type=int, choices=(2, 29, 30), default=29)
     parser.add_argument("--projection", choices=("qkvz", "out"), default="qkvz")
+    parser.add_argument("--layer2-convolution", action="store_true")
     args = parser.parse_args()
+    if args.layer2_convolution and args.layer != 2:
+        parser.error("the convolution intervention requires layer 2")
     if args.projection == "out":
         if args.layer != 30:
             parser.error("output projection capture is pinned to layer 30")
@@ -46,9 +49,18 @@ def main():
         observer = observer.replace(".layers.29.", ".layers.30.").replace(
             "capture_gdn29_operands", "capture_gdn_operands"
         ).replace("                    hidden_states,", "                    30, hidden_states,")
-    source = stage(args.source, digest, (
-        (anchor, observer + anchor, 1),
-    ))
+    edits = [(anchor, observer + anchor, 1)]
+    if args.layer2_convolution:
+        conv = "            mixed_qkv_spec = causal_conv1d_update(\n                mixed_qkv_spec,\n"
+        hook = """            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn2_convolution
+
+            mixed_qkv_spec = replay_gdn2_convolution(
+                causal_conv1d_update,
+                self,
+                mixed_qkv_spec,
+"""
+        edits.append((conv, hook, 1))
+    source = stage(args.source, digest, edits)
     with args.output.open("x") as stream:
         stream.write(source)
 

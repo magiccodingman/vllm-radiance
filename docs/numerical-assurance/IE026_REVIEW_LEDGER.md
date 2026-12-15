@@ -5772,3 +5772,22 @@ qualifies the local native convolution counterfactual. A guarded
 whole-model intervention must still verify live history placement,
 unaltered peer state, recurrent output, decoder boundaries and raw
 verifier logits.
+
+The first live layer-2 joint trials
+`ie026-a12-gdn2-joint.qq4lx2lb` and
+`ie026-a12-gdn2-joint-retry.pqm37j8t` stopped at the descriptor guard
+before applying the layer-2 correction. Both restored the original
+experimental endpoint and completed terminal streaming. The second
+receipt identified the actual state tensor as BF16 shape
+`(214,4096,6)` with strides `(6266880,1,4096)`. The live cache
+interleaves layers between slots, while the isolated reference used a
+compact outer pitch. QKV was the expected `(6144,1)` packed row view.
+
+The follow-up harness preserves the live inner strides and explicitly
+calculates a compact 24,576-element slot. Three slots including the
+reserved null slot occupy at most 144 KiB. The live stock shadow must
+reproduce the frozen focal output before any substitution. The joint
+path also authenticates the current request, QKV and history bytes,
+reads back the replacement, and compares the actual peer output and
+state to the stock shadow. The staged compact run
+`ie026-a12-gdn2-compact.hkg30_7v` is a separate guarded trial.
