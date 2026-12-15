@@ -73,7 +73,8 @@ def grade(baseline, trial):
         raise ValueError("rejected-wire or frozen control identity failed")
     observer = trial / "observer"
     downstream = (observer / "target-gdn30-post-attention-frontier").is_file()
-    extra_sites = ()
+    exit_frontier = (observer / "target-gdn30-exit-frontier").is_file()
+    extra_sites = tuple(f"exit.31.{part}" for part in ("residual", "block", "injection")) if exit_frontier else ()
     if (observer / "target-gdn30-conv-frontier").is_file():
         extra_sites += ("gdn30.a", "gdn30.b", "gdn30.conv")
     if not downstream:
@@ -88,6 +89,10 @@ def grade(baseline, trial):
         omitted = ("exit.30.residual", "exit.30.injection")
         if not downstream:
             omitted += ("layer30.mlp_input", "exit.30.block")
+    if exit_frontier:
+        omitted = ("layer30.mlp_input", "exit.30.block") + tuple(
+            f"exit.{layer}.{part}" for layer in (28, 29) for part in ("residual", "block", "injection")
+        )
     if focused and not (observer / "target-gdn30-norm-frontier").is_file():
         raise ValueError("focal budget trial is missing its normalization capture marker")
     if downstream and not output_replay:
@@ -113,7 +118,7 @@ def grade(baseline, trial):
         rank, slot, count, *_ = signature
         for (prior, old_v), (actual, new_v) in zip(prior_rows, live[signature], strict=True):
             upstream = {site for site in prior["sites"]
-                        if site not in SITES or site == "layer30.attention_input"}
+                        if site not in omitted and (site not in SITES or site == "layer30.attention_input")}
             if any(prior["sites"][site] != actual["sites"].get(site) for site in upstream):
                 raise ValueError("common upstream stage changed")
             if count == 1:

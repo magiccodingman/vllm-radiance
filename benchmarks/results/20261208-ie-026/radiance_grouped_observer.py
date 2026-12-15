@@ -1023,6 +1023,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    exit_frontier = (root / "target-gdn30-exit-frontier").is_file()
     downstream = (root / "target-gdn30-post-attention-frontier").is_file()
     if downstream and site in {"gdn30.normalized", "gdn30.out_local"}:
         return
@@ -1043,9 +1044,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if packet is None:
         return
     if (root / "target-gdn30-norm-budget-focal").is_file():
-        if site in {"exit.30.residual", "exit.30.injection"}:
+        if not exit_frontier and site in {"exit.30.residual", "exit.30.injection"}:
             return
-        if not downstream and site in {"layer30.mlp_input", "exit.30.block"}:
+        if (not downstream or exit_frontier) and site in {"layer30.mlp_input", "exit.30.block"}:
             return
     if site.startswith("gdn29.") and not (Path(directory) / "target-gdn29-passive").is_file():
         return
@@ -1597,6 +1598,9 @@ def captures_layer30_boundary():
 
 
 def captures_decoder_exit(layer):
+    directory = _observer_directory()
+    if directory and (Path(directory) / "target-gdn30-exit-frontier").is_file():
+        return layer in (30, 31)
     if _RESIDENT_LAYER29:
         return 28 <= layer <= (30 if _RESIDENT_EXIT30 else 29)
     if _RESIDENT_LATE_EXITS:
@@ -1656,6 +1660,10 @@ def _activate_resident_panel(graph_mode, rank):
         "target-gdn29-norm-preallocated", "target-gdn30-norm-preallocated",
     )):
         raise ValueError("preallocated GDN norm capture requires one selected layer")
+    if (directory / "target-gdn30-exit-frontier").is_file() and not (
+        directory / "target-gdn30-post-attention-frontier"
+    ).is_file():
+        raise ValueError("the layer exit frontier requires the bounded post-attention replay")
     if (directory / "target-gdn30-post-attention-frontier").is_file() and not (
         directory / "target-gdn30-out-solo-replay"
     ).is_file():
