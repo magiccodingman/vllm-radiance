@@ -6511,3 +6511,18 @@ response and token-position checks under the exit-only budget. Layer
 is the first unequal block exit in all eight. Exits 14–39 and the
 final verifier tensors still differ. The result preserves local
 layer-13 discrepancies separately for operation-family qualification.
+
+### Layer-14 hardware stop
+
+`ie026-a12-layer14-gdn.xESWjoPn` passed target startup and panel 1
+probe-off. Panel 1 probe-on disconnected before any measured layer-14
+panel. ROCm logged a hardware GPU hang and worker exit. At 08:54:10 UTC
+on December 15, the kernel recorded failed MES messages on
+PCI `0000:03:00.0`, initiated driver recovery, and reported failed
+queue restoration. The application failure occurred in the frozen
+control panel, so the run provides no layer-14 numerical evidence
+and does not establish a cause in the new observer. The run wrapper
+stopped the candidate and entered restoration of the original
+experimental endpoint. No manual GPU reset, host reboot, or new
+experiment was launched. Preserve the layer-13 result at `e1704419`
+and the staged layer-14 methodology at `8dd906ba`.
