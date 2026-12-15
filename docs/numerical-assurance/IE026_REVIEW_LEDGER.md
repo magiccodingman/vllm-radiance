@@ -6987,3 +6987,12 @@ final target logits remain unequal. The first attempt stopped
 before the intervention because its fixture used the extension
 reserved for output evidence. The retry changed the fixture
 suffix while preserving its seal and the resident guard.
+
+The [block-exit sweep after the rank-1 intervention](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-after-gdn20-exits.json)
+preserved the prior layer-20 digest set, frozen controls and
+all carried replay checks on the eight checkpoint-53 frames.
+Layer 21 is the first unequal block in all eight comparisons.
+Raw target logits are still unequal. The next boundary trace
+checks carried HC inputs as well as the layer-21 GDN and MLP
+path, since exact layer-20 block output alone does not establish
+that every tensor consumed by layer 21 is exact.
