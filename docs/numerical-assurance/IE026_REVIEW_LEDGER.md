@@ -7261,3 +7261,16 @@ all eight. This identifies the projection as an independent
 given-equal-input discriminator for the residual mismatch. Qualify
 it with the established checkpoint-backed QSA output reference while
 retaining the packed-QKV drift as a separate finding.
+
+The [layer-27 projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-out-certificate.json)
+authenticated both rank-local BF16 checkpoint shards, matched focal
+operands, and bound the captured stock output to the observed QSA
+projection boundary. The independent reference certified 8,192 output
+words per rank. Stock M8 differs from M4 in five words on rank 0
+and three on rank 1, identically at both focal placements. The
+canonical result differs from stock M4 in two and one words,
+respectively. The first operand capture exceeded its 16 MiB budget.
+The successful run omitted five already verified upstream residual
+samples, preserving the same budget and frozen response, input,
+geometry and raw verifier evidence. The canonical fixture is sealed
+for a separate causal replay.
