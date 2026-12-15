@@ -5259,3 +5259,14 @@ fields were the transaction-retry logprobs at the two paired placements.
 Token IDs, text and speculative counters matched that frozen response.
 The wire remains rejected under strict acceptance. Both brackets drained,
 the original endpoint passed health and streaming, and the lease was released.
+
+The [single-pass decoder tail trace](../../benchmarks/results/20261208-ie-026/qwen4-decoder-tail-after-layer31-replay.json)
+`ie026-a12-decoder-tail.Y9cnciSU` preserved the combined layer-31 replay,
+both off responses, peer rows and the diagnostic on hash. The MLP block
+outputs at layers 31 and 32 matched solo in all eight rank/placement/control
+comparisons. Block output first differed at layer 33 and remained different
+through layer 39 in all eight. The panel intentionally measured block
+outputs only for the tail. Residual and injection at layers 31 and 32 remain
+open, as does the first differing operation. Strict raw-logit equality still
+fails. Both brackets drained, the original stream was restored, and the
+lease was released.
