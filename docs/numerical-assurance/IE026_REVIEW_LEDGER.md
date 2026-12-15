@@ -5937,3 +5937,33 @@ and the offline grade was
 Both panels drained and the original experimental endpoint passed
 health and terminal streaming after the deliberate diagnostic exit.
 The research container exited and the lease was verified free.
+
+The guarded QSA output-only trial `ie026-a12-qsa3-out-ref.7h9_bw0u`
+used the same sealed focal-row replay as the GDN output and PLE K/V
+checks. The live TP-reduced rows matched the independent canonical sum
+in both solo and both mixed placements on both ranks. The replay
+receipts verified unchanged rank-local peer rows. Layer-3 attention
+return, MLP boundaries and decoder exit matched in all eight
+comparisons. The layer-4 exit also matched. The earliest remaining
+observed block divergence was zero-based layer 5, and all eight raw
+verifier hidden and logit comparisons still failed.
+
+The two frozen off responses, both solo position records and both
+mixed peer position records remained byte-identical. Relative to the
+prior rejected response, each mixed focal result changed 24 of 32
+emitted token IDs and 28 position-score records. The packed QKV and
+main-query differences remain observed at layer 3. The output-only
+intervention leaves possible later carried-KV effects unqualified.
+The next bounded test should keep the qualified focal output
+intervention, preserve its new diagnostic wire and sample the next
+GDN operation boundaries and carried state.
+
+The input seal was
+`32f76f42de490800ede2af04a2145e96451af28aeb6f1f17f60b3978a9bb813b`
+and the independent grade was
+`938a0f0b5c207a1b8b935663b7934609ceaf4f798303bad4a77a4bbb4dbe7495`.
+
+Both panels drained before the deliberate diagnostic stop. The original
+experimental endpoint passed health and terminal streaming after
+restoration, the research container exited and the exclusive lease was
+independently verified free.

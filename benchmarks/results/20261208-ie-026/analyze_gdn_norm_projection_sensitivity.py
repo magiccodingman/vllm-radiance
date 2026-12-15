@@ -231,8 +231,8 @@ def main():
     parser.add_argument("--layer", type=int, choices=(2, 3, 30), default=30)
     parser.add_argument("--write-verifier-fixture", type=Path)
     args = parser.parse_args()
-    if args.write_verifier_fixture and not (args.live_archive and args.layer == 2):
-        parser.error("the sealed fixture requires the live layer-2 archive")
+    if args.write_verifier_fixture and not (args.live_archive and args.layer in (2, 3)):
+        parser.error("the sealed fixture requires a supported live verifier archive")
     fixture = {} if args.write_verifier_fixture else None
     torch.set_num_threads(2)
     if args.live_archive:
