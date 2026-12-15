@@ -6196,3 +6196,27 @@ rerunning the model. Raw verifier logits still differed in all
 eight checkpoint-53 comparisons. The original endpoint passed
 health and terminal streaming after the diagnostic stop, and the
 exclusive lease was verified free.
+
+The layer-8 attention HyperConnection trace
+`ie026-a12-hc8-c53.3dm4hk64` retained all preceding corrections and
+matched all three prior wires and on-wave position records. Both
+ranks and both mixed placements had identical pending residual,
+block, and injection inputs. Materialized residual and normalized
+HyperConnection operands also matched in all eight comparisons.
+The low-rank down result is the first unequal observed stage in all
+eight. SiLU, stock and effective up coefficients, and the final
+attention mix then differ. This routes the layer-8 input divergence
+to the same down-projection family previously observed on other
+witnesses. The unequal up coefficients with unequal low-rank inputs
+do not establish an independent up-projection defect. Preserve the
+packed injection rows and establish their native fingerprints when
+qualifying a down-only correction.
+
+The input seal was
+`9682c12a33285235a93b8905d087f7a76f6d555ff4674febe950f8a976863eb3`
+and the boundary grade was
+`c4160798714af969bc89ccbe9bfd1a7e31a0e9aeb284b00490329b22775baee2`.
+The raw target logits remain unequal at checkpoint 53. Both panels
+drained before the deliberate diagnostic exit, the original endpoint
+passed health and terminal streaming, and the exclusive lease was
+verified free.

@@ -3,7 +3,55 @@ import hashlib
 import sys
 from pathlib import Path
 
+def stage_layer8(raw):
+    if hashlib.sha256(raw).hexdigest() != "b4787c9a8450ab7de000f990b4aa46dd9f59b6c8f391e7b01a5ce7a50eacc2ea":
+        raise ValueError("unexpected layer-8 attention HyperConnection source")
+    text = raw.decode()
+    start = text.index("    def combine_and_mix(")
+    end = text.index("    def combine(", start)
+    body = text[start:end]
+    trigger = '        trace_hc1 = self.input_mix_weight_up.prefix.endswith(\n'
+    setup = """        trace_hc8 = self.input_mix_weight_up.prefix.endswith(
+            ".layers.8.attn_hyper_connection.input_mix_weight_up"
+        )
+        if trace_hc8:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("attn_hc8.residual_in", hidden_states)
+            observe_target_layer("attn_hc8.block_in", prev_block_output)
+            observe_target_layer("attn_hc8.injection_in", prev_injection)
+"""
+    anchors = {
+        '            observe_target_layer("hc1.norm", xn)\n': (
+            ("residual_out", "hidden_states"), ("norm", "xn"),
+        ),
+        '            observe_target_layer("hc1.down", lowrank)\n': (("down", "lowrank"),),
+        '        lowrank = hc_silu(lowrank, self.hc_count)\n': (("silu", "lowrank"),),
+        '            observe_target_layer("hc1.up", gate)\n': (("up", "gate"),),
+        '        gate = replay_projection_family(hc_prefix, "up", lowrank, gate)\n': (("effective_up", "gate"),),
+        '        block_input = hc_gate_mix(xn, gate, self.hc_count)\n': (("mixed", "block_input"),),
+    }
+    if body.count(trigger) != 1:
+        raise ValueError("unexpected layer-8 attention HyperConnection trace anchor")
+    body = body.replace(trigger, setup + trigger)
+    for old, taps in anchors.items():
+        if body.count(old) != 1:
+            raise ValueError(f"unexpected layer-8 attention HyperConnection anchor: {old!r}")
+        hook = "        if trace_hc8:\n" + "".join(
+            f'            observe_target_layer("attn_hc8.{site}", {tensor})\n' for site, tensor in taps
+        )
+        body = body.replace(old, old + hook)
+    return text[:start] + body + text[end:]
+
+
 source, output = map(Path, sys.argv[1:3])
+if sys.argv[3:] == ["--layer8-attention"]:
+    staged = stage_layer8(source.read_bytes())
+    compile(staged, str(output), "exec")
+    with output.open("x") as stream:
+        stream.write(staged)
+    raise SystemExit(0)
+
 down_replay = sys.argv[3:] == ["--down-replay"]
 if sys.argv[3:] and not down_replay:
     raise SystemExit("expected --down-replay")

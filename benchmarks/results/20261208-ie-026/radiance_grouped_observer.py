@@ -1122,6 +1122,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     if site.startswith("ple1.") and not ple1:
         return
+    attn_hc8 = (root / "target-attn-hc8-followup").is_file()
+    if site.startswith("attn_hc8.") and not attn_hc8:
+        return
     if site.startswith("attn_hc1.") and not attn_hc1:
         return
     if site.startswith("hc1.") and not hc1:
@@ -1164,6 +1167,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
                     or layer5_tail or layer6_sites or layer7_sites or layer8_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
+                    or (attn_hc8 and site.startswith("attn_hc8."))
                     or (ple1 and site.startswith("ple1."))):
                 return
         elif not (site.startswith("exit.") and site.endswith(".block")):
