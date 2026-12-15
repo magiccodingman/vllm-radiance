@@ -6857,3 +6857,15 @@ isolate QSA arithmetic. The grader explicitly rejects a sealed
 fixture for unequal inputs. The next trace should distinguish
 incoming carried injection and residual from the layer-19
 attention HyperConnection and PLE path.
+
+The [layer-19 HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-hc19-boundary.json)
+from `ie026-a12-hc19-boundary.z161fvxj` passed the frozen
+response, position and verifier packet checks. Carried block and
+injection, block input, post-PLE state, normalized attention HC
+input, residual output and packed injection output match across
+all eight comparisons. The first measured unequal operation is
+the low-rank attention HC down projection. SiLU, up, mixing and
+QSA input inherit the divergence. This is a held-out witness for
+the attention HC down-projection family on the pinned Qwen4
+checkpoint. Next, authenticate the raw packed down projection
+and qualify a low-rank-only substitution with preserved injection.
