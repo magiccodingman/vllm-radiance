@@ -6162,3 +6162,37 @@ and `b2b10a1399895946f0012466248a8f3320e18d091bc55ad65166835cd69a2690`.
 Both panels drained before the deliberate diagnostic exit. The
 experimental endpoint passed health and terminal streaming and the
 exclusive lease was verified free.
+
+The [layer-8 checkpoint reference panel](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn8-reference.json)
+`ie026-a12-gdn8-c53.ktgmz9nn` retained the layer-6 correction and used
+one resident pass for boundary, packed projection, state and output
+operands. All three response wires and diagnostic token positions
+matched the preceding layer-7 sweep. At the measured checkpoint, layer-8
+entry residual matched, but the attention input differed by 12 BF16
+words per rank in both mixed placements. Native convolution and
+recurrent entry state and accepted counts matched in all eight
+comparisons. Layer 8 differs through attention, MLP and decoder exit.
+
+Checkpoint-backed packed references were computed independently for
+each actual operand. Mixed QKV changes versus solo were 374 words
+on rank 0 and 319 on rank 1, with 89 and 68 Z changes respectively.
+With each actual packed operand held fixed, stock differed from its
+reference by only four mixed QKV words on rank 0 and one on rank 1,
+with exact mixed Z. The differing normalized inputs account for
+1,501 and 1,319 words of change in the certified output projections.
+The captured stock rank contributions also reconstruct the live TP
+reduction. This distinguishes inherited operand drift from the smaller
+local arithmetic effects. Trace the attention HyperConnection's
+pending combine and low-rank mix before considering a layer-8 GDN
+projection substitution.
+
+The run seal was
+`2060aaf5ab77377fa05cc290e0a91aadc89b8666d93c3124b3324341db2c8bbe`.
+The corrected boundary grade was
+`4967a06667ffc04da267f192bf8eab6af6592230b272d4d3ebac94fb2e14a8ed`.
+The initial offline grade expected uncaptured layer-4 and layer-5
+exits. The corrected grade validated the existing capture without
+rerunning the model. Raw verifier logits still differed in all
+eight checkpoint-53 comparisons. The original endpoint passed
+health and terminal streaming after the diagnostic stop, and the
+exclusive lease was verified free.

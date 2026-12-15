@@ -50,10 +50,14 @@ def grade(panel):
     gdn6 = (observer / "target-gdn6-followup").is_file()
     if (observer / "target-gdn5-early-tail").is_file():
         expected.update(f"exit.{layer:02d}.block" for layer in range(6, 13))
-    frontier = 6 if gdn6 else 5 if gdn5 else None
+    gdn8 = (observer / "target-gdn8-followup").is_file()
+    frontier = 8 if gdn8 else 6 if gdn6 else 5 if gdn5 else None
     if frontier:
         expected.update(f"exit.{layer:02d}.{part}"
-                        for layer in range(4, frontier + 1) for part in ("block", "injection", "residual"))
+                        for layer in (range(4, frontier + 1) if not gdn8 else (8,))
+                        for part in ("block", "injection", "residual"))
+        if gdn8:
+            expected.update(f"exit.{layer:02d}.block" for layer in (6, 7, 9, 10))
         expected.update(f"layer{frontier}.{site}" for site in (
             "input", "attention_input", "attention_result", "mlp_input", "mlp_result",
         ))

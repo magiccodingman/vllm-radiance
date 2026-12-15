@@ -295,7 +295,10 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     followup_layer2 = (root / "target-gdn2-followup").is_file()
     followup_layer5 = (root / "target-gdn5-followup").is_file()
     followup_layer6 = (root / "target-gdn6-followup").is_file()
-    if followup_layer6:
+    followup_layer8 = (root / "target-gdn8-followup").is_file()
+    if followup_layer8:
+        layer_index = 8
+    elif followup_layer6:
         layer_index = 6
     elif followup_layer5:
         layer_index = 5
@@ -324,9 +327,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     owners = len(packet["owners"])
     focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
-    if followup_layer1 or followup_layer2 or followup_layer5 or followup_layer6:
+    if followup_layer1 or followup_layer2 or followup_layer5 or followup_layer6 or followup_layer8:
         focal_computed = 53
-    if focal_computed not in _GDN_FOCAL_ALLOWED and not (followup_layer1 or followup_layer2 or followup_layer5 or followup_layer6):
+    if focal_computed not in _GDN_FOCAL_ALLOWED and not (followup_layer1 or followup_layer2 or followup_layer5 or followup_layer6 or followup_layer8):
         raise ValueError("GDN entry capture must use an archived focal position")
     focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
              if computed == focal_computed]
@@ -400,7 +403,7 @@ def _drain_gdn_entries(root):
                                  torch.uint8).numpy()).hexdigest()))
         record.update(query_starts=starts.tolist(), states=rows, history_tokens=conv.shape[-1])
         layer = record["layer"]
-        if layer in (2, 5, 6) and (root / f"target-gdn{layer}-operands").is_file():
+        if layer in (2, 5, 6, 8) and (root / f"target-gdn{layer}-operands").is_file():
             # Retain the same native slot already charged to the bounded entry arena.
             path = root / f"gdn{layer}-history-rank-{record['rank']}-step-{record['step']:03}.pt"
             with open(path, "xb", opener=_open_private_capture) as stream:
@@ -1109,7 +1112,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     hc1 = (root / "target-hc1-followup-replay").is_file()
     attn_hc1 = (root / "target-attn-hc1-followup").is_file()
     ple1 = (root / "target-ple1-followup").is_file()
-    for layer in (5, 6):
+    for layer in (5, 6, 8):
         if site.startswith((f"gdn{layer}.", f"layer{layer}.")) and not (
             root / f"target-gdn{layer}-followup"
         ).is_file():
@@ -1154,8 +1157,12 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 site.startswith(("qsa7.", "layer7.", "exit.07."))
                 or site in {f"exit.{layer:02d}.block" for layer in range(8, 13)}
             )
+            layer8_sites = (root / "target-gdn8-followup").is_file() and (
+                site.startswith(("gdn8.", "layer8.", "exit.08."))
+                or site in {"exit.06.block", "exit.07.block", "exit.09.block", "exit.10.block"}
+            )
             if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
-                    or layer5_tail or layer6_sites or layer7_sites or (hc1 and site.startswith("hc1."))
+                    or layer5_tail or layer6_sites or layer7_sites or layer8_sites or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (ple1 and site.startswith("ple1."))):
                 return
@@ -1557,7 +1564,7 @@ def _capture_packed_operands(family, layer, inputs, weight, output, *, kind):
     marker = f"target-{family}{layer}-" + ("out-operands" if kind == "out" else "operands")
     if packet is None or not directory or not (Path(directory) / marker).is_file():
         return
-    checkpoint = 53 if layer in (2, 5, 6) or family == "qsa" else 49
+    checkpoint = 53 if layer in (2, 5, 6, 8) or family == "qsa" else 49
     focus = [i for i, tokens in enumerate(packet["computed_tokens_host"]) if tokens == checkpoint]
     if not focus:
         return
@@ -1877,7 +1884,7 @@ def drain_gdn_operands(root):
             name = name.replace("gdn1-ple-kv", "ple1-kv", 1)
         if kind.startswith("qsa-"):
             name = name.replace(f"gdn{layer}-{kind}", f"qsa{layer}-{kind.removeprefix('qsa-')}", 1)
-        opener = _open_private_capture if kind == "ple-kv" or layer in (2, 5, 6) or kind.startswith("qsa-") else None
+        opener = _open_private_capture if kind == "ple-kv" or layer in (2, 5, 6, 8) or kind.startswith("qsa-") else None
         with open(root / f"{name}.pt", "xb", opener=opener) as stream:
             torch.save(frame, stream)
         with (root / f"{name}.json").open("x") as stream:
@@ -2129,6 +2136,8 @@ def captures_decoder_exit(layer):
             early_stop = 7
         if (root / "target-qsa7-followup").is_file():
             early_stop = 13
+        if (root / "target-gdn8-followup").is_file():
+            early_stop = 11
         return 0 <= layer < (early_stop if early and not tail else 40)
     if directory and (Path(directory) / "target-decoder-tail-frontier").is_file():
         if captures_final_mixer_boundary():
