@@ -1122,6 +1122,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             root / f"target-gdn{layer}-followup"
         ).is_file():
             return
+    layer10_boundaries = (root / "target-layer10-boundaries").is_file()
+    gdn10_operands = (root / "target-gdn10-operands").is_file()
+    if ((site.startswith("layer10.") and not layer10_boundaries)
+            or (site.startswith("gdn10.") and not gdn10_operands)):
+        return
     qsa7 = (root / "target-qsa7-followup").is_file()
     if site.startswith(("qsa7.", "layer7.")) and not qsa7:
         return
@@ -1171,8 +1176,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             )
             if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
                     or layer5_tail or layer6_sites or layer7_sites or layer8_sites
-                    or ((root / "target-layer10-boundaries").is_file() and site.startswith("layer10."))
-                    or ((root / "target-gdn10-operands").is_file() and site.startswith("gdn10."))
+                    or (layer10_boundaries and site.startswith("layer10."))
+                    or (gdn10_operands and site.startswith("gdn10."))
                     or (hc1 and site.startswith("hc1."))
                     or (attn_hc1 and site.startswith("attn_hc1."))
                     or (attn_hc8 and site.startswith("attn_hc8."))

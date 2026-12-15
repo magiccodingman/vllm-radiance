@@ -6282,3 +6282,11 @@ followed by the MLP input, MLP result, and decoder exit. The checkpoint
 uses GDN linear attention at layer 10. Reuse the GDN state and projection
 observer at this boundary to separate native state, packed QKVZ, and
 output projection. Full target logits remain unequal.
+
+The first layer-10 GDN capture, `ie026-a12-layer10-gdn.znkb9wLy`,
+stopped in panel 1 before the measured panel. The 16 MiB cap rejected the
+unscoped layer-10 observer taps on the broad control panel. Both ranks
+reported the cap violation and serving returned HTTP 500. No numerical
+result is admissible from that attempt. The layer-10 taps now require
+their respective panel markers before using any capture storage. The
+capture cap and frozen controls remain in force.
