@@ -6389,3 +6389,15 @@ Layer 11 now matches in all eight comparisons. Layer 12 is the first
 divergent decoder exit on both ranks and both placements. Its checkpoint
 dispatch is GDN linear attention. The remaining exits through layer 39,
 final verifier hidden state, and full target logits still differ.
+
+The [layer-12 boundaries](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-gdn-boundaries.json)
+from `ie026-a12-layer12-gdn.Cw6AdBD5` passed all frozen response and
+position checks. Layer-11 exit, layer-12 packed inputs, and the layer-12
+entry convolution state, recurrent state, and accepted counts matched.
+The [QKVZ certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-qkvz.json)
+shows stock M4-to-M8 changes of three QKV and two Z words on rank 0,
+and four QKV and one Z word on rank 1. Both ranks stock deviate from the
+independent reference. The [output grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-out.json)
+show inherited operand changes on both ranks and also reproduce the
+live TP reduction. Seal the packed reference on both ranks before
+adjudicating downstream output behavior on common operands.
