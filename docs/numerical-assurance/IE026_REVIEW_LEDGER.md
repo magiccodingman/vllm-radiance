@@ -6401,3 +6401,16 @@ independent reference. The [output grades](../../benchmarks/results/20261208-ie-
 show inherited operand changes on both ranks and also reproduce the
 live TP reduction. Seal the packed reference on both ranks before
 adjudicating downstream output behavior on common operands.
+
+The [sealed layer-12 QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-after-qkvz-boundaries.json)
+from `ie026-a12-layer12-qkvz-replay.dw9qX44n` passed both frozen
+control panels and final probe-off wires and positions. The packed,
+convolution, recurrent and Z taps now match on all eight comparisons.
+Rank 0 still differs at gated normalization and carries 65 stock
+words of difference into its output, with two stock words differing
+from the reference for the actual paired operand. Rank 1 has identical
+output operands but one shape-dependent output word. The [fresh
+output grades](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer12-after-qkvz-out.json)
+reconstruct the live TP reduction. Localize rank-0 gated norm on the
+restored recurrent and Z inputs before sealing a common output fixture.
+The reduced result, layer-12 exit and full target logits still differ.
