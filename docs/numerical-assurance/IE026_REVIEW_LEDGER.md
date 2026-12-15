@@ -7286,3 +7286,15 @@ application changed earlier guards on a subsequent verifier iteration.
 The next replay needs request-local, authenticated forced history
 or a one-step diagnostic with immediate receipt preservation.
 Keep the exact stock and operand guards in either case.
+
+The [one-step canonical application](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer27-out-one-step.json)
+preserved authenticated input, proposal, placement, stock and peer
+controls on both ranks. Earlier attempts failed in the immediate
+receipt writer itself. The checked retry evaluated the corrected
+writer on CPU before capturing both live receipts. At mixed verifier
+step 7, the canonical replacement did not change any common measured
+boundary or raw verifier logits relative to stock mixed. The result
+still differed from both stock solo frames. This single intervention
+does not establish that canonical solo would match canonical mixed.
+Test that matched counterpart before inferring whether the local
+projection discrepancy accounts for the residual divergence.
