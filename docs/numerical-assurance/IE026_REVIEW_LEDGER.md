@@ -7349,3 +7349,18 @@ The 11 boundaries were acquired together in one mixed bracket.
 One bracket per boundary would require ten additional brackets
 per geometry. That is a planning estimate, with no measured
 individual-capture baseline and no claim of a measured speedup.
+
+The [matched checkpoint-53 layer-29 trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-layer29-gdn-boundary.json)
+reproduced exact layer-28 parity and authenticated both TP ranks.
+Layer-29 attention inputs, A/B gates, convolution entry history,
+recurrent entry state, and accepted lengths were exact. Packed
+QKV and Z were the first measured differences on both ranks.
+Convolution outputs differed on both ranks, while recurrent and
+normalized outputs differed only on rank 0. Both rank-local and
+reduced projections, the block exit, and raw logits were unequal.
+The earlier A08 witness identified the same packed projection
+family with a different rank-specific propagation pattern. The
+next operand capture can grade the packed layer-29 geometry and
+held-out compatible sites together. Any downstream output
+projection specimens with different inputs must be graded as
+independent fixed-input cases.
