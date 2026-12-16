@@ -11,9 +11,9 @@ from assess_verifier_successor_mlp_causal import capture
 
 def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False, adjacent_prefixes=()):
     layer = reference["layer"]
-    if layer not in (3, 7, 9, 10, 12, 13, 14, 15):
+    if layer not in (3, 7, 9, 10, 12, 13, 14, 15, 16):
         raise ValueError("unsupported sealed packed projection intervention layer")
-    is_gdn = layer in (9, 10, 12, 13, 14)
+    is_gdn = layer in (9, 10, 12, 13, 14, 16)
     if is_gdn:
         family = prefix = f"gdn{layer}"
         site_prefix = prefix if layer == 9 else f"successor.layer{layer}"
@@ -69,7 +69,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
                 f"{site_prefix}.qkvz_effective"
             ]:
                 raise ValueError("output intervention changed the prior QKVZ correction")
-            if is_gdn:
+            if is_gdn and layer != 16:
                 new_state = state(trial, rank, step, layer=layer)
                 old_state = state(control, rank, step, layer=layer)
                 if any(new_state[key] != old_state[key] for key in (
@@ -112,7 +112,10 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
     restored = {name: read(root, "restored-stream.json") for name, root in (("solo", solo), ("mixed", mixed))}
     if not all(item["done"] and item["content_chunks"] and item["finish_events"] for item in restored.values()):
         raise ValueError("missing experimental stream restoration")
-    return {"ranks": ranks, "restored_streams": restored}
+    report = {"ranks": ranks, "restored_streams": restored}
+    if layer == 16:
+        report["incoming_gdn_state_comparison"] = "uncaptured in the scoped projection replay"
+    return report
 
 
 if __name__ == "__main__":
