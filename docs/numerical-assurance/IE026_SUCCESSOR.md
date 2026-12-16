@@ -604,3 +604,31 @@ block-18 warm observations were about 66–84 µs. Neither figure includes
 full request cost, and this replay does not establish production readiness.
 The [isolated prepared panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
 provides matched warm comparisons against eager dense BF16.
+
+## Sealed successor vocabulary parity
+
+The block-21, block-27 and block-31 HyperConnection corrections address
+distinct low-rank rows after identical normalized inputs. The
+[block-31 causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-staged-hc31-causal.json)
+shows exit parity through block 36 and another exact match at blocks 38
+and 39. Block 37 still differs at position 56. The
+[final-boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-staged-block37-final-boundaries.json)
+found exact final-mixer inputs, final sample states and LM-head inputs
+despite unequal rank-local vocabulary logits on all four positions.
+
+The [checkpoint calculation](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-independent.json)
+certifies all 993,280 rank-local BF16 words on the matched M4/M8
+successor inputs. Stock solo and mixed differ at 321 words. The
+[sealed intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-causal.json)
+replaces the same four focal vocabulary rows on each rank in both arms.
+Full gathered raw target logits and emitted IDs match. The replay kept
+the frozen upstream activations, prior substitutions and observer-off
+responses. The mixed run left the peer vocabulary rows byte-identical.
+Both arms restored experimental streaming and relinquished the lease.
+
+This result covers the authenticated forced-history witness. The
+fixture-derived rows establish causality and supply an arithmetic
+reference. The next qualification gates are a live-computable candidate
+with measured cost, a held-out history with genuine peer placement, and
+an independent diagnosis of the transient block-37 exit. Broader
+production qualification remains outside this continuation.
