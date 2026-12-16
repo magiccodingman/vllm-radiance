@@ -1,4 +1,4 @@
-"""Authenticate two-arm QKV and QKVZ interventions against frozen replay."""
+"""Authenticate sealed packed and output projection interventions against frozen replay."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
+def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False):
     layer = reference["layer"]
     if layer not in (3, 7, 9, 10, 12):
         raise ValueError("unsupported sealed packed projection intervention layer")
@@ -25,6 +25,12 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
         prefix = "qsa" if layer == 3 else family
         kind, input_site, raw_site, effective_site = (
             "qkv", f"{prefix}.input", f"{prefix}.raw-qkv", f"{prefix}.effective-qkv",
+        )
+    if output_projection:
+        if layer != 12:
+            raise ValueError("unsupported sealed GDN output intervention layer")
+        kind, input_site, raw_site, effective_site = (
+            "out", "gdn12.normalized", "gdn12.out_local", "successor.layer12.out_effective",
         )
     tracked = (f"{prefix}.", f"layer{layer}.", f"successor.layer{layer}.", "exit.")
     ranks = {}
@@ -59,6 +65,10 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
                          *(f"exit.{index:02d}.block" for index in range(layer))):
                 if observed[0][site] != frozen[0][site]:
                     raise ValueError(f"intervention changed upstream site {site}")
+            if output_projection and observed[0]["successor.layer12.qkvz_effective"] != frozen[0][
+                "successor.layer12.qkvz_effective"
+            ]:
+                raise ValueError("output intervention changed the prior QKVZ correction")
             if is_gdn:
                 new_state = state(trial, rank, step, layer=layer)
                 old_state = state(control, rank, step, layer=layer)
@@ -70,16 +80,18 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
             for row in rows:
                 expected[row["position"] - 53] = row["canonical_sha256"]
             if observed[0][effective_site] != expected:
-                raise ValueError("effective QKV differs from the sealed reference or an untouched row")
+                raise ValueError("effective projection differs from the sealed reference or an untouched row")
             accepted.append(observed)
             initial.append(frozen)
         before = compare(initial[0][0], initial[1][0])
         after = compare(accepted[0][0], accepted[1][0])
         if not before[raw_site] or after[effective_site]:
-            raise ValueError("QKV intervention did not restore the effective projection")
+            raise ValueError("intervention did not restore the effective projection")
         ranks[rank] = {
             "baseline": {site: rows for site, rows in before.items() if site.startswith(tracked)},
-            "canonical_qkv": {site: rows for site, rows in after.items() if site.startswith(tracked)},
+            ("canonical_out" if output_projection else "canonical_qkv"): {
+                site: rows for site, rows in after.items() if site.startswith(tracked)
+            },
             "emitted_tokens_equal": accepted[0][1]["emitted_token_sha256"] == accepted[1][1]["emitted_token_sha256"],
             "first_differing_decoder_exit": next(
                 (int(site.split(".")[1]) for site, positions in after.items()
@@ -105,6 +117,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("solo", "mixed", "frozen_solo", "frozen_mixed", "reference"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--output-projection", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed,
-                            json.loads(args.reference.read_text())), indent=2))
+                            json.loads(args.reference.read_text()),
+                            output_projection=args.output_projection), indent=2))

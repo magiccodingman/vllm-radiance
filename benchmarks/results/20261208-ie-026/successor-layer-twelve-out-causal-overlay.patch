@@ -1,0 +1,8 @@
+--- a/linear.py
++++ b/linear.py
+@@ -2051,0 +2052,5 @@
++                if self.bias is None:
++                    from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_gdn12_out
++
++                    output_parallel = substitute_successor_gdn12_out(input_parallel, self.weight, output_parallel)
++                    observe_target_layer("successor.layer12.out_effective", output_parallel)
