@@ -7599,3 +7599,16 @@ do not isolate output projection arithmetic. Layer 34 still receives
 unequal packed and output operands. This supplies a held-out repetition
 of the GDN projection failure mechanism at layer 33 under the repaired
 layer-32 cut. Native layer-33 incoming state has yet to be authenticated.
+
+### Checkpoint 53 layer-32 uninjected native shadow gate
+
+The [paired native shadow receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-native-shadow.json)
+preserved every traced site and raw verifier logit in each arm. Compact
+convolution and recurrent replay reproduced native output and each
+written state slot on both ranks. Convolution scratch was 96 KiB solo
+and 144 KiB mixed per rank. Recurrent scratch was 5 MiB solo and 9 MiB
+mixed per rank. These are backing spans, without a serving-performance
+claim. Both runs restored and released before the next guarded
+experiment. The state-only pair uses the identical-position mixed
+state as the causal reference and keeps QKVZ on the measured stock
+route. Production state behavior has yet to be qualified.
