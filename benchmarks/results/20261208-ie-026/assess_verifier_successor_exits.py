@@ -1,6 +1,6 @@
 """Verify the successor exit trace against the already qualified capture."""
+import argparse
 import json
-import sys
 from pathlib import Path
 
 
@@ -8,10 +8,21 @@ def read(root, name):
     return json.loads((root / name).read_text())
 
 
-solo, mixed, solo_control, mixed_control = map(Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("solo", type=Path)
+parser.add_argument("mixed", type=Path)
+parser.add_argument("solo_control", type=Path)
+parser.add_argument("mixed_control", type=Path)
+parser.add_argument("--gdn-entry", action="store_true")
+args = parser.parse_args()
+solo, mixed, solo_control, mixed_control = (
+    args.solo, args.mixed, args.solo_control, args.mixed_control,
+)
 results = {}
+state_results = {}
 for rank in range(2):
     fields = []
+    states = []
     for trial, control, step in ((solo, solo_control, 5), (mixed, mixed_control, 8)):
         verifier_name = f"panel-3/observer/target-verifier-rank-{rank}-step-{step:03}.json"
         verifier = read(trial, verifier_name)
@@ -33,6 +44,25 @@ for rank in range(2):
         if set(trace["sites"]) != {f"exit.{layer:02d}.block" for layer in range(4)}:
             raise ValueError("exit trace missed its declared four-block panel")
         fields.append(trace["sites"])
+        if args.gdn_entry:
+            previous_trace = read(control, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
+            if trace["sites"] != previous_trace["sites"]:
+                raise ValueError("GDN entry observer changed the decoder exit fingerprints")
+            entry = read(trial, f"panel-3/observer/gdn-rank-{rank}-step-{step:03}.json")
+            packet = read(trial, packet_name)
+            if (entry["rank"] != rank or entry["step"] != step or entry["layer"] != 0
+                    or entry["owner_slots"] != [verifier["slot"]] or len(entry["states"]) != 1
+                    or entry["query_starts"] != packet["query_starts"]):
+                raise ValueError("GDN state rows do not match the authenticated verifier packet")
+            states.append(entry["states"][0])
+    if args.gdn_entry:
+        a, b = states
+        state_results[rank] = {
+            "convolution_matches": a["convolution_sha256"] == b["convolution_sha256"],
+            "recurrent_matches": a["recurrent_sha256"] == b["recurrent_sha256"],
+            "solo": {key: value for key, value in a.items() if key != "indices"},
+            "mixed": {key: value for key, value in b.items() if key != "indices"},
+        }
     left, right = fields
     results[rank] = {
         site: [position for position, (a, b) in zip(range(53, 57), zip(left[site], right[site], strict=True))
@@ -45,6 +75,7 @@ if not all(item["done"] and item["content_chunks"] and item["finish_events"] for
 print(json.dumps({
     "verifier_frames_equal_to_untraced_controls": True,
     "different_device_positions_by_rank_and_exit": results,
+    **({"native_layer_zero_gdn_entries": state_results} if args.gdn_entry else {}),
     "restored_streams": restored,
     "trial_directories": [solo.name, mixed.name],
 }, indent=2))

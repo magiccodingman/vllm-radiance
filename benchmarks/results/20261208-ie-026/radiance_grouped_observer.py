@@ -363,7 +363,8 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     if not directory:
         return
     root = Path(directory)
-    successor_only = (root / "target-verifier-successor-gdn-entry").is_file()
+    successor_only = (_SUCCESSOR_PACKET is not None
+                      and (root / "target-verifier-successor-gdn-entry").is_file())
     layer_index = 0
     followup_layer1 = (root / "target-gdn1-followup").is_file()
     followup_layer2 = (root / "target-gdn2-followup").is_file()
@@ -435,6 +436,11 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         return
     if _STATE_ARENA is None:
         raise ValueError("GDN entry capture was not prepared before the measured wave")
+    if successor_only and any(
+        arena.shape[2:] != tensor.shape[1:] or arena.dtype != tensor.dtype or arena.device != tensor.device
+        for arena, tensor in zip(_STATE_ARENA, (conv, recurrent), strict=True)
+    ):
+        raise ValueError("successor GDN state layout differs from the prepared arena")
     indices = metadata.spec_state_indices_tensor
     accepted = metadata.num_accepted_tokens
     starts = metadata.spec_query_start_loc
