@@ -1,0 +1,128 @@
+{
+  "layer": 4,
+  "ranks": {
+    "0": {
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [
+          53
+        ],
+        "gdn4.a": [],
+        "gdn4.b": [],
+        "gdn4.conv": [],
+        "gdn4.normalized": [],
+        "gdn4.out_local": [
+          53,
+          55
+        ],
+        "gdn4.out_reduced": [
+          53
+        ],
+        "gdn4.out_replayed": [
+          53,
+          55
+        ],
+        "gdn4.qkv": [
+          56
+        ],
+        "gdn4.qkvz_raw": [
+          56
+        ],
+        "gdn4.qkvz_replayed": [
+          56
+        ],
+        "gdn4.recurrent": [],
+        "gdn4.z": [],
+        "layer4.attention_input": [],
+        "layer4.attention_result": [
+          53
+        ],
+        "layer4.input": [],
+        "layer4.mlp_input": [
+          53
+        ],
+        "layer4.mlp_result": [
+          53
+        ],
+        "successor.layer4.carried_block": [],
+        "successor.layer4.carried_injection": []
+      }
+    },
+    "1": {
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [
+          53
+        ],
+        "gdn4.a": [],
+        "gdn4.b": [],
+        "gdn4.conv": [],
+        "gdn4.normalized": [],
+        "gdn4.out_local": [],
+        "gdn4.out_reduced": [
+          53
+        ],
+        "gdn4.out_replayed": [],
+        "gdn4.qkv": [
+          55,
+          56
+        ],
+        "gdn4.qkvz_raw": [
+          55,
+          56
+        ],
+        "gdn4.qkvz_replayed": [
+          55,
+          56
+        ],
+        "gdn4.recurrent": [],
+        "gdn4.z": [],
+        "layer4.attention_input": [],
+        "layer4.attention_result": [
+          53
+        ],
+        "layer4.input": [],
+        "layer4.mlp_input": [
+          53
+        ],
+        "layer4.mlp_result": [
+          53
+        ],
+        "successor.layer4.carried_block": [],
+        "successor.layer4.carried_injection": []
+      }
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}
