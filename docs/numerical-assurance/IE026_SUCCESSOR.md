@@ -1125,3 +1125,18 @@ The original experimental endpoint passed health and streaming
 after restoration, and the lease was released. The next diagnostic
 records hashed owner inputs and query layout on the rejection while
 keeping the existing stop rule.
+
+The [rejection trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-ple-geometry-rejection.json)
+reproduced the stop with both ranks reporting the same eight-row
+packet. It has the expected physical split `[0, 4, 8]`, but its
+second slot covers positions 44–47, whereas the target verifier
+fixture covers 46–49. Its ordered focal and peer token/proposal
+HMACs, positions and layout match predecessor packet 10 exactly.
+It arrived at packet 11 in the intervention. This proves the
+ordinal shift for the preceding packet and leaves the later
+target packet's arrival and identity unverified. The next
+admission change must distinguish packet ordinal from placement
+identity, skip the known non-target packet, preserve the sealed
+focal and peer identities, and require both mixed placements plus
+the solo repeat before grading. The restored endpoint passed
+health and streaming, and the lease was released.
