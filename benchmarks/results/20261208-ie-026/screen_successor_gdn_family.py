@@ -1,4 +1,4 @@
-"""Replay certified GDN descriptors on authenticated verifier rows."""
+"""Replay certified dense descriptors on authenticated verifier rows."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ import torch
 from torch.nn.functional import linear
 
 from assess_verifier_successor_qsa3_reference import out_weight, read
+from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
 from bf16_experimental_backend import PreparedProjection
 from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
 from replay_qkvz_family import checkpoint_weight
@@ -30,13 +31,18 @@ def elapsed_us(operation):
 
 def screen(case, checkpoint):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
-    weight = (checkpoint_weight(checkpoint, rank, layer=layer) if kind == "qkvz" else
-              out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj"))
+    if kind == "gate-up":
+        weight = shared_weight(checkpoint, rank, kind, layer=layer)
+        family = f"shared{layer}"
+    else:
+        weight = (checkpoint_weight(checkpoint, rank, layer=layer) if kind == "qkvz" else
+                  out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj"))
+        family = f"gdn{layer}"
     fingerprint = digest(weight)
     if fingerprint != case["weight_sha256"]:
         raise ValueError("checkpoint weight differs from the independent reference")
-    solo, _ = read(Path(case["solo"]), rank, kind, False, fingerprint, family=f"gdn{layer}")
-    mixed, _ = read(Path(case["mixed"]), rank, kind, True, fingerprint, family=f"gdn{layer}")
+    solo, _ = read(Path(case["solo"]), rank, kind, False, fingerprint, family=family)
+    mixed, _ = read(Path(case["mixed"]), rank, kind, True, fingerprint, family=family)
     if not np.array_equal(solo, mixed) or digest(torch.from_numpy(solo)) != case["input_sha256"]:
         raise ValueError("focal operand differs from the independent reference")
     width, inner = weight.shape
@@ -57,7 +63,7 @@ def screen(case, checkpoint):
                 raise ValueError("certified candidate rejected at least one output")
             exact_hash = digest(result[start:start + 4].cpu())
             if exact_hash != case["exact_sha256"]:
-                raise ValueError(f"GDN candidate mismatch: {layer}/{kind}/{rank}, M={rows}, start={start}")
+                raise ValueError(f"Certified candidate mismatch: {layer}/{kind}/{rank}, M={rows}, start={start}")
             candidate_us, dense_us = [], []
             for _ in range(3):
                 dense_us.append(elapsed_us(lambda: linear(pack, weight)))
@@ -77,11 +83,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("reference", type=Path)
+    parser.add_argument("--shared37", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
-    if torch.cuda.device_count() != 2 or len(ref["cells"]) != 12:
-        raise ValueError("expected both physical GPUs and twelve sealed descriptor cells")
+    if torch.cuda.device_count() != 2:
+        raise ValueError("expected both physical GPUs")
+    if args.shared37:
+        cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
+        if len(ref["cells"]) != 2 or cells != {(37, 0, "gate-up"), (37, 1, "gate-up")}:
+            raise ValueError("expected both sealed block-37 checkpoint shards")
+    elif len(ref["cells"]) != 12 or any(c["kind"] not in ("qkvz", "out") for c in ref["cells"]):
+        raise ValueError("expected twelve sealed GDN descriptor cells")
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
                       "cells": [screen(case, args.checkpoint) for case in ref["cells"]]}, indent=2))

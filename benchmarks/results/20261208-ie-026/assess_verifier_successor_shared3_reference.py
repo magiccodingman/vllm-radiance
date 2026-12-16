@@ -70,6 +70,10 @@ def assess(solo, mixed, model, plan, *, layer=3):
                               unequal_input_positions=[53 + row for row in range(4) if row not in matched],
                               certified_words=exact.size, integer_fallback_words=sum(n for _, _, n in tiles),
                               matched_input_evidence=evidence))
+            if layer == 37 and len(matched) == len(x):
+                cells[-1].update(layer=layer, solo=str(solo), mixed=str(mixed),
+                                 words=exact.size, input_sha256=sha256(x.tobytes()).hexdigest(),
+                                 exact_sha256=sha256(exact.tobytes()).hexdigest())
     report = {"layer": layer, "cells": cells}
     plan.mkdir(mode=0o700)
     payloads["receipt.json"] = json.dumps(report).encode()
