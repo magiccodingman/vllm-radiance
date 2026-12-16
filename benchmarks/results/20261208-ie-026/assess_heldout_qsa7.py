@@ -40,6 +40,8 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("gdn2", "qkvz"): ("gdn.qkvz_input", "gdn.qkvz_stock", 2048, 6144),
         ("block4", "qkvz"): ("gdn4.qkvz_input", "gdn4.qkvz_raw", 2048, 6144),
         ("block4", "out"): ("gdn4.out_input", "gdn4.out_local", 2048, 2048),
+        ("block5", "qkvz"): ("layer5.attention_input", None, 2048, 6144),
+        ("block5", "out"): ("gdn5.normalized", "gdn5.out_local", 2048, 2048),
         ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 2048, 6144),
         ("gdn0", "out"): ("gdn0.projection_input", "gdn0.out_local", 2048, 2048),
         ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048, 2048),
@@ -69,11 +71,10 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
     }[family, kind]
     for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]
-        fingers = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
-        if (value.shape != (4, width) or value.dtype != torch.bfloat16
-                or digest(value) != meta[f"{field}_sha256"]
-                or fingers != dict(rank=rank, step=step, slot=slot, site=site,
-                                   sha256=[digest(row) for row in value])):
+        if value.shape != (4, width) or value.dtype != torch.bfloat16 or digest(value) != meta[f"{field}_sha256"]:
+            raise ValueError(f"held-out {family} {kind} {field} failed shape or payload authentication")
+        if site is not None and read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
+                rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
             raise ValueError(f"held-out {site} differs from its independent boundary receipt")
     return opening(packet, slot), frame
 

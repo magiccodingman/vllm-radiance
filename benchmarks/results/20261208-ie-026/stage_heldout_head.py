@@ -134,6 +134,78 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-five-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"mlp_hc4.", "successor.layer4."))):',
+         '"mlp_hc4.", "successor.layer4.", "layer5.", "gdn5.", "attn_hc5.", "mlp_hc5.", '
+         '"successor.layer5.", "layer6.", "gdn6.", "successor.layer6."))):')
+    anchor = "def capture_dictionary_block4(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_BLOCK5_FRAMES = {}
+
+
+def capture_dictionary_block5(kind, inputs, weight, output):
+    shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}
+    _capture_dictionary_projection(kind, inputs, weight, output, shapes[kind], _DICTIONARY_BLOCK5_FRAMES)
+
+
+def capture_dictionary_gdn5_read(metadata, conv, recurrent):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    from successor_gdn_staged_holdout import digest
+
+    indices = metadata.spec_state_indices_tensor
+    counts = metadata.num_accepted_tokens
+    if (indices is None or indices.shape != (len(packet["owners"]), 4)
+            or counts is None or counts.numel() < len(packet["owners"])
+            or conv.shape[1:] != (4096, 6) or recurrent.shape[1:] != (16, 128, 128)):
+        raise ValueError("unexpected block-five native state descriptor")
+    accepted = int(counts[slot].item())
+    slots = indices[slot].tolist()
+    if not (1 <= accepted <= 4 and 0 < slots[0] < conv.shape[0]
+            and 0 < slots[accepted - 1] < recurrent.shape[0]):
+        raise ValueError("block-five state read exceeds its native cache")
+    step, rank = packet["step"], packet["rank"]
+    with (Path(directory) / f"dictionary-gdn5-state-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, accepted=accepted,
+                       history_sha256=digest(conv[slots[0], :, accepted - 1:accepted + 2]),
+                       recurrent_sha256=digest(recurrent[slots[accepted - 1]])), stream)
+
+
+""" + anchor)
+    anchor = "        drain_dictionary_token45_native(root)"
+    edit(path, anchor, anchor + """
+        _drain_successor_projection_frames(
+            root, "heldout-block5", _DICTIONARY_BLOCK5_FRAMES,
+            {f"{kind}-{step:03}" for kind in ("qkvz", "out") for step in _DICTIONARY_PLACEMENTS},
+        )""")
+    edit("target/hyperconnection.py", 'for layer in (2, 3, 4) for branch in ("attn", "mlp")',
+         'for layer in (2, 3, 4, 5) for branch in ("attn", "mlp")')
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent, anchor in (
+        ("hidden_states", "projected_states_qkvz", " " * 12, '            if ".layers.4." in "." + self.prefix:'),
+        ("qkvz_in", "mixed_qkvz", " " * 8, '        if self.prefix.endswith(".layers.2.linear_attn"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn2_qkvz'),
+    ):
+        edit(path, anchor, f"""{indent}if self.prefix.endswith(".layers.5.linear_attn"):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block5
+
+{indent}    capture_dictionary_block5("qkvz", {inputs}, self.in_proj_qkvz.weight, {output})
+""" + anchor)
+    anchor = "        # 1.1: Process the multi-query part"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.5.linear_attn") and trace_pure_spec:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn5_read
+
+            capture_dictionary_gdn5_read(attn_metadata, conv_state, ssm_state)
+
+""" + anchor)
+    anchor = '            observe_target_layer("gdn5.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block5
+
+            capture_dictionary_block5("out", input_parallel, self.weight, output_parallel)""")
 elif sys.argv[3:] == ["--dictionary-canonical-with-qsa-output"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

@@ -1765,3 +1765,21 @@ remaining differing block exit is block five on every focal row.
 The block-three raw QKV stock difference remains outside the
 causal output frontier in this witness. Frozen observer-off wire,
 endpoint restoration and the strict raw-logit failure are preserved.
+
+The [block-five family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block5-frontier.json)
+preserves the combined repairs and the observer-off controls.
+The first differing activation on both ranks is effective QKV.
+The complete focal QKVZ inputs are bit-identical across all four
+placements and capture hashes bind the weight shards to the
+checkpoint. Both mixed placements repeat the same projection
+error counts. The independent FP64 BF16-rounding reference
+confirms stock geometry-dependent drift. Separately, native
+consumed convolution history differs on both ranks and the
+incoming recurrent read differs on rank 0 only, at matching
+accepted counts. The local output projection sees different
+inputs, so its stock outputs cannot diagnose another independent
+geometry effect. These observations require separate projection
+and carried-state interventions with the current operands. The
+older large-prefill block-five reference does not establish
+applicability to this verifier geometry. Earlier exact block exits
+and restored endpoint health and streaming are preserved.

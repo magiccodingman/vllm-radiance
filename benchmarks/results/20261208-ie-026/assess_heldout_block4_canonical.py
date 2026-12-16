@@ -177,7 +177,66 @@ def verify_qsa_output_application(observer, placements):
             raise ValueError("effective rank-one QSA output does not match the certified reference")
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False):
+BLOCK5_BOUNDARIES = (
+    "layer5.input", "attn_hc5.norm", "attn_hc5.down_packed", "layer5.attention_input",
+    "gdn5.qkv", "gdn5.a", "gdn5.b", "gdn5.conv", "gdn5.recurrent", "gdn5.z",
+    "gdn5.normalized", "gdn5.out_local", "gdn5.out_reduced", "layer5.attention_result",
+    "mlp_hc5.norm", "mlp_hc5.down_packed", "layer5.mlp_input", "layer5.mlp_result", "exit.05.block",
+)
+
+
+def grade_block5_frontier(observer, placements, checkpoint, ranks):
+    from assess_heldout_qsa7 import capture
+    from assess_verifier_successor_qsa3_reference import out_weight
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+    from replay_qkvz_family import checkpoint_weight
+
+    for rank in (0, 1):
+        weights = dict(qkvz=checkpoint_weight(checkpoint, rank, 5),
+                       out=out_weight(checkpoint, rank, layer=5, projection="linear_attn.out_proj"))
+        checks = {kind: sha(weight) for kind, weight in weights.items()}
+        solo_step, solo_slot, _ = placements[0]
+        solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in BLOCK5_BOUNDARIES}
+        solo_state, solo_frames = None, {}
+        for (step, slot, rows), case in zip(placements, ranks[rank], strict=True):
+            state = read(observer / f"dictionary-gdn5-state-rank-{rank}-step-{step:03}.json")
+            if (state["rank"], state["step"], state["slot"]) != (rank, step, slot):
+                raise ValueError("block-five reader receipt does not match the sealed placement")
+            if solo_state is None:
+                solo_state = state
+            differences = {}
+            for site in BLOCK5_BOUNDARIES:
+                live = fingerprint(observer, rank, step, slot, site)
+                differences[site] = [46 + i for i, (a, b) in enumerate(zip(solo[site], live, strict=True)) if a != b]
+            projections = {}
+            for kind, weight in weights.items():
+                _, frame = capture(observer, rank, step, slot, rows, checks[kind], family="block5", kind=kind)
+                inputs, stock = frame["input"], frame["stock"]
+                if kind == "qkvz":
+                    for site, part in (("gdn5.qkv", stock[:, :4096]), ("gdn5.z", stock[:, 4096:])):
+                        if [sha(row) for row in part] != fingerprint(observer, rank, step, slot, site):
+                            raise ValueError("block-five packed projection differs from its native split")
+                if kind not in solo_frames:
+                    solo_frames[kind] = frame
+                base = solo_frames[kind]
+                exact, _ = certify_tiled_fp64_bf16_projection(inputs, weight)
+                projections[kind] = dict(
+                    input_sha256=sha(inputs), stock_sha256=sha(stock), canonical_sha256=sha(exact),
+                    weight_sha256=checks[kind],
+                    input_changed_words=(inputs.view(torch.int16) != base["input"].view(torch.int16)).sum(1).tolist(),
+                    stock_changed_words=(stock.view(torch.int16) != base["stock"].view(torch.int16)).sum(1).tolist(),
+                    stock_words_from_canonical=(stock.view(torch.int16) != exact.view(torch.int16)).sum(1).tolist(),
+                )
+            case["block5_frontier"] = dict(
+                first_changed_site=next((site for site, values in differences.items() if values), None),
+                changed_positions=differences, projections=projections,
+                history_exact=state["history_sha256"] == solo_state["history_sha256"],
+                recurrent_read_exact=state["recurrent_sha256"] == solo_state["recurrent_sha256"],
+                accepted_count_exact=state["accepted"] == solo_state["accepted"],
+            )
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -229,6 +288,10 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
         if checkpoint is None:
             raise ValueError("QSA reference grading requires the pinned checkpoint")
         grade_qsa_output_reference(observer, placements, checkpoint, results)
+    if block5_frontier:
+        if checkpoint is None:
+            raise ValueError("block-five frontier requires the pinned checkpoint")
+        grade_block5_frontier(observer, placements, checkpoint, results)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -241,5 +304,6 @@ if __name__ == "__main__":
     parser.add_argument("--split-applied", action="store_true")
     parser.add_argument("--qsa-reference", action="store_true")
     parser.add_argument("--qsa-applied", action="store_true")
+    parser.add_argument("--block5-frontier", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
