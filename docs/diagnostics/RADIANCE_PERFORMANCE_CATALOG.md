@@ -1885,3 +1885,29 @@ through block 39 on the authenticated packet and left full-logit drift.
 Keep the prepared route as an exact comparator and research candidate.
 A serving decision requires warm integrated cost, held-out concurrency
 and full-logit parity. [Original primitive catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P68 · Tiled exact vocabulary projection at verifier geometry
+
+On the two gfx1201 ranks, the staged K2048/N6144 vocabulary tiles
+computed all 993,280 independently certified BF16 words for four
+focal rows. Summed warm device time was 1.24–1.33 ms per rank with
+36.4 MiB maximum declared workspace per tile. Paired native projection
+took 0.85–0.90 ms per rank and differed by 321 words across M4 and M8
+with identical focal inputs. The batch-invariant comparator took
+1.40–1.63 ms per rank and still differed from the independent
+reference by 235 words across ranks. M8 peers in this isolated screen
+were synthetic. [Device receipt at cf174be8](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-device.json)
+
+The warm tile sums exclude plan construction, copies, and scheduling.
+Under the live verifier, the same staged arithmetic reproduced the
+sealed gathered raw-logit hash on the frozen solo and genuine-peer
+mixed arms. Diagnostic wall time including preparation and copies was
+784–791 ms on the cold solo arm and 10.5–28.8 ms on the subsequent
+mixed arm. Use the [isolated screen](../../benchmarks/results/20261208-ie-026/screen_successor_lm_head.py)
+with the recorded ai-deploy scratch capture and the
+[independent certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-independent.json).
+Reuse the [prepared primitive catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+for implementation provenance. Retain the staged route as an exact
+comparator and measure warm integrated overhead and held-out histories
+before considering serving integration.
+[Live receipt at 19e97ea2](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-live.json)
