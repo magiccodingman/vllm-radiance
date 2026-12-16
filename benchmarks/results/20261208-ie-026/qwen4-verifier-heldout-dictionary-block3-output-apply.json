@@ -3307,6 +3307,9 @@
           "token45_writer_matches": [
             0
           ],
+          "token45_writer_rows": [
+            1
+          ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
             true,
@@ -3336,6 +3339,9 @@
           "attention_positions_changed": [],
           "token45_writer_matches": [
             6
+          ],
+          "token45_writer_rows": [
+            1
           ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
@@ -3367,6 +3373,9 @@
           "token45_writer_matches": [
             10
           ],
+          "token45_writer_rows": [
+            5
+          ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
             true,
@@ -3396,6 +3405,9 @@
           "attention_positions_changed": [],
           "token45_writer_matches": [
             14
+          ],
+          "token45_writer_rows": [
+            1
           ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
@@ -3516,6 +3528,9 @@
           "token45_writer_matches": [
             0
           ],
+          "token45_writer_rows": [
+            1
+          ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
             true,
@@ -3545,6 +3560,9 @@
           "attention_positions_changed": [],
           "token45_writer_matches": [
             6
+          ],
+          "token45_writer_rows": [
+            1
           ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
@@ -3576,6 +3594,9 @@
           "token45_writer_matches": [
             10
           ],
+          "token45_writer_rows": [
+            5
+          ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
             true,
@@ -3605,6 +3626,9 @@
           "attention_positions_changed": [],
           "token45_writer_matches": [
             14
+          ],
+          "token45_writer_rows": [
+            1
           ],
           "frozen_predecessor_state_exact": true,
           "output_input_rows_exact": [
@@ -3724,6 +3748,7 @@
         "rows": 4,
         "block_three_exact": true,
         "writer_step": 0,
+        "writer_row": 1,
         "writer_sites": {
           "layer3.input": "a86eae5880e30ba23179e33a490a7598ba8b376310a1a6d795caae5172730daa",
           "successor.layer3.carried_block": "799c5f48b107c71c0e51c76ab57f7fd435ce79f50f7b33aaf75b748e238d4577",
@@ -3747,25 +3772,25 @@
         "rows": 8,
         "block_three_exact": true,
         "writer_step": 6,
+        "writer_row": 1,
         "writer_sites": {
-          "layer3.input": "93f8c4670cd964b8df64076cc10c3a5e5588c2cc213cf4d78bb2f0b2b91ebdff",
-          "successor.layer3.carried_block": "ab481b58822ba430c9eeb6798ca3d4cb9fbc0667517d6423287b2ff35ed76759",
-          "successor.layer3.carried_injection": "b13af8f38f7abd35818ad644459c779cee139f165d041057466b42f8136803cd",
-          "attn_hc3.residual_in": "93f8c4670cd964b8df64076cc10c3a5e5588c2cc213cf4d78bb2f0b2b91ebdff",
-          "attn_hc3.block_in": "ab481b58822ba430c9eeb6798ca3d4cb9fbc0667517d6423287b2ff35ed76759",
-          "attn_hc3.residual_out": "af5d17cf9069ae8cfa4f3081cd76c2472d2f1a0370ee88e8f84cd8d02a131c6b",
-          "attn_hc3.norm": "a3603757ef49c1afeccc6b16858fd0d4aaa5916c6e11d12c66b53a9d48705c27",
-          "attn_hc3.down_packed": "4693567378ac5f92ed3f03bb551ce88f3eaecfc52e71c5893bdb834301bdba68",
-          "attn_hc3.silu": "69ea15517b960a854ff5a06b15539223a83e7fe6361f09a0efe660670afaa45d",
-          "attn_hc3.up": "ae81603659c1d5eaecd86c21c45e45709ffcbc244ebf19235a11ea512de02402",
-          "layer3.attention_input": "61928965b739fe85c2a1e8ef340eec8ddfdfae3f71c2df295b26694a009e75b6",
-          "qsa.input": "61928965b739fe85c2a1e8ef340eec8ddfdfae3f71c2df295b26694a009e75b6",
-          "qsa.raw-qkv": "9d0480aa66efa99c8d6649c6f497b3f3ad2eb726d244e1cd15a5ef1c2fc4747f"
+          "layer3.input": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
+          "successor.layer3.carried_block": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
+          "successor.layer3.carried_injection": "3edbcad8c079222cde0e5dee09389ff57b29dcd33b48be0dbf16cae6b775f752",
+          "attn_hc3.residual_in": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
+          "attn_hc3.block_in": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
+          "attn_hc3.residual_out": "37f69732a67e4196f6475f565039dc2607c722b6ba84e2434c1a47e1c83530dc",
+          "attn_hc3.norm": "017a6eb84fa5abf1a0781a1465a2c8d648c1a9520e370412e223c64d99be5f61",
+          "attn_hc3.down_packed": "221fecf181dc881b7eec88de9d9312118c0e95da959ac5fae513e5a796f7c3a8",
+          "attn_hc3.silu": "d9860cead16669e82472c965f5adb113f21ead895ee89ac82e427162cc87aa1d",
+          "attn_hc3.up": "3f0f49a828a44c2b431ea4651b143abe0d7f774ec5d6ae04064f73f5bd24ad80",
+          "layer3.attention_input": "011ccd2ffabdf3e8e01e8ed2d3b6ecab2c2affa638100f01daec7e86fa07a7f1",
+          "qsa.input": "011ccd2ffabdf3e8e01e8ed2d3b6ecab2c2affa638100f01daec7e86fa07a7f1",
+          "qsa.raw-qkv": "310cbbfe98b2775054fc07e480a1277b4aebd9dd2264f63959d1500888d563b0"
         },
         "writer_differences": [
           "layer3.input",
           "successor.layer3.carried_block",
-          "successor.layer3.carried_injection",
           "attn_hc3.residual_in",
           "attn_hc3.block_in",
           "attn_hc3.residual_out",
@@ -3784,6 +3809,7 @@
         "rows": 8,
         "block_three_exact": true,
         "writer_step": 10,
+        "writer_row": 5,
         "writer_sites": {
           "layer3.input": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
           "successor.layer3.carried_block": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
@@ -3820,6 +3846,7 @@
         "rows": 4,
         "block_three_exact": true,
         "writer_step": 14,
+        "writer_row": 1,
         "writer_sites": {
           "layer3.input": "a86eae5880e30ba23179e33a490a7598ba8b376310a1a6d795caae5172730daa",
           "successor.layer3.carried_block": "799c5f48b107c71c0e51c76ab57f7fd435ce79f50f7b33aaf75b748e238d4577",
@@ -3845,6 +3872,7 @@
         "rows": 4,
         "block_three_exact": true,
         "writer_step": 0,
+        "writer_row": 1,
         "writer_sites": {
           "layer3.input": "a86eae5880e30ba23179e33a490a7598ba8b376310a1a6d795caae5172730daa",
           "successor.layer3.carried_block": "799c5f48b107c71c0e51c76ab57f7fd435ce79f50f7b33aaf75b748e238d4577",
@@ -3868,25 +3896,25 @@
         "rows": 8,
         "block_three_exact": true,
         "writer_step": 6,
+        "writer_row": 1,
         "writer_sites": {
-          "layer3.input": "93f8c4670cd964b8df64076cc10c3a5e5588c2cc213cf4d78bb2f0b2b91ebdff",
-          "successor.layer3.carried_block": "ab481b58822ba430c9eeb6798ca3d4cb9fbc0667517d6423287b2ff35ed76759",
-          "successor.layer3.carried_injection": "b13af8f38f7abd35818ad644459c779cee139f165d041057466b42f8136803cd",
-          "attn_hc3.residual_in": "93f8c4670cd964b8df64076cc10c3a5e5588c2cc213cf4d78bb2f0b2b91ebdff",
-          "attn_hc3.block_in": "ab481b58822ba430c9eeb6798ca3d4cb9fbc0667517d6423287b2ff35ed76759",
-          "attn_hc3.residual_out": "af5d17cf9069ae8cfa4f3081cd76c2472d2f1a0370ee88e8f84cd8d02a131c6b",
-          "attn_hc3.norm": "a3603757ef49c1afeccc6b16858fd0d4aaa5916c6e11d12c66b53a9d48705c27",
-          "attn_hc3.down_packed": "4693567378ac5f92ed3f03bb551ce88f3eaecfc52e71c5893bdb834301bdba68",
-          "attn_hc3.silu": "69ea15517b960a854ff5a06b15539223a83e7fe6361f09a0efe660670afaa45d",
-          "attn_hc3.up": "ae81603659c1d5eaecd86c21c45e45709ffcbc244ebf19235a11ea512de02402",
-          "layer3.attention_input": "61928965b739fe85c2a1e8ef340eec8ddfdfae3f71c2df295b26694a009e75b6",
-          "qsa.input": "61928965b739fe85c2a1e8ef340eec8ddfdfae3f71c2df295b26694a009e75b6",
-          "qsa.raw-qkv": "a6f8dbe7924cff560936a8b859adde992d5697f31c823880f258d5a8c5744a50"
+          "layer3.input": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
+          "successor.layer3.carried_block": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
+          "successor.layer3.carried_injection": "3edbcad8c079222cde0e5dee09389ff57b29dcd33b48be0dbf16cae6b775f752",
+          "attn_hc3.residual_in": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
+          "attn_hc3.block_in": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
+          "attn_hc3.residual_out": "37f69732a67e4196f6475f565039dc2607c722b6ba84e2434c1a47e1c83530dc",
+          "attn_hc3.norm": "017a6eb84fa5abf1a0781a1465a2c8d648c1a9520e370412e223c64d99be5f61",
+          "attn_hc3.down_packed": "221fecf181dc881b7eec88de9d9312118c0e95da959ac5fae513e5a796f7c3a8",
+          "attn_hc3.silu": "d9860cead16669e82472c965f5adb113f21ead895ee89ac82e427162cc87aa1d",
+          "attn_hc3.up": "3f0f49a828a44c2b431ea4651b143abe0d7f774ec5d6ae04064f73f5bd24ad80",
+          "layer3.attention_input": "011ccd2ffabdf3e8e01e8ed2d3b6ecab2c2affa638100f01daec7e86fa07a7f1",
+          "qsa.input": "011ccd2ffabdf3e8e01e8ed2d3b6ecab2c2affa638100f01daec7e86fa07a7f1",
+          "qsa.raw-qkv": "dab0c884ea2136b20a6b75289d0a0da7ff0c7241b6d2fd9ef17ca808871f00c2"
         },
         "writer_differences": [
           "layer3.input",
           "successor.layer3.carried_block",
-          "successor.layer3.carried_injection",
           "attn_hc3.residual_in",
           "attn_hc3.block_in",
           "attn_hc3.residual_out",
@@ -3905,6 +3933,7 @@
         "rows": 8,
         "block_three_exact": true,
         "writer_step": 10,
+        "writer_row": 5,
         "writer_sites": {
           "layer3.input": "dc11bdea13badc9e190c1b4ee69ca6daa2a0cb4e1abf239c4ef4ecd41b9de0ce",
           "successor.layer3.carried_block": "4de83ebb33742fa22f3ec02e6e0aec25df3099ee00d48067decac67a00abd98c",
@@ -3941,6 +3970,7 @@
         "rows": 4,
         "block_three_exact": true,
         "writer_step": 14,
+        "writer_row": 1,
         "writer_sites": {
           "layer3.input": "a86eae5880e30ba23179e33a490a7598ba8b376310a1a6d795caae5172730daa",
           "successor.layer3.carried_block": "799c5f48b107c71c0e51c76ab57f7fd435ce79f50f7b33aaf75b748e238d4577",

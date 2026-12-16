@@ -1462,17 +1462,30 @@ mixed placements reproduce those differences. Later convolution,
 recurrence and output traces have unequal upstream data and
 require separate attribution after packed projection correction.
 
-The token-45 producer has a different frontier in each mixed
-placement. With the focal sequence first in the eight-row packet,
-the earliest differing taps are block-zero raw GDN QKVZ and BA
-on both ranks, and block-zero exit is already unequal. With the
-focal sequence second, those taps and the block-zero and block-one
-exits agree. Its first observed difference is block-two residual
-and block output. Both solo producers run four rows starting at
-position 44. Both mixed producers run that same focal four-row
-span alongside a peer span starting at position 45. The observed
-producer paths therefore justify splitting early arithmetic by
-placement before selecting a common correction. The exact
-block-zero operand cause and the second placement's block-two
-cause remain open. Mixed raw logits remain unequal. The original
-endpoint passed health and streaming, and the lease was released.
+The corrected token-45 producer regrade binds each read to both
+the writer packet and the writer row. The earlier report selected
+the last token-45 writer in a packet, which could be the peer.
+The focal producer's block-zero and block-one exits agree in both
+mixed placements, and both first differ at the block-two exit.
+Both solo producers run four rows starting at position 44.
+Both mixed producers run that same focal span alongside a peer
+starting at position 45.
+
+The [checkpoint-backed block-four and producer capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block4-projections.json)
+retained all four predecessor controls. For the focal token-45
+producer, the block-zero packed QKVZ and BA operands and outputs
+agree. At block two, packed projection inputs still agree and
+rank 1 changes one QKVZ word in both mixed placements. The BA
+outputs agree. For the verifier positions 46–49 at block four,
+the packed projection inputs match the frozen boundary and the
+live weight digests match the reconstructed checkpoint shards.
+Both mixed placements differ from solo by three rank-zero QKV
+words and five rank-one QKV words. Z is invariant. The later
+output GEMM receives unequal inputs and does not independently
+isolate an arithmetic defect. The QKV word corrections and a
+separate incoming-state check are the next causal discriminators.
+The first capture attempt failed at startup because a local
+observer import was missing on one branch. After correcting it,
+the retry passed the frozen controls. The original endpoint
+passed health and streaming on restoration, and the lease was released.
+Mixed raw logits remain unequal.

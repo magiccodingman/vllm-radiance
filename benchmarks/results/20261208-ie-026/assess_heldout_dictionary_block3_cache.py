@@ -165,6 +165,7 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                     step=step, slot=slot, rows=rows,
                     attention_positions_changed=[46 + i for i, (a, b) in enumerate(zip(first, actual, strict=True)) if a != b],
                     token45_writer_matches=[item["step"] for item in matches],
+                    token45_writer_rows=[item["record"]["row"] for item in matches],
                     frozen_predecessor_state_exact=previous["predecessor"]["ranks"][rank][len(causal_cases)][
                         "frozen_native_state_exact"
                     ],
@@ -235,27 +236,29 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                     "attn_hc3.up", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
                 )
                 observed = read(observer / f"dictionary-qsa3-writer-operands-rank-{rank}.json")
-                writers_by_step = {item["step"]: item["record"] for item in producer}
+                writers_by_location = {(item["step"], item["record"]["row"]): item["record"] for item in producer}
                 solo_steps = causal_cases[0]["token45_writer_matches"]
                 if len(solo_steps) != 1:
                     raise ValueError("token-45 producer trace requires one bound solo writer")
 
-                def writer_sites(step):
-                    row = str(writers_by_step[step]["row"])
+                def writer_sites(step, row):
+                    record = writers_by_location[step, row]
+                    row = str(row)
                     sites = {key: rows[row] for key, rows in observed[str(step)].items() if row in rows}
-                    if sites.get("qsa.raw-qkv") != writers_by_step[step]["qkv_sha256"] or "qsa.input" not in sites:
+                    if sites.get("qsa.raw-qkv") != record["qkv_sha256"] or "qsa.input" not in sites:
                         raise ValueError("token-45 upstream trace does not bind to the written QKV")
                     return sites
 
-                solo_sites = writer_sites(solo_steps[0])
+                solo_sites = writer_sites(solo_steps[0], causal_cases[0]["token45_writer_rows"][0])
                 for case, item in zip(causal_cases, proof, strict=True):
                     matches = case["token45_writer_matches"]
                     if len(matches) != 1:
                         raise ValueError("token-45 producer comparison requires one bound writer per arm")
-                    live_sites = writer_sites(matches[0])
+                    writer_row = case["token45_writer_rows"][0]
+                    live_sites = writer_sites(matches[0], writer_row)
                     if live_sites.keys() != solo_sites.keys():
                         raise ValueError("token-45 producer trace coverage changed")
-                    item.update(writer_step=matches[0], writer_sites=live_sites,
+                    item.update(writer_step=matches[0], writer_row=writer_row, writer_sites=live_sites,
                                 writer_differences=[site for site in ordered_sites
                                                     if live_sites.get(site) != solo_sites.get(site)])
                 output_controls[rank] = proof

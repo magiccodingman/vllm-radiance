@@ -61,7 +61,7 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                      if (observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json").is_file()}
             if not REQUIRED <= sites.keys() or (obs and sites.keys() != obs[0]["sites"].keys()):
                 raise ValueError("incomplete or geometry-dependent block-four observation")
-            obs.append(dict(step=step, slot=slot, rows=rows, writer_step=case["writer_step"],
+            obs.append(dict(step=step, slot=slot, rows=rows, writer_step=case["writer_step"], writer_row=case["writer_row"],
                             writer_differences=[site for site in PRODUCER_STAGES
                                                 if site in earlier and site in producer and earlier[site] != producer[site]],
                             writer_asymmetric_sites=sorted(earlier.keys() ^ producer.keys()),

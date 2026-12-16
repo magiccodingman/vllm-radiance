@@ -134,6 +134,65 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-projections"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    "layer2.input", "layer2.prior_block", "layer2.attention_input", "layer2.attention_result",'
+    edit(path, anchor, anchor + """
+    "gdn0.producer_qkvz_input", "gdn.producer_qkvz_input", "gdn.qkvz_stock", "gdn.ba_raw",
+    "gdn.qkv", "gdn.conv", "gdn.recurrent", "gdn.normalized", "gdn.out_local", "gdn.out_reduced",
+    "mlp_hc2.norm", "mlp_hc2.down_packed", "mlp_hc2.up", "layer2.mlp_input", "layer2.mlp_result",""")
+    anchor = "def drain_dictionary_token45_operands(root):"
+    edit(path, anchor, """_DICTIONARY_BLOCK4_FRAMES = {}
+
+
+def capture_dictionary_block4(kind, inputs, weight, output):
+    dimensions = {"qkvz": (2048, 6144), "out": (2048, 2048)}
+    _capture_dictionary_projection(kind, inputs, weight, output, dimensions[kind], _DICTIONARY_BLOCK4_FRAMES)
+
+
+""" + anchor)
+    anchor = '        drain_dictionary_token45_operands(root)'
+    edit(path, anchor, anchor + """
+        _drain_successor_projection_frames(
+            root, "heldout-block4", _DICTIONARY_BLOCK4_FRAMES,
+            {f"{kind}-{step:03}" for kind in ("qkvz", "out") for step in _DICTIONARY_PLACEMENTS},
+        )""")
+    anchor = "    report = {step: {site: {row: digest(value) for row, value in records} for site, records in stages.items()}"
+    edit(path, anchor, """    import torch
+
+    names = {"gdn0.producer_qkvz_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
+             "gdn.producer_qkvz_input", "gdn.qkvz_stock", "gdn.ba_raw"}
+    for step, stages in _DICTIONARY_TOKEN45_OPERANDS.items():
+        frames = {site: {row: tensor.cpu() for row, tensor in stages[site]}
+                  for site in names & stages.keys()}
+        if frames:
+            name = root / f"dictionary-token45-projections-rank-{rank}-step-{step:03}.pt"
+            with open(name, "xb", opener=_open_private_capture) as stream:
+                torch.save(frames, stream)
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for a, h, z, b in (
+        (16, "hidden_states", "projected_states_qkvz", "projected_states_ba"),
+        (12, "qkvz_in", "mixed_qkvz", "ba"),
+    ):
+        indent = " " * a
+        anchor = f'{indent}observe_target_layer("gdn0.qkvz_raw", {z})'
+        edit(path, anchor, f'{indent}observe_target_layer("gdn0.producer_qkvz_input", {h})\n' + anchor)
+        anchor = f'{indent}capture_dictionary_gdn2_qkvz({h}, self.in_proj_qkvz.weight, {z})'
+        edit(path, anchor, f"{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n"
+             f'{indent}observe_target_layer("gdn.producer_qkvz_input", {h})\n'
+             f'{indent}observe_target_layer("gdn.ba_raw", {b})\n' + anchor)
+        anchor = f'{indent}observe_target_layer("gdn4.qkvz_raw", {z})'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block4
+
+{indent}capture_dictionary_block4("qkvz", {h}, self.in_proj_qkvz.weight, {z})""")
+    anchor = '            observe_target_layer("gdn4.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block4
+
+            observe_target_layer("gdn4.out_input", input_parallel)
+            capture_dictionary_block4("out", input_parallel, self.weight, output_parallel)""")
 elif sys.argv[3:] == ["--dictionary-block-four-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"attn_hc3.", "mlp_hc3.", "qsa."))',
