@@ -169,6 +169,25 @@ class ResidentPanelTest(unittest.TestCase):
             read(root, 7, 0, 54, new_hash)
         self.assertEqual(read(root, 3, 0, 54, old_hash), old_payload)
 
+    def test_successor_block_nine_taps_skip_predecessor_capture_budget(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        (directory / "target-layer-enabled").touch()
+        (directory / "target-verifier-successor-layer9").touch()
+        module._ACTIVE_PACKET = {}
+        sites = ("layer9.attention_input", "gdn9.qkv", "successor.layer9.moe.routed")
+
+        with patch.object(module, "_snapshot_target_layer") as snapshot:
+            for site in sites:
+                module.observe_target_layer(site, None)
+            snapshot.assert_not_called()
+            module._ACTIVE_PACKET = None
+            module._SUCCESSOR_PACKET = {"successor_slot": 0}
+            for site in sites:
+                module.observe_target_layer(site, None)
+            self.assertEqual(tuple(call.args[0] for call in snapshot.call_args_list), sites)
+
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace
 

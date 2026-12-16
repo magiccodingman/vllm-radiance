@@ -1,4 +1,4 @@
-"""Locate a successor GDN frontier or QSA frontier against frozen replay."""
+"""Locate a successor GDN or QSA frontier against frozen replay."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attention="gdn"):
+def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attention="gdn", *, required_sites=()):
     last_exit = layer if last_exit is None else last_exit
     if not 0 <= layer <= last_exit:
         raise ValueError("invalid frontier exit range")
@@ -24,6 +24,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attent
     )
     expected = {f"{attention}{layer}.{name}" for name in stages}
     expected |= {f"layer{layer}.{name}" for name in ("attention_input", "attention_result", "mlp_input", "mlp_result")}
+    expected.update(required_sites)
     for rank in (0, 1):
         arms, lineages, verifiers = [], [], []
         for run, control, step in ((solo, frozen_solo, 5), (mixed, frozen_mixed, 8)):
@@ -92,5 +93,6 @@ if __name__ == "__main__":
     parser.add_argument("--layer", type=int, required=True)
     parser.add_argument("--last-exit", type=int)
     parser.add_argument("--attention", choices=("gdn", "qsa"), default="gdn")
+    parser.add_argument("--require-site", action="append", default=[])
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, args.layer, args.last_exit, args.attention), indent=2))

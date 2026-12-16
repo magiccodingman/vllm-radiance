@@ -1241,6 +1241,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    if _SUCCESSOR_PACKET is None and site.startswith(("layer9.", "gdn9.")):
+        return
     if _SUCCESSOR_PACKET is not None:
         exits = site in _SUCCESSOR_EXIT_SITES[:_successor_exit_limit(root)]
         attention = (site in {"successor.layer0.attention_input", "successor.layer0.attention_result"}

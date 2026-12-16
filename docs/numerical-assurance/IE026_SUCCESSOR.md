@@ -438,3 +438,16 @@ descriptor-level mechanism. A live batch-compatible candidate still
 requires held-out placements, independent fidelity checks, measured
 cost and end-to-end score qualification. Full raw logits remain
 unequal on the captured successor packet.
+
+The [sixteen-exit replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-exits16.json)
+preserved all earlier observations, the sealed QKV causal receipts and
+the frozen raw logits in each arm. The first differing decoder exit is
+block 9 at position 53 on both ranks, with differences at every row by
+block 10. Block 9 uses GDN in the pinned checkpoint.
+
+In the first block-nine stage, the new GDN and decoder taps were
+eligible during the predecessor panel. The existing 16 MiB shared
+capture guard stopped that wave, and endpoint restoration passed.
+The corrected observer confines these taps to the authenticated
+successor mode. The resident CPU test verifies that neither the new
+GDN nor Decoder/MoE sites consume predecessor capture budget.
