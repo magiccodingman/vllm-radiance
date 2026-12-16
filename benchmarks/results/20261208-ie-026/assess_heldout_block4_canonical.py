@@ -204,7 +204,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
         state_observer = state_control / "panel-1/observer"
         state_placements, _ = assessed_placements(state_observer)
     if applied and state_placements is None:
-        raise ValueError("block-five canonical application requires its independent state control")
+        raise ValueError(f"{family} canonical application requires its independent state control")
     for rank in (0, 1):
         weights = dict(qkvz=checkpoint_weight(checkpoint, rank, layer),
                        out=out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj"))
@@ -216,7 +216,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
         for index, ((step, slot, rows), case) in enumerate(zip(placements, ranks[rank], strict=True)):
             state = read(observer / f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json")
             if (state["rank"], state["step"], state["slot"]) != (rank, step, slot):
-                raise ValueError("block-five reader receipt does not match the sealed placement")
+                raise ValueError(f"{family} reader receipt does not match the sealed placement")
             unchanged_state = None
             if state_placements is not None:
                 before_step, before_slot, before_rows = state_placements[index]
@@ -244,17 +244,17 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
                     tested = exact if applied else stock
                     for site, part in ((f"gdn{layer}.qkv", tested[:, :4096]), (f"gdn{layer}.z", tested[:, 4096:])):
                         if [sha(row) for row in part] != fingerprint(observer, rank, step, slot, site):
-                            raise ValueError("block-five packed projection differs from its native split")
+                            raise ValueError(f"{family} packed projection differs from its native split")
                     if canonical is None:
                         canonical = exact
                     if sha(exact) != sha(canonical) or sha(inputs) != sha(base["input"]):
-                        raise ValueError("block-five canonical matrix requires identical activation inputs")
+                        raise ValueError(f"{family} canonical matrix requires identical activation inputs")
                     canonical_arms.append(dict(slot=slot, rows=rows, stock_sha256=sha(stock)))
                     if applied:
                         receipt = read(observer / f"dictionary-gdn{layer}-qkvz-apply-rank-{rank}-step-{step:03}.json")
                         if receipt != dict(rank=rank, step=step, slot=slot, rows=rows,
                                            canonical_sha256=sha(exact), stock_sha256=sha(stock), peers_exact=True):
-                            raise ValueError("block-five canonical application differs from the reference")
+                            raise ValueError(f"{family} canonical application differs from the reference")
                 projections[kind] = dict(
                     input_sha256=sha(inputs), stock_sha256=sha(stock), canonical_sha256=sha(exact),
                     weight_sha256=checks[kind],
@@ -282,7 +282,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
                     stream.write(payload)
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None):
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -342,7 +342,8 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
     if block6_frontier:
         if checkpoint is None:
             raise ValueError("block-six frontier requires the pinned checkpoint")
-        grade_gdn_frontier(observer, placements, checkpoint, results, block6_plan, layer=6)
+        grade_gdn_frontier(observer, placements, checkpoint, results, block6_plan,
+                           block6_applied, block6_state_control, layer=6)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -361,5 +362,7 @@ if __name__ == "__main__":
     parser.add_argument("--block5-state-control", type=Path)
     parser.add_argument("--block6-frontier", action="store_true")
     parser.add_argument("--block6-plan", type=Path)
+    parser.add_argument("--block6-applied", action="store_true")
+    parser.add_argument("--block6-state-control", type=Path)
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

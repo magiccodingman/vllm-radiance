@@ -134,6 +134,47 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-canonical":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"block6-qkvz-rank{rank}"
+        manifest, raw = (plan / f"{prefix}.manifest").read_bytes(), (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 6144 * 2:
+            raise ValueError("block-six canonical payload outside guard")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"block5-qkvz-rank1.seal"}:',
+         '"block5-qkvz-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def apply_dictionary_gdn5_qkvz(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = (block.replace("def apply_dictionary_gdn5_qkvz(inputs, weight, stock):",
+                             "def apply_dictionary_gdn5_qkvz(inputs, weight, stock, *, layer=5):")
+               .replace('f"block5-qkvz-rank{rank}"', 'f"block{layer}-qkvz-rank{rank}"')
+               .replace('f"dictionary-gdn5-qkvz-apply-rank-{rank}', 'f"dictionary-gdn{layer}-qkvz-apply-rank-{rank}')
+               .replace('    weight_key = (', '    key = (layer, rank)\n    weight_key = (')
+               .replace('if rank not in _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT',
+                        'if key not in _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT')
+               .replace('_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT[rank]',
+                        '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT[key]'))
+    edit(path, block, updated)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 16),
+                                   ("qkvz_in", "mixed_qkvz", " " * 12)):
+        anchor = f'{indent}capture_dictionary_block6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output})'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+{indent}{output} = apply_dictionary_gdn5_qkvz({inputs}, self.in_proj_qkvz.weight, {output}, layer=6)""")
 elif sys.argv[3:] == ["--dictionary-block-six-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_block5(kind, inputs, weight, output):"

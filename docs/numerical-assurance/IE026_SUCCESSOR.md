@@ -1816,3 +1816,35 @@ block-five observation that different state was silent under
 canonical projection has not yet been established for block six.
 Strict logits remain unequal. Observer-off controls, restoration,
 and lease release passed.
+
+The targeted upstream check found a reusable control in
+[vLLM ROCm batch invariance](https://github.com/vllm-project/vllm/pull/52231),
+merged at `e0317b28ce3ba4c9bd2ff69d885e3f34688a6d71`. The
+upstream suite documents Instinct qualification; it does not
+establish gfx1201 GDN QKVZ or MXFP4 serving parity. The
+[ROCm linear dispatch](https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/layers/utils.py)
+routes opted-in BF16 linear operations to an invariant implementation.
+That route is a candidate for isolated authenticated descriptor
+comparisons with both the independent arithmetic reference and
+the frozen stock arms. A global mode change would also alter
+unrelated dispatch and would confound this experiment.
+[AITER deterministic unified-attention decode](https://github.com/ROCm/aiter/pull/6876),
+merged at `8d9dd98e97f5e0ceaf0b122c279ca2fcf5db4ead`, addresses a
+different operation than the current GDN packed projection.
+This source check did not change any installed component or
+production setting.
+
+The [block-six projection-only intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-canonical.json)
+uses the same authenticated descriptor-scoped application as
+block five, with independent weight identity for each layer
+and rank. It restores all effective QKV and Z words. Unlike
+block five, the residual block-six mismatch persists with
+canonical inputs and unchanged incoming state. Convolution
+differs on both ranks at 46–48 and recurrence at 46–49 in
+both mixed placements. This falsifies a projection-only
+explanation for this block. A native shadow replay must
+separate the consumed convolution history from the incoming
+recurrent state and compare both interventions independently
+before attributing the residual to a specific state producer.
+The block-five exit remains exact; block-six exit and full
+raw-logit parity are still open.
