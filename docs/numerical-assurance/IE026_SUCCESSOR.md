@@ -702,3 +702,19 @@ reach the block exit at position 47. The local output projection
 also differs at positions with matching projection inputs, so QKV
 correction alone cannot establish output-projection invariance.
 The captured full verifier comparison matched the earlier stock trace.
+
+The [live prepared QKV replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-candidate.json)
+computed all four focal rows against their independent certificate in
+both solo runs and both genuine mixed placements. It retained every
+peer row. Matching by authenticated history and positions allowed
+the second mixed packet to move from stock step 10 to candidate step 12.
+The correction cleared all measured reduced block-7 boundaries and
+made block 7 exact across placements. The local output projection still
+differed, while its reduced result matched. Block 8 became the first
+unequal exit at positions 45 and 46, and mixed raw logits still differed.
+The sampled tensor hashes varied even between the two exact solo logit
+runs. The meaningful accepted-token fingerprints and counts matched
+on all four selected packets. Warm prepared-device timing was
+0.108–0.116 ms per rank, with cold first calls about 16.7 ms.
+This timing excludes plan construction and is not serving throughput.
+Both observer-off wires and the restored endpoint stream passed.

@@ -43,16 +43,17 @@ def capture(observer, rank, step, slot, rows, weight_hash):
 
 def boundaries(observer, rank, step, slot):
     sites = {}
-    for path in observer.glob(f"heldout-*-rank-{rank}-step-{step:03}.json"):
-        receipt = read(path)
-        site = receipt["site"]
-        if not site.startswith(("qsa7.", "layer7.", "successor.layer7.", "exit.06.", "exit.07.")):
-            continue
-        if (receipt["rank"], receipt["step"], receipt["slot"], len(receipt["sha256"])) != (
-            rank, step, slot, 4
-        ):
-            raise ValueError(f"invalid held-out boundary at {site}")
-        sites[site] = receipt["sha256"]
+    for prefix in ("qsa7.", "layer7.", "successor.layer7.", "exit.06.", "exit.07."):
+        for path in observer.glob(f"heldout-{prefix}*-rank-{rank}-step-{step:03}.json"):
+            receipt = read(path)
+            site = path.name.removeprefix("heldout-").split("-rank-")[0]
+            if receipt["site"] != site:
+                raise ValueError("held-out boundary receipt does not match its filename")
+            if (receipt["rank"], receipt["step"], receipt["slot"], len(receipt["sha256"])) != (
+                rank, step, slot, 4
+            ):
+                raise ValueError(f"invalid held-out boundary at {site}")
+            sites[site] = receipt["sha256"]
     required = {"exit.06.block", "exit.06.residual", "exit.06.injection", "layer7.attention_input",
                 "qsa7.input", "qsa7.raw-qkv", "qsa7.attention-result", "qsa7.projection-output",
                 "layer7.attention_result", "layer7.mlp_input", "exit.07.block"}
