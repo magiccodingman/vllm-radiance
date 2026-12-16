@@ -7805,3 +7805,19 @@ for this projection.
 [AITER selector](https://github.com/ROCm/aiter/blob/main/aiter/tuned_gemm.py)
 · [Triton release notes](https://github.com/triton-lang/triton/releases)
 · [Qwen4](https://github.com/QwenLM/Qwen4)
+
+### Layer-35 output projection did not drive the block-36 divergence
+
+The [QKV plus output causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-output-causal-pair.json)
+authenticated the canonical output reference and stock peers on both
+ranks in each arm. The reduced projection became exact across arms.
+The correction changed mixed row 3 and preserved the solo reduced
+output. In each arm, all measured block exits from 34 through 39
+and the raw verifier logits are byte-identical to that arm's QKV-only
+run. Block 36 still differs across arms. This excludes the measured
+layer-35 output difference as a cause of that block-36 result on
+this packet. The next batched trace should align native layer-36
+entry, GDN input/QKVZ, convolution and recurrent state, and MLP
+boundaries, before selecting a further intervention. Both arms
+drained, restored the original experimental stream and released the
+lease before independent CPU grading.
