@@ -2046,13 +2046,25 @@ def capture_successor_shared3(inputs, weight, output, *, kind):
 
 
 def substitute_successor_shared3_gate_up(inputs, weight, output):
-    """Replay the rank-zero certified shared gate/up row at query position 53."""
+    return _substitute_successor_rank0_row(
+        inputs, weight, output, "shared3", 3, "gate-up", _SUCCESSOR_SHARED_FRAMES, 512,
+    )
+
+
+def substitute_successor_gdn4_out(inputs, weight, output):
+    return _substitute_successor_rank0_row(
+        inputs, weight, output, "gdn4", 4, "out", _SUCCESSOR_GDN4_FRAMES, 2048,
+    )
+
+
+def _substitute_successor_rank0_row(inputs, weight, output, family, layer, kind, frames, width):
+    """Replay only the certified rank-zero mixed row at query position 53."""
     packet = _SUCCESSOR_PACKET
     directory = _observer_directory()
     if packet is None or not directory or packet["rank"] != 0:
         return output
     root = Path(directory)
-    seal = root / "target-verifier-successor-shared3-intervention"
+    seal = root / f"target-verifier-successor-{family}-intervention"
     if not seal.is_file():
         return output
     import torch
@@ -2060,35 +2072,35 @@ def substitute_successor_shared3_gate_up(inputs, weight, output):
     def digest(tensor):
         return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
-    if "gate-up" not in _SUCCESSOR_SHARED_FRAMES:
-        raise ValueError("shared gate/up intervention requires a live stock capture")
-    meta, _, _, loaded = _SUCCESSOR_SHARED_FRAMES["gate-up"]
+    if kind not in frames:
+        raise ValueError(f"successor {family} {kind} intervention requires a live stock capture")
+    meta, _, _, loaded = frames[kind]
     step = packet["step"]
     if ((meta["rank"], meta["step"], meta["rows"], meta["focal_start"]) != (0, step, 8, 4)
             or packet["successor_slot"] != 1 or loaded.data_ptr() != weight.data_ptr()
             or _PACKET_ARENA[step, 1, 4:8].cpu().tolist() != [53, 54, 55, 56]):
-        raise ValueError("shared gate/up intervention lost its original placement")
-    receipt = (root / "successor-shared3-reference.seal").read_bytes()
+        raise ValueError(f"successor {family} {kind} intervention lost its original placement")
+    receipt = (root / f"successor-{family}-reference.seal").read_bytes()
     if len(receipt) > 16384 or hashlib.sha256(receipt).hexdigest() != seal.read_text().strip():
-        raise ValueError("shared gate/up reference receipt failed authentication")
+        raise ValueError(f"successor {family} {kind} reference receipt failed authentication")
     plan = json.loads(receipt)
-    cell, = [x for x in plan["cells"] if x["rank"] == 0 and x["kind"] == "gate-up"]
-    row, = [x for x in cell["matched_input_evidence"] if x["stock_solo_vs_mixed"]]
-    if (plan["layer"] != 3 or row["position"] != 53 or row["stock_solo_vs_mixed"] != 1
+    cell, = [x for x in plan["cells"] if x["rank"] == 0 and x.get("kind", kind) == kind]
+    row, = [x for x in cell["matched_input_evidence"] if x["position"] == 53 and x["stock_solo_vs_mixed"]]
+    if (plan["layer"] != layer or row["position"] != 53 or row["stock_solo_vs_mixed"] != 1
             or row["exact_vs_solo"] or cell["weight_sha256"] != digest(weight)
             or digest(inputs[4]) != row["input_sha256"]
             or digest(output[4]) != row["mixed_stock_sha256"]):
-        raise ValueError("shared gate/up intervention left the certified witness")
-    payload = (root / "shared3-gate-up-rank0-position53.raw").read_bytes()
+        raise ValueError(f"successor {family} {kind} intervention left the certified witness")
+    payload = (root / f"{family}-{kind}-rank0-position53.raw").read_bytes()
     sha = row["canonical_sha256"]
-    if len(payload) != 1024 or hashlib.sha256(payload).hexdigest() != sha:
-        raise ValueError("shared gate/up row payload failed authentication")
+    if len(payload) != 2 * width or hashlib.sha256(payload).hexdigest() != sha:
+        raise ValueError(f"successor {family} {kind} row payload failed authentication")
     candidate = output.clone()
     candidate[4].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
     if (digest(candidate[4]) != sha or not torch.equal(candidate[:4], output[:4])
             or not torch.equal(candidate[5:], output[5:])):
-        raise ValueError("shared gate/up substitution changed an out-of-scope row")
-    with (root / "successor-shared3-intervention-rank-0.json").open("x") as stream:
+        raise ValueError(f"successor {family} {kind} substitution changed an out-of-scope row")
+    with (root / f"successor-{family}-intervention-rank-0.json").open("x") as stream:
         json.dump({"rank": 0, "step": step, "position": 53,
                    "canonical_sha256": sha, "other_rows_exact": True}, stream)
     return candidate
