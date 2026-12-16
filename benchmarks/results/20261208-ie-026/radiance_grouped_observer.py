@@ -147,6 +147,7 @@ _PACKET_ARENA = None
 _PACKET_DRAINED = False
 _ACTIVE_PACKET = None
 _SUCCESSOR_PACKET = None
+_SUCCESSOR_EXIT_SITES = frozenset(f"exit.{layer:02d}.block" for layer in range(4))
 _STATE_ARENA = None
 _STATE_ENTRIES = []
 _GDN_ENTRY_LIMIT = 8
@@ -1199,7 +1200,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     root = Path(directory)
     if _SUCCESSOR_PACKET is not None:
         if ((root / "target-verifier-successor-exits").is_file()
-                and site in {"exit.0.block", "exit.1.block", "exit.2.block", "exit.3.block"}):
+                and site in _SUCCESSOR_EXIT_SITES):
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)

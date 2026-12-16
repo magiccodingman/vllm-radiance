@@ -81,8 +81,8 @@ class ResidentPanelTest(unittest.TestCase):
         with patch.object(module, "_snapshot_target_layer") as snapshot:
             module.observe_target_layer("gdn1.qkv", None)
             snapshot.assert_not_called()
-            module.observe_target_layer("exit.0.block", None)
-            snapshot.assert_called_once_with("exit.0.block", None, module._SUCCESSOR_PACKET, 1,
+            module.observe_target_layer("exit.00.block", None)
+            snapshot.assert_called_once_with("exit.00.block", None, module._SUCCESSOR_PACKET, 1,
                                              owner_override=None, prepared_norm=False)
         self.assertIsNone(module._ACTIVE_PACKET)
 
