@@ -67,6 +67,25 @@ class ResidentPanelTest(unittest.TestCase):
         self.assertIsNone(select(previous, dict(following, owners=["peer", "other"])))
         self.assertEqual(select(previous, dict(following, computed_tokens_host=[56, 72])), 0)
 
+    def test_successor_exit_scope_is_opt_in_and_leaves_corrections_inactive(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        module._SUCCESSOR_PACKET = {"successor_slot": 1}
+        self.assertFalse(module.captures_decoder_exit(0))
+        (directory / "target-layer-enabled").touch()
+        (directory / "target-verifier-successor-exits").touch()
+        self.assertTrue(module.captures_decoder_exit(0))
+        self.assertTrue(module.captures_decoder_exit(3))
+        self.assertFalse(module.captures_decoder_exit(4))
+        with patch.object(module, "_snapshot_target_layer") as snapshot:
+            module.observe_target_layer("gdn1.qkv", None)
+            snapshot.assert_not_called()
+            module.observe_target_layer("exit.0.block", None)
+            snapshot.assert_called_once_with("exit.0.block", None, module._SUCCESSOR_PACKET, 1,
+                                             owner_override=None, prepared_norm=False)
+        self.assertIsNone(module._ACTIVE_PACKET)
+
     def test_two_workers_rotate_and_clear_all_panel_state(self):
         first = self.publish(1)
         for rank, module in enumerate(self.workers):

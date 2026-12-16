@@ -1197,6 +1197,13 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
         return
     root = Path(directory)
+    if _SUCCESSOR_PACKET is not None:
+        if ((root / "target-verifier-successor-exits").is_file()
+                and site in {"exit.0.block", "exit.1.block", "exit.2.block", "exit.3.block"}):
+            packet = _SUCCESSOR_PACKET
+            _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
+                                   owner_override=owner_override, prepared_norm=False)
+        return
     followup = (root / "target-decoder-followup").is_file()
     late_exit_sweep = (root / "target-checkpoint53-late-exits").is_file()
     if late_exit_sweep and not (site.startswith("exit.") and site.endswith(".block")):
@@ -1400,6 +1407,12 @@ def observe_target_layer(site, tensor, *, owner_override=None):
     if len(focus) != 1 or packet["graph_mode"] != "NONE":
         raise ValueError("target layer observer requires one eager focal owner")
     slot, = focus
+    _snapshot_target_layer(site, tensor, packet, slot, owner_override=owner_override,
+                           prepared_norm=prepared_norm)
+
+
+def _snapshot_target_layer(site, tensor, packet, slot, *, owner_override, prepared_norm):
+    global _TARGET_LAYER_BYTES
     start, stop = packet["query_starts"][slot:slot + 2]
     expected_rows = packet["real_rows"] if owner_override is None else 4
     if (stop - start != 4 or tensor.ndim < 2
@@ -2338,6 +2351,9 @@ def captures_final_mixer_boundary():
 
 def captures_decoder_exit(layer):
     directory = _observer_directory()
+    if _SUCCESSOR_PACKET is not None:
+        return bool(directory and 0 <= layer <= 3
+                    and (Path(directory) / "target-verifier-successor-exits").is_file())
     if directory and (Path(directory) / "target-decoder-followup").is_file():
         root = Path(directory)
         early = (root / "target-decoder-followup-early").is_file()
