@@ -68,7 +68,9 @@ for rank in range(2):
         if args.gdn_entry:
             previous_trace = read(control, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
             baseline_sites = exit_sites | (attention_sites if args.hyperconnection else set())
-            if {site: trace["sites"][site] for site in baseline_sites} != previous_trace["sites"]:
+            if (not baseline_sites.issubset(previous_trace["sites"])
+                    or any(trace["sites"].get(site) != hashes
+                           for site, hashes in previous_trace["sites"].items())):
                 raise ValueError("GDN entry observer changed the decoder exit fingerprints")
             entry = read(trial, f"panel-3/observer/gdn-rank-{rank}-step-{step:03}.json")
             packet = read(trial, packet_name)
