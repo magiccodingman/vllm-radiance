@@ -8,7 +8,7 @@ from assess_successor_gdn_staged_holdout import verify_controls
 from assess_verifier_successor_hc_causal import compare, read
 
 
-def assess(solo, mixed, original_solo, original_mixed, frozen_solo, frozen_mixed):
+def assess(solo, mixed, original_solo, original_mixed, frozen_solo, frozen_mixed, *, live=False):
     arms = (("solo", solo, original_solo, frozen_solo, 5), ("mixed", mixed, original_mixed, frozen_mixed, 8))
     reference = read(original_mixed / "reference", "vocabulary-independent.json")
     restore = {name: read(root, "restored-stream.json") for name, root, *_ in arms}
@@ -31,10 +31,21 @@ def assess(solo, mixed, original_solo, original_mixed, frozen_solo, frozen_mixed
                 if old.read_bytes() != (p / old.name).read_bytes():
                     raise ValueError("an earlier intervention changed")
             receipt = read(p, f"successor-vocabulary-intervention-rank-{rank}.json")
+            metrics = receipt.pop("live_projection", None)
+            if live:
+                if (not metrics or metrics.get("max_tile_columns") != 6144
+                        or not 0 < metrics.get("max_declared_tile_workspace_bytes", 0) <= 64 * 1024**2
+                        or not metrics.get("project_and_copy_gpu_ms", 0) > 0
+                        or not metrics.get("project_and_copy_wall_ms", 0) > 0):
+                    raise ValueError("the staged vocabulary route did not report its bounded live execution")
+            elif metrics is not None:
+                raise ValueError("unexpected live vocabulary execution in sealed-row diagnostic")
             if receipt != {"rank": rank, "step": step, "placement": name,
                            "reference_sha256": reference["ranks"][str(rank)]["reference_sha256"],
                            "peer_logits_exact": True}:
                 raise ValueError("vocabulary reference or peer logits failed authentication")
+            if live:
+                receipt["live_projection"] = metrics
             records[name] = (before, after, receipt)
         a, b = (records[name][1] for name in ("solo", "mixed"))
         ranks[rank] = {
@@ -58,5 +69,6 @@ if __name__ == "__main__":
     names = ("solo", "mixed", "original_solo", "original_mixed", "frozen_solo", "frozen_mixed")
     for name in names:
         parser.add_argument(name, type=Path)
+    parser.add_argument("--live", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(*(getattr(args, name) for name in names)), indent=2))
+    print(json.dumps(assess(*(getattr(args, name) for name in names), live=args.live), indent=2))
