@@ -7838,3 +7838,21 @@ until their inputs can be matched. The next one-factor intervention
 is the certified layer-36 packed projection with the verified
 incoming states held fixed. Both trace arms restored streaming and
 released the lease before CPU grading.
+
+### Layer-36 prepared QKVZ moved the first unequal exit to 37
+
+The [drained causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn36-prepared-pair.json)
+authenticated the same layer-36 input, incoming state, checkpoint
+weights and unmodified stock peers. Certified focal QKVZ made
+convolution, recurrence and normalized rows exact across the two
+arms. Residual differences in the stock output projection did not
+prevent exact layer-36 block output. The first unequal block exit
+moved to layer 37. Raw verifier logits remain unequal.
+
+Layer-37 carried residual differs, while its observed attention input
+matches. The independently graded packed projection is another
+same-operand stock divergence. Layer 38 still has unequal attention
+inputs. The next layer-37 candidate must preserve the distinction
+between the carried residual difference and this independent packed
+projection discrepancy. Both arms restored the experimental stream
+and released their leases before grading.
