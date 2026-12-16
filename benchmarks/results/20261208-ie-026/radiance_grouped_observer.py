@@ -1970,18 +1970,27 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
 
 
 _SUCCESSOR_QSA3_FRAMES = {}
+_SUCCESSOR_GDN4_FRAMES = {}
 
 
 def capture_successor_qsa3(inputs, weight, output, *, kind):
+    _capture_successor_dense(inputs, weight, output, kind, {"qkv": 4608, "out": 2048}[kind],
+                             "qsa3", _SUCCESSOR_QSA3_FRAMES)
+
+
+def capture_successor_gdn4_out(inputs, weight, output):
+    _capture_successor_dense(inputs, weight, output, "out", 2048, "gdn4", _SUCCESSOR_GDN4_FRAMES)
+
+
+def _capture_successor_dense(inputs, weight, output, kind, output_width, family, frames):
     global _PROJECTION_REFERENCE_BYTES
     packet = _SUCCESSOR_PACKET
     directory = _observer_directory()
     if (packet is None or not directory
-            or not (Path(directory) / "target-verifier-successor-qsa3-packed").is_file()):
+            or not (Path(directory) / f"target-verifier-successor-{family}-packed").is_file()):
         return
     import torch
 
-    output_width = {"qkv": 4608, "out": 2048}[kind]
     slot = packet["successor_slot"]
     start, stop = packet["query_starts"][slot:slot + 2]
     rows = packet["real_rows"]
@@ -1989,14 +1998,14 @@ def capture_successor_qsa3(inputs, weight, output, *, kind):
             or stop - start != 4 or inputs.shape != (rows, 2048)
             or weight.shape != (output_width, 2048) or output.shape != (rows, output_width)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device
-                   for t in (inputs, weight, output)) or kind in _SUCCESSOR_QSA3_FRAMES):
-        raise ValueError("unexpected successor layer-three QSA descriptor")
+                   for t in (inputs, weight, output)) or kind in frames):
+        raise ValueError(f"unexpected successor {family} descriptor")
     activation, stock = inputs[start:stop], output[start:stop]
     size = sum(t.numel() * t.element_size() for t in (activation, stock))
     if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
-        raise ValueError("successor layer-three QSA exceeds the shared panel budget")
+        raise ValueError(f"successor {family} exceeds the shared panel budget")
     _PROJECTION_REFERENCE_BYTES += size
-    _SUCCESSOR_QSA3_FRAMES[kind] = (dict(rank=packet["rank"], step=packet["step"], rows=rows,
+    frames[kind] = (dict(rank=packet["rank"], step=packet["step"], rows=rows,
                                   focal_start=start, owner=packet["owners"][slot]),
                              activation.detach().clone(), stock.detach().clone(), weight.detach())
 
@@ -2149,6 +2158,8 @@ def substitute_successor_qsa3_qkv(inputs, weight, output):
 def _drain_successor_qsa3(root):
     if (root / "target-verifier-successor-qsa3-packed").is_file():
         _drain_successor_projection_frames(root, "qsa3", _SUCCESSOR_QSA3_FRAMES, {"qkv", "out"})
+    if (root / "target-verifier-successor-gdn4-packed").is_file():
+        _drain_successor_projection_frames(root, "gdn4", _SUCCESSOR_GDN4_FRAMES, {"out"})
     if (root / "target-verifier-successor-shared3").is_file():
         _drain_successor_projection_frames(root, "shared3", _SUCCESSOR_SHARED_FRAMES, {"gate-up", "down", "gate"})
 
@@ -2767,7 +2778,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",

@@ -1,0 +1,9 @@
+--- a/linear.py
++++ b/linear.py
+@@ -2185,2 +2185,6 @@
+             observe_target_layer("gdn4.out_local", output_parallel)
++            if bias_ is None and self.bias is None:
++                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_gdn4_out
++
++                capture_successor_gdn4_out(input_parallel, self.weight, output_parallel)
+             from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_target_projection
