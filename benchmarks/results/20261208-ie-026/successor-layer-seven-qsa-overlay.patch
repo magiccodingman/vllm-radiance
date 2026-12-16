@@ -1,0 +1,13 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -664,6 +664,10 @@
+                 observe_target_layer("successor.layer3.carried_injection", prev_injection)
+         if self.layer_idx == 7:
+             observe_target_layer("layer7.input", hidden_states)
++            if prev_block_output is not None:
++                observe_target_layer("successor.layer7.carried_block", prev_block_output)
++            if prev_injection is not None:
++                observe_target_layer("successor.layer7.carried_injection", prev_injection)
+         if self.layer_idx == 4:
+             observe_target_layer("layer4.input", hidden_states)
+             if prev_block_output is not None:

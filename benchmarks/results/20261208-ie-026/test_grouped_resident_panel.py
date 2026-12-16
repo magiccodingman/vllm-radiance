@@ -130,6 +130,25 @@ class ResidentPanelTest(unittest.TestCase):
         self.assertTrue(module.captures_decoder_exit(39))
         self.assertFalse(module.captures_decoder_exit(40))
 
+    def test_successor_qsa_seven_trace_keeps_only_layer_seven_and_declared_exits(self):
+        module = self.workers[0]
+        directory = self.publish(1)
+        module._activate_resident_panel("NONE", 0)
+        (directory / "target-layer-enabled").touch()
+        (directory / "target-verifier-successor-exits").touch()
+        (directory / "target-verifier-successor-layer7").touch()
+        (directory / "target-verifier-successor-exit-sweep").write_text("8\n")
+        module._SUCCESSOR_PACKET = {"successor_slot": 1}
+
+        with patch.object(module, "_snapshot_target_layer") as snapshot:
+            for site in ("gdn5.qkv", "qsa11.raw-qkv", "exit.08.block"):
+                module.observe_target_layer(site, None)
+            snapshot.assert_not_called()
+            for site in ("qsa7.raw-qkv", "successor.layer7.carried_block", "exit.07.block"):
+                module.observe_target_layer(site, None)
+            self.assertEqual([call.args[0] for call in snapshot.call_args_list],
+                             ["qsa7.raw-qkv", "successor.layer7.carried_block", "exit.07.block"])
+
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace
 
