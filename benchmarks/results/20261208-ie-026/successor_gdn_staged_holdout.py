@@ -1,0 +1,77 @@
+"""Certify and substitute only the four authenticated successor projection rows."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+WIDTHS = {"qkvz": 6144, "out": 2048}
+LAYERS = (17, 18)
+MAX_WORKSPACE = 64 * 1024**2
+
+
+def digest(tensor):
+    data = tensor.detach().cpu().contiguous().view(torch.uint8)
+    return hashlib.sha256(data.numpy()).hexdigest()
+
+
+def read_manifest(root, seal):
+    payload = (root / "successor-gdn-staged-weights.json").read_bytes()
+    if len(payload) > 2048 or hashlib.sha256(payload).hexdigest() != seal.read_text().strip():
+        raise ValueError("staged holdout weight manifest did not authenticate")
+    return json.loads(payload)
+
+
+def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
+    seal = root / "target-verifier-successor-gdn-staged-holdout"
+    if not seal.is_file():
+        return stock
+    rank, step, slot = packet["rank"], packet["step"], packet["successor_slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    placement = {(4, 0, 5): "solo", (8, 4, 8): "mixed"}.get((rows, start, step))
+    width = WIDTHS[kind]
+    if (layer not in LAYERS or rank not in (0, 1) or placement is None
+            or packet["graph_mode"] != "NONE" or stop - start != 4 or positions != [53, 54, 55, 56]
+            or tuple(inputs.shape) != (rows, 2048) or tuple(weight.shape) != (width, 2048)
+            or tuple(stock.shape) != (rows, width)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, stock))
+            or not weight.is_contiguous()):
+        raise ValueError("unsupported staged GDN holdout geometry")
+    identity = digest(weight)
+    if identity != read_manifest(root, seal)[str(layer)][kind][str(rank)]:
+        raise ValueError("staged GDN holdout checkpoint weight mismatch")
+
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    descriptor = Descriptor(CertifiedArithmetic.STAGED, width, 2048, fallback_capacity=4 * width // 8)
+    workspace = descriptor.workspace_bytes(4)
+    if workspace > MAX_WORKSPACE:
+        raise ValueError("staged GDN holdout exceeds the per-site workspace cap")
+    focal = inputs[start:stop].contiguous()
+    plan = PreparedProjection(descriptor, weight, 4)
+    start_event = torch.cuda.Event(enable_timing=True)
+    stop_event = torch.cuda.Event(enable_timing=True)
+    start_event.record()
+    exact = plan.run(focal)
+    stop_event.record()
+    if not torch.isfinite(exact).all().item():
+        raise ValueError("staged GDN holdout could not certify a focal output")
+    effective = stock.clone()
+    effective[start:stop].copy_(exact)
+    peers_exact = torch.equal(effective[:start], stock[:start]) and torch.equal(effective[stop:], stock[stop:])
+    if not peers_exact:
+        raise ValueError("staged GDN holdout changed peer rows")
+    receipt = {
+        "layer": layer, "kind": kind, "rank": rank, "step": step, "placement": placement,
+        "positions": positions, "weight_sha256": identity, "workspace_bytes": workspace,
+        "input_sha256": [digest(row) for row in focal],
+        "stock_sha256": [digest(row) for row in stock[start:stop]],
+        "effective_sha256": [digest(row) for row in effective[start:stop]],
+        "other_rows_exact": peers_exact, "prepared_gpu_ms": start_event.elapsed_time(stop_event),
+    }
+    with (root / f"successor-gdn-staged-{layer}-{kind}-rank-{rank}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return effective
