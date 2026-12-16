@@ -1171,3 +1171,33 @@ followed by an unequal block-one exit at positions 48 and 49.
 The mixed full logits remain unequal. The accepted wire, solo repeat
 full logits, and observer-off controls match. Endpoint health and
 streaming passed after restoration, and the lease was released.
+
+The [block-one attention HC capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-attn-hc1.json)
+reproduced the sealed PLE and block-zero interventions. The attention
+mixer input and normalized input match. With identical operands, the
+packed down projection differs by one low-rank BF16 word at
+position 48 on each rank. The four injection and twelve padding
+columns match. The independent reference certifies 1,088 packed
+output words per rank. Both stock geometries differ from that
+reference at one word on position 48. The up projection's input
+at that position differs after SiLU. The up projection also differs
+from its corresponding independent reference by three words in
+solo and two in mixed. The comparison at position 48 uses distinct
+up-projection inputs and therefore cannot establish an independent
+placement-dependent failure in the up projection. The guarded
+down-only substitution holds native injection, padding, and other
+rows fixed to isolate the downstream effect.
+
+The [live block-one attention HC intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-attn-hc1-candidate.json)
+restored the attention input for both mixed placements and both
+solo observations. The captured HC up-projection inputs and outputs
+then matched byte-for-byte across all placements. The rank-1 GDN
+local output projection still differs at position 48, while the
+projection after tensor-parallel reduction and the attention return
+match. The block-one MLP input also matches. The subsequent block
+exit remains unequal at positions 48 and 49 on both ranks, leaving
+the MLP path as the next independent discriminator. The mixed full
+logits still differ. The accepted wire, repeated solo logits, sealed
+peer identities, and observer-off controls pass. The original
+endpoint passed health and streaming after restoration, and the
+lease was reacquired and released.

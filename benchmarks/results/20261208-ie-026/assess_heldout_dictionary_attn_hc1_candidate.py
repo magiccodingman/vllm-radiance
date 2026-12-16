@@ -1,0 +1,77 @@
+"""Grade block-one attention HC closure after the sealed low-rank substitution."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from assess_heldout_dictionary_gdn_candidate import fingerprint
+from assess_heldout_dictionary_ple_candidate import assess as assess_ple, assessed_placements
+from assess_heldout_qsa7 import capture
+from assess_successor_stock_holdout import read
+from replay_qsa3_qkv import digest
+
+
+def assess(root, stock, gdn, hc, ple, frontier, predecessor):
+    report = assess_ple(root, stock, gdn, hc, ple, frontier)
+    observer = root / "panel-1/observer"
+    placements, _ = assessed_placements(observer)
+    baseline = read(predecessor)
+    active = report["sealed_placements"]
+    for current, previous in zip(active, baseline["sealed_placements"], strict=True):
+        if any(current[key] != previous[key] for key in ("control_step", "slot", "rows")):
+            raise ValueError("attention HC intervention changed an authenticated placement")
+    report["attn_hc1"] = {}
+    for rank in (0, 1):
+        reference = baseline["ranks"][str(rank)]
+        raw = (observer / f"attn-hc1-rank-{rank}.raw").read_bytes()
+        if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != reference["down"]["cases"][0]["exact_sha256"]:
+            raise ValueError("attention HC reference rows failed authentication")
+        cases = []
+        solo_up = None
+        for layout, down_control in zip(placements, reference["down"]["cases"], strict=True):
+            step, slot, rows = layout
+            _, down = capture(observer, rank, *layout, reference["down"]["weight_sha256"],
+                              family="attn-hc1", kind="down")
+            if (digest(down["input"]) != down_control["input_sha256"]
+                    or digest(down["stock"]) != down_control["stock_sha256"]):
+                raise ValueError("attention HC candidate changed stock projection or input")
+            stock_bytes = down["stock"].view(torch.uint8).numpy().tobytes()
+            row_bytes = 272 * 2
+            start, stop = 2 * row_bytes, 2 * row_bytes + 256 * 2
+            effective = stock_bytes[:start] + raw[start:stop] + stock_bytes[stop:]
+            receipt = read(observer / f"dictionary-attn-hc1-causal-rank-{rank}-step-{step:03}.json")
+            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, position=48,
+                               exact_sha256=down_control["exact_sha256"], preserved_rows_and_injection=True,
+                               effective_sha256=hashlib.sha256(effective).hexdigest()):
+                raise ValueError("effective HC projection differs from independent masked reconstruction")
+            exact = [hashlib.sha256(effective[i:i + row_bytes]).hexdigest()
+                     for i in range(0, len(effective), row_bytes)]
+            if fingerprint(observer, rank, step, slot, "attn_hc1.down_effective") != exact:
+                raise ValueError("attention HC low-rank mask, peer, or injection identity changed")
+            _, up = capture(observer, rank, *layout, reference["up"]["weight_sha256"], family="attn-hc1", kind="up")
+            if solo_up is None:
+                solo_up = up
+            words = up["stock"].view(torch.uint16).numpy()
+            reference_words = solo_up["stock"].view(torch.uint16).numpy()
+            cases.append(dict(
+                step=step, slot=slot, rows=rows, effective_sha256=receipt["effective_sha256"],
+                up_input_rows_exact=[digest(a) == digest(b) for a, b in
+                                     zip(up["input"], solo_up["input"], strict=True)],
+                up_stock_vs_solo=np.count_nonzero(words != reference_words, axis=1).tolist(),
+            ))
+        report["attn_hc1"][rank] = cases
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
+                            args.frontier, args.predecessor), indent=2))

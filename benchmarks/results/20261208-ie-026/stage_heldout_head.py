@@ -34,7 +34,138 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
+if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "attn-hc1-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized attention HC reference manifest")
+    cells = json.loads(manifest)
+    payloads = {"attn-hc1-reference.manifest": manifest,
+                "attn-hc1-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"attn-hc1-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("attention HC staged rows failed their certificate")
+        payloads[name] = raw
+    for name, payload in payloads.items():
+        file = directory / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"dictionary-placement.seal"}:',
+         '"dictionary-placement.seal", "attn-hc1-reference.manifest", "attn-hc1-reference.seal", '
+         '"attn-hc1-rank-0.raw", "attn-hc1-rank-1.raw"}:')
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def apply_dictionary_hc(")
+    end = source.index("\n\ndef ", start)
+    original = source[start:end]
+    generic = original.replace(
+        "def apply_dictionary_hc(inputs, weight, output):",
+        'def apply_dictionary_hc(inputs, weight, output, *, reference="hc0", row=3):',
+    ).replace('"hc0-reference.manifest"', 'f"{reference}-reference.manifest"'
+    ).replace('"hc0-reference.seal"', 'f"{reference}-reference.seal"'
+    ).replace('f"hc0-rank-{rank}.raw"', 'f"{reference}-rank-{rank}.raw"'
+    ).replace("    effective[start + 3, :256].copy_(exact[3, :256].to(output.device))",
+              "    effective[start + row, :256].copy_(exact[row, :256].to(output.device))"
+    ).replace("[:start + 3]", "[:start + row]"
+    ).replace("[start + 4:]", "[start + row + 1:]"
+    ).replace("position=49", "position=46 + row"
+    ).replace('f"dictionary-hc-causal-rank-{rank}-step-{step:03}.json"',
+              """f"dictionary-{'hc' if reference == 'hc0' else reference}-causal-rank-{rank}-step-{step:03}.json" """.rstrip())
+    if generic == original or "position=46 + row" not in generic:
+        raise ValueError("failed to generalize the scoped low-rank substitution")
+    edit(path, original, generic)
+    anchor = '                capture_dictionary_attn_hc1("down", xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)'
+    edit("target/hyperconnection.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_hc
+
+                down_and_injection = apply_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight,
+                                                         down_and_injection, reference="attn-hc1", row=2)
+                observe_target_layer("attn_hc1.down_effective", down_and_injection)""")
+elif sys.argv[3:] == ["--dictionary-attn-hc1-capture"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_target_verifier("
+    edit(path, anchor, """_DICTIONARY_ATTN_HC1_FRAMES = {}
+
+
+def capture_dictionary_attn_hc1(kind, inputs, weight, output):
+    global _PROJECTION_REFERENCE_BYTES
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    width, columns = {"down": (8192, 272), "up": (256, 8192)}[kind]
+    if (inputs.shape != (rows, width) or output.shape != (rows, columns)
+            or weight.shape != (columns, width) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise ValueError("unexpected C# block-one attention HyperConnection descriptor")
+    source, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (source, stock))
+    name = f"{kind}-{step:03}"
+    if (name in _DICTIONARY_ATTN_HC1_FRAMES
+            or _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2):
+        raise ValueError("C# attention HyperConnection capture exceeded scope")
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot])
+    _PROJECTION_REFERENCE_BYTES += size
+    _DICTIONARY_ATTN_HC1_FRAMES[name] = (record, source.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+""" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "dictionary-placement.manifest").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-attn-hc1", _DICTIONARY_ATTN_HC1_FRAMES,
+            {f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in ("down", "up")},
+        )
+""")
+    edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1."))',
+         'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1."))')
+    path = "target/hyperconnection.py"
+    source = (new / path).read_text()
+    start = source.index("    def mix(")
+    finish = source.index("    def combine_and_mix(", start)
+    mix = source[start:finish]
+    updated = mix
+    for old_text, new_text in (
+        ('        if trace_layer_zero:\n            from ',
+         '        trace_attn_hc1 = self.input_mix_weight_up.prefix.endswith(\n'
+         '            ".layers.1.attn_hyper_connection.input_mix_weight_up"\n'
+         '        )\n'
+         '        if trace_attn_hc1:\n'
+         '            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_attn_hc1, observe_target_layer\n'
+         '            observe_target_layer("attn_hc1.mix_input", hidden_states)\n'
+         '        if trace_layer_zero:\n            from '),
+        ('        if trace_layer_zero:\n            observe_target_layer("successor.layer0.hc_norm", xn)',
+         '        if trace_attn_hc1:\n            observe_target_layer("attn_hc1.norm", xn)\n'
+         '        if trace_layer_zero:\n            observe_target_layer("successor.layer0.hc_norm", xn)'),
+        ('            down_and_injection = self.input_mix_weight_down_block_inject(xn)',
+         '            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n'
+         '            if trace_attn_hc1:\n'
+         '                observe_target_layer("attn_hc1.down_packed", down_and_injection)\n'
+         '                capture_dictionary_attn_hc1("down", xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)'),
+        ('        if trace_layer_zero:\n            observe_target_layer("successor.layer0.hc_up", gate)',
+         '        if trace_attn_hc1:\n'
+         '            observe_target_layer("attn_hc1.silu", lowrank)\n'
+         '            observe_target_layer("attn_hc1.up", gate)\n'
+         '            capture_dictionary_attn_hc1("up", lowrank, self.input_mix_weight_up.weight, gate)\n'
+         '        if trace_layer_zero:\n            observe_target_layer("successor.layer0.hc_up", gate)'),
+    ):
+        if updated.count(old_text) != 1:
+            raise ValueError(f"attention HC trace anchor changed: {old_text!r}")
+        updated = updated.replace(old_text, new_text)
+    edit(path, mix, updated)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []
     for step, slot, rows in ((1, 0, 4), (7, 0, 8), (11, 1, 8), (15, 0, 4)):
