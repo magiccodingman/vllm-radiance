@@ -7684,3 +7684,21 @@ operands and remains a downstream witness. The next causal check should
 first correct layer-35 QKV, then compare the local output with the same
 current operands before applying any separate output correction. Both
 runs restored the stream and released their lease before CPU grading.
+
+### Layer-35 QKV replay interrupted during panel 3
+
+The first two mixed panels completed, including their probe-off controls.
+Panel 3 passed its first probe-off request but returned HTTP 500 on the
+diagnostic request. Rank 1 rejected the geometry for `gdn22.qkvz.53`.
+Rank 0 rejected the operands or stock output for `qsa23.qk_gate.53`.
+The focal layer-35 capture was retained, but there is no passing mixed
+receipt or paired solo result. The prior block-34 receipt remains the
+last established causal boundary. The mixed container exited. The
+wrapper entered restoration, but it did not record completion before
+SSH became unavailable. The owner rebooted ai-deploy and SSH returned.
+
+Before retrying, use the retained panel-3 receipts to identify the
+specific checkpoint-53 descriptor mismatch. Keep the original geometry,
+operand, stock-output and peer guards intact. A second GPU run requires
+a verified experimental endpoint and a specific fix to the replay
+contract. The run does not establish the cause of the host outage.
