@@ -7570,3 +7570,18 @@ ai-deploy scratch. Both capture arms restored the original streaming
 endpoint and released the lease. The projection-only arm is now
 running with stock state preserved and a separately sealed packed
 projection fixture.
+
+### Checkpoint 53 layer-32 projection-only causal pair
+
+The [paired prepared QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-prepared-qkvz-pair.json)
+matched the independent CPU certificate and preserved stock peer rows
+on both ranks. Each arm retained its original incoming convolution and
+recurrent state. After correcting QKVZ, the observed convolution,
+recurrent and normalized outputs agreed despite the unequal state
+words. Both local and reduced attention projection hashes still differed,
+but the layer-32 block output agreed. Block 33 is now the first unequal
+block, and strict raw target logits remain unequal. This does not
+establish that the entry-state discrepancy is benign outside this
+packet. The native compact shadow must reproduce both native operators
+before a paired state-only intervention. The projection pair restored
+the experimental endpoint and released its lease.
