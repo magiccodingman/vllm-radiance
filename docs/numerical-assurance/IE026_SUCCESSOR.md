@@ -864,3 +864,16 @@ unequal exit is block 22 at position 47. The full mixed logits still
 differ. Warm prepared execution measured approximately 0.098–0.102 ms
 per rank-0 projection, excluding setup. The observer-off wire,
 experimental stream and release checks passed.
+
+The [block-22 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block22-independent.json)
+reproduced the fixed family receipts and located another shared gate/up
+mismatch. Rank 0 stock solo differs from the independent reference by
+one word at position 47. Both mixed placements match that reference.
+The difference reaches the shared contribution and the block exit.
+Rank 1 also has a separate one-word mixed error at position 48.
+It changes the shared down input without producing a measured block
+exit difference at that position. The reduced attention and MLP
+HyperConnection boundaries matched. The repeated descriptor across
+blocks 20–22 and the frozen block-37 witness support testing a grouped
+shared gate/up candidate with per-site independent evidence and a
+strict raw-logit gate. Endpoint restoration and lease checks passed.
