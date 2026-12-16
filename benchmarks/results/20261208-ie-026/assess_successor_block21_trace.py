@@ -12,6 +12,7 @@ PREFIXES = {
     21: ("layer21.", "mlp21.", "gdn21."),
     27: ("layer27.", "qsa27.", "ple27."),
     31: ("layer31.", "frontier31.", "qsa31.", "ple31."),
+    37: ("frontier37.", "layer37.", "gdn37.", "final.", "lm-head."),
 }
 EXPECTED = {
     21: {
@@ -26,6 +27,10 @@ EXPECTED = {
     31: {
         "frontier31.carried_residual", "frontier31.attention_return", "frontier31.mlp_input",
         "frontier31.mlp_result", "layer31.attn_hc_norm", "layer31.attn_hc_down", "qsa31.selected",
+    },
+    37: {
+        "frontier37.attention_input", "frontier37.attention_return", "frontier37.mlp_input",
+        "layer37.attn_hc_norm", "layer37.attn_hc_down", "final.sample", "lm-head.hidden", "lm-head.local",
     },
 }
 
