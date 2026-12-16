@@ -1659,3 +1659,22 @@ operand replay this establishes the two token-44 projection
 words as causes of the isolated three-head drift. The upstream
 projection input and weight equality, and the effect of a
 combined intervention on mixed logits, remain open.
+
+The [block-four projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-projection.json)
+shows bit-identical focal activation inputs at tokens 44 and 45
+across both solo and mixed placements. Inner strides and each
+rank's resident weight storage agree. The QKV output fingerprints
+bind directly to the convolution inputs. The independent BF16
+rounding reference used the layer-four checkpoint shards and
+verified their weight fingerprints against the frozen manifest.
+At token 44, rank-zero column 1612 is 48915 in the certified
+reference and solo, and 48916 in mixed. Rank-one column 2710
+is 48398 in the certified reference and mixed, and 48399 in
+solo. These values are unsigned BF16 bit patterns. Thus stock
+geometry dependence is established with matched operands, and
+the solo-based causal replay is insufficient as a mathematical
+reference for both ranks. Preserve both stock arms and test a
+descriptor-scoped canonical reference independently before
+propagating any replacement into combined serving validation.
+Actual GEMM dispatch and behavior beyond this witness remain
+unqualified.

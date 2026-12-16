@@ -134,6 +134,42 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-projection-origin"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block4(kind, inputs, weight, output):"
+    edit(path, anchor, """def capture_dictionary_gdn4_producer_projection(inputs, weight, output):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if packet is None or not directory or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    step, rank, rows = packet["step"], packet["rank"], packet["real_rows"]
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (torch.cuda.is_current_stream_capturing() or stop - start != 4
+            or inputs.shape != (rows, 2048) or output.shape != (rows, 6144)
+            or weight.shape != (6144, 2048)
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, output))):
+        raise ValueError("block-four producer projection geometry changed")
+    # Save only the two authenticated focal activation rows. The large
+    # checkpoint weight is shared and referenced by the frozen manifest.
+    frame = dict(input=inputs[start:start + 2].detach().cpu().contiguous())
+    with (Path(directory) / f"dictionary-gdn4-projection-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, rows=rows,
+                       inputs_stride=inputs.stride(), weight_stride=weight.stride(),
+                       output_stride=output.stride(), weight_pointer=weight.data_ptr(),
+                       input_hashes=[digest(row) for row in frame["input"]],
+                       qkv_hashes=[digest(row[:4096]) for row in output[start:start + 2]]), stream)
+    with open(Path(directory) / f"dictionary-gdn4-projection-rank-{rank}-step-{step:03}.pt",
+              "xb", opener=_open_private_capture) as stream:
+        torch.save(frame, stream)
+
+
+""" + anchor + """
+    if kind == "qkvz":
+        capture_dictionary_gdn4_producer_projection(inputs, weight, output)""")
 elif sys.argv[3:] == ["--dictionary-block-four-convolution-replay"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_gdn4_conv(metadata, conv, qkv, weights, key_width):"

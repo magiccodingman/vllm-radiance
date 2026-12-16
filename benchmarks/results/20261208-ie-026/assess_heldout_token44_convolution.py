@@ -11,7 +11,7 @@ from assess_grouped_hc_down_exact import private_bytes
 from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_heldout_token45_producer import assess as assess_producer, read_state, read_writer
 from assess_successor_stock_holdout import read
-from replay_qkvz_family import sha
+from replay_qkvz_family import checkpoint_weight, sha
 
 
 def recurrent_read_coordinate(observer, rank, writer, step, slot):
@@ -74,7 +74,19 @@ def convolution_differences(meta, frame, solo_meta, solo, writer, rank):
     )
 
 
-def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False, convolution_replay=False):
+def read_projection(observer, rank, step, slot, rows):
+    stem = observer / f"dictionary-gdn4-projection-rank-{rank}-step-{step:03}"
+    meta = read(stem.with_suffix(".json"))
+    frame = torch.load(BytesIO(private_bytes(stem.with_suffix(".pt"), 32 * 1024)),
+                       map_location="cpu", weights_only=True)["input"]
+    if ((meta["rank"], meta["step"], meta["slot"], meta["rows"]) != (rank, step, slot, rows)
+            or frame.shape != (2, 2048) or frame.dtype != torch.bfloat16
+            or [sha(row) for row in frame] != meta["input_hashes"]):
+        raise ValueError("block-four projection receipt failed activation integrity or ownership")
+    return meta, frame
+
+
+def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False, convolution_replay=False, projection_origin=False, projection_checkpoint=None):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -88,7 +100,13 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
         cases = []
         old = previous["producer"]["ranks"][str(rank)]
         solo_history, solo_state = read_state(observer, rank, *placements[0][:2])
-        solo_writer, solo_conv = None, None
+        solo_writer, solo_conv, solo_projection = None, None, None
+        weight = None
+        if projection_checkpoint is not None:
+            weight = checkpoint_weight(projection_checkpoint, rank, 4)
+            frozen = read(observer / "gdn4-qkv.manifest")[str(rank)]["weight_sha256"]
+            if sha(weight) != frozen:
+                raise ValueError("block-four projection checkpoint bytes differ from the frozen manifest")
         for index, (layout, arm, baseline) in enumerate(zip(placements, arms, old, strict=True)):
             step, slot, rows = layout
             writer = arm["writer_step"]
@@ -216,7 +234,44 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
                         conv_replay["counterfactual45_sha256"] == conv_replay["solo45_sha256"])
                 elif path.exists():
                     raise ValueError("block-four convolution replay touched a solo producer")
+            projection = None
+            if projection_origin:
+                if conv_evidence is None:
+                    raise ValueError("projection grading requires authenticated convolution inputs")
+                proj_meta, proj_frame = read_projection(observer, rank, writer, slot, rows)
+                if proj_meta["qkv_hashes"] != [sha(row) for row in conv_frame["input"]]:
+                    raise ValueError("block-four projection output does not match native convolution inputs")
+                if solo_projection is None:
+                    solo_projection = proj_meta, proj_frame
+                baseline_meta, baseline_input = solo_projection
+                storage_shared = proj_meta["weight_pointer"] == baseline_meta["weight_pointer"]
+                layout_shared = all(proj_meta[k] == baseline_meta[k] for k in (
+                    "inputs_stride", "weight_stride", "output_stride"))
+                if not storage_shared or not layout_shared:
+                    raise ValueError("block-four projection changed its resident weight or inner layout")
+                projection = dict(
+                    weight_storage_shared=storage_shared,
+                    inner_layout_shared=layout_shared,
+                    changed_input_words=(proj_frame.view(torch.int16) != baseline_input.view(
+                        torch.int16)).sum(dim=1).tolist(),
+                    qkv_output_matches_conv_input=True,
+                )
+                if weight is not None and rows == 8:
+                    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+
+                    columns = [entry["column"] for entry in conv_evidence["affected_columns"]]
+                    if not columns or len(columns) > 16 or projection["changed_input_words"][0] != 0:
+                        raise ValueError("reference requires a bounded changed output and exact input")
+                    oracle, _ = certify_tiled_fp64_bf16_projection(proj_frame[:1], weight[columns])
+                    values = lambda tensor: tensor.contiguous().view(torch.uint16).flatten().tolist()
+                    projection["reference_token44"] = dict(
+                        columns=columns, checkpoint_weight_sha256=frozen,
+                        exact_bf16_words=values(oracle),
+                        solo_bf16_words=values(solo_conv[1]["input"][0, columns]),
+                        mixed_bf16_words=values(conv_frame["input"][0, columns]),
+                    )
             cases.append(dict(
+                **({"block4_projection_origin": projection} if projection is not None else {}),
                 **({"block4_convolution_replay": conv_replay} if conv_replay is not None else {}),
                 **({"block4_convolution_origin": conv_evidence} if conv_evidence is not None else {}),
                 **({"block4_operand_replay": replay_evidence} if replay_evidence is not None else {}),
@@ -247,6 +302,8 @@ if __name__ == "__main__":
     parser.add_argument("--operand-replay", action="store_true")
     parser.add_argument("--convolution-origin", action="store_true")
     parser.add_argument("--convolution-replay", action="store_true")
+    parser.add_argument("--projection-origin", action="store_true")
+    parser.add_argument("--projection-checkpoint", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
