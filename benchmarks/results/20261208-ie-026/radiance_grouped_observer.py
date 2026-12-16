@@ -1238,7 +1238,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                       and (root / "target-verifier-successor-layer3-mlp").is_file())
         moe3 = (site.startswith("successor.layer3.moe.")
                 and (root / "target-verifier-successor-layer3-moe").is_file())
-        if exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp or moe3:
+        shared3 = (site.startswith("successor.layer3.shared.")
+                   and (root / "target-verifier-successor-shared3").is_file())
+        if exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp or moe3 or shared3:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
@@ -1980,6 +1982,41 @@ def capture_successor_qsa3(inputs, weight, output, *, kind):
                              activation.detach().clone(), stock.detach().clone(), weight.detach())
 
 
+_SUCCESSOR_SHARED_FRAMES = {}
+
+
+def capture_successor_shared3(inputs, weight, output, *, kind):
+    global _PROJECTION_REFERENCE_BYTES
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-verifier-successor-shared3").is_file()):
+        return
+    import torch
+
+    output_width, input_width = {"gate-up": (512, 2048), "down": (2048, 256),
+                                 "gate": (1, 2048)}[kind]
+    slot = packet["successor_slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE" or (rows, start) not in {(4, 0), (8, 4)}
+            or stop - start != 4 or inputs.shape != (rows, input_width)
+            or weight.shape != (output_width, input_width) or output.shape != (rows, output_width)
+            or kind in _SUCCESSOR_SHARED_FRAMES
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise ValueError(f"unexpected successor shared-expert {kind} descriptor")
+    activation, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (activation, stock))
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("successor shared-expert projection exceeds panel budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _SUCCESSOR_SHARED_FRAMES[kind] = (
+        dict(rank=packet["rank"], step=packet["step"], rows=rows,
+             focal_start=start, owner=packet["owners"][slot]),
+        activation.detach().clone(), stock.detach().clone(), weight.detach(),
+    )
+
+
 def substitute_successor_qsa3_qkv(inputs, weight, output):
     """Apply the common checkpoint reference only to the sealed divergent rows."""
     packet = _SUCCESSOR_PACKET
@@ -2042,13 +2079,18 @@ def substitute_successor_qsa3_qkv(inputs, weight, output):
 
 
 def _drain_successor_qsa3(root):
-    if not (root / "target-verifier-successor-qsa3-packed").is_file():
-        return
-    if set(_SUCCESSOR_QSA3_FRAMES) != {"qkv", "out"}:
-        raise ValueError("missing authenticated successor layer-three QSA capture")
+    if (root / "target-verifier-successor-qsa3-packed").is_file():
+        _drain_successor_projection_frames(root, "qsa3", _SUCCESSOR_QSA3_FRAMES, {"qkv", "out"})
+    if (root / "target-verifier-successor-shared3").is_file():
+        _drain_successor_projection_frames(root, "shared3", _SUCCESSOR_SHARED_FRAMES, {"gate-up", "down", "gate"})
+
+
+def _drain_successor_projection_frames(root, family, frames, expected):
+    if set(frames) != expected:
+        raise ValueError(f"missing authenticated successor {family} projection capture")
     import torch
 
-    for kind, (meta, activation, stock, weight) in _SUCCESSOR_QSA3_FRAMES.items():
+    for kind, (meta, activation, stock, weight) in frames.items():
         digest = hashlib.sha256()
         for chunk in weight.split(128):
             digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
@@ -2058,7 +2100,7 @@ def _drain_successor_qsa3(root):
             meta[f"{name}_sha256"] = hashlib.sha256(
                 tensor.contiguous().view(torch.uint8).numpy()
             ).hexdigest()
-        name = (f"qsa3-{kind}-successor-rank-{meta['rank']}-m{meta['rows']}"
+        name = (f"{family}-{kind}-successor-rank-{meta['rank']}-m{meta['rows']}"
                 f"-start{meta['focal_start']}")
         with open(root / f"{name}.pt", "xb", opener=_open_private_capture) as stream:
             torch.save(frame, stream)
@@ -2657,7 +2699,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
