@@ -1261,3 +1261,21 @@ exactly. Health and streaming passed after endpoint restoration, and
 the lease was released. Use a guarded QKV-only intervention next to
 separate the projection contribution from convolution or recurrent
 history effects and local GDN output projection drift.
+
+The [QKV-only intervention receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-qkv-partial.json)
+records a failed full-control gate and the independently checked
+partial result. The live substitution reproduced the CPU QKV on
+both ranks and preserved stock Z and peer rows. The first solo and
+first mixed placement retained the exact frozen block-zero state
+coordinates and contents. In that pair, rank 0 first diverges at
+convolution at position 46. Rank 1 matches through gated normalization
+and first diverges at its local output projection at positions 46,
+48 and 49. The block-two exit and mixed raw logits still differ.
+The later mixed and repeat-solo placements retained their sealed
+roles and identical state bytes and history windows, but changed
+physical block indices. Their numerical results remain diagnostic.
+The full grader still rejects those changed indices. The first
+pair is enough to prioritize a passive rank-0 history read and
+a checkpoint-backed rank-1 output projection capture. Endpoint
+health and streaming passed after restoration, and the lease
+was independently reacquired and released.

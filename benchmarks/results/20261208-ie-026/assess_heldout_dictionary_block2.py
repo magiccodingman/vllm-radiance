@@ -29,11 +29,20 @@ REQUIRED = {
 }
 
 
-def assess(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candidate, predecessor):
+def assess(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candidate, predecessor, *, allow_downstream_change=False):
     current = assess_mlp(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candidate)
     frozen = read(predecessor)
     for field in ("ranks", "block_one", "attn_hc1", "mlp1", "sealed_placements"):
-        if json.loads(json.dumps(current[field])) != frozen[field]:
+        actual = json.loads(json.dumps(current[field]))
+        expected = frozen[field]
+        if field == "ranks" and allow_downstream_change:
+            downstream = {"first_unequal_exit", "unequal_exits", "raw_target_logits_exact"}
+            for rank, arms in actual.items():
+                for arm, old in zip(arms, expected[rank], strict=True):
+                    if any(arm[key] != old[key] for key in old.keys() - downstream):
+                        raise ValueError("block-two intervention changed a frozen verifier control")
+            continue
+        if actual != expected:
             raise ValueError(f"block-two observation changed the previous {field} evidence")
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)

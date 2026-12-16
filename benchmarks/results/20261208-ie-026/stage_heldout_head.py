@@ -134,6 +134,85 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-qkv-apply":
+    plan = Path(sys.argv[4])
+    manifest = (plan / "gdn2-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized GDN QKV reference manifest")
+    cells = json.loads(manifest)
+    payloads = {"gdn2-reference.manifest": manifest,
+                "gdn2-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"gdn2-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if len(raw) != 4 * 4096 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["qkv_sha256"]:
+            raise ValueError("invalid sealed GDN QKV reference rows")
+        payloads[name] = raw
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    allowlist = '"mlp1-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", allowlist,
+         '"mlp1-rank-1.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):"
+    edit(path, anchor, """def apply_dictionary_gdn2_qkv(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    manifest = (root / "gdn2-reference.manifest").read_bytes()
+    if (len(manifest) > 8192
+            or hashlib.sha256(manifest).hexdigest() != (root / "gdn2-reference.seal").read_text()):
+        raise ValueError("GDN QKV reference manifest failed authentication")
+    cell = json.loads(manifest)[str(rank)]
+    if (stop - start != 4 or inputs.shape != (rows, 2048) or weight.shape != (6144, 2048)
+            or output.shape != (rows, 6144)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:stop]) != cell["input_sha256"]
+            or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(_dictionary_reference_step(step))]):
+        raise ValueError("GDN QKV intervention changed sealed stock operands or result")
+    raw = (root / f"gdn2-rank-{rank}.raw").read_bytes()
+    if len(raw) != 4 * 4096 * 2 or hashlib.sha256(raw).hexdigest() != cell["qkv_sha256"]:
+        raise ValueError("GDN QKV reference failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 4096).to(output.device)
+    effective = output.clone()
+    effective[start:stop, :4096].copy_(exact)
+    if any(digest(a) != digest(b) for a, b in (
+        (effective[:start], output[:start]), (effective[stop:], output[stop:]),
+        (effective[start:stop, 4096:], output[start:stop, 4096:]),
+    )):
+        raise ValueError("GDN QKV intervention changed Z or a peer row")
+    observe_target_layer("gdn.qkv_stock", output[:, :4096])
+    with (root / f"dictionary-gdn2-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, rows=rows, qkv_sha256=digest(effective[start:stop, :4096]),
+                       preserved=True), stream)
+    return effective
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (
+        ("hidden_states", "projected_states_qkvz", " " * 12),
+        ("qkvz_in", "mixed_qkvz", " " * 8),
+    ):
+        anchor = f"{indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})"
+        edit(path, anchor, anchor + f"""
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn2_qkv
+
+{indent}    {output} = apply_dictionary_gdn2_qkv({inputs}, self.in_proj_qkvz.weight, {output})""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-mlp1-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
