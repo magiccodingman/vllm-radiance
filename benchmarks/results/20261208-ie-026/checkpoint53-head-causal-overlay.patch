@@ -1,10 +1,12 @@
 --- a/gate/radiance_grouped_observer.py
 +++ b/gate/radiance_grouped_observer.py
-@@ -1399,6 +1399,30 @@
+@@ -1399,6 +1399,32 @@
          _LM_HEAD_WEIGHT = weight.detach()
          observe_target_layer("lm-head.hidden", hidden)
      observe_target_layer("lm-head.local", logits)
 +    if (directory / "target-head53-causal").is_file():
++        import torch
++
 +        packet = _ACTIVE_PACKET
 +        rank = packet["rank"]
 +        slot, = [i for i, pos in enumerate(packet["computed_tokens_host"]) if pos == 53]
