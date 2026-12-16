@@ -1848,3 +1848,22 @@ recurrent state and compare both interventions independently
 before attributing the residual to a specific state producer.
 The block-five exit remains exact; block-six exit and full
 raw-logit parity are still open.
+
+The [block-six native state factorial](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-factorial.json)
+separates consumed convolution history from initial recurrent
+state with canonical QKVZ held fixed. The convolution and
+recurrent stock shadows reproduce the corresponding native
+outputs and writes on both ranks, with independent remapped
+slots, frozen peers, and compact allocations bounded at 144 KiB
+and 9 MiB respectively. History alone and recurrent state
+alone both leave differences in all four recurrent outputs and
+writes. Substituting both restores all four output rows and state
+writes on both ranks in both mixed placements. This establishes
+both runtime contributions on this witness. No corrected shadow
+output or write was injected into the live path. The first
+attempt stopped on convolution shadow fidelity; the successful
+retry used a dedicated stride-preserving shadow input and retained
+all fidelity checks. Identifying the producers of both divergent
+state inputs and validating any combined serving intervention
+remain open. Original live raw logits and observer-off outputs
+remain frozen.

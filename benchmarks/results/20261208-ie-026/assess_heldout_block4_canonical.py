@@ -282,7 +282,46 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
                     stream.write(payload)
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None):
+def grade_block6_factorial(observer, placements, control, ranks):
+    baseline = control / "panel-1/observer"
+    old_placements, _ = assessed_placements(baseline)
+    solo_step, solo_slot, _ = placements[0]
+    for rank in (0, 1):
+        solo_conv = fingerprint(observer, rank, solo_step, solo_slot, "gdn6.conv")
+        state = read(observer / f"dictionary-gdn6-state-rank-{rank}-step-{solo_step:03}.json")
+        for (step, slot, rows), (previous, _, _), case in zip(
+                placements, old_placements, ranks[rank], strict=True):
+            current_logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
+            frozen_logits = read(baseline / f"target-verifier-rank-{rank}-step-{previous:03}.json")
+            if current_logits["hashes"]["target_logits"] != frozen_logits["hashes"]["target_logits"]:
+                raise ValueError("block-six state diagnostic changed the frozen live raw logits")
+            path = observer / f"dictionary-gdn6-factorial-rank-{rank}-step-{step:03}.json"
+            if rows == 4:
+                if path.exists():
+                    raise ValueError("block-six state substitution touched a solo arm")
+                continue
+            receipt = read(path)
+            if ((receipt["rank"], receipt["step"], receipt["slot"]) != (rank, step, slot)
+                    or not receipt["stock_exact"] or not receipt["peers_exact"]
+                    or receipt["solo_history_sha256"] != state["history_sha256"]
+                    or receipt["solo_recurrent_input_sha256"] != state["recurrent_sha256"]
+                    or set(receipt["variants"]) != {"stock", "history", "recurrent", "both"}):
+                raise ValueError("block-six factorial replay failed provenance or stock and peer controls")
+            case["block6_factorial"] = dict(
+                stock_exact=True,
+                peers_exact=True,
+                history_only_conv_changed_positions=[46 + i for i, (a, b) in enumerate(
+                    zip(receipt["history_output"], solo_conv, strict=True)) if a != b],
+                changed_positions_from_solo={
+                    name: {kind: [46 + i for i, (a, b) in enumerate(
+                        zip(values, receipt["solo"][kind], strict=True)) if a != b]
+                           for kind, values in arms.items()}
+                    for name, arms in receipt["variants"].items()
+                },
+            )
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -344,6 +383,10 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
             raise ValueError("block-six frontier requires the pinned checkpoint")
         grade_gdn_frontier(observer, placements, checkpoint, results, block6_plan,
                            block6_applied, block6_state_control, layer=6)
+    if block6_factorial:
+        if block6_state_control is None:
+            raise ValueError("factorial grading requires the projection-only control")
+        grade_block6_factorial(observer, placements, block6_state_control, results)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -364,5 +407,6 @@ if __name__ == "__main__":
     parser.add_argument("--block6-plan", type=Path)
     parser.add_argument("--block6-applied", action="store_true")
     parser.add_argument("--block6-state-control", type=Path)
+    parser.add_argument("--block6-factorial", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

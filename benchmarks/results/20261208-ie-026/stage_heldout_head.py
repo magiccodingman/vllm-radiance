@@ -134,6 +134,181 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-six-state-factorial"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn5_read(metadata, conv, recurrent, *, layer=5):"
+    edit(path, anchor, """_GDN6_STATE_REFERENCE = {}
+_GDN6_STATE_SHADOW = {}
+
+
+def replay_dictionary_gdn6_history(native, layer, inputs, state, weight, bias, activation, **kwargs):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["real_rows"] != 8:
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    step, rank = packet["step"], packet["rank"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    count, reference, _ = _GDN6_STATE_REFERENCE[rank]
+    indices = kwargs["conv_state_indices"]
+    native_slots = indices.tolist()
+    if (torch.cuda.is_current_stream_capturing() or stop - start != 4 or inputs.shape != (8, 4096)
+            or inputs.stride() not in ((4096, 1), (6144, 1))
+            or state.shape[1:] != (4096, 6) or state.stride()[1:] not in ((6, 1), (1, 4096))
+            or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16
+            or bias is not None or activation != "silu" or kwargs["max_query_len"] != 4
+            or kwargs["query_start_loc"][:3].tolist() != packet["query_starts"]
+            or int(kwargs["num_accepted_tokens"][slot].item()) != count
+            or len(set(native_slots)) != 2 or not all(0 < i < state.shape[0] for i in native_slots)):
+        raise ValueError("block-six compact convolution descriptor changed")
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 24576 or 3 * span * state.element_size() > 144 * 1024:
+        raise ValueError("block-six compact convolution exceeds allocation guard")
+    compact = torch.empty_strided((3, 4096, 6), (span, *state.stride()[1:]),
+                                  dtype=state.dtype, device=state.device).zero_()
+    initial = state.index_select(0, indices.long())
+    compact[1:].copy_(initial)
+    remap = dict(kwargs, conv_state_indices=torch.arange(
+        1, 3, dtype=indices.dtype, device=indices.device))
+    shadow_input = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    shadow_input.copy_(inputs)
+    baseline = native(shadow_input, compact, weight, bias, activation, **remap).clone()
+    writes = digest(compact[1:])
+    compact[1:].copy_(initial)
+    target = compact[slot + 1, :, count - 1:count + 2]
+    if digest(target) == digest(reference):
+        raise ValueError("block-six mixed convolution history unexpectedly matches the solo reference")
+    target.copy_(reference)
+    shadow_input.copy_(inputs)
+    alternative = native(shadow_input, compact, weight, bias, activation, **remap).clone()
+    stock = native(inputs, state, weight, bias, activation, **kwargs)
+    peer = (1 - slot) * 4
+    checks = dict(stock_output=digest(baseline) == digest(stock),
+                  stock_writes=digest(state.index_select(0, indices.long())) == writes,
+                  peer_output=digest(alternative[peer:peer + 4]) == digest(stock[peer:peer + 4]),
+                  peer_write=digest(compact[2-slot]) == digest(state[native_slots[1-slot]]))
+    if not all(checks.values()):
+        raise ValueError(f"block-six convolution shadow controls failed: {checks}")
+    if step in _GDN6_STATE_SHADOW or len(_GDN6_STATE_SHADOW) >= 2:
+        raise ValueError("block-six convolution probe repeated its mixed placement")
+    _GDN6_STATE_SHADOW[step] = (tuple(layer.rearrange_mixed_qkv(alternative)),
+                                [digest(row) for row in alternative[start:stop]],
+                                digest(reference))
+    return stock
+
+
+def replay_dictionary_gdn6_recurrent(native, **kwargs):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return native(**kwargs)
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return native(**kwargs)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    state, indices = kwargs["initial_state"], kwargs["ssm_state_indices"]
+    count, _, reference = _GDN6_STATE_REFERENCE[rank]
+    if (torch.cuda.is_current_stream_capturing() or stop - start != 4
+            or state.shape[1:] != (16, 128, 128) or state.stride()[1:] != (16384, 128, 1)
+            or state.dtype != torch.float32 or not kwargs["inplace_final_state"]
+            or int(kwargs["num_accepted_tokens"][slot].item()) != count
+            or kwargs["cu_seqlens"].tolist() != packet["query_starts"]
+            or indices.shape != (rows // 4, 4)):
+        raise ValueError("block-six recurrent state replay descriptor changed")
+    native_slots = indices.reshape(-1).tolist()
+    if len(set(native_slots)) != rows or not all(0 < i < state.shape[0] for i in native_slots):
+        raise ValueError("block-six recurrent replay requires disjoint native slots")
+
+    def fingerprints(output, cache):
+        return dict(output=[digest(row) for row in output[0, start:stop]],
+                    written=[digest(cache[i]) for i in range(start, stop)])
+
+    if rows == 4:
+        result = native(**kwargs)
+        solo = fingerprints(result[0], [state[i] for i in native_slots])
+        previous = _GDN6_STATE_REFERENCE.get((rank, "outputs"))
+        if previous is not None and solo != previous:
+            raise ValueError("block-six repeated solo recurrent output or state writes changed")
+        _GDN6_STATE_REFERENCE[(rank, "outputs")] = solo
+        return result
+
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if rows != 8 or span != 262144 or 9 * span * state.element_size() > 9 * 1024**2:
+        raise ValueError("block-six recurrent compact allocation exceeds research guard")
+    compact = torch.empty_strided((9, *state.shape[1:]), (span, *state.stride()[1:]),
+                                  dtype=state.dtype, device=state.device)
+    compact[0].zero_()
+    shadow = dict(kwargs, initial_state=compact, ssm_state_indices=torch.arange(
+        1, 9, dtype=indices.dtype, device=indices.device).reshape(2, 4))
+    alt_qkv, history_output, history_sha256 = _GDN6_STATE_SHADOW.pop(step)
+    for name, tensor in zip(("q", "k", "v"), alt_qkv, strict=True):
+        if tensor.shape != kwargs[name].shape or tensor.stride() != kwargs[name].stride():
+            raise ValueError("block-six history substitution changed recurrent operand geometry")
+    stock_output, stock_writes = None, None
+    peer = (1 - slot) * 4
+    result = {}
+    for name, history, incoming in (("stock", False, False), ("history", True, False),
+                                    ("recurrent", False, True), ("both", True, True)):
+        for i, native_slot in enumerate(native_slots, 1):
+            compact[i].copy_(state[native_slot])
+        if incoming:
+            destination = compact[start + count]
+            if digest(destination) == digest(reference):
+                raise ValueError("block-six mixed recurrent input unexpectedly equals the solo state")
+            destination.copy_(reference)
+        call = dict(shadow, **dict(zip(("q", "k", "v"), alt_qkv, strict=True))) if history else shadow
+        output, _ = native(**call)
+        peer_output = digest(output[0, peer:peer + 4])
+        writes = [digest(item) for item in compact[1:]]
+        if name == "stock":
+            stock_output, stock_writes = digest(output), writes
+            stock_peer = peer_output
+        elif peer_output != stock_peer or writes[peer:peer + 4] != stock_writes[peer:peer + 4]:
+            raise ValueError("block-six state substitution changed a peer output or write")
+        result[name] = fingerprints(output, compact[1:])
+    live = native(**kwargs)
+    if digest(live[0]) != stock_output or [digest(state[i]) for i in native_slots] != stock_writes:
+        raise ValueError("block-six compact recurrence did not reproduce the stock native path")
+    with (root / f"dictionary-gdn6-factorial-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, stock_exact=True, peers_exact=True,
+                       history_output=history_output, solo_history_sha256=history_sha256,
+                       solo_recurrent_input_sha256=digest(reference),
+                       solo=_GDN6_STATE_REFERENCE[(rank, "outputs")], variants=result), stream)
+    return live
+
+
+""" + anchor)
+    anchor = '    step, rank = packet["step"], packet["rank"]\n    with (Path(directory) / f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json").open("x") as stream:'
+    edit(path, anchor, """    if layer == 6 and packet["real_rows"] == 4:
+        history = conv[slots[0], :, accepted - 1:accepted + 2].detach().cpu()
+        initial = recurrent[slots[accepted - 1]].detach().cpu()
+        saved = _GDN6_STATE_REFERENCE.get(packet["rank"])
+        if saved is None:
+            _GDN6_STATE_REFERENCE[packet["rank"]] = (accepted, history, initial)
+        elif (accepted, digest(history), digest(initial)) != (saved[0], digest(saved[1]), digest(saved[2])):
+            raise ValueError("block-six repeated solo state input changed")
+""" + anchor)
+    anchor = "def apply_dictionary_gdn2_history(native, layer, inputs, state, weight, bias, activation, **kwargs):"
+    edit(path, anchor, anchor + """
+    if layer.prefix.endswith(".layers.6.linear_attn"):
+        return replay_dictionary_gdn6_history(native, layer, inputs, state, weight, bias, activation, **kwargs)""")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "            core_attn_out_spec, last_recurrent_state = (\n                recurrent_update("
+    edit(path, anchor, """            if self.prefix.endswith(".layers.6.linear_attn"):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_dictionary_gdn6_recurrent
+
+                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update)
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-canonical":
     plan = Path(sys.argv[4])
     payloads = {}
