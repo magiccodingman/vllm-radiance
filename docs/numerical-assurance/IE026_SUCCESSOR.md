@@ -1751,3 +1751,17 @@ differs at positions 46–48, and the reduced QSA output first
 differs at position 46 on both ranks. Raw verifier logits still
 differ. The earlier certified QSA output reference should be
 checked against this actual post-split input before applying it.
+
+The [combined QSA output run](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa-output-block5-frontier.json)
+revalidated the saved rank-one QSA projection plan against the
+post-split checkpoint weight, inputs, stock outputs and independent
+reference. Rank-zero output projection agrees with its checkpoint
+reference in every arm. On rank 1, each mixed placement has one
+stock BF16 mismatch at each of positions 46–48 and no mismatch at
+49. The guarded substitution uses the already certified three-row
+mask and retains solo controls. The effective QSA output and
+block-three and block-four exits are bit-identical. The first
+remaining differing block exit is block five on every focal row.
+The block-three raw QKV stock difference remains outside the
+causal output frontier in this witness. Frozen observer-off wire,
+endpoint restoration and the strict raw-logit failure are preserved.

@@ -22,8 +22,10 @@ BLOCK_BOUNDARIES = (
     "attn_hc3.norm", "attn_hc3.down_packed", "layer3.attention_input",
     "qsa.input", "qsa.raw-qkv", "qsa.effective-qkv", "qsa.main-query", "qsa.selected",
     "qsa.attention-result", "qsa.local-projection-input", "qsa.out_local", "qsa.out_replayed",
-    "qsa.out_reduced", "layer3.attention_result", "exit.03.block",
+    "qsa.out_reduced", "layer3.attention_result", "mlp_hc3.norm", "mlp_hc3.down_packed",
+    "mlp_hc3.up", "layer3.mlp_input", "layer3.mlp_result", "exit.03.block",
     "layer4.input", "layer4.attention_input", "gdn4.conv", "gdn4.recurrent", "exit.04.block",
+    "exit.05.block", "exit.39.block",
 )
 
 
@@ -124,7 +126,58 @@ def verify_split_application(observer, placements):
             raise ValueError("combined split did not apply the authenticated output reference")
 
 
-def assess(root, control, checkpoint=None, split_applied=False):
+def grade_qsa_output_reference(observer, placements, checkpoint, ranks):
+    from assess_heldout_qsa7 import capture
+    from assess_verifier_successor_qsa3_reference import out_weight
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+
+    plan = read(observer / "qsa3-out-reference.manifest")
+    for rank in (0, 1):
+        weight = out_weight(checkpoint, rank, layer=3)
+        weight_hash = sha(weight)
+        reference = None
+        for (step, slot, rows), case in zip(placements, ranks[rank], strict=True):
+            _, frame = capture(observer, rank, step, slot, rows, weight_hash, family="block3", kind="out")
+            inputs, stock = frame["input"], frame["stock"]
+            if [sha(row) for row in inputs] != fingerprint(
+                    observer, rank, step, slot, "qsa.local-projection-input"):
+                raise ValueError("retained QSA projection frame differs from native projection inputs")
+            if reference is None:
+                reference, _ = certify_tiled_fp64_bf16_projection(inputs, weight)
+                input_hash = sha(inputs)
+            if sha(inputs) != input_hash:
+                raise ValueError("QSA output reference requires the same inputs in every placement")
+            errors = (stock.view(torch.int16) != reference.view(torch.int16)).sum(1).tolist()
+            case["qsa_output_reference"] = dict(
+                input_sha256=input_hash, stock_sha256=sha(stock), weight_sha256=weight_hash,
+                canonical_sha256=sha(reference), stock_changed_words_by_row=errors,
+                saved_plan_exact=(rank == 1 and weight_hash == plan["weight_sha256"]
+                                  and input_hash == plan["input_sha256"]
+                                  and sha(reference) == plan["exact_sha256"]
+                                  and (sha(stock) == plan["stock_sha256"] if rows == 8 else not any(errors))),
+            )
+
+
+def verify_qsa_output_application(observer, placements):
+    plan = read(observer / "qsa3-out-reference.manifest")
+    span = 4 * 2048 * 2
+    raw = private_bytes(observer / "qsa3-out-rank1.raw", span, size=span)
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 2048)
+    if sha(reference) != plan["exact_sha256"]:
+        raise ValueError("QSA reference content does not match its manifest")
+    for step, slot, rows in placements:
+        path = observer / f"dictionary-qsa3-out-apply-step-{step:03}.json"
+        if rows == 8:
+            if read(path) != dict(step=step, slot=slot, mask=plan["mask"], peers_exact=True,
+                                  exact_sha256=plan["exact_sha256"]):
+                raise ValueError("QSA repair receipt did not match the expected placement and reference")
+        elif path.exists():
+            raise ValueError("QSA output intervention reached the solo control")
+        if fingerprint(observer, 1, step, slot, "qsa.out_replayed") != [sha(row) for row in reference]:
+            raise ValueError("effective rank-one QSA output does not match the certified reference")
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -170,7 +223,13 @@ def assess(root, control, checkpoint=None, split_applied=False):
         verify_split_application(observer, placements)
     if checkpoint is not None:
         grade_block2_reference(observer, placements, checkpoint, results)
-    return dict(ranks=results, block2_split_authenticated=split_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
+    if qsa_applied:
+        verify_qsa_output_application(observer, placements)
+    if qsa_reference:
+        if checkpoint is None:
+            raise ValueError("QSA reference grading requires the pinned checkpoint")
+        grade_qsa_output_reference(observer, placements, checkpoint, results)
+    return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
 
@@ -180,5 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("control", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--split-applied", action="store_true")
+    parser.add_argument("--qsa-reference", action="store_true")
+    parser.add_argument("--qsa-applied", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
