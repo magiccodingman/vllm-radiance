@@ -27,7 +27,8 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None):
             packet_path = f"panel-3/observer/packet-rank-{rank}-step-{step:03}.json"
             packet, stock_packet = read(run, packet_path), read(control, packet_path)
             geometry = (
-                "computed_tokens_host", "graph_mode", "logit_offsets", "owners", "padded_rows",
+                "computed_tokens_host", "graph_mode", "logit_offsets", "padded_rows",
+                "input_hmac", "proposal_hmac", "seed_hmac",
                 "positions", "proposed_drafts", "query_starts", "real_rows", "successor_slot",
             )
             if any(packet[key] != stock_packet[key] for key in geometry):
