@@ -134,6 +134,107 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-token44-convolution-apply":
+    raw = (Path(sys.argv[4]) / "token44-convolution.json").read_bytes()
+    if not 0 < len(raw) <= 4096:
+        raise ValueError("unexpected token-44 convolution reference size")
+    payloads = {"token44-convolution.manifest": raw,
+                "token44-convolution.seal": hashlib.sha256(raw).hexdigest().encode()}
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn2-token45.seal"}:',
+         '"gdn2-token45.seal", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_gdn2_history(native, layer, inputs, state, weight, bias, activation, **kwargs):"
+    edit(path, anchor, """def replay_dictionary_token44_convolution(native, inputs, state, weight, bias, activation, **kwargs):
+    packet = _ACTIVE_PACKET
+    step = packet["step"]
+    meta, recorded = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = meta["slot"]
+    if packet["real_rows"] != 8 or not dictionary_producer_only_arm(packet, slot):
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    root = Path(_observer_directory())
+    start, stop = meta["starts"][slot:slot + 2]
+    raw = (root / "token44-convolution.manifest").read_bytes()
+    if not 0 < len(raw) <= 4096 or hashlib.sha256(raw).hexdigest() != (root / "token44-convolution.seal").read_text():
+        raise ValueError("token-44 convolution certificate failed authentication")
+    certificate = json.loads(raw)
+    cell = certificate["placements"][str(slot)]
+    indices = kwargs["conv_state_indices"]
+    starts = kwargs["query_start_loc"]
+    counts = kwargs["num_accepted_tokens"]
+    if (stop-start != 4 or inputs.shape != (8, 4096) or inputs.stride() not in ((4096, 1), (6144, 1))
+            or state.shape[1:] != (4096, 6) or state.stride()[1:] not in ((6, 1), (1, 4096))
+            or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16 or bias is not None or activation != "silu"
+            or indices.numel() != 2 or kwargs["max_query_len"] != 4 or starts[:3].tolist() != meta["starts"]
+            or int(counts[slot].item()) != cell["accepted"] or digest(weight) != certificate["weight_sha256"]
+            or digest(inputs[start:stop]) != cell["input_sha256"]):
+        raise ValueError("token-44 replay descriptor, weights or current inputs changed")
+    native_slots = indices.tolist()
+    if len(set(native_slots)) != 2 or not all(0 < index < state.shape[0] for index in native_slots):
+        raise ValueError("invalid token-44 native slot mapping")
+    offset = cell["accepted"] - 1
+    if digest(state[native_slots[slot], :, offset:offset + 3]) != cell["history_sha256"]:
+        raise ValueError("token-44 consumed native history changed")
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 24576 or 3 * span * state.element_size() > 144 * 1024:
+        raise ValueError("token-44 compact native state exceeds its bound")
+    shadow = torch.empty_strided((3, 4096, 6), (span, *state.stride()[1:]), dtype=state.dtype,
+                                 device=state.device).zero_()
+    initial = state.index_select(0, indices.long())
+    shadow[1:].copy_(initial)
+    shadow_input = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    shadow_input.copy_(inputs)
+    shadow_kwargs = dict(kwargs, conv_state_indices=torch.arange(1, 3, dtype=indices.dtype, device=indices.device))
+    shadow_stock = native(shadow_input, shadow, weight, bias, activation, **shadow_kwargs).clone()
+    shadow_written = digest(shadow[1:])
+    shadow[1:].copy_(initial)
+    shadow_input.copy_(inputs)
+    columns = cell["columns"]
+    if len(columns) != 2 or sorted(set(columns)) != columns or not all(0 <= c < 4096 for c in columns):
+        raise ValueError("invalid token-44 two-word mask")
+    for column, word in zip(columns, cell["words"], strict=True):
+        shadow_input.view(torch.int16)[start, column] = word if word < 32768 else word - 65536
+    if digest(shadow_input[start]) != cell["solo44_input_sha256"]:
+        raise ValueError("token-44 substitution did not reproduce the solo operand")
+    counterfactual = native(shadow_input, shadow, weight, bias, activation, **shadow_kwargs)
+    stock = native(inputs, state, weight, bias, activation, **kwargs)
+    if (digest(stock) != digest(shadow_stock) or digest(state.index_select(0, indices.long())) != shadow_written
+            or digest(stock[start:stop]) != cell["output_sha256"]
+            or digest(counterfactual[:start]) != digest(stock[:start])
+            or digest(counterfactual[stop:]) != digest(stock[stop:])):
+        raise ValueError("token-44 compact stock shadow failed native output, state or peer fidelity")
+    # The tested consumer is token 45. Keep all other live output rows
+    # and every production convolution-state write exactly as stock.
+    result = stock.clone()
+    result[start + 1].copy_(counterfactual[start + 1])
+    with (root / f"dictionary-token44-convolution-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, columns=columns, shadow_stock_exact=True, native_write_exact=True,
+                       peer_rows_exact=True, output_position=45,
+                       counterfactual44_matches_solo=digest(counterfactual[start]) == cell["solo44_output_sha256"],
+                       counterfactual45_matches_solo=digest(result[start + 1]) == cell["solo45_output_sha256"],
+                       stock45_sha256=digest(stock[start + 1]), effective45_sha256=digest(result[start + 1])), stream)
+    return result
+
+
+""" + anchor)
+    source = (new / path).read_text()
+    start = source.index(anchor)
+    end = source.index("\n\ndef ", start + 1)
+    block = source[start:end]
+    key = '    root = Path(directory)\n    slot = _heldout_event_slot(root, packet)'
+    if block.count(key) != 1:
+        raise ValueError("unexpected token-44 convolution anchor")
+    edit(path, block, block.replace(key, """    if packet["step"] in _DICTIONARY_TOKEN45_NATIVE:
+        return replay_dictionary_token44_convolution(native, inputs, state, weight, bias, activation, **kwargs)
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)""", 1))
 elif sys.argv[3:] == ["--dictionary-token45-native-state"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def apply_dictionary_token45_producer(inputs, weight, stock):"

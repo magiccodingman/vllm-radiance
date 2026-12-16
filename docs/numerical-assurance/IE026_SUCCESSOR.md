@@ -1560,3 +1560,24 @@ The earlier one-word token-45 patch remains ineffective.
 Accepted output and repeat-solo logits agree, while mixed raw
 logits remain unequal. The original endpoint passed health and
 streaming after restoration, and the lease was released.
+
+The [native token-44 intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-token44-convolution.json)
+establishes causality for the token-45 producer. A compact stock
+replay matched the native convolution and writeback. Substitution
+of rank-zero token 44's two differing BF16 inputs, at columns
+308 and 1653, made the shadow output exact at tokens 44 and 45
+in both mixed placements. Only the focal token-45 convolution
+output was injected. Peer output and the live convolution cache
+write were preserved. The prior rank-one patch was held constant.
+Token-45 K and V then matched solo on both ranks.
+
+At block four, solo-relative convolution-history differences
+were 1 and 3 words and recurrent differences were 32,458 and 128
+words for ranks zero and one respectively. Both mixed arms still
+failed raw-logit parity despite exact accepted output. The first
+solo/mixed pair preserved frozen block-zero coordinates. The
+second pair remains placement evidence because its physical
+coordinates shifted. Repeat-solo logits and the restored endpoint's
+health and streaming passed, and the lease was released.
+The remaining discriminator is a matched block-four recurrent
+read with the now-exact token-45 K/V held fixed.

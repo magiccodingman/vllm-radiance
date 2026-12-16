@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -24,7 +25,7 @@ def convolution_reference(history, inputs, weight, *, round_products):
     return torch.nn.functional.silu((windows.double() * weight.double()).sum(dim=-1)).to(torch.bfloat16)
 
 
-def assess(root, control, checkpoint, earlier):
+def assess(root, control, checkpoint, earlier, *, plan=None):
     current = assess_producer(root, control)
     baseline = read(earlier)
     observer = root / "panel-1/observer"
@@ -96,6 +97,22 @@ def assess(root, control, checkpoint, earlier):
                     zip(meta["recurrent_heads"], solo_meta["recurrent_heads"], strict=True)) if a != b],
                 reference=reference,
             ))
+        if plan is not None and rank == 0:
+            cells = {}
+            for meta, history, inputs, output, identity in frames[1:3]:
+                diff = torch.nonzero(inputs[0].view(torch.int16) != solo_input[0].view(torch.int16)).flatten().tolist()
+                if (len(diff) != 2 or sha(history) != sha(solo_history) or sha(inputs[1]) != sha(solo_input[1])
+                        or sha(output[0]) != sha(solo_output[0]) or identity["seed_hmac"] != solo_identity["seed_hmac"]):
+                    raise ValueError("token-44 plan requires the retained two-word antecedent")
+                cells[str(meta["slot"])] = dict(
+                    accepted=meta["accepted"], history_sha256=sha(history), input_sha256=sha(inputs),
+                    output_sha256=sha(output), solo44_output_sha256=sha(solo_output[0]),
+                    solo45_output_sha256=sha(solo_output[1]),
+                    columns=diff, words=[int(solo_input[0].view(torch.uint16)[i]) for i in diff],
+                    solo44_input_sha256=sha(solo_input[0]),
+                )
+            with open(plan / "token44-convolution.json", "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                json.dump(dict(weight_sha256=sha(weight), placements=cells), stream, sort_keys=True)
         result[rank] = dict(weight_sha256=sha(weight), comparisons=comparisons)
     return dict(ranks=result, producer=current, restored_stream=current["restored_stream"])
 
@@ -104,6 +121,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "checkpoint", "earlier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
