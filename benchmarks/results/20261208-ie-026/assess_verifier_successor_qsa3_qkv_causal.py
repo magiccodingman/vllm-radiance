@@ -1,30 +1,40 @@
-"""Authenticate the two-arm QKV intervention and locate its next numerical boundary."""
+"""Authenticate two-arm QKV and QKVZ interventions against frozen replay."""
 
 import argparse
 import json
 from pathlib import Path
 
 from assess_verifier_successor_hc_causal import compare, read
+from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
 def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
     layer = reference["layer"]
-    if layer not in (3, 7):
-        raise ValueError("unsupported sealed QKV intervention layer")
-    family = f"qsa{layer}"
-    prefix = "qsa" if layer == 3 else family
+    if layer not in (3, 7, 9):
+        raise ValueError("unsupported sealed packed projection intervention layer")
+    if layer == 9:
+        family = prefix = "gdn9"
+        kind, input_site, raw_site, effective_site = (
+            "qkvz", "gdn9.qkvz_input", "gdn9.qkvz_raw", "gdn9.qkvz_effective",
+        )
+    else:
+        family = f"qsa{layer}"
+        prefix = "qsa" if layer == 3 else family
+        kind, input_site, raw_site, effective_site = (
+            "qkv", f"{prefix}.input", f"{prefix}.raw-qkv", f"{prefix}.effective-qkv",
+        )
     tracked = (f"{prefix}.", f"layer{layer}.", f"successor.layer{layer}.", "exit.")
     ranks = {}
     for rank in (0, 1):
         accepted, initial = [], []
-        cell, = [c for c in reference["cells"] if c["kind"] == "qkv" and c["rank"] == rank]
+        cell, = [c for c in reference["cells"] if c["kind"] == kind and c["rank"] == rank]
         rows = [r for r in cell["matched_input_evidence"] if r["stock_solo_vs_mixed"]]
         for name, trial, control, step in (
             ("solo", solo, frozen_solo, 5), ("mixed", mixed, frozen_mixed, 8),
         ):
             observed, frozen = capture(trial, rank, step), capture(control, rank, step)
-            receipt = read(trial / "panel-3/observer", f"successor-{family}-qkv-intervention-rank-{rank}.json")
+            receipt = read(trial / "panel-3/observer", f"successor-{family}-{kind}-intervention-rank-{rank}.json")
             if receipt != {
                 "rank": rank, "step": step, "placement": name,
                 "positions": [r["position"] for r in rows],
@@ -43,25 +53,36 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
             )
             if any(packet[key] != stock_packet[key] for key in geometry):
                 raise ValueError("frozen focal or peer geometry changed")
-            for site in (f"{prefix}.input", f"{prefix}.raw-qkv",
+            for site in (input_site, raw_site,
                          *(f"exit.{index:02d}.block" for index in range(layer))):
                 if observed[0][site] != frozen[0][site]:
                     raise ValueError(f"intervention changed upstream site {site}")
-            expected = list(frozen[0][f"{prefix}.effective-qkv"])
+            if layer == 9:
+                new_state = state(trial, rank, step, layer=layer)
+                old_state = state(control, rank, step, layer=layer)
+                if any(new_state[key] != old_state[key] for key in (
+                    "accepted_tokens", "history_window", "convolution_sha256", "recurrent_sha256",
+                )):
+                    raise ValueError("projection intervention changed incoming GDN state")
+            expected = list(frozen[0].get(effective_site, frozen[0][raw_site]))
             for row in rows:
                 expected[row["position"] - 53] = row["canonical_sha256"]
-            if observed[0][f"{prefix}.effective-qkv"] != expected:
+            if observed[0][effective_site] != expected:
                 raise ValueError("effective QKV differs from the sealed reference or an untouched row")
             accepted.append(observed)
             initial.append(frozen)
         before = compare(initial[0][0], initial[1][0])
         after = compare(accepted[0][0], accepted[1][0])
-        if not before[f"{prefix}.raw-qkv"] or after[f"{prefix}.effective-qkv"]:
+        if not before[raw_site] or after[effective_site]:
             raise ValueError("QKV intervention did not restore the effective projection")
         ranks[rank] = {
             "baseline": {site: rows for site, rows in before.items() if site.startswith(tracked)},
             "canonical_qkv": {site: rows for site, rows in after.items() if site.startswith(tracked)},
             "emitted_tokens_equal": accepted[0][1]["emitted_token_sha256"] == accepted[1][1]["emitted_token_sha256"],
+            "first_differing_decoder_exit": next(
+                (int(site.split(".")[1]) for site, positions in after.items()
+                 if site.startswith("exit.") and site.endswith(".block") and positions), None,
+            ),
             "raw_target_logits_equal": (
                 accepted[0][1]["hashes"]["target_logits"] == accepted[1][1]["hashes"]["target_logits"]
             ),

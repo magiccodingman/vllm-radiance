@@ -158,16 +158,22 @@ class ResidentPanelTest(unittest.TestCase):
         old_payload, new_payload = b"\x03" * 9216, b"\x07" * 9216
         (root / name).write_bytes(old_payload)
         (newer / name).write_bytes(new_payload)
-        read = self.workers[0]._read_successor_qsa_qkv_payload
+        read = self.workers[0]._read_successor_projection_payload
         old_hash = hashlib.sha256(old_payload).hexdigest()
         new_hash = hashlib.sha256(new_payload).hexdigest()
 
-        self.assertEqual(read(root, 3, 0, 54, old_hash), old_payload)
-        self.assertEqual(read(root, 7, 0, 54, new_hash), new_payload)
+        self.assertEqual(read(root, "qsa3", "qkv", 0, 54, old_hash), old_payload)
+        self.assertEqual(read(root, "qsa7", "qkv", 0, 54, new_hash), new_payload)
+        gdn = root / "successor-gdn9-payloads"
+        gdn.mkdir()
+        gdn_row = b"\x09" * 12288
+        (gdn / "qkvz-rank-0-position-54.raw").write_bytes(gdn_row)
+        self.assertEqual(read(root, "gdn9", "qkvz", 0, 54, hashlib.sha256(gdn_row).hexdigest()), gdn_row)
+
         (newer / name).write_bytes(old_payload)
         with self.assertRaisesRegex(ValueError, "qsa7 QKV row payload failed authentication"):
-            read(root, 7, 0, 54, new_hash)
-        self.assertEqual(read(root, 3, 0, 54, old_hash), old_payload)
+            read(root, "qsa7", "qkv", 0, 54, new_hash)
+        self.assertEqual(read(root, "qsa3", "qkv", 0, 54, old_hash), old_payload)
 
     def test_successor_block_nine_taps_skip_predecessor_capture_budget(self):
         directory = self.publish(1)
