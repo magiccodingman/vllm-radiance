@@ -1451,3 +1451,28 @@ block-three QKV projection for the token-45 writer. The exact
 producer operation still requires an earlier row trace. The
 original endpoint passed restored health and streaming, and the
 lease was independently reacquired and released.
+
+The [block-four and token-45 producer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block4.json)
+reproduced exact block-three exits and passed all four frozen
+predecessor controls. For verifier positions 46–49, carried
+block-four inputs, attention HyperConnection, and GDN projection
+inputs match. The first unequal site is packed GDN QKVZ at focal
+positions 46, 47 and 49 on rank 0 and 48 and 49 on rank 1. Both
+mixed placements reproduce those differences. Later convolution,
+recurrence and output traces have unequal upstream data and
+require separate attribution after packed projection correction.
+
+The token-45 producer has a different frontier in each mixed
+placement. With the focal sequence first in the eight-row packet,
+the earliest differing taps are block-zero raw GDN QKVZ and BA
+on both ranks, and block-zero exit is already unequal. With the
+focal sequence second, those taps and the block-zero and block-one
+exits agree. Its first observed difference is block-two residual
+and block output. Both solo producers run four rows starting at
+position 44. Both mixed producers run that same focal four-row
+span alongside a peer span starting at position 45. The observed
+producer paths therefore justify splitting early arithmetic by
+placement before selecting a common correction. The exact
+block-zero operand cause and the second placement's block-two
+cause remain open. Mixed raw logits remain unequal. The original
+endpoint passed health and streaming, and the lease was released.

@@ -134,6 +134,43 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"attn_hc3.", "mlp_hc3.", "qsa."))',
+         '"attn_hc3.", "mlp_hc3.", "qsa.", "layer4.", "gdn4.", "attn_hc4.", "mlp_hc4.", "successor.layer4."))')
+    anchor = '    "attn_hc3.up", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",'
+    edit(path, anchor, anchor + """
+    *(f"producer.exit.{layer:02d}.{kind}" for layer in (0, 1, 2) for kind in ("residual", "block", "injection")),
+    "gdn0.qkvz_raw", "gdn0.ba_raw", "gdn0.qkv", "gdn0.conv", "gdn0.recurrent", "gdn0.normalized",
+    "layer1.carried_block", "layer1.attention_input", "layer1.attention_result",
+    "layer2.input", "layer2.prior_block", "layer2.attention_input", "layer2.attention_result",""")
+    path = "target/qwen4-model.py"
+    anchor = "            if captures_decoder_exit(layer_idx):"
+    edit(path, anchor, """            if layer_idx in (0, 1, 2):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_token45_operand
+
+                for name, tensor in (
+                    ("residual", hidden_states), ("block", block_output), ("injection", injection)
+                ):
+                    observe_dictionary_token45_operand(f"producer.exit.{layer_idx:02d}.{name}", tensor)
+""" + anchor)
+    path = "target/hyperconnection.py"
+    edit(path, 'for layer in (2, 3) for branch in ("attn", "mlp")',
+         'for layer in (2, 3, 4) for branch in ("attn", "mlp")')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchors = (
+        ('                observe_target_layer("gdn4.qkvz_raw", projected_states_qkvz)',
+         '                observe_target_layer("gdn4.qkvz_input", hidden_states)'),
+        ('            observe_target_layer("gdn0.ba_raw", ba)',
+         """        if self.prefix.endswith(".layers.4.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("gdn4.qkvz_input", qkvz_in)
+            observe_target_layer("gdn4.qkvz_raw", mixed_qkvz)
+            observe_target_layer("gdn4.ba_raw", ba)"""),
+    )
+    edit(path, anchors[0][0], anchors[0][1] + "\n" + anchors[0][0])
+    edit(path, anchors[1][0], anchors[1][0] + "\n" + anchors[1][1])
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-output-apply":
     plan = Path(sys.argv[4])
     manifest = (plan / "qsa3-out-reference.json").read_bytes()
