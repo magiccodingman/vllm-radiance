@@ -22,7 +22,7 @@ def read(path):
 def capture(root, rank, step, weight_digest, branch, layer):
     observer = root / "panel-3/observer"
     trace = read(observer / f"target-layer-rank-{rank}-step-{step:03}.json")
-    label = "successor-hc21" if layer == 21 else "successor-hc"
+    label = f"successor-hc{layer}" if layer in (21, 27) else "successor-hc"
     path = observer / f"{label}-rank-{rank}-step-{step:03}.pt"
     payload = torch.load(BytesIO(private_bytes(path, 256 * 1024)),
                          map_location="cpu", weights_only=True)
@@ -38,11 +38,12 @@ def capture(root, rank, step, weight_digest, branch, layer):
                 or not tensor.is_contiguous()):
             raise ValueError(f"invalid {field} descriptor")
         focal = tensor[:, :256] if field == "packed" else tensor
-        if layer == 21:
-            name = "layer21.hc_norm" if field == "normalized" else "layer21.hc_down"
+        if layer in (21, 27):
+            stem = "layer21.hc_" if layer == 21 else "layer27.attn_hc_"
+            name = stem + ("norm" if field == "normalized" else "down")
             boundary = read(observer / f"successor-tail-{name}-rank-{rank}.json")
             if (boundary["rank"], boundary["step"], boundary["site"]) != (rank, step, name):
-                raise ValueError("block-21 HC tap geometry differs from its receipt")
+                raise ValueError(f"block-{layer} HC tap geometry differs from its receipt")
             expected = boundary["sha256"]
         else:
             expected = trace["sites"][prefix + site]
@@ -56,10 +57,12 @@ def main():
     for name in ("solo", "mixed", "checkpoint", "plan"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--branch", choices=("attn", "mlp"), default="attn")
-    parser.add_argument("--layer", type=int, choices=(0, 3, 21), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 3, 21, 27), default=0)
     args = parser.parse_args()
     if args.layer == 21 and args.branch != "mlp":
         parser.error("block 21 is scoped to the MLP HyperConnection")
+    if args.layer == 27 and args.branch != "attn":
+        parser.error("block 27 is scoped to the attention HyperConnection")
     torch.set_num_threads(1)
     weight, components = load_weight(args.checkpoint, branch=args.branch, layer=args.layer)
     weight_digest = digest(weight)
