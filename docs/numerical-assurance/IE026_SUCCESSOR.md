@@ -655,3 +655,14 @@ the frozen control, health, stream restoration and lease checks.
 This supplies an independent reference for the observed drift.
 Its correction has yet to be replayed against the downstream block
 exit or tested on a different history.
+
+A [guarded one-row causal replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-shared37-causal.json)
+replaced the solo rank-1 position-56 projection output after the stock
+tap. The shared down path, combined expert result and block-37 exit
+became byte-identical on both ranks. The stock tap retained its one-word
+difference, the already exact raw target and draft logits stayed exact,
+and the restored endpoint passed its stream probe. Together with the
+other exit receipts, all measured decoder exits now match on this forced
+history. The sealed substitutions establish causality on that history.
+A live shared-projection candidate and an independent request history
+remain qualification work.

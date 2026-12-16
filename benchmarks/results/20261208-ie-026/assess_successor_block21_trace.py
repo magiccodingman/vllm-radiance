@@ -40,10 +40,11 @@ EXPECTED = {
 }
 
 
-def verify_arm(root, frozen, original, rank, step, layer):
+def verify_arm(root, frozen, original, rank, step, layer, *, expected_exit_changes=None):
     trial = verify_controls(root, frozen, rank, step, tail=True)
     baseline = verify_controls(original, frozen, rank, step, tail=True)
-    if trial[0] != baseline[0] or trial[2] != baseline[2]:
+    changes = {site: rows for site, rows in compare(baseline[0], trial[0]).items() if rows}
+    if changes != (expected_exit_changes or {}) or trial[2] != baseline[2]:
         raise ValueError("observer-on decoder or authenticated input changed")
     for field in ("target_logits", "draft_logits"):
         if trial[1]["hashes"].get(field) != baseline[1]["hashes"].get(field):
@@ -84,13 +85,14 @@ def verify_arm(root, frozen, original, rank, step, layer):
     return sites
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, original_solo, original_mixed, *, layer=21):
+def assess(solo, mixed, frozen_solo, frozen_mixed, original_solo, original_mixed, *, layer=21, expected_solo_exit_changes=None):
     restored = {name: read(root, "restored-stream.json") for name, root in (("solo", solo), ("mixed", mixed))}
     if not all(r["done"] and r["content_chunks"] and r["finish_events"] for r in restored.values()):
         raise ValueError("experimental endpoint restoration is unverified")
     return {
         "ranks": {
-            rank: compare(verify_arm(solo, frozen_solo, original_solo, rank, 5, layer),
+            rank: compare(verify_arm(solo, frozen_solo, original_solo, rank, 5, layer,
+                                     expected_exit_changes=expected_solo_exit_changes),
                           verify_arm(mixed, frozen_mixed, original_mixed, rank, 8, layer))
             for rank in (0, 1)
         },
