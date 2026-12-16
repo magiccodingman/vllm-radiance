@@ -171,6 +171,9 @@ def _drain_packet_capture(root):
     key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
     if len(key) != 32:
         raise ValueError("grouped observation requires a run-local 32-byte key")
+    limit = _diagnostic_prefix(root)
+    if limit is not None and len(_PACKET_RECORDS) != limit["step"] + 1:
+        raise ValueError("diagnostic verifier prefix did not reach its focal packet")
     snapshots = _PACKET_ARENA[:len(_PACKET_RECORDS)].cpu()
     for record, snapshot in zip(_PACKET_RECORDS, snapshots, strict=True):
         rows = record["real_rows"]
@@ -206,15 +209,22 @@ def _token_hmac(key, tokens):
     return hmac.new(key, json.dumps(tokens).encode(), hashlib.sha256).hexdigest()
 
 
-def _retain_packet_in_diagnostic_prefix(root, packet):
-    """Keep the history through one declared verifier witness."""
+def _diagnostic_prefix(root):
     limit_file = root / "packet-diagnostic-prefix"
     if not limit_file.is_file():
-        return True
+        return None
     limit = json.loads(limit_file.read_text())
     if (set(limit) != {"step", "query_starts", "computed_tokens_host", "proposal_hmac"}
             or type(limit["step"]) is not int or not 0 <= limit["step"] < _PACKET_LIMIT):
         raise ValueError("invalid diagnostic verifier prefix")
+    return limit
+
+
+def _retain_packet_in_diagnostic_prefix(root, packet):
+    """Keep the history through one declared verifier witness."""
+    limit = _diagnostic_prefix(root)
+    if limit is None:
+        return True
     if packet["step"] > limit["step"]:
         return False
     if packet["step"] == limit["step"] and any(packet[key] != value for key, value in limit.items()):
@@ -276,16 +286,16 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
             or batch.positions.ndim != 1 or len(batch.positions) < rows):
         raise ValueError("device packet capture did not cover the observed rows")
     groups = slot_mappings.shape[0]
-    snapshot = _PACKET_ARENA[step]
-    snapshot[0, :rows].copy_(batch.input_ids[:rows])
-    snapshot[1, :rows].copy_(batch.positions[:rows])
-    snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
     proposal_hmac = [_token_hmac(key, [int(token) for token in proposed.get(owner, ())])
                      for owner in owners]
     packet = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups,
                   proposal_hmac=proposal_hmac)
     if not _retain_packet_in_diagnostic_prefix(root, packet):
         return
+    snapshot = _PACKET_ARENA[step]
+    snapshot[0, :rows].copy_(batch.input_ids[:rows])
+    snapshot[1, :rows].copy_(batch.positions[:rows])
+    snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
     _ACTIVE_PACKET = packet
     _PACKET_RECORDS.append(packet)
     _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
