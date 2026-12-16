@@ -1234,7 +1234,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                   and (site.startswith("gdn.") or site in _SUCCESSOR_LAYER2_MODEL_SITES))
         layer3 = ((root / "target-verifier-successor-layer3").is_file()
                   and site.startswith(("layer3.", "qsa.", "successor.layer3.")))
-        if exits or attention or hyperconnection or mlp or layer2 or layer3:
+        layer3_mlp = (site.startswith("successor.layer3.mlp.")
+                      and (root / "target-verifier-successor-layer3-mlp").is_file())
+        if exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
@@ -1499,6 +1501,8 @@ def observe_successor_hc_packed(normalized, packed, weight, *, branch="attn"):
         return
     root = Path(directory)
     selected = "mlp" if (root / "target-verifier-successor-mlp-packed").is_file() else "attn"
+    if (root / "target-verifier-successor-layer3-mlp").is_file():
+        selected = "mlp3"
     if branch != selected or not (root / "target-verifier-successor-hc-packed").is_file():
         return
     import torch
