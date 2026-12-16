@@ -134,6 +134,59 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-mlp-apply":
+    plan = Path(sys.argv[4])
+    source_prefix = plan / "mlp6-gate-up-rank1"
+    manifest, raw = source_prefix.with_suffix(".manifest").read_bytes(), source_prefix.with_suffix(".raw").read_bytes()
+    if len(manifest) > 4096 or len(raw) != 4 * 512 * 2:
+        raise ValueError("block-six shared gate-up payload outside guard")
+    prefix = "block6-gate-up-rank1"
+    payloads = {f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"block6-out-rank1.seal"}:',
+         '"block6-out-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def apply_dictionary_gdn5_qkvz(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = block.replace('{"qkvz": 6144, "out": 2048}', '{"qkvz": 6144, "out": 2048, "gate-up": 512}')
+    anchor = '    with (root / f"dictionary-gdn{layer}-{kind}-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:'
+    updated = updated.replace(anchor, """    if kind == "gate-up" and digest(result[start:start + 3]) != digest(stock[start:start + 3]):
+        raise ValueError("block-six shared gate-up correction escaped token 49")
+""" + anchor)
+    if updated == block or anchor not in updated:
+        raise ValueError("missing packed projection application anchor")
+    edit(path, block, updated)
+    anchor = "def capture_dictionary_mlp6(kind, inputs, weight, output):"
+    edit(path, anchor, """def dictionary_mlp6_target_rank():
+    if _ACTIVE_PACKET is not None and _observer_directory():
+        return _ACTIVE_PACKET["rank"]
+    return None
+
+
+""" + anchor)
+    edit(path, '"mlp6.", "attn_hc6.", "mlp_hc6."))):',
+         '"mlp6.", "attn_hc6.", "mlp_hc6.", "layer7.", "successor.layer7.", "qsa7."))):')
+    anchor = '                    capture_dictionary_mlp6(kind, inputs[0], module.weight, projected)'
+    edit("target/qwen4-model.py", anchor, anchor + """
+                    if kind == "gate-up":
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                            apply_dictionary_gdn5_qkvz, dictionary_mlp6_target_rank,
+                        )
+
+                        if dictionary_mlp6_target_rank() == 1:
+                            effective = apply_dictionary_gdn5_qkvz(
+                                inputs[0], module.weight, projected, layer=6, kind="gate-up")
+                            observe_target_layer("mlp6.gate-up.effective", effective)
+                            if effective is not projected:
+                                return (effective, *output[1:]) if isinstance(output, tuple) else effective""")
 elif sys.argv[3:] == ["--dictionary-block-six-mlp-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"layer6.", "gdn6.", "successor.layer6."))):',

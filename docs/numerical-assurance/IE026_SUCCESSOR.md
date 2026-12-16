@@ -1930,3 +1930,21 @@ focal projection frames per rank directly to private scratch
 with a 32 KiB payload guard per frame and does not retain new
 GPU tensors across events. The existing global guard was
 preserved. The endpoint and lease were restored after the run.
+
+The [block-six shared gate/up intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-mlp-applied.json)
+uses the independently certified rank-one rows and rejects
+any change to peers or the three preceding focal rows.
+Both mixed placements and the solo repeat now match at the
+block-six MLP result and exit. The observer-off requests
+and the native restoration checks pass.
+
+Block seven now has exact layer input, attention input, and
+QSA projection input. Its earliest observed difference is
+raw QKV at positions 47 and 49 on rank 0 and positions 46 and
+47 on rank 1. The subsequent attention result differs at
+all four positions. The run observed boundary fingerprints
+only. It does not establish which projection partitions or
+cache inputs cause those attention differences. The prior
+block-seven reference remains a candidate subject to
+authentication of the new operands and cache coordinates.
+Mixed raw logits still fail the strict gate.

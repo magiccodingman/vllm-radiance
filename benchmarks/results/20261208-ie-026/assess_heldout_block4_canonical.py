@@ -406,7 +406,7 @@ def grade_block6_producers(observer, ranks, *, require_projection=False):
             )
 
 
-def grade_block6_mlp(observer, placements, checkpoint, ranks, control):
+def grade_block6_mlp(observer, placements, checkpoint, ranks, control, plan_dir, applied):
     from assess_heldout_qsa7 import capture
     from assess_verifier_successor_shared3_reference import checkpoint_weight
     from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
@@ -429,11 +429,13 @@ def grade_block6_mlp(observer, placements, checkpoint, ranks, control):
         weights = {kind: checkpoint_weight(checkpoint, rank, kind, layer=6)
                    for kind in ("gate-up", "down", "gate")}
         solo_projection = {}
+        gate_up_arms, gate_up_reference = [], None
         for layout, old, case in zip(placements, old_placements, ranks[rank], strict=True):
             step, slot, _ = layout
             logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             prior = read(frozen / f"target-verifier-rank-{rank}-step-{old[0]:03}.json")
-            if logits["hashes"]["target_logits"] != prior["hashes"]["target_logits"]:
+            frozen_exact = logits["hashes"]["target_logits"] == prior["hashes"]["target_logits"]
+            if not applied and not frozen_exact:
                 raise ValueError("block-six MLP observer changed frozen raw logits")
             if any((observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json").is_file()
                    for site in missing):
@@ -449,6 +451,20 @@ def grade_block6_mlp(observer, placements, checkpoint, ranks, control):
                     solo_projection[kind] = frame
                 exact, _ = certify_tiled_fp64_bf16_projection(actual, weight)
                 original = solo_projection[kind]
+                if kind == "gate-up" and rank == 1:
+                    if gate_up_reference is None:
+                        gate_up_reference = exact
+                    if sha(exact) != sha(gate_up_reference):
+                        raise ValueError("block-six shared gate/up does not share one canonical reference")
+                    gate_up_arms.append(dict(slot=slot, rows=layout[2], stock_sha256=sha(stock)))
+                    if applied:
+                        receipt = read(observer / f"dictionary-gdn6-gate-up-apply-rank-1-step-{step:03}.json")
+                        if receipt != dict(step=step, rank=1, slot=slot, rows=layout[2], peers_exact=True,
+                                           canonical_sha256=sha(exact), stock_sha256=sha(stock)):
+                            raise ValueError("block-six gate/up application failed role or peer verification")
+                        if fingerprint(observer, rank, step, slot, "mlp6.gate-up.effective") != [
+                                sha(row) for row in exact]:
+                            raise ValueError("block-six gate/up effective rows differ from the reference")
                 projections[kind] = dict(
                     weight_sha256=sha(weight), input_sha256=sha(actual),
                     stock_sha256=sha(stock), canonical_sha256=sha(exact),
@@ -457,10 +473,44 @@ def grade_block6_mlp(observer, placements, checkpoint, ranks, control):
                     stock_words_from_canonical=(stock.view(torch.int16) != exact.view(torch.int16)).sum(1).tolist(),
                 )
             case["block6_mlp"] = dict(changed_positions=positions, projections=projections,
-                                     unobserved_router_stages=missing, frozen_logits_exact=True)
+                                     unobserved_router_stages=missing, frozen_logits_exact=frozen_exact)
+
+        if plan_dir is not None and rank == 1:
+            manifest = dict(rank=rank, positions=[46, 47, 48, 49], canonical_sha256=sha(gate_up_reference),
+                            input_sha256=sha(solo_projection["gate-up"]["input"]),
+                            weight_sha256=sha(weights["gate-up"]), arms=gate_up_arms)
+            for suffix, data in (("manifest", json.dumps(manifest, sort_keys=True).encode()),
+                                 ("raw", gate_up_reference.contiguous().view(torch.uint8).numpy().tobytes())):
+                path = plan_dir / f"mlp6-gate-up-rank1.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(data)
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None):
+BLOCK7_FRONTIER = ("layer7.input", "layer7.attention_input", "qsa7.input", "qsa7.raw-qkv",
+                   "qsa7.attention-result", "qsa7.projection-output", "layer7.attention_result",
+                   "layer7.mlp_input", "exit.07.block")
+
+
+def grade_block7_boundaries(observer, placements, ranks):
+    for rank, cases in ranks.items():
+        step, slot, _ = placements[0]
+        available = tuple(site for site in BLOCK7_FRONTIER if (
+            observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json").is_file())
+        missing = [site for site in BLOCK7_FRONTIER if site not in available]
+        if not {"layer7.input", "layer7.attention_input", "exit.07.block"} <= set(available):
+            raise ValueError("missing required block-seven boundary")
+        solo = {site: fingerprint(observer, rank, step, slot, site) for site in available}
+        for (step, slot, _), case in zip(placements, cases, strict=True):
+            changes = {site: [46 + i for i, (a,b) in enumerate(zip(
+                reference, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site, reference in solo.items()}
+            case["block7_frontier"] = dict(
+                changed_positions=changes, unobserved_sites=missing,
+                first_changed_site=next((site for site, values in changes.items() if values), None),
+            )
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -530,7 +580,10 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
     if block6_combined:
         grade_block6_producers(observer, results, require_projection=block6_output_applied)
     if block6_mlp_control is not None:
-        grade_block6_mlp(observer, placements, checkpoint, results, block6_mlp_control)
+        grade_block6_mlp(observer, placements, checkpoint, results, block6_mlp_control,
+                         block6_mlp_plan, block6_mlp_applied)
+    if block6_mlp_applied:
+        grade_block7_boundaries(observer, placements, results)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -556,5 +609,7 @@ if __name__ == "__main__":
     parser.add_argument("--block6-output-plan", type=Path)
     parser.add_argument("--block6-output-applied", action="store_true")
     parser.add_argument("--block6-mlp-control", type=Path)
+    parser.add_argument("--block6-mlp-plan", type=Path)
+    parser.add_argument("--block6-mlp-applied", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
