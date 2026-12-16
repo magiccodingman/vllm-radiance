@@ -395,3 +395,14 @@ The [causal grader](../../benchmarks/results/20261208-ie-026/assess_verifier_suc
 separates raw from effective QKV, checks untouched rows, and keeps
 the upstream-exit, peer-geometry and observer-off gates. Its result
 must be read before using any post-QKV output projection references.
+
+When composing the block-seven intervention with the existing block-three
+one, place its sealed row files under `observer/panel-3/successor-qsa7-payloads/`.
+The block-three plans retain their root-level row files. Preflight both
+plans by comparing each required row with its receipt's digest and
+checking that the block-three row bytes match the frozen input manifest.
+The first block-seven causal attempt reused unqualified row filenames
+and overwrote overlapping block-three rows in its disposable stage.
+The block-three digest guard stopped the diagnostic wave, and the
+original experimental endpoint recovered. The corrected stage preserves
+and authenticates both sets independently.

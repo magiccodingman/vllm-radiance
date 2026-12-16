@@ -2170,7 +2170,8 @@ def _substitute_successor_qsa_qkv(inputs, weight, output, layer, frames, expecte
         if (digest(inputs[index]) != row["input_sha256"]
                 or digest(output[index]) != row[f"{placement}_stock_sha256"]):
             raise ValueError(f"{family} QKV operand changed since certification")
-        payload = (root / f"qkv-rank-{rank}-position-{position}.raw").read_bytes()
+        payload_root = root if layer == 3 else root / f"successor-{family}-payloads"
+        payload = (payload_root / f"qkv-rank-{rank}-position-{position}.raw").read_bytes()
         if len(payload) != 9216 or hashlib.sha256(payload).hexdigest() != row["canonical_sha256"]:
             raise ValueError(f"{family} QKV row payload failed authentication")
         candidate[index].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
