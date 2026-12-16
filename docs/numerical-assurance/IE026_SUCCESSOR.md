@@ -890,3 +890,28 @@ accepted wire records match. The observer-off control, restored
 experimental stream, and released lease were verified. The next
 discriminator compares final normalization and vocabulary-head operands
 before applying the existing staged vocabulary reference to this witness.
+
+The [passive final-mixer and vocabulary trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-arithmetic.json)
+reproduced the prior decoder, observer-off, and accepted-wire receipts.
+The final mixer inputs, multistream output, sampled state, and the
+vocabulary input matched at every focal row on both ranks. The first
+recorded mismatch was the rank-local vocabulary projection. Each
+eight-row placement differed from four-row solo by 155 BF16 words on
+rank 0 and 153 on rank 1. An FP64 interval-certified reference using
+the authenticated checkpoint shards covered all 993,280 output words.
+Stock solo differed from that reference at 287 words across the two
+ranks. Each mixed placement differed at 163. Solo repeat preserved its
+original differences. The original experimental endpoint returned
+health 200, passed its streaming smoke, and released the lease.
+
+The [head staging driver](../../benchmarks/results/20261208-ie-026/stage_heldout_head.py)
+clones the sealed shared-tail scratch run into an empty directory
+and adds passive head receipts. With the passive run and its
+[arithmetic receipt](../../benchmarks/results/20261208-ie-026/assess_heldout_head_arithmetic.py)
+as inputs, the driver can stage one optional focal substitution using
+the existing tiled vocabulary implementation. The candidate authenticates
+loaded weights, focal input, and the stock output at each previously
+observed placement before replacing output. The
+[live grader](../../benchmarks/results/20261208-ie-026/assess_heldout_head_candidate.py)
+checks the final mixer, stock head, peer rows, and the original raw-logit
+gate independently of the live kernel's self-reported result.
