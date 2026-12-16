@@ -34,7 +34,101 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if sys.argv[3:] == ["--dictionary-ple-guard-evidence"]:
+if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
+    reference = Path(sys.argv[4]) / "panel-1/observer"
+    selector = []
+    for step, slot, rows in ((1, 0, 4), (7, 0, 8), (11, 1, 8), (15, 0, 4)):
+        packet = json.loads((reference / f"packet-rank-0-step-{step:03}.json").read_text())
+        peer = json.loads((reference / f"packet-rank-1-step-{step:03}.json").read_text())
+        starts = packet["query_starts"]
+        identity_fields = ("query_starts", "real_rows", "graph_mode", "positions", "input_hmac",
+                           "proposal_hmac", "seed_hmac")
+        if (packet["real_rows"] != rows or packet["graph_mode"] != "NONE"
+                or packet["positions"][starts[slot]:starts[slot + 1]] != [46, 47, 48, 49]
+                or any(packet[key] != peer[key] for key in identity_fields)):
+            raise ValueError("sealed placement plan requires the agreed frozen layout")
+        selector.append(dict(control_step=step, slot=slot, **{key: packet[key] for key in identity_fields}))
+    payload = json.dumps(selector, sort_keys=True).encode()
+    directory = new / "observer/panel-1"
+    for name, data in (("dictionary-placement.manifest", payload),
+                       ("dictionary-placement.seal", hashlib.sha256(payload).hexdigest().encode())):
+        file = directory / name
+        file.write_bytes(data)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"ple1-rank-1.raw"}:',
+         '"ple1-rank-1.raw", "dictionary-placement.manifest", "dictionary-placement.seal"}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = 'def _heldout_event_slot(root, packet):'
+    edit(path, anchor, """_DICTIONARY_PLACEMENTS = {}
+_DICTIONARY_PLACEMENT_REJECTS = set()
+_DICTIONARY_PLACEMENT_PLAN = None
+
+
+def _select_dictionary_placement(root, packet):
+    global _DICTIONARY_PLACEMENT_PLAN
+    step = packet["step"]
+    if step in _DICTIONARY_PLACEMENTS:
+        return _DICTIONARY_PLACEMENTS[step]["slot"]
+    if step in _DICTIONARY_PLACEMENT_REJECTS or len(_DICTIONARY_PLACEMENTS) == 4:
+        return None
+    if _DICTIONARY_PLACEMENT_PLAN is None:
+        manifest = (root / "dictionary-placement.manifest").read_bytes()
+        if (len(manifest) > 8192
+                or hashlib.sha256(manifest).hexdigest() != (root / "dictionary-placement.seal").read_text()):
+            raise ValueError("dictionary placement manifest failed authentication")
+        _DICTIONARY_PLACEMENT_PLAN = json.loads(manifest)
+    expected = _DICTIONARY_PLACEMENT_PLAN[len(_DICTIONARY_PLACEMENTS)]
+    starts, rows = packet["query_starts"], packet["real_rows"]
+    if (packet["graph_mode"], starts, rows, packet["proposal_hmac"]) != (
+            expected["graph_mode"], expected["query_starts"], expected["real_rows"], expected["proposal_hmac"]):
+        _DICTIONARY_PLACEMENT_REJECTS.add(step)
+        return None
+    ids, positions = _PACKET_ARENA[step, :2, :rows].cpu().tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    spans = list(zip(starts, starts[1:]))
+    inputs = [_token_hmac(key, ids[start:stop]) for start, stop in spans]
+    seeds = [_token_hmac(key, ids[start:start + 1]) for start, _ in spans]
+    if (positions, inputs, seeds) != (expected["positions"], expected["input_hmac"], expected["seed_hmac"]):
+        _DICTIONARY_PLACEMENT_REJECTS.add(step)
+        return None
+    _DICTIONARY_PLACEMENTS[step] = dict(step=step, rank=packet["rank"], **expected)
+    return expected["slot"]
+
+
+def _dictionary_reference_step(step):
+    return _DICTIONARY_PLACEMENTS.get(step, {}).get("control_step", step)
+
+
+""" + anchor)
+    anchor = '    slots = {1: (0, 4), 7: (0, 8), 11: (1, 8), 15: (0, 4)}'
+    edit(path, anchor, """    if (root / "dictionary-placement.manifest").is_file():
+        return _select_dictionary_placement(root, packet)
+""" + anchor)
+    for old_expression in ('plan["stock_by_step"][str(step)]', 'cell["stock_by_step"][str(step)]'):
+        source = (new / path).read_text()
+        count = 1 if old_expression.startswith("plan") else 2
+        if source.count(old_expression) != count:
+            raise ValueError("dictionary projection reference anchors changed")
+        result = source.replace(old_expression, old_expression.replace("str(step)", "str(_dictionary_reference_step(step))"))
+        compile(result, path, "exec")
+        (new / path).write_text(result)
+    anchor = '        return _ACTIVE_PACKET is not None and _ACTIVE_PACKET["step"] in (1, 7, 11, 15)'
+    edit(path, anchor, '        return _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None')
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "dictionary-placement.manifest").is_file():
+        if len(_DICTIONARY_PLACEMENTS) != 4:
+            raise ValueError(f"expected four authenticated dictionary placements, got {len(_DICTIONARY_PLACEMENTS)}")
+        placements = list(_DICTIONARY_PLACEMENTS.values())
+        with (root / f"dictionary-placement-rank-{placements[0]['rank']}.json").open("x") as stream:
+            json.dump(placements, stream)
+""")
+    for name, old_set in (("kv", '{"kv-001", "kv-007", "kv-011", "kv-015"}'),
+                      ("down", '{"down-001", "down-007", "down-011", "down-015"}'),
+                      ("out", '{"out-001", "out-007", "out-011", "out-015"}')):
+        edit(path, old_set, f'({{f"{name}-{{step:03}}" for step in _DICTIONARY_PLACEMENTS}}'
+                        f' if (root / "dictionary-placement.manifest").is_file() else {old_set})')
+elif sys.argv[3:] == ["--dictionary-ple-guard-evidence"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '        raise ValueError("held-out event packet geometry differs from stock admission")'
     edit(path, anchor, """        # Preserve the failed admission before unwinding the resident session.

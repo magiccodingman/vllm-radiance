@@ -16,9 +16,40 @@ from assess_successor_stock_holdout import read
 from replay_qsa3_qkv import digest
 
 
+def assessed_placements(observer):
+    manifest = observer / "dictionary-placement.manifest"
+    if not manifest.is_file():
+        return PLACEMENTS, None
+    payload = manifest.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != (observer / "dictionary-placement.seal").read_text():
+        raise ValueError("sealed placement manifest failed authentication")
+    expected = json.loads(payload)
+    left, right = [read(observer / f"dictionary-placement-rank-{rank}.json") for rank in (0, 1)]
+    actual = []
+    for control, first, second in zip(expected, left, right, strict=True):
+        step = first["step"]
+        for rank, receipt in enumerate((first, second)):
+            if receipt != dict(rank=rank, step=step, **control):
+                raise ValueError("rank-local admission receipt disagrees with the sealed layout")
+            packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+            for key in ("query_starts", "real_rows", "graph_mode", "positions", "input_hmac", "proposal_hmac", "seed_hmac"):
+                if packet[key] != control[key]:
+                    raise ValueError(f"selected packet violated sealed {key}")
+        actual.append((step, control["slot"], control["real_rows"]))
+    if (len(actual) != 4 or len(set(actual)) != 4 or actual != sorted(actual)
+            or [entry["control_step"] for entry in expected] != [step for step, _, _ in PLACEMENTS]
+            or [case[1:] for case in actual] != [case[1:] for case in PLACEMENTS]):
+        raise ValueError("placement trace lost a solo or mixed orientation")
+    return tuple(actual), [{"step": live[0], "control_step": control[0], "slot": live[1], "rows": live[2]}
+                          for live, control in zip(actual, PLACEMENTS, strict=True)]
+
+
 def assess(root, stock, gdn, hc, ple, frontier):
-    report = trace_block_one(root, assess_hc(root, stock, gdn, hc))
     observer = root / "panel-1/observer"
+    placements, receipt = assessed_placements(observer)
+    report = trace_block_one(root, assess_hc(root, stock, gdn, hc, placements=placements), placements=placements)
+    if receipt is not None:
+        report["sealed_placements"] = receipt
     baseline = read(ple)["ranks"]
     prior = read(frontier)["block_one"]
     for rank in (0, 1):
@@ -29,7 +60,7 @@ def assess(root, stock, gdn, hc, ple, frontier):
         exact_rows = [hashlib.sha256(raw[i:i + 20480]).hexdigest()
                       for i in range(0, len(raw), 20480)]
         frames = report["block_one"][rank]
-        for layout, stock_case, frame, old in zip(PLACEMENTS, reference["cases"], frames, prior[str(rank)], strict=True):
+        for layout, stock_case, frame, old in zip(placements, reference["cases"], frames, prior[str(rank)], strict=True):
             step, slot, rows = layout
             for site in ("layer1.carried_residual", "layer1.carried_block", "layer1.carried_injection",
                          "ple1.before", "ple1.embedding", "ple1.packed_kv"):

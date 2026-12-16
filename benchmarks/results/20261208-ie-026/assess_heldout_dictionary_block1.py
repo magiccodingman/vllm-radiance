@@ -33,12 +33,12 @@ def assess(root, stock, gdn, hc, predecessor):
     return trace_block_one(root, report)
 
 
-def trace_block_one(root, report):
+def trace_block_one(root, report, *, placements=PLACEMENTS):
     observer = root / "panel-1/observer"
     report["block_one"] = {}
     for rank in (0, 1):
-        placements = []
-        for step, slot, rows in PLACEMENTS:
+        frames = []
+        for step, slot, rows in placements:
             fingerprints = {
                 site: fingerprint(observer, rank, step, slot, site)
                 for site in STAGES
@@ -46,9 +46,9 @@ def trace_block_one(root, report):
             }
             if not REQUIRED <= fingerprints.keys():
                 raise ValueError(f"incomplete block-one boundary trace: {sorted(REQUIRED - fingerprints.keys())}")
-            placements.append(dict(step=step, slot=slot, rows=rows, fingerprints=fingerprints))
-        solo = placements[0]["fingerprints"]
-        for case in placements[1:]:
+            frames.append(dict(step=step, slot=slot, rows=rows, fingerprints=fingerprints))
+        solo = frames[0]["fingerprints"]
+        for case in frames[1:]:
             other = case["fingerprints"]
             if other.keys() != solo.keys():
                 raise ValueError("block-one boundary coverage changed across placements")
@@ -58,7 +58,7 @@ def trace_block_one(root, report):
                     if left != right
                 ],
             } for site in STAGES if site in solo and solo[site] != other[site]]
-        report["block_one"][rank] = placements
+        report["block_one"][rank] = frames
     return report
 
 

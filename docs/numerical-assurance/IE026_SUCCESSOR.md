@@ -1140,3 +1140,34 @@ identity, skip the known non-target packet, preserve the sealed
 focal and peer identities, and require both mixed placements plus
 the solo repeat before grading. The restored endpoint passed
 health and streaming, and the lease was released.
+
+### Dictionary verifier admission by sealed placement
+
+The placement manifest records the original order of the two solo
+observations and the two mix orientations. Each entry binds the
+full ordered token, seed and proposal HMACs for all owners, the
+positions and query offsets, the row count, and the eager graph
+mode. The scheduler's execution ordinal is kept in all live
+receipts, while the stock and exact references are looked up by the
+authenticated placement. An unrelated packet cannot consume a
+placement. The drain requires all four placements and the CPU
+grader checks each complete packet on both ranks against the sealed
+manifest. A CPU negative control rejected a changed peer seed
+while admitting the exact same oriented placement at a shifted
+ordinal. The independent replay still checks the original operands
+and stock projection before any substitution.
+
+The [complete sealed-placement replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-ple-sealed.json)
+admitted actual steps 1, 7, 12, and 17 against control steps 1, 7,
+11, and 15 on both ranks. The earlier non-target packet did not
+consume the reversed placement. The two eight-row placements retain
+their original opposite orientations and matched peers. All four
+PLE substitutions matched the independent reference and preserved the
+native peer rows. Both block-zero interventions and consumed GDN
+states reproduced. Effective PLE K/V, gate, convolution input,
+and PLE return match across all placements. In both mixed placements
+the next divergence is block 1 attention input at position 48,
+followed by an unequal block-one exit at positions 48 and 49.
+The mixed full logits remain unequal. The accepted wire, solo repeat
+full logits, and observer-off controls match. Endpoint health and
+streaming passed after restoration, and the lease was released.

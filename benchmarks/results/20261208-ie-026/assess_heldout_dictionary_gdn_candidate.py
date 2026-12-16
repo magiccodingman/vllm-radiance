@@ -18,7 +18,7 @@ def fingerprint(root, rank, step, slot, site):
     return hashes
 
 
-def assess(root, stock, arithmetic):
+def assess(root, stock, arithmetic, *, placements=PLACEMENTS):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("restored endpoint stream is missing")
@@ -36,7 +36,7 @@ def assess(root, stock, arithmetic):
     result = {}
     for rank in (0, 1):
         frames = []
-        for layout, control in zip(PLACEMENTS, baseline[str(rank)], strict=True):
+        for layout, control in zip(placements, baseline[str(rank)], strict=True):
             step, slot, rows = layout
             frame = inspect_case(observer, rank, *layout)
             if frame["opening"] != control["opening"] or frame["state"] != control["state"]:

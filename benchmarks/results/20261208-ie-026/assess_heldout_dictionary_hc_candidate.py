@@ -13,8 +13,8 @@ from assess_heldout_qsa7 import capture
 from assess_successor_stock_holdout import read
 
 
-def assess(root, stock, gdn, hc):
-    report = assess_gdn(root, stock, gdn)
+def assess(root, stock, gdn, hc, *, placements=PLACEMENTS):
+    report = assess_gdn(root, stock, gdn, placements=placements)
     baseline = read(hc)["ranks"]
     observer = root / "panel-1/observer"
     for rank in (0, 1):
@@ -22,7 +22,7 @@ def assess(root, stock, gdn, hc):
         raw = (observer / f"hc0-rank-{rank}.raw").read_bytes()
         if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != reference["exact_sha256"]:
             raise ValueError("HC reference rows failed authentication")
-        for layout, stock_case in zip(PLACEMENTS, reference["cases"], strict=True):
+        for layout, stock_case in zip(placements, reference["cases"], strict=True):
             step, slot, rows = layout
             _, frame = capture(observer, rank, *layout, reference["weight_sha256"], family="hc0-mlp", kind="down")
             inputs = frame["input"].view(-1).view(torch.uint8).numpy().tobytes()
