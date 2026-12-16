@@ -1867,3 +1867,23 @@ all fidelity checks. Identifying the producers of both divergent
 state inputs and validating any combined serving intervention
 remain open. Original live raw logits and observer-off outputs
 remain frozen.
+
+The [guarded block-six combined run](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-combined.json)
+uses the jointly corrected native shadow only for the focal
+recurrent output. Peer output and the actual native cache writes
+remain intact. The effective recurrence and gated normalization
+now match solo at all four focal positions on both ranks in
+both mixed placements. The stock output projection now has
+matched operands and exposes a separate rank-local mismatch:
+rank 0 differs at positions 47 and 48, rank 1 at position 46,
+and the reduced output differs at 46 and 48.
+
+The position-45 recurrent write and the producer convolution
+window both match the subsequent native read fingerprints
+on every arm. At producer entry, convolution and recurrent
+state agree with solo, while the packed convolution inputs
+already differ on both ranks. This locates the carried-state
+mismatch at or after the producer projection, before the later
+read. It does not establish identical producer activation
+operands. Raw-logit parity, a producer-side correction, and
+qualification of the current output projection remain open.

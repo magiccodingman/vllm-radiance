@@ -282,7 +282,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
                     stream.write(payload)
 
 
-def grade_block6_factorial(observer, placements, control, ranks):
+def grade_block6_factorial(observer, placements, control, ranks, combined):
     baseline = control / "panel-1/observer"
     old_placements, _ = assessed_placements(baseline)
     solo_step, solo_slot, _ = placements[0]
@@ -293,7 +293,7 @@ def grade_block6_factorial(observer, placements, control, ranks):
                 placements, old_placements, ranks[rank], strict=True):
             current_logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             frozen_logits = read(baseline / f"target-verifier-rank-{rank}-step-{previous:03}.json")
-            if current_logits["hashes"]["target_logits"] != frozen_logits["hashes"]["target_logits"]:
+            if not combined and current_logits["hashes"]["target_logits"] != frozen_logits["hashes"]["target_logits"]:
                 raise ValueError("block-six state diagnostic changed the frozen live raw logits")
             path = observer / f"dictionary-gdn6-factorial-rank-{rank}-step-{step:03}.json"
             if rows == 4:
@@ -307,6 +307,17 @@ def grade_block6_factorial(observer, placements, control, ranks):
                     or receipt["solo_recurrent_input_sha256"] != state["recurrent_sha256"]
                     or set(receipt["variants"]) != {"stock", "history", "recurrent", "both"}):
                 raise ValueError("block-six factorial replay failed provenance or stock and peer controls")
+            applied_path = observer / f"dictionary-gdn6-combined-rank-{rank}-step-{step:03}.json"
+            if combined:
+                expected = dict(rank=rank, step=step, slot=slot, peer_exact=True, native_writes_preserved=True,
+                                output=receipt["variants"]["both"]["output"])
+                if read(applied_path) != expected:
+                    raise ValueError("guarded block-six correction did not preserve peers and native writes")
+                if fingerprint(observer, rank, step, slot, "gdn6.recurrent") != fingerprint(
+                        observer, rank, solo_step, solo_slot, "gdn6.recurrent"):
+                    raise ValueError("guarded block-six correction did not reach the effective recurrent output")
+            elif applied_path.exists():
+                raise ValueError("shadow-only factorial produced an application receipt")
             case["block6_factorial"] = dict(
                 stock_exact=True,
                 peers_exact=True,
@@ -321,7 +332,42 @@ def grade_block6_factorial(observer, placements, control, ranks):
             )
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False):
+def grade_block6_producers(observer, ranks):
+    for rank, cases in ranks.items():
+        reference = None
+        for case in cases:
+            writer, consumer, slot = (case[k] for k in ("writer_step", "step", "slot"))
+            producer = read(observer / f"packet-rank-{rank}-step-{writer:03}.json")
+            reader = read(observer / f"packet-rank-{rank}-step-{consumer:03}.json")
+            owner_slot = producer["owners"].index(reader["owners"][slot])
+            p_start, p_stop = producer["query_starts"][owner_slot:owner_slot + 2]
+            c_start = reader["query_starts"][slot]
+            state = read(observer / f"dictionary-gdn6-state-rank-{rank}-step-{consumer:03}.json")
+            recurrence = read(observer / f"dictionary-gdn6-writer-rank-{rank}-step-{writer:03}.json")
+            conv = read(observer / f"dictionary-gdn6-conv-writer-rank-{rank}-step-{writer:03}.json")
+            if (producer["positions"][p_start:p_stop] != [44, 45, 46, 47]
+                    or reader["positions"][c_start] != 46 or not 1 <= state["accepted"] <= 2
+                    or any((item["rank"], item["step"], item["slot"]) != (rank, writer, owner_slot)
+                           for item in (recurrence, conv))):
+                raise ValueError("block-six producer ownership or accepted position differs")
+            offset = state["accepted"] - 1
+            if reference is None:
+                reference = recurrence, conv
+            r0, c0 = reference
+            case["block6_state_producer"] = dict(
+                positions=[44, 45], accepted_position=44 + offset,
+                convolution_write_matches_read=conv["windows"][offset] == state["history_sha256"],
+                recurrent_write_matches_read=recurrence["written"][offset]["full"] == state["recurrent_sha256"],
+                incoming_convolution_exact=conv["consumed_history_sha256"] == c0["consumed_history_sha256"],
+                incoming_recurrent_exact=recurrence["incoming"]["full"] == r0["incoming"]["full"],
+                packed_different_positions=[44+i for i,(a,b) in enumerate(zip(conv["packed"], c0["packed"], strict=True)) if a!=b],
+                convolution_different_positions=[44+i for i,(a,b) in enumerate(zip(conv["output"], c0["output"], strict=True)) if a!=b],
+                recurrent_operands_different_positions={name: [44+i for i,(a,b) in enumerate(
+                    zip(values, r0["operands"][name], strict=True)) if a!=b] for name, values in recurrence["operands"].items()},
+            )
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -386,7 +432,9 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
     if block6_factorial:
         if block6_state_control is None:
             raise ValueError("factorial grading requires the projection-only control")
-        grade_block6_factorial(observer, placements, block6_state_control, results)
+        grade_block6_factorial(observer, placements, block6_state_control, results, block6_combined)
+    if block6_combined:
+        grade_block6_producers(observer, results)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -408,5 +456,6 @@ if __name__ == "__main__":
     parser.add_argument("--block6-applied", action="store_true")
     parser.add_argument("--block6-state-control", type=Path)
     parser.add_argument("--block6-factorial", action="store_true")
+    parser.add_argument("--block6-combined", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

@@ -134,6 +134,68 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-six-state-apply"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def observe_dictionary_gdn4_writer(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = (block.replace("def observe_dictionary_gdn4_writer(native, **kwargs):",
+                             "def observe_dictionary_gdn4_writer(native, *, layer=4, **kwargs):")
+               .replace('if packet["real_rows"] == 4:', 'if layer == 4 and packet["real_rows"] == 4:')
+               .replace('f"dictionary-gdn4-writer-rank-', 'f"dictionary-gdn{layer}-writer-rank-'))
+    edit(path, block, updated)
+    source = (new / path).read_text()
+    start = source.index("def replay_dictionary_gdn6_recurrent(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = block.replace("    slot = _heldout_event_slot(root, packet)", """    if packet["step"] in _DICTIONARY_TOKEN45_NATIVE:
+        return observe_dictionary_gdn4_writer(native, layer=6, **kwargs)
+    slot = _heldout_event_slot(root, packet)""", 1)
+    updated = updated.replace('    live = native(**kwargs)',
+                              '    combined = output[0, start:stop].clone()\n    live = native(**kwargs)', 1)
+    updated = updated.replace('    return live', """    if result["both"] != _GDN6_STATE_REFERENCE[(rank, "outputs")]:
+        raise ValueError("block-six combined state correction failed solo parity")
+    effective = live[0].clone()
+    effective[0, start:stop].copy_(combined)
+    peer_exact = digest(effective[0, peer:peer + 4]) == digest(live[0][0, peer:peer + 4])
+    if not peer_exact or [digest(row) for row in effective[0, start:stop]] != result["both"]["output"]:
+        raise ValueError("block-six combined output did not preserve peer or canonical rows")
+    with (root / f"dictionary-gdn6-combined-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, peer_exact=True, native_writes_preserved=True,
+                       output=result["both"]["output"]), stream)
+    return effective, live[1]""")
+    edit(path, block, updated)
+    anchor = "def replay_dictionary_gdn6_history(native, layer, inputs, state, weight, bias, activation, **kwargs):"
+    edit(path, anchor, """def observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation, **kwargs):
+    from successor_gdn_staged_holdout import digest
+
+    packet = _ACTIVE_PACKET
+    step, rank = packet["step"], packet["rank"]
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    indices, counts = kwargs["conv_state_indices"], kwargs["num_accepted_tokens"]
+    cache_index, accepted = int(indices[slot].item()), int(counts[slot].item())
+    if (stop - start != 4 or inputs.shape != (packet["real_rows"], 4096)
+            or state.shape[1:] != (4096, 6) or not 0 < cache_index < state.shape[0]
+            or not 1 <= accepted <= 4):
+        raise ValueError("unexpected block-six producer convolution coordinates")
+    before = digest(state[cache_index, :, accepted - 1:accepted + 2])
+    packed = [digest(row) for row in inputs[start:start + 2]]
+    output = native(inputs, state, weight, bias, activation, **kwargs)
+    windows = [digest(state[cache_index, :, i:i + 3]) for i in range(4)]
+    root = Path(_observer_directory())
+    with (root / f"dictionary-gdn6-conv-writer-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, cache_index=cache_index, accepted=accepted,
+                       consumed_history_sha256=before, packed=packed,
+                       output=[digest(row) for row in output[start:start + 2]], windows=windows), stream)
+    return output
+
+
+""" + anchor + """
+    if _ACTIVE_PACKET is not None and _ACTIVE_PACKET["step"] in _DICTIONARY_TOKEN45_NATIVE:
+        return observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation, **kwargs)""")
 elif sys.argv[3:] == ["--dictionary-block-six-state-factorial"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_gdn5_read(metadata, conv, recurrent, *, layer=5):"
