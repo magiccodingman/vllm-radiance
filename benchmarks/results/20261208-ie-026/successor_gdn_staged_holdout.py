@@ -72,6 +72,9 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
         "effective_sha256": [digest(row) for row in effective[start:stop]],
         "other_rows_exact": peers_exact, "prepared_gpu_ms": start_event.elapsed_time(stop_event),
     }
-    with (root / f"successor-gdn-staged-{layer}-{kind}-rank-{rank}.json").open("x") as stream:
+    base = root / f"successor-gdn-staged-{layer}-{kind}-rank-{rank}"
+    with base.with_suffix(".raw").open("xb") as stream:
+        stream.write(focal.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+    with base.with_suffix(".json").open("x") as stream:
         json.dump(receipt, stream)
     return effective
