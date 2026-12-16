@@ -6,7 +6,9 @@ import shutil
 import sys
 
 old, new = map(Path, sys.argv[1:3])
-dictionary = len(sys.argv) == 4 and sys.argv[3] in {"--stock-dictionary", "--stock-dictionary-frontier"}
+gdn_out = sys.argv[3:] == ["--stock-dictionary-gdn-out"]
+gdn = gdn_out or sys.argv[3:] == ["--stock-dictionary-gdn"]
+dictionary = gdn or sys.argv[3:] in (["--stock-dictionary"], ["--stock-dictionary-frontier"])
 certificate = Path(sys.argv[3]) if len(sys.argv) == 4 and not dictionary else None
 owner = new.stat().st_uid, new.stat().st_gid
 records = []
@@ -39,10 +41,117 @@ if dictionary:
     edit(path, "!= [45, 46, 47, 48]", "!= [46, 47, 48, 49]")
     edit(path, '_ACTIVE_PACKET["step"] in (3, 6, 10)',
          '_ACTIVE_PACKET["step"] in (1, 7, 11, 15)')
-    if sys.argv[3] == "--stock-dictionary-frontier":
+    if gdn or sys.argv[3] == "--stock-dictionary-frontier":
         edit(path, 'slot is not None and site.endswith(".block") and site.startswith("exit.")',
              'slot is not None and ((site.endswith(".block") and site.startswith("exit."))'
-             ' or site.startswith("successor.layer0."))')
+             ' or site.startswith(("successor.layer0.", "gdn0.")))')
+    if gdn:
+        marker = new / "observer/panel-1/gdn-entry-enabled"
+        marker.touch()
+        records.append(marker)
+        edit("gate/run_resident_panels.py", '"target-heldout-event"}:', '"target-heldout-event", "gdn-entry-enabled"}:')
+        edit(path, "    if successor_only:\n        focal = packet", """    if (root / "target-heldout-event").is_file():
+        focal = _heldout_event_slot(root, packet)
+        if focal is None:
+            return
+        focal_computed = packet["computed_tokens_host"][focal]
+    elif successor_only:
+        focal = packet""")
+        path = "target/qwen_gdn_linear_attn.py"
+        source = (new / path).read_text()
+        anchor = "self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn',"
+        if source.count(anchor) != 3:
+            raise ValueError("unexpected layer-zero GDN observer anchors")
+        source = source.replace(anchor, "self.prefix.endswith(('.layers.0.linear_attn', '.layers.2.linear_attn', '.layers.4.linear_attn',")
+        anchor = '            site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."'
+        if source.count(anchor) != 2:
+            raise ValueError("unexpected GDN observer site anchors")
+        source = source.replace(anchor, anchor + '\n            if self.prefix.endswith(".layers.0.linear_attn"):\n                site_prefix = "gdn0."')
+        compile(source, path, "exec")
+        (new / path).write_text(source)
+        edit(path, "        trace_norm = self.prefix.endswith", """        trace_block_zero = self.prefix.endswith(".layers.0.linear_attn")
+        if trace_block_zero:
+            observe_target_layer("gdn0.norm_input", core_attn_out)
+        trace_norm = self.prefix.endswith""")
+        edit(path, "        return output\n\n    def forward_hip(\n        self,\n        hidden_states: torch.Tensor,",
+             """        if trace_block_zero:
+            observe_target_layer("gdn0.projection_out", output)
+        return output
+
+    def forward_hip(
+        self,
+        hidden_states: torch.Tensor,""")
+        anchor = "            projected_states_ba = projected_states_ba.view(num_tokens, -1)"
+        edit(path, anchor, anchor + """
+            if self.prefix.endswith(".layers.0.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer("gdn0.qkvz_raw", projected_states_qkvz)
+                observe_target_layer("gdn0.ba_raw", projected_states_ba)
+""")
+        anchor = "        use_fused_gdn_spec_decode = (\n            self.enable_fused_gdn_spec_decode"
+        edit(path, anchor, """        if self.prefix.endswith(".layers.0.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("gdn0.qkvz_raw", mixed_qkvz)
+            observe_target_layer("gdn0.ba_raw", ba)
+""" + anchor)
+        if gdn_out:
+            path = "gate/radiance_grouped_observer.py"
+            anchor = "def observe_target_verifier("
+            edit(path, anchor, """_DICTIONARY_GDN_OUT_FRAMES = {}
+
+
+def capture_dictionary_gdn_out(inputs, weight, output):
+    global _PROJECTION_REFERENCE_BYTES
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    step, rank, rows = (packet[key] for key in ("step", "rank", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (inputs.shape != (rows, 2048) or output.shape != (rows, 2048)
+            or weight.shape != (2048, 2048) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, output, weight))):
+        raise ValueError("stock layer-zero GDN output projection descriptor changed")
+    source, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (source, stock))
+    name = f"out-{step:03}"
+    if (name in _DICTIONARY_GDN_OUT_FRAMES
+            or _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2):
+        raise ValueError("stock layer-zero GDN output capture exceeded scope")
+    _PROJECTION_REFERENCE_BYTES += size
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot])
+    _DICTIONARY_GDN_OUT_FRAMES[name] = (record, source.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+""" + anchor)
+            anchor = "    _drain_gdn_entries(root)"
+            edit(path, anchor, anchor + """
+    if (root / "target-heldout-event").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-gdn0", _DICTIONARY_GDN_OUT_FRAMES, {"out-001", "out-007", "out-011", "out-015"},
+        )""")
+            path = "target/linear.py"
+            anchor = '        trace_gdn_eight = self.prefix.endswith(".layers.8.linear_attn.out_proj")'
+            edit(path, anchor, """        trace_dictionary_gdn = self.prefix.endswith(".layers.0.linear_attn.out_proj")
+        if trace_dictionary_gdn:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn_out, observe_target_layer
+
+            observe_target_layer("gdn0.projection_input", input_parallel)
+            observe_target_layer("gdn0.out_local", output_parallel)
+            if bias_ is None and self.bias is None:
+                capture_dictionary_gdn_out(input_parallel, self.weight, output_parallel)
+""" + anchor)
+            anchor = '        if trace_gdn_eight:\n            observe_target_layer("gdn8.out_reduced", output)'
+            edit(path, anchor, """        if trace_dictionary_gdn:
+            observe_target_layer("gdn0.out_reduced", output)
+""" + anchor)
 elif certificate is None:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def captures_final_mixer_boundary():\n    directory = _observer_directory()"

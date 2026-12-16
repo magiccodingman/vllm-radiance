@@ -984,3 +984,37 @@ on the sealed C# packet. Establish equivalence of the packed QKVZ and
 BA projections, the convolution and recurrent entry state, and the
 pre-output-projection operand before selecting an arithmetic repair.
 The equal GDN input here does not establish equality of its state.
+
+The [GDN internal trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-gdn.json)
+reproduces the complete stock block-zero frontier and pins the native
+Triton state reads for all four focal placements. Each rank read the
+same convolution history window and the same recurrent state in solo
+and mixed execution. The read indices were checked against physical
+bounds and the authenticated per-request query offsets. QKVZ, BA,
+split QKV and gates, post-convolution values, recurrent outputs, the
+Z input, and gated normalization all match for every focal row.
+Only the GDN output projection differs at positions 46 and 49.
+The repeat solo remains exact. This excludes carried-state drift as
+the source of this particular projection mismatch. The stock head,
+peers, and endpoint restoration checks remain part of the evidence.
+
+The [independent output-projection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-gdn-out.json)
+authenticated the rank-local BF16 input and the K2048/N2048 checkpoint
+weight shard. All four focal input rows match across both mixed
+placements and both solo observations. CPU interval certification
+covered 8,192 BF16 output words per rank for these shared operands.
+Before reduction, rank 0 differs from solo by two words at position
+46 and one at position 49 in each mixed placement. Rank 1 is
+bit-identical across placement. The reduced output fingerprints
+match the original GDN return evidence. This places the observed
+mismatch in the rank-local projection, before the collective.
+
+On rank 0, solo differs from exact by two words and each mixed
+placement by three. Rank 1 differs from exact by one identical word
+in every placement. Preserve these distinctions when testing a live
+intervention. Exact stock equivalence to either arm would leave the
+other arm's placement-dependent result unexplained. The next
+descriptor-scoped intervention can substitute only rank 0 positions
+46 and 49, preserve rank 1 and all other rows, and test whether the
+block-zero exit clears under the original raw-logit gate. The
+experimental endpoint and exclusive lease were restored and verified.

@@ -33,6 +33,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
     input_site, stock_site, input_width, output_width = {
         ("qsa7", "qkv"): ("qsa7.input", "qsa7.raw-qkv", 2048, 4608),
         ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 2048, 6144),
+        ("gdn0", "out"): ("gdn0.projection_input", "gdn0.out_local", 2048, 2048),
         ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048, 2048),
         ("hc8", "down"): ("mlp_hc8.norm", "mlp_hc8.down_packed", 8192, 272),
         ("hc8", "up"): ("mlp_hc8.silu", "mlp_hc8.up", 256, 8192),
