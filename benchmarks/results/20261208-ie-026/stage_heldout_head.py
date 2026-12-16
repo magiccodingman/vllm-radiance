@@ -134,6 +134,56 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-three-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '"layer2.", "gdn.", "attn_hc2.", "mlp_hc2."))'
+    edit(path, anchor, '"layer2.", "gdn.", "attn_hc2.", "mlp_hc2.", "layer3.", "successor.layer3.", '
+         '"attn_hc3.", "mlp_hc3.", "qsa."))')
+    anchor = "def capture_dictionary_gdn2_history(metadata, conv):"
+    edit(path, anchor, """_DICTIONARY_BLOCK3_FRAMES = {}
+_DICTIONARY_BLOCK3_SHAPES = {
+    "attn-down": (8192, 272), "mlp-down": (8192, 272), "qkv": (2048, 4608), "out": (2048, 2048),
+}
+
+
+def capture_dictionary_block3(kind, inputs, weight, output):
+    _capture_dictionary_projection(kind, inputs, weight, output,
+                                   _DICTIONARY_BLOCK3_SHAPES[kind], _DICTIONARY_BLOCK3_FRAMES)
+
+
+""" + anchor)
+    edit(path, "        drain_dictionary_gdn2_recurrent(root)", """        drain_dictionary_gdn2_recurrent(root)
+        _drain_successor_projection_frames(
+            root, "heldout-block3", _DICTIONARY_BLOCK3_FRAMES,
+            {f"{kind}-{step:03}" for kind in _DICTIONARY_BLOCK3_SHAPES for step in _DICTIONARY_PLACEMENTS},
+        )""")
+    path = "target/hyperconnection.py"
+    edit(path, """            (site for branch, site in (("attn", "attn_hc2."), ("mlp", "mlp_hc2."))
+             if self.input_mix_weight_up.prefix.endswith(f".layers.2.{branch}_hyper_connection.input_mix_weight_up")),""",
+         """            (f"{branch}_hc{layer}." for layer in (2, 3) for branch in ("attn", "mlp")
+             if self.input_mix_weight_up.prefix.endswith(
+                 f".layers.{layer}.{branch}_hyper_connection.input_mix_weight_up")),""")
+    anchor = '                observe_target_layer(block2_site + "down_packed", down_and_injection)'
+    edit(path, anchor, anchor + """
+                if block2_site in {"attn_hc3.", "mlp_hc3."}:
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block3
+
+                    capture_dictionary_block3(block2_site.split("_")[0] + "-down", xn,
+                                              self.input_mix_weight_down_block_inject.weight, down_and_injection)""")
+    path = "target/qsa.py"
+    anchor = '        observe_qsa("raw-qkv", qkv)'
+    edit(path, anchor, anchor + """
+        if ".layers.3." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block3
+
+            capture_dictionary_block3("qkv", hidden_states, self.qkv_proj.weight, qkv)""")
+    path = "target/linear.py"
+    anchor = '                capture_successor_qsa3(input_parallel, self.weight, output_parallel, kind="out")'
+    edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block3
+
+                observe_target_layer("qsa.local-projection-input", input_parallel)
+                capture_dictionary_block3("out", input_parallel, self.weight, output_parallel)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-recurrent-apply":
     plan = Path(sys.argv[4])
     manifest = (plan / "recurrent-reference.json").read_bytes()

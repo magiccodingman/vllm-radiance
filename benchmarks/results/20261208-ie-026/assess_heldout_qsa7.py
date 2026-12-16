@@ -31,6 +31,10 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
     if set(frame) != {"input", "stock"}:
         raise ValueError("unexpected held-out projection fields")
     input_site, stock_site, input_width, output_width = {
+        ("block3", "attn-down"): ("attn_hc3.norm", "attn_hc3.down_packed", 8192, 272),
+        ("block3", "mlp-down"): ("mlp_hc3.norm", "mlp_hc3.down_packed", 8192, 272),
+        ("block3", "qkv"): ("qsa.input", "qsa.raw-qkv", 2048, 4608),
+        ("block3", "out"): ("qsa.local-projection-input", "qsa.out_local", 2048, 2048),
         ("qsa7", "qkv"): ("qsa7.input", "qsa7.raw-qkv", 2048, 4608),
         ("gdn2", "out"): ("gdn.out_input", "gdn.out_local", 2048, 2048),
         ("gdn2", "qkvz"): ("gdn.qkvz_input", "gdn.qkvz_stock", 2048, 6144),

@@ -1359,3 +1359,24 @@ experimental endpoint passed restored health and streaming, and
 the exclusive GPU lease was released. This intervention establishes
 causality for the observed consumer without identifying the producer
 responsible for the earlier saved-state difference.
+
+The [block-three QSA and MLP trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block3.json)
+reproduced the native state read, recurrent intervention, exact
+block-two exit, and all original verifier controls. Block-three
+attention HyperConnection inputs and outputs agree in all placements.
+Its packed down projections match the checkpoint-backed reference.
+
+Rank 0's packed QKV matches the CPU certificate in all placements.
+Its first unequal recorded boundary is the ungated sparse attention
+result at positions 46–49. Recorded selected indices and normalized
+main queries match. The values read from the paged KV cache were
+outside this capture. Rank 1's first difference is one packed V
+word at position 48 with identical projection inputs. Both solo
+observations match the independent reference. Each mixed placement
+differs from it at that V word. The changed output projection and
+MLP inputs are downstream and do not isolate another projection
+defect. The next causal bracket can pair a one-word rank-one V
+intervention with a rank-zero capture of resolved selected K/V
+bytes and attention metadata using the existing QSA replay tools.
+Mixed raw logits remain unequal. Original endpoint health and
+streaming passed, and the research lease was released.
