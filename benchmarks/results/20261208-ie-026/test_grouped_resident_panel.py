@@ -41,6 +41,23 @@ class ResidentPanelTest(unittest.TestCase):
         request.replace(self.root / "resident-panel")
         return directory
 
+    def test_diagnostic_prefix_keeps_history_and_rejects_wrong_witness(self):
+        module = self.workers[0]
+        witness = dict(step=7, query_starts=[0, 4, 8],
+                       computed_tokens_host=[62, 53], proposal_hmac=["peer", "focal"])
+        check = module._retain_packet_in_diagnostic_prefix
+        self.assertTrue(check(self.root, dict(witness, step=22)))
+        (self.root / "packet-diagnostic-prefix").write_text(json.dumps(witness))
+        self.assertTrue(check(self.root, {"step": 6}))
+        self.assertTrue(check(self.root, witness))
+        self.assertFalse(check(self.root, dict(witness, step=22)))
+        for key, value in (
+            ("query_starts", [0, 8]), ("computed_tokens_host", [53, 62]),
+            ("proposal_hmac", ["focal", "peer"]),
+        ):
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, "wrong focal packet"):
+                check(self.root, dict(witness, **{key: value}))
+
     def test_two_workers_rotate_and_clear_all_panel_state(self):
         first = self.publish(1)
         for rank, module in enumerate(self.workers):

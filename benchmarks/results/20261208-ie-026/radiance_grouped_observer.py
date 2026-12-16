@@ -206,6 +206,22 @@ def _token_hmac(key, tokens):
     return hmac.new(key, json.dumps(tokens).encode(), hashlib.sha256).hexdigest()
 
 
+def _retain_packet_in_diagnostic_prefix(root, packet):
+    """Keep the history through one declared verifier witness."""
+    limit_file = root / "packet-diagnostic-prefix"
+    if not limit_file.is_file():
+        return True
+    limit = json.loads(limit_file.read_text())
+    if (set(limit) != {"step", "query_starts", "computed_tokens_host", "proposal_hmac"}
+            or type(limit["step"]) is not int or not 0 <= limit["step"] < _PACKET_LIMIT):
+        raise ValueError("invalid diagnostic verifier prefix")
+    if packet["step"] > limit["step"]:
+        return False
+    if packet["step"] == limit["step"] and any(packet[key] != value for key, value in limit.items()):
+        raise ValueError("diagnostic verifier prefix reached the wrong focal packet")
+    return True
+
+
 def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     """Keep device row snapshots on-device until an out-of-wave drain."""
     global _PACKET_ARENA, _ACTIVE_PACKET
@@ -266,9 +282,12 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
     proposal_hmac = [_token_hmac(key, [int(token) for token in proposed.get(owner, ())])
                      for owner in owners]
-    _ACTIVE_PACKET = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups,
-                          proposal_hmac=proposal_hmac)
-    _PACKET_RECORDS.append(_ACTIVE_PACKET)
+    packet = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups,
+                  proposal_hmac=proposal_hmac)
+    if not _retain_packet_in_diagnostic_prefix(root, packet):
+        return
+    _ACTIVE_PACKET = packet
+    _PACKET_RECORDS.append(packet)
     _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
 
 
