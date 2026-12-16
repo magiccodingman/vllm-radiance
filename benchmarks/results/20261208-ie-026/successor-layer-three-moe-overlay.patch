@@ -1,0 +1,29 @@
+--- a/moe_runner.py
++++ b/moe_runner.py
+@@ -643,2 +643,9 @@
+         """
++        trace_successor_moe = self.layer_name.endswith(".layers.3.mlp.experts")
++        if trace_successor_moe:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("successor.layer3.moe.input", hidden_states)
++            observe_target_layer("successor.layer3.moe.router_logits", router_logits)
++
+         self._maybe_apply_shared_experts(
+@@ -687,2 +694,6 @@
+ 
++            if trace_successor_moe:
++                observe_target_layer("successor.layer3.moe.topk_ids", topk_ids)
++                observe_target_layer("successor.layer3.moe.topk_weights", topk_weights)
++
+             fused_out = self.routed_experts.forward_modular(
+@@ -812,2 +823,9 @@
+ 
++        if self.layer_name.endswith(".layers.3.mlp.experts"):
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("successor.layer3.moe.routed", fused_output)
++            if shared_output is not None:
++                observe_target_layer("successor.layer3.moe.shared", shared_output)
++
+         if self.layer_name.endswith(".layers.15.mlp.experts"):
