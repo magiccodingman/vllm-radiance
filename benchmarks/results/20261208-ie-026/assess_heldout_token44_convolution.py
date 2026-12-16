@@ -32,7 +32,7 @@ def recurrent_read_coordinate(observer, rank, writer, step, slot):
 
 
 
-def assess(root, control, prior):
+def assess(root, control, prior, writer_control=None):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -41,10 +41,12 @@ def assess(root, control, prior):
     placements, _ = assessed_placements(observer)
     certificate = read(observer / "token44-convolution.manifest")
     results = {}
+    writer_baseline = read(writer_control)["ranks"] if writer_control is not None else None
     for rank, arms in evidence["ranks"].items():
         cases = []
         old = previous["producer"]["ranks"][str(rank)]
         solo_history, solo_state = read_state(observer, rank, *placements[0][:2])
+        solo_writer = None
         for index, (layout, arm, baseline) in enumerate(zip(placements, arms, old, strict=True)):
             step, slot, rows = layout
             writer = arm["writer_step"]
@@ -89,8 +91,49 @@ def assess(root, control, prior):
             if (len(history_coordinates) != arm["block4_history_words_different_from_solo"]
                     or sum(per_head) != arm["block4_recurrent_words_different_from_solo"]):
                 raise ValueError("block-four state disaggregation disagrees with producer totals")
+            coordinate = recurrent_read_coordinate(observer, rank, writer, step, slot)
+            writer_evidence = None
+            if writer_baseline is not None:
+                saved = writer_baseline[str(rank)][index]
+                if (saved["block4_recurrent_read"] != coordinate
+                        or saved["block4_recurrent_words_different_by_head"] != per_head
+                        or saved["block4_history_changed_coordinates"] != history_coordinates
+                        or saved["raw_logits_exact"] != arm["raw_logits_exact"]
+                        or saved["token45_kv_different_from_solo"] != arm["token45_kv_different_from_solo"]):
+                    raise ValueError("block-four writer observer did not reproduce the frozen trial")
+                control_observer = writer_control.parent.parent / "panel-1/observer"
+                saved_history, saved_state = read_state(control_observer, rank, saved["step"], saved["slot"])
+                if sha(saved_history) != sha(history) or sha(saved_state) != sha(state):
+                    raise ValueError("block-four writer observation changed frozen read bytes")
+                logits_name = f"target-verifier-rank-{rank}-step-{step:03}.json"
+                stock_logits_name = f"target-verifier-rank-{rank}-step-{saved['step']:03}.json"
+                logits = read(observer / logits_name)
+                stock_logits = read(control_observer / stock_logits_name)
+                if logits["hashes"]["target_logits"] != stock_logits["hashes"]["target_logits"]:
+                    raise ValueError("block-four writer observation changed frozen raw logits")
+                receipt = read(observer / f"dictionary-gdn4-writer-rank-{rank}-step-{writer:03}.json")
+                if (receipt["rank"], receipt["step"], receipt["slot"]) != (rank, writer, slot):
+                    raise ValueError("block-four writer receipt belongs to the wrong producer")
+                if receipt["indices"][1] != coordinate["consumer_native_slot"]:
+                    raise ValueError("block-four producer write index differs from consumer read index")
+                if receipt["written"][1]["full"] != sha(state):
+                    raise ValueError("block-four producer write bytes differ from the subsequent read")
+                if solo_writer is None:
+                    solo_writer = receipt
+                writer_evidence = dict(
+                    accepted_write_matches_read=True,
+                    incoming_heads_changed=[i for i, (a, b) in enumerate(zip(
+                        receipt["incoming"]["heads"], solo_writer["incoming"]["heads"], strict=True)) if a != b],
+                    changed_operands_by_token={name: [44 + i for i, (a, b) in enumerate(zip(
+                        values, solo_writer["operands"][name], strict=True)) if a != b]
+                        for name, values in receipt["operands"].items()},
+                    changed_output_heads_by_token=[[i for i, (a, b) in enumerate(zip(
+                        a_frame["heads"], b_frame["heads"], strict=True)) if a != b]
+                        for a_frame, b_frame in zip(receipt["written"], solo_writer["written"], strict=True)],
+                )
             cases.append(dict(
-                block4_recurrent_read=recurrent_read_coordinate(observer, rank, writer, step, slot),
+                **({"block4_recurrent_writer": writer_evidence} if writer_evidence is not None else {}),
+                block4_recurrent_read=coordinate,
                 block4_history_changed_coordinates=history_coordinates,
                 block4_recurrent_words_different_by_head=per_head,
                 step=step, slot=slot, rows=rows, writer_step=writer, intervention=intervention,
@@ -112,6 +155,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "prior"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--writer-control", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))

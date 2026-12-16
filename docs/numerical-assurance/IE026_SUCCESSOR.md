@@ -1605,3 +1605,17 @@ in the consumer's numeric slot as a necessary trigger.
 The producer's actual recurrent write still needs to be
 captured at that accepted token to separate input-state
 drift, update arithmetic, and write/read behavior.
+
+The [block-four writer capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-writer.json) brackets the native recurrent
+update without modifying its operands or cache writes. Incoming
+state and the token-44 writes agree on both ranks. At token 45,
+rank 0 differs only in K at the update input and writes different
+state to heads 8 and 9. Rank 1 differs only in V and writes
+different state to head 5. In all four arms on both ranks the
+position-45 write hash and native index match the position-46
+read. This separates the divergence from the subsequent cache
+read and places it upstream of or within the writer's update.
+The captured operand hashes establish which inputs differ.
+An exact matched-operand replay is still needed to establish
+causality and distinguish projection output from convolution
+history at block four.

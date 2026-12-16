@@ -134,6 +134,66 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-recurrent-writer"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn4_state(metadata, conv, recurrent):"
+    edit(path, anchor, """def observe_dictionary_gdn4_writer(native, **kwargs):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return native(**kwargs)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    step = packet["step"]
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot, rank = focal["slot"], packet["rank"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    state, indices = kwargs["initial_state"], kwargs["ssm_state_indices"]
+    if (torch.cuda.is_current_stream_capturing() or stop - start != 4
+            or state.ndim != 4 or state.shape[1:] != (16, 128, 128)
+            or state.dtype != torch.float32 or not kwargs["inplace_final_state"]
+            or indices.shape != (len(packet["owners"]), 4)
+            or kwargs["cu_seqlens"].tolist() != packet["query_starts"]):
+        raise ValueError("block-four writer descriptor changed")
+    native_indices = indices[slot].tolist()
+    accepted = int(kwargs["num_accepted_tokens"][slot].item())
+    if (not 1 <= accepted <= 4 or len(set(native_indices)) != 4
+            or not all(0 < i < state.shape[0] for i in native_indices)
+            or (len(packet["owners"]) == 2 and set(native_indices) & set(indices[1-slot].tolist()))):
+        raise ValueError("block-four writer state coordinates changed")
+
+    def fingerprints(index):
+        frame = state[index].detach().cpu()
+        return dict(full=digest(frame), heads=[digest(head) for head in frame])
+
+    incoming = fingerprints(native_indices[accepted - 1])
+    operands = {}
+    for name in ("q", "k", "v", "a", "b"):
+        value = kwargs[name]
+        if name in ("a", "b"):
+            value = value.unsqueeze(0)
+        if value.shape[:2] != (1, packet["real_rows"]):
+            raise ValueError(f"block-four writer operand layout changed: {name}")
+        operands[name] = [digest(value[0, row].detach().cpu()) for row in range(start, start + 2)]
+    result = native(**kwargs)
+    written = [fingerprints(index) for index in native_indices[:2]]
+    path = Path(directory) / f"dictionary-gdn4-writer-rank-{rank}-step-{step:03}.json"
+    with path.open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, indices=native_indices,
+                       incoming_accepted=accepted, incoming=incoming, operands=operands,
+                       written=written), stream)
+    return result
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "            core_attn_out_spec, last_recurrent_state = (\n                recurrent_update("
+    edit(path, anchor, """            if self.prefix.endswith(".layers.4.linear_attn"):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_gdn4_writer
+
+                recurrent_update = partial(observe_dictionary_gdn4_writer, recurrent_update)
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-token44-convolution-apply":
     raw = (Path(sys.argv[4]) / "token44-convolution.json").read_bytes()
     if not 0 < len(raw) <= 4096:
