@@ -7900,3 +7900,19 @@ after the upstream output correction. Both arms drained and restored
 streaming before lease release. A stale prior-state field name in
 the offline grader was corrected and the grade reran from preserved
 captures with its layer-38 state checks intact.
+
+### Layer-39 packed correction closed the measured decoder block exits
+
+The [drained QSA causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa39-prepared-pair.json)
+reproduced the upstream packet and block-34 through block-38 exits,
+then corrected the layer-39 effective QKV on both ranks with stock
+peer rows exact. The selector, attention result and output-projection
+input matched. Block 39 also became exact, closing every measured
+exit in the 34–39 scope. Raw target verifier logits remain unequal.
+The checker still observed a same-operand layer-39 output-projection
+difference. The next bounded trace should measure its effect on the
+outgoing residual and injection, final combine and normalization, and
+verifier hidden and head boundaries. The earlier position-49 head
+result is a comparison case and must be authenticated separately on
+this packet. Both arms drained, restored streaming and released
+the lease before CPU grading.
