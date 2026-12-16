@@ -561,3 +561,30 @@ keeps the QKVZ substitutions and replaces only the six disputed output
 rows under their separate certificate. The observer checks the original
 input and stock output fingerprints before substituting a row and checks
 that all neighboring rows are unchanged.
+
+The [composed block-14 output replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn14-out-causal.json)
+cleared the block-14 divergence. The independent checkpoint comparison
+still found four block-15 QKV word differences across three matched rows.
+The [block-15 sealed QKV replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa15-qkv-causal.json)
+restored exact decoder exits through block 15. Local output differences
+at block 15 were absent after tensor-parallel reduction on this witness.
+
+The [sparse exit sweep](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-sparse-tail.json)
+put the first subsequent unequal exit at block 16, positions 54 and 55.
+The [boundary capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn16-boundary.json)
+and [checkpoint reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn16-independent.json)
+certified fourteen QKVZ stock word differences across seven rank-local
+rows with byte-identical inputs. The
+[sealed QKVZ intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn16-qkvz-causal.json)
+cleared the exit difference at position 55 and aligned all eight focal
+inputs to the output projection. The
+[independent output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn16-post-qkvz-out.json)
+then found four output word differences across three rank-local rows.
+The scoped projection replay did not capture incoming GDN state.
+
+The mixed arm of the subsequent output replay hit the 16 MiB capture
+guard at the block-17 exit. The guard reported 16,768,040 bytes used
+with 16,384 requested. Endpoint restoration and streaming smoke passed.
+The retry omits block-16 decoder-input and attention-input snapshots
+while retaining the carried inputs, the sealed QKVZ and output
+operands, and the earlier exit checks.
