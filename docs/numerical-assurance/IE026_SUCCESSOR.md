@@ -732,3 +732,15 @@ unequal-input rank-0 rows cannot attribute their larger output
 differences to that projection. This supports testing a combined
 input and output projection policy alongside downstream state
 checks while holding the existing live QSA7 correction exact.
+
+The [combined live GDN8 candidate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn8-candidate.json)
+matches 262,144 independently certified output words across both
+projections, ranks and all four placements. Peer rows stayed exact.
+It restored the observed convolution and recurrent boundaries as well
+as the reduced attention result. The previous unequal block exit at
+positions 45–46 narrowed to position 45, where the MLP input is the
+first remaining measured unequal boundary after attention. Mixed raw
+logits still differ. The solo repeat, selected accepted-token records,
+observer-off wire and endpoint stream passed. The remaining position
+requires tracing the attention-to-MLP transition, including its
+HyperConnection inputs and outputs.

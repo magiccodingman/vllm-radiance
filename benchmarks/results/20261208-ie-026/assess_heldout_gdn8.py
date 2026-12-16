@@ -1,6 +1,7 @@
 """Grade the first held-out GDN block after the live QSA correction."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -91,10 +92,56 @@ def assess(root, stock, previous, model):
     return dict(ranks=reports, restored_stream=current["restored_stream"])
 
 
+def grade_candidate(root, stock, previous, model):
+    report = assess_predecessor(root, stock)
+    baseline = assess_predecessor(previous, stock)
+    observer = root / "panel-1/observer"
+    for rank in (0, 1):
+        current = report["ranks"][rank]
+        old = baseline["ranks"][rank]
+        if [r["output_sha256"] for r in current["receipts"]] != [r["output_sha256"] for r in old["receipts"]]:
+            raise ValueError("the GDN8 intervention changed the certified QSA7 output")
+        cases = []
+        for item in current["receipts"]:
+            step, slot, rows = (item[key] for key in ("step", "slot", "rows"))
+            sites = boundaries(observer, rank, step, slot)
+            weights = dict(qkvz=checkpoint_weight(model, rank, layer=8),
+                           out=out_weight(model, rank, layer=8, projection="linear_attn.out_proj"))
+            projections = {}
+            for kind, weight in weights.items():
+                receipt = read(observer / f"heldout-gdn8-{kind}-apply-rank-{rank}-step-{step:03}.json")
+                if ((receipt["rank"], receipt["step"], receipt["slot"], receipt["rows"])
+                        != (rank, step, slot, rows) or not receipt["peers_exact"]):
+                    raise ValueError("held-out GDN8 intervention lost its geometry or changed a peer")
+                _, frame = capture(observer, rank, step, slot, rows, digest(weight), family="gdn8", kind=kind)
+                activation = frame["input"].view(torch.uint16).numpy()
+                tiles = list(certified_tiles(activation, weight.view(torch.uint16).numpy()))
+                exact = np.concatenate([part for _, part, _ in tiles])
+                exact_hash = hashlib.sha256(exact.tobytes()).hexdigest()
+                if receipt["output_sha256"] != exact_hash:
+                    raise ValueError(f"held-out GDN8 {kind} disagrees with independent arithmetic")
+                projections[kind] = dict(receipt, input_sha256=digest(frame["input"]),
+                                         certified_words=exact.size)
+            cases.append((sites, dict(step=step, rows=rows, slot=slot, projections=projections)))
+        solo = cases[0][0]
+        current["gdn8"] = []
+        for sites, result in cases:
+            if sites.keys() != solo.keys():
+                raise ValueError("held-out GDN8 candidate boundary coverage changed")
+            result["differing_boundaries"] = {
+                key: [45 + i for i, (a, b) in enumerate(zip(values, sites[key], strict=True)) if a != b]
+                for key, values in solo.items() if values != sites[key]
+            }
+            current["gdn8"].append(result)
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("root", "stock", "previous", "model"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.previous, args.model), indent=2))
+    grade = grade_candidate if args.candidate else assess
+    print(json.dumps(grade(args.root, args.stock, args.previous, args.model), indent=2))
