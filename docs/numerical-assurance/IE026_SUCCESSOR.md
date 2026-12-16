@@ -842,3 +842,14 @@ Warm device-event measurements for the prepared shared projection
 were 0.093–0.098 ms on rank 1. The first invocation took 7.94 ms.
 These timings exclude plan setup and do not measure serving speed.
 The stock observer-off control, endpoint stream and lease checks passed.
+
+The [grouped HC tail trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc-tail.json)
+held the block-20 candidate and dense family fixed. The first observed
+effective block-21 change is rank 0's shared gate/up output at position
+47. Routing, the routed contribution and the measured block-21 HC
+transition matched. The HC27 and HC31 captures include different
+normalized inputs on positions 47–48, so their larger output differences
+cannot establish independent HC drift there. Their exact-input rows
+remain available as controls. The next decisive test authenticates and
+replays the block-21 shared operands. Both the endpoint stream and
+lease checks passed.
