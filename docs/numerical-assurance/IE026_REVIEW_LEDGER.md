@@ -7712,3 +7712,16 @@ layer-35 capture remains valid as a local witness. Neither on bracket
 completed. The generic guard errors do not establish which geometry
 predicate failed or which operand rows changed. The maintained observer
 now reports those fields on rejection without changing acceptance.
+
+The [partial mixed causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-partial-mixed.json)
+compares the immediate authenticated step with the prior mixed and
+uncorrected solo witnesses. The same later panel-3 failure also
+occurred in the layer-34 run. All three mixed runs have identical
+probe-off-before wire and positional digests. At the authenticated
+layer-35 step, the replacement changed block-35 rows 0, 1 and 3
+relative to prior mixed on both ranks, with exact block-34 inputs,
+unchanged selector outputs and an exact focal certificate and stock
+peer check at the replacement site. Raw target logits changed. This
+establishes downstream influence on the mixed witness. Paired
+canonical parity remains untested because the corrected solo arm did
+not execute and the mixed bracket did not drain.
