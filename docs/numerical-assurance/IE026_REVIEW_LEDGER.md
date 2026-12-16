@@ -7537,3 +7537,23 @@ The raw target logits remain unequal. Checkpoint layer types identify
 carried state, GDN entry and projections while collecting compatible
 downstream GDN family witnesses under existing memory caps. Both
 experimental streams restored and the lease was released.
+
+### Checkpoint 53 layer-32 state and packed GDN family frontier
+
+The [paired layers 32–34 capture](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-34-family-frontier.json)
+reproduced the earlier verifier packet, block exits, and raw logits. At
+layer 32 the carried residual, block, injection and attention input were
+exact. Accepted-token count and history-window bounds agreed. Incoming
+convolution history differed on both ranks, and incoming recurrence
+differed independently on rank 1. Layer-32 QKVZ still differed by seven
+and five BF16 words across geometries despite exact focal operands and
+authenticated weights. The output projection saw changed inputs. The
+two later GDN layers also had changed inputs, so these later live
+captures provide authenticated arithmetic witnesses without isolating a
+second batch-shape defect.
+
+The next causal discriminator must account for both current packed QKVZ
+and incoming state. Use native state readback and compact guarded
+substitution to separate their effects. A QKVZ-only outcome cannot
+qualify recurrent or convolution parity. Both runs restored the
+experimental stream and released the lease before independent CPU grading.
