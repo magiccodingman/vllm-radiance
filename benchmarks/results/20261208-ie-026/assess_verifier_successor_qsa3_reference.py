@@ -17,7 +17,7 @@ from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
-GDN_LAYERS = (9, 10, 12)
+GDN_LAYERS = (9, 10, 12, 13)
 
 
 def out_weight(model, rank, *, layer=3, projection="self_attn.o_proj"):
@@ -58,9 +58,10 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
         input_width = output_width = 2048
     elif family in {f"gdn{layer}" for layer in GDN_LAYERS}:
         qkvz_prefix = family if family == "gdn9" else family.replace("gdn", "successor.layer", 1)
+        projection_input = "normalized_replayed" if family == "gdn13" else "normalized"
         in_site, out_site, output_width = {
             "qkvz": (f"{qkvz_prefix}.qkvz_input", f"{qkvz_prefix}.qkvz_raw", 6144),
-            "out": (f"{family}.normalized", f"{family}.out_local", 2048),
+            "out": (f"{family}.{projection_input}", f"{family}.out_local", 2048),
         }[kind]
         input_width = 2048
     else:
