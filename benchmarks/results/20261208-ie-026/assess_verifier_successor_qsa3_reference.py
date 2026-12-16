@@ -65,15 +65,25 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
             "out": (f"{family}.{projection_input}", f"{family}.out_local", 2048),
         }[kind]
         input_width = 2048
+    elif family == "shared37":
+        input_width, output_width = 2048, 512
+        in_site, out_site = "mlp37.gate_up.input", "mlp37.gate_up.output"
     else:
         prefix = f"successor.layer3.shared.{kind}"
         in_site, out_site = f"{prefix}.input", f"{prefix}.output"
         input_width, output_width = {"gate-up": (2048, 512), "down": (256, 2048), "gate": (2048, 1)}[kind]
     for field, width, site in (("input", input_width, in_site), ("stock", output_width, out_site)):
         x = data[field]
+        if family == "shared37":
+            receipt = json.loads((obs / f"successor-tail-{site}-rank-{rank}.json").read_text())
+            if (receipt["site"], receipt["rank"], receipt["step"]) != (site, rank, step):
+                raise ValueError(f"shared37 capture has invalid boundary provenance at {site}")
+            expected = receipt["sha256"]
+        else:
+            expected = trace["sites"][site]
         if (x.dtype != torch.bfloat16 or x.shape != (4, width)
                 or digest(x) != meta[f"{field}_sha256"]
-                or [digest(row) for row in x] != trace["sites"][site]):
+                or [digest(row) for row in x] != expected):
             raise ValueError(f"QSA {kind} {field} differs from the frozen site fingerprint")
     return tuple(data[key].view(torch.uint16).numpy() for key in ("input", "stock"))
 

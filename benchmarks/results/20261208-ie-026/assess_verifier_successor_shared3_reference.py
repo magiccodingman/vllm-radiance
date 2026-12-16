@@ -1,4 +1,4 @@
-"""Check each matched block-three shared-expert projection against exact BF16."""
+"""Check matched shared-expert projections against independently rounded BF16."""
 
 import argparse
 from hashlib import sha256
@@ -15,8 +15,8 @@ from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
 from replay_qsa3_qkv import digest
 
 
-def checkpoint_weight(model, rank, kind):
-    prefix = "model.language_model.layers.3.mlp."
+def checkpoint_weight(model, rank, kind, *, layer=3):
+    prefix = f"model.language_model.layers.{layer}.mlp."
     index = json.loads((model / "model.safetensors.index.json").read_text())["weight_map"]
 
     def load(suffix, shape):
@@ -35,15 +35,16 @@ def checkpoint_weight(model, rank, kind):
     return load("shared_expert_gate", (1, 2048))
 
 
-def assess(solo, mixed, model, plan):
+def assess(solo, mixed, model, plan, *, layer=3):
     torch.set_num_threads(1)
     cells, payloads = [], {}
-    for kind in ("gate-up", "down", "gate"):
+    kinds = ("gate-up", "down", "gate") if layer == 3 else ("gate-up",)
+    for kind in kinds:
         for rank in (0, 1):
-            weight = checkpoint_weight(model, rank, kind)
+            weight = checkpoint_weight(model, rank, kind, layer=layer)
             weight_hash = digest(weight)
-            x, a = read(solo, rank, kind, False, weight_hash, family="shared3")
-            y, b = read(mixed, rank, kind, True, weight_hash, family="shared3")
+            x, a = read(solo, rank, kind, False, weight_hash, family=f"shared{layer}")
+            y, b = read(mixed, rank, kind, True, weight_hash, family=f"shared{layer}")
             matched = [row for row in range(4) if np.array_equal(x[row], y[row])]
             if not matched:
                 cells.append(dict(kind=kind, rank=rank, weight_sha256=weight_hash,
@@ -69,7 +70,7 @@ def assess(solo, mixed, model, plan):
                               unequal_input_positions=[53 + row for row in range(4) if row not in matched],
                               certified_words=exact.size, integer_fallback_words=sum(n for _, _, n in tiles),
                               matched_input_evidence=evidence))
-    report = {"layer": 3, "cells": cells}
+    report = {"layer": layer, "cells": cells}
     plan.mkdir(mode=0o700)
     payloads["receipt.json"] = json.dumps(report).encode()
     for name, blob in payloads.items():
@@ -83,5 +84,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "model", "plan"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=(3, 37), default=3)
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, layer=args.layer), indent=2))

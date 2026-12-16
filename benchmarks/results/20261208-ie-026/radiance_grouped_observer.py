@@ -2068,6 +2068,12 @@ def _capture_successor_dense(inputs, weight, output, kind, output_width, family,
 
 
 _SUCCESSOR_SHARED_FRAMES = {}
+_SUCCESSOR_SHARED37_FRAMES = {}
+
+
+def capture_successor_shared37_gate_up(inputs, weight, output):
+    _capture_successor_dense(inputs, weight, output, "gate-up", 512,
+                             "shared37", _SUCCESSOR_SHARED37_FRAMES)
 
 
 def capture_successor_shared3(inputs, weight, output, *, kind):
@@ -2302,6 +2308,8 @@ def _drain_successor_qsa3(root):
         _drain_successor_projection_frames(root, "gdn14", _SUCCESSOR_GDN14_FRAMES, {"qkvz", "out"})
     if (root / "target-verifier-successor-qsa15-packed").is_file():
         _drain_successor_projection_frames(root, "qsa15", _SUCCESSOR_QSA15_FRAMES, {"qkv", "out"})
+    if (root / "target-verifier-successor-shared37-packed").is_file():
+        _drain_successor_projection_frames(root, "shared37", _SUCCESSOR_SHARED37_FRAMES, {"gate-up"})
     if (root / "target-verifier-successor-shared3").is_file():
         _drain_successor_projection_frames(root, "shared3", _SUCCESSOR_SHARED_FRAMES, {"gate-up", "down", "gate"})
 
