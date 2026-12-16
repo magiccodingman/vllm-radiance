@@ -37,9 +37,12 @@ def verify_arm(trial, frozen, step):
         new_packet, old_packet = read(observer, packet), read(control, packet)
         if any(new_packet[key] != old_packet[key] for key in GEOMETRY):
             raise ValueError(f"rank {rank} scheduled geometry changed")
+        # capture() authenticates each run-local owner against its scheduled packet.
+        verifier = {key: value for key, value in observed[1].items() if key != "owner"}
+        frozen_verifier = {key: value for key, value in old[1].items() if key != "owner"}
         if (observed[0].keys() - old[0].keys() != TAIL_SITES
                 or any(observed[0].get(key) != rows for key, rows in old[0].items())
-                or observed[1:] != old[1:]):
+                or verifier != frozen_verifier or observed[2] != old[2]):
             raise ValueError(f"rank {rank} replay fidelity or late exit coverage changed")
         ranks[rank] = observed
     restored = read(trial, "restored-stream.json")
