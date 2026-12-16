@@ -1,4 +1,4 @@
-"""Locate block-21 drift after certifying the same decoder-tail projections."""
+"""Grade decoder boundary taps without changing the staged projection replay."""
 
 import argparse
 import json
@@ -8,10 +8,24 @@ from assess_successor_gdn_staged_holdout import verify_controls
 from assess_verifier_successor_hc_causal import compare, read
 
 
-PREFIXES = ("layer21.", "mlp21.", "gdn21.")
+PREFIXES = {
+    21: ("layer21.", "mlp21.", "gdn21."),
+    27: ("layer27.", "qsa27.", "ple27."),
+}
+EXPECTED = {
+    21: {
+        "layer21.input", "layer21.attention_input", "layer21.attention_result",
+        "layer21.mlp_input", "layer21.mlp_result", "layer21.hc_down", "layer21.hc_up",
+        "mlp21.router_logits", "mlp21.experts_input", "mlp21.experts_output",
+    },
+    27: {
+        "layer27.input", "layer27.post_ple", "layer27.attention_input",
+        "layer27.attention_result", "layer27.mlp_input", "qsa27.main-query",
+    },
+}
 
 
-def verify_arm(root, frozen, original, rank, step):
+def verify_arm(root, frozen, original, rank, step, layer):
     trial = verify_controls(root, frozen, rank, step, tail=True)
     baseline = verify_controls(original, frozen, rank, step, tail=True)
     if trial[0] != baseline[0] or trial[2] != baseline[2]:
@@ -32,32 +46,30 @@ def verify_arm(root, frozen, original, rank, step):
         after.pop("prepared_gpu_ms")
         if before != after:
             raise ValueError(f"observer changed the staged projection receipt {old.name}")
+    for old in q.glob(f"successor-*-intervention-rank-{rank}.json"):
+        if old.read_bytes() != (p / old.name).read_bytes():
+            raise ValueError(f"observer changed the sealed substitution {old.name}")
     sites = {}
     for path in p.glob(f"successor-tail-*-rank-{rank}.json"):
         receipt = read(p, path.name)
         site = receipt["site"]
-        if site.startswith(PREFIXES):
+        if site.startswith(PREFIXES[layer]):
             if (receipt["rank"], receipt["step"], len(receipt["sha256"])) != (rank, step, 4):
                 raise ValueError(f"trace geometry changed at {site}")
             sites[site] = receipt["sha256"]
-    expected = {
-        "layer21.input", "layer21.attention_input", "layer21.attention_result",
-        "layer21.mlp_input", "layer21.mlp_result", "layer21.hc_down", "layer21.hc_up",
-        "mlp21.router_logits", "mlp21.experts_input", "mlp21.experts_output",
-    }
-    if not expected <= sites.keys():
-        raise ValueError(f"missing block-21 trace sites {sorted(expected - sites.keys())}")
+    if not EXPECTED[layer] <= sites.keys():
+        raise ValueError(f"missing block-{layer} trace sites {sorted(EXPECTED[layer] - sites.keys())}")
     return sites
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, original_solo, original_mixed):
+def assess(solo, mixed, frozen_solo, frozen_mixed, original_solo, original_mixed, *, layer=21):
     restored = {name: read(root, "restored-stream.json") for name, root in (("solo", solo), ("mixed", mixed))}
     if not all(r["done"] and r["content_chunks"] and r["finish_events"] for r in restored.values()):
         raise ValueError("experimental endpoint restoration is unverified")
     return {
         "ranks": {
-            rank: compare(verify_arm(solo, frozen_solo, original_solo, rank, 5),
-                          verify_arm(mixed, frozen_mixed, original_mixed, rank, 8))
+            rank: compare(verify_arm(solo, frozen_solo, original_solo, rank, 5, layer),
+                          verify_arm(mixed, frozen_mixed, original_mixed, rank, 8, layer))
             for rank in (0, 1)
         },
         "restored_streams": restored,
@@ -69,5 +81,6 @@ if __name__ == "__main__":
     names = ("solo", "mixed", "frozen_solo", "frozen_mixed", "original_solo", "original_mixed")
     for name in names:
         parser.add_argument(name, type=Path)
+    parser.add_argument("--layer", type=int, choices=tuple(PREFIXES), default=21)
     args = parser.parse_args()
-    print(json.dumps(assess(*(getattr(args, name) for name in names)), indent=2))
+    print(json.dumps(assess(*(getattr(args, name) for name in names), layer=args.layer), indent=2))
