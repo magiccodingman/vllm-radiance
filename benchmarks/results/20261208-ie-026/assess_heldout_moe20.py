@@ -57,10 +57,59 @@ def assess(root, stock, prior, model):
     return dict(ranks=ranks, exact_family_receipts=True, restored_stream=current["restored_stream"])
 
 
+def grade_candidate(root, stock, prior):
+    report, previous = [verify(path, stock) for path in (root, prior)]
+    observer, old_observer = [path / "panel-1/observer" for path in (root, prior)]
+    families, old_families = [family_receipts(path) for path in (observer, old_observer)]
+    certificate = read(observer / "heldout-qsa7-reference.seal")["moe20"]
+    for rank in (0, 1):
+        current, old = [r["ranks"][rank] for r in (report, previous)]
+        impacts = []
+        preserved = ("router.input", "router.output", "gate-up.input", "gate-up.output",
+                     "routed_before_combine", "experts_input")
+        for new, earlier in zip(current["receipts"], old["receipts"], strict=True):
+            step, slot, rows = (new[field] for field in ("step", "slot", "rows"))
+            old_step = earlier["step"]
+            if (rows, slot, new["output_sha256"]) != (
+                earlier["rows"], earlier["slot"], earlier["output_sha256"]
+            ):
+                raise ValueError("shared expert intervention changed prior QSA7 or placement")
+            for item in families.values():
+                if item["rank"] != rank or item["step"] != step or item["layer"] > 20:
+                    continue
+                name = f"heldout-family-layer-{item['layer']}-{item['kind']}-rank-{rank}-step-{old_step:03}.json"
+                adjusted = dict(item, step=old_step)
+                if adjusted != old_families[name]:
+                    raise ValueError("shared expert intervention changed the upstream projection family")
+            actual = taps(observer, rank, step, slot)
+            control = taps(old_observer, rank, old_step, slot)
+            if any(actual[f"mlp20.{k}"] != control[f"mlp20.{k}"] for k in preserved):
+                raise ValueError("shared expert intervention changed routing or the upstream stock projection")
+            if rank == 1:
+                receipt = read(observer / f"heldout-moe20-apply-rank-1-step-{step:03}.json")
+                expected = dict(rank=1, step=step, slot=slot, rows=rows, position=45,
+                                output_sha256=certificate["exact"], all_other_rows_exact=True)
+                if any(receipt[k] != v for k, v in expected.items()):
+                    raise ValueError("shared expert projection correction lost the certified scope")
+                if actual["mlp20.gate-up.effective"][1:] != control["mlp20.gate-up.output"][1:]:
+                    raise ValueError("shared expert projection correction changed other focal rows")
+                impacts.append(receipt)
+            elif (observer / f"heldout-moe20-apply-rank-0-step-{step:03}.json").exists():
+                raise ValueError("staged shared expert path changed rank zero")
+        current["moe20"] = impacts
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for field in ("root", "stock", "prior", "model"):
+    for field in ("root", "stock", "prior"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("model", type=Path, nargs="?")
+    parser.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.prior, args.model), indent=2))
+    if not args.candidate and args.model is None:
+        parser.error("the independent stock reference requires a checkpoint")
+    report = (grade_candidate(args.root, args.stock, args.prior) if args.candidate
+              else assess(args.root, args.stock, args.prior, args.model))
+    print(json.dumps(report, indent=2))

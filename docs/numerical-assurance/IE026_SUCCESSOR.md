@@ -830,3 +830,15 @@ frozen block-37 shared gate/up witness. The CPU reference also identified
 a same-on-both-arms rounding difference at rank 0 position 48. That word
 is outside the position-45 causal correction scope. The original endpoint
 stream passed and the research lease was released.
+
+The [live shared gate/up correction](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-moe20-candidate.json)
+substituted only rank 1 position 45 using the independently certified
+prepared result and preserved rank 0, other focal rows, peer rows,
+routing, and the dense family through block 20. The block-20 exit is
+now exact across both genuine mixed placements. The first unequal exit
+moved to block 21 position 47. The selected accepted-token records and
+repeat solo raw logits still match, while mixed full raw logits differ.
+Warm device-event measurements for the prepared shared projection
+were 0.093–0.098 ms on rank 1. The first invocation took 7.94 ms.
+These timings exclude plan setup and do not measure serving speed.
+The stock observer-off control, endpoint stream and lease checks passed.
