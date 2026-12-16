@@ -134,6 +134,130 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-eight-state-apply"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '        result[name] = fingerprints(output, compact[1:])\n    combined = output[0, start:stop].clone()'
+    edit(path, anchor, """        result[name] = fingerprints(output, compact[1:])
+        if layer_id == 8 and name == "both":
+            block8_combined = output[0, start:stop].clone()
+    combined = block8_combined if layer_id == 8 else output[0, start:stop].clone()""")
+    edit(path, '    if layer_id == 8:\n        return live\n    if result["both"] !=',
+         '    if result["both"] !=')
+    edit(path, 'f"dictionary-gdn6-combined-rank-{rank}-step-{step:03}.json"',
+         'f"dictionary-gdn{layer_id}-combined-rank-{rank}-step-{step:03}.json"')
+elif sys.argv[3:] == ["--dictionary-block-eight-factorial"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("_GDN6_STATE_REFERENCE = {}")
+    stop = source.index("\n\ndef capture_dictionary_gdn5_read(", start)
+    block = source[start:stop]
+    revised = block.replace("_GDN6_STATE_SHADOW = {}", """_GDN6_STATE_SHADOW = {}
+_GDN8_SOLO_QKV = {}""")
+    revised = revised.replace(
+        "    if not directory or packet is None or packet[\"real_rows\"] != 8:",
+        """    layer_id = 8 if layer.prefix.endswith(".layers.8.linear_attn") else 6
+    if directory and packet is not None and layer_id == 8 and packet["real_rows"] == 4:
+        slot = _heldout_event_slot(Path(directory), packet)
+        if slot is not None:
+            from successor_gdn_staged_holdout import digest
+
+            if slot != 0 or inputs.shape != (4, 4096) or inputs.element_size() != 2:
+                raise ValueError("block-eight solo QKV scratch exceeds its descriptor")
+            previous = _GDN8_SOLO_QKV.setdefault(packet["rank"], inputs.detach().cpu().clone())
+            if digest(previous) != digest(inputs):
+                raise ValueError("block-eight repeat solo QKV changed")
+    if not directory or packet is None or packet["real_rows"] != 8:""",
+    ).replace(
+        '    if _ACTIVE_PACKET is not None and _ACTIVE_PACKET["step"] in _DICTIONARY_TOKEN45_NATIVE:',
+        '    if (layer.prefix.endswith(".layers.6.linear_attn") and _ACTIVE_PACKET is not None\n'
+        '            and _ACTIVE_PACKET["step"] in _DICTIONARY_TOKEN45_NATIVE):',
+    ).replace("_GDN6_STATE_REFERENCE[rank]", "_GDN6_STATE_REFERENCE[layer_id, rank]")
+    start = revised.index("    compact[1:].copy_(initial)\n    target =")
+    stop = revised.index("    return stock", start)
+    revised = revised[:start] + """    if layer_id == 8:
+        variants = ((False, True), (True, False), (True, True))
+    else:
+        variants = ((False, True),)
+    alternatives = {}
+    for projection, history in variants:
+        compact[1:].copy_(initial)
+        target = compact[slot + 1, :, count - 1:count + 2]
+        if history:
+            if digest(target) == digest(reference):
+                raise ValueError("mixed convolution history unexpectedly matches solo")
+            target.copy_(reference)
+        shadow_input.copy_(inputs)
+        if projection:
+            shadow_input[start:stop].copy_(_GDN8_SOLO_QKV[rank])
+        alternative = native(shadow_input, compact, weight, bias, activation, **remap).clone()
+        alternatives[projection, history] = (alternative, digest(compact[2-slot]))
+    stock = native(inputs, state, weight, bias, activation, **kwargs)
+    peer = (1 - slot) * 4
+    if (digest(baseline) != digest(stock)
+            or digest(state.index_select(0, indices.long())) != writes):
+        raise ValueError("compact convolution did not reproduce native stock")
+    for alternative, peer_write in alternatives.values():
+        if (digest(alternative[peer:peer + 4]) != digest(stock[peer:peer + 4])
+                or peer_write != digest(state[native_slots[1-slot]])):
+            raise ValueError("convolution shadow changed its peer")
+    key = layer_id, step
+    if key in _GDN6_STATE_SHADOW or sum(item[0] == layer_id for item in _GDN6_STATE_SHADOW) >= 2:
+        raise ValueError("convolution probe repeated its mixed placement")
+    _GDN6_STATE_SHADOW[key] = (
+        {arm: tuple(layer.rearrange_mixed_qkv(value[0])) for arm, value in alternatives.items()},
+        {f"{int(arm[0])}{int(arm[1])}": [digest(row) for row in value[0][start:stop]]
+         for arm, value in alternatives.items()},
+        digest(reference),
+    )
+""" + revised[stop:]
+    revised = revised.replace("def replay_dictionary_gdn6_recurrent(native, **kwargs):",
+                              "def replay_dictionary_gdn6_recurrent(native, *, layer_id=6, **kwargs):")
+    revised = revised.replace('    if packet["step"] in _DICTIONARY_TOKEN45_NATIVE:',
+                              '    if layer_id == 6 and packet["step"] in _DICTIONARY_TOKEN45_NATIVE:')
+    revised = revised.replace('(rank, "outputs")', '(layer_id, rank, "outputs")')
+    start = revised.index("    alt_qkv, history_output")
+    stop = revised.index("        for i, native_slot", start)
+    revised = revised[:start] + """    alternatives, history_outputs, history_sha256 = _GDN6_STATE_SHADOW.pop((layer_id, step))
+    for alt_qkv in alternatives.values():
+        for name, tensor in zip(("q", "k", "v"), alt_qkv, strict=True):
+            if tensor.shape != kwargs[name].shape or tensor.stride() != kwargs[name].stride():
+                raise ValueError("GDN substitution changed recurrent operand geometry")
+    stock_output, stock_writes = None, None
+    peer = (1 - slot) * 4
+    result = {}
+    arms = [("stock", False, False, False), ("history", False, True, False),
+            ("recurrent", False, False, True), ("both", False, True, True)]
+    if layer_id == 8:
+        arms += [("projection", True, False, False), ("projection_history", True, True, False),
+                 ("projection_recurrent", True, False, True), ("all", True, True, True)]
+    for name, projection, history, incoming in arms:
+""" + revised[stop:]
+    revised = revised.replace(
+        '        call = dict(shadow, **dict(zip(("q", "k", "v"), alt_qkv, strict=True))) if history else shadow',
+        """        alt_qkv = alternatives.get((projection, history))
+        call = dict(shadow, **dict(zip(("q", "k", "v"), alt_qkv, strict=True))) if alt_qkv is not None else shadow""",
+    )
+    revised = revised.replace('f"dictionary-gdn6-factorial-', 'f"dictionary-gdn{layer_id}-factorial-')
+    revised = revised.replace("history_output=history_output,", """history_output=history_outputs["01"],
+                       **({"convolution_variants": history_outputs} if layer_id == 8 else {}),""")
+    revised = revised.replace('    if result["both"] !=', '    if layer_id == 8:\n        return live\n    if result["both"] !=')
+    edit(path, block, revised)
+    for anchor, replacement in (
+        ('if layer == 6 and packet["real_rows"] == 4:', 'if layer in (6, 8) and packet["real_rows"] == 4:'),
+        ('_GDN6_STATE_REFERENCE.get(packet["rank"])', '_GDN6_STATE_REFERENCE.get((layer, packet["rank"]))'),
+        ('_GDN6_STATE_REFERENCE[packet["rank"]]', '_GDN6_STATE_REFERENCE[layer, packet["rank"]]'),
+        ('if layer.prefix.endswith(".layers.6.linear_attn"):\n        return replay_dictionary_gdn6_history',
+         'if layer.prefix.endswith((".layers.6.linear_attn", ".layers.8.linear_attn")):\n        return replay_dictionary_gdn6_history'),
+    ):
+        edit(path, anchor, replacement)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update)"
+    edit(path, anchor, anchor + """
+            if self.prefix.endswith(".layers.8.linear_attn"):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_dictionary_gdn6_recurrent
+
+                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update, layer_id=8)""")
 elif sys.argv[3:] == ["--dictionary-block-eight-operands"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"

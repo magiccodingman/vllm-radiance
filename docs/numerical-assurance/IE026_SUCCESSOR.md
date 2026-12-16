@@ -2043,3 +2043,21 @@ boundary-only panel. Those single observations establish no
 timing advantage. Frozen raw logits, accepted wire, block-eight
 boundaries, observer-off output, endpoint restoration and
 lease release passed. Mixed strict raw-logit parity remains open.
+
+The [block-eight native factorial](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-factorial.json)
+tests stock versus matched solo QKV, convolution history and
+recurrent state independently in eight compact replay arms.
+Substituting the two state inputs together restores all four
+recurrent outputs and predicted writes on both ranks and in
+both mixed placements, with stock QKV retained. No individual
+substitution restores the recurrent output. The projection
+comparison here uses matched solo stock QKV and is separate
+from the independently rounded projection certificate. Compact
+uninjected execution reproduces native output and writes, and
+all shadow alternatives preserve peer output and writes.
+No shadow state or output was committed. Literal serving logits,
+accepted wire, observer-off responses, experimental endpoint
+restoration, streaming and lease release passed their controls.
+The first attempt was rejected by a duplicate Layer 6 writer
+receipt. The retry restricted that writer hook to its original
+layer before the new replay ran.
