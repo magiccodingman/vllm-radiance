@@ -1852,6 +1852,58 @@ def _capture_successor_layer2_qkvz(inputs, weight, output):
                              activation.detach().clone(), stock.detach().clone(), weight.detach())
 
 
+def substitute_successor_layer2_z(inputs, weight, output):
+    """Replace only the certified Z slice of mixed query position 55."""
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory:
+        return output
+    root = Path(directory)
+    pin = root / "target-verifier-successor-layer2-z-intervention"
+    if not pin.is_file():
+        return output
+    import torch
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    if _SUCCESSOR_QKVZ_FRAME is None:
+        raise ValueError("Z intervention requires the sealed live packed capture")
+    meta, _, _, loaded = _SUCCESSOR_QKVZ_FRAME
+    rank, step = packet["rank"], packet["step"]
+    if (rank not in (0, 1) or packet["successor_slot"] != 1
+            or (meta["rank"], meta["step"], meta["rows"], meta["focal_start"]) != (rank, step, 8, 4)
+            or loaded.data_ptr() != weight.data_ptr()
+            or _PACKET_ARENA[step, 1, 4:8].cpu().tolist() != [53, 54, 55, 56]):
+        raise ValueError("Z intervention requires the original mixed owner and placement")
+    receipt = (root / "successor-gdn2-z-reference.seal").read_bytes()
+    if len(receipt) > 8192 or hashlib.sha256(receipt).hexdigest() != pin.read_text().strip():
+        raise ValueError("Z reference receipt failed authentication")
+    plan = json.loads(receipt)
+    cell, = [cell for cell in plan["cells"] if cell["rank"] == rank]
+    if (plan["layer"] != 2 or plan["position"] != 55
+            or cell["exact_vs_stock_solo"]["z"]["55"] != 0
+            or digest(inputs[4:8]) != cell["input_sha256"]
+            or digest(output[4:8]) != cell["mixed_stock_sha256"]
+            or digest(weight) != cell["weight_sha256"]):
+        raise ValueError("Z intervention inputs differ from the independently certified witness")
+    payload = (root / f"successor-gdn2-z-rank-{rank}.raw").read_bytes()
+    sha = cell["z_position55_sha256"]
+    if len(payload) != 4096 or hashlib.sha256(payload).hexdigest() != sha:
+        raise ValueError("Z reference payload failed authentication")
+    candidate = output.clone()
+    candidate[6, 4096:].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
+    if (digest(candidate[6, 4096:]) != sha
+            or not torch.equal(candidate[:, :4096], output[:, :4096])
+            or not torch.equal(candidate[:6], output[:6])
+            or not torch.equal(candidate[7:], output[7:])):
+        raise ValueError("Z intervention modified a QKV or other-row word")
+    with (root / f"successor-gdn2-z-intervention-rank-{rank}.json").open("x") as stream:
+        json.dump({"rank": rank, "step": step, "position": 55,
+                   "reference_sha256": sha, "other_words_exact": True}, stream)
+    return candidate
+
+
 def _drain_successor_layer2_qkvz(root):
     if not (root / "target-verifier-successor-layer2-qkvz").is_file():
         return
