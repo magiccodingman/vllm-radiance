@@ -756,3 +756,12 @@ matched across all other positions with identical inputs, though some
 of those stock results differ from independently rounded BF16. The
 trace reproduced the prior GDN8 candidate results, so a causal test
 can correct the scoped HC-down output with the other paths fixed.
+
+The first live HC-down intervention failed closed at descriptor
+admission before it changed the focal HC output. The installed
+staged certificate admits K2048 and N divisible by 64. This packed
+HC projection is K8192/N272. The guarded failure restored the
+experimental stream and released the lease. The follow-up uses the
+existing exact-fused K8192/N256 descriptor on the low-rank block.
+It retains the stock 4 injection and 12 padding columns and checks
+the resulting full packed output against the independent certificate.
