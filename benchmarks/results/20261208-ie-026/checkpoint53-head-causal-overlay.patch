@@ -1,0 +1,33 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -1399,6 +1399,30 @@
+         _LM_HEAD_WEIGHT = weight.detach()
+         observe_target_layer("lm-head.hidden", hidden)
+     observe_target_layer("lm-head.local", logits)
++    if (directory / "target-head53-causal").is_file():
++        packet = _ACTIVE_PACKET
++        rank = packet["rank"]
++        slot, = [i for i, pos in enumerate(packet["computed_tokens_host"]) if pos == 53]
++        start, stop = packet["query_starts"][slot:slot+2]
++        if (packet["step"], packet["real_rows"], start, stop) != (7, 8, 4, 8):
++            raise ValueError("unexpected checkpoint-53 head focal placement")
++        digest = hashlib.sha256()
++        for chunk in weight.detach().split(1024):
++            digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
++        expected = json.loads((directory / "head53-weights.seal").read_text())
++        if digest.hexdigest() != expected[str(rank)]:
++            raise ValueError("checkpoint-53 head weight failed authentication")
++        result = _replay_checkpoint53_projection(
++            hidden, logits, marker_name=f"head53-rank-{rank}.sha256",
++            fixture_name=f"head53-rank-{rank}.pt", site="lm-head.53", output_width=124160,
++        )
++        proof, exact = _CHECKPOINT53_PROJECTION_ROWS[-1]
++        if proof["site"] != "lm-head.53" or not exact.cpu().all():
++            raise ValueError("checkpoint-53 vocabulary reference or peers changed")
++        with (directory / f"head53-causal-rank-{rank}.json").open("x") as stream:
++            json.dump(proof, stream, sort_keys=True)
++        return result
++
+     return substitute_target_projection(
+         hidden, logits, site="lm-head.local", rank=_ACTIVE_PACKET["rank"],
+         marker="target-lm-head-replay", compact=True,
