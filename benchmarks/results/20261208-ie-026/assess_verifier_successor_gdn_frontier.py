@@ -15,14 +15,15 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attent
         raise ValueError("invalid frontier exit range")
     exits = [f"exit.{index:02d}.block" for index in range(last_exit + 1)]
     ranks = {}
-    prefixes = (f"layer{layer}.", f"{attention}{layer}.", f"successor.layer{layer}.")
-    stages = (
-        ("qkv", "conv", "recurrent", "z", "normalized", "out_local")
-        if attention == "gdn"
-        else ("input", "raw-qkv", "effective-qkv", "selected", "main-query",
-              "attention-result", "projection-input", "out_local", "out_reduced", "projection-output")
-    )
-    expected = {f"{attention}{layer}.{name}" for name in stages}
+    attention_family = "qsa" if attention == "qsa" else "gdn"
+    prefixes = (f"layer{layer}.", f"{attention_family}{layer}.", f"successor.layer{layer}.")
+    stages = {
+        "gdn": ("qkv", "conv", "recurrent", "z", "normalized", "out_local"),
+        "gdn-boundary": ("out_local", "out_reduced"),
+        "qsa": ("input", "raw-qkv", "effective-qkv", "selected", "main-query",
+                "attention-result", "projection-input", "out_local", "out_reduced", "projection-output"),
+    }[attention]
+    expected = {f"{attention_family}{layer}.{name}" for name in stages}
     expected |= {f"layer{layer}.{name}" for name in ("attention_input", "attention_result", "mlp_input", "mlp_result")}
     expected.update(required_sites)
     for rank in (0, 1):
@@ -69,7 +70,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attent
             "differing_device_positions": {key: rows for key, rows in delta.items()
                                            if key.startswith(prefixes) or key.startswith("exit.")},
         }
-        if attention == "gdn":
+        if attention_family == "gdn":
             a, b = state(solo, rank, 5, layer=layer), state(mixed, rank, 8, layer=layer)
             ranks[rank]["incoming_state_equal"] = {key: a[key] == b[key] for key in (
                 "accepted_tokens", "history_window", "convolution_sha256", "recurrent_sha256",
@@ -83,7 +84,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attent
     restored = {name: read(run, "restored-stream.json") for name, run in (("solo", solo), ("mixed", mixed))}
     if not all(item["done"] and item["content_chunks"] and item["finish_events"] for item in restored.values()):
         raise ValueError("endpoint stream restoration evidence is missing")
-    return {"layer": layer, "ranks": ranks, "restored_streams": restored}
+    return {"layer": layer, "attention_trace": attention, "ranks": ranks, "restored_streams": restored}
 
 
 if __name__ == "__main__":
@@ -92,7 +93,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--layer", type=int, required=True)
     parser.add_argument("--last-exit", type=int)
-    parser.add_argument("--attention", choices=("gdn", "qsa"), default="gdn")
+    parser.add_argument("--attention", choices=("gdn", "gdn-boundary", "qsa"), default="gdn")
     parser.add_argument("--require-site", action="append", default=[])
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, args.layer, args.last_exit, args.attention), indent=2))
