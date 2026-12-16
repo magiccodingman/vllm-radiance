@@ -2206,6 +2206,12 @@ def substitute_successor_gdn13_qkvz(inputs, weight, output):
     )
 
 
+def substitute_successor_gdn14_qkvz(inputs, weight, output):
+    return _substitute_successor_packed_projection(
+        inputs, weight, output, 14, "gdn14", "qkvz", _SUCCESSOR_GDN14_FRAMES, ([56], [53, 54, 55]),
+    )
+
+
 def _read_successor_projection_payload(root, family, kind, rank, position, expected_sha256):
     payload_root = root if family == "qsa3" else root / f"successor-{family}-payloads"
     payload = (payload_root / f"{kind}-rank-{rank}-position-{position}.raw").read_bytes()
