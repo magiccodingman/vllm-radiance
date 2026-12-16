@@ -473,8 +473,10 @@ This keeps projection rounding separate from upstream GDN state effects.
 
 ### Packed GDN QKVZ family on the successor verifier
 
-The [block-two](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn2-z-reference.json)
-and [block-nine](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-independent.json)
+The [block-two](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn2-z-reference.json),
+[block-nine](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-independent.json),
+[block-ten](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn10-independent.json),
+and [block-twelve](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn12-independent.json)
 checkpoint references certify the same BF16 K2048/N6144 descriptor
 at distinct GDN sites, with identical focal operands at M4 and M8 in
 each cell. Each cell covers 24,576 words across four device positions.
@@ -485,6 +487,10 @@ each cell. Each cell covers 24,576 words across four device positions.
 | 2, rank 1 | 1 | 1 |
 | 9, rank 0 | 3 | 2 |
 | 9, rank 1 | 4 | 0 |
+| 10, rank 0 | 4 | 1 |
+| 10, rank 1 | 4 | 1 |
+| 12, rank 0 | 1 | 1 |
+| 12, rank 1 | 0 | 1 |
 
 The [block-nine internal trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-fidelity.json)
 found exact convolution and recurrent outputs. Rank zero first
@@ -513,3 +519,23 @@ retains the previous causal intervention and adds block-ten input
 and carry taps alongside the parked GDN and packed projection taps.
 The reference reader accepts `--layer 10` and retains its block-nine
 output byte for byte on the archived regression witness.
+
+
+At block ten, normalized inputs and output-projection results entirely
+agreed after the [common QKVZ intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn10-qkvz-causal.json).
+This restored block-ten and block-eleven exits. The
+[post-intervention checkpoint calculation](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn10-post-qkvz-out.json)
+also matched all eight rank-local output rows.
+
+Block twelve illustrates why the output projection needs its own
+matched-input control. Its [QKVZ intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn12-qkvz-causal.json)
+made the normalized inputs equal and removed the exit mismatch at
+position 54, while position 53 still differed. After QKVZ alignment the
+[independent output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn12-post-qkvz-out.json)
+identified stock output differences on rank 0 at 56 and rank 1 at 53.
+Applying both sealed output rows in the
+[composed replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn12-out-causal.json)
+restored exact exits through block 12 with earlier certificates intact.
+Block 13 is the next differing exit, at position 56. Full raw target
+logits remain unequal. These results preserve a scoped causal chain
+without establishing performance or coverage for a live family policy.
