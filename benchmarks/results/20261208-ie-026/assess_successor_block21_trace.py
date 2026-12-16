@@ -11,6 +11,7 @@ from assess_verifier_successor_hc_causal import compare, read
 PREFIXES = {
     21: ("layer21.", "mlp21.", "gdn21."),
     27: ("layer27.", "qsa27.", "ple27."),
+    31: ("layer31.", "frontier31.", "qsa31.", "ple31."),
 }
 EXPECTED = {
     21: {
@@ -21,6 +22,10 @@ EXPECTED = {
     27: {
         "layer27.input", "layer27.post_ple", "layer27.attention_input",
         "layer27.attention_result", "layer27.mlp_input", "qsa27.main-query",
+    },
+    31: {
+        "frontier31.carried_residual", "frontier31.attention_return", "frontier31.mlp_input",
+        "frontier31.mlp_result", "layer31.attn_hc_norm", "layer31.attn_hc_down", "qsa31.selected",
     },
 }
 
