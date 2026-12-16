@@ -1887,3 +1887,23 @@ mismatch at or after the producer projection, before the later
 read. It does not establish identical producer activation
 operands. Raw-logit parity, a producer-side correction, and
 qualification of the current output projection remain open.
+
+The [block-six output intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-output.json)
+certifies matching full-width output projections directly from
+the corrected normalized inputs, authenticates weight, input,
+stock and role, and preserves peer rows. Both mixed arms now
+match the reduced GDN attention output. Block six is still the
+first differing exit. Its MLP inputs match at all four focal
+positions and the first recorded MLP result difference is at
+position 49. The next trace needs to separate routed experts,
+shared experts, and residual mixing at that position.
+
+The producer probe binds raw packed QKV to the convolution
+input using exact hashes. On both ranks the token-45 QKVZ
+projection input already differs from solo. Rank 1 additionally
+has a token-44 packed output difference on identical token-44
+operands and shared resident weight storage. A single
+producer-projection explanation would omit the earlier token-45
+activation difference. The guarded output intervention leaves
+native cache writes and observer-off output unchanged. Strict
+mixed raw-logit parity remains open.

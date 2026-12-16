@@ -134,6 +134,61 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-output":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"block6-out-rank{rank}"
+        manifest, raw = (plan / f"{prefix}.manifest").read_bytes(), (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 2048 * 2:
+            raise ValueError("block-six output payload outside guard")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"block6-qkvz-rank1.seal"}:',
+         '"block6-qkvz-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def apply_dictionary_gdn5_qkvz(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = (block.replace("*, layer=5):", "*, layer=5, kind='qkvz'):")
+               .replace('f"block{layer}-qkvz-rank{rank}"', 'f"block{layer}-{kind}-rank{rank}"')
+               .replace('key = (layer, rank)', 'key = (layer, kind, rank)')
+               .replace("    rank, step, rows = ", '    width = {"qkvz": 6144, "out": 2048}[kind]\n    rank, step, rows = ', 1)
+               .replace("(6144, 2048)", "(width, 2048)").replace("(rows, 6144)", "(rows, width)")
+               .replace("4 * 6144 * 2", "4 * width * 2").replace("reshape(4, 6144)", "reshape(4, width)")
+               .replace('f"dictionary-gdn{layer}-qkvz-apply-rank-', 'f"dictionary-gdn{layer}-{kind}-apply-rank-'))
+    edit(path, block, updated)
+    anchor = '            capture_dictionary_block6("out", input_parallel, self.weight, output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+            output_parallel = apply_dictionary_gdn5_qkvz(
+                input_parallel, self.weight, output_parallel, layer=6, kind="out")""")
+    anchor = "def capture_dictionary_block6(kind, inputs, weight, output):"
+    edit(path, anchor, anchor + """
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if kind == "qkvz" and directory and packet is not None and packet["step"] in _DICTIONARY_TOKEN45_NATIVE:
+        from successor_gdn_staged_holdout import digest
+
+        step, rank = packet["step"], packet["rank"]
+        focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+        slot = focal["slot"]
+        start, stop = packet["query_starts"][slot:slot + 2]
+        if stop - start != 4 or inputs.shape != (packet["real_rows"], 2048) or output.shape != (packet["real_rows"], 6144):
+            raise ValueError("unexpected block-six producer projection frame")
+        path = Path(directory) / f"dictionary-gdn6-producer-qkvz-rank-{rank}-step-{step:03}.json"
+        with path.open("x") as stream:
+            json.dump(dict(rank=rank, step=step, slot=slot, storage=weight.data_ptr(),
+                           stride=weight.stride(), inputs=[digest(row) for row in inputs[start:start + 2]],
+                           qkv=[digest(row[:4096]) for row in output[start:start + 2]],
+                           z=[digest(row[4096:]) for row in output[start:start + 2]]), stream)""")
 elif sys.argv[3:] == ["--dictionary-block-six-state-apply"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

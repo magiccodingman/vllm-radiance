@@ -26,7 +26,7 @@ BLOCK_BOUNDARIES = (
     "qsa.out_reduced", "layer3.attention_result", "mlp_hc3.norm", "mlp_hc3.down_packed",
     "mlp_hc3.up", "layer3.mlp_input", "layer3.mlp_result", "exit.03.block",
     "layer4.input", "layer4.attention_input", "gdn4.conv", "gdn4.recurrent", "exit.04.block",
-    "exit.05.block", "exit.39.block",
+    "exit.05.block", "exit.06.block", "exit.07.block", "exit.39.block",
 )
 
 
@@ -189,7 +189,7 @@ BLOCK5_BOUNDARIES = (
 
 
 def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, applied=False,
-                       state_control=None, *, layer=5):
+                       state_control=None, *, layer=5, output_plan=None, output_applied=False):
     sites = BLOCK5_BOUNDARIES
     if layer == 6:
         sites = tuple(site.replace("5.", "6.") for site in BLOCK5_BOUNDARIES if "_hc5." not in site)
@@ -213,6 +213,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
         solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in sites}
         solo_state, solo_frames, canonical_arms = None, {}, []
         canonical = None
+        out_canonical, out_arms = None, []
         for index, ((step, slot, rows), case) in enumerate(zip(placements, ranks[rank], strict=True)):
             state = read(observer / f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json")
             if (state["rank"], state["step"], state["slot"]) != (rank, step, slot):
@@ -255,6 +256,17 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
                         if receipt != dict(rank=rank, step=step, slot=slot, rows=rows,
                                            canonical_sha256=sha(exact), stock_sha256=sha(stock), peers_exact=True):
                             raise ValueError(f"{family} canonical application differs from the reference")
+                if kind == "out" and (output_plan is not None or output_applied):
+                    if out_canonical is None:
+                        out_canonical = exact
+                    if sha(inputs) != sha(base["input"]) or sha(exact) != sha(out_canonical):
+                        raise ValueError(f"{family} output reference requires matched input and certified output")
+                    out_arms.append(dict(slot=slot, rows=rows, stock_sha256=sha(stock)))
+                    if output_applied:
+                        receipt = read(observer / f"dictionary-gdn{layer}-out-apply-rank-{rank}-step-{step:03}.json")
+                        if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                                           canonical_sha256=sha(exact), stock_sha256=sha(stock)):
+                            raise ValueError(f"{family} output application did not match the certified arm")
                 projections[kind] = dict(
                     input_sha256=sha(inputs), stock_sha256=sha(stock), canonical_sha256=sha(exact),
                     weight_sha256=checks[kind],
@@ -278,6 +290,16 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
             for suffix, payload in (("manifest", json.dumps(manifest, sort_keys=True).encode()),
                                     ("raw", canonical.contiguous().view(torch.uint8).numpy().tobytes())):
                 path = plan_dir / f"{family}-qkvz-rank{rank}.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(payload)
+
+        if output_plan is not None:
+            manifest = dict(rank=rank, positions=[46, 47, 48, 49], canonical_sha256=sha(out_canonical),
+                            input_sha256=sha(solo_frames["out"]["input"]),
+                            weight_sha256=checks["out"], arms=out_arms)
+            for suffix, payload in (("manifest", json.dumps(manifest, sort_keys=True).encode()),
+                                    ("raw", out_canonical.contiguous().view(torch.uint8).numpy().tobytes())):
+                path = output_plan / f"{family}-out-rank{rank}.{suffix}"
                 with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
                     stream.write(payload)
 
@@ -332,9 +354,9 @@ def grade_block6_factorial(observer, placements, control, ranks, combined):
             )
 
 
-def grade_block6_producers(observer, ranks):
+def grade_block6_producers(observer, ranks, *, require_projection=False):
     for rank, cases in ranks.items():
-        reference = None
+        reference, projection_reference = None, None
         for case in cases:
             writer, consumer, slot = (case[k] for k in ("writer_step", "step", "slot"))
             producer = read(observer / f"packet-rank-{rank}-step-{writer:03}.json")
@@ -354,8 +376,25 @@ def grade_block6_producers(observer, ranks):
             if reference is None:
                 reference = recurrence, conv
             r0, c0 = reference
+            projection = None
+            if require_projection:
+                item = read(observer / f"dictionary-gdn6-producer-qkvz-rank-{rank}-step-{writer:03}.json")
+                if ((item["rank"], item["step"], item["slot"]) != (rank, writer, owner_slot)
+                        or item["qkv"] != conv["packed"]):
+                    raise ValueError("block-six producer projection does not bind to the native convolution")
+                if projection_reference is None:
+                    projection_reference = item
+                if any(item[k] != projection_reference[k] for k in ("storage", "stride")):
+                    raise ValueError("block-six producer weight storage changed across placements")
+                projection = dict(
+                    weight_storage_and_stride_exact=True,
+                    input_changed_positions=[44 + i for i, (a,b) in enumerate(zip(
+                        item["inputs"], projection_reference["inputs"], strict=True)) if a != b],
+                    z_changed_positions=[44 + i for i, (a,b) in enumerate(zip(
+                        item["z"], projection_reference["z"], strict=True)) if a != b],
+                )
             case["block6_state_producer"] = dict(
-                positions=[44, 45], accepted_position=44 + offset,
+                positions=[44, 45], accepted_position=44 + offset, projection=projection,
                 convolution_write_matches_read=conv["windows"][offset] == state["history_sha256"],
                 recurrent_write_matches_read=recurrence["written"][offset]["full"] == state["recurrent_sha256"],
                 incoming_convolution_exact=conv["consumed_history_sha256"] == c0["consumed_history_sha256"],
@@ -367,7 +406,7 @@ def grade_block6_producers(observer, ranks):
             )
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False):
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -428,13 +467,14 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
         if checkpoint is None:
             raise ValueError("block-six frontier requires the pinned checkpoint")
         grade_gdn_frontier(observer, placements, checkpoint, results, block6_plan,
-                           block6_applied, block6_state_control, layer=6)
+                           block6_applied, block6_state_control, layer=6,
+                           output_plan=block6_output_plan, output_applied=block6_output_applied)
     if block6_factorial:
         if block6_state_control is None:
             raise ValueError("factorial grading requires the projection-only control")
         grade_block6_factorial(observer, placements, block6_state_control, results, block6_combined)
     if block6_combined:
-        grade_block6_producers(observer, results)
+        grade_block6_producers(observer, results, require_projection=block6_output_applied)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -457,5 +497,7 @@ if __name__ == "__main__":
     parser.add_argument("--block6-state-control", type=Path)
     parser.add_argument("--block6-factorial", action="store_true")
     parser.add_argument("--block6-combined", action="store_true")
+    parser.add_argument("--block6-output-plan", type=Path)
+    parser.add_argument("--block6-output-applied", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
