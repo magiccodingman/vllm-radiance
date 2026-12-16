@@ -1511,3 +1511,28 @@ or restores block-four state. The observer-off and exact
 predecessor controls, accepted wire, and repeat-solo raw logits
 passed. Mixed raw logits remain unequal. Endpoint health and
 streaming passed after restoration and the lease was released.
+
+The [token-45 producer-only replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-token45-producer-apply.json)
+authenticated the full focal and peer producer packet before
+substituting the independently rounded rank-one block-two QKV
+word. The substitution reached the native QKV operand and
+preserved Z and the other seven rows. Neither mixed placement
+changed its token-45 writer output or cached FP8 K/V. Incoming
+block-four convolution and recurrent state bytes were also
+identical to the prior mixed capture on both ranks. The known
+one-word producer discrepancy is therefore insufficient to
+explain this carried-state failure.
+
+Rank-zero producer convolution is already unequal to solo
+with invariant packed QKV on the matched token-45 row. Capture
+the actual convolution input over the preceding rows and the
+accepted-relative convolution and recurrent reads at that
+producer packet, then isolate history from current arithmetic
+using the compact native replay. The producer-only run withheld
+old dependent references for the affected mixed owners. It
+preserved accepted output and repeat solo raw logits. The first
+mixed placement preserved its frozen block-zero coordinates.
+Later physical indices shifted and those arms remain diagnostic.
+Mixed full-logit parity and block-four exit parity remain open.
+The original experimental endpoint passed health and streaming
+after restoration, and the lease was released.

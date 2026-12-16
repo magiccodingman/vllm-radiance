@@ -134,6 +134,105 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-token45-producer-apply":
+    raw = (Path(sys.argv[4]) / "gdn2-token45-reference.json").read_bytes()
+    if not 0 < len(raw) <= 8192:
+        raise ValueError("invalid token-45 producer certificate size")
+    payloads = {"gdn2-token45.manifest": raw, "gdn2-token45.seal": hashlib.sha256(raw).hexdigest().encode()}
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn4-qkv-rank-1.raw"}:',
+         '"gdn4-qkv-rank-1.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_gdn2_qkv(inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_TOKEN45_PATCHED_OWNERS = set()
+
+
+def dictionary_producer_only_arm(packet, slot):
+    return packet["owners"][slot] in _DICTIONARY_TOKEN45_PATCHED_OWNERS
+
+
+def apply_dictionary_token45_producer(inputs, weight, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["real_rows"] != 8 or packet["graph_mode"] != "NONE":
+        return stock
+    root = Path(directory)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    raw = (root / "gdn2-token45.manifest").read_bytes()
+    if not 0 < len(raw) <= 8192 or hashlib.sha256(raw).hexdigest() != (root / "gdn2-token45.seal").read_text():
+        raise ValueError("token-45 producer manifest failed authentication")
+    cell = json.loads(raw)
+    step, rank = packet["step"], packet["rank"]
+    # Match the entire natural producer packet, including the other owner.
+    found = [v for v in cell["variants"] if all(packet[key] == v[key]
+             for key in ("graph_mode", "query_starts", "real_rows", "proposal_hmac"))]
+    if not found:
+        return stock
+    ids, positions = _PACKET_ARENA[step, :2, :8].tolist()
+    starts = packet["query_starts"]
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    whole = [_token_hmac(key, ids[a:b]) for a, b in zip(starts, starts[1:])]
+    seeds = [_token_hmac(key, ids[a:a+1]) for a in starts[:-1]]
+    found = [v for v in found if (positions, whole, seeds) == (v["positions"], v["input_hmac"], v["seed_hmac"])]
+    if not found:
+        return stock
+    variant, = found
+    row, slot = variant["row"], variant["slot"]
+    owner = packet["owners"][slot]
+    if (not starts[slot] <= row < starts[slot + 1] or positions[row] != 45
+            or owner in _DICTIONARY_TOKEN45_PATCHED_OWNERS or len(_DICTIONARY_TOKEN45_PATCHED_OWNERS) >= 2):
+        raise ValueError("token-45 producer intervention changed ownership or repeated an arm")
+    _DICTIONARY_TOKEN45_PATCHED_OWNERS.add(owner)
+    if rank != 1:
+        return stock
+    index = variant["index"]
+    if (inputs.shape != (8, 2048) or stock.shape != (8, 6144) or weight.shape != (6144, 2048)
+            or not 0 <= index < 4096 or any(t.dtype != torch.bfloat16 for t in (inputs, weight, stock))
+            or digest(inputs[row]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(stock[row]) != variant["stock_sha256"]):
+        raise ValueError("token-45 producer materialized operands or stock result changed")
+    effective = stock.clone()
+    word = variant["word"]
+    effective.view(torch.int16)[row, index] = word if word < 32768 else word - 65536
+    if (digest(effective[row]) != variant["exact_sha256"]
+            or digest(effective[:row]) != digest(stock[:row]) or digest(effective[row+1:]) != digest(stock[row+1:])
+            or digest(effective[row, 4096:]) != digest(stock[row, 4096:])):
+        raise ValueError("token-45 producer intervention changed unrelated rows or Z")
+    with (root / f"dictionary-token45-producer-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, row=row, slot=slot, position=45, index=index,
+                       exact_sha256=variant["exact_sha256"], peers_and_z_exact=True), stream)
+    return effective
+
+
+""" + anchor)
+    # This diagnostic arm measures descendants of the changed producer.
+    # It does not apply references sealed against the old descendant state.
+    downstream = ("apply_dictionary_gdn2_out", "apply_dictionary_gdn2_history",
+                  "apply_dictionary_gdn2_recurrent", "apply_dictionary_qsa3_value",
+                  "apply_dictionary_qsa3_token45", "apply_dictionary_qsa3_out", "apply_dictionary_gdn4_qkv")
+    for name in downstream:
+        source = (new / path).read_text()
+        start = source.index(f"def {name}(")
+        stop = source.index("\n\ndef ", start)
+        function = source[start:stop]
+        anchor = "    if slot is None"
+        if function.count(anchor) != 1:
+            raise ValueError(f"unexpected producer-only guard anchor for {name}")
+        edit(path, function, function.replace(anchor,
+             "    if slot is None or dictionary_producer_only_arm(packet, slot)", 1))
+    path = "target/qwen_gdn_linear_attn.py"
+    for a, h, z in ((16, "hidden_states", "projected_states_qkvz"), (12, "qkvz_in", "mixed_qkvz")):
+        indent = " " * a
+        anchor = f'{indent}{z} = apply_dictionary_gdn2_qkv({h}, self.in_proj_qkvz.weight, {z})'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_token45_producer
+
+{indent}{z} = apply_dictionary_token45_producer({h}, self.in_proj_qkvz.weight, {z})""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-four-qkv-state":
     plan = Path(sys.argv[4])
     raw_manifest = (plan / "gdn4-qkv-reference.json").read_bytes()

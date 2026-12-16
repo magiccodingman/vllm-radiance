@@ -26,7 +26,7 @@ def count_words(a, b):
 
 
 def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified,
-           candidate, output_trial, predecessor, block4, *, partial_placement=False, plan=None):
+           candidate, output_trial, predecessor, block4, *, partial_placement=False, plan=None, producer_plan=None):
     current = assess_frontier(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline,
                               verified, candidate, output_trial, predecessor, partial_placement=partial_placement)
     prior = read(block4)
@@ -63,6 +63,29 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
         producer_exact, _ = certify_tiled_fp64_bf16_projection(
             solo["gdn.producer_qkvz_input"].unsqueeze(0), producer_weight
         )
+        if producer_plan is not None and rank == 1:
+            path = producer_plan / "gdn2-token45-reference.json"
+            variants = []
+            for case, (step, frame) in zip(cases[1:3], producer[1:3], strict=True):
+                packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+                stock = frame["gdn.qkvz_stock"]
+                exact = producer_exact[0]
+                changed = torch.nonzero(stock.view(torch.int16) != exact.view(torch.int16)).flatten().tolist()
+                if (len(changed) != 1 or changed[0] >= 4096
+                        or sha(frame["gdn.producer_qkvz_input"]) != sha(solo["gdn.producer_qkvz_input"])):
+                    raise ValueError("token-45 producer plan requires one changed QKV word on identical input")
+                row = case["writer_row"]
+                slot = next(i for i, (a, b) in enumerate(zip(packet["query_starts"], packet["query_starts"][1:]))
+                            if a <= row < b)
+                variant = {key: packet[key] for key in ("graph_mode", "query_starts", "positions", "real_rows",
+                                                        "input_hmac", "proposal_hmac", "seed_hmac")}
+                variant.update(slot=slot, row=row, index=changed[0], stock_sha256=sha(stock),
+                               exact_sha256=sha(exact), word=int(exact.view(torch.uint16)[changed[0]]))
+                variants.append(variant)
+            manifest = dict(variants=variants, weight_sha256=sha(producer_weight),
+                            input_sha256=sha(solo["gdn.producer_qkvz_input"]))
+            with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                json.dump(manifest, stream, sort_keys=True)
         operand_results = []
         for step, frame in producer:
             changed = {}
@@ -138,6 +161,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--partial-placement", action="store_true")
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--producer-plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
