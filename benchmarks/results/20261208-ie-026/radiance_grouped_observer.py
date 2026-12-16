@@ -231,6 +231,7 @@ def _drain_packet_capture(root):
     drain_draft_scaled_mm_replays(root)
     drain_draft_coefficient_substitutions(root, key)
     drain_target_verifier(root, key)
+    _drain_successor_layer2_qkvz(root)
     _PACKET_DRAINED = True
 
 
@@ -1820,11 +1821,69 @@ def apply_gdn30_direct_linear(inputs, weight, bias, stock):
 _GDN_OPERANDS = {}
 
 
+_SUCCESSOR_QKVZ_FRAME = None
+
+
+def _capture_successor_layer2_qkvz(inputs, weight, output):
+    global _SUCCESSOR_QKVZ_FRAME, _PROJECTION_REFERENCE_BYTES
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-verifier-successor-layer2-qkvz").is_file()):
+        return
+    import torch
+
+    slot = packet["successor_slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE" or (rows, start) not in {(4, 0), (8, 4)}
+            or stop - start != 4 or inputs.shape != (rows, 2048)
+            or weight.shape != (6144, 2048) or output.shape != (rows, 6144)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device
+                   for t in (inputs, weight, output)) or _SUCCESSOR_QKVZ_FRAME is not None):
+        raise ValueError("unexpected successor layer-two QKVZ descriptor")
+    activation, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (activation, stock))
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("successor layer-two QKVZ exceeds the shared panel budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _SUCCESSOR_QKVZ_FRAME = (dict(rank=packet["rank"], step=packet["step"], rows=rows,
+                                  focal_start=start, owner=packet["owners"][slot]),
+                             activation.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+def _drain_successor_layer2_qkvz(root):
+    if not (root / "target-verifier-successor-layer2-qkvz").is_file():
+        return
+    if _SUCCESSOR_QKVZ_FRAME is None:
+        raise ValueError("missing authenticated successor layer-two QKVZ capture")
+    import torch
+
+    meta, activation, stock, weight = _SUCCESSOR_QKVZ_FRAME
+    digest = hashlib.sha256()
+    for chunk in weight.split(128):
+        digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+    meta["weight_sha256"] = digest.hexdigest()
+    frame = {"input": activation.cpu(), "stock": stock.cpu()}
+    for name, tensor in frame.items():
+        meta[f"{name}_sha256"] = hashlib.sha256(
+            tensor.contiguous().view(torch.uint8).numpy()
+        ).hexdigest()
+    name = (f"gdn2-qkvz-successor-rank-{meta['rank']}-m{meta['rows']}"
+            f"-start{meta['focal_start']}")
+    with open(root / f"{name}.pt", "xb", opener=_open_private_capture) as stream:
+        torch.save(frame, stream)
+    with (root / f"{name}.json").open("x") as stream:
+        json.dump(meta, stream, sort_keys=True)
+
+
 def capture_gdn29_operands(inputs, weight, output):
     capture_gdn_operands(29, inputs, weight, output)
 
 
 def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
+    if layer == 2 and kind == "qkvz":
+        _capture_successor_layer2_qkvz(inputs, weight, output)
     _capture_packed_operands("gdn", layer, inputs, weight, output, kind=kind)
 
 
@@ -2419,7 +2478,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
