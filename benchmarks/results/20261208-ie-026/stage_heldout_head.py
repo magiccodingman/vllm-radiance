@@ -134,6 +134,87 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-two-recurrent"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn2_history(metadata, conv):"
+    edit(path, anchor, """_DICTIONARY_GDN2_RECURRENT = {}
+
+
+def capture_dictionary_gdn2_recurrent(state, metadata, q, k, v, a, b, decay, bias):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 0:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    step, rows = packet["step"], packet["real_rows"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    indices = metadata.spec_state_indices_tensor
+    counts = metadata.num_accepted_tokens
+    owners = len(packet["owners"])
+    if (step in _DICTIONARY_GDN2_RECURRENT or len(_DICTIONARY_GDN2_RECURRENT) == 4
+            or metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or indices.shape != (owners, 4) or counts is None or counts.numel() < owners
+            or state.ndim != 4 or state.dtype != torch.float32 or stop - start != 4
+            or any(t.ndim != 4 or t.shape[:2] != (1, rows) for t in (q, k, v))
+            or any(t.shape[0] != rows for t in (a, b))):
+        raise ValueError("unexpected rank-zero recurrent descriptor")
+    operands = dict(q=q[0, start:stop], k=k[0, start:stop], v=v[0, start:stop],
+                    a=a[start:stop], b=b[start:stop], decay=decay, bias=bias)
+    size = state[0].numel() * state.element_size()
+    size += sum(t.numel() * t.element_size() for t in operands.values())
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("rank-zero recurrent capture exceeds the shared budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    native = indices[slot].detach().clone()
+    accepted = counts[slot].detach().clone()
+    column = (accepted.long().reshape(1) - 1).clamp(0, 3)
+    selected = native.gather(0, column).long().clamp(0, state.shape[0] - 1)
+    initial = torch.index_select(state, 0, selected)[0]
+    _DICTIONARY_GDN2_RECURRENT[step] = (
+        slot, rows, native, accepted, initial, state.shape[0],
+        {name: value.detach().clone() for name, value in operands.items()},
+    )
+
+
+def drain_dictionary_gdn2_recurrent(root):
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    if next(iter(_DICTIONARY_PLACEMENTS.values()))["rank"] != 0:
+        return
+    if _DICTIONARY_GDN2_RECURRENT.keys() != _DICTIONARY_PLACEMENTS.keys():
+        raise ValueError("missing rank-zero recurrent frames")
+    for step, (slot, rows, native, accepted, state, capacity, operands) in _DICTIONARY_GDN2_RECURRENT.items():
+        count, indices = int(accepted.cpu()), native.cpu().tolist()
+        if not 1 <= count <= 4 or not all(0 < i < capacity for i in indices):
+            raise ValueError("rank-zero recurrent read outside native slot bounds")
+        data = dict(step=step, slot=slot, rows=rows, accepted=count,
+                    indices=indices, selected=indices[count - 1], capacity=capacity,
+                    state_sha256=digest(state), operand_sha256={name: digest(t) for name, t in operands.items()})
+        name = root / f"dictionary-gdn2-recurrent-step-{step:03}"
+        with name.with_suffix(".json").open("x") as stream:
+            json.dump(data, stream)
+        with open(name.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+            torch.save({"state": state.cpu(), **{name: t.cpu() for name, t in operands.items()}}, stream)
+
+
+""" + anchor)
+    edit(path, "        drain_dictionary_gdn2_split(root)",
+         "        drain_dictionary_gdn2_split(root)\n        drain_dictionary_gdn2_recurrent(root)")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "            core_attn_out_spec, last_recurrent_state = ("
+    edit(path, anchor, """            if self.prefix.endswith(".layers.2.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn2_recurrent
+
+                capture_dictionary_gdn2_recurrent(
+                    ssm_state, attn_metadata, query_spec, key_spec, value_spec, a_spec, b_spec,
+                    self.A_log, self.dt_bias,
+                )
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-split-apply":
     plan = Path(sys.argv[4])
     manifest = (plan / "gdn2-split-reference.json").read_bytes()

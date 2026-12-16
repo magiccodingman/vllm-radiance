@@ -1320,3 +1320,25 @@ Both mixed full raw logits remain unequal. Endpoint health and
 streaming passed after restoration, and the exclusive lease was
 released. The next discriminator is the actual rank-zero recurrent
 read and core operands under this repaired convolution geometry.
+
+The [native recurrent-entry receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-recurrent.json)
+reproduced the repaired boundaries and raw-logit results in all
+four placements. The first solo and mixed placements read the same
+physical recurrent cache slot, 29, with the same accepted count.
+Both mixed placements received byte-identical Q, K, V, A, B, decay
+and bias operands compared with solo. Their saved FP32 state differed
+in the same 32,548 words, concentrated in two value heads. Head 8
+differed in 16,164 words and head 9 in 16,384 words. The largest
+absolute state delta was 0.00036153197288513184. The solo repeat
+reproduced the original state exactly after physical slot relocation.
+
+The installed `fused_sigmoid_gating.py` source has SHA-256
+`430abe3e578b7c849f89b73835737ba6faf8d7ae6dacffaaaa306b6fc12883a5`.
+It selects the accepted-token column minus one and maps value heads
+8 and 9 to query/key head 4. One of the two previously measured
+consumed convolution-history words belongs to key head 4. This
+makes the producer of that head's saved state worth tracing. The
+head correspondence does not establish producer causality.
+Raw state and operands remain private on ai-deploy. Mixed full
+logits remain unequal. Endpoint restoration passed health and
+streaming, and the lease was released.
