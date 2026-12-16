@@ -1479,13 +1479,16 @@ def _snapshot_target_layer(site, tensor, packet, slot, *, owner_override, prepar
 _SUCCESSOR_HC_WEIGHT = None
 
 
-def observe_successor_hc_packed(normalized, packed, weight):
+def observe_successor_hc_packed(normalized, packed, weight, *, branch="attn"):
     """Keep the four authenticated rows and the loaded packed weight identity."""
     global _SUCCESSOR_HC_WEIGHT
     packet = _SUCCESSOR_PACKET
     directory = _observer_directory()
-    if (packet is None or not directory
-            or not (Path(directory) / "target-verifier-successor-hc-packed").is_file()):
+    if packet is None or not directory:
+        return
+    root = Path(directory)
+    selected = "mlp" if (root / "target-verifier-successor-mlp-packed").is_file() else "attn"
+    if branch != selected or not (root / "target-verifier-successor-hc-packed").is_file():
         return
     import torch
 
