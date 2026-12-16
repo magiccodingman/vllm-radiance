@@ -17,7 +17,7 @@ def digest(tensor):
 
 
 def read_manifest(root, seal):
-    payload = (root / "successor-gdn-staged-weights.json").read_bytes()
+    payload = (root / "successor-gdn-staged-weights.seal").read_bytes()
     if len(payload) > 2048 or hashlib.sha256(payload).hexdigest() != seal.read_text().strip():
         raise ValueError("staged holdout weight manifest did not authenticate")
     return json.loads(payload)
