@@ -58,6 +58,17 @@ class ResidentPanelTest(unittest.TestCase):
             with self.subTest(field=key), self.assertRaisesRegex(ValueError, "wrong focal packet"):
                 check(self.root, dict(witness, **{key: value}))
 
+    def test_successor_owner_can_change_slots_but_not_geometry(self):
+        previous = dict(owners=["peer", "focal"], computed_tokens_host=[62, 53])
+        following = dict(owners=["focal", "other"], computed_tokens_host=[54, 72],
+                         proposed_drafts=[3, 3])
+        select = self.workers[0]._successor_slot
+        self.assertEqual(select(previous, following), 0)
+        self.assertIsNone(select(previous, dict(following, owners=["peer", "other"])))
+        for changes in (dict(computed_tokens_host=[55, 72]), dict(proposed_drafts=[0, 3])):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "successor geometry"):
+                select(previous, dict(following, **changes))
+
     def test_two_workers_rotate_and_clear_all_panel_state(self):
         first = self.publish(1)
         for rank, module in enumerate(self.workers):

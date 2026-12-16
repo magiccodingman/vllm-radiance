@@ -146,6 +146,7 @@ _PACKET_RECORDS = []
 _PACKET_ARENA = None
 _PACKET_DRAINED = False
 _ACTIVE_PACKET = None
+_SUCCESSOR_PACKET = None
 _STATE_ARENA = None
 _STATE_ENTRIES = []
 _GDN_ENTRY_LIMIT = 8
@@ -172,7 +173,10 @@ def _drain_packet_capture(root):
     if len(key) != 32:
         raise ValueError("grouped observation requires a run-local 32-byte key")
     limit = _diagnostic_prefix(root)
-    if limit is not None and len(_PACKET_RECORDS) != limit["step"] + 1:
+    successor = (root / "target-verifier-successor").is_file()
+    if successor and limit is None:
+        raise ValueError("verifier successor requires a sealed focal prefix")
+    if limit is not None and len(_PACKET_RECORDS) != limit["step"] + 1 + int(successor):
         raise ValueError("diagnostic verifier prefix did not reach its focal packet")
     snapshots = _PACKET_ARENA[:len(_PACKET_RECORDS)].cpu()
     for record, snapshot in zip(_PACKET_RECORDS, snapshots, strict=True):
@@ -188,6 +192,20 @@ def _drain_packet_capture(root):
         with (root / f"packet-rank-{record['rank']}-step-{record['step']:03}.json").open("x") as f:
             json.dump(record, f, sort_keys=True)
             f.write("\n")
+    if successor:
+        previous, following = _PACKET_RECORDS[-2:]
+        prev_record, prev_values = _TARGET_VERIFIER_FRAMES[previous["step"]]
+        next_record, next_values = _TARGET_VERIFIER_FRAMES[following["step"]]
+        slot = next_record["slot"]
+        start = following["query_starts"][slot]
+        token = prev_values["sampled_ids"][0].cpu().item()
+        if (prev_record["owner"] != next_record["owner"]
+                or prev_values["sampled_count"].cpu().item() != 1
+                or prev_values["rejected_count"].cpu().item() != 3
+                or "sampled_ids" not in next_values
+                or following["positions"][start] != 53
+                or following["seed_hmac"][slot] != _token_hmac(key, [token])):
+            raise ValueError("verifier successor did not continue the sealed emission")
     _drain_gdn_entries(root)
     drain_target_layers(root)
     drain_projection_family(root)
@@ -233,10 +251,22 @@ def _retain_packet_in_diagnostic_prefix(root, packet):
     return True
 
 
+def _successor_slot(previous, following):
+    previous_slot = previous["computed_tokens_host"].index(53)
+    owner = previous["owners"][previous_slot]
+    if owner not in following["owners"]:
+        return None
+    slot = following["owners"].index(owner)
+    if (following["computed_tokens_host"][slot] != 54
+            or following["proposed_drafts"][slot] != 3):
+        raise ValueError("unexpected first successor geometry for focal owner")
+    return slot
+
+
 def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
     """Keep device row snapshots on-device until an out-of-wave drain."""
-    global _PACKET_ARENA, _ACTIVE_PACKET
-    _ACTIVE_PACKET = None
+    global _PACKET_ARENA, _ACTIVE_PACKET, _SUCCESSOR_PACKET
+    _ACTIVE_PACKET = _SUCCESSOR_PACKET = None
     if os.getenv("RADIANCE_GROUPED_OBSERVER_RESIDENT") == "1":
         import torch.distributed as dist
 
@@ -265,7 +295,12 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
             or not 2 <= batch.num_tokens == batch.num_tokens_after_padding <= _PACKET_MAX_ROWS
             or any(batch.is_prefilling_np[:len(owners)])):
         return
-    if _PACKET_COUNTS.get(owners, 0) >= 3:
+    limit = _diagnostic_prefix(root)
+    successor = (root / "target-verifier-successor").is_file()
+    if successor and limit is None:
+        raise ValueError("verifier successor requires a sealed focal prefix")
+    awaiting_successor = successor and step == limit["step"] + 1
+    if not awaiting_successor and _PACKET_COUNTS.get(owners, 0) >= 3:
         return
 
     import torch.distributed as dist
@@ -291,13 +326,21 @@ def observe_packet(batch, proposed, graph_mode, adaptive, slot_mappings):
                      for owner in owners]
     packet = dict(record, rank=dist.get_rank(), step=step, cache_groups=groups,
                   proposal_hmac=proposal_hmac)
-    if not _retain_packet_in_diagnostic_prefix(root, packet):
+    if awaiting_successor:
+        slot = _successor_slot(_PACKET_RECORDS[-1], packet)
+        if slot is None:
+            return
+        packet["successor_slot"] = slot
+    elif not _retain_packet_in_diagnostic_prefix(root, packet):
         return
     snapshot = _PACKET_ARENA[step]
     snapshot[0, :rows].copy_(batch.input_ids[:rows])
     snapshot[1, :rows].copy_(batch.positions[:rows])
     snapshot[2:2 + groups, :rows].copy_(slot_mappings[:, :rows])
-    _ACTIVE_PACKET = packet
+    if awaiting_successor:
+        _SUCCESSOR_PACKET = packet
+    else:
+        _ACTIVE_PACKET = packet
     _PACKET_RECORDS.append(packet)
     _PACKET_COUNTS[owners] = _PACKET_COUNTS.get(owners, 0) + 1
 
@@ -1019,7 +1062,7 @@ _TARGET_VERIFIER_BYTES = 0
 def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, sampler=None):
     """Capture one synthetic owner's raw verifier input and sampler result."""
     global _TARGET_VERIFIER_BYTES
-    packet = _ACTIVE_PACKET
+    packet = _ACTIVE_PACKET or _SUCCESSOR_PACKET
     directory = _observer_directory()
     if packet is None or not directory or not (Path(directory) / "verifier-logits-enabled").is_file():
         return
@@ -1027,6 +1070,8 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
     checkpoints = {49, 53} if followup else {49}
     focus = [slot for slot, position in enumerate(packet["computed_tokens_host"])
              if position in checkpoints]
+    if "successor_slot" in packet:
+        focus = [packet["successor_slot"]]
     if not focus:
         return
     if len(focus) != 1 or packet["graph_mode"] != "NONE":
@@ -2229,7 +2274,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
