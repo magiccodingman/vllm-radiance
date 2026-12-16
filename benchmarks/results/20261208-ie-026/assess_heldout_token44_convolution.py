@@ -14,6 +14,24 @@ from assess_successor_stock_holdout import read
 from replay_qkvz_family import sha
 
 
+def recurrent_read_coordinate(observer, rank, writer, step, slot):
+    producer = read(observer / f"packet-rank-{rank}-step-{writer:03}.json")
+    consumer = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+    state = read(observer / f"dictionary-gdn4-state-rank-{rank}-step-{step:03}.json")
+    owner_slot = producer["owners"].index(consumer["owners"][slot])
+    start, stop = producer["query_starts"][owner_slot:owner_slot + 2]
+    previous = producer["positions"][start:stop]
+    next_position = consumer["positions"][consumer["query_starts"][slot]]
+    accepted = state["accepted"]
+    if (writer + 1 != step or len(previous) != 4
+            or not 1 <= accepted <= len(previous) or previous[accepted - 1] + 1 != next_position):
+        raise ValueError("block-four recurrent read does not follow the matched accepted history")
+    return dict(producer_step=writer, producer_positions=previous,
+                accepted_position=previous[accepted - 1], consumer_position=next_position,
+                consumer_native_slot=state["indices"][accepted - 1])
+
+
+
 def assess(root, control, prior):
     evidence = assess_producer(root, control)
     previous = read(prior)
@@ -72,6 +90,7 @@ def assess(root, control, prior):
                     or sum(per_head) != arm["block4_recurrent_words_different_from_solo"]):
                 raise ValueError("block-four state disaggregation disagrees with producer totals")
             cases.append(dict(
+                block4_recurrent_read=recurrent_read_coordinate(observer, rank, writer, step, slot),
                 block4_history_changed_coordinates=history_coordinates,
                 block4_recurrent_words_different_by_head=per_head,
                 step=step, slot=slot, rows=rows, writer_step=writer, intervention=intervention,

@@ -1592,3 +1592,16 @@ This supports a compact three-head discriminator with the other
 heads and peers as controls. The captured read alone does not
 identify its writer or establish that the remaining history and
 recurrent differences have a common cause.
+
+The scheduler ledger binds the block-four read at logical
+position 46 to the preceding same-owner speculative span
+44–47, with position 45 last accepted on all four arms.
+The read selects native slot 21 in solo and in mixed owner
+slot zero, and native slot 37 in mixed owner slot one. Both
+mixed placements have the same three-head state mismatch,
+including the placement that shares the solo native index.
+This localizes the producer span and rules out a difference
+in the consumer's numeric slot as a necessary trigger.
+The producer's actual recurrent write still needs to be
+captured at that accepted token to separate input-state
+drift, update arithmetic, and write/read behavior.
