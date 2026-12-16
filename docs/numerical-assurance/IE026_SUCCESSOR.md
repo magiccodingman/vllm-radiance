@@ -2074,3 +2074,16 @@ observer-off, experimental endpoint health and streaming, and
 lease release passed. This result applies to the frozen C#
 witness. The previous blocks 9–16 family run used a different
 verifier span and needs reauthentication on this input.
+
+The [batched Blocks 9–12 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-blocks9-to12.json)
+preserves the previous applied run's raw logits, accepted wire
+and block exits. It collects 51 boundary receipts per rank and
+placement plus incoming GDN state at Blocks 9, 10 and 12 in one
+33.55-second resident panel. Block 9 has matched attention
+input, QKV, A, B and Z on both ranks. Convolution first differs
+at positions 46–48, and recurrence differs at all four focal
+positions. Incoming history and recurrent state both differ
+despite the same accepted count. Block 10 onward already
+receive differing inputs, so those observations do not
+establish separate projection defects. The repeat solo,
+observer-off, restored endpoint and lease controls passed.

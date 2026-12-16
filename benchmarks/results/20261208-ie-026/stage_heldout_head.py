@@ -134,6 +134,39 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-nine-state-shadow"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'layer_id = 8 if layer.prefix.endswith(".layers.8.linear_attn") else 6',
+         'layer_id = int(layer.prefix.split(".")[-2])')
+    edit(path, 'if layer in (6, 8) and packet["real_rows"] == 4:',
+         'if layer in (6, 8, 9) and packet["real_rows"] == 4:')
+    edit(path, 'if layer.prefix.endswith((".layers.6.linear_attn", ".layers.8.linear_attn")):',
+         'if layer.prefix.endswith((".layers.6.linear_attn", ".layers.8.linear_attn", ".layers.9.linear_attn")):')
+    anchor = '    if result["both"] != _GDN6_STATE_REFERENCE[(layer_id, rank, "outputs")]:'
+    edit(path, anchor, '    if layer_id == 9:\n        return live\n' + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update, layer_id=8)"
+    edit(path, anchor, anchor + """
+            if self.prefix.endswith(".layers.9.linear_attn"):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_dictionary_gdn6_recurrent
+
+                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update, layer_id=9)""")
+elif sys.argv[3:] == ["--dictionary-block-nine-to-twelve-frontier"]:
+    families = tuple(f"{family}{layer}." for layer in range(9, 13)
+                     for family in ("layer", "gdn", "qsa"))
+    prefixes = '"layer8.", "gdn8."'
+    edit("gate/radiance_grouped_observer.py", prefixes + "))):",
+         prefixes + ", " + ", ".join(map(json.dumps, families)) + "))):")
+    anchor = "        # 1.1: Process the multi-query part"
+    edit("target/qwen_gdn_linear_attn.py", anchor, """        if trace_pure_spec and self.prefix.endswith(
+                (".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn")):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn5_read
+
+            trace_layer = int(self.prefix.split(".")[-2])
+            capture_dictionary_gdn5_read(attn_metadata, conv_state, ssm_state, layer=trace_layer)
+
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-eight-state-apply"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '        result[name] = fingerprints(output, compact[1:])\n    combined = output[0, start:stop].clone()'
