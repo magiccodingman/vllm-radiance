@@ -470,3 +470,30 @@ frozen numerical gates. Run the [projection certificate](../../benchmarks/result
 with `SOLO MIXED MODEL PLAN --layer 9` on ai-deploy after restoration.
 It certifies only matched-input rows and reports excluded positions.
 This keeps projection rounding separate from upstream GDN state effects.
+
+### Packed GDN QKVZ family on the successor verifier
+
+The [block-two](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn2-z-reference.json)
+and [block-nine](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-independent.json)
+checkpoint references certify the same BF16 K2048/N6144 descriptor
+at distinct GDN sites, with identical focal operands at M4 and M8 in
+each cell. Each cell covers 24,576 words across four device positions.
+
+| Layer and rank | Stock disagreements in QKV | Stock disagreements in Z |
+| --- | ---: | ---: |
+| 2, rank 0 | 0 | 1 |
+| 2, rank 1 | 1 | 1 |
+| 9, rank 0 | 3 | 2 |
+| 9, rank 1 | 4 | 0 |
+
+The [block-nine internal trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-fidelity.json)
+found exact convolution and recurrent outputs. Rank zero first
+differs at packed QKVZ and differs at normalized output on position
+53. Rank zero's position 55 output-projection difference instead
+occurs with equal inputs and is absent after reduction. Rank one's
+observed incoming convolution-state difference did not surface in the
+captured convolution or recurrent outputs. The two-arm
+[QKVZ overlay](../../benchmarks/results/20261208-ie-026/successor-layer-nine-qkvz-causal-overlay.patch)
+tests five disputed rank-local rows, retaining the prior GDN input state
+and the raw projection fingerprints. Its staged payloads live under
+`successor-gdn9-payloads/` with their own reference seal.
