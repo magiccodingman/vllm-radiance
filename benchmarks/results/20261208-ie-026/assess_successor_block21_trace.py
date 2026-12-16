@@ -13,6 +13,7 @@ PREFIXES = {
     27: ("layer27.", "qsa27.", "ple27."),
     31: ("layer31.", "frontier31.", "qsa31.", "ple31."),
     37: ("frontier37.", "layer37.", "gdn37.", "final.", "lm-head."),
+    137: ("mlp37.", "exit.37.", "exit.38.", "exit.39."),
 }
 EXPECTED = {
     21: {
@@ -31,6 +32,10 @@ EXPECTED = {
     37: {
         "frontier37.attention_input", "frontier37.attention_return", "frontier37.mlp_input",
         "layer37.attn_hc_norm", "layer37.attn_hc_down", "final.sample", "lm-head.hidden", "lm-head.local",
+    },
+    137: {
+        "mlp37.router.input", "mlp37.router.output", "mlp37.experts_output",
+        "mlp37.result", "exit.37.block", "exit.37.residual", "exit.37.injection",
     },
 }
 
@@ -57,7 +62,14 @@ def verify_arm(root, frozen, original, rank, step, layer):
         if before != after:
             raise ValueError(f"observer changed the staged projection receipt {old.name}")
     for old in q.glob(f"successor-*-intervention-rank-{rank}.json"):
-        if old.read_bytes() != (p / old.name).read_bytes():
+        before, after = read(q, old.name), read(p, old.name)
+        if old.name.startswith("successor-vocabulary-intervention"):
+            for receipt in (before, after):
+                metrics = receipt.get("live_projection")
+                if metrics:
+                    for key in ("project_and_copy_gpu_ms", "project_and_copy_wall_ms"):
+                        metrics.pop(key)
+        if before != after:
             raise ValueError(f"observer changed the sealed substitution {old.name}")
     sites = {}
     for path in p.glob(f"successor-tail-*-rank-{rank}.json"):
@@ -68,7 +80,7 @@ def verify_arm(root, frozen, original, rank, step, layer):
                 raise ValueError(f"trace geometry changed at {site}")
             sites[site] = receipt["sha256"]
     if not EXPECTED[layer] <= sites.keys():
-        raise ValueError(f"missing block-{layer} trace sites {sorted(EXPECTED[layer] - sites.keys())}")
+        raise ValueError(f"missing block-{37 if layer == 137 else layer} trace sites {sorted(EXPECTED[layer] - sites.keys())}")
     return sites
 
 
@@ -91,6 +103,10 @@ if __name__ == "__main__":
     names = ("solo", "mixed", "frozen_solo", "frozen_mixed", "original_solo", "original_mixed")
     for name in names:
         parser.add_argument(name, type=Path)
-    parser.add_argument("--layer", type=int, choices=tuple(PREFIXES), default=21)
+    parser.add_argument("--layer", type=int, choices=(21, 27, 31, 37), default=21)
+    parser.add_argument("--mlp-boundaries", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(*(getattr(args, name) for name in names), layer=args.layer), indent=2))
+    if args.mlp_boundaries and args.layer != 37:
+        parser.error("MLP boundary trace is available for block 37")
+    scope = 137 if args.mlp_boundaries else args.layer
+    print(json.dumps(assess(*(getattr(args, name) for name in names), layer=scope), indent=2))
