@@ -134,6 +134,112 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-token45-native-state"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_token45_producer(inputs, weight, stock):"
+    edit(path, anchor, """_DICTIONARY_TOKEN45_NATIVE = {}
+
+
+def capture_dictionary_token45_native(metadata, conv, recurrent, qkv, weights):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return
+    rows, step = packet["real_rows"], packet["step"]
+    if rows not in (4, 8) or packet["graph_mode"] != "NONE":
+        return
+    import torch
+
+    if torch.cuda.is_current_stream_capturing():
+        return
+    positions = _PACKET_ARENA[step, 1, :rows].tolist()
+    starts = packet["query_starts"]
+    slots = [slot for slot, (a, b) in enumerate(zip(starts, starts[1:]))
+             if positions[a:b] == [44, 45, 46, 47]]
+    if not slots:
+        return
+    slot, = slots
+    start, stop = starts[slot:slot + 2]
+    owners = len(packet["owners"])
+    indices, accepted = metadata.spec_state_indices_tensor, metadata.num_accepted_tokens
+    if (metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or indices.shape != (owners, 4) or accepted is None or accepted.numel() < owners
+            or conv.shape[1:] != (4096, 6) or recurrent.shape[1:] != (16, 128, 128)
+            or conv.dtype != torch.bfloat16 or recurrent.dtype != torch.float32
+            or qkv.shape != (rows, 4096) or qkv.dtype != torch.bfloat16 or weights.shape != (4096, 4)
+            or step in _DICTIONARY_TOKEN45_NATIVE or len(_DICTIONARY_TOKEN45_NATIVE) >= 4):
+        raise ValueError("token-45 producer native state descriptor changed")
+    tensor_bytes = sum(t.numel() * t.element_size() for t in (conv[0], qkv[start:stop], weights))
+    tensor_bytes += qkv[start:stop].numel() * qkv.element_size()
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + tensor_bytes > 16 * 1024**2:
+        raise ValueError("token-45 producer capture exceeds shared 16 MiB budget")
+    _PROJECTION_REFERENCE_BYTES += tensor_bytes
+    from successor_gdn_staged_holdout import digest
+
+    native = indices[slot].tolist()
+    count = int(accepted[slot].item())
+    actual_starts = metadata.spec_query_start_loc[:owners + 1].tolist()
+    if (not 1 <= count <= 4 or actual_starts != starts or not 0 < native[0] < conv.shape[0]
+            or not 0 < native[count - 1] < recurrent.shape[0]):
+        raise ValueError("token-45 producer native read lies outside its owner or cache bounds")
+    state = recurrent[native[count - 1]].detach().cpu()
+    recurrent_heads = [digest(head) for head in state]
+    _DICTIONARY_TOKEN45_NATIVE[step] = (
+        dict(rank=packet["rank"], step=step, slot=slot, rows=rows, indices=native,
+             accepted=count, starts=actual_starts, recurrent_sha256=digest(state), recurrent_heads=recurrent_heads),
+        dict(history=conv[native[0]].detach().clone(), input=qkv[start:stop].detach().clone(),
+             weight=weights.detach().clone()),
+    )
+
+
+def capture_dictionary_token45_native_output(tensor):
+    packet = _ACTIVE_PACKET
+    if packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return
+    meta, values = _DICTIONARY_TOKEN45_NATIVE[packet["step"]]
+    start, stop = meta["starts"][meta["slot"]:meta["slot"] + 2]
+    if tensor.shape != (meta["rows"], 4096) or "output" in values:
+        raise ValueError("token-45 producer native convolution output descriptor changed")
+    values["output"] = tensor[start:stop].detach().clone()
+
+
+def drain_dictionary_token45_native(root):
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    if len(_DICTIONARY_TOKEN45_NATIVE) != 4:
+        raise ValueError("token-45 producer capture missed a natural four-row span")
+    for step, (meta, values) in _DICTIONARY_TOKEN45_NATIVE.items():
+        if set(values) != {"history", "input", "weight", "output"}:
+            raise ValueError("token-45 producer capture missed native convolution output")
+        frame = {k: v.cpu() for k, v in values.items()}
+        meta["hashes"] = {k: digest(v) for k, v in frame.items()}
+        offset = meta["accepted"] - 1
+        meta["consumed_history_sha256"] = digest(frame["history"][:, offset:offset + 3])
+        name = root / f"dictionary-token45-native-rank-{meta['rank']}-step-{step:03}"
+        with name.with_suffix(".json").open("x") as stream:
+            json.dump(meta, stream)
+        with open(name.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+            torch.save(frame, stream)
+
+
+""" + anchor)
+    edit(path, "        drain_dictionary_token45_operands(root)",
+         "        drain_dictionary_token45_operands(root)\n        drain_dictionary_token45_native(root)")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "        # 1.1: Process the multi-query part"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.2.linear_attn") and trace_pure_spec:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_token45_native
+
+            capture_dictionary_token45_native(attn_metadata, conv_state, ssm_state, mixed_qkv_spec, conv_weights)
+
+""" + anchor)
+    anchor = '            observe_target_layer(site_prefix + "conv", mixed_qkv_spec)'
+    edit(path, anchor, anchor + """
+            if self.prefix.endswith(".layers.2.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_token45_native_output
+
+                capture_dictionary_token45_native_output(mixed_qkv_spec)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-token45-producer-apply":
     raw = (Path(sys.argv[4]) / "gdn2-token45-reference.json").read_bytes()
     if not 0 < len(raw) <= 8192:

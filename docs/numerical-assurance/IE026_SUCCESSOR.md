@@ -1536,3 +1536,27 @@ Later physical indices shifted and those arms remain diagnostic.
 Mixed full-logit parity and block-four exit parity remain open.
 The original experimental endpoint passed health and streaming
 after restoration, and the lease was released.
+
+The [token-45 producer native-state capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-token45-native-state.json)
+shows exact consumed convolution history and exact incoming
+recurrent heads on both ranks. The matched token-44 seed and
+proposal HMACs agree. The whole four-row input HMAC differs in
+mixed execution, so arithmetic findings are confined to matched
+positions and causal history. The focal rank-zero convolution
+input at token 44 differs by two BF16 words. Token 45's own
+input matches and its native output differs by one word. On
+rank 1, both inputs and convolution outputs at tokens 44 and
+45 agree. Later rows have additional differences.
+
+With the actual checkpoint-authenticated convolution weights,
+both the FP64 and rounded-product references reproduce a
+one-word solo/mixed difference at rank-zero token 45. Replacing
+only token 44's input with its solo value removes that
+difference in both references. Neither arithmetic reference
+reproduces the entire native output, so this establishes
+sensitivity and motivates a guarded native token-44 operand
+test. It does not qualify either reference as a native oracle.
+The earlier one-word token-45 patch remains ineffective.
+Accepted output and repeat-solo logits agree, while mixed raw
+logits remain unequal. The original endpoint passed health and
+streaming after restoration, and the lease was released.
