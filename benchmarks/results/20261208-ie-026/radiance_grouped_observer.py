@@ -162,7 +162,13 @@ _SUCCESSOR_EXIT_SITES = tuple(f"exit.{layer:02d}.block" for layer in range(40))
 def _successor_exit_limit(root):
     if not (root / "target-verifier-successor-exits").is_file():
         return 0
-    return 40 if (root / "target-verifier-successor-exit-sweep").is_file() else 4
+    sweep = root / "target-verifier-successor-exit-sweep"
+    if not sweep.is_file():
+        return 4
+    scope = sweep.read_text().strip()
+    if scope not in ("", "16"):
+        raise ValueError("unsupported successor exit sweep length")
+    return 16 if scope else 40
 _STATE_ARENA = None
 _STATE_ENTRIES = []
 _GDN_ENTRY_LIMIT = 8
