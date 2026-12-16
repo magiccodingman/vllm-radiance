@@ -134,6 +134,86 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-recurrent-operand-replay"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_dictionary_gdn4_writer(native, **kwargs):"
+    edit(path, anchor, """_DICTIONARY_GDN4_SOLO_WRITER = {}
+
+
+def replay_dictionary_gdn4_writer(native, kwargs, packet, slot, start):
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    rank, rows = packet["rank"], packet["real_rows"]
+    name = ("k", "v")[rank]
+    operand = kwargs[name]
+    state = kwargs["initial_state"]
+    indices = kwargs["ssm_state_indices"]
+    if rows == 4:
+        return None
+    reference, reference_state = _DICTIONARY_GDN4_SOLO_WRITER[rank]
+    if (rows != 8 or indices.shape != (2, 4) or operand.shape[:2] != (1, rows)
+            or reference.shape != operand[0, start + 1].shape
+            or operand.dtype != reference.dtype or digest(reference) == digest(operand[0, start + 1])
+            or state.stride()[1:] != (16384, 128, 1)):
+        raise ValueError("unexpected block-four operand replay descriptor")
+    native_slots = indices.reshape(-1).tolist()
+    if len(set(native_slots)) != 8 or not all(0 < index < state.shape[0] for index in native_slots):
+        raise ValueError("block-four operand replay requires disjoint native slots")
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 262144 or 9 * span * state.element_size() > 9 * 1024**2:
+        raise ValueError("block-four compact allocation exceeds research guard")
+    compact = torch.empty_strided((9, *state.shape[1:]), (span, *state.stride()[1:]),
+                                  dtype=state.dtype, device=state.device)
+    compact[0].zero_()
+    for index, native_slot in enumerate(native_slots, 1):
+        compact[index].copy_(state[native_slot])
+    shadow = dict(kwargs, initial_state=compact, ssm_state_indices=torch.arange(
+        1, 9, dtype=indices.dtype, device=indices.device).reshape(2, 4))
+    stock, _ = native(**shadow)
+    stock_output = digest(stock)
+    stock_writes = [digest(frame) for frame in compact[1:]]
+    for index, native_slot in enumerate(native_slots, 1):
+        compact[index].copy_(state[native_slot])
+    alternate = operand.clone(memory_format=torch.preserve_format)
+    if alternate.stride() != operand.stride():
+        raise ValueError("block-four operand replay changed input layout")
+    alternate[0, start + 1].copy_(reference)
+    corrected, _ = native(**dict(shadow, **{name: alternate}))
+    target = slot * 4 + 2
+    peer = (1 - slot) * 4
+    corrected_write = digest(compact[target])
+    if (not all(digest(compact[index + 1]) == stock_writes[index] for index in range(peer, peer + 4))
+            or digest(compact[target - 1]) != stock_writes[target - 2]
+            or digest(corrected[0, peer:peer + 4]) != digest(stock[0, peer:peer + 4])
+            or digest(corrected[0, start]) != digest(stock[0, start])):
+        raise ValueError("block-four operand replay changed peers or predecessor")
+    return dict(operand=name, position=45, solo_operand_sha256=digest(reference),
+                corrected_write_sha256=corrected_write, solo_write_sha256=reference_state,
+                corrected_write_matches_solo=corrected_write == reference_state,
+                peer_and_predecessor_exact=True, stock_output=stock_output, stock_writes=stock_writes)
+
+
+""" + anchor)
+    anchor = '    result = native(**kwargs)\n    written = [fingerprints(index) for index in native_indices[:2]]'
+    edit(path, anchor, """    replay = replay_dictionary_gdn4_writer(native, kwargs, packet, slot, start)
+    result = native(**kwargs)
+    written = [fingerprints(index) for index in native_indices[:2]]
+    if packet["real_rows"] == 4:
+        name = ("k", "v")[rank]
+        value = kwargs[name][0, start + 1].detach()
+        solo = _DICTIONARY_GDN4_SOLO_WRITER.get(rank)
+        if solo is None:
+            _DICTIONARY_GDN4_SOLO_WRITER[rank] = (value.clone(), written[1]["full"])
+        elif (digest(value), written[1]["full"]) != (digest(solo[0]), solo[1]):
+            raise ValueError("block-four operand replay solo repeat differs")
+    if replay is not None:
+        if (replay.pop("stock_output") != digest(result[0])
+                or replay.pop("stock_writes") != [digest(state[index]) for index in indices.reshape(-1).tolist()]):
+            raise ValueError("block-four compact replay differs from the native output or writes")
+        replay["shadow_stock_exact"] = True
+        with (Path(directory) / f"dictionary-gdn4-operand-replay-rank-{rank}-step-{step:03}.json").open("x") as stream:
+            json.dump(replay, stream)""")
 elif sys.argv[3:] == ["--dictionary-block-four-recurrent-writer"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_gdn4_state(metadata, conv, recurrent):"

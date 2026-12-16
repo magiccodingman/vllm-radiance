@@ -32,7 +32,7 @@ def recurrent_read_coordinate(observer, rank, writer, step, slot):
 
 
 
-def assess(root, control, prior, writer_control=None):
+def assess(root, control, prior, writer_control=None, operand_replay=False):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -131,7 +131,26 @@ def assess(root, control, prior, writer_control=None):
                         a_frame["heads"], b_frame["heads"], strict=True)) if a != b]
                         for a_frame, b_frame in zip(receipt["written"], solo_writer["written"], strict=True)],
                 )
+            replay_evidence = None
+            if operand_replay:
+                if writer_evidence is None:
+                    raise ValueError("operand replay requires frozen writer grading")
+                replay_path = observer / f"dictionary-gdn4-operand-replay-rank-{rank}-step-{writer:03}.json"
+                if rows == 8:
+                    replay_evidence = read(replay_path)
+                    name = ("k", "v")[rank]
+                    if (replay_evidence["operand"] != name or replay_evidence["position"] != 45
+                            or replay_evidence["solo_operand_sha256"] != solo_writer["operands"][name][1]
+                            or replay_evidence["solo_write_sha256"] != solo_writer["written"][1]["full"]
+                            or replay_evidence["corrected_write_matches_solo"] != (
+                                replay_evidence["corrected_write_sha256"] == replay_evidence["solo_write_sha256"])
+                            or not replay_evidence["shadow_stock_exact"]
+                            or not replay_evidence["peer_and_predecessor_exact"]):
+                        raise ValueError("compact replay lost its matched stock or solo controls")
+                elif replay_path.exists():
+                    raise ValueError("compact replay unexpectedly modified a solo arm")
             cases.append(dict(
+                **({"block4_operand_replay": replay_evidence} if replay_evidence is not None else {}),
                 **({"block4_recurrent_writer": writer_evidence} if writer_evidence is not None else {}),
                 block4_recurrent_read=coordinate,
                 block4_history_changed_coordinates=history_coordinates,
@@ -156,6 +175,7 @@ if __name__ == "__main__":
     for name in ("root", "control", "prior"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--writer-control", type=Path)
+    parser.add_argument("--operand-replay", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))

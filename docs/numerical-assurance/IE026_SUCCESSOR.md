@@ -1619,3 +1619,16 @@ The captured operand hashes establish which inputs differ.
 An exact matched-operand replay is still needed to establish
 causality and distinguish projection output from convolution
 history at block four.
+
+The [block-four operand replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-replay.json)
+held the original mixed inputs and all eight native cache slots
+fixed in a compact shadow with the same inner strides. The
+unmodified shadow matched the live recurrent output and every
+native state write. Substituting only the solo token-45 K row on
+rank 0 and V row on rank 1 recovered the entire solo accepted
+state exactly in both mixed placements. Peer outputs and writes
+and the focal token-44 output and write stayed exact. The
+intervention was confined to the shadow, so the live mixed
+raw-logit mismatch remains the frozen control. This establishes
+local causality for the three recurrent heads. The source of
+the block-four post-convolution K/V differences remains open.
