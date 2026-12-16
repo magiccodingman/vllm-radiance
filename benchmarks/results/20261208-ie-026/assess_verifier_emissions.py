@@ -9,12 +9,15 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def assess(panel, *, prefix_arm=None):
+def assess(panel, *, prefix_arm=None, successor=False):
+    if successor and prefix_arm is None:
+        raise ValueError("successor attribution requires the sealed prefix arm")
     wire = read(panel / "on-positions.json")
     observer = panel / "observer"
     frames = []
     matches = {}
     expected_history = {}
+    successors = {}
     for path in sorted(observer.glob("target-verifier-rank-*.json")):
         verifier = read(path)
         rank, step, slot = (verifier[name] for name in ("rank", "step", "slot"))
@@ -22,12 +25,21 @@ def assess(panel, *, prefix_arm=None):
         a, b = packet["query_starts"][slot:slot + 2]
         positions = packet["positions"][a:b]
         checkpoint = packet["computed_tokens_host"][slot]
+        is_successor = successor and packet.get("successor_slot") == slot
         if (verifier["owner"] != packet["owners"][slot] or positions != verifier["query_positions"]
-                or b - a != 4 or checkpoint not in (49, 53)):
+                or b - a != 4 or checkpoint not in ((54,) if is_successor else (49, 53))):
             raise ValueError("verifier capture lost its focal ownership or geometry")
-        candidates = ("paired_first" if slot == 1 else "paired_reversed",) if len(packet["owners"]) == 2 else (
-            "solo_before", "solo_after",
-        )
+        placement_packet, placement_slot = packet, slot
+        if is_successor:
+            placement_packet = read(observer / f"packet-rank-{rank}-step-{step - 1:03}.json")
+            placement_slot = placement_packet["owners"].index(verifier["owner"])
+            if (rank in successors or placement_packet["computed_tokens_host"][placement_slot] != 53
+                    or positions != [53, 54, 55, 56]):
+                raise ValueError("invalid sealed successor lineage")
+        if len(placement_packet["owners"]) == 2:
+            candidates = ("paired_first" if placement_slot == 1 else "paired_reversed",)
+        else:
+            candidates = ("solo_before", "solo_after")
         emitted = verifier["emitted_token_sha256"]
         if len(emitted) != verifier["sampled_count"]:
             raise ValueError("verifier emission count changed")
@@ -42,7 +54,10 @@ def assess(panel, *, prefix_arm=None):
             ]
             placements[wave] = ordinal
         geometry = (rank, checkpoint, len(packet["owners"]), slot)
-        matches[geometry] = matches.get(geometry, 0) + 1
+        if is_successor:
+            successors[rank] = placements
+        else:
+            matches[geometry] = matches.get(geometry, 0) + 1
         expected_history.setdefault(checkpoint, set()).add(packet["input_hmac"][slot])
         frames.append({
             "rank": rank, "step": step, "slot": slot, "owners": len(packet["owners"]),
@@ -59,6 +74,15 @@ def assess(panel, *, prefix_arm=None):
     }[prefix_arm]
     wanted = {(r, c, n, s): count for r in (0, 1) for c in (49, 53)
               for n, s, count in placements}
+    if successor and set(successors) != {0, 1}:
+        raise ValueError("missing TP rank successor captures")
+    if successor:
+        if successors[0] != successors[1]:
+            raise ValueError("TP ranks disagree on successor wire attribution")
+        anchor = "paired_first" if prefix_arm == "mixed" else "solo_before"
+        candidates = successors[0].get(anchor, ())
+        if len(candidates) != 1 or candidates[0][0] != 53:
+            raise ValueError("successor does not uniquely own API position 53")
     if matches != wanted:
         raise ValueError("incomplete staged verifier packet matrix")
     return {"same_scheduled_input_by_checkpoint": {
@@ -71,8 +95,9 @@ def main():
     parser.add_argument("panel", type=Path)
     parser.add_argument("--prefix-arm", choices=("solo", "mixed"),
                         help="validate an explicitly bounded resident prefix instead of the full matrix")
+    parser.add_argument("--successor", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.panel, prefix_arm=args.prefix_arm), indent=2))
+    print(json.dumps(assess(args.panel, prefix_arm=args.prefix_arm, successor=args.successor), indent=2))
 
 
 if __name__ == "__main__":
