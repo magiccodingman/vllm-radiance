@@ -134,6 +134,16 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-eight-frontier"]:
+    edit("gate/radiance_grouped_observer.py",
+         '"layer7.", "successor.layer7.", "qsa7."))):',
+         '"layer7.", "successor.layer7.", "qsa7.", "layer8.", "gdn8."))):')
+    anchor = '            observe_target_layer("layer8.input", hidden_states)'
+    edit("target/qwen4-model.py", anchor, anchor + """
+            if prev_block_output is not None:
+                observe_target_layer("layer8.carried_block", prev_block_output)
+            if prev_injection is not None:
+                observe_target_layer("layer8.carried_injection", prev_injection)""")
 elif sys.argv[3:] == ["--dictionary-block-seven-qsa-apply"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '                       live_cache_written=False, solo=plan["solo_attention"], variants=variants), stream)'

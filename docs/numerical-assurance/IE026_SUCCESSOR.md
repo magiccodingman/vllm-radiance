@@ -2004,3 +2004,18 @@ block exit is block eight. This comparison covers the block
 output and does not establish parity of every carried tensor.
 Strict raw logits remain unequal, and observer-off controls,
 original endpoint health/streaming and lease release passed.
+
+The [passive block-eight trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-frontier.json)
+holds the guarded block-seven run's raw logits, accepted wire and
+block exits through block eight fixed. Block eight's hidden
+input, carried block, carried injection and attention input
+all match. In both mixed placements the first observed
+difference is GDN QKV, at token 49 on rank 0 and tokens 46–48
+on rank 1. A, B and Z match. Convolution already differs at
+tokens 46–48 on both ranks, including rank-zero rows with
+matching current QKV. The recurrent result differs at all
+four positions on both ranks. The QKV and native state inputs
+need separate causal controls. This run captures boundary
+fingerprints without authenticating packed projection operands
+or cache history. Observer-off and restored endpoint streaming
+passed and the experimental lease was independently released.
