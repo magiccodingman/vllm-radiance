@@ -1,0 +1,48 @@
+{
+  "candidate_receipts": [
+    {
+      "rank": 0,
+      "step": 3,
+      "slot": 0,
+      "rows": 4,
+      "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+      "peers_exact": true,
+      "prepared_gpu_ms": 35.421451568603516
+    },
+    {
+      "rank": 0,
+      "step": 6,
+      "slot": 1,
+      "rows": 8,
+      "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+      "peers_exact": true,
+      "prepared_gpu_ms": 0.124440997838974
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "slot": 0,
+      "rows": 4,
+      "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+      "peers_exact": true,
+      "prepared_gpu_ms": 35.459129333496094
+    },
+    {
+      "rank": 1,
+      "step": 6,
+      "slot": 1,
+      "rows": 8,
+      "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+      "peers_exact": true,
+      "prepared_gpu_ms": 0.11616099625825882
+    }
+  ],
+  "fixed_step_rejected": true,
+  "failure": "held-out event packet geometry differs from stock admission",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}
