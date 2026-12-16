@@ -19,7 +19,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def capture(root, rank, step, weight_digest, branch):
+def capture(root, rank, step, weight_digest, branch, layer):
     observer = root / "panel-3/observer"
     trace = read(observer / f"target-layer-rank-{rank}-step-{step:03}.json")
     path = observer / f"successor-hc-rank-{rank}-step-{step:03}.pt"
@@ -29,7 +29,7 @@ def capture(root, rank, step, weight_digest, branch):
         raise ValueError("unexpected private operand bundle")
     if payload["weight_sha256"] != weight_digest:
         raise ValueError("loaded packed weight differs from independently reconstructed checkpoint")
-    prefix = "successor.layer0."
+    prefix = f"successor.layer{layer}."
     norm, down = ("hc_norm", "hc_down") if branch == "attn" else ("mlp.norm", "mlp.down")
     for field, width, site in (("normalized", 8192, norm), ("packed", 272, down)):
         tensor = payload[field]
@@ -47,16 +47,17 @@ def main():
     for name in ("solo", "mixed", "checkpoint", "plan"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--branch", choices=("attn", "mlp"), default="attn")
+    parser.add_argument("--layer", type=int, choices=(0, 3), default=0)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    weight, components = load_weight(args.checkpoint, branch=args.branch)
+    weight, components = load_weight(args.checkpoint, branch=args.branch, layer=args.layer)
     weight_digest = digest(weight)
     exact_rows = None
     verified_input = None
     cells = []
     for rank in (0, 1):
-        sx, sy = capture(args.solo, rank, 5, weight_digest, args.branch)
-        mx, my = capture(args.mixed, rank, 8, weight_digest, args.branch)
+        sx, sy = capture(args.solo, rank, 5, weight_digest, args.branch, args.layer)
+        mx, my = capture(args.mixed, rank, 8, weight_digest, args.branch, args.layer)
         inputs = sx.view(torch.uint16).numpy()
         if not np.array_equal(inputs, mx.view(torch.uint16).numpy()):
             raise ValueError("solo and mixed normalized operands differ")
@@ -84,6 +85,7 @@ def main():
     reference = exact_rows[0, :256].copy().tobytes()
     receipt = {
         "branch": args.branch,
+        "layer": args.layer,
         "weight_sha256": weight_digest,
         "components": components,
         "reference_low_rank_at_position_53_sha256": sha256(reference).hexdigest(),
