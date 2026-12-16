@@ -169,6 +169,12 @@ class ResidentPanelTest(unittest.TestCase):
         gdn_row = b"\x09" * 12288
         (gdn / "qkvz-rank-0-position-54.raw").write_bytes(gdn_row)
         self.assertEqual(read(root, "gdn9", "qkvz", 0, 54, hashlib.sha256(gdn_row).hexdigest()), gdn_row)
+        out_row = b"\x17" * 4096
+        (gdn / "out-rank-0-position-54.raw").write_bytes(out_row)
+        self.assertEqual(read(root, "gdn9", "out", 0, 54, hashlib.sha256(out_row).hexdigest()), out_row)
+        with self.assertRaisesRegex(ValueError, "gdn9 OUT row payload failed authentication"):
+            read(root, "gdn9", "out", 0, 54, hashlib.sha256(gdn_row).hexdigest())
+
 
         (newer / name).write_bytes(old_payload)
         with self.assertRaisesRegex(ValueError, "qsa7 QKV row payload failed authentication"):

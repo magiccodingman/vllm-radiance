@@ -2173,7 +2173,7 @@ def substitute_successor_gdn12_qkvz(inputs, weight, output):
 def _read_successor_projection_payload(root, family, kind, rank, position, expected_sha256):
     payload_root = root if family == "qsa3" else root / f"successor-{family}-payloads"
     payload = (payload_root / f"{kind}-rank-{rank}-position-{position}.raw").read_bytes()
-    expected_bytes = {"qkv": 9216, "qkvz": 12288}[kind]
+    expected_bytes = {"qkv": 9216, "qkvz": 12288, "out": 4096}[kind]
     if len(payload) != expected_bytes or hashlib.sha256(payload).hexdigest() != expected_sha256:
         raise ValueError(f"{family} {kind.upper()} row payload failed authentication")
     return payload
@@ -2204,7 +2204,8 @@ def _substitute_successor_packed_projection(inputs, weight, output, layer, famil
             or meta["rank"] != rank or meta["step"] != step
             or _PACKET_ARENA[step, 1, start:start + 4].cpu().tolist() != [53, 54, 55, 56]):
         raise ValueError(f"{family} {kind.upper()} intervention lost its original placement")
-    receipt = (root / f"successor-{family}-reference.seal").read_bytes()
+    certificate = f"{family}-out" if kind == "out" else family
+    receipt = (root / f"successor-{certificate}-reference.seal").read_bytes()
     if len(receipt) > 16384 or hashlib.sha256(receipt).hexdigest() != seal.read_text().strip():
         raise ValueError(f"{family} {kind.upper()} plan receipt failed authentication")
     plan = json.loads(receipt)
