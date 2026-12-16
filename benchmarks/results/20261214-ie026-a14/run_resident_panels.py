@@ -102,9 +102,12 @@ def preflight(root, panel_count):
 def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None, diagnostic_on=False):
     """Execute and drain one already-admitted, frozen bracket."""
     require_prepared_panel(root, number)
+    holdout = predecessor is None
     control = root / "observer"
     identity = control / "resident-panel"
     observer = control / f"panel-{number}"
+    if holdout and {path.name for path in observer.iterdir()} != {"packet-prepare", "target-positional-wire"}:
+        raise ValueError("stock holdout requires a fresh observer with only packet and positional markers")
     panel = root / f"panel-{number}"
     panel.mkdir(exist_ok=False)
     (panel / "observer").symlink_to(observer, target_is_directory=True)
@@ -130,7 +133,8 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
             try:
                 subprocess.run(
                     [sys.executable, root / "gate/check_qwen4_packaged_stock_mtp.py",
-                     panel, "--stock-peers", "--admission-dir", root / "admission"],
+                     panel, "--stock-peers", "--admission-dir", root / "admission",
+                     *(["--holdout-peer-pair"] if holdout else [])],
                     check=True, timeout=300,
                 )
             finally:
@@ -140,6 +144,19 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
             if (observer / "target-positional-wire").is_file():
                 (panel / "stock-peer-positions.json").rename(panel / f"{wave}-positions.json")
             observed = current.read_bytes()
+            if holdout:
+                if wave == "off-after":
+                    before, after = (json.loads((panel / f"{name}.json").read_text())
+                                     for name in ("off-before", "off-after"))
+                    before_fields, after_fields = (
+                        {wave: entry["fields"] for wave, entry in report["cases"].items()}
+                        for report in (before, after)
+                    )
+                    if (before_fields != after_fields
+                            or (panel / "off-before-positions.json").read_bytes()
+                            != (panel / "off-after-positions.json").read_bytes()):
+                        raise ValueError("stock holdout observer-off wires changed across the bracket")
+                continue
             if wave == "on" and diagnostic_on:
                 observed_on = sha256(observed).hexdigest()
                 continue
@@ -177,10 +194,11 @@ def run(root, predecessors, log, *, retain_rejected_on_sha256=None, diagnostic_o
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("predecessor", type=Path)
+    parser.add_argument("predecessor", type=Path, nargs="?")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--second-predecessor", type=Path)
     mode.add_argument("--single-panel", action="store_true")
+    mode.add_argument("--stock-holdout", action="store_true")
     parser.add_argument("--extra-predecessor", type=Path, action="append", default=[])
     retention = parser.add_mutually_exclusive_group()
     retention.add_argument("--diagnostic-on", action="store_true",
@@ -196,11 +214,18 @@ def main():
 
     if (args.single_panel and args.extra_predecessor) or len(args.extra_predecessor) > 2:
         parser.error("additional predecessors require a session with two to four panels")
-    first = args.predecessor.resolve()
-    second = args.second_predecessor.resolve() if args.second_predecessor else first
-    predecessors = (first,) if args.single_panel else (
-        first, second, *(path.resolve() for path in args.extra_predecessor),
-    )
+    if args.stock_holdout:
+        if args.predecessor or args.extra_predecessor or args.diagnostic_on or digest:
+            parser.error("stock holdout takes no frozen predecessor or intervention")
+        predecessors = (None,)
+    else:
+        if args.predecessor is None:
+            parser.error("a frozen predecessor is required")
+        first = args.predecessor.resolve()
+        second = args.second_predecessor.resolve() if args.second_predecessor else first
+        predecessors = (first,) if args.single_panel else (
+            first, second, *(path.resolve() for path in args.extra_predecessor),
+        )
     root = args.root.resolve()
     preflight(root, len(predecessors))
     if args.preflight_only:

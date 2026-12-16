@@ -149,14 +149,14 @@ def position_fingerprints(choice, prompt_tokens, output_tokens):
     ]
 
 
-def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=False):
+def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=False, tasks=TASKS):
     """Compare solo and paired stock wires without using certified markers."""
     output_tokens = 1 if prompt_end else 32
     fields = ("token_ids", "text", "finish_reason", "logprobs")
     positional = (root / "observer/target-positional-wire").is_file()
 
     def complete(task, start=None, owner=None):
-        prompt, _ = TASKS[task]
+        prompt, _ = tasks[task]
         payload = dict(model=MODEL, prompt=prompt, temperature=0, top_p=1, seed=125,
                        max_tokens=output_tokens, ignore_eos=True, logprobs=5, return_token_ids=True)
         if owner is not None:
@@ -175,14 +175,14 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=F
     position_cases = {}
     for wave in ("solo_before", "paired_first", "paired_reversed", "solo_after"):
         before = counters()
-        tasks = tuple(reversed(TASKS)) if wave == "paired_reversed" else tuple(TASKS)
+        ordered_tasks = tuple(reversed(tasks)) if wave == "paired_reversed" else tuple(tasks)
         if wave.startswith("paired_"):
-            start = Barrier(len(tasks))
-            owners = [None] * len(tasks)
+            start = Barrier(len(ordered_tasks))
+            owners = [None] * len(ordered_tasks)
             plan = None
             if admission_dir is not None:
                 plan = admission_dir / "ie024-paired-admission.json"
-                if plan.exists() or len(tasks) != 2:
+                if plan.exists() or len(ordered_tasks) != 2:
                     raise ValueError("Expected a fresh paired admission plan and exactly two tasks")
                 owners = [f"ie023-{i:032x}" for i in (1, 2)]
                 pending = plan.with_suffix(".tmp")
@@ -190,15 +190,15 @@ def run_stock_peers(root, *, target_only=False, admission_dir=None, prompt_end=F
                     json.dump(owners, stream)
                 pending.replace(plan)
             try:
-                with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+                with ThreadPoolExecutor(max_workers=len(ordered_tasks)) as pool:
                     futures = {task: pool.submit(complete, task, start, owner)
-                               for task, owner in zip(tasks, owners, strict=True)}
+                               for task, owner in zip(ordered_tasks, owners, strict=True)}
                     answers = {task: future.result() for task, future in futures.items()}
             finally:
                 if plan is not None:
                     plan.unlink()
         else:
-            answers = {task: complete(task) for task in tasks}
+            answers = {task: complete(task) for task in ordered_tasks}
         delta = {key: value - before[key] for key, value in counters().items()}
         if target_only or prompt_end:
             if any(delta.values()):
@@ -242,14 +242,28 @@ if __name__ == "__main__":
     parser.add_argument("--projection-probe-site", choices=("main_qkv", "gdn_qkvz"))
     parser.add_argument("--full-decode", action="store_true")
     parser.add_argument("--admission-dir", type=Path)
+    parser.add_argument("--holdout-peer-pair", action="store_true",
+                        help="Use independent C# and event-processing prompts in a stock peer bracket")
     args = parser.parse_args()
+    peer_bracket = args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers
+    if args.holdout_peer_pair and not (peer_bracket and args.admission_dir):
+        parser.error("the held-out pair requires controlled paired admission")
     if args.admission_dir and not (args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers):
         parser.error("paired admission requires a stock peer bracket")
     if args.projection_probe_site and not args.marked_certified_target_only:
         parser.error("projection probe requires a marked target-only control")
-    if args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers:
+    if peer_bracket:
+        tasks = TASKS
+        if args.holdout_peer_pair:
+            from check_qwen4_packaged_answer_holdouts import TASKS as answer_tasks
+
+            tasks = {
+                key: (f"Give only the exact answer.\n{answer_tasks[key][0]}\nAnswer:", answer_tasks[key][1])
+                for key in ("csharp-dictionary", "idempotent-event")
+            }
         run_stock_peers(args.root, target_only=args.stock_target_only_peers,
-                        admission_dir=args.admission_dir, prompt_end=args.prompt_end_peers)
+                        admission_dir=args.admission_dir, prompt_end=args.prompt_end_peers,
+                        tasks=tasks)
     elif args.marked_certified_target_only:
         run_marked_bypass(args.root, certified=True, task=args.marked_certified_target_only,
                           target_only=True, probe_site=args.projection_probe_site)
