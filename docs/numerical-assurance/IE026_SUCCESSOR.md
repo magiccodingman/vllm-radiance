@@ -966,3 +966,21 @@ gfx1201 block-zero witness or the BF16 vocabulary projection.
 [vLLM #62851](https://github.com/vllm-project/vllm/issues/62851)
 · [PyTorch #192420](https://github.com/pytorch/pytorch/issues/192420)
 · [AITER #6876](https://github.com/ROCm/aiter/pull/6876)
+
+The [block-zero frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-frontier.json)
+reproduced the stock trace with 144 additional boundary receipts.
+The attention HyperConnection normalization, down projection, SiLU,
+up projection, and GDN inputs all match. The GDN return first differs
+at positions 46 and 49 on both ranks in both mixed placements.
+The subsequent MLP boundaries carry the difference. All measured
+block-zero boundaries match the second solo execution. A negative
+control that changed the focal input identity on both ranks was
+rejected by the matched-history gate. The original endpoint passed
+health and streaming, and the lease was independently reacquired
+and released after the frontier run.
+
+Use the existing GDN projection and recurrent-state tracing path
+on the sealed C# packet. Establish equivalence of the packed QKVZ and
+BA projections, the convolution and recurrent entry state, and the
+pre-output-projection operand before selecting an arithmetic repair.
+The equal GDN input here does not establish equality of its state.

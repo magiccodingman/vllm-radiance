@@ -9,7 +9,8 @@ TASKS = ("csharp-dictionary", "idempotent-event")
 BLOCK_ZERO_SITES = (
     "layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up",
     "attention_input", "attention_result", "mlp.attention_injection",
-    "mlp.residual_in", "mlp.input", "mlp.residual_out", "mlp.injection",
+    "mlp.residual_in", "mlp.pre_combine", "mlp.residual_out", "mlp.norm",
+    "mlp.down", "mlp.silu", "mlp.up", "mlp.input", "mlp.injection",
 )
 
 
@@ -179,7 +180,7 @@ def trace(root, stock, *, dictionary=False, frontier=None):
         for rank, cases in result.items():
             unchanged = [{key: value for key, value in cell.items()
                           if key != "block_zero_boundary_differences"} for cell in cases]
-            if unchanged != baseline[str(rank)]:
+            if json.loads(json.dumps(unchanged)) != baseline[str(rank)]:
                 raise ValueError("the added frontier observer changed the established stock trace")
     return report
 
