@@ -1974,3 +1974,25 @@ This candidate clears the block-8 exit on the held-out history.
 It remains a causal reference while the mixed raw-logit gate is open.
 The K2048 staged mode rejected this K8192/N272 descriptor as designed.
 [Original exact kernel provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P72 · Batched exact projection panel on an independent request
+
+The [16-site panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-9-16.json)
+qualified 1,998,848 BF16 words across two ranks and four observed
+placements. Summed prepared event times were 1.02–1.15 ms per rank
+on the mixed placements; the first solo rank-0 sum was 24.0 ms.
+The [62-site extension](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-tail.json)
+qualified 7,733,248 words. Mixed sums were 4.18–4.61 ms per rank.
+Solo sums ranged from 24.7 to 45.7 ms even on the final solo
+repeat. The mixed measurements therefore cannot establish a reliable
+warm serial cost. Event sums exclude plan construction, receipt
+hashing, and serving overhead. They also do not provide a matched
+stock speedup.
+
+The grouped route cleared decoder exits through block 19 on the
+held-out request with genuine peers. The residual block-20 difference
+persisted with equal GDN20 projection inputs and outputs. Reuse the
+[family candidate](../../benchmarks/results/20261208-ie-026/heldout_projection_family.py)
+and [independent grader](../../benchmarks/results/20261208-ie-026/assess_heldout_projection_family.py)
+to screen the declared checkpoint descriptors. Keep isolated sums
+separate from integrated generation performance.
