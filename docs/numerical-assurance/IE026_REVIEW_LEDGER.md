@@ -7856,3 +7856,17 @@ inputs. The next layer-37 candidate must preserve the distinction
 between the carried residual difference and this independent packed
 projection discrepancy. Both arms restored the experimental stream
 and released their leases before grading.
+
+### Layer-37 prepared QKVZ moved the first unequal exit to 38
+
+The [drained causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn37-prepared-pair.json)
+authenticated the layer-37 prepared projection on both ranks and
+preserved each arm's carried residual, input and stock peers. Block
+37 now agrees even though the carried residual and local output
+projection hashes still differ across arms. The reduced output and
+MLP input agree. Block 38 is the first unequal exit, and raw verifier
+logits remain unequal. Layer 38 now has identical packed-projection
+inputs with independently graded stock differences. Compare its
+native incoming state before attributing all of the divergence to
+projection arithmetic. Both arms restored streaming and released
+the lease before grading.
