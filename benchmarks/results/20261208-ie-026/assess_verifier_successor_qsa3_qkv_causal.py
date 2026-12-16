@@ -11,12 +11,14 @@ from assess_verifier_successor_mlp_causal import capture
 
 def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
     layer = reference["layer"]
-    if layer not in (3, 7, 9):
+    if layer not in (3, 7, 9, 10):
         raise ValueError("unsupported sealed packed projection intervention layer")
-    if layer == 9:
-        family = prefix = "gdn9"
+    is_gdn = layer in (9, 10)
+    if is_gdn:
+        family = prefix = f"gdn{layer}"
+        site_prefix = prefix if layer == 9 else "successor.layer10"
         kind, input_site, raw_site, effective_site = (
-            "qkvz", "gdn9.qkvz_input", "gdn9.qkvz_raw", "gdn9.qkvz_effective",
+            "qkvz", f"{site_prefix}.qkvz_input", f"{site_prefix}.qkvz_raw", f"{site_prefix}.qkvz_effective",
         )
     else:
         family = f"qsa{layer}"
@@ -57,7 +59,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference):
                          *(f"exit.{index:02d}.block" for index in range(layer))):
                 if observed[0][site] != frozen[0][site]:
                     raise ValueError(f"intervention changed upstream site {site}")
-            if layer == 9:
+            if is_gdn:
                 new_state = state(trial, rank, step, layer=layer)
                 old_state = state(control, rank, step, layer=layer)
                 if any(new_state[key] != old_state[key] for key in (
