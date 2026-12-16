@@ -337,3 +337,36 @@ The checkpoint-backed, descriptor-scoped interventions support causal
 localization. They leave a reusable packaged policy, end-to-end
 score parity, and supported serving geometries as separate review gates.
 [Layer-eight causal evidence](../../benchmarks/results/20261208-ie-026/a12-layer8-attention-hcup-candidate.json)
+
+## Authenticated Qwen4 verifier successor at device positions 53–56
+
+The earlier layer-seven M2164/M2292 result above applies to the long
+prefill witness. The DFlash2 verifier successor uses eager M4 solo and
+M8 mixed with focal starts 0 and 4, respectively. The authenticated
+focal history and proposal agree and the stock peers are frozen
+per arm. Runtime request ownership is validated within each capture.
+Stable input, proposal and seed digests bind replay arms to their
+frozen geometry.
+
+The [block-five and exit-sweep receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-block5-frontier.json)
+records exact exits through block 6 on both TP ranks after cumulative
+causal corrections. Block 7 is the first differing exit at positions
+54 and 56. Rank-local GDN5 QKV and output-projection differences did
+not propagate to the block-five exit on this witness. Emitted token
+IDs agree, with full raw target logits still different. The preserved
+[checkpoint-53 block-seven QSA projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa7-projection-reference.json)
+supports reuse of its reference method. Its operand digests belong to
+the previous verifier packet and require fresh verification for this
+successor.
+
+For a matched block-seven replay, reuse the existing QSA, decoder and
+rank-local output taps. Stage the
+[carry observation overlay](../../benchmarks/results/20261208-ie-026/successor-layer-seven-qsa-overlay.patch)
+against the already pinned decoder. Set the resident panel's
+`target-verifier-successor-layer7` marker and exit-sweep limit to 8.
+With the frozen block-five pair as controls, grade the captures using
+`assess_verifier_successor_gdn_frontier.py SOLO MIXED FROZEN_SOLO FROZEN_MIXED --layer 7 --attention qsa`.
+The assessor requires both ranks, exact same-arm logits and emitted
+IDs, equal prior exits, unchanged observer-off wires, and restored
+stream evidence. Operational restoration and lease release must also
+be checked on ai-deploy.
