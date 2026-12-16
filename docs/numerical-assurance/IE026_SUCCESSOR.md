@@ -718,3 +718,17 @@ on all four selected packets. Warm prepared-device timing was
 0.108–0.116 ms per rank, with cold first calls about 16.7 ms.
 This timing excludes plan construction and is not serving throughput.
 Both observer-off wires and the restored endpoint stream passed.
+
+With live QSA7 correction retained, the [block-8 GDN capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn8-independent.json)
+reproduced the guarded decoder and raw-logit comparison. Block-7
+residual, injection and carried block matched. On identical input
+rows, the packed GDN8 QKVZ differed at eight BF16 words across both
+ranks per mixed placement. The independent reference differed by
+five words from both stock solo and stock mixed. These projection
+differences precede the visible rank-0 convolution and recurrent
+differences. Local GDN output projection also differed by five
+words on the rows whose projection inputs matched. The three
+unequal-input rank-0 rows cannot attribute their larger output
+differences to that projection. This supports testing a combined
+input and output projection policy alongside downstream state
+checks while holding the existing live QSA7 correction exact.

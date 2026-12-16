@@ -17,10 +17,10 @@ from replay_qsa3_qkv import checkpoint_qkv, digest
 LAYOUTS = ((3, 0, 4), (6, 1, 8), (10, 0, 8))
 
 
-def capture(observer, rank, step, slot, rows, weight_hash):
+def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kind="qkv"):
     packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
     start = packet["query_starts"][slot]
-    stem = f"heldout-qsa7-qkv-{step:03}-successor-rank-{rank}-m{rows}-start{start}"
+    stem = f"heldout-{family}-{kind}-{step:03}-successor-rank-{rank}-m{rows}-start{start}"
     meta = read(observer / f"{stem}.json")
     expected = dict(rank=rank, step=step, rows=rows, focal_start=start,
                     owner=packet["owners"][slot], weight_sha256=weight_hash)
@@ -30,7 +30,12 @@ def capture(observer, rank, step, slot, rows, weight_hash):
                        map_location="cpu", weights_only=True)
     if set(frame) != {"input", "stock"}:
         raise ValueError("unexpected held-out projection fields")
-    for field, width, site in (("input", 2048, "qsa7.input"), ("stock", 4608, "qsa7.raw-qkv")):
+    input_site, stock_site, output_width = {
+        ("qsa7", "qkv"): ("qsa7.input", "qsa7.raw-qkv", 4608),
+        ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 6144),
+        ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048),
+    }[family, kind]
+    for field, width, site in (("input", 2048, input_site), ("stock", output_width, stock_site)):
         value = frame[field]
         fingers = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
         if (value.shape != (4, width) or value.dtype != torch.bfloat16
