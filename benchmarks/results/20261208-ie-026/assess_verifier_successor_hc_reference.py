@@ -22,7 +22,7 @@ def read(path):
 def capture(root, rank, step, weight_digest, branch, layer):
     observer = root / "panel-3/observer"
     trace = read(observer / f"target-layer-rank-{rank}-step-{step:03}.json")
-    label = f"successor-hc{layer}" if layer in (21, 27) else "successor-hc"
+    label = f"successor-hc{layer}" if layer in (21, 27, 31) else "successor-hc"
     path = observer / f"{label}-rank-{rank}-step-{step:03}.pt"
     payload = torch.load(BytesIO(private_bytes(path, 256 * 1024)),
                          map_location="cpu", weights_only=True)
@@ -38,8 +38,8 @@ def capture(root, rank, step, weight_digest, branch, layer):
                 or not tensor.is_contiguous()):
             raise ValueError(f"invalid {field} descriptor")
         focal = tensor[:, :256] if field == "packed" else tensor
-        if layer in (21, 27):
-            stem = "layer21.hc_" if layer == 21 else "layer27.attn_hc_"
+        if layer in (21, 27, 31):
+            stem = "layer21.hc_" if layer == 21 else f"layer{layer}.attn_hc_"
             name = stem + ("norm" if field == "normalized" else "down")
             boundary = read(observer / f"successor-tail-{name}-rank-{rank}.json")
             if (boundary["rank"], boundary["step"], boundary["site"]) != (rank, step, name):
@@ -57,15 +57,16 @@ def main():
     for name in ("solo", "mixed", "checkpoint", "plan"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--branch", choices=("attn", "mlp"), default="attn")
-    parser.add_argument("--layer", type=int, choices=(0, 3, 21, 27), default=0)
+    parser.add_argument("--layer", type=int, choices=(0, 3, 21, 27, 31), default=0)
     args = parser.parse_args()
     if args.layer == 21 and args.branch != "mlp":
         parser.error("block 21 is scoped to the MLP HyperConnection")
-    if args.layer == 27 and args.branch != "attn":
-        parser.error("block 27 is scoped to the attention HyperConnection")
+    if args.layer in (27, 31) and args.branch != "attn":
+        parser.error(f"block {args.layer} is scoped to the attention HyperConnection")
     torch.set_num_threads(1)
     weight, components = load_weight(args.checkpoint, branch=args.branch, layer=args.layer)
     weight_digest = digest(weight)
+    position = 56 if args.layer == 31 else 53
     exact_rows = None
     verified_input = None
     cells = []
@@ -84,7 +85,7 @@ def main():
             raise ValueError("replicated normalized operands differ across ranks")
         a, b = (y.view(torch.uint16).numpy() for y in (sy, my))
         differing_positions = [53 + i for i in range(4) if np.any(a[i, :256] != b[i, :256])]
-        if differing_positions != [53]:
+        if differing_positions != [position]:
             raise ValueError("stock low-rank mismatch moved outside the declared witness")
         cells.append({
             "rank": rank,
@@ -96,19 +97,19 @@ def main():
             "exact_vs_stock_mixed": partition_counts(exact_rows, b),
             "stock_low_rank_differing_positions": differing_positions,
         })
-    reference = exact_rows[0, :256].copy().tobytes()
+    reference = exact_rows[position - 53, :256].copy().tobytes()
     receipt = {
         "branch": args.branch,
         "layer": args.layer,
         "weight_sha256": weight_digest,
         "components": components,
-        "reference_low_rank_at_position_53_sha256": sha256(reference).hexdigest(),
+        f"reference_low_rank_at_position_{position}_sha256": sha256(reference).hexdigest(),
         "exact_packed_words": exact_rows.size,
         "integer_fallback_words": fallback_words,
         "cells": cells,
     }
     args.plan.mkdir(mode=0o700)
-    for filename, payload in (("position53.raw", reference), ("receipt.json", json.dumps(receipt).encode())):
+    for filename, payload in ((f"position{position}.raw", reference), ("receipt.json", json.dumps(receipt).encode())):
         fd = os.open(args.plan / filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(payload)
