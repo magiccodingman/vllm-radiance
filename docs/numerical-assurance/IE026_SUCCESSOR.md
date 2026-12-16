@@ -2061,3 +2061,16 @@ restoration, streaming and lease release passed their controls.
 The first attempt was rejected by a duplicate Layer 6 writer
 receipt. The retry restricted that writer hook to its original
 layer before the new replay ran.
+
+The [guarded block-eight state application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-applied.json)
+returns the four recurrent outputs from the state-only compact
+shadow after authenticating them against solo and preserving
+native writes and peer rows. Both mixed orientations and the
+repeat solo now match at the block-eight exit on both ranks.
+A rank-one output-projection difference at tokens 46 and 48
+disappears after TP reduction. Block nine is the first differing
+exit and mixed full raw logits still differ. The accepted wire,
+observer-off, experimental endpoint health and streaming, and
+lease release passed. This result applies to the frozen C#
+witness. The previous blocks 9–16 family run used a different
+verifier span and needs reauthentication on this input.
