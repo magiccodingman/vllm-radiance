@@ -14,7 +14,12 @@ parser.add_argument("mixed", type=Path)
 parser.add_argument("solo_control", type=Path)
 parser.add_argument("mixed_control", type=Path)
 parser.add_argument("--gdn-entry", action="store_true")
+parser.add_argument("--attention", action="store_true")
 args = parser.parse_args()
+if args.attention and not args.gdn_entry:
+    parser.error("--attention requires --gdn-entry")
+exit_sites = {f"exit.{layer:02d}.block" for layer in range(4)}
+attention_sites = {"successor.layer0.attention_input", "successor.layer0.attention_result"}
 solo, mixed, solo_control, mixed_control = (
     args.solo, args.mixed, args.solo_control, args.mixed_control,
 )
@@ -49,12 +54,12 @@ for rank in range(2):
         trace = read(trial, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
         if trace["owner"] != verifier["owner"] or trace["slot"] != verifier["slot"]:
             raise ValueError("exit trace lost focal ownership")
-        if set(trace["sites"]) != {f"exit.{layer:02d}.block" for layer in range(4)}:
+        if set(trace["sites"]) != exit_sites | (attention_sites if args.attention else set()):
             raise ValueError("exit trace missed its declared four-block panel")
         fields.append(trace["sites"])
         if args.gdn_entry:
             previous_trace = read(control, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
-            if trace["sites"] != previous_trace["sites"]:
+            if {site: trace["sites"][site] for site in exit_sites} != previous_trace["sites"]:
                 raise ValueError("GDN entry observer changed the decoder exit fingerprints")
             entry = read(trial, f"panel-3/observer/gdn-rank-{rank}-step-{step:03}.json")
             packet = read(trial, packet_name)
@@ -62,6 +67,11 @@ for rank in range(2):
                     or entry["owner_slots"] != [verifier["slot"]] or len(entry["states"]) != 1
                     or entry["query_starts"] != packet["query_starts"]):
                 raise ValueError("GDN state rows do not match the authenticated verifier packet")
+            if args.attention:
+                old_entry = read(control, f"panel-3/observer/gdn-rank-{rank}-step-{step:03}.json")
+                for field in ("history_window", "accepted_tokens", "convolution_sha256", "recurrent_sha256"):
+                    if entry["states"][0][field] != old_entry["states"][0][field]:
+                        raise ValueError("attention trace changed the native GDN entry state")
             states.append(entry["states"][0])
     if args.gdn_entry:
         a, b = states

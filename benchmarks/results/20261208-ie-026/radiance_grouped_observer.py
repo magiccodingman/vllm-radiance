@@ -1220,6 +1220,8 @@ def observe_target_layer(site, tensor, *, owner_override=None):
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
         return
+    if site.startswith("successor."):
+        return
     followup = (root / "target-decoder-followup").is_file()
     late_exit_sweep = (root / "target-checkpoint53-late-exits").is_file()
     if late_exit_sweep and not (site.startswith("exit.") and site.endswith(".block")):

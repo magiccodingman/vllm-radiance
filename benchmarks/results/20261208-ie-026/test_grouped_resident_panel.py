@@ -86,6 +86,21 @@ class ResidentPanelTest(unittest.TestCase):
                                              owner_override=None, prepared_norm=False)
         self.assertIsNone(module._ACTIVE_PACKET)
 
+    def test_successor_attention_trace_requires_its_own_marker(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        module._SUCCESSOR_PACKET = {"successor_slot": 0}
+        (directory / "target-layer-enabled").touch()
+        name = "successor.layer0.attention_input"
+        with patch.object(module, "_snapshot_target_layer") as snapshot:
+            module.observe_target_layer(name, None)
+            snapshot.assert_not_called()
+            (directory / "target-verifier-successor-attention").touch()
+            module.observe_target_layer(name, None)
+            snapshot.assert_called_once_with(name, None, module._SUCCESSOR_PACKET, 0,
+                                             owner_override=None, prepared_norm=False)
+
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace
 
