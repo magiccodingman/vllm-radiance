@@ -118,6 +118,18 @@ class ResidentPanelTest(unittest.TestCase):
             snapshot.assert_called_once_with(site, None, module._SUCCESSOR_PACKET, 1,
                                              owner_override=None, prepared_norm=False)
 
+    def test_successor_exit_sweep_keeps_the_model_layer_bound(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        (directory / "target-verifier-successor-exits").touch()
+        module._SUCCESSOR_PACKET = {"successor_slot": 0}
+        self.assertFalse(module.captures_decoder_exit(4))
+        (directory / "target-verifier-successor-exit-sweep").touch()
+        self.assertTrue(module.captures_decoder_exit(4))
+        self.assertTrue(module.captures_decoder_exit(39))
+        self.assertFalse(module.captures_decoder_exit(40))
+
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace
 
