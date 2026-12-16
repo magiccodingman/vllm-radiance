@@ -1,0 +1,241 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 12,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 18,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 12,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 18,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      }
+    ]
+  },
+  "observer_off_positions_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

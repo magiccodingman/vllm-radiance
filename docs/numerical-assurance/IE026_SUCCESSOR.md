@@ -1695,3 +1695,24 @@ activation hashes, and the original stock QKV hashes. It can
 drive a bounded combined intervention. This is reference
 certification for one authentic witness, with no candidate
 kernel, performance or serving-parity claim.
+
+The [combined canonical intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-canonical-serving.json)
+applied the two certified QKV rows in all four placements on
+both ranks. It authenticates the focal input, checkpoint weight,
+and original stock rows. Physical step numbers can shift, so
+the writer matches each unconsumed sealed role, geometry and
+operand digest, while the consumer retains its frozen placement
+admission. All other projection rows and Z stay exact. The probe
+was inert for the observer-off controls. The initial preflight
+rejected a JSON filename reserved for captures and the subsequent
+trial stopped on a shifted producer ordinal. Both stops used
+normal restoration. The successful trial retained fresh-evidence
+preflight and bound the application to the measured placement
+and operands.
+
+Both mixed arms recover exact block-four convolution history and
+recurrent reads on both ranks. Accepted wire output agrees, but
+full raw logits still differ from solo. This closes the carried
+state mechanism for this witness and leaves the downstream
+verifier parity gate open. The bounded substitution is evidence
+for localization only.

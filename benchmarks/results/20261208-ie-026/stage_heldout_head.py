@@ -134,6 +134,93 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-four-canonical-apply":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"block4-canonical-rank{rank}"
+        manifest, raw = (plan / f"{prefix}.json").read_bytes(), (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 2 * 4096 * 2:
+            raise ValueError("block-four canonical input exceeds bounded payload")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"token44-convolution.seal"}:',
+         '"token44-convolution.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_gdn4_qkv(inputs, weight, stock):"
+    edit(path, anchor, """_DICTIONARY_GDN4_CANONICAL_ARMS = set()
+_DICTIONARY_GDN4_CANONICAL_WEIGHT = {}
+
+
+def apply_dictionary_gdn4_canonical(inputs, weight, stock):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return stock
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    root = Path(directory)
+    prefix = root / f"block4-canonical-rank{rank}"
+    raw = prefix.with_suffix(".manifest").read_bytes()
+    if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != prefix.with_suffix(".seal").read_text():
+        raise ValueError("canonical QKV plan seal changed")
+    plan = json.loads(raw)
+    if (plan["rank"] != rank or plan["positions"] != [44, 45] or stop - start != 4
+            or packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or inputs.shape != (rows, 2048) or weight.shape != (6144, 2048) or stock.shape != (rows, 6144)
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, stock))):
+        raise ValueError("canonical QKV rank, positions or projection geometry changed")
+    old = stock[start:start + 2, :4096]
+    actual_input, actual_stock = digest(inputs[start:start + 2]), digest(old)
+    arms = [item for item in plan["arms"] if (item["slot"], item["rows"]) == (slot, rows)
+            and (rank, item["step"]) not in _DICTIONARY_GDN4_CANONICAL_ARMS
+            and (item["input_sha256"], item["stock_qkv_sha256"]) == (actual_input, actual_stock)]
+    if not arms:
+        raise ValueError("canonical QKV did not reproduce an unconsumed frozen placement and operands")
+    arm = arms[0]
+    weight_key = (weight.data_ptr(), weight.stride(), plan["checkpoint_weight_sha256"])
+    if rank not in _DICTIONARY_GDN4_CANONICAL_WEIGHT:
+        digester = hashlib.sha256()
+        for chunk in weight.split(128):
+            digester.update(chunk.detach().cpu().contiguous().view(torch.uint8).numpy())
+        if digester.hexdigest() != plan["checkpoint_weight_sha256"]:
+            raise ValueError("canonical QKV checkpoint weight mismatch")
+        _DICTIONARY_GDN4_CANONICAL_WEIGHT[rank] = weight_key
+    elif _DICTIONARY_GDN4_CANONICAL_WEIGHT[rank] != weight_key:
+        raise ValueError("canonical QKV changed its authenticated resident weight")
+    _DICTIONARY_GDN4_CANONICAL_ARMS.add((rank, arm["step"]))
+    payload = prefix.with_suffix(".raw").read_bytes()
+    if len(payload) != 2 * 4096 * 2 or hashlib.sha256(payload).hexdigest() != plan["canonical_sha256"]:
+        raise ValueError("canonical QKV payload hash changed")
+    result = stock.clone()
+    result[start:start + 2, :4096].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).reshape(2, 4096))
+    if (digest(result[:start]) != digest(stock[:start])
+            or digest(result[start + 2:]) != digest(stock[start + 2:])
+            or digest(result[start:start + 2, 4096:]) != digest(stock[start:start + 2, 4096:])
+            or digest(result[start:start + 2, :4096]) != plan["canonical_sha256"]):
+        raise ValueError("canonical QKV changed untargeted rows or Z")
+    with (root / f"dictionary-gdn4-canonical-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, frozen_step=arm["step"], slot=slot, rows=rows, positions=plan["positions"],
+                       stock_qkv_sha256=arm["stock_qkv_sha256"], effective_sha256=plan["canonical_sha256"],
+                       untouched_rows_and_z_exact=True), stream)
+    return result
+
+
+""" + anchor + """
+    if _ACTIVE_PACKET is not None and _ACTIVE_PACKET["step"] in _DICTIONARY_TOKEN45_NATIVE:
+        return apply_dictionary_gdn4_canonical(inputs, weight, stock)""")
+    edit(path, "    if layer.prefix.endswith(\".layers.4.linear_attn\"):\n        return replay_dictionary_gdn4_conv(native, inputs, state, weight, bias, activation, **kwargs)\n", "")
+    edit(path, "    replay = replay_dictionary_gdn4_writer(native, kwargs, packet, slot, start)", "    replay = None")
 elif sys.argv[3:] == ["--dictionary-block-four-projection-origin"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_block4(kind, inputs, weight, output):"
