@@ -777,3 +777,21 @@ observer-off wire and endpoint stream passed. The next experiment
 should group the already authenticated GDN and QSA operation families
 over a bounded block range, using intermediate certificates to distinguish
 repeated projection drift from a distinct failure.
+
+### Grouped held-out projection family
+
+The [blocks 9–16 family panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-9-16.json)
+applied 16 checkpoint-bound projection sites with identical prepared
+arithmetic across the two solo controls and both genuine peer
+placements. All 1,998,848 recorded BF16 outputs passed the independent
+certificate. The complete decoder now matches through block 16, and
+the first unequal mixed exit moved to block 17 at positions 45, 46
+and 48. Raw target logits remain different, while selected accepted
+tokens and repeat-solo raw target logits matched. Rank 1 block-9
+output-projection operands differed in both mixed placements and the
+independently computed results differed accordingly. Their difference
+did not propagate to a block exit. All other measured family operands
+and outputs matched. The observer-off wire and restored endpoint
+stream passed. The tail remains open, and the bounded family approach
+is supported for the next panel with the existing state and output
+guards.
