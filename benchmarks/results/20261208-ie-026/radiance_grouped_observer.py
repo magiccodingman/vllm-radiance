@@ -363,6 +363,7 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     if not directory:
         return
     root = Path(directory)
+    successor_only = (root / "target-verifier-successor-gdn-entry").is_file()
     layer_index = 0
     followup_layer1 = (root / "target-gdn1-followup").is_file()
     followup_layer2 = (root / "target-gdn2-followup").is_file()
@@ -399,6 +400,8 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         layer_index = 4
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
+    if successor_only:
+        layer_index = 0
     if not layer.prefix.endswith(f".layers.{layer_index}.linear_attn"):
         return
     if not (root / "gdn-entry-enabled").is_file():
@@ -407,23 +410,27 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
         raise ValueError("GDN entry capture requires the pinned Triton route")
     if _STATE_ARENA is None and (root / "packet-prepare").is_file():
         _STATE_ARENA = _prepare_gdn_entries(conv, recurrent)
-    packet = _ACTIVE_PACKET
+    packet = _SUCCESSOR_PACKET if successor_only else _ACTIVE_PACKET
     if packet is None or len(_STATE_ENTRIES) >= _GDN_ENTRY_LIMIT:
         return
     owners = len(packet["owners"])
-    focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
-    checkpoint53 = any((followup_layer1, followup_layer2, followup_layer5, followup_layer6,
-                        followup_layer8, followup_layer10, followup_layer12, followup_layer13,
-                        followup_layer14))
-    if checkpoint53:
-        focal_computed = 53
-    if focal_computed not in _GDN_FOCAL_ALLOWED and not checkpoint53:
-        raise ValueError("GDN entry capture must use an archived focal position")
-    focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
-             if computed == focal_computed]
-    if len(focus) != 1:
-        return
-    focal, = focus
+    if successor_only:
+        focal = packet["successor_slot"]
+        focal_computed = packet["computed_tokens_host"][focal]
+    else:
+        focal_computed = int(os.getenv("RADIANCE_GROUPED_GDN_FOCAL", str(_GDN_FOCAL_COMPUTED_TOKENS)))
+        checkpoint53 = any((followup_layer1, followup_layer2, followup_layer5, followup_layer6,
+                            followup_layer8, followup_layer10, followup_layer12, followup_layer13,
+                            followup_layer14))
+        if checkpoint53:
+            focal_computed = 53
+        if focal_computed not in _GDN_FOCAL_ALLOWED and not checkpoint53:
+            raise ValueError("GDN entry capture must use an archived focal position")
+        focus = [slot for slot, computed in enumerate(packet["computed_tokens_host"])
+                 if computed == focal_computed]
+        if len(focus) != 1:
+            return
+        focal, = focus
     if metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners:
         return
     if _STATE_ARENA is None:
