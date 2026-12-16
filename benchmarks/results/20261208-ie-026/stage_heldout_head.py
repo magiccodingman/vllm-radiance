@@ -34,7 +34,104 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if sys.argv[3:] == ["--dictionary-ple-capture"]:
+if sys.argv[3:] == ["--dictionary-ple-guard-evidence"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '        raise ValueError("held-out event packet geometry differs from stock admission")'
+    edit(path, anchor, """        # Preserve the failed admission before unwinding the resident session.
+        # Hash input IDs; no raw tokens or state leave the worker.
+        actual_rows = packet["real_rows"]
+        starts = packet["query_starts"]
+        key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+        snapshot = _PACKET_ARENA[step, :2, :actual_rows].cpu()
+        ids, positions = snapshot.tolist()
+        owners = [
+            dict(slot=owner, positions=positions[first:last], input_hmac=_token_hmac(key, ids[first:last]),
+                 proposal_hmac=packet["proposal_hmac"][owner])
+            for owner, (first, last) in enumerate(zip(starts, starts[1:]))
+        ]
+        receipt = dict(rank=packet["rank"], step=step, graph_mode=packet["graph_mode"],
+                       expected_rows=rows, expected_slot=slot, expected_positions=[46, 47, 48, 49],
+                       actual_rows=actual_rows, query_starts=starts, owners=owners)
+        path = root / f"dictionary-geometry-rejected-rank-{packet['rank']}-step-{step:03}.json"
+        if not path.exists():
+            with path.open("x") as stream:
+                json.dump(receipt, stream)
+        raise ValueError("held-out event packet geometry differs from stock admission")""")
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "ple1-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized PLE reference manifest")
+    cells = json.loads(manifest)
+    payloads = {"ple1-reference.manifest": manifest,
+                "ple1-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"ple1-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if len(raw) != 4 * 10240 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("PLE staged rows failed their certificate")
+        payloads[name] = raw
+    for name, payload in payloads.items():
+        file = directory / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"hc0-rank-1.raw"}:',
+         '"hc0-rank-1.raw", "ple1-reference.manifest", "ple1-reference.seal", "ple1-rank-0.raw", "ple1-rank-1.raw"}:')
+    anchor = "def observe_target_verifier("
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_ple(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    manifest = (root / "ple1-reference.manifest").read_bytes()
+    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "ple1-reference.seal").read_text():
+        raise ValueError("PLE causal manifest failed authentication")
+    cell = json.loads(manifest)[str(rank)]
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != cell["witness"] or stop - start != 4 or inputs.shape != (rows, 2048)
+            or weight.shape != (10240, 2048) or output.shape != (rows, 10240)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(step)]):
+        raise ValueError("PLE causal operand, stock result, or witness changed")
+    raw = (root / f"ple1-rank-{rank}.raw").read_bytes()
+    if len(raw) != 4 * 10240 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("PLE exact packed rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 10240)
+    effective = output.clone()
+    effective[start:stop].copy_(exact.to(output.device))
+    if not torch.equal(effective[:start], output[:start]) or not torch.equal(effective[stop:], output[stop:]):
+        raise ValueError("PLE causal intervention changed a peer")
+    receipt = dict(rank=rank, step=step, slot=slot, rows=rows, positions=[46, 47, 48, 49],
+                   exact_sha256=cell["exact_sha256"], peers_exact=True,
+                   effective_sha256=digest(effective[start:stop]))
+    with (root / f"dictionary-ple-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return effective
+
+
+""" + anchor)
+    anchor = "            capture_dictionary_ple(embeddings, self.kv_proj.weight, kv)"
+    edit("target/ple_layer.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_ple
+
+            kv = apply_dictionary_ple(embeddings, self.kv_proj.weight, kv)
+            observe_target_layer("ple1.effective_kv", kv)""")
+elif sys.argv[3:] == ["--dictionary-ple-capture"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_target_verifier("
     edit(path, anchor, """_DICTIONARY_PLE_FRAMES = {}

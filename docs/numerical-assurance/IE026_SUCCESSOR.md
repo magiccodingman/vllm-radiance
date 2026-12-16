@@ -1106,3 +1106,22 @@ The prepared private reference covers all four focal rows and can
 be applied before the gate with peer rows unchanged. Causal closure
 of the PLE return and block-one exit remains to be measured. Endpoint
 health, streaming, and lease release passed after the operand capture.
+
+The [partial causal PLE panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-ple-partial.json)
+applied independently certified packed rows on both ranks in solo
+and the first eight-row mixed placement. The reference, peer rows,
+block-zero exit, effective K/V, gate, convolution input, and PLE
+return are exact across those two placements. Block 1 attention
+input still differs at position 48 and attention output differs at
+positions 48 and 49. The replay clears position 47 at the block-one
+exit for the measured pair. A negative test flipped one byte in
+the rank-1 arithmetic archive and was rejected at staging.
+
+The panel aborted at the reversed wave when the exact stock
+packet-step and geometry guard disagreed with live admission. The
+run retained its partial receipts. The reversed placement, repeat
+solo, observer-off after wave, and full raw-logit gate are ungraded.
+The original experimental endpoint passed health and streaming
+after restoration, and the lease was released. The next diagnostic
+records hashed owner inputs and query layout on the rejection while
+keeping the existing stop rule.

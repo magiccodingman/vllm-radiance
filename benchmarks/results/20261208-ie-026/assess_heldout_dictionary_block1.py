@@ -30,6 +30,10 @@ def assess(root, stock, gdn, hc, predecessor):
     report = assess_hc(root, stock, gdn, hc)
     if json.loads(json.dumps(report["ranks"])) != read(predecessor)["ranks"]:
         raise ValueError("block-one observer changed the sealed predecessor result")
+    return trace_block_one(root, report)
+
+
+def trace_block_one(root, report):
     observer = root / "panel-1/observer"
     report["block_one"] = {}
     for rank in (0, 1):
