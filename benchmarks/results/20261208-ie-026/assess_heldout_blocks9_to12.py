@@ -23,7 +23,7 @@ def state_inputs(observer, rank, step, slot, layer):
     return {field: receipt[field] for field in STATE_FIELDS}
 
 
-def assess(root, control, *, state_shadow=False):
+def assess(root, control, *, state_shadow=False, lineage=False):
     frozen = assess_frozen(root, control)
     observer = root / "panel-1/observer"
     prior = control / "panel-1/observer"
@@ -33,6 +33,7 @@ def assess(root, control, *, state_shadow=False):
     results = {}
     for rank in (0, 1):
         cases = []
+        writer_baselines = {}
         for (step, slot, rows), (prior_step, prior_slot, _) in zip(placements, prior_placements, strict=True):
             exits = tuple(f"exit.{layer:02d}.block" for layer in LAYERS)
             if any(fingerprint(observer, rank, step, slot, site) !=
@@ -62,34 +63,11 @@ def assess(root, control, *, state_shadow=False):
                     solo = state_inputs(observer, rank, solo_step, solo_slot, layer)
                     current = state_inputs(observer, rank, step, slot, layer)
                     report["state_equal_to_solo"] = {key: current[key] == solo[key] for key in STATE_FIELDS}
+                    if lineage:
+                        report["lineage"] = grade_lineage(observer, rank, step, slot, layer, writer_baselines)
                 if rows == 4 and (any(changes.values()) or not all(report.get("state_equal_to_solo", {}).values())):
                     raise ValueError("repeat solo changed a measured boundary or native state input")
                 layers[layer] = report
-            if state_shadow:
-                shadow = observer / f"dictionary-gdn9-factorial-rank-{rank}-step-{step:03}.json"
-                current = state_inputs(observer, rank, step, slot, 9)
-                if current != state_inputs(prior, rank, prior_step, prior_slot, 9):
-                    raise ValueError("Block 9 replay changed frozen native state")
-                if rows == 4:
-                    if shadow.exists():
-                        raise ValueError("Block 9 state substitutions reached solo")
-                else:
-                    report = read(shadow)
-                    stock = fingerprint(observer, rank, step, slot, "gdn9.recurrent")
-                    solo = fingerprint(observer, rank, solo_step, solo_slot, "gdn9.recurrent")
-                    if ((report["rank"], report["step"], report["slot"]) != (rank, step, slot)
-                            or not report["stock_exact"] or not report["peers_exact"]
-                            or report["variants"]["stock"]["output"] != stock or report["solo"]["output"] != solo
-                            or set(report["variants"]) != {"stock", "history", "recurrent", "both"}):
-                        raise ValueError("Block 9 state shadow failed stock or peer controls")
-                    layers[9]["shadow_from_solo"] = {
-                        name: {
-                            key: [46 + i for i, (a, b) in enumerate(zip(
-                                report["solo"][key], variant[key], strict=True)) if a != b]
-                            for key in ("output", "written")
-                        }
-                        for name, variant in report["variants"].items()
-                    }
             if state_shadow:
                 shadow = observer / f"dictionary-gdn9-factorial-rank-{rank}-step-{step:03}.json"
                 if state_inputs(observer, rank, step, slot, 9) != state_inputs(prior, rank, prior_step, prior_slot, 9):
@@ -120,11 +98,48 @@ def assess(root, control, *, state_shadow=False):
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
+def grade_lineage(observer, rank, step, slot, layer, baselines):
+    writer_step = step - 1
+    writer, reader = [
+        read(observer / f"packet-rank-{rank}-step-{number:03}.json") for number in (writer_step, step)
+    ]
+    owner_slot = writer["owners"].index(reader["owners"][slot])
+    position = writer["query_starts"][owner_slot]
+    target = reader["query_starts"][slot]
+    conv = read(observer / f"dictionary-gdn{layer}-conv-writer-rank-{rank}-step-{writer_step:03}.json")
+    recurrent = read(observer / f"dictionary-gdn{layer}-writer-rank-{rank}-step-{writer_step:03}.json")
+    state = read(observer / f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json")
+    offset = state["accepted"] - 1
+    if (writer["positions"][position:position + 4] != [44, 45, 46, 47]
+            or reader["positions"][target] != 46 or offset != 1
+            or any((item["rank"], item["step"], item["slot"]) != (rank, writer_step, owner_slot)
+                   for item in (conv, recurrent))
+            or state["conv_index"] != conv["cache_index"]
+            or state["recurrent_index"] != recurrent["indices"][offset]
+            or state["history_sha256"] != conv["windows"][offset]
+            or state["recurrent_sha256"] != recurrent["written"][offset]["full"]):
+        raise ValueError(f"Block {layer} failed native writer/reader lineage")
+    baseline_conv, baseline_recurrent = baselines.setdefault(layer, (conv, recurrent))
+    return dict(
+        writer_step=writer_step, owner_slot=owner_slot, accepted_position=45,
+        read_matches_native_writer=True,
+        incoming_history_exact=conv["consumed_history_sha256"] == baseline_conv["consumed_history_sha256"],
+        incoming_recurrent_exact=recurrent["incoming"]["full"] == baseline_recurrent["incoming"]["full"],
+        projection_changed_positions=[44 + i for i, (a, b) in enumerate(zip(
+            conv["packed"], baseline_conv["packed"], strict=True)) if a != b],
+        recurrent_operands_changed_positions={
+            key: [44 + i for i, (a, b) in enumerate(zip(
+                values, baseline_recurrent["operands"][key], strict=True)) if a != b]
+            for key, values in recurrent["operands"].items()
+        },
+    )
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
     cli.add_argument("control", type=Path)
     cli.add_argument("--state-shadow", action="store_true")
-    cli.add_argument("--state-shadow", action="store_true")
+    cli.add_argument("--lineage", action="store_true")
     args = cli.parse_args()
-    print(json.dumps(assess(args.root, args.control, state_shadow=args.state_shadow), indent=2))
+    print(json.dumps(assess(args.root, args.control, state_shadow=args.state_shadow, lineage=args.lineage), indent=2))

@@ -134,6 +134,31 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-nine-to-twelve-state-lineage"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "def observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation, **kwargs):",
+         "def observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation, *, layer_id=6, **kwargs):")
+    edit(path, 'f"dictionary-gdn6-conv-writer-rank-{rank}-step-{step:03}.json"',
+         'f"dictionary-gdn{layer_id}-conv-writer-rank-{rank}-step-{step:03}.json"')
+    anchor = "def apply_dictionary_gdn2_history(native, layer, inputs, state, weight, bias, activation, **kwargs):"
+    edit(path, anchor, anchor + """
+    if (_ACTIVE_PACKET is not None and _ACTIVE_PACKET["step"] in _DICTIONARY_TOKEN45_NATIVE
+            and layer.prefix.endswith((".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn"))):
+        layer_id = int(layer.prefix.split(".")[-2])
+        return observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation,
+                                                   layer_id=layer_id, **kwargs)""")
+    anchor = 'history_sha256=digest(conv[slots[0], :, accepted - 1:accepted + 2]),'
+    edit(path, anchor, """conv_index=slots[0], recurrent_index=slots[accepted - 1],
+                       """ + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "                recurrent_update = partial(replay_dictionary_gdn6_recurrent, recurrent_update, layer_id=8)"
+    edit(path, anchor, anchor + """
+            if self.prefix.endswith((".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn")):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_gdn4_writer
+
+                recurrent_update = partial(observe_dictionary_gdn4_writer, recurrent_update,
+                                           layer=int(self.prefix.split(".")[-2]))""")
 elif sys.argv[3:] == ["--dictionary-block-nine-state-shadow"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'layer_id = 8 if layer.prefix.endswith(".layers.8.linear_attn") else 6',

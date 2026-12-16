@@ -2087,3 +2087,15 @@ despite the same accepted count. Block 10 onward already
 receive differing inputs, so those observations do not
 establish separate projection defects. The repeat solo,
 observer-off, restored endpoint and lease controls passed.
+
+The [Block 9 native state shadow](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block9-state-shadow.json)
+reproduces native stock recurrence and preserves peer outputs
+and writes on each rank. Neither incoming state substitution
+alone matches solo. Together the two recover every focal
+recurrent output and predicted state write under both
+mixed placements while retaining stock QKV. The panel does
+not apply the shadow values. It preserves frozen raw logits,
+native state input fingerprints, accepted wire and observer-off
+responses. Experimental endpoint restoration and lease release
+passed. The next producer check ties both input states to the
+accepted token-45 writes across Blocks 9, 10 and 12.
