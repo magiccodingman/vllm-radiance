@@ -1,0 +1,90 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_wire_parity": true,
+  "packets_per_rank": 20,
+  "paired_packets": [
+    3,
+    3
+  ],
+  "first_verifier_rows": {
+    "csharp-dictionary": [
+      {
+        "slot": 0,
+        "positions": [
+          44,
+          45,
+          46,
+          47
+        ],
+        "input_exact": false
+      },
+      {
+        "slot": 1,
+        "positions": [
+          44,
+          45,
+          46,
+          47
+        ],
+        "input_exact": false
+      }
+    ],
+    "idempotent-event": [
+      {
+        "slot": 1,
+        "positions": [
+          45,
+          46,
+          47,
+          48
+        ],
+        "input_exact": true
+      },
+      {
+        "slot": 0,
+        "positions": [
+          45,
+          46,
+          47,
+          48
+        ],
+        "input_exact": true
+      }
+    ]
+  },
+  "stock_comparisons": {
+    "paired_first": {
+      "csharp-dictionary": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "idempotent-event": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "idempotent-event": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-dictionary": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  }
+}

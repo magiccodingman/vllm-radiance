@@ -666,3 +666,17 @@ other exit receipts, all measured decoder exits now match on this forced
 history. The sealed substitutions establish causality on that history.
 A live shared-projection candidate and an independent request history
 remain qualification work.
+
+### Independent history with real peers
+
+The [first stock holdout](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-stock.json)
+used separate C# and event-processing prompts under TP2 DFlash2.
+Both peer orders produced three genuine two-owner M8 verifier packets
+per rank. Stock solo and paired returned different tokens, text and
+logprobs for both prompts. The observer reproduced every returned
+position across its off/on/off bracket. The first event-processing
+packet at positions 45–48 has identical token-input, seed and proposal
+fingerprints in solo and in both mixed placements. It is the matched
+verifier witness. The dictionary packet's input fingerprint already
+differs at its corresponding first verifier call, so that case requires
+earlier localization and cannot serve as an identical-input comparison.
