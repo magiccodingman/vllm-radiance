@@ -257,9 +257,8 @@ def _successor_slot(previous, following):
     if owner not in following["owners"]:
         return None
     slot = following["owners"].index(owner)
-    if (following["computed_tokens_host"][slot] != 54
-            or following["proposed_drafts"][slot] != 3):
-        raise ValueError("unexpected first successor geometry for focal owner")
+    # The scheduler's host count may still include rejected draft rows.
+    # Device position and the previously sampled seed are verified at drain.
     return slot
 
 
@@ -1089,7 +1088,8 @@ def observe_target_verifier(batch, hidden=None, logits=None, draft_logits=None, 
         )
         return
     start, stop = packet["logit_offsets"][slot:slot + 2]
-    if (stop - start != 4 or logits.ndim != 2 or hidden.ndim != 2
+    width = 1 + packet["proposed_drafts"][slot] if "successor_slot" in packet else 4
+    if (stop - start != width or logits.ndim != 2 or hidden.ndim != 2
             or len(logits) != len(hidden) or stop > len(logits)
             or len(batch.req_ids) != len(packet["owners"])):
         raise ValueError("unsupported first target verifier score geometry")

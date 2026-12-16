@@ -26,15 +26,16 @@ def assess(panel, *, prefix_arm=None, successor=False):
         positions = packet["positions"][a:b]
         checkpoint = packet["computed_tokens_host"][slot]
         is_successor = successor and packet.get("successor_slot") == slot
+        width = 1 + packet["proposed_drafts"][slot] if is_successor else 4
         if (verifier["owner"] != packet["owners"][slot] or positions != verifier["query_positions"]
-                or b - a != 4 or checkpoint not in ((54,) if is_successor else (49, 53))):
+                or b - a != width or (not is_successor and checkpoint not in (49, 53))):
             raise ValueError("verifier capture lost its focal ownership or geometry")
         placement_packet, placement_slot = packet, slot
         if is_successor:
             placement_packet = read(observer / f"packet-rank-{rank}-step-{step - 1:03}.json")
             placement_slot = placement_packet["owners"].index(verifier["owner"])
             if (rank in successors or placement_packet["computed_tokens_host"][placement_slot] != 53
-                    or positions != [53, 54, 55, 56]):
+                    or positions != list(range(53, 53 + width))):
                 raise ValueError("invalid sealed successor lineage")
         if len(placement_packet["owners"]) == 2:
             candidates = ("paired_first" if placement_slot == 1 else "paired_reversed",)
