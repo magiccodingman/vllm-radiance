@@ -83,8 +83,69 @@ def assess(root):
                 stock_comparisons=reports["on"]["comparisons"])
 
 
+def trace(root, stock):
+    report = assess(root)
+    baseline = assess(stock)
+    for key in ("packets_per_rank", "paired_packets", "first_verifier_rows", "stock_comparisons"):
+        if report[key] != baseline[key]:
+            raise ValueError(f"focused capture changed the stock bracket at {key}")
+    for wave in ("off-before", "on", "off-after"):
+        suffix = f"panel-1/{wave}-positions.json"
+        if (root / suffix).read_bytes() != (stock / suffix).read_bytes():
+            raise ValueError(f"focused capture changed stock positional wire for {wave}")
+
+    observer = root / "panel-1/observer"
+    result = {}
+    for rank in (0, 1):
+        layouts = ((3, 0, 4), (6, 1, 8), (10, 0, 8))
+        exits, verifiers, witnesses = [], [], []
+        for step, slot, rows in layouts:
+            packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+            current = opening(packet, slot)
+            witnesses.append(current)
+            expected = {"rank": rank, "step": step, "slot": slot}
+            actual = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
+            if (any(actual[k] != v for k, v in expected.items())
+                    or actual["owner"] != packet["owners"][slot]
+                    or current["positions"] != [45, 46, 47, 48]
+                    or packet["real_rows"] != rows):
+                raise ValueError("held-out verifier receipt lost focal geometry")
+            verifiers.append(actual)
+            sites = []
+            for layer in range(40):
+                site = f"exit.{layer:02d}.block"
+                item = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
+                if (any(item[k] != v for k, v in expected.items()) or item["site"] != site
+                        or len(item["sha256"]) != 4):
+                    raise ValueError(f"invalid held-out decoder exit receipt at {site}")
+                sites.append(item["sha256"])
+            exits.append(sites)
+        if witnesses[0] != witnesses[1] or witnesses[0] != witnesses[2]:
+            raise ValueError("the focused verifier packets have different inputs")
+        comparisons = []
+        for index in (1, 2):
+            differences = {
+                layer: [45 + row for row, (a, b) in enumerate(zip(left, right, strict=True))
+                        if a != b]
+                for layer, (left, right) in enumerate(zip(exits[0], exits[index], strict=True))
+                if left != right
+            }
+            comparisons.append(dict(mixed_slot=layouts[index][1], different_exits=differences,
+                                    raw_target_logits_exact=verifiers[0]["hashes"]["target_logits"]
+                                    == verifiers[index]["hashes"]["target_logits"],
+                                    verifier_hidden_exact=verifiers[0]["hashes"]["hidden"]
+                                    == verifiers[index]["hashes"]["hidden"],
+                                    sampled_ids_exact=verifiers[0]["hashes"]["sampled_ids"]
+                                    == verifiers[index]["hashes"]["sampled_ids"]))
+        result[rank] = comparisons
+    report["focused_event_trace"] = result
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--stock", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.root), indent=2))
+    report = trace(args.root, args.stock) if args.stock else assess(args.root)
+    print(json.dumps(report, indent=2))

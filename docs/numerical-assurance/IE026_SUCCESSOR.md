@@ -680,3 +680,12 @@ fingerprints in solo and in both mixed placements. It is the matched
 verifier witness. The dictionary packet's input fingerprint already
 differs at its corresponding first verifier call, so that case requires
 earlier localization and cannot serve as an identical-input comparison.
+
+The [focused event trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-event-trace.json)
+reproduced stock positional wires and the authenticated positions 45–48
+in both placements. On both ranks, decoder blocks 0 through 6 matched
+and block 7 was the first unequal exit. All 33 exits from block 7
+through block 39 differed, as did the final raw target logits. The
+boundary narrows the next check to block 7. The stock trace alone does
+not distinguish a main QKV projection mismatch from a state, attention,
+or MLP mismatch inside that block.
