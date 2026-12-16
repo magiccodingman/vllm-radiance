@@ -1,0 +1,73 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -1550,11 +1550,15 @@
+     if not directory or not (Path(directory) / "target-layer-enabled").is_file():
+         return
+     root = Path(directory)
++    if _SUCCESSOR_PACKET is None and site.startswith(
++        ("layer31.attn_hc_", "layer31.mlp_hc_", "layer31.before_ple", "ple31.")
++    ):
++        return
+     if _SUCCESSOR_PACKET is None and site.startswith(("layer16.", "gdn16.", "successor.layer16.")):
+         return
+     if _SUCCESSOR_PACKET is None and site.startswith(("layer9.", "gdn9.")):
+         return
+-    if (_SUCCESSOR_PACKET is not None and (site in _SUCCESSOR_EXIT_SITES[18:] or site.startswith(("layer21.", "gdn21.", "mlp21.", "layer27.", "qsa27.", "ple27.")))
++    if (_SUCCESSOR_PACKET is not None and (site in _SUCCESSOR_EXIT_SITES[18:] or site.startswith(("layer21.", "gdn21.", "mlp21.", "layer27.", "qsa27.", "ple27.", "layer31.", "qsa31.", "ple31.", "frontier31.")))
+             and (root / "target-verifier-successor-gdn-staged-holdout").is_file()
+             and str(_SUCCESSOR_PACKET["step"]) ==
+                 (root / "target-verifier-successor-staged-step").read_text().strip()):
+--- a/target/hyperconnection.py
++++ b/target/hyperconnection.py
+@@ -363,7 +363,7 @@
+         )
+         hc22_site = next((
+             f"layer{layer}.{branch}_hc_"
+-            for layer in (22, 23, 24, 25, 26, 27, 28) for branch in ("attn", "mlp")
++            for layer in (22, 23, 24, 25, 26, 27, 28, 31) for branch in ("attn", "mlp")
+             if self.input_mix_weight_up.prefix.endswith(f".layers.{layer}.{branch}_hyper_connection.input_mix_weight_up")
+         ), None)
+         if hc22_site:
+--- a/target/qwen4-model.py
++++ b/target/qwen4-model.py
+@@ -787,6 +787,8 @@
+ 
+             if self.layer_idx == 27:
+                 observe_target_layer("layer27.before_ple", hidden_states)
++            if self.layer_idx == 31:
++                observe_target_layer("layer31.before_ple", hidden_states)
+             if self.layer_idx == 19:
+                 observe_target_layer("layer19.before_ple", hidden_states)
+             if self.layer_idx == 1:
+--- a/target/ple_layer.py
++++ b/target/ple_layer.py
+@@ -809,6 +809,7 @@
+         from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+         watch_ple = ".layers.1." in "." + self.prefix
+         watch_ple27 = ".layers.27." in "." + self.prefix
++        watch_ple31 = ".layers.31." in "." + self.prefix
+         embeddings = self.ple_embedding(input_ids, query_start_loc, ngram_context)
+         embeddings = self.ple_embedding.ngram_embedding.dequantize(
+             embeddings, hidden_states.dtype
+@@ -817,7 +818,11 @@
+             observe_target_layer("ple1.embedding", embeddings)
+         if watch_ple27:
+             observe_target_layer("ple27.embedding", embeddings)
++        if watch_ple31:
++            observe_target_layer("ple31.embedding", embeddings)
+         kv, _ = self.kv_proj(embeddings)
++        if watch_ple31:
++            observe_target_layer("ple31.packed_kv", kv)
+         if watch_ple27:
+             observe_target_layer("ple27.packed_kv", kv)
+         if watch_ple:
+@@ -840,6 +845,9 @@
+         if watch_ple:
+             observe_target_layer("ple1.gated", gated_output)
+             observe_target_layer("ple1.conv_input", conv_input)
++        if watch_ple31:
++            observe_target_layer("ple31.gated", gated_output)
++            observe_target_layer("ple31.conv_input", conv_input)
+         if watch_ple27:
+             observe_target_layer("ple27.gated", gated_output)
+             observe_target_layer("ple27.conv_input", conv_input)
