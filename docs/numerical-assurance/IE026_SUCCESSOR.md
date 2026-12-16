@@ -370,3 +370,28 @@ The assessor requires both ranks, exact same-arm logits and emitted
 IDs, equal prior exits, unchanged observer-off wires, and restored
 stream evidence. Operational restoration and lease release must also
 be checked on ai-deploy.
+
+Block 7 first differs at raw packed QKV with equal inputs and weight
+fingerprints. The observed selector indices agree. The resulting
+attention difference reaches the decoder exit at positions 54 and 56.
+See the [operation-boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-block7-qsa-frontier.json).
+
+The [independent CPU reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-independent-reference.json)
+certified 18,432 QKV output words per rank and found eight stock
+solo-versus-mixed differences across both ranks. The reference agrees
+with different stock arms on different rows. It also found five
+rank-one output-projection differences on rows with equal operands.
+Position 54 on rank 0 and position 56 on rank 1 have differing output
+projection inputs in this capture. Their output deltas cannot isolate
+the projection until the upstream QKV discrepancy is controlled.
+The [capture fidelity receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-capture-fidelity.json)
+preserves same-arm logits, frozen observers and restored streams.
+
+The [QKV causal overlay](../../benchmarks/results/20261208-ie-026/successor-layer-seven-qkv-causal-overlay.patch)
+uses the same sealed independent reference in both arms. It binds each
+of the seven rank-local rows to the original stock operand and output,
+and authenticates the loaded checkpoint and replacement bytes.
+The [causal grader](../../benchmarks/results/20261208-ie-026/assess_verifier_successor_qsa3_qkv_causal.py)
+separates raw from effective QKV, checks untouched rows, and keeps
+the upstream-exit, peer-geometry and observer-off gates. Its result
+must be read before using any post-QKV output projection references.
