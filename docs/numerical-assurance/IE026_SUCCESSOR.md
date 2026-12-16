@@ -689,3 +689,16 @@ through block 39 differed, as did the final raw target logits. The
 boundary narrows the next check to block 7. The stock trace alone does
 not distinguish a main QKV projection mismatch from a state, attention,
 or MLP mismatch inside that block.
+
+The [independent QSA7 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-independent.json)
+authenticates the loaded checkpoint shards and identical BF16
+projection operands across all four focal rows. In each mixed placement
+the packed main QKV differs from solo by three words on each rank.
+The independent rounded reference differs from solo by one word and
+from mixed by five words across ranks. This reproduces the same
+projection family on an independent request. Prior carried state
+and QSA inputs matched. Main-query and attention differences
+reach the block exit at position 47. The local output projection
+also differs at positions with matching projection inputs, so QKV
+correction alone cannot establish output-projection invariance.
+The captured full verifier comparison matched the earlier stock trace.

@@ -1,0 +1,113 @@
+"""Certify the stock QSA7 projection on a held-out request in three placements."""
+
+import argparse
+from io import BytesIO
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from assess_grouped_hc_down_exact import private_bytes
+from assess_successor_stock_holdout import opening, read, trace
+from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
+from replay_qsa3_qkv import checkpoint_qkv, digest
+
+
+LAYOUTS = ((3, 0, 4), (6, 1, 8), (10, 0, 8))
+
+
+def capture(observer, rank, step, slot, rows, weight_hash):
+    packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+    start = packet["query_starts"][slot]
+    stem = f"heldout-qsa7-qkv-{step:03}-successor-rank-{rank}-m{rows}-start{start}"
+    meta = read(observer / f"{stem}.json")
+    expected = dict(rank=rank, step=step, rows=rows, focal_start=start,
+                    owner=packet["owners"][slot], weight_sha256=weight_hash)
+    if any(meta[k] != v for k, v in expected.items()):
+        raise ValueError("held-out QSA7 capture lost its checkpoint weight or packet identity")
+    frame = torch.load(BytesIO(private_bytes(observer / f"{stem}.pt", 256 * 1024)),
+                       map_location="cpu", weights_only=True)
+    if set(frame) != {"input", "stock"}:
+        raise ValueError("unexpected held-out projection fields")
+    for field, width, site in (("input", 2048, "qsa7.input"), ("stock", 4608, "qsa7.raw-qkv")):
+        value = frame[field]
+        fingers = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
+        if (value.shape != (4, width) or value.dtype != torch.bfloat16
+                or digest(value) != meta[f"{field}_sha256"]
+                or fingers != dict(rank=rank, step=step, slot=slot, site=site,
+                                   sha256=[digest(row) for row in value])):
+            raise ValueError(f"held-out {site} differs from its independent boundary receipt")
+    return opening(packet, slot), frame
+
+
+def boundaries(observer, rank, step, slot):
+    sites = {}
+    for path in observer.glob(f"heldout-*-rank-{rank}-step-{step:03}.json"):
+        receipt = read(path)
+        site = receipt["site"]
+        if not site.startswith(("qsa7.", "layer7.", "successor.layer7.", "exit.06.", "exit.07.")):
+            continue
+        if (receipt["rank"], receipt["step"], receipt["slot"], len(receipt["sha256"])) != (
+            rank, step, slot, 4
+        ):
+            raise ValueError(f"invalid held-out boundary at {site}")
+        sites[site] = receipt["sha256"]
+    required = {"exit.06.block", "exit.06.residual", "exit.06.injection", "layer7.attention_input",
+                "qsa7.input", "qsa7.raw-qkv", "qsa7.attention-result", "qsa7.projection-output",
+                "layer7.attention_result", "layer7.mlp_input", "exit.07.block"}
+    if not required <= sites.keys():
+        raise ValueError(f"missing block-7 boundaries {sorted(required - sites.keys())}")
+    return sites
+
+
+def assess(root, stock, earlier, checkpoint):
+    report = trace(root, stock)
+    if report["focused_event_trace"] != trace(earlier, stock)["focused_event_trace"]:
+        raise ValueError("projection capture changed the held-out decoder or verifier result")
+    observer = root / "panel-1/observer"
+    output = {}
+    for rank in (0, 1):
+        weight = checkpoint_qkv(checkpoint, rank, layer=7)
+        weight_hash = digest(weight)
+        old_identity, solo = capture(observer, rank, *LAYOUTS[0], weight_hash)
+        controls = {}
+        solo_sites = boundaries(observer, rank, 3, 0)
+        for step, slot, rows in LAYOUTS[1:]:
+            identity, mixed = capture(observer, rank, step, slot, rows, weight_hash)
+            if identity != old_identity:
+                raise ValueError("held-out QSA7 comparison changed verifier input")
+            matches = torch.all(solo["input"].view(torch.uint16)
+                                == mixed["input"].view(torch.uint16), dim=1).tolist()
+            differences = []
+            for index, matches_input in enumerate(matches):
+                a, b = (frame["stock"][index].view(torch.uint16).numpy() for frame in (solo, mixed))
+                row = dict(position=45 + index, equal_input=matches_input,
+                           stock_differences=int(np.count_nonzero(a != b)))
+                if matches_input:
+                    x = solo["input"][index:index + 1].view(torch.uint16).numpy()
+                    tiles = list(certified_tiles(x, weight.view(torch.uint16).numpy()))
+                    exact = np.concatenate([words for _, words, _ in tiles])[0]
+                    row.update(exact_vs_solo=int(np.count_nonzero(exact != a)),
+                               exact_vs_mixed=int(np.count_nonzero(exact != b)))
+                differences.append(row)
+            mixed_sites = boundaries(observer, rank, step, slot)
+            if mixed_sites.keys() != solo_sites.keys():
+                raise ValueError("mixed block-7 boundary coverage changed")
+            changed = {
+                site: [45 + row for row, (a, b) in enumerate(zip(hashes, mixed_sites[site], strict=True)) if a != b]
+                for site, hashes in solo_sites.items()
+                if hashes != mixed_sites[site]
+            }
+            controls[slot] = dict(qkv_rows=differences, differing_boundaries=changed)
+        output[rank] = dict(weight_sha256=weight_hash, placements=controls)
+    return dict(qsa7=output, restored_stream=report["restored_stream"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "stock", "earlier", "checkpoint"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    print(json.dumps(assess(args.root, args.stock, args.earlier, args.checkpoint), indent=2))
