@@ -16,8 +16,8 @@ from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
-def out_weight(model, rank):
-    key = "model.language_model.layers.3.self_attn.o_proj.weight"
+def out_weight(model, rank, *, layer=3, projection="self_attn.o_proj"):
+    key = f"model.language_model.layers.{layer}.{projection}.weight"
     name = json.loads((model / "model.safetensors.index.json").read_text())["weight_map"][key]
     with safe_open(model / name, framework="pt", device="cpu") as shard:
         weight = shard.get_tensor(key)
@@ -48,6 +48,9 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
             "qsa.projection-input", "qsa.out_local",
         )
         input_width, output_width = 2048, 4608 if kind == "qkv" else 2048
+    elif family == "gdn4":
+        in_site, out_site = "gdn4.normalized", "gdn4.out_local"
+        input_width = output_width = 2048
     else:
         prefix = f"successor.layer3.shared.{kind}"
         in_site, out_site = f"{prefix}.input", f"{prefix}.output"
