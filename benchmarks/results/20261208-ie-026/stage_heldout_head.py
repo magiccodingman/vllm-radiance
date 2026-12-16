@@ -134,6 +134,92 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-two-split"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn2_qkvz(inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_GDN2_HISTORY = {}
+_DICTIONARY_GDN2_OUT = {}
+
+
+def capture_dictionary_gdn2_history(metadata, conv):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 0:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    indices, accepted = metadata.spec_state_indices_tensor, metadata.num_accepted_tokens
+    step = packet["step"]
+    owners = len(packet["owners"])
+    if (metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or tuple(indices.shape) != (owners, 4)
+            or accepted is None or accepted.numel() < owners or conv.ndim != 3
+            or tuple(conv.shape[1:]) != (4096, 6) or conv.dtype != torch.bfloat16
+            or step in _DICTIONARY_GDN2_HISTORY or len(_DICTIONARY_GDN2_HISTORY) == 4):
+        raise ValueError("unexpected rank-zero GDN history descriptor")
+    size = 4096 * 6 * 2
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("rank-zero convolution history exceeds the panel budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    slots = indices[slot, :].detach().clone()
+    row = torch.index_select(conv, 0, slots[:1].long().clamp(0, conv.shape[0] - 1))[0]
+    _DICTIONARY_GDN2_HISTORY[step] = (
+        slot, slots, accepted[slot].detach().clone(), row, conv.shape[0],
+    )
+
+
+def capture_dictionary_gdn2_out(inputs, weight, output):
+    if _ACTIVE_PACKET is not None and _ACTIVE_PACKET["rank"] == 1:
+        observe_target_layer("gdn.out_input", inputs)
+        _capture_dictionary_projection("out", inputs, weight, output, (2048, 2048), _DICTIONARY_GDN2_OUT)
+
+
+def drain_dictionary_gdn2_split(root):
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank = next(iter(_DICTIONARY_PLACEMENTS.values()))["rank"]
+    if rank == 1:
+        _drain_successor_projection_frames(
+            root, "heldout-gdn2", _DICTIONARY_GDN2_OUT,
+            {f"out-{step:03}" for step in _DICTIONARY_PLACEMENTS},
+        )
+        return
+    if _DICTIONARY_GDN2_HISTORY.keys() != _DICTIONARY_PLACEMENTS.keys():
+        raise ValueError("incomplete rank-zero convolution history")
+    for step, (slot, indices, accepted, full, capacity) in _DICTIONARY_GDN2_HISTORY.items():
+        window = int(accepted.cpu()) - 1
+        native = indices.cpu().tolist()
+        if not 0 <= window < 4 or not all(0 < index < capacity for index in native):
+            raise ValueError("invalid native rank-zero convolution window")
+        raw = full.cpu()
+        data = dict(step=step, slot=slot, indices=native, capacity=capacity, window=window,
+                    full_sha256=digest(raw), history_sha256=digest(raw[:, window:window + 3]))
+        with (root / f"dictionary-gdn2-history-step-{step:03}.json").open("x") as stream:
+            json.dump(data, stream)
+        with open(root / f"dictionary-gdn2-history-step-{step:03}.raw", "xb", opener=_open_private_capture) as stream:
+            stream.write(raw.contiguous().view(torch.uint8).numpy())
+
+
+""" + anchor)
+    anchor = '            root, "heldout-gdn2", _DICTIONARY_GDN2_FRAMES,\n            {f"qkvz-{step:03}" for step in _DICTIONARY_PLACEMENTS},\n        )'
+    edit(path, anchor, anchor + "\n        drain_dictionary_gdn2_split(root)")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "        observe_gdn_entry(self, attn_metadata, conv_state, ssm_state)"
+    edit(path, anchor, anchor + """
+        if self.prefix.endswith(".layers.2.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn2_history
+
+            capture_dictionary_gdn2_history(attn_metadata, conv_state)""")
+    path = "target/linear.py"
+    anchor = '                capture_gdn_operands(2, input_parallel, self.weight, output_parallel, kind="out")'
+    edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn2_out
+
+                capture_dictionary_gdn2_out(input_parallel, self.weight, output_parallel)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-qkv-apply":
     plan = Path(sys.argv[4])
     manifest = (plan / "gdn2-reference.json").read_bytes()

@@ -1279,3 +1279,27 @@ pair is enough to prioritize a passive rank-0 history read and
 a checkpoint-backed rank-1 output projection capture. Endpoint
 health and streaming passed after restoration, and the lease
 was independently reacquired and released.
+
+The [split GDN capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-split.json)
+reproduced the first solo/mixed pair with its frozen block-zero
+state coordinates. Rank 0 read the same layer-two physical slot
+and accepted-relative window in that pair. The consumed history
+differed by exactly two BF16 words, both in the middle of the three
+history columns. The full slot differed by 4,097 words, so copying
+the whole slot would overwrite unrelated state. The two consumed
+words are a candidate cause for the surviving convolution drift.
+The passive trace does not establish their producer or causal effect.
+
+On rank 1, the captured output GEMM inputs matched the normalized
+output and each other across all placements. The loaded weight
+matched the exact checkpoint shard. The independent CPU reference
+certified all 8,192 rounded words. Mixed stock differed from solo
+in four words and from the reference in six, at up to two BF16
+representable steps. Solo stock differed from the reference in four
+words. The second mixed placement and repeat solo reproduced the
+corresponding arithmetic signatures under the already recorded
+physical-index limitation. Both findings support separate causal
+interventions, with a masked history substitution and native shadow
+check on rank 0 and a rank-local output substitution on rank 1.
+The full four-placement gate is still open. The original experimental
+endpoint passed health and streaming and the research lease was released.
