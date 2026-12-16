@@ -19,6 +19,36 @@
         "raw_logits_exact": true,
         "accepted_wire_exact": true,
         "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -48,6 +78,104 @@
         "raw_logits_exact": false,
         "accepted_wire_exact": true,
         "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.conv",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [
+              46
+            ],
+            "gdn.recurrent": [
+              46,
+              48
+            ],
+            "gdn.normalized": [
+              46,
+              48
+            ],
+            "gdn.out_local": [
+              46,
+              47,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -77,6 +205,104 @@
         "raw_logits_exact": false,
         "accepted_wire_exact": true,
         "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.conv",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [
+              46
+            ],
+            "gdn.recurrent": [
+              46,
+              48
+            ],
+            "gdn.normalized": [
+              46,
+              48
+            ],
+            "gdn.out_local": [
+              46,
+              47,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -104,6 +330,36 @@
         "raw_logits_exact": true,
         "accepted_wire_exact": true,
         "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -133,6 +389,49 @@
         "raw_logits_exact": true,
         "accepted_wire_exact": true,
         "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -163,6 +462,100 @@
         "raw_logits_exact": false,
         "accepted_wire_exact": true,
         "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -193,6 +586,100 @@
         "raw_logits_exact": false,
         "accepted_wire_exact": true,
         "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
         "convolution_output_exact_by_token": [
           true,
           true
@@ -220,6 +707,49 @@
         "raw_logits_exact": true,
         "accepted_wire_exact": true,
         "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
         "convolution_output_exact_by_token": [
           true,
           true

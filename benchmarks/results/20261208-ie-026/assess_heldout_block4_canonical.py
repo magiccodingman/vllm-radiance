@@ -6,6 +6,8 @@ from pathlib import Path
 
 import torch
 
+from assess_grouped_hc_down_exact import private_bytes
+from assess_heldout_dictionary_gdn_candidate import fingerprint
 from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_heldout_token44_convolution import read_convolution, read_projection
 from assess_heldout_token45_producer import assess as assess_producer, read_state
@@ -13,16 +15,106 @@ from assess_successor_stock_holdout import read
 from replay_qkvz_family import sha
 
 
-def assess(root, control):
+BLOCK_BOUNDARIES = (
+    "exit.01.block", "layer2.input", "layer2.attention_input", "gdn.qkv", "gdn.z",
+    "gdn.a", "gdn.b", "gdn.conv", "gdn.recurrent", "gdn.normalized", "gdn.out_local",
+    "gdn.out_reduced", "layer2.attention_result", "exit.02.block", "layer3.input",
+    "layer3.attention_input", "layer3.attention_result", "exit.03.block",
+    "layer4.input", "layer4.attention_input", "gdn4.conv", "gdn4.recurrent", "exit.04.block",
+)
+
+
+def consumed_history(observer, step, slot):
+    stem = observer / f"dictionary-gdn2-history-step-{step:03}"
+    receipt = read(stem.with_suffix(".json"))
+    span = 4096 * 6 * 2
+    raw = private_bytes(stem.with_suffix(".raw"), span, size=span)
+    full = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4096, 6)
+    window = receipt["window"]
+    history = full[:, window:window + 3]
+    if ((receipt["step"], receipt["slot"]) != (step, slot) or not 0 <= window <= 3
+            or sha(full) != receipt["full_sha256"] or sha(history) != receipt["history_sha256"]):
+        raise ValueError("block-two consumed convolution history failed authentication")
+    return history
+
+
+def compare_boundaries(observer, rank, placements):
+    solo_step, solo_slot, _ = placements[0]
+    reference = {site: fingerprint(observer, rank, solo_step, solo_slot, site)
+                 for site in BLOCK_BOUNDARIES}
+    reports = []
+    for step, slot, _ in placements:
+        current = {site: fingerprint(observer, rank, step, slot, site) for site in BLOCK_BOUNDARIES}
+        packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+        start, stop = packet["query_starts"][slot:slot + 2]
+        positions = packet["positions"][start:stop]
+        if len(positions) != 4:
+            raise ValueError("boundary comparison requires four logical focal rows")
+        changed = {site: [pos for pos, a, b in zip(positions, reference[site], current[site], strict=True)
+                          if a != b] for site in BLOCK_BOUNDARIES}
+        result = dict(first_changed_site=next((site for site, values in changed.items() if values), None),
+                      changed_positions=changed)
+        if rank == 0:
+            a, b = (consumed_history(observer, *coords) for coords in ((solo_step, solo_slot), (step, slot)))
+            result["block2_history_changed_coordinates"] = torch.nonzero(
+                a.view(torch.int16) != b.view(torch.int16)).tolist()
+        reports.append(result)
+    return reports
+
+
+def grade_block2_reference(observer, placements, checkpoint, results):
+    from assess_heldout_qsa7 import capture
+    from assess_verifier_successor_qsa3_reference import out_weight
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+
+    plan = read(observer / "gdn2-split-reference.manifest")
+    weight = out_weight(checkpoint, 1, layer=2, projection="linear_attn.out_proj")
+    weight_hash = sha(weight)
+    if weight_hash != plan["out"]["weight_sha256"]:
+        raise ValueError("block-two projection weights no longer match the frozen split plan")
+    solo_history = consumed_history(observer, *placements[0][:2])
+    reference = None
+    for (step, slot, rows), r0, r1 in zip(placements, results[0], results[1], strict=True):
+        _, frame = capture(observer, 1, step, slot, rows, weight_hash, family="gdn2", kind="out")
+        inputs = frame["input"]
+        if [sha(row) for row in inputs] != fingerprint(observer, 1, step, slot, "gdn.normalized"):
+            raise ValueError("block-two rank-one projection input differs from normalized output")
+        if sha(inputs) != plan["out"]["input_sha256"]:
+            raise ValueError("block-two rank-one projection input changed since the split plan")
+        certified, _ = certify_tiled_fp64_bf16_projection(inputs, weight)
+        certified_hash = sha(certified)
+        if certified_hash != plan["out"]["exact_sha256"]:
+            raise ValueError("block-two rank-one projection differs from the prior certified reference")
+        if reference is None:
+            reference = frame["stock"]
+        r1["remaining_frontier"]["block2_output_reference"] = dict(
+            certified_sha256=certified_hash,
+            stock_changed_words_by_row=(frame["stock"].view(torch.int16)
+                                        != certified.view(torch.int16)).sum(dim=1).tolist(),
+            stock_changed_words_from_solo_by_row=(frame["stock"].view(torch.int16)
+                                                  != reference.view(torch.int16)).sum(dim=1).tolist(),
+        )
+        history = consumed_history(observer, step, slot)
+        fields = r0["remaining_frontier"]["block2_history_changed_coordinates"]
+        old_mask = [[item["channel"], item["column"] - plan["window"]] for item in plan["history"]]
+        r0["remaining_frontier"]["block2_prior_history_plan_matches"] = (
+            rows == 8 and fields == old_mask and sha(history) == plan["history_stock_sha256"]
+            and sha(solo_history) == plan["history_solo_sha256"]
+        )
+
+
+def assess(root, control, checkpoint=None):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
+    placements, _ = assessed_placements(observer)
     results = {}
     for rank, arms in evidence["ranks"].items():
         plan = read(observer / f"block4-canonical-rank{rank}.manifest")
         reports = []
         solo_output = None
-        for case, arm, base in zip(arms, plan["arms"], frozen_placements, strict=True):
+        frontiers = compare_boundaries(observer, rank, placements)
+        for case, arm, base, frontier in zip(arms, plan["arms"], frozen_placements, frontiers, strict=True):
             writer, step, slot, rows = (case[key] for key in ("writer_step", "step", "slot", "rows"))
             receipt = read(observer / f"dictionary-gdn4-canonical-rank-{rank}-step-{writer:03}.json")
             if receipt != dict(rank=rank, step=writer, frozen_step=arm["step"], slot=slot, rows=rows, positions=[44, 45],
@@ -44,6 +136,7 @@ def assess(root, control):
             original = read(frozen / f"target-verifier-rank-{rank}-step-{base[0]:03}.json")
             reports.append(dict(
                 **case,
+                remaining_frontier=frontier,
                 convolution_output_exact_by_token=[sha(a) == sha(b) for a, b in zip(
                     convolution["output"], solo_output, strict=True)],
                 canonical_qkv_exact=True,
@@ -52,6 +145,8 @@ def assess(root, control):
                 accepted_wire_changed_from_frozen=raw["accepted_wire_hmac"] != original["accepted_wire_hmac"],
             ))
         results[rank] = reports
+    if checkpoint is not None:
+        grade_block2_reference(observer, placements, checkpoint, results)
     return dict(ranks=results, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -60,5 +155,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("control", type=Path)
+    parser.add_argument("--checkpoint", type=Path)
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

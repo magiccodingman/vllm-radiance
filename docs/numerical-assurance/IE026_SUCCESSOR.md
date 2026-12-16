@@ -1716,3 +1716,22 @@ full raw logits still differ from solo. This closes the carried
 state mechanism for this witness and leaves the downstream
 verifier parity gate open. The bounded substitution is evidence
 for localization only.
+
+An offline audit of the [combined run's saved boundaries](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-canonical-serving.json)
+moves the remaining frontier upstream of the block-four exit.
+After the existing effective block-two QKV substitution, rank 0
+first differs at the convolution output for position 46. The
+consumed history differs at columns 308 and 1653, offset 1,
+with exact hashes and mask agreement against the earlier
+two-word split plan. Rank 1 matches through GDN normalization
+and first differs at the local output projection. Its captured
+focal inputs match the existing checkpoint-backed reference
+in all four placements. Independent recertification reproduces
+that same reference, while both stock geometries differ from
+it. The mixed output reductions differ at positions 46 and 49.
+The block-two exit carries position 46 into block three, whose
+attention output differs across all four focal rows. Thus the
+block-four exit mismatch alone does not locate the residual
+cause. The next combined discriminator can reuse the surviving
+block-two history mask and output reference under current
+descendant guards. No additional GPU run was used for this audit.
