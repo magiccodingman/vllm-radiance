@@ -7518,3 +7518,22 @@ difference is separate mathematical-fidelity evidence and should remain
 controlled during this intervention. The expected first test outcome is
 exact shared expert return and block-31 parity with preserved peers.
 Both runs restored the original experimental endpoint and released the lease.
+
+### Checkpoint 53 rank-0 shared gate-up causal pair
+
+The [paired replay](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared31-causal-pair.json)
+matched the independently certified rank-0 shared gate-up output and
+preserved the mixed stock peer rows. Rank 1 stayed on the stock path.
+The mixed replay reproduced every traced site and full raw logits from
+its prior control, including the original no-op reference result. In
+the solo arm the corrected result restored exact down-projection input,
+shared expert return, complete MLP return and block-31 output across
+both ranks. The remaining rank-0 gate-up difference in the receipt is
+the preserved stock shadow captured before substitution.
+
+Block 32 is now first unequal, at focal row offsets 1–3 on both ranks.
+The raw target logits remain unequal. Checkpoint layer types identify
+32–34 as GDN layers. A bounded follow-up should compare layer-32
+carried state, GDN entry and projections while collecting compatible
+downstream GDN family witnesses under existing memory caps. Both
+experimental streams restored and the lease was released.
