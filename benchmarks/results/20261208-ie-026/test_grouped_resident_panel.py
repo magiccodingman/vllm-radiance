@@ -86,6 +86,27 @@ class ResidentPanelTest(unittest.TestCase):
                                              owner_override=None, prepared_norm=False)
         self.assertIsNone(module._ACTIVE_PACKET)
 
+    def test_successor_gdn_entry_routes_to_layer_zero_only(self):
+        from types import SimpleNamespace
+
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        for name in ("gdn-entry-enabled", "target-verifier-successor-gdn-entry",
+                     "target-gdn30-entry"):
+            (directory / name).touch()
+        module._SUCCESSOR_PACKET = {
+            "owners": ["peer", "focal"], "successor_slot": 1,
+            "computed_tokens_host": [56, 56],
+        }
+        metadata = SimpleNamespace(num_prefills=0, num_decodes=0, num_spec_decodes=2)
+        layer = SimpleNamespace(prefix="model.layers.30.linear_attn", gdn_decode_kernel="triton")
+        module.observe_gdn_entry(layer, metadata, None, None)
+        self.assertFalse(module._STATE_ENTRIES)
+        layer.prefix = "model.layers.0.linear_attn"
+        with self.assertRaisesRegex(ValueError, "was not prepared"):
+            module.observe_gdn_entry(layer, metadata, None, None)
+
     def test_two_workers_rotate_and_clear_all_panel_state(self):
         first = self.publish(1)
         for rank, module in enumerate(self.workers):
