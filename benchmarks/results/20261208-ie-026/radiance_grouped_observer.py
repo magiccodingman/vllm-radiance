@@ -1978,12 +1978,16 @@ def capture_gdn29_operands(inputs, weight, output):
 def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     if layer == 2 and kind == "qkvz":
         _capture_successor_layer2_qkvz(inputs, weight, output)
+    if layer == 9:
+        _capture_successor_dense(inputs, weight, output, kind, {"qkvz": 6144, "out": 2048}[kind],
+                                 "gdn9", _SUCCESSOR_GDN9_FRAMES)
     _capture_packed_operands("gdn", layer, inputs, weight, output, kind=kind)
 
 
 _SUCCESSOR_QSA3_FRAMES = {}
 _SUCCESSOR_QSA7_FRAMES = {}
 _SUCCESSOR_GDN4_FRAMES = {}
+_SUCCESSOR_GDN9_FRAMES = {}
 
 
 def capture_successor_qsa3(inputs, weight, output, *, kind):
@@ -2206,6 +2210,8 @@ def _drain_successor_qsa3(root):
         _drain_successor_projection_frames(root, "qsa7", _SUCCESSOR_QSA7_FRAMES, {"qkv", "out"})
     if (root / "target-verifier-successor-gdn4-packed").is_file():
         _drain_successor_projection_frames(root, "gdn4", _SUCCESSOR_GDN4_FRAMES, {"out"})
+    if (root / "target-verifier-successor-gdn9-packed").is_file():
+        _drain_successor_projection_frames(root, "gdn9", _SUCCESSOR_GDN9_FRAMES, {"qkvz", "out"})
     if (root / "target-verifier-successor-shared3").is_file():
         _drain_successor_projection_frames(root, "shared3", _SUCCESSOR_SHARED_FRAMES, {"gate-up", "down", "gate"})
 
@@ -2827,7 +2833,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_QSA7_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_QSA7_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_GDN9_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
