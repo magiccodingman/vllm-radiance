@@ -27,7 +27,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
             "qkv", f"{prefix}.input", f"{prefix}.raw-qkv", f"{prefix}.effective-qkv",
         )
     if output_projection:
-        if layer not in (12, 14):
+        if layer not in (12, 14, 16):
             raise ValueError("unsupported sealed GDN output intervention layer")
         kind, input_site, raw_site, effective_site = (
             "out", f"{prefix}.normalized", f"{prefix}.out_local", f"{site_prefix}.out_effective",
