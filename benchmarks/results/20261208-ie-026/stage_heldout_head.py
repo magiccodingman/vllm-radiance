@@ -34,7 +34,72 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-hc-apply":
+if sys.argv[3:] == ["--dictionary-ple-capture"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_target_verifier("
+    edit(path, anchor, """_DICTIONARY_PLE_FRAMES = {}
+
+
+def capture_dictionary_ple(inputs, weight, output):
+    global _PROJECTION_REFERENCE_BYTES
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (inputs.shape != (rows, 2048) or output.shape != (rows, 10240)
+            or weight.shape != (10240, 2048) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise ValueError("unexpected C# PLE K/V descriptor")
+    source, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (source, stock))
+    name = f"kv-{step:03}"
+    if (name in _DICTIONARY_PLE_FRAMES
+            or _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2):
+        raise ValueError("C# PLE K/V capture exceeded scope")
+    _PROJECTION_REFERENCE_BYTES += size
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot])
+    _DICTIONARY_PLE_FRAMES[name] = (record, source.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+""" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "target-heldout-event").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-ple1", _DICTIONARY_PLE_FRAMES, {"kv-001", "kv-007", "kv-011", "kv-015"},
+        )""")
+    anchor = '            observe_target_layer("ple1.packed_kv", kv)'
+    edit("target/ple_layer.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_ple
+
+            capture_dictionary_ple(embeddings, self.kv_proj.weight, kv)""")
+elif sys.argv[3:] == ["--dictionary-block-one-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'site.startswith(("successor.layer0.", "gdn0."))',
+         'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1."))')
+    anchor = 'def captures_layer1_boundary():\n    directory = _observer_directory()'
+    edit(path, anchor, anchor + """
+    if directory and (Path(directory) / "target-heldout-event").is_file():
+        return _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None""")
+    path = "target/ple_layer.py"
+    anchor = "            capture_ple1_operands(embeddings, self.kv_proj.weight, kv)"
+    edit(path, anchor, '            observe_target_layer("ple1.packed_kv", kv)\n' + anchor)
+    path = "target/qwen4-model.py"
+    anchor = "        attn_hc = self.attn_hyper_connection\n        if self.ple is not None:"
+    edit(path, anchor, """        if self.layer_idx == 1:
+            observe_target_layer("layer1.carried_residual", hidden_states)
+            if prev_block_output is not None and prev_injection is not None:
+                observe_target_layer("layer1.carried_block", prev_block_output)
+                observe_target_layer("layer1.carried_injection", prev_injection)
+""" + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-hc-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "hc0-reference.json").read_bytes()

@@ -1077,3 +1077,32 @@ moves to block 1 at positions 47–49 on both ranks. Full mixed raw logits
 still differ. The repeated solo logits, consumed wire, and observer-off
 positions match. The original experimental service passed health and
 streaming after restoration, and the lease was reacquired and released.
+
+The [block-one trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block1.json)
+holds both causal block-zero interventions fixed. The carried
+residual, block, and injection match, as do the pre-PLE state and
+looked-up embeddings. The first differing observed operation on
+both ranks is the packed PLE K/V projection at positions 46–49.
+Key values differ at all four positions, and the value branch
+differs at position 47. The gate, convolution input, and PLE return
+then differ at position 47. Later attention and MLP differences
+require new observation after an authenticated PLE correction.
+The repeat solo, accepted wire, and observer-off controls remain
+exact. The experimental endpoint passed restoration and its
+research lease was released.
+
+The [independent PLE replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-ple.json)
+reconstructed the merged K2048/N10240 checkpoint weight and
+authenticated each stock frame against the live projection boundary.
+It certified 40,960 BF16 words per rank for the same four input rows.
+On each rank, both mixed placements differ from solo at seven key
+words and one value word. Relative to the independent reference,
+each solo has two unequal key words and each mixed placement has
+six unequal key words and one unequal value word. The stock solo
+repeat matches exactly. This extends the earlier
+[large-prefill PLE-family evidence](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-projection-plan.json)
+to natural small-batch DFlash2 verification on this checkpoint.
+The prepared private reference covers all four focal rows and can
+be applied before the gate with peer rows unchanged. Causal closure
+of the PLE return and block-one exit remains to be measured. Endpoint
+health, streaming, and lease release passed after the operand capture.
