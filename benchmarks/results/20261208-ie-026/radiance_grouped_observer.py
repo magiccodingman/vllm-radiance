@@ -1474,6 +1474,34 @@ def _snapshot_target_layer(site, tensor, packet, slot, *, owner_override, prepar
     _TARGET_LAYER_BYTES += charged
 
 
+_SUCCESSOR_HC_WEIGHT = None
+
+
+def observe_successor_hc_packed(normalized, packed, weight):
+    """Keep the four authenticated rows and the loaded packed weight identity."""
+    global _SUCCESSOR_HC_WEIGHT
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-verifier-successor-hc-packed").is_file()):
+        return
+    import torch
+
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE" or rows not in (4, 8)
+            or normalized.shape != (rows, 8192) or packed.shape != (rows, 272)
+            or weight.shape != (272, 8192) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != packed.device
+                   for t in (normalized, packed, weight))):
+        raise ValueError("unsupported successor packed HC descriptor")
+    if _SUCCESSOR_HC_WEIGHT is not None:
+        raise ValueError("duplicate successor packed HC capture")
+    _SUCCESSOR_HC_WEIGHT = weight.detach()
+    slot = packet["successor_slot"]
+    for site, tensor in (("successor.hc.normalized", normalized), ("successor.hc.packed", packed)):
+        _snapshot_target_layer(site, tensor, packet, slot, owner_override=None, prepared_norm=False)
+
+
 def drain_target_layers(root):
     import torch
 
@@ -1485,6 +1513,17 @@ def drain_target_layers(root):
             json.dump({"sha256": digest.hexdigest(), "shape": list(_LM_HEAD_WEIGHT.shape),
                        "dtype": str(_LM_HEAD_WEIGHT.dtype)}, f)
     for record, values in _TARGET_LAYER_FRAMES.values():
+        if "successor.hc.packed" in values:
+            payload = {
+                "normalized": values.pop("successor.hc.normalized").cpu(),
+                "packed": values.pop("successor.hc.packed").cpu(),
+                "weight_sha256": hashlib.sha256(
+                    _SUCCESSOR_HC_WEIGHT.cpu().view(torch.uint8).numpy()
+                ).hexdigest(),
+            }
+            with open(root / f"successor-hc-rank-{record['rank']}-step-{record['step']:03}.pt",
+                      "xb", opener=_open_private_capture) as stream:
+                torch.save(payload, stream)
         if "lm-head.hidden" in values:
             frame = {name: values[f"lm-head.{name}"].cpu() for name in ("hidden", "local")}
             with (root / f"lm-head-rank-{record['rank']}-step-{record['step']:03}.pt").open("xb") as f:
@@ -2311,7 +2350,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",

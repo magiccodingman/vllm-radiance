@@ -1,0 +1,14 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -286,6 +286,11 @@
+             # produce injection logits for combine
+             split_sizes = [self.hc_lowrank, self.hc_count, self.pad_size]
+             down_and_injection = self.input_mix_weight_down_block_inject(xn)
++            if trace_layer_zero:
++                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_successor_hc_packed
++
++                observe_successor_hc_packed(xn, down_and_injection,
++                                            self.input_mix_weight_down_block_inject.weight)
+             lowrank, injection, _ = down_and_injection.split(split_sizes, dim=-1)
+         else:
+             lowrank = self.input_mix_weight_down(xn)
