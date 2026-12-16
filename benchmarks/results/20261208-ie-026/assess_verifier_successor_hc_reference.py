@@ -1,0 +1,99 @@
+"""Qualify the private packed layer-zero HC captures against exact BF16 arithmetic."""
+
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from assess_grouped_hc_down_exact import partition_counts, private_bytes
+from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
+from replay_qwen4_hc_projection import digest, load_weight
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def capture(root, rank, step, weight_digest):
+    observer = root / "panel-3/observer"
+    trace = read(observer / f"target-layer-rank-{rank}-step-{step:03}.json")
+    path = observer / f"successor-hc-rank-{rank}-step-{step:03}.pt"
+    payload = torch.load(BytesIO(private_bytes(path, 256 * 1024)),
+                         map_location="cpu", weights_only=True)
+    if set(payload) != {"normalized", "packed", "weight_sha256"}:
+        raise ValueError("unexpected private operand bundle")
+    if payload["weight_sha256"] != weight_digest:
+        raise ValueError("loaded packed weight differs from independently reconstructed checkpoint")
+    for field, width, site in (("normalized", 8192, "hc_norm"), ("packed", 272, "hc_down")):
+        tensor = payload[field]
+        if (tensor.shape != (4, width) or tensor.dtype != torch.bfloat16
+                or not tensor.is_contiguous()):
+            raise ValueError(f"invalid {field} descriptor")
+        focal = tensor[:, :256] if field == "packed" else tensor
+        if [digest(row) for row in focal] != trace["sites"][f"successor.layer0.{site}"]:
+            raise ValueError(f"private {field} differs from the passive boundary hashes")
+    return payload["normalized"], payload["packed"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("solo", "mixed", "checkpoint", "plan"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    weight, components = load_weight(args.checkpoint, branch="attn")
+    weight_digest = digest(weight)
+    exact_rows = None
+    verified_input = None
+    cells = []
+    for rank in (0, 1):
+        sx, sy = capture(args.solo, rank, 5, weight_digest)
+        mx, my = capture(args.mixed, rank, 8, weight_digest)
+        inputs = sx.view(torch.uint16).numpy()
+        if not np.array_equal(inputs, mx.view(torch.uint16).numpy()):
+            raise ValueError("solo and mixed normalized operands differ")
+        if exact_rows is None:
+            verified_input = inputs.copy()
+            tiles = list(certified_tiles(inputs, weight.view(torch.uint16).numpy()))
+            exact_rows = np.concatenate([values for _, values, _ in tiles])
+            fallback_words = sum(fallback for _, _, fallback in tiles)
+        elif not np.array_equal(verified_input, inputs):
+            raise ValueError("replicated normalized operands differ across ranks")
+        a, b = (y.view(torch.uint16).numpy() for y in (sy, my))
+        differing_positions = [53 + i for i in range(4) if np.any(a[i, :256] != b[i, :256])]
+        if differing_positions != [53]:
+            raise ValueError("stock low-rank mismatch moved outside the declared witness")
+        cells.append({
+            "rank": rank,
+            "normalized_rows_sha256": digest(sx),
+            "packed_solo_sha256": digest(sy),
+            "packed_mixed_sha256": digest(my),
+            "stock_solo_vs_mixed": partition_counts(a, b),
+            "exact_vs_stock_solo": partition_counts(exact_rows, a),
+            "exact_vs_stock_mixed": partition_counts(exact_rows, b),
+            "stock_low_rank_differing_positions": differing_positions,
+        })
+    reference = exact_rows[0, :256].copy().tobytes()
+    receipt = {
+        "weight_sha256": weight_digest,
+        "components": components,
+        "reference_low_rank_at_position_53_sha256": sha256(reference).hexdigest(),
+        "exact_packed_words": exact_rows.size,
+        "integer_fallback_words": fallback_words,
+        "cells": cells,
+    }
+    args.plan.mkdir(mode=0o700)
+    for filename, payload in (("position53.raw", reference), ("receipt.json", json.dumps(receipt).encode())):
+        fd = os.open(args.plan / filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == "__main__":
+    main()
