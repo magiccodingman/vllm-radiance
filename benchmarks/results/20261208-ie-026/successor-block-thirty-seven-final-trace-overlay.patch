@@ -21,7 +21,20 @@
          enabled = packet["step"] == 4 and 53 in packet["computed_tokens_host"]
      else:
          enabled = (root / "target-lm-head-frontier").is_file() and 49 in packet["computed_tokens_host"]
-@@ -1554,11 +1562,13 @@
+@@ -1498,6 +1506,12 @@
+     if not _TARGET_LM_HEAD.get():
+         return logits
+     directory = Path(_observer_directory())
++    marker = directory / "target-verifier-successor-final-trace"
++    if (_SUCCESSOR_PACKET is not None and marker.is_file()
++            and str(_SUCCESSOR_PACKET["step"]) == marker.read_text().strip()):
++        observe_target_layer("lm-head.hidden", hidden)
++        observe_target_layer("lm-head.local", logits)
++        return logits
+     if (directory / "target-lm-head-operands").is_file() or (directory / "target-checkpoint53-final-head").is_file():
+         if weight.ndim != 2 or weight.shape != (logits.shape[1], hidden.shape[1]) or weight.dtype != hidden.dtype:
+             raise ValueError("unexpected vocabulary projection weight descriptor")
+@@ -1554,11 +1568,13 @@
          ("layer31.attn_hc_", "layer31.mlp_hc_", "layer31.before_ple", "ple31.")
      ):
          return
@@ -36,7 +49,7 @@
              and (root / "target-verifier-successor-gdn-staged-holdout").is_file()
              and str(_SUCCESSOR_PACKET["step"]) ==
                  (root / "target-verifier-successor-staged-step").read_text().strip()):
-@@ -3953,6 +3963,11 @@
+@@ -3953,6 +3969,11 @@
  
  def captures_final_mixer_boundary():
      directory = _observer_directory()
