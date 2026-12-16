@@ -7767,3 +7767,41 @@ Both arms drained and restored the original experimental stream
 before the lease was released. The next causal discriminator is
 the remaining layer-35 output-projection difference on identical
 operands, followed by a check of the first unequal block at layer 36.
+
+### Targeted upstream reconciliation
+
+The reviewed upstream batch-invariance documentation lists Instinct
+gfx90a, gfx942 and gfx950 for ROCm. It does not establish an RDNA4
+qualification path. The Qwen GDN plus MTP overlay in vLLM #64907
+was demonstrated on H100 TP1 and checked returned top-five logprobs.
+The issue is closed as not planned. Its cache-boundary methodology is
+reusable, while the overlay is not evidence for Qwen4 TP2 DFlash2 or
+full verifier logits. [Support matrix](https://github.com/vllm-project/vllm/blob/main/docs/features/batch_invariance.md)
+· [GDN and MTP issue](https://github.com/vllm-project/vllm/issues/64907)
+
+RDNA4 vLLM #72063 provides a performance lead for changing the
+`wvSplitK` default. Its compiled comparison is TP1 without speculation
+and its quality check measures aggregate GSM8K accuracy. It has not
+established exact BF16 projection or full-logit parity. Compare it
+only as a matched dispatch control if the actual device trace
+identifies that path. PyTorch's ROCm documentation identifies M,
+layout, batch count and workspace as inputs to the hipBLASLt solution
+selection and tuning cache. These fields belong in a rank-local
+dispatch comparison. [RDNA4 proposal](https://github.com/vllm-project/vllm/pull/72063)
+· [PyTorch HIP notes](https://github.com/pytorch/pytorch/blob/9e4354a5db22e5ffbacc08089989d47001ba2419/docs/source/notes/hip.rst)
+
+Read-only upstream heads for this review were vLLM
+`56fd4fe27ba2c5f14df354b9c731fc9978b4fc00`, AITER
+`ff32d95ade8f9c1c87560ea6a750b7aa84201079`, ROCm libraries
+`fd9535b9d1f1e691795d80020595acecf86bc6a6`, Triton
+`957fe92afcfb25412ac09ffb2a7aed7ae1911f33` and Transformers
+`1d95f4f02a6d2dbfbbe5373b8af2325449259d3a`. These are search
+anchors. The experimental stack remains pinned. AITER shape-tuned
+selection and Triton RDNA4 code-generation work warrant isolated
+dispatch comparisons only after observing the current kernels.
+Qwen's reference architecture informs the family inventory. The
+rank-local checkpoint-backed oracle remains the numerical reference
+for this projection.
+[AITER selector](https://github.com/ROCm/aiter/blob/main/aiter/tuned_gemm.py)
+· [Triton release notes](https://github.com/triton-lang/triton/releases)
+· [Qwen4](https://github.com/QwenLM/Qwen4)
