@@ -1859,3 +1859,29 @@ those cases and the integrated correctness gates are measured.
 [Held-out and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-route-heldout.json)
 · [Screen source](../../benchmarks/results/20261208-ie-026/screen_packed_gdn_routes.py)
 · [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P67 · Prepared exact GDN projections at verifier geometry
+
+The [screen implementation](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
+at `45eb2238` ran on both gfx1201 devices in image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`.
+The [device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
+at `1c58ef8d` covers checkpoint-backed blocks 12, 14 and 16. The
+candidate matched 589,824 independently rounded BF16 words at M4 and
+M8, including synthetic peer relocation. Packed QKVZ with K2048/N6144
+took 54.8–61.7 µs versus 18.4–23.7 µs for paired eager Torch dense
+execution. The output projection with K2048/N2048 took 49.1–51.0 µs
+versus 10.7–11.7 µs. Peak declared workspace was 36.6 MiB and 12.2 MiB,
+respectively. The timings exclude plan construction and count isolated
+prepared operations. The candidate costs approximately 3× and 4.5×
+the respective dense control.
+
+Reproduce with `screen_successor_gdn_family.py CHECKPOINT REFERENCE` and
+the [sealed full-word panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-reference.json)
+from `bcae92cd`, resolving the recorded capture directories in ai-deploy
+scratch. The [live staged tail](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-staged-projection-tail.json)
+at `5c5f3901` separately certified GDN and main QSA projection words
+through block 39 on the authenticated packet and left full-logit drift.
+Keep the prepared route as an exact comparator and research candidate.
+A serving decision requires warm integrated cost, held-out concurrency
+and full-logit parity. [Original primitive catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
