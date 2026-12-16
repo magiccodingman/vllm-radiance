@@ -34,7 +34,187 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
+if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-mlp1-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "mlp1-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized shared gate-up reference manifest")
+    cells = json.loads(manifest)
+    payloads = {"mlp1-reference.manifest": manifest,
+                "mlp1-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"mlp1-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        row_mask = cells[str(rank)]["row_mask"]
+        if (len(raw) != 4 * 512 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]
+                or not row_mask or row_mask != sorted(set(row_mask))
+                or any(type(index) is not int or not 0 <= index < 4 for index in row_mask)):
+            raise ValueError("shared gate-up staged rows failed their certificate")
+        payloads[name] = raw
+    for name, payload in payloads.items():
+        file = directory / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"attn-hc1-rank-1.raw"}:',
+         '"attn-hc1-rank-1.raw", "mlp1-reference.manifest", "mlp1-reference.seal", "mlp1-rank-0.raw", "mlp1-rank-1.raw"}:')
+    anchor = "def observe_target_verifier("
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_shared_gate_up(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    raw_manifest = (root / "mlp1-reference.manifest").read_bytes()
+    if (len(raw_manifest) > 8192
+            or hashlib.sha256(raw_manifest).hexdigest() != (root / "mlp1-reference.seal").read_text()):
+        raise ValueError("shared gate-up manifest failed authentication")
+    cell = json.loads(raw_manifest)[str(rank)]
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != cell["witness"] or stop - start != 4 or inputs.shape != (rows, 2048)
+            or weight.shape != (512, 2048) or output.shape != (rows, 512)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, output, weight))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(_dictionary_reference_step(step))]):
+        raise ValueError("shared gate-up changed the stock operands or witness")
+    raw = (root / f"mlp1-rank-{rank}.raw").read_bytes()
+    mask = cell["row_mask"]
+    if (len(raw) != 4 * 512 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]
+            or not mask or mask != sorted(set(mask))
+            or any(type(index) is not int or not 0 <= index < 4 for index in mask)):
+        raise ValueError("shared gate-up reference rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 512).to(output.device)
+    effective = output.clone()
+    for row in mask:
+        effective[start + row].copy_(exact[row])
+    preserved = [index for index in range(rows) if index - start not in mask]
+    if not torch.equal(effective[preserved], output[preserved]):
+        raise ValueError("shared gate-up intervention changed an unrelated row")
+    with (root / f"dictionary-mlp1-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, rows=rows,
+                       row_mask=mask, exact_sha256=cell["exact_sha256"],
+                       peers_exact=True, effective_sha256=digest(effective[start:stop])), stream)
+    return effective
+
+
+""" + anchor)
+    anchor = "                    observe_dictionary_mlp1_projection(kind, inputs[0], module.weight, projected)"
+    edit("target/qwen4-model.py", anchor, anchor + """
+                    if kind == "gate-up":
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_shared_gate_up
+
+                        effective = apply_dictionary_shared_gate_up(inputs[0], module.weight, projected)
+                        observe_target_layer("mlp1.gate-up.effective", effective)
+                        if effective is not projected:
+                            return (effective, *output[1:]) if isinstance(output, tuple) else effective""")
+elif sys.argv[3:] == ["--dictionary-mlp1-capture"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1."))',
+         'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))')
+    anchor = "def observe_target_verifier("
+    edit(path, anchor, """_DICTIONARY_MLP1_FRAMES = {}
+_DICTIONARY_MLP_PROJECTIONS = {"gate-up": (2048, 512), "down": (256, 2048), "gate": (2048, 1)}
+
+
+def observe_dictionary_mlp1_projection(kind, inputs, weight, output):
+    global _PROJECTION_REFERENCE_BYTES
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    width, columns = _DICTIONARY_MLP_PROJECTIONS[kind]
+    if (inputs.shape != (rows, width) or output.shape != (rows, columns)
+            or weight.shape != (columns, width) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise ValueError("unexpected C# block-one shared expert descriptor")
+    source, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (source, stock))
+    name = f"{kind}-{step:03}"
+    if (name in _DICTIONARY_MLP1_FRAMES
+            or _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2):
+        raise ValueError("C# shared expert capture exceeded scope")
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot])
+    _PROJECTION_REFERENCE_BYTES += size
+    _DICTIONARY_MLP1_FRAMES[name] = (record, source.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+""" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "dictionary-placement.manifest").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-mlp1", _DICTIONARY_MLP1_FRAMES,
+            {f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in _DICTIONARY_MLP_PROJECTIONS},
+        )
+""")
+    path = "target/qwen4-model.py"
+    anchor = '        if prefix.endswith(".layers.18.mlp"):'
+    edit(path, anchor, """        if prefix.endswith(".layers.1.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_dictionary_mlp1_projection, observe_target_layer,
+            )
+
+            def capture_router(_module, inputs, output):
+                observe_target_layer("mlp1.router_input", inputs[0])
+                observe_target_layer("mlp1.router_logits", output[0] if isinstance(output, tuple) else output)
+
+            def capture_shared(_module, _inputs, output):
+                observe_target_layer("mlp1.shared_output", output)
+
+            def capture_experts(_module, _inputs, kwargs, output):
+                observe_target_layer("mlp1.experts_input", kwargs["hidden_states"])
+                observe_target_layer("mlp1.experts_output", output)
+
+            def capture_projection(kind):
+                def observe(module, inputs, output):
+                    projected = output[0] if isinstance(output, tuple) else output
+                    observe_target_layer(f"mlp1.{kind}.input", inputs[0])
+                    observe_target_layer(f"mlp1.{kind}.output", projected)
+                    observe_dictionary_mlp1_projection(kind, inputs[0], module.weight, projected)
+                return observe
+
+            self.gate.register_forward_hook(capture_router)
+            self.experts.register_forward_hook(capture_experts, with_kwargs=True)
+            if self.shared_expert is not None:
+                self.shared_expert.register_forward_hook(capture_shared)
+                self.shared_expert.gate_up_proj.register_forward_hook(capture_projection("gate-up"))
+                self.shared_expert.down_proj.register_forward_hook(capture_projection("down"))
+                self.shared_expert.expert_gate.register_forward_hook(capture_projection("gate"))
+""" + anchor)
+    path = "target/moe_runner.py"
+    anchor = '        if self.layer_name.endswith(".layers.18.mlp.experts"):'
+    edit(path, anchor, """        if self.layer_name.endswith(".layers.1.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp1.routed_before_combine", fused_output)
+""" + anchor)
+    anchor = '                observe_target_layer("successor.layer3.moe.topk_weights", topk_weights)'
+    edit(path, anchor, anchor + """
+            if self.layer_name.endswith(".layers.1.mlp.experts"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer("mlp1.topk_ids", topk_ids)
+                observe_target_layer("mlp1.topk_weights", topk_weights)""")
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "attn-hc1-reference.json").read_bytes()

@@ -1201,3 +1201,31 @@ logits still differ. The accepted wire, repeated solo logits, sealed
 peer identities, and observer-off controls pass. The original
 endpoint passed health and streaming after restoration, and the
 lease was reacquired and released.
+
+The [block-one MLP trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-mlp1.json)
+held the exact attention correction and all predecessor controls.
+Router inputs, logits, and the routed output before combination
+match in both mixed placements. The shared expert's gate/up
+projection is the first unequal output with identical inputs.
+Solo has one unequal BF16 word at each of positions 48 and 49 on
+rank 0 and positions 46 and 49 on rank 1. Both mixed placements
+match the checkpoint-backed gate/up reference for all four rows.
+The shared down input, output, and shared expert result carry those
+differences. The combined output differs at positions 48 and 49.
+The shared gate remains exact. Top-k selections were outside the
+observed modular tap for this installed route. The routed aggregate
+itself was directly compared. The raw shared captures and checkpoint
+weights also certified the down and gate paths under their actual
+operands.
+
+The [live shared gate/up correction](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-mlp1-candidate.json)
+substituted only positions 48 and 49 on rank 0 and positions 46 and 49
+on rank 1. It preserved all other local and peer rows. In the two
+mixed placements, the shared down input and output, the shared
+expert result, the routed result, and the combined block-one exit
+all match solo. The first difference moves to block 2 at positions
+46, 48, and 49 on both ranks. The accepted wire, observer-off controls
+and solo repeat full logits remain exact. Mixed full raw logits
+remain unequal. The original experimental endpoint passed health
+and streaming after restoration, and the research lease was
+reacquired and released.
