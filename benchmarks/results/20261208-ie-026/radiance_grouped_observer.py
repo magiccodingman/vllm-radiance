@@ -166,7 +166,7 @@ def _successor_exit_limit(root):
     if not sweep.is_file():
         return 4
     scope = sweep.read_text().strip()
-    if scope not in ("", "5", "16"):
+    if scope not in ("", "5", "8", "16"):
         raise ValueError("unsupported successor exit sweep length")
     return int(scope) if scope else 40
 _STATE_ARENA = None
@@ -425,7 +425,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
     if successor_only:
-        if (root / "target-verifier-successor-layer4").is_file():
+        if (root / "target-verifier-successor-layer5").is_file():
+            layer_index = 5
+        elif (root / "target-verifier-successor-layer4").is_file():
             layer_index = 4
         else:
             layer_index = 2 if (root / "target-verifier-successor-layer2").is_file() else 0
@@ -1255,7 +1257,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 and (root / "target-verifier-successor-layer3-moe").is_file())
         shared3 = (site.startswith("successor.layer3.shared.")
                    and (root / "target-verifier-successor-shared3").is_file())
-        if (root / "target-verifier-successor-layer4").is_file():
+        if (root / "target-verifier-successor-layer5").is_file():
+            capture_site = exits or site.startswith(("layer5.", "gdn5.", "successor.layer5."))
+        elif (root / "target-verifier-successor-layer4").is_file():
             capture_site = exits or site.startswith(("layer4.", "gdn4.", "successor.layer4."))
         else:
             capture_site = exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp or moe3 or shared3
