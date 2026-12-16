@@ -27,10 +27,10 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
             "qkv", f"{prefix}.input", f"{prefix}.raw-qkv", f"{prefix}.effective-qkv",
         )
     if output_projection:
-        if layer != 12:
+        if layer not in (12, 14):
             raise ValueError("unsupported sealed GDN output intervention layer")
         kind, input_site, raw_site, effective_site = (
-            "out", "gdn12.normalized", "gdn12.out_local", "successor.layer12.out_effective",
+            "out", f"{prefix}.normalized", f"{prefix}.out_local", f"{site_prefix}.out_effective",
         )
     tracked = (f"{prefix}.", f"layer{layer}.", f"successor.layer{layer}.", "exit.", *adjacent_prefixes)
     ranks = {}
@@ -65,8 +65,8 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
                          *(f"exit.{index:02d}.block" for index in range(layer))):
                 if observed[0][site] != frozen[0][site]:
                     raise ValueError(f"intervention changed upstream site {site}")
-            if output_projection and observed[0]["successor.layer12.qkvz_effective"] != frozen[0][
-                "successor.layer12.qkvz_effective"
+            if output_projection and observed[0][f"{site_prefix}.qkvz_effective"] != frozen[0][
+                f"{site_prefix}.qkvz_effective"
             ]:
                 raise ValueError("output intervention changed the prior QKVZ correction")
             if is_gdn:
