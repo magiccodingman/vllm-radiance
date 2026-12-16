@@ -2019,3 +2019,27 @@ need separate causal controls. This run captures boundary
 fingerprints without authenticating packed projection operands
 or cache history. Observer-off and restored endpoint streaming
 passed and the experimental lease was independently released.
+
+The [block-eight operand and state panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-operands.json)
+authenticates both checkpoint QKVZ shards and identical focal
+activation operands at M4 and M8. Both mixed placements change
+one packed word on rank 0 and four on rank 1 relative to solo.
+The independent CPU certificate rounds 49,152 distinct BF16
+outputs across the two ranks. Canonical projection arithmetic
+differs from stock in both geometries. Native incoming
+convolution history and recurrent-state fingerprints also differ
+on both ranks, while accepted counts and repeat-solo controls
+match. These observations establish independent discrepancies.
+A compact native replay must still determine their causal effects.
+
+The first operand run hit the shared writer budget. A second
+run rejected the packed QKVZ geometry at the inherited per-frame
+size check. The passing run reused bounded synchronous capture,
+with exactly four 64 KiB tensor payloads per rank. It preserved
+the shared retained-capture budget. One resident panel captured
+projection operands and both incoming state families together.
+The panel took 32.98 s versus 33.60 s for the earlier passive
+boundary-only panel. Those single observations establish no
+timing advantage. Frozen raw logits, accepted wire, block-eight
+boundaries, observer-off output, endpoint restoration and
+lease release passed. Mixed strict raw-logit parity remains open.
