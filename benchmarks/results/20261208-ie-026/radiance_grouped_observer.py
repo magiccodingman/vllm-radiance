@@ -1212,8 +1212,10 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     root = Path(directory)
     if _SUCCESSOR_PACKET is not None:
-        if ((root / "target-verifier-successor-exits").is_file()
-                and site in _SUCCESSOR_EXIT_SITES):
+        exits = site in _SUCCESSOR_EXIT_SITES and (root / "target-verifier-successor-exits").is_file()
+        attention = (site in {"successor.layer0.attention_input", "successor.layer0.attention_result"}
+                     and (root / "target-verifier-successor-attention").is_file())
+        if exits or attention:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
