@@ -1,6 +1,7 @@
 """CPU checks for the opt-in resident observer transition."""
 
 import ast
+import hashlib
 import importlib.util
 import json
 import os
@@ -148,6 +149,25 @@ class ResidentPanelTest(unittest.TestCase):
                 module.observe_target_layer(site, None)
             self.assertEqual([call.args[0] for call in snapshot.call_args_list],
                              ["qsa7.raw-qkv", "successor.layer7.carried_block", "exit.07.block"])
+
+    def test_successor_qkv_certificates_isolate_layer_and_reject_stale_payload(self):
+        root = self.publish(1)
+        newer = root / "successor-qsa7-payloads"
+        newer.mkdir()
+        name = "qkv-rank-0-position-54.raw"
+        old_payload, new_payload = b"\x03" * 9216, b"\x07" * 9216
+        (root / name).write_bytes(old_payload)
+        (newer / name).write_bytes(new_payload)
+        read = self.workers[0]._read_successor_qsa_qkv_payload
+        old_hash = hashlib.sha256(old_payload).hexdigest()
+        new_hash = hashlib.sha256(new_payload).hexdigest()
+
+        self.assertEqual(read(root, 3, 0, 54, old_hash), old_payload)
+        self.assertEqual(read(root, 7, 0, 54, new_hash), new_payload)
+        (newer / name).write_bytes(old_payload)
+        with self.assertRaisesRegex(ValueError, "qsa7 QKV row payload failed authentication"):
+            read(root, 7, 0, 54, new_hash)
+        self.assertEqual(read(root, 3, 0, 54, old_hash), old_payload)
 
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace

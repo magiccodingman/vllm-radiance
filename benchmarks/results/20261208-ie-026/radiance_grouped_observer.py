@@ -2125,6 +2125,14 @@ def substitute_successor_qsa7_qkv(inputs, weight, output):
     )
 
 
+def _read_successor_qsa_qkv_payload(root, layer, rank, position, expected_sha256):
+    payload_root = root if layer == 3 else root / f"successor-qsa{layer}-payloads"
+    payload = (payload_root / f"qkv-rank-{rank}-position-{position}.raw").read_bytes()
+    if len(payload) != 9216 or hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError(f"qsa{layer} QKV row payload failed authentication")
+    return payload
+
+
 def _substitute_successor_qsa_qkv(inputs, weight, output, layer, frames, expected_positions):
     """Apply the common checkpoint reference only to the sealed divergent rows."""
     family = f"qsa{layer}"
@@ -2170,10 +2178,7 @@ def _substitute_successor_qsa_qkv(inputs, weight, output, layer, frames, expecte
         if (digest(inputs[index]) != row["input_sha256"]
                 or digest(output[index]) != row[f"{placement}_stock_sha256"]):
             raise ValueError(f"{family} QKV operand changed since certification")
-        payload_root = root if layer == 3 else root / f"successor-{family}-payloads"
-        payload = (payload_root / f"qkv-rank-{rank}-position-{position}.raw").read_bytes()
-        if len(payload) != 9216 or hashlib.sha256(payload).hexdigest() != row["canonical_sha256"]:
-            raise ValueError(f"{family} QKV row payload failed authentication")
+        payload = _read_successor_qsa_qkv_payload(root, layer, rank, position, row["canonical_sha256"])
         candidate[index].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
         if digest(candidate[index]) != row["canonical_sha256"]:
             raise ValueError(f"{family} QKV reference did not reach the target row")
