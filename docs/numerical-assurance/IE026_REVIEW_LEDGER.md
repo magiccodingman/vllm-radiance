@@ -7952,3 +7952,20 @@ choosing the next held-out scope. The separate step-22 QSA23
 operand rejection and the 192-entry observer limit remain
 unresolved for the broad bracket. Serving parity and generalization
 remain open.
+
+### Which API output did the corrected checkpoint-53 packet produce?
+
+The [emission join](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-head-emission-attribution.json)
+validates owner, four-row geometry and sampled token fingerprints
+against the retained position-indexed API response. In both corrected
+arms and on both ranks, checkpoint 53 scheduled query rows 52–55,
+rejected all three proposals and emitted a single token. Its only API
+emission candidate is position 52. The paired receipt already shows
+exact API score fields there. The earlier checkpoint-49 packet
+contributes positions 49–51. Therefore the first returned logprob
+difference at position 53 is outside the corrected packet's emitted
+output. This join does not identify the next producer because the
+diagnostic prefix ended at the corrected witness. Capture the next
+native verifier packet through sampler/output score materialization
+on identical history, with the verified prefix left intact. Do not
+carry checkpoint-53 projection operands forward into that packet.

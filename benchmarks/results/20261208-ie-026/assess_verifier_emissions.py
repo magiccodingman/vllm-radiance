@@ -9,7 +9,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def assess(panel):
+def assess(panel, *, prefix_arm=None):
     wire = read(panel / "on-positions.json")
     observer = panel / "observer"
     frames = []
@@ -52,8 +52,13 @@ def assess(panel):
                 name: verifier["hashes"][name] for name in ("hidden", "target_logits")
             },
         })
+    placements = {
+        None: ((1, 0, 2), (2, 0, 1), (2, 1, 1)),
+        "solo": ((1, 0, 1),),
+        "mixed": ((1, 0, 1), (2, 1, 1)),
+    }[prefix_arm]
     wanted = {(r, c, n, s): count for r in (0, 1) for c in (49, 53)
-              for n, s, count in ((1, 0, 2), (2, 0, 1), (2, 1, 1))}
+              for n, s, count in placements}
     if matches != wanted:
         raise ValueError("incomplete staged verifier packet matrix")
     return {"same_scheduled_input_by_checkpoint": {
@@ -64,8 +69,10 @@ def assess(panel):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
+    parser.add_argument("--prefix-arm", choices=("solo", "mixed"),
+                        help="validate an explicitly bounded resident prefix instead of the full matrix")
     args = parser.parse_args()
-    print(json.dumps(assess(args.panel), indent=2))
+    print(json.dumps(assess(args.panel, prefix_arm=args.prefix_arm), indent=2))
 
 
 if __name__ == "__main__":
