@@ -44,6 +44,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("block5", "qkvz"): ("layer5.attention_input", None, 2048, 6144),
         ("block5", "out"): ("gdn5.normalized", "gdn5.out_local", 2048, 2048),
         ("block6", "qkvz"): ("layer6.attention_input", None, 2048, 6144),
+        ("block8", "qkvz"): ("layer8.attention_input", None, 2048, 6144),
         ("block6", "out"): ("gdn6.normalized", "gdn6.out_local", 2048, 2048),
         ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 2048, 6144),
         ("gdn0", "out"): ("gdn0.projection_input", "gdn0.out_local", 2048, 2048),
