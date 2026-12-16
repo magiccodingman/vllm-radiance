@@ -1,0 +1,209 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -337,7 +337,9 @@
+     followup_layer26 = (root / "target-gdn26-operands").is_file()
+     followup_layer28 = (root / "target-gdn28-operands").is_file()
+     followup_layer29 = (root / "target-gdn30-checkpoint53-entry").is_file()
+-    if (root / "target-gdn34-qkvz-prepared").is_file():
++    if (root / "target-checkpoint53-gdn36-38").is_file():
++        layer_index = 36
++    elif (root / "target-gdn34-qkvz-prepared").is_file():
+         layer_index = 34
+     elif (root / "target-gdn33-qkvz-prepared").is_file():
+         layer_index = 33
+@@ -1128,7 +1130,8 @@
+         if (Path(directory) / "target-gdn30-checkpoint53-entry").is_file():
+             matched = [(index, entry) for index, entry in enumerate(_STATE_ENTRIES)
+                        if entry[0]["step"] == step and entry[0]["layer"] ==
+-                       (34 if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
++                       (36 if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
++                        else 34 if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
+                         else 33 if (Path(directory) / "target-gdn33-qkvz-prepared").is_file()
+                         else 32 if (Path(directory) / "target-checkpoint53-gdn-tail").is_file() else 30)]
+             if len(matched) != 1:
+@@ -1145,7 +1148,8 @@
+                 raise ValueError("layer-29 GDN entry identity or bounds failed")
+             history = history_tensor[..., start:end]
+             recurrent = _STATE_ARENA[1][ordinal, 0]
+-            entry_name = ("gdn34_entry" if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
++            entry_name = ("gdn36_entry" if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
++                          else "gdn34_entry" if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
+                           else "gdn33_entry" if (Path(directory) / "target-gdn33-qkvz-prepared").is_file()
+                           else "gdn32_entry" if (Path(directory) / "target-checkpoint53-gdn-tail").is_file()
+                           else "gdn30_entry")
+@@ -1185,6 +1189,21 @@
+                                   if key[0] in (35, 39) and key[1].startswith("step-"))
+                 if recorded != [(35, 'step-out'), (35, 'step-qkv'), (39, 'step-out'), (39, 'step-qkv')] or not set(('layer28.upstream.qsa35.input', 'layer28.upstream.qsa35.raw-qkv', 'layer28.upstream.qsa35.effective-qkv', 'layer28.upstream.qsa35.selected', 'layer28.upstream.qsa35.attention-result', 'layer28.upstream.qsa35.projection-input', 'layer28.upstream.qsa35.out_local', 'layer28.upstream.qsa35.out_reduced', 'layer28.upstream.qsa39.input', 'layer28.upstream.qsa39.raw-qkv', 'layer28.upstream.qsa39.effective-qkv', 'layer28.upstream.qsa39.selected', 'layer28.upstream.qsa39.attention-result', 'layer28.upstream.qsa39.projection-input', 'layer28.upstream.qsa39.out_local', 'layer28.upstream.qsa39.out_reduced')) <= payload["sites"].keys():
+                     raise ValueError("missing QSA tail stage hashes or authenticated operands")
++            if (Path(directory) / "target-checkpoint53-gdn36-38").is_file():
++                layers = (36, 37, 38)
++                required = {f"layer28.upstream.gdn{layer}.{op}" for layer in layers for op in
++                            ("qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced")}
++                required.update(f"layer28.upstream.frontier{layer}.{op}" for layer in layers for op in
++                                ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input"))
++                operands = {(key[0], key[1]) for key in _GDN_OPERANDS if key[0] in layers}
++                if not required <= payload["sites"].keys() or operands != {
++                    (layer, op) for layer in layers for op in ("step-qkvz", "step-out")
++                }:
++                    raise ValueError(
++                        f"incomplete checkpoint-53 GDN 36–38 observations "
++                        f"missing_stages={sorted(required - payload['sites'].keys())} "
++                        f"captured_operands={sorted(operands)}"
++                    )
+             drain_gdn_operands(Path(directory), immediate=True)
+         if (Path(directory) / "target-gdn30-prepared-canonical").is_file():
+             prepared = [(record, values) for record, values in _CHECKPOINT53_PROJECTION_ROWS
+@@ -1398,6 +1417,10 @@
+         if packet is None or packet["step"] != 7:
+             return
+         site = f"layer28.upstream.{site}"
++    if site.startswith(("gdn36.", "gdn37.", "gdn38.", "frontier36.", "frontier37.", "frontier38.")):
++        if packet is None or packet["step"] != 7 or not (root / "target-checkpoint53-gdn36-38").is_file():
++            return
++        site = f"layer28.upstream.{site}"
+     if site.startswith("shared31."):
+         if (not (root / "target-checkpoint53-shared31").is_file()
+                 or packet is None or packet["step"] != 7):
+@@ -2139,6 +2162,12 @@
+             return
+         selected = True
+         marker = "target-checkpoint53-gdn-tail"
++    if (family == "gdn" and layer in (36, 37, 38) and kind in ("qkvz", "out")
++            and directory and (Path(directory) / "target-checkpoint53-gdn36-38").is_file()):
++        if packet is None or packet["step"] != 7:
++            return
++        selected = True
++        marker = "target-checkpoint53-gdn36-38"
+     if (family == "qsa" and layer in (35, 39) and kind in ("qkv", "out")
+             and directory and (Path(directory) / "target-checkpoint53-qsa-tail").is_file()):
+         if packet is None or packet["step"] != 7:
+--- a/target/linear.py
++++ b/target/linear.py
+@@ -2159,7 +2159,7 @@
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
+ 
+                 capture_gdn_operands(30, input_parallel, self.weight, output_parallel, kind="out")
+-        for tail_layer in (32, 33, 34):
++        for tail_layer in (32, 33, 34, 36, 37, 38):
+             if self.prefix.endswith(f".layers.{tail_layer}.linear_attn.out_proj"):
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands, observe_target_layer
+ 
+@@ -2259,7 +2259,7 @@
+             observe_target_layer("gdn29.out_reduced", output)
+         if trace_gdn_30:
+             observe_target_layer("gdn30.out_reduced", output)
+-        for tail_layer in (32, 33, 34):
++        for tail_layer in (32, 33, 34, 36, 37, 38):
+             if self.prefix.endswith(f".layers.{tail_layer}.linear_attn.out_proj"):
+                 observe_target_layer(f"gdn{tail_layer}.out_reduced", output)
+         if trace_gdn_1:
+--- a/target/qwen4-model.py
++++ b/target/qwen4-model.py
+@@ -755,10 +755,10 @@
+             observe_target_layer("frontier32.residual", hidden_states)
+             observe_target_layer("frontier32.block", prev_block_output)
+             observe_target_layer("frontier32.injection", prev_injection)
+-        if self.layer_idx == 35:
+-            observe_target_layer("frontier35.residual", hidden_states)
+-            observe_target_layer("frontier35.block", prev_block_output)
+-            observe_target_layer("frontier35.injection", prev_injection)
++        if self.layer_idx in (35, 36, 37, 38):
++            observe_target_layer(f"frontier{self.layer_idx}.residual", hidden_states)
++            observe_target_layer(f"frontier{self.layer_idx}.block", prev_block_output)
++            observe_target_layer(f"frontier{self.layer_idx}.injection", prev_injection)
+         # Fuse a pending combine with this HC module's mix when possible.
+         if prev_block_output is not None and prev_injection is not None:
+             hidden_states, block_input, injection = attn_hc.combine_and_mix(
+@@ -837,8 +837,8 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import captures_layer31_boundary
+             if captures_layer31_boundary():
+                 observe_target_layer("layer31.attention_input", block_input)
+-        if self.layer_idx == 35:
+-            observe_target_layer("frontier35.attention_input", block_input)
++        if self.layer_idx in (35, 36, 37, 38):
++            observe_target_layer(f"frontier{self.layer_idx}.attention_input", block_input)
+         if self.layer_idx == 32:
+             observe_target_layer("frontier32.attention_input", block_input)
+             observe_target_layer("frontier31.attention_residual", hidden_states)
+@@ -915,8 +915,8 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import captures_layer31_boundary
+             if captures_layer31_boundary():
+                 observe_target_layer("layer31.attention_result", attn_out)
+-        if self.layer_idx == 35:
+-            observe_target_layer("frontier35.attention_return", attn_out)
++        if self.layer_idx in (35, 36, 37, 38):
++            observe_target_layer(f"frontier{self.layer_idx}.attention_return", attn_out)
+         if self.layer_idx == 32:
+             observe_target_layer("frontier32.attention_return", attn_out)
+             observe_target_layer("frontier31.attention_return", attn_out)
+@@ -988,8 +988,8 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import captures_layer31_boundary
+             if captures_layer31_boundary():
+                 observe_target_layer("layer31.mlp_input", block_input)
+-        if self.layer_idx == 35:
+-            observe_target_layer("frontier35.mlp_input", block_input)
++        if self.layer_idx in (35, 36, 37, 38):
++            observe_target_layer(f"frontier{self.layer_idx}.mlp_input", block_input)
+         if self.layer_idx == 32:
+             observe_target_layer("frontier32.mlp_input", block_input)
+             observe_target_layer("frontier31.mlp_residual", hidden_states)
+--- a/target/qwen_gdn_linear_attn.py
++++ b/target/qwen_gdn_linear_attn.py
+@@ -1508,7 +1508,7 @@
+         The RMSNormGated + quant sequence is eligible for fusion
+         by the compilation pass when fuse_norm_quant is enabled.
+         """
+-        if self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn')):
++        if self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.36.linear_attn', '.layers.37.linear_attn', '.layers.38.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn')):
+             from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+             site_prefix = "gdn4." if self.prefix.endswith(".layers.4.linear_attn") else "gdn."
+             if self.prefix.endswith(".layers.13.linear_attn"):
+@@ -1529,6 +1529,10 @@
+                 site_prefix = "gdn32."
+             if self.prefix.endswith(".layers.34.linear_attn"):
+                 site_prefix = "gdn34."
++            for layer in (36, 37, 38):
++                if self.prefix.endswith(f".layers.{layer}.linear_attn"):
++                    site_prefix = f"gdn{layer}."
++
+             if self.prefix.endswith(".layers.1.linear_attn"):
+                 site_prefix = "gdn1."
+             if self.prefix.endswith(".layers.5.linear_attn"):
+@@ -1582,7 +1586,7 @@
+             observe_target_layer("gdn13.normalized", core_attn_out)
+             core_attn_out = replay_gdn_norm(self.norm, norm_input, z, core_attn_out)
+             observe_target_layer("gdn13.normalized_replayed", core_attn_out)
+-        if self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn')):
++        if self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.36.linear_attn', '.layers.37.linear_attn', '.layers.38.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn')):
+             if not trace_norm:
+                 observe_target_layer(site_prefix + "normalized", core_attn_out)
+         output, _ = self.out_proj(core_attn_out.flatten(-2))
+@@ -1618,7 +1622,7 @@
+                     marker="target-gdn-four-replay",
+                 )
+                 observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)
+-            for tail_layer in (32, 33, 34):
++            for tail_layer in (32, 33, 34, 36, 37, 38):
+                 if self.prefix.endswith(f".layers.{tail_layer}.linear_attn"):
+                     from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
+ 
+@@ -2500,7 +2504,7 @@
+         a = a[:num_actual_tokens]
+ 
+         trace_pure_spec = (
+-            self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn'))
++            self.prefix.endswith(('.layers.2.linear_attn', '.layers.4.linear_attn', '.layers.13.linear_attn', '.layers.18.linear_attn', '.layers.26.linear_attn', '.layers.28.linear_attn', '.layers.29.linear_attn', '.layers.30.linear_attn', '.layers.32.linear_attn', '.layers.33.linear_attn', '.layers.34.linear_attn', '.layers.36.linear_attn', '.layers.37.linear_attn', '.layers.38.linear_attn', '.layers.1.linear_attn', '.layers.5.linear_attn', '.layers.6.linear_attn', '.layers.8.linear_attn', '.layers.10.linear_attn', '.layers.12.linear_attn', '.layers.14.linear_attn', '.layers.17.linear_attn', '.layers.20.linear_attn', '.layers.21.linear_attn', '.layers.22.linear_attn', '.layers.24.linear_attn', '.layers.25.linear_attn'))
+             and num_actual_tokens == mixed_qkv.shape[0]
+             and spec_sequence_masks is not None
+             and attn_metadata.num_prefills == attn_metadata.num_decodes == 0
+@@ -2526,6 +2530,10 @@
+                 site_prefix = "gdn32."
+             if self.prefix.endswith(".layers.34.linear_attn"):
+                 site_prefix = "gdn34."
++            for layer in (36, 37, 38):
++                if self.prefix.endswith(f".layers.{layer}.linear_attn"):
++                    site_prefix = f"gdn{layer}."
++
+             if self.prefix.endswith(".layers.1.linear_attn"):
+                 site_prefix = "gdn1."
+             if self.prefix.endswith(".layers.5.linear_attn"):
