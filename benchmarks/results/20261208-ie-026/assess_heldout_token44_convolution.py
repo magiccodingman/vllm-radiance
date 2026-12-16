@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -86,7 +87,7 @@ def read_projection(observer, rank, step, slot, rows):
     return meta, frame
 
 
-def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False, convolution_replay=False, projection_origin=False, projection_checkpoint=None):
+def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False, convolution_replay=False, projection_origin=False, projection_checkpoint=None, projection_plan=None):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -102,6 +103,8 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
         solo_history, solo_state = read_state(observer, rank, *placements[0][:2])
         solo_writer, solo_conv, solo_projection = None, None, None
         weight = None
+        canonical = None
+        projection_arms = []
         if projection_checkpoint is not None:
             weight = checkpoint_weight(projection_checkpoint, rank, 4)
             frozen = read(observer / "gdn4-qkv.manifest")[str(rank)]["weight_sha256"]
@@ -256,20 +259,36 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
                         torch.int16)).sum(dim=1).tolist(),
                     qkv_output_matches_conv_input=True,
                 )
-                if weight is not None and rows == 8:
+                if weight is not None:
                     from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 
+                    if any(projection["changed_input_words"]):
+                        raise ValueError("canonical comparison requires equal focal operands")
+                    oracle, _ = certify_tiled_fp64_bf16_projection(proj_frame, weight[:4096])
+                    if canonical is None:
+                        canonical = oracle
+                        if sha(canonical[0]) == sha(canonical[1]) or sha(proj_frame[0]) == sha(proj_frame[1]):
+                            raise ValueError("the token-44/45 negative control is degenerate")
+                    if sha(oracle) != sha(canonical):
+                        raise ValueError("certified full-width QKV differs on matched inputs")
+                    stock_qkv = conv_frame["input"]
+                    stock_words, exact_words = stock_qkv.view(torch.int16), oracle.view(torch.int16)
                     columns = [entry["column"] for entry in conv_evidence["affected_columns"]]
-                    if not columns or len(columns) > 16 or projection["changed_input_words"][0] != 0:
-                        raise ValueError("reference requires a bounded changed output and exact input")
-                    oracle, _ = certify_tiled_fp64_bf16_projection(proj_frame[:1], weight[columns])
-                    values = lambda tensor: tensor.contiguous().view(torch.uint16).flatten().tolist()
-                    projection["reference_token44"] = dict(
-                        columns=columns, checkpoint_weight_sha256=frozen,
-                        exact_bf16_words=values(oracle),
-                        solo_bf16_words=values(solo_conv[1]["input"][0, columns]),
-                        mixed_bf16_words=values(conv_frame["input"][0, columns]),
+                    projection["reference"] = dict(
+                        checkpoint_weight_sha256=frozen,
+                        qkv_sha256=sha(oracle),
+                        changed_words_by_token=(stock_words != exact_words).sum(dim=1).tolist(),
+                        changed_words_by_section={
+                            name: (stock_words[:, lo:hi] != exact_words[:, lo:hi]).sum(dim=1).tolist()
+                            for name, lo, hi in (("q", 0, 1024), ("k", 1024, 2048), ("v", 2048, 4096))
+                        },
+                        affected_columns=columns,
+                        exact_token44_bf16_words=oracle[0, columns].view(torch.uint16).tolist(),
+                        stock_token44_bf16_words=stock_qkv[0, columns].view(torch.uint16).tolist(),
+                        wrong_position_digest_rejected=sha(oracle.flip(0)) != sha(canonical),
                     )
+                    projection_arms.append(dict(step=writer, slot=slot, rows=rows,
+                                                input_sha256=sha(proj_frame), stock_qkv_sha256=sha(stock_qkv)))
             cases.append(dict(
                 **({"block4_projection_origin": projection} if projection is not None else {}),
                 **({"block4_convolution_replay": conv_replay} if conv_replay is not None else {}),
@@ -290,6 +309,16 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
                 frozen_block_zero_coordinates_exact=arm["frozen_block_zero_coordinates_exact"],
                 accepted_wire_exact=arm["accepted_wire_exact"], raw_logits_exact=arm["raw_logits_exact"],
             ))
+        if projection_plan is not None:
+            if canonical is None or len(projection_arms) != 4:
+                raise ValueError("projection plan requires four certified placement receipts")
+            plan = dict(rank=rank, positions=[44, 45], checkpoint_weight_sha256=frozen,
+                        canonical_sha256=sha(canonical), arms=projection_arms)
+            for suffix, payload in (("raw", canonical.contiguous().view(torch.uint8).numpy().tobytes()),
+                                    ("json", json.dumps(plan, sort_keys=True).encode())):
+                path = projection_plan / f"block4-canonical-rank{rank}.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(payload)
         results[rank] = cases
     return dict(ranks=results, producer=evidence, restored_stream=evidence["restored_stream"])
 
@@ -304,6 +333,7 @@ if __name__ == "__main__":
     parser.add_argument("--convolution-replay", action="store_true")
     parser.add_argument("--projection-origin", action="store_true")
     parser.add_argument("--projection-checkpoint", type=Path)
+    parser.add_argument("--projection-plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))

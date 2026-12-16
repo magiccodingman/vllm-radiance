@@ -1678,3 +1678,20 @@ descriptor-scoped canonical reference independently before
 propagating any replacement into combined serving validation.
 Actual GEMM dispatch and behavior beyond this witness remain
 unqualified.
+
+Full-width CPU certification covers all 4,096 QKV columns at
+each of tokens 44 and 45. Independently evaluating each of the
+four placement captures yields identical canonical bytes per
+rank. Rank-zero stock differs from that reference by [0, 0]
+words in solo and [1, 0] in mixed. Rank-one stock differs by
+[1, 1] in solo and [1, 0] in mixed. The second rank therefore
+has a remaining mixed discrepancy outside the causal V word.
+Swapping the two positions changes the certified digest. The
+[full-width receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-canonical.json)
+records Q, K and V counts individually and retains the earlier
+single-column controls. The private plan is bound to the two
+positions, both ranks, the four placement geometries, the
+activation hashes, and the original stock QKV hashes. It can
+drive a bounded combined intervention. This is reference
+certification for one authentic witness, with no candidate
+kernel, performance or serving-parity claim.
