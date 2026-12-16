@@ -34,7 +34,80 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if dictionary:
+if len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    raw = (plan / "gdn0-exact.raw").read_bytes()
+    manifest = (plan / "gdn0-exact.json").read_bytes()
+    if (len(raw) != 4 * 2048 * 2 or len(manifest) > 8192
+            or hashlib.sha256(raw).hexdigest() != json.loads(manifest)["exact_sha256"]):
+        raise ValueError("invalid independently generated GDN output archive")
+    for name, data in (("gdn0-exact.raw", raw), ("gdn0-exact.manifest", manifest),
+                       ("gdn0-exact.seal", hashlib.sha256(manifest).hexdigest().encode())):
+        file = directory / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn-entry-enabled"}:',
+         '"gdn-entry-enabled", "gdn0-exact.raw", "gdn0-exact.manifest", "gdn0-exact.seal"}:')
+    anchor = "def observe_target_verifier("
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_gdn_out(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None or packet["rank"] != 0:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rows = packet["step"], packet["real_rows"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    raw_manifest = (root / "gdn0-exact.manifest").read_bytes()
+    if len(raw_manifest) > 8192 or hashlib.sha256(raw_manifest).hexdigest() != (root / "gdn0-exact.seal").read_text():
+        raise ValueError("GDN causal manifest failed authentication")
+    plan = json.loads(raw_manifest)
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != plan["witness"] or plan["positions"] != [46, 49]
+            or inputs.shape != (rows, 2048) or output.shape != (rows, 2048)
+            or weight.shape != (2048, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, output, weight))
+            or digest(inputs[start:stop]) != plan["input_sha256"]
+            or digest(weight) != plan["weight_sha256"]
+            or digest(output[start:stop]) != plan["stock_by_step"][str(step)]):
+        raise ValueError("GDN causal operand, stock result, or witness changed")
+    raw = (root / "gdn0-exact.raw").read_bytes()
+    if len(raw) != 4 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != plan["exact_sha256"]:
+        raise ValueError("independent GDN rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 2048).to(output.device)
+    effective = output.clone()
+    effective[start].copy_(exact[0])
+    effective[start + 3].copy_(exact[3])
+    if (not torch.equal(effective[:start], output[:start])
+            or not torch.equal(effective[start + 1:start + 3], output[start + 1:start + 3])
+            or not torch.equal(effective[stop:], output[stop:])):
+        raise ValueError("GDN causal intervention changed an unrelated row")
+    record = dict(rank=0, step=step, slot=slot, rows=rows, positions=[46, 49],
+                  exact_sha256=plan["exact_sha256"], unchanged_rows_exact=True,
+                  effective_sha256=digest(effective[start:stop]))
+    with (root / f"dictionary-gdn-causal-step-{step:03}.json").open("x") as stream:
+        json.dump(record, stream)
+    return effective
+
+
+""" + anchor)
+    anchor = '                capture_dictionary_gdn_out(input_parallel, self.weight, output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn_out
+
+                output_parallel = apply_dictionary_gdn_out(input_parallel, self.weight, output_parallel)
+                observe_target_layer("gdn0.out_effective_local", output_parallel)""")
+elif dictionary:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "slots = {3: (0, 4), 6: (1, 8), 10: (0, 8)}",
          "slots = {1: (0, 4), 7: (0, 8), 11: (1, 8), 15: (0, 4)}")

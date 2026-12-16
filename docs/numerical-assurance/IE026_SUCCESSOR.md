@@ -1018,3 +1018,39 @@ descriptor-scoped intervention can substitute only rank 0 positions
 46 and 49, preserve rank 1 and all other rows, and test whether the
 block-zero exit clears under the original raw-logit gate. The
 experimental endpoint and exclusive lease were restored and verified.
+
+### Block-zero causal reproduction
+
+Generate the private projection plan with the output replay grader's
+`--plan` option from the restored, captured GDN output run. Stage the
+guarded intervention from that same run using `stage_heldout_head.py
+OLD NEW --stock-dictionary-gdn-apply PLAN`. Keep the plan in private
+scratch. Before acquiring the research lease, verify the staged
+`target/inputs.sha256` and call the existing resident runner's
+`preflight(NEW, 1)`. The worker reserves pre-existing observer JSON
+for captured evidence, so the staged reference uses a manifest
+filename. An altered reference byte is rejected at staging.
+
+The intervention verifies live token and seed HMACs from the captured
+device packet, proposal identity, weights, focal input and the original
+stock projection. It writes only positions 46 and 49 on rank 0 before
+the existing tensor-parallel reduction. The candidate grader compares
+every other local row and native state read against the sealed
+predecessor and evaluates the full raw-logit gate independently.
+
+The [live rank-0 causal run](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-gdn-candidate.json)
+made the reduced GDN output exact across both mixed placements and the
+repeat solo. Block zero is now exact at position 46. At position 49,
+the first remaining difference is the MLP HyperConnection down
+projection on both ranks, with matching combine, residual, and
+normalization inputs. The difference then reaches SiLU, up projection,
+MLP input, and the block-zero exit. The mixed full-logit gate remains
+unequal. Accepted tokens and counts, the observer-off wire, and the
+repeat solo full logits matched. The original experimental endpoint
+passed health and streaming after restoration, and the lease was
+reacquired and released.
+
+The first launch failed before its measured panel because the runner
+classified a staged JSON filename as stale evidence. After endpoint
+restoration, the manifest filename and explicit pre-lease preflight
+cleared that gate. The failed attempt changed no measured evidence.

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ from assess_verifier_successor_qsa3_reference import out_weight
 from replay_qsa3_qkv import digest
 
 
-def assess(root, stock, predecessor, frontier, gdn, checkpoint):
+def assess(root, stock, predecessor, frontier, gdn, checkpoint, *, plan=None):
     report = assess_gdn(root, stock, predecessor, frontier)
     historic = read(gdn)["block_zero_gdn"]
     if json.loads(json.dumps(report["block_zero_gdn"])) != historic:
@@ -49,6 +50,19 @@ def assess(root, stock, predecessor, frontier, gdn, checkpoint):
                 certified_words=exact.size, stock_vs_solo=np.count_nonzero(native != prior, axis=1).tolist(),
                 stock_vs_exact=np.count_nonzero(native != exact, axis=1).tolist(),
             )
+        if plan is not None and rank == 0:
+            plan.mkdir(mode=0o700)
+            manifest = dict(
+                weight_sha256=weight_sha, input_sha256=digest(reference["input"]),
+                exact_sha256=digest(exact_tensor),
+                stock_by_step={str(case["step"]): case["independent_projection"]["stock_sha256"] for case in cases},
+                witness=cases[0]["opening"], positions=[46, 49],
+            )
+            for name, data in (("gdn0-exact.raw", exact.tobytes()),
+                               ("gdn0-exact.json", json.dumps(manifest, sort_keys=True).encode())):
+                fd = os.open(plan / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(data)
         if any(case["projection_receipts"]["out_reduced"] != case["sites"]["projection_out"] for case in cases):
             raise ValueError("reduced projection does not match the traced GDN return")
     return report
@@ -58,6 +72,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "predecessor", "frontier", "gdn", "checkpoint"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier, args.gdn, args.checkpoint), indent=2))
+    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier, args.gdn, args.checkpoint, plan=args.plan), indent=2))
