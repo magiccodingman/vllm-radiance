@@ -54,20 +54,22 @@ def read(root, rank, kind, mixed, weight_hash):
     return tuple(data[key].view(torch.uint16).numpy() for key in ("input", "stock"))
 
 
-def assess(solo, mixed, model, plan):
+def assess(solo, mixed, model, plan, *, out_only=False):
     torch.set_num_threads(1)
     cells, payloads = [], {}
-    for kind, loader in (("qkv", checkpoint_qkv), ("out", out_weight)):
+    projections = (("out", out_weight),) if out_only else (("qkv", checkpoint_qkv), ("out", out_weight))
+    for kind, loader in projections:
         for rank in range(2):
             weight = loader(model, rank)
             weight_hash = digest(weight)
             x, stock_a = read(solo, rank, kind, False, weight_hash)
             y, stock_b = read(mixed, rank, kind, True, weight_hash)
             matching = [i for i in range(4) if np.array_equal(x[i], y[i])]
-            if (kind == "qkv" or rank == 0) and matching != list(range(4)):
+            if not out_only and (kind == "qkv" or rank == 0) and matching != list(range(4)):
                 raise ValueError("matched-input QSA witness did not reproduce")
-            tiles = list(certified_tiles(x[matching], weight.view(torch.uint16).numpy()))
-            exact = np.concatenate([value for _, value, _ in tiles])
+            tiles = (list(certified_tiles(x[matching], weight.view(torch.uint16).numpy()))
+                     if matching else [])
+            exact = np.concatenate([value for _, value, _ in tiles]) if tiles else np.empty((0, weight.shape[0]))
             evidence = []
             for row, target in zip(matching, exact, strict=True):
                 counts = dict(stock_solo_vs_mixed=int(np.count_nonzero(stock_a[row] != stock_b[row])),
@@ -101,5 +103,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--out-only", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only), indent=2))
