@@ -11,9 +11,9 @@ from assess_verifier_successor_mlp_causal import capture
 
 def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False):
     layer = reference["layer"]
-    if layer not in (3, 7, 9, 10, 12):
+    if layer not in (3, 7, 9, 10, 12, 13):
         raise ValueError("unsupported sealed packed projection intervention layer")
-    is_gdn = layer in (9, 10, 12)
+    is_gdn = layer in (9, 10, 12, 13)
     if is_gdn:
         family = prefix = f"gdn{layer}"
         site_prefix = prefix if layer == 9 else f"successor.layer{layer}"
