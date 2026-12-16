@@ -147,6 +147,11 @@ _PACKET_ARENA = None
 _PACKET_DRAINED = False
 _ACTIVE_PACKET = None
 _SUCCESSOR_PACKET = None
+_SUCCESSOR_LAYER2_MODEL_SITES = frozenset({
+    "input", "prior_block", "prior_injection", "after_ple", "pre_mix_block",
+    "pre_mix_injection", "attention_residual", "attention_input", "attention_injection",
+    "attention_result", "mlp_input", "mlp_injection", "mlp_residual", "mlp_result",
+})
 _SUCCESSOR_HC_SITES = frozenset(
     f"successor.layer0.{part}"
     for part in ("layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up")
@@ -406,7 +411,7 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
     if successor_only:
-        layer_index = 0
+        layer_index = 2 if (root / "target-verifier-successor-layer2").is_file() else 0
     if not layer.prefix.endswith(f".layers.{layer_index}.linear_attn"):
         return
     if not (root / "gdn-entry-enabled").is_file():
@@ -1223,7 +1228,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                            and (root / "target-verifier-successor-hc").is_file())
         mlp = (site.startswith("successor.layer0.mlp.")
                and (root / "target-verifier-successor-mlp").is_file())
-        if exits or attention or hyperconnection or mlp:
+        layer2 = ((root / "target-verifier-successor-layer2").is_file()
+                  and (site.startswith("gdn.") or site in _SUCCESSOR_LAYER2_MODEL_SITES))
+        if exits or attention or hyperconnection or mlp or layer2:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
