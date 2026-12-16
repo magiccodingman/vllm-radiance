@@ -744,3 +744,15 @@ logits still differ. The solo repeat, selected accepted-token records,
 observer-off wire and endpoint stream passed. The remaining position
 requires tracing the attention-to-MLP transition, including its
 HyperConnection inputs and outputs.
+
+The [block-8 MLP HyperConnection trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc8-independent.json)
+first differs at the packed down projection on position 45 in both
+peer placements and both ranks. The residual, attention result,
+injection input and normalized operands matched. The independent
+checkpoint reference matched solo exactly and differed from mixed by
+one packed BF16 word per rank. The injection output remained exact.
+SiLU and HC-up then received different inputs at position 45. HC-up
+matched across all other positions with identical inputs, though some
+of those stock results differ from independently rounded BF16. The
+trace reproduced the prior GDN8 candidate results, so a causal test
+can correct the scoped HC-down output with the other paths fixed.

@@ -39,11 +39,11 @@ def boundaries(observer, rank, step, slot):
     return sites
 
 
-def compare_projection(observer, rank, layouts, kind, weight):
-    identity, solo = capture(observer, rank, *layouts[0], digest(weight), family="gdn8", kind=kind)
+def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8"):
+    identity, solo = capture(observer, rank, *layouts[0], digest(weight), family=family, kind=kind)
     result = []
     for layout in layouts[1:]:
-        other_identity, mixed = capture(observer, rank, *layout, digest(weight), family="gdn8", kind=kind)
+        other_identity, mixed = capture(observer, rank, *layout, digest(weight), family=family, kind=kind)
         if other_identity != identity:
             raise ValueError("GDN comparator changed its authenticated verifier input")
         rows = []

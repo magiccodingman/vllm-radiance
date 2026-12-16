@@ -30,12 +30,14 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
                        map_location="cpu", weights_only=True)
     if set(frame) != {"input", "stock"}:
         raise ValueError("unexpected held-out projection fields")
-    input_site, stock_site, output_width = {
-        ("qsa7", "qkv"): ("qsa7.input", "qsa7.raw-qkv", 4608),
-        ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 6144),
-        ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048),
+    input_site, stock_site, input_width, output_width = {
+        ("qsa7", "qkv"): ("qsa7.input", "qsa7.raw-qkv", 2048, 4608),
+        ("gdn8", "qkvz"): ("gdn8.qkvz_input", "gdn8.qkvz_raw", 2048, 6144),
+        ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048, 2048),
+        ("hc8", "down"): ("mlp_hc8.norm", "mlp_hc8.down_packed", 8192, 272),
+        ("hc8", "up"): ("mlp_hc8.silu", "mlp_hc8.up", 256, 8192),
     }[family, kind]
-    for field, width, site in (("input", 2048, input_site), ("stock", output_width, stock_site)):
+    for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]
         fingers = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
         if (value.shape != (4, width) or value.dtype != torch.bfloat16
