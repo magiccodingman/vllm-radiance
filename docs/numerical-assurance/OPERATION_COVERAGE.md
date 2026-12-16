@@ -20,6 +20,21 @@ for exact geometries and rank coverage.
 | BF16 MoE router, shared-down and scalar gate | [Layer-one operands](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-operands.json), [independent replay](../../benchmarks/results/20261208-ie-026/a12-layer1-moe-projection-replay.json) | Compare each descriptor under identical focal operands and verify replicated or TP-sharded checkpoint weight identity. The router and shared-down can diverge independently while the scalar gate stays invariant. A router-score difference alone does not establish changed top-k selection, mixing weights, or TP placement. Compare those at native routing boundaries before attributing routed expert output drift. |
 | Device/host/NVMe KV and verifier | [Phase II backlog](../maintenance/QWEN4_PHASE_II_BACKLOG.md), [committed verifier history](../diagnostics/QWEN4_FORCED_HISTORY.md) | Validate state producer, state restore and downstream history separately. Broader memory placement qualification is paused. |
 
+## Choosing checkpoint-53 verifier screens
+
+| Family | What the focal evidence distinguishes | Held-out requirement |
+| --- | --- | --- |
+| Packed GDN input QKVZ | The [layer-32 factorial](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-joint-matrix.json) separates projection correction from state substitution. The [layers 32–34 census](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-34-family-frontier.json) provides same-packet operands at several sites. | Screen a new request and placement with the same checkpoint descriptor. Keep state substitutions separate so the effect of a projection change is identifiable. |
+| GDN convolution and recurrence | [Layer 32](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-state-only-pair.json) authenticates and replaces the captured history and recurrence differences without changing the measured focal native output. | Repeat state injection on an independently selected packet before generalizing. Retain written-slot checks and compare state producers, native outputs and consumers in order. |
+| QSA QKV and output projections | The [layer-35 paired receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-prefix-pair.json) establishes equal effective QKV and selector results with independent local output-projection differences. [Layer 39](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-39-projection-frontier.json) receives unequal operands on the measured path. | Use a held-out site only after establishing identical inputs. Certify the two projection descriptors independently before checking their joint downstream effect. |
+| Shared expert gate/up and down | [Layer 31](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-shared31-causal-pair.json) separates gate/up rounding from the downstream down-projection changes driven by its activation. | Repeat with authenticated routing and a new descriptor or packet before attributing a shared/expert-family cause. Preserve the rank-private and reduced observations. |
+
+A focal pass establishes causality at that packet. Full verifier
+qualification independently requires held-out peers and positions,
+raw scores, a complete bracket and serving-path checks. A later
+projection with unequal operands should first be recorded as a
+downstream boundary.
+
 ### Layer-four MoE reference on equal focal inputs
 
 The [native replay](../../benchmarks/results/20261208-ie-026/a12-layer4-moe-exact-reference.json)
