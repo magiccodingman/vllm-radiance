@@ -1528,7 +1528,7 @@ def substitute_successor_hc_packed(normalized, packed, weight):
             or any(t.dtype != torch.bfloat16 or t.device != packed.device
                    for t in (normalized, weight))):
         raise ValueError("successor HC intervention left the sealed descriptor")
-    receipt = (root / "successor-hc-reference.json").read_bytes()
+    receipt = (root / "successor-hc-reference.seal").read_bytes()
     if len(receipt) > 8192 or hashlib.sha256(receipt).hexdigest() != pin.read_text().strip():
         raise ValueError("successor HC reference receipt failed authentication")
     plan = json.loads(receipt)
