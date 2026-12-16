@@ -1974,6 +1974,67 @@ def capture_successor_qsa3(inputs, weight, output, *, kind):
                              activation.detach().clone(), stock.detach().clone(), weight.detach())
 
 
+def substitute_successor_qsa3_qkv(inputs, weight, output):
+    """Apply the common checkpoint reference only to the sealed divergent rows."""
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory:
+        return output
+    root = Path(directory)
+    seal = root / "target-verifier-successor-qsa3-qkv-intervention"
+    if not seal.is_file():
+        return output
+    import torch
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    if "qkv" not in _SUCCESSOR_QSA3_FRAMES:
+        raise ValueError("QSA3 intervention requires the original packed capture")
+    meta, _, _, loaded = _SUCCESSOR_QSA3_FRAMES["qkv"]
+    rank, step = packet["rank"], packet["step"]
+    start = meta["focal_start"]
+    placement = {(4, 0): "solo", (8, 4): "mixed"}.get((meta["rows"], start))
+    if (placement is None or rank not in (0, 1) or loaded.data_ptr() != weight.data_ptr()
+            or meta["rank"] != rank or meta["step"] != step
+            or _PACKET_ARENA[step, 1, start:start + 4].cpu().tolist() != [53, 54, 55, 56]):
+        raise ValueError("QSA3 QKV intervention lost its original placement")
+    receipt = (root / "successor-qsa3-reference.seal").read_bytes()
+    if len(receipt) > 16384 or hashlib.sha256(receipt).hexdigest() != seal.read_text().strip():
+        raise ValueError("QSA3 QKV plan receipt failed authentication")
+    plan = json.loads(receipt)
+    cell, = [c for c in plan["cells"] if c["kind"] == "qkv" and c["rank"] == rank]
+    if plan["layer"] != 3 or cell["weight_sha256"] != digest(weight):
+        raise ValueError("QSA3 QKV loaded weight differs from the checkpoint certificate")
+    rows = [r for r in cell["matched_input_evidence"] if r["stock_solo_vs_mixed"]]
+    positions = [r["position"] for r in rows]
+    if positions != ([54] if rank == 0 else [53, 54, 55]):
+        raise ValueError("QSA3 QKV plan changed the frozen row scope")
+    candidate = output.clone()
+    changed = set()
+    for row in rows:
+        position = row["position"]
+        index = start + position - 53
+        if (digest(inputs[index]) != row["input_sha256"]
+                or digest(output[index]) != row[f"{placement}_stock_sha256"]):
+            raise ValueError("QSA3 QKV operand changed since certification")
+        payload = (root / f"qkv-rank-{rank}-position-{position}.raw").read_bytes()
+        if len(payload) != 9216 or hashlib.sha256(payload).hexdigest() != row["canonical_sha256"]:
+            raise ValueError("QSA3 QKV row payload failed authentication")
+        candidate[index].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
+        if digest(candidate[index]) != row["canonical_sha256"]:
+            raise ValueError("QSA3 QKV reference did not reach the target row")
+        changed.add(index)
+    for index in range(len(output)):
+        if index not in changed and not torch.equal(candidate[index], output[index]):
+            raise ValueError("QSA3 QKV intervention changed another row")
+    with (root / f"successor-qsa3-qkv-intervention-rank-{rank}.json").open("x") as stream:
+        json.dump({"rank": rank, "step": step, "placement": placement, "positions": positions,
+                   "canonical_sha256": [r["canonical_sha256"] for r in rows],
+                   "other_rows_exact": True}, stream)
+    return candidate
+
+
 def _drain_successor_qsa3(root):
     if not (root / "target-verifier-successor-qsa3-packed").is_file():
         return

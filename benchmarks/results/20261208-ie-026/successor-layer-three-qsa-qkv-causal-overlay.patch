@@ -1,0 +1,12 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -868,6 +868,9 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa3
+ 
+             capture_successor_qsa3(hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
++            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_qsa3_qkv
++
++            qkv = substitute_successor_qsa3_qkv(hidden_states, self.qkv_proj.weight, qkv)
+         for tail_layer in (35, 39):
+             if f".layers.{tail_layer}." in self.layer_name and self.qkv_proj.bias is None:
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa_operands
