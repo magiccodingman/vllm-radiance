@@ -1255,9 +1255,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 and (root / "target-verifier-successor-layer3-moe").is_file())
         shared3 = (site.startswith("successor.layer3.shared.")
                    and (root / "target-verifier-successor-shared3").is_file())
-        layer4 = ((root / "target-verifier-successor-layer4").is_file()
-                  and site.startswith(("layer4.", "gdn4.", "successor.layer4.")))
-        if exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp or moe3 or shared3 or layer4:
+        if (root / "target-verifier-successor-layer4").is_file():
+            capture_site = exits or site.startswith(("layer4.", "gdn4.", "successor.layer4."))
+        else:
+            capture_site = exits or attention or hyperconnection or mlp or layer2 or layer3 or layer3_mlp or moe3 or shared3
+        if capture_site:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)

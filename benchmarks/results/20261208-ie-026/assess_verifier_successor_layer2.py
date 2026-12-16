@@ -8,14 +8,14 @@ from assess_verifier_successor_hc_causal import compare, read
 from assess_verifier_successor_mlp_causal import capture
 
 
-def state(root, rank, step):
+def state(root, rank, step, *, layer=2):
     observer = root / "panel-3/observer"
     packet = read(observer, f"packet-rank-{rank}-step-{step:03}.json")
     record = read(observer, f"gdn-rank-{rank}-step-{step:03}.json")
-    if (record["layer"] != 2 or record["step"] != step or record["rank"] != rank
+    if (record["layer"] != layer or record["step"] != step or record["rank"] != rank
             or record["owner_slots"] != [packet["successor_slot"]]
             or record["query_starts"] != packet["query_starts"] or len(record["states"]) != 1):
-        raise ValueError("native GDN entry lost the layer-two successor geometry")
+        raise ValueError(f"native GDN entry lost the layer-{layer} successor geometry")
     return record["states"][0]
 
 
