@@ -1,0 +1,103 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -1312,6 +1312,11 @@
+             payload["gdn38_prepared"] = {
+                 "receipt": prepared[0][0], "input_stock_reference_and_peer_exact": True,
+             }
++        if (Path(directory) / "target-checkpoint53-final-head").is_file():
++            expected = {"final.residual_in", "final.block_in", "final.injection_in", "final.multistream",
++                        "final.sample", "lm-head.hidden", "lm-head.local"}
++            if not expected <= payload["sites"].keys():
++                raise ValueError(f"missing final/head observations: {sorted(expected - payload['sites'].keys())}")
+         marker = Path(directory) / f"qsa27-immediate-rank-{packet['rank']}.json"
+         with marker.open("x") as stream:
+             print(json.dumps(payload, sort_keys=True), file=stream)
+@@ -1362,9 +1367,14 @@
+     """Scope the installed processor tap to the target model call."""
+     packet = _ACTIVE_PACKET
+     directory = _observer_directory()
+-    if (packet is None or not directory
+-            or not (Path(directory) / "target-lm-head-frontier").is_file()
+-            or 49 not in packet["computed_tokens_host"]):
++    if packet is None or not directory:
++        return processor(head, hidden)
++    root = Path(directory)
++    if (root / "target-checkpoint53-final-head").is_file():
++        enabled = packet["step"] == 7 and 53 in packet["computed_tokens_host"]
++    else:
++        enabled = (root / "target-lm-head-frontier").is_file() and 49 in packet["computed_tokens_host"]
++    if not enabled:
+         return processor(head, hidden)
+     if (packet["query_starts"] != packet["logit_offsets"]
+             or hidden.ndim != 2 or hidden.shape[0] != packet["real_rows"]):
+@@ -1381,7 +1391,7 @@
+     if not _TARGET_LM_HEAD.get():
+         return logits
+     directory = Path(_observer_directory())
+-    if (directory / "target-lm-head-operands").is_file():
++    if (directory / "target-lm-head-operands").is_file() or (directory / "target-checkpoint53-final-head").is_file():
+         if weight.ndim != 2 or weight.shape != (logits.shape[1], hidden.shape[1]) or weight.dtype != hidden.dtype:
+             raise ValueError("unexpected vocabulary projection weight descriptor")
+         if _LM_HEAD_WEIGHT is not None and _LM_HEAD_WEIGHT.data_ptr() != weight.data_ptr():
+@@ -1461,6 +1471,13 @@
+         if packet is None or packet["step"] != 7 or not (root / "target-checkpoint53-gdn36-38").is_file():
+             return
+         site = f"layer28.upstream.{site}"
++    final53 = (
++        site.startswith(("final.", "lm-head."))
++        and packet is not None and packet["step"] == 7
++        and (root / "target-checkpoint53-final-head").is_file()
++    )
++    if (root / "target-checkpoint53-final-head").is_file() and site.startswith(("final.", "lm-head.")) and not final53:
++        return
+     if site.startswith("shared31."):
+         if (not (root / "target-checkpoint53-shared31").is_file()
+                 or packet is None or packet["step"] != 7):
+@@ -1484,7 +1501,7 @@
+         if not (root / "target-layer27-hc-boundary").is_file():
+             return
+         site = f"layer28.upstream.{site}"
+-    layer28_site = site.startswith(("layer28.", "gdn28."))
++    layer28_site = final53 or site.startswith(("layer28.", "gdn28."))
+     layer28_enabled = (root / "target-layer28-causal-boundary").is_file()
+     if layer28_site and not layer28_enabled:
+         return
+@@ -1565,7 +1582,7 @@
+         return
+     if not qsa15 and site.startswith(("layer15.", "qsa15.", "mlp15.")):
+         return
+-    if late_exit_sweep and not (
++    if late_exit_sweep and not final53 and not (
+         (site.startswith("exit.") and site.endswith(".block")) or (gdn18 and gdn18_site) or (qsa19 and qsa19_site) or (gdn20 and gdn20_site) or layer21_site or layer22_site or layer23_site or layer24_site or layer25_site or (layer26_enabled and layer26_site) or (layer28_enabled and layer28_site)
+     ):
+         return
+@@ -1653,7 +1670,7 @@
+                 site.startswith(("gdn8.", "layer8.", "exit.08."))
+                 or site in {"exit.06.block", "exit.07.block", "exit.09.block", "exit.10.block"}
+             )
+-            if not (early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
++            if not (final53 or early_sites or gdn_sites or layer2_sites or layer3_sites or layer5_sites
+                     or layer5_tail or layer6_sites or layer7_sites or layer8_sites or late_exit
+                     or (layer10_boundaries and site.startswith("layer10."))
+                     or (gdn10_operands and site.startswith("gdn10."))
+@@ -1822,7 +1839,8 @@
+     for record, values in _TARGET_LAYER_FRAMES.values():
+         if "lm-head.hidden" in values:
+             frame = {name: values[f"lm-head.{name}"].cpu() for name in ("hidden", "local")}
+-            with (root / f"lm-head-rank-{record['rank']}-step-{record['step']:03}.pt").open("xb") as f:
++            with open(root / f"lm-head-rank-{record['rank']}-step-{record['step']:03}.pt",
++                      "xb", opener=_open_private_capture) as f:
+                 torch.save(frame, f)
+         record["sites"] = {
+             name: [hashlib.sha256(row.contiguous().view(torch.uint8).numpy()).hexdigest()
+@@ -3159,7 +3177,9 @@
+ 
+ def captures_final_mixer_boundary():
+     directory = _observer_directory()
+-    return bool(directory and (Path(directory) / "target-final-mixer-frontier").is_file())
++    return bool(directory and any((Path(directory) / marker).is_file() for marker in (
++        "target-final-mixer-frontier", "target-checkpoint53-final-head",
++    )))
+ 
+ 
+ def captures_decoder_exit(layer):
