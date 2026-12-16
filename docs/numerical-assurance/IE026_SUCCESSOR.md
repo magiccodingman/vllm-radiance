@@ -936,3 +936,33 @@ consumed slices. It retains the full backing-tensor mismatch as evidence.
 This is one natural held-out request and one authenticated verifier
 packet. Sampling-distribution, general serving performance, and
 production qualification remain open.
+
+## Second natural verifier witness
+
+The [stock C# dictionary trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-stock.json)
+uses positions 46–49. At positions 44–47 the first solo and mixed
+packets have different input-token HMACs despite matching proposal,
+position and seed HMACs. Positions 46–49 preserve the focal tokens,
+proposal and seed across two genuine eight-row placements and two
+solo observations. Both ranks mix exactly the same peers as in the
+frozen stock bracket. The observer preserved that bracket's output
+and the experimental endpoint passed restoration.
+
+Both mixed placements first differ at block 0 on positions 46 and 49.
+All 40 recorded exits and the gathered raw logits then differ.
+The accepted wire agrees, and the solo repeat is exact at all exits
+and full raw logits. This second natural request has its own upstream
+frontier. The earlier event-processing intervention was admitted only
+on its original witness and supplies no qualification for these rows.
+
+A December 16 topical review identified an open Qwen3.6 DFlash2 report
+that distinguishes state routing and recomputation from geometry-dependent
+arithmetic on its CUDA configuration. Its matched probe design is
+relevant to the pending state-history comparison. The ROCm MI350X
+batched-GEMM report is a geometry control lead on a different GPU and
+operator. AITER's deterministic unified-attention decode option targets
+its own attention kernel. None has demonstrated coverage of the current
+gfx1201 block-zero witness or the BF16 vocabulary projection.
+[vLLM #62851](https://github.com/vllm-project/vllm/issues/62851)
+· [PyTorch #192420](https://github.com/pytorch/pytorch/issues/192420)
+· [AITER #6876](https://github.com/ROCm/aiter/pull/6876)

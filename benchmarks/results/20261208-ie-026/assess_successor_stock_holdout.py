@@ -6,6 +6,11 @@ from pathlib import Path
 
 
 TASKS = ("csharp-dictionary", "idempotent-event")
+BLOCK_ZERO_SITES = (
+    "layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up",
+    "attention_input", "attention_result", "mlp.attention_injection",
+    "mlp.residual_in", "mlp.input", "mlp.residual_out", "mlp.injection",
+)
 
 
 def read(path):
@@ -83,7 +88,7 @@ def assess(root):
                 stock_comparisons=reports["on"]["comparisons"])
 
 
-def trace(root, stock):
+def trace(root, stock, *, dictionary=False, frontier=None):
     report = assess(root)
     baseline = assess(stock)
     for key in ("packets_per_rank", "paired_packets", "first_verifier_rows", "stock_comparisons"):
@@ -97,7 +102,11 @@ def trace(root, stock):
     observer = root / "panel-1/observer"
     result = {}
     for rank in (0, 1):
-        layouts = ((3, 0, 4), (6, 1, 8), (10, 0, 8))
+        if dictionary:
+            layouts, first_position = ((1, 0, 4), (7, 0, 8), (11, 1, 8), (15, 0, 4)), 46
+        else:
+            layouts, first_position = ((3, 0, 4), (6, 1, 8), (10, 0, 8)), 45
+        positions = list(range(first_position, first_position + 4))
         exits, verifiers, witnesses = [], [], []
         for step, slot, rows in layouts:
             packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
@@ -107,7 +116,7 @@ def trace(root, stock):
             actual = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             if (any(actual[k] != v for k, v in expected.items())
                     or actual["owner"] != packet["owners"][slot]
-                    or current["positions"] != [45, 46, 47, 48]
+                    or current["positions"] != positions
                     or packet["real_rows"] != rows):
                 raise ValueError("held-out verifier receipt lost focal geometry")
             verifiers.append(actual)
@@ -120,12 +129,12 @@ def trace(root, stock):
                     raise ValueError(f"invalid held-out decoder exit receipt at {site}")
                 sites.append(item["sha256"])
             exits.append(sites)
-        if witnesses[0] != witnesses[1] or witnesses[0] != witnesses[2]:
+        if any(witness != witnesses[0] for witness in witnesses[1:]):
             raise ValueError("the focused verifier packets have different inputs")
         comparisons = []
-        for index in (1, 2):
+        for index in range(1, len(layouts)):
             differences = {
-                layer: [45 + row for row, (a, b) in enumerate(zip(left, right, strict=True))
+                layer: [first_position + row for row, (a, b) in enumerate(zip(left, right, strict=True))
                         if a != b]
                 for layer, (left, right) in enumerate(zip(exits[0], exits[index], strict=True))
                 if left != right
@@ -137,8 +146,41 @@ def trace(root, stock):
                                     == verifiers[index]["hashes"]["hidden"],
                                     sampled_ids_exact=verifiers[0]["hashes"]["sampled_ids"]
                                     == verifiers[index]["hashes"]["sampled_ids"]))
+        if dictionary:
+            for index, comparison in enumerate(comparisons, 1):
+                comparison.update(
+                    step=layouts[index][0],
+                    rows=layouts[index][2],
+                    accepted_wire_exact=all(verifiers[index][key] == verifiers[0][key]
+                                           for key in ("accepted_wire_hmac", "sampled_count", "rejected_count")),
+                )
+        if frontier is not None:
+            controls = []
+            for step, slot, _ in layouts:
+                values = {}
+                for name in BLOCK_ZERO_SITES:
+                    site = f"successor.layer0.{name}"
+                    item = read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json")
+                    hashes = item["sha256"]
+                    if len(hashes) != 4 or item != dict(rank=rank, step=step, slot=slot, site=site, sha256=hashes):
+                        raise ValueError(f"invalid block-zero receipt for {site}")
+                    values[name] = hashes
+                controls.append(values)
+            for comparison, values in zip(comparisons, controls[1:], strict=True):
+                comparison["block_zero_boundary_differences"] = [
+                    dict(site=name, positions=[first_position + i for i, (left, right) in enumerate(
+                        zip(controls[0][name], values[name], strict=True)) if left != right])
+                    for name in BLOCK_ZERO_SITES if controls[0][name] != values[name]
+                ]
         result[rank] = comparisons
-    report["focused_event_trace"] = result
+    report["focused_dictionary_trace" if dictionary else "focused_event_trace"] = result
+    if frontier is not None:
+        baseline = read(frontier)["focused_dictionary_trace"]
+        for rank, cases in result.items():
+            unchanged = [{key: value for key, value in cell.items()
+                          if key != "block_zero_boundary_differences"} for cell in cases]
+            if unchanged != baseline[str(rank)]:
+                raise ValueError("the added frontier observer changed the established stock trace")
     return report
 
 
@@ -146,6 +188,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--stock", type=Path)
+    parser.add_argument("--dictionary", action="store_true")
+    parser.add_argument("--frontier-baseline", type=Path)
     args = parser.parse_args()
-    report = trace(args.root, args.stock) if args.stock else assess(args.root)
+    if args.dictionary and not args.stock:
+        parser.error("--dictionary requires --stock")
+    if args.frontier_baseline and not args.dictionary:
+        parser.error("--frontier-baseline requires --dictionary")
+    report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline)
+              if args.stock else assess(args.root))
     print(json.dumps(report, indent=2))

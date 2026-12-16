@@ -2015,3 +2015,25 @@ certifies every word on both shards and exposes the stock M4/M8
 difference on identical inputs. Retain the bounded tiled implementation
 as an arithmetic and causal comparator. The operation evidence
 establishes no speedup over stock and provides no end-to-end TPS result.
+
+### Diagnostic wall-time cross-check
+
+The ai-deploy resident brackets recorded the following wall times in
+`panel-timing.jsonl`. These are full synthetic probe waves. Each
+observation uses its own resident session and includes request
+orchestration and observer work. The observer-on wave cannot isolate
+kernel cost from observation, host transfers, or intervened histories.
+
+| Scratch run | Observer off before | Observer on | Observer off after |
+| --- | ---: | ---: | ---: |
+| `ie026-a12-heldout-stock.cdOIx4jD` | 9.929 s | 9.928 s | 9.898 s |
+| `ie026-a12-heldout-shared-tail.blzMGeZo` | 10.430 s | 14.035 s | 10.481 s |
+| `ie026-a12-heldout-vocab-passive.0hCJVU3n` | 10.381 s | 14.435 s | 10.331 s |
+| `ie026-a12-heldout-vocab-live.bXFwslSN` | 10.380 s | 14.487 s | 10.286 s |
+
+The passive and live head waves differ by 52 ms. Their observer-off
+controls also move between sessions, and the live intervention can
+change downstream packet timing. This bracket gives no reliable
+estimate of serving overhead. A matched resident comparison needs
+the same prepared paths in both arms, separate stock and candidate
+events, matched generated tokens, and tracing outside timed waves.

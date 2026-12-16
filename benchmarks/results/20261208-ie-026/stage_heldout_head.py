@@ -6,7 +6,8 @@ import shutil
 import sys
 
 old, new = map(Path, sys.argv[1:3])
-certificate = Path(sys.argv[3]) if len(sys.argv) == 4 else None
+dictionary = len(sys.argv) == 4 and sys.argv[3] in {"--stock-dictionary", "--stock-dictionary-frontier"}
+certificate = Path(sys.argv[3]) if len(sys.argv) == 4 and not dictionary else None
 owner = new.stat().st_uid, new.stat().st_gid
 records = []
 for line in (old / "target/inputs.sha256").read_text().splitlines():
@@ -31,7 +32,18 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if certificate is None:
+if dictionary:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "slots = {3: (0, 4), 6: (1, 8), 10: (0, 8)}",
+         "slots = {1: (0, 4), 7: (0, 8), 11: (1, 8), 15: (0, 4)}")
+    edit(path, "!= [45, 46, 47, 48]", "!= [46, 47, 48, 49]")
+    edit(path, '_ACTIVE_PACKET["step"] in (3, 6, 10)',
+         '_ACTIVE_PACKET["step"] in (1, 7, 11, 15)')
+    if sys.argv[3] == "--stock-dictionary-frontier":
+        edit(path, 'slot is not None and site.endswith(".block") and site.startswith("exit.")',
+             'slot is not None and ((site.endswith(".block") and site.startswith("exit."))'
+             ' or site.startswith("successor.layer0."))')
+elif certificate is None:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def captures_final_mixer_boundary():\n    directory = _observer_directory()"
     edit(path, anchor, anchor + """
