@@ -7,7 +7,8 @@ import os
 LAYER_GROUPS = (range(9, 17), range(17, 28), range(28, 40))
 LAYERS = tuple(layer for group in LAYER_GROUPS for layer in group)
 QSA_LAYERS = (11, 15, 19, 23, 27, 31, 35, 39)
-WIDTHS = {"qkvz": 6144, "qkv": 4608, "out": 2048}
+SHARED_LAYERS = range(22, 40)
+WIDTHS = {"qkvz": 6144, "qkv": 4608, "out": 2048, "shared-gate-up": 512}
 MAX_WORKSPACE = 64 * 1024**2
 
 
@@ -18,7 +19,11 @@ def apply(root, packet, slot, layer, kind, inputs, weight, stock, hashes):
     from successor_gdn_staged_holdout import digest
 
     expected_input = "qkv" if layer in QSA_LAYERS else "qkvz"
-    if layer not in LAYERS or kind not in (expected_input, "out"):
+    if kind == "shared-gate-up":
+        admitted = layer in SHARED_LAYERS
+    else:
+        admitted = layer in LAYERS and kind in (expected_input, "out")
+    if not admitted:
         raise ValueError("projection outside the held-out family panel")
     rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
     start, stop = packet["query_starts"][slot:slot + 2]

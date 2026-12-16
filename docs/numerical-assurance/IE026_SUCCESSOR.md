@@ -877,3 +877,16 @@ HyperConnection boundaries matched. The repeated descriptor across
 blocks 20–22 and the frozen block-37 witness support testing a grouped
 shared gate/up candidate with per-site independent evidence and a
 strict raw-logit gate. Endpoint restoration and lease checks passed.
+
+The [grouped shared gate/up sweep](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-shared-tail-candidate.json)
+extended exact staged execution across blocks 22–39. Independent
+checkpoint-backed certificates covered 8,028,160 BF16 output words across
+the combined 80-site projection sweep, both ranks, and four placements.
+Stock drifted on identical inputs at six tested shared gate/up sites
+(blocks 22, 25, 26, 31, 32, and 38). The two natural eight-row mixed
+placements now match solo at every recorded decoder block exit. Both
+still differ in full raw target logits. The repeat solo logits and all
+accepted wire records match. The observer-off control, restored
+experimental stream, and released lease were verified. The next
+discriminator compares final normalization and vocabulary-head operands
+before applying the existing staged vocabulary reference to this witness.
