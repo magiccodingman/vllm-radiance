@@ -19,7 +19,10 @@ BLOCK_BOUNDARIES = (
     "exit.01.block", "layer2.input", "layer2.attention_input", "gdn.qkv", "gdn.z",
     "gdn.a", "gdn.b", "gdn.conv", "gdn.recurrent", "gdn.normalized", "gdn.out_local",
     "gdn.out_reduced", "layer2.attention_result", "exit.02.block", "layer3.input",
-    "layer3.attention_input", "layer3.attention_result", "exit.03.block",
+    "attn_hc3.norm", "attn_hc3.down_packed", "layer3.attention_input",
+    "qsa.input", "qsa.raw-qkv", "qsa.effective-qkv", "qsa.main-query", "qsa.selected",
+    "qsa.attention-result", "qsa.local-projection-input", "qsa.out_local", "qsa.out_replayed",
+    "qsa.out_reduced", "layer3.attention_result", "exit.03.block",
     "layer4.input", "layer4.attention_input", "gdn4.conv", "gdn4.recurrent", "exit.04.block",
 )
 
@@ -103,7 +106,25 @@ def grade_block2_reference(observer, placements, checkpoint, results):
         )
 
 
-def assess(root, control, checkpoint=None):
+def verify_split_application(observer, placements):
+    plan = read(observer / "gdn2-split-reference.manifest")
+    for step, slot, rows in placements:
+        history = observer / f"dictionary-gdn2-history-apply-step-{step:03}.json"
+        if rows == 8:
+            receipt = read(history)
+            if receipt != dict(step=step, slot=slot, stock_shadow_exact=True, peer_exact=True,
+                               history_words=len(plan["history"]),
+                               effective=fingerprint(observer, 0, step, slot, "gdn.conv")):
+                raise ValueError("combined split did not apply the authenticated convolution history")
+        elif history.exists():
+            raise ValueError("combined split changed the solo convolution")
+        out = read(observer / f"dictionary-gdn2-out-apply-step-{step:03}.json")
+        if out != dict(step=step, slot=slot, rows=rows, peers_exact=True,
+                       exact_sha256=plan["out"]["exact_sha256"]):
+            raise ValueError("combined split did not apply the authenticated output reference")
+
+
+def assess(root, control, checkpoint=None, split_applied=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -145,9 +166,11 @@ def assess(root, control, checkpoint=None):
                 accepted_wire_changed_from_frozen=raw["accepted_wire_hmac"] != original["accepted_wire_hmac"],
             ))
         results[rank] = reports
+    if split_applied:
+        verify_split_application(observer, placements)
     if checkpoint is not None:
         grade_block2_reference(observer, placements, checkpoint, results)
-    return dict(ranks=results, observer_off_positions_exact=evidence["observer_off_positions_exact"],
+    return dict(ranks=results, block2_split_authenticated=split_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
 
@@ -156,5 +179,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("control", type=Path)
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--split-applied", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

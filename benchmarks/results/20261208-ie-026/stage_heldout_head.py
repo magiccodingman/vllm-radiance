@@ -134,6 +134,17 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-canonical-with-block-two-split"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    for name in ("apply_dictionary_gdn2_history", "apply_dictionary_gdn2_out"):
+        start = source.index(f"def {name}(")
+        stop = source.index("\n\ndef ", start + 1)
+        block = source[start:stop]
+        guard = " or dictionary_producer_only_arm(packet, slot)"
+        if block.count(guard) != 1:
+            raise ValueError(f"unexpected block-two producer guard in {name}")
+        edit(path, block, block.replace(guard, "", 1))
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-four-canonical-apply":
     plan = Path(sys.argv[4])
     payloads = {}

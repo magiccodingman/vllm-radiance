@@ -1735,3 +1735,19 @@ block-four exit mismatch alone does not locate the residual
 cause. The next combined discriminator can reuse the surviving
 block-two history mask and output reference under current
 descendant guards. No additional GPU run was used for this audit.
+
+The [combined block-two split and block-four canonical run](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block2-split-block4-canonical.json)
+re-enabled only the previously authenticated two-word convolution
+history replay on rank 0 and certified output projection on
+rank 1. Both mixed placements now match solo in effective
+block-two convolution, recurrence, reduced attention output,
+and block exit. Local stock projection traces still differ.
+At block three, the input, HyperConnection outputs leading
+into attention, selected indices, attention result, and local
+output projection inputs agree in the captured rows. Rank-one
+raw and effective QKV differ at position 48 without a detected
+attention-result difference. Rank-one local output projection
+differs at positions 46–48, and the reduced QSA output first
+differs at position 46 on both ranks. Raw verifier logits still
+differ. The earlier certified QSA output reference should be
+checked against this actual post-split input before applying it.
