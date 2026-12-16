@@ -7930,3 +7930,25 @@ checkpoint-53 witness. Next certify the two checkpoint head shards
 on these captured hidden operands and apply a focal-only intervention
 before gather. The experimental endpoint was restored and streaming
 and lease release were verified after both arms.
+
+### Checkpoint-53 focal full-logit and emission parity
+
+The [paired head intervention](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-head-causal-pair.json)
+restored byte-identical full raw verifier logits on both ranks for
+the authenticated query rows 52–55. Emitted token IDs, accepted
+count, rejected count and ownership matched. Each rank used its
+checkpoint-backed [CPU certificate](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-head-cpu-certificate.json)
+for 496,640 focal output words, and the exact stock peer rows were
+preserved. Decoder, final mixer and head input hashes matched the
+prior passive capture within each arm. Both runs drained and
+restored streaming and released the lease.
+
+The result covers the declared packet, and the full request still
+has score mismatches in the retained positional receipts. The
+diagnostic arm changes only its predeclared prefix, so other waves
+and later positions keep their own stock or partial correction
+history. Match emitted scores to their producer packets before
+choosing the next held-out scope. The separate step-22 QSA23
+operand rejection and the 192-entry observer limit remain
+unresolved for the broad bracket. Serving parity and generalization
+remain open.
