@@ -16,7 +16,7 @@ GEOMETRY = (
 )
 
 
-def verify_arm(trial, frozen, step):
+def verify_arm(trial, frozen, step, extra_prefixes):
     observer = trial / "panel-3/observer"
     control = frozen / "panel-3/observer"
     receipts = {path.name for path in control.glob("successor-*-intervention-rank-*.json")}
@@ -40,7 +40,12 @@ def verify_arm(trial, frozen, step):
         # capture() authenticates each run-local owner against its scheduled packet.
         verifier = {key: value for key, value in observed[1].items() if key != "owner"}
         frozen_verifier = {key: value for key, value in old[1].items() if key != "owner"}
-        if (observed[0].keys() - old[0].keys() != TAIL_SITES
+        added = observed[0].keys() - old[0].keys()
+        expected = TAIL_SITES - old[0].keys()
+        extra = added - expected
+        if (not expected <= added
+                or any(not any(site.startswith(prefix) for site in extra) for prefix in extra_prefixes)
+                or any(not site.startswith(extra_prefixes) for site in extra)
                 or any(observed[0].get(key) != rows for key, rows in old[0].items())
                 or verifier != frozen_verifier or observed[2] != old[2]):
             raise ValueError(f"rank {rank} replay fidelity or late exit coverage changed")
@@ -51,9 +56,9 @@ def verify_arm(trial, frozen, step):
     return ranks, restored
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed):
-    left, restored_solo = verify_arm(solo, frozen_solo, 5)
-    right, restored_mixed = verify_arm(mixed, frozen_mixed, 8)
+def assess(solo, mixed, frozen_solo, frozen_mixed, extra_prefixes=()):
+    left, restored_solo = verify_arm(solo, frozen_solo, 5, extra_prefixes)
+    right, restored_mixed = verify_arm(mixed, frozen_mixed, 8, extra_prefixes)
     return {
         "sampled_late_exits": TAIL,
         "ranks": {
@@ -62,6 +67,10 @@ def assess(solo, mixed, frozen_solo, frozen_mixed):
                     {site: left[rank][0][site] for site in TAIL_SITES},
                     {site: right[rank][0][site] for site in TAIL_SITES},
                 ),
+                **({"added_site_differences": compare(
+                    {k: v for k, v in left[rank][0].items() if k.startswith(extra_prefixes)},
+                    {k: v for k, v in right[rank][0].items() if k.startswith(extra_prefixes)},
+                )} if extra_prefixes else {}),
                 "raw_target_logits_equal": (
                     left[rank][1]["hashes"]["target_logits"] == right[rank][1]["hashes"]["target_logits"]
                 ),
@@ -76,5 +85,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--extra-prefix", action="append", default=[])
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, tuple(args.extra_prefix)), indent=2))

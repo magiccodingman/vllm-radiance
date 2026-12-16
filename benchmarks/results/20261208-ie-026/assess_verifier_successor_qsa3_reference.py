@@ -17,7 +17,7 @@ from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
-GDN_LAYERS = (9, 10, 12, 13, 14)
+GDN_LAYERS = (9, 10, 12, 13, 14, 16)
 QSA_LAYERS = (3, 7, 15)
 
 
