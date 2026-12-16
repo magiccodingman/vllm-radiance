@@ -7821,3 +7821,20 @@ entry, GDN input/QKVZ, convolution and recurrent state, and MLP
 boundaries, before selecting a further intervention. Both arms
 drained, restored the original experimental stream and released the
 lease before independent CPU grading.
+
+### Layers 36–38 passive family trace
+
+The [paired family trace](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn36-38-passive-family.json)
+reproduced each prior arm's full raw verifier hashes and block exits.
+At layer 36, carried residual, injection, attention input, convolution
+history, recurrent state and accepted-token metadata agree on both
+ranks. The earliest unequal traced operation is the packed GDN
+projection. Its QKV and Z slices differ before convolution while A
+and B agree. Independent checkpoint-backed references grade both
+rank-local projections at all three sites. Layer 37 already receives
+unequal attention input on two focal rows, and layer 38 receives
+unequal input on every focal row. These are downstream witnesses
+until their inputs can be matched. The next one-factor intervention
+is the certified layer-36 packed projection with the verified
+incoming states held fixed. Both trace arms restored streaming and
+released the lease before CPU grading.
