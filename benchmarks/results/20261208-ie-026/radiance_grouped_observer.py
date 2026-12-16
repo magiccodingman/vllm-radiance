@@ -1221,7 +1221,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                      and (root / "target-verifier-successor-attention").is_file())
         hyperconnection = (site in _SUCCESSOR_HC_SITES
                            and (root / "target-verifier-successor-hc").is_file())
-        if exits or attention or hyperconnection:
+        mlp = (site.startswith("successor.layer0.mlp.")
+               and (root / "target-verifier-successor-mlp").is_file())
+        if exits or attention or hyperconnection or mlp:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)
