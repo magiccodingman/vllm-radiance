@@ -134,6 +134,91 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-five-canonical":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"block5-qkvz-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 6144 * 2:
+            raise ValueError("block-five canonical payload outside guard")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"block4-canonical-rank1.seal"}:',
+         '"block4-canonical-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block5(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}
+
+
+def apply_dictionary_gdn5_qkvz(inputs, weight, stock):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if packet is None or not directory:
+        return stock
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return stock
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    prefix = root / f"block5-qkvz-rank{rank}"
+    manifest = prefix.with_suffix(".manifest").read_bytes()
+    if len(manifest) > 4096 or hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text():
+        raise ValueError("block-five canonical plan failed authentication")
+    cell = json.loads(manifest)
+    if (rank != cell["rank"] or cell["positions"] != [46, 47, 48, 49]
+            or packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or _PACKET_ARENA[step, 1, start:stop].tolist() != cell["positions"]
+            or inputs.shape != (rows, 2048) or weight.shape != (6144, 2048) or stock.shape != (rows, 6144)
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, stock))
+            or digest(inputs[start:stop]) != cell["input_sha256"]):
+        raise ValueError("block-five position, activation or projection geometry changed")
+    stock_hash = digest(stock[start:stop])
+    if dict(slot=slot, rows=rows, stock_sha256=stock_hash) not in cell["arms"]:
+        raise ValueError("block-five stock result does not match its placement")
+    weight_key = (weight.data_ptr(), weight.stride(), cell["weight_sha256"])
+    if rank not in _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT:
+        fingerprint = hashlib.sha256()
+        for chunk in weight.split(128):
+            fingerprint.update(chunk.detach().cpu().contiguous().view(torch.uint8).numpy())
+        if fingerprint.hexdigest() != cell["weight_sha256"]:
+            raise ValueError("block-five weight differs from the certified checkpoint")
+        _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT[rank] = weight_key
+    elif _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT[rank] != weight_key:
+        raise ValueError("block-five authenticated weight storage changed")
+    raw = prefix.with_suffix(".raw").read_bytes()
+    if len(raw) != 4 * 6144 * 2 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]:
+        raise ValueError("block-five canonical payload differs from the CPU reference")
+    result = stock.clone()
+    result[start:stop].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 6144))
+    if (digest(result[:start]) != digest(stock[:start]) or digest(result[stop:]) != digest(stock[stop:])
+            or digest(result[start:stop]) != cell["canonical_sha256"]):
+        raise ValueError("block-five canonical application lost peer fidelity")
+    with (root / f"dictionary-gdn5-qkvz-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                       canonical_sha256=cell["canonical_sha256"], stock_sha256=stock_hash), stream)
+    return result
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 16),
+                                   ("qkvz_in", "mixed_qkvz", " " * 12)):
+        anchor = f'{indent}capture_dictionary_block5("qkvz", {inputs}, self.in_proj_qkvz.weight, {output})'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+{indent}{output} = apply_dictionary_gdn5_qkvz({inputs}, self.in_proj_qkvz.weight, {output})""")
 elif sys.argv[3:] == ["--dictionary-block-five-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"mlp_hc4.", "successor.layer4."))):',

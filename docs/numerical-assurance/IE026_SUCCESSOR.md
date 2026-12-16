@@ -1783,3 +1783,19 @@ and carried-state interventions with the current operands. The
 older large-prefill block-five reference does not establish
 applicability to this verifier geometry. Earlier exact block exits
 and restored endpoint health and streaming are preserved.
+
+The [block-five projection-only intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block5-canonical.json)
+applied certified full-width QKVZ to the four matched logical
+rows on both ranks. It verifies the exact checkpoint weight,
+activation, packed stock result, geometry, positions and peer
+rows. All incoming block-five state hashes and accepted counts
+remain identical to the projection-off control. The mixed arms
+now match in effective QKV and Z, convolution, recurrence, and
+the block-five exit. The observed state-read differences are
+therefore insufficient to cause an output mismatch in this
+panel once the projection is canonical. Their effect outside
+these positions remains unqualified; the result does not
+justify a generic state equivalence claim. The first differing
+exit advances to block six, where the attention input matches
+and the effective QKV already differs. Strict logits remain
+unequal. Observer-off outputs and restoration checks pass.
