@@ -632,3 +632,16 @@ reference. The next qualification gates are a live-computable candidate
 with measured cost, a held-out history with genuine peer placement, and
 an independent diagnosis of the transient block-37 exit. Broader
 production qualification remains outside this continuation.
+
+### Block 37 shared-expert boundary
+
+The paired observer replay reproduced exact final gathered raw logits and
+the transient block-37 output difference at position 56. Identical
+shared gate/up inputs diverged at the packed gate/up projection on rank 1.
+The difference reached that rank's shared down input, shared down output,
+and shared contribution. Router output and routed output before combination
+matched on both ranks. The combined expert result differed on both ranks.
+Carried residual and injection matched at block 37 and the block output
+matched again by block 38. Both guarded arms restored health and completed
+a streamed inference check.
+[Boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-block37-mlp-boundaries.json)
