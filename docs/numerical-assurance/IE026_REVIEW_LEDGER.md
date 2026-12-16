@@ -7737,3 +7737,24 @@ For a paired focal diagnostic, bind the intervention to the sealed
 packet identity and keep the full probe-off comparison. Treat the later
 step-22 witness as a separate case that needs its own operand reference
 before making any broader serving claim.
+
+### Layer-35 focal prefix comparison
+
+The prefix diagnostic retained the verifier history through the
+declared step and preserved the full probe-off wire and position
+checks. The solo arm drained successfully. Its focal packet matches
+the retained scoped mixed packet in positions, input fingerprints and
+draft proposal fingerprints. Both ranks authenticated the prepared
+substitution and stock peers. Effective packed QKV, selected indices,
+output-projection inputs and the layer-35 block output now agree.
+The local output projection still differs on rows 1, 2 and 3 on rank
+0 and rows 1 and 3 on rank 1. After reduction only row 3 differs. The
+first unequal block exit is layer 36 on rows 2 and 3. Raw target
+logits still differ.
+
+The initial scoped mixed run completed its wire bracket and emitted
+the immediate focal capture, then failed the legacy GDN operand drain
+because that export requires all placements. The comparison above is
+provisional until the fresh mixed arm drains with the same scoped
+export policy as solo. The checkpoint-53 step-22 operand mismatch,
+full-width serving parity and held-out geometry remain open.
