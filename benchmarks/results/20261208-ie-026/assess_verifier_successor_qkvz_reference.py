@@ -12,7 +12,7 @@ import torch
 
 from assess_grouped_hc_down_exact import private_bytes
 from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
-from replay_layer2_qkvz_native import checkpoint_weight, sha
+from replay_qkvz_family import checkpoint_weight, sha
 
 
 def capture(root, rank, mixed):
@@ -50,7 +50,7 @@ def assess(solo, mixed, model, plan):
     for rank in (0, 1):
         a, am = capture(solo, rank, False)
         b, bm = capture(mixed, rank, True)
-        weight = checkpoint_weight(model, rank)
+        weight = checkpoint_weight(model, rank, 2)
         digest = sha(weight)
         if (digest != am["weight_sha256"] or digest != bm["weight_sha256"]
                 or not torch.equal(a["input"].view(torch.int16), b["input"].view(torch.int16))):
