@@ -425,7 +425,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
     if successor_only:
-        if (root / "target-verifier-successor-layer13").is_file():
+        if (root / "target-verifier-successor-layers14-15").is_file():
+            layer_index = 14
+        elif (root / "target-verifier-successor-layer13").is_file():
             layer_index = 13
         elif (root / "target-verifier-successor-layer12").is_file():
             layer_index = 12
@@ -1267,7 +1269,11 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 and (root / "target-verifier-successor-layer3-moe").is_file())
         shared3 = (site.startswith("successor.layer3.shared.")
                    and (root / "target-verifier-successor-shared3").is_file())
-        if (root / "target-verifier-successor-layer13").is_file():
+        if (root / "target-verifier-successor-layers14-15").is_file():
+            capture_site = exits or site.startswith(
+                ("layer14.", "gdn14.", "successor.layer14.", "layer15.", "qsa15.", "successor.layer15."),
+            )
+        elif (root / "target-verifier-successor-layer13").is_file():
             capture_site = exits or site.startswith(("layer13.", "gdn13.", "successor.layer13."))
         elif (root / "target-verifier-successor-layer12").is_file():
             capture_site = exits or site.startswith(("layer12.", "gdn12.", "successor.layer12."))
@@ -2002,6 +2008,9 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     if layer == 13:
         _capture_successor_dense(inputs, weight, output, kind, {"qkvz": 6144, "out": 2048}[kind],
                                  "gdn13", _SUCCESSOR_GDN13_FRAMES)
+    if layer == 14:
+        _capture_successor_dense(inputs, weight, output, kind, {"qkvz": 6144, "out": 2048}[kind],
+                                 "gdn14", _SUCCESSOR_GDN14_FRAMES)
     _capture_packed_operands("gdn", layer, inputs, weight, output, kind=kind)
 
 
@@ -2012,11 +2021,18 @@ _SUCCESSOR_GDN9_FRAMES = {}
 _SUCCESSOR_GDN10_FRAMES = {}
 _SUCCESSOR_GDN12_FRAMES = {}
 _SUCCESSOR_GDN13_FRAMES = {}
+_SUCCESSOR_GDN14_FRAMES = {}
+_SUCCESSOR_QSA15_FRAMES = {}
 
 
 def capture_successor_qsa3(inputs, weight, output, *, kind):
     _capture_successor_dense(inputs, weight, output, kind, {"qkv": 4608, "out": 2048}[kind],
                              "qsa3", _SUCCESSOR_QSA3_FRAMES)
+
+
+def capture_successor_qsa15(inputs, weight, output, *, kind):
+    _capture_successor_dense(inputs, weight, output, kind, {"qkv": 4608, "out": 2048}[kind],
+                             "qsa15", _SUCCESSOR_QSA15_FRAMES)
 
 
 def capture_successor_gdn4_out(inputs, weight, output):
@@ -2276,6 +2292,10 @@ def _drain_successor_qsa3(root):
         _drain_successor_projection_frames(root, "gdn12", _SUCCESSOR_GDN12_FRAMES, {"qkvz", "out"})
     if (root / "target-verifier-successor-gdn13-packed").is_file():
         _drain_successor_projection_frames(root, "gdn13", _SUCCESSOR_GDN13_FRAMES, {"qkvz", "out"})
+    if (root / "target-verifier-successor-gdn14-packed").is_file():
+        _drain_successor_projection_frames(root, "gdn14", _SUCCESSOR_GDN14_FRAMES, {"qkvz", "out"})
+    if (root / "target-verifier-successor-qsa15-packed").is_file():
+        _drain_successor_projection_frames(root, "qsa15", _SUCCESSOR_QSA15_FRAMES, {"qkv", "out"})
     if (root / "target-verifier-successor-shared3").is_file():
         _drain_successor_projection_frames(root, "shared3", _SUCCESSOR_SHARED_FRAMES, {"gate-up", "down", "gate"})
 
@@ -2897,7 +2917,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_QSA7_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_GDN9_FRAMES", "_SUCCESSOR_GDN10_FRAMES", "_SUCCESSOR_GDN12_FRAMES", "_SUCCESSOR_GDN13_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_QSA7_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_GDN9_FRAMES", "_SUCCESSOR_GDN10_FRAMES", "_SUCCESSOR_GDN12_FRAMES", "_SUCCESSOR_GDN13_FRAMES", "_SUCCESSOR_GDN14_FRAMES", "_SUCCESSOR_QSA15_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",

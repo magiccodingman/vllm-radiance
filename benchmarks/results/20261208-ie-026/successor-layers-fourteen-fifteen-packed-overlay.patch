@@ -1,0 +1,27 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -706,0 +707,4 @@
++            if prev_block_output is not None:
++                observe_target_layer("successor.layer14.carried_block", prev_block_output)
++            if prev_injection is not None:
++                observe_target_layer("successor.layer14.carried_injection", prev_injection)
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1781,0 +1782,4 @@
++                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++                observe_target_layer("successor.layer14.qkvz_input", hidden_states)
++                observe_target_layer("successor.layer14.qkvz_raw", projected_states_qkvz)
+--- a/qsa.py
++++ b/qsa.py
+@@ -919,0 +920,4 @@
++        if ".layers.15." in self.layer_name and self.qkv_proj.bias is None:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa15
++
++            capture_successor_qsa15(hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
+--- a/linear.py
++++ b/linear.py
+@@ -1945,0 +1946,3 @@
++                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa15
++
++                capture_successor_qsa15(input_parallel, self.weight, output_parallel, kind="out")
