@@ -7612,3 +7612,17 @@ claim. Both runs restored and released before the next guarded
 experiment. The state-only pair uses the identical-position mixed
 state as the causal reference and keeps QKVZ on the measured stock
 route. Production state behavior has yet to be qualified.
+
+### Checkpoint 53 layer-32 state-only causal test
+
+The [paired state-only receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-state-only-pair.json)
+applied the authenticated mixed state at the same accepted position
+while retaining stock packed QKVZ. The mixed no-op control preserved
+all captured stages and raw logits. In the solo arm, replacing
+convolution history on both ranks and recurrent state on rank 1 did
+not change the corresponding native focal outputs or raw verifier
+logits. The first unequal block remained 32. Peer outputs and written
+scratch slots were exact. This is evidence about the captured state
+differences under stock QKVZ at this packet. The combined experiment
+checks whether the result holds with canonical packed projection. Both
+state-only arms restored and released their lease.
