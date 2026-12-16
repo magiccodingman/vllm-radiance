@@ -1502,6 +1502,60 @@ def observe_successor_hc_packed(normalized, packed, weight):
         _snapshot_target_layer(site, tensor, packet, slot, owner_override=None, prepared_norm=False)
 
 
+def substitute_successor_hc_packed(normalized, packed, weight):
+    """Replace only the certified low-rank slice of mixed query position 53."""
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory:
+        return packed
+    root = Path(directory)
+    pin = root / "target-verifier-successor-hc-intervention"
+    if not pin.is_file():
+        return packed
+    import torch
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    slot = packet["successor_slot"]
+    start, end = packet["query_starts"][slot:slot + 2]
+    positions = _PACKET_ARENA[packet["step"], 1, start:end].cpu().tolist()
+    if (packet["graph_mode"] != "NONE" or packet["rank"] not in (0, 1)
+            or packet["query_starts"] != [0, 4, 8] or slot != 1
+            or positions != [53, 54, 55, 56]
+            or normalized.shape != (8, 8192) or packed.shape != (8, 272)
+            or weight.shape != (272, 8192) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != packed.device
+                   for t in (normalized, weight))):
+        raise ValueError("successor HC intervention left the sealed descriptor")
+    receipt = (root / "successor-hc-reference.json").read_bytes()
+    if len(receipt) > 8192 or hashlib.sha256(receipt).hexdigest() != pin.read_text().strip():
+        raise ValueError("successor HC reference receipt failed authentication")
+    plan = json.loads(receipt)
+    cell, = [cell for cell in plan["cells"] if cell["rank"] == packet["rank"]]
+    if (digest(normalized[start:end]) != cell["normalized_rows_sha256"]
+            or digest(packed[start:end]) != cell["packed_mixed_sha256"]
+            or digest(weight) != plan["weight_sha256"]):
+        raise ValueError("successor HC stock operands differ from the certified capture")
+    reference = (root / "successor-hc-position53.raw").read_bytes()
+    sha = plan["reference_low_rank_at_position_53_sha256"]
+    if len(reference) != 512 or hashlib.sha256(reference).hexdigest() != sha:
+        raise ValueError("successor HC reference payload failed authentication")
+    candidate = packed.clone()
+    candidate[start, :256].copy_(
+        torch.frombuffer(bytearray(reference), dtype=torch.bfloat16).to(packed.device)
+    )
+    if (digest(candidate[start, :256]) != sha
+            or not torch.equal(candidate[:start], packed[:start])
+            or not torch.equal(candidate[start + 1:], packed[start + 1:])
+            or not torch.equal(candidate[start, 256:], packed[start, 256:])):
+        raise ValueError("successor HC substitution changed a peer or out-of-scope word")
+    with (root / f"successor-hc-intervention-rank-{packet['rank']}.json").open("x") as out:
+        json.dump({"rank": packet["rank"], "step": packet["step"], "position": positions[0],
+                   "reference_sha256": sha, "other_words_exact": True}, out)
+    return candidate
+
+
 def drain_target_layers(root):
     import torch
 
