@@ -38,6 +38,9 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("hc8", "up"): ("mlp_hc8.silu", "mlp_hc8.up", 256, 8192),
         ("hc20", "down"): ("mlp_hc20.norm", "mlp_hc20.down_packed", 8192, 272),
         ("hc20", "up"): ("mlp_hc20.silu", "mlp_hc20.up", 256, 8192),
+        ("moe20", "gate-up"): ("mlp20.gate-up.input", "mlp20.gate-up.output", 2048, 512),
+        ("moe20", "down"): ("mlp20.down.input", "mlp20.down.output", 256, 2048),
+        ("moe20", "gate"): ("mlp20.gate.input", "mlp20.gate.output", 2048, 1),
     }[family, kind]
     for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]

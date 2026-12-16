@@ -818,3 +818,15 @@ A rank-local stock output-projection tap differed before the already
 qualified correction. The next check must separate shared and routed
 expert contributions under the frozen input and placement conditions.
 The original experimental stream and lease were restored.
+
+The [held-out block-20 expert capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-moe20-independent.json)
+preserved the dense family and localized the first effective difference
+to rank 1's shared gate/up output at position 45. The mixed stock
+projection matched independently rounded BF16. Solo differed by one
+word on the identical operands. The shared down input and shared result
+then differed, while the router, selected experts and routed contribution
+before combination matched. This is the same operation family as the
+frozen block-37 shared gate/up witness. The CPU reference also identified
+a same-on-both-arms rounding difference at rank 0 position 48. That word
+is outside the position-45 causal correction scope. The original endpoint
+stream passed and the research lease was released.
