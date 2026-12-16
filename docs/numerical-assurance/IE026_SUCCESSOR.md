@@ -1489,3 +1489,25 @@ observer import was missing on one branch. After correcting it,
 the retry passed the frozen controls. The original endpoint
 passed health and streaming on restoration, and the lease was released.
 Mixed raw logits remain unequal.
+
+The [block-four QKV and native state replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block4-qkv-state.json)
+made packed QKV byte-identical across all four frozen placements
+while preserving stock Z and peer rows. Both mixed placements
+still differ at convolution, recurrent output and block-four
+exit. The accepted state column agrees. Compared to solo, the
+three consumed BF16 history columns differ by `[0, 1, 2721]`
+words on rank 0 and `[0, 2, 2653]` words on rank 1. The FP32
+recurrent read differs in 262,118 and 262,107 of 262,144 words,
+respectively, across all 16 heads. Both mixed placements
+reproduce those counts and the solo repeat is byte-identical.
+
+This is a broad carried-state difference after a clean current
+projection. It makes the earlier token-45 producer the higher
+priority for a causal check before substituting entire state
+slots downstream. The retained upstream evidence isolates one
+rank-one block-two QKV word on exact token-45 operands. It does
+not yet establish that correcting that word closes the producer
+or restores block-four state. The observer-off and exact
+predecessor controls, accepted wire, and repeat-solo raw logits
+passed. Mixed raw logits remain unequal. Endpoint health and
+streaming passed after restoration and the lease was released.

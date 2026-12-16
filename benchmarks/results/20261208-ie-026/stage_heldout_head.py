@@ -134,6 +134,140 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-four-qkv-state":
+    plan = Path(sys.argv[4])
+    raw_manifest = (plan / "gdn4-qkv-reference.json").read_bytes()
+    if not 0 < len(raw_manifest) <= 8192:
+        raise ValueError("invalid block-four QKV manifest size")
+    cells = json.loads(raw_manifest)
+    payloads = {"gdn4-qkv.manifest": raw_manifest, "gdn4-qkv.seal": hashlib.sha256(raw_manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"gdn4-qkv-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if len(raw) != 4 * 4096 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["qkv_sha256"]:
+            raise ValueError("block-four reference payload did not match its certificate")
+        payloads[name] = raw
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"qsa3-out-rank1.raw"}:',
+         '"qsa3-out-rank1.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block4(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_BLOCK4_STATE = {}
+
+
+def apply_dictionary_gdn4_qkv(inputs, weight, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return stock
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return stock
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rows, rank = packet["step"], packet["real_rows"], packet["rank"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    raw = (root / "gdn4-qkv.manifest").read_bytes()
+    if not 0 < len(raw) <= 8192 or hashlib.sha256(raw).hexdigest() != (root / "gdn4-qkv.seal").read_text():
+        raise ValueError("block-four QKV manifest failed authentication")
+    cell = json.loads(raw)[str(rank)]
+    if (stop - start != 4 or inputs.shape != (rows, 2048) or stock.shape != (rows, 6144)
+            or weight.shape != (6144, 2048) or any(t.dtype != torch.bfloat16 for t in (inputs, stock, weight))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(stock[start:stop]) != cell["stock_by_step"][str(_dictionary_reference_step(step))]):
+        raise ValueError("block-four QKV materialized operands or stock result changed")
+    payload = (root / f"gdn4-qkv-rank-{rank}.raw").read_bytes()
+    if len(payload) != 4 * 4096 * 2 or hashlib.sha256(payload).hexdigest() != cell["qkv_sha256"]:
+        raise ValueError("block-four QKV reference rows failed authentication")
+    effective = stock.clone()
+    effective[start:stop, :4096].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).reshape(4, 4096))
+    if (digest(effective[:start]) != digest(stock[:start]) or digest(effective[stop:]) != digest(stock[stop:])
+            or digest(effective[start:stop, 4096:]) != digest(stock[start:stop, 4096:])
+            or digest(effective[start:stop, :4096]) != cell["qkv_sha256"]):
+        raise ValueError("block-four QKV substitution changed peers or Z")
+    observe_target_layer("gdn4.qkvz_effective", effective)
+    with (root / f"dictionary-gdn4-qkv-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, rows=rows, qkv_sha256=cell["qkv_sha256"], z_and_peers_exact=True), stream)
+    return effective
+
+
+def capture_dictionary_gdn4_state(metadata, conv, recurrent):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    step = packet["step"]
+    owners = len(packet["owners"])
+    indices = metadata.spec_state_indices_tensor
+    counts = metadata.num_accepted_tokens
+    if (metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or indices.shape != (owners, 4) or counts is None or counts.numel() < owners
+            or conv.shape[1:] != (4096, 6) or recurrent.shape[1:] != (16, 128, 128)
+            or conv.dtype != torch.bfloat16 or recurrent.dtype != torch.float32
+            or step in _DICTIONARY_BLOCK4_STATE or len(_DICTIONARY_BLOCK4_STATE) >= 4):
+        raise ValueError("unexpected block-four native state descriptor")
+    size = sum(t[0].numel() * t.element_size() for t in (conv, recurrent))
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("block-four state capture exceeds shared research budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    native = indices[slot].detach().clone()
+    count = counts[slot].detach().clone()
+    selected = native.gather(0, (count.long().reshape(1) - 1).clamp(0, 3)).long()
+    history = torch.index_select(conv, 0, native[:1].long().clamp(0, conv.shape[0] - 1))[0]
+    state = torch.index_select(recurrent, 0, selected.clamp(0, recurrent.shape[0] - 1))[0]
+    _DICTIONARY_BLOCK4_STATE[step] = (slot, native, count, history, state, conv.shape[0], recurrent.shape[0])
+
+
+def drain_dictionary_gdn4_state(root):
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    if _DICTIONARY_BLOCK4_STATE.keys() != _DICTIONARY_PLACEMENTS.keys():
+        raise ValueError("missing block-four native state captures")
+    rank = next(iter(_DICTIONARY_PLACEMENTS.values()))["rank"]
+    for step, (slot, native, accepted, conv, recurrent, conv_cap, rec_cap) in _DICTIONARY_BLOCK4_STATE.items():
+        count, indices = int(accepted.cpu()), native.cpu().tolist()
+        if (not 1 <= count <= 4 or not 0 < indices[0] < conv_cap
+                or not 0 < indices[count - 1] < rec_cap):
+            raise ValueError("block-four state index was outside its native cache")
+        raw_history = conv.cpu()
+        raw_state = recurrent.cpu()
+        name = root / f"dictionary-gdn4-state-rank-{rank}-step-{step:03}"
+        with name.with_suffix(".json").open("x") as stream:
+            json.dump(dict(rank=rank, step=step, slot=slot, accepted=count, indices=indices,
+                           history_sha256=digest(raw_history[:, count - 1:count + 2]),
+                           recurrent_sha256=digest(raw_state), full_history_sha256=digest(raw_history)), stream)
+        with open(name.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+            torch.save(dict(history=raw_history, recurrent=raw_state), stream)
+
+
+""" + anchor)
+    edit(path, '        drain_dictionary_token45_operands(root)',
+         '        drain_dictionary_token45_operands(root)\n        drain_dictionary_gdn4_state(root)')
+    path = "target/qwen_gdn_linear_attn.py"
+    for a, h, z in ((16, "hidden_states", "projected_states_qkvz"), (12, "qkvz_in", "mixed_qkvz")):
+        indent = " " * a
+        anchor = f'{indent}capture_dictionary_block4("qkvz", {h}, self.in_proj_qkvz.weight, {z})'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn4_qkv
+
+{indent}{z} = apply_dictionary_gdn4_qkv({h}, self.in_proj_qkvz.weight, {z})""")
+    anchor = "        observe_gdn_entry(self, attn_metadata, conv_state, ssm_state)"
+    edit(path, anchor, anchor + """
+        if self.prefix.endswith(".layers.4.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn4_state
+
+            capture_dictionary_gdn4_state(attn_metadata, conv_state, ssm_state)""")
 elif sys.argv[3:] == ["--dictionary-block-four-projections"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '    "layer2.input", "layer2.prior_block", "layer2.attention_input", "layer2.attention_result",'

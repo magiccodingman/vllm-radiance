@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -25,13 +26,14 @@ def count_words(a, b):
 
 
 def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified,
-           candidate, output_trial, predecessor, block4, *, partial_placement=False):
+           candidate, output_trial, predecessor, block4, *, partial_placement=False, plan=None):
     current = assess_frontier(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline,
                               verified, candidate, output_trial, predecessor, partial_placement=partial_placement)
     prior = read(block4)
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)
     result = {}
+    manifest = {}
     for rank, cases in current["ranks"].items():
         for case, old in zip(cases, prior["ranks"][str(rank)], strict=True):
             if (any(case["sites"].get(site) != digest for site, digest in old["sites"].items())
@@ -106,10 +108,25 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                         )] for name, region in sections
                     }
                 comparisons.append(comparison)
+            if plan is not None and kind == "qkvz":
+                if not all(all(case["inputs_exact_vs_solo"]) for case in comparisons):
+                    raise ValueError("block-four QKV plan requires identical focal projection inputs")
+                qkv = exact[:, :4096].contiguous()
+                manifest[str(rank)] = dict(weight_sha256=sha(weight), input_sha256=sha(stock_solo["input"]),
+                                           qkv_sha256=sha(qkv),
+                                           stock_by_step={str(role["control_step"]): sha(frame["stock"])
+                                                          for role, frame in zip(assessed_placements(observer)[1],
+                                                                                 frames, strict=True)})
+                with open(plan / f"gdn4-qkv-rank-{rank}.raw", "xb",
+                          opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                    stream.write(qkv.view(torch.uint8).numpy().tobytes())
             projections[kind] = dict(weight_sha256=sha(weight), reference_sha256=sha(exact),
                                      certified_solo_words=sum(item["words"] for item in accounts), cases=comparisons)
         result[rank] = dict(producer_operands=operand_results, projections=projections,
                             producer_layer2_checkpoint_sha256=sha(producer_weight))
+    if plan is not None:
+        with open(plan / "gdn4-qkv-reference.json", "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+            json.dump(manifest, stream, sort_keys=True)
     return dict(ranks=result, verifier=current["verifier"], restored_stream=current["restored_stream"],
                 all_four_predecessor_controls_exact=current["all_four_predecessor_controls_exact"])
 
@@ -120,6 +137,7 @@ if __name__ == "__main__":
                  "baseline", "verified", "candidate", "output_trial", "predecessor", "block4"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--partial-placement", action="store_true")
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
