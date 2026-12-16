@@ -1956,3 +1956,21 @@ at `2afe582d` retain exact packet placement and per-rank timings.
 Keep the routes as live exact comparators while investigating reduced
 dispatch overhead and broader correctness.
 [Prepared primitive provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P71 · Live exact-fused HC low-rank down projection
+
+The [held-out block-8 receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc8-candidate.json)
+uses the existing K8192/N256 exact-fused kernel for the low-rank
+portion of the K8192/N272 checkpoint descriptor. Native injection
+and padding complete the certified packed result. The guarded
+integration computes four focal rows and replaces only position 45's
+low-rank outputs while preserving peers. Warm device execution was
+0.357–0.367 ms per rank. The first cold invocation took 3.26–3.27 s
+per rank. These device-event observations include first-use overhead
+on the cold path and exclude plan construction. No matched stock
+timing or serving throughput was measured in this bracket.
+
+This candidate clears the block-8 exit on the held-out history.
+It remains a causal reference while the mixed raw-logit gate is open.
+The K2048 staged mode rejected this K8192/N272 descriptor as designed.
+[Original exact kernel provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)

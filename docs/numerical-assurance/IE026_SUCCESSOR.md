@@ -765,3 +765,15 @@ experimental stream and released the lease. The follow-up uses the
 existing exact-fused K8192/N256 descriptor on the low-rank block.
 It retains the stock 4 injection and 12 padding columns and checks
 the resulting full packed output against the independent certificate.
+
+The [exact-fused HC8 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc8-candidate.json)
+reconstructed the certified packed output while leaving injection,
+padding and all other rows exact. The upstream GDN8 operands
+and corrected outputs matched the prior run. Blocks 0–8 now match on
+the independent history in both genuine peer placements, and the
+first unequal exit moved to block 9 at position 45. Mixed raw logits
+still differ. The selected accepted-token records, solo repeat,
+observer-off wire and endpoint stream passed. The next experiment
+should group the already authenticated GDN and QSA operation families
+over a bounded block range, using intermediate certificates to distinguish
+repeated projection drift from a distinct failure.
