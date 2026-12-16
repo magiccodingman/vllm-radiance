@@ -156,7 +156,13 @@ _SUCCESSOR_HC_SITES = frozenset(
     f"successor.layer0.{part}"
     for part in ("layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up")
 )
-_SUCCESSOR_EXIT_SITES = frozenset(f"exit.{layer:02d}.block" for layer in range(4))
+_SUCCESSOR_EXIT_SITES = tuple(f"exit.{layer:02d}.block" for layer in range(40))
+
+
+def _successor_exit_limit(root):
+    if not (root / "target-verifier-successor-exits").is_file():
+        return 0
+    return 40 if (root / "target-verifier-successor-exit-sweep").is_file() else 4
 _STATE_ARENA = None
 _STATE_ENTRIES = []
 _GDN_ENTRY_LIMIT = 8
@@ -1223,7 +1229,7 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         return
     root = Path(directory)
     if _SUCCESSOR_PACKET is not None:
-        exits = site in _SUCCESSOR_EXIT_SITES and (root / "target-verifier-successor-exits").is_file()
+        exits = site in _SUCCESSOR_EXIT_SITES[:_successor_exit_limit(root)]
         attention = (site in {"successor.layer0.attention_input", "successor.layer0.attention_result"}
                      and (root / "target-verifier-successor-attention").is_file())
         hyperconnection = (site in _SUCCESSOR_HC_SITES
@@ -2017,6 +2023,55 @@ def capture_successor_shared3(inputs, weight, output, *, kind):
     )
 
 
+def substitute_successor_shared3_gate_up(inputs, weight, output):
+    """Replay the rank-zero certified shared gate/up row at query position 53."""
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if packet is None or not directory or packet["rank"] != 0:
+        return output
+    root = Path(directory)
+    seal = root / "target-verifier-successor-shared3-intervention"
+    if not seal.is_file():
+        return output
+    import torch
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    if "gate-up" not in _SUCCESSOR_SHARED_FRAMES:
+        raise ValueError("shared gate/up intervention requires a live stock capture")
+    meta, _, _, loaded = _SUCCESSOR_SHARED_FRAMES["gate-up"]
+    step = packet["step"]
+    if ((meta["rank"], meta["step"], meta["rows"], meta["focal_start"]) != (0, step, 8, 4)
+            or packet["successor_slot"] != 1 or loaded.data_ptr() != weight.data_ptr()
+            or _PACKET_ARENA[step, 1, 4:8].cpu().tolist() != [53, 54, 55, 56]):
+        raise ValueError("shared gate/up intervention lost its original placement")
+    receipt = (root / "successor-shared3-reference.seal").read_bytes()
+    if len(receipt) > 16384 or hashlib.sha256(receipt).hexdigest() != seal.read_text().strip():
+        raise ValueError("shared gate/up reference receipt failed authentication")
+    plan = json.loads(receipt)
+    cell, = [x for x in plan["cells"] if x["rank"] == 0 and x["kind"] == "gate-up"]
+    row, = [x for x in cell["matched_input_evidence"] if x["stock_solo_vs_mixed"]]
+    if (plan["layer"] != 3 or row["position"] != 53 or row["stock_solo_vs_mixed"] != 1
+            or row["exact_vs_solo"] or cell["weight_sha256"] != digest(weight)
+            or digest(inputs[4]) != row["input_sha256"]
+            or digest(output[4]) != row["mixed_stock_sha256"]):
+        raise ValueError("shared gate/up intervention left the certified witness")
+    payload = (root / "shared3-gate-up-rank0-position53.raw").read_bytes()
+    sha = row["canonical_sha256"]
+    if len(payload) != 1024 or hashlib.sha256(payload).hexdigest() != sha:
+        raise ValueError("shared gate/up row payload failed authentication")
+    candidate = output.clone()
+    candidate[4].copy_(torch.frombuffer(bytearray(payload), dtype=torch.bfloat16).to(output.device))
+    if (digest(candidate[4]) != sha or not torch.equal(candidate[:4], output[:4])
+            or not torch.equal(candidate[5:], output[5:])):
+        raise ValueError("shared gate/up substitution changed an out-of-scope row")
+    with (root / "successor-shared3-intervention-rank-0.json").open("x") as stream:
+        json.dump({"rank": 0, "step": step, "position": 53,
+                   "canonical_sha256": sha, "other_rows_exact": True}, stream)
+    return candidate
+
+
 def substitute_successor_qsa3_qkv(inputs, weight, output):
     """Apply the common checkpoint reference only to the sealed divergent rows."""
     packet = _SUCCESSOR_PACKET
@@ -2764,8 +2819,7 @@ def captures_final_mixer_boundary():
 def captures_decoder_exit(layer):
     directory = _observer_directory()
     if _SUCCESSOR_PACKET is not None:
-        return bool(directory and 0 <= layer <= 3
-                    and (Path(directory) / "target-verifier-successor-exits").is_file())
+        return bool(directory and 0 <= layer < _successor_exit_limit(Path(directory)))
     if directory and (Path(directory) / "target-decoder-followup").is_file():
         root = Path(directory)
         early = (root / "target-decoder-followup-early").is_file()
