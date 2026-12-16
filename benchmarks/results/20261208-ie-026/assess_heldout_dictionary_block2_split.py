@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -18,7 +19,7 @@ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projec
 from replay_qkvz_family import differing, sha
 
 
-def assess(root, control, checkpoint, frontier, prior_receipt):
+def assess(root, control, checkpoint, frontier, prior_receipt, *, plan=None):
     predecessor = assess_predecessor(root, control, checkpoint, frontier)
     prior = read(prior_receipt)
     if predecessor["ranks"][0][:2] != prior["ranks"]["0"][:2] or predecessor["ranks"][1][:2] != prior["ranks"]["1"][:2]:
@@ -59,6 +60,30 @@ def assess(root, control, checkpoint, frontier, prior_receipt):
     if any(differing(stock_solo["input"], frame["input"]) for frame in projections):
         raise ValueError("rank-one projection focal inputs differ")
     exact, accounts = certify_tiled_fp64_bf16_projection(stock_solo["input"], weight)
+    if plan is not None:
+        history_mask = torch.nonzero(solo[2].view(torch.uint16) != mixed[2].view(torch.uint16)).tolist()
+        if len(history_mask) != 2:
+            raise ValueError("unexpected convolution history mask")
+        history = [{"channel": channel, "column": solo[0]["window"] + column,
+                    "stock": int(mixed[2].view(torch.uint16)[channel, column]),
+                    "solo": int(solo[2].view(torch.uint16)[channel, column])}
+                   for channel, column in history_mask]
+        manifest = dict(
+            history=history, window=solo[0]["window"],
+            history_stock_sha256=mixed[0]["history_sha256"], history_solo_sha256=solo[0]["history_sha256"],
+            conv_input_sha256=fingerprint(observer, 0, *placements[0][:2], "gdn.qkv"),
+            conv_stock_by_step={str(role["control_step"]): fingerprint(observer, 0, step, slot, "gdn.conv")
+                                for role, (step, slot, _) in zip(assessed_placements(observer)[1], placements, strict=True)},
+            out=dict(weight_sha256=weight_hash, input_sha256=sha(stock_solo["input"]), exact_sha256=sha(exact),
+                     stock_by_step={str(role["control_step"]): sha(frame["stock"])
+                                    for role, frame in zip(assessed_placements(observer)[1], projections, strict=True)}),
+        )
+        for name, payload in (
+            ("gdn2-split-reference.json", json.dumps(manifest, sort_keys=True).encode()),
+            ("gdn2-out-reference.raw", exact.contiguous().view(torch.uint8).numpy().tobytes()),
+        ):
+            with open(plan / name, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                stream.write(payload)
     return dict(
         full_gate_passed=False, first_pair_exact_native_block_zero=True, predecessor=predecessor,
         rank_zero_history=dict(
@@ -84,6 +109,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "control", "checkpoint", "frontier", "prior_receipt"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.control, args.checkpoint, args.frontier, args.prior_receipt), indent=2))
+    print(json.dumps(assess(args.root, args.control, args.checkpoint, args.frontier, args.prior_receipt,
+                            plan=args.plan), indent=2))

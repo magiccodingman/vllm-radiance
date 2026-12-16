@@ -1303,3 +1303,20 @@ interventions, with a masked history substitution and native shadow
 check on rank 0 and a rank-local output substitution on rank 1.
 The full four-placement gate is still open. The original experimental
 endpoint passed health and streaming and the research lease was released.
+
+The [split causal replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-split-apply.json)
+restored all four frozen predecessor controls, including the exact
+native block-zero cache indices. The rank-zero compact unmodified
+shadow matched the native convolution output and written cache.
+Patching only the two authenticated consumed history words in the
+shadow made the convolution result exact across placements. The
+native cache write and peer output were preserved. The independent
+rank-one output substitution made its effective local output exact
+across placements and preserved peer rows. Rank zero still differs
+at the recurrent output at positions 48 and 49, despite exact
+convolution. The reduced GDN result and block-two exit now differ
+only at position 49. Accepted output and solo repeat logits match.
+Both mixed full raw logits remain unequal. Endpoint health and
+streaming passed after restoration, and the exclusive lease was
+released. The next discriminator is the actual rank-zero recurrent
+read and core operands under this repaired convolution geometry.

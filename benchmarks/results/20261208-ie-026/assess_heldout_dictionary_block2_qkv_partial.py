@@ -15,7 +15,7 @@ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projec
 from replay_qkvz_family import checkpoint_weight, sha
 
 
-def assess(root, control, checkpoint, frontier):
+def assess(root, control, checkpoint, frontier, *, require_state_change=True):
     if (root / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("partial report requires a finished and restored panel")
     stream = read(root / "restored-stream.json")
@@ -81,7 +81,7 @@ def assess(root, control, checkpoint, frontier):
             }
             case["accepted_wire_exact_vs_solo"] = case.pop("wire") == solo_wire
         result[rank] = rank_cases
-    if all(case["frozen_native_state_exact"] for cases in result.values() for case in cases):
+    if require_state_change and all(case["frozen_native_state_exact"] for cases in result.values() for case in cases):
         raise ValueError("use the full grader when all native state controls match")
     return dict(full_gate_passed=False, observer_off_positions_exact=True, restored_stream=stream, ranks=result)
 

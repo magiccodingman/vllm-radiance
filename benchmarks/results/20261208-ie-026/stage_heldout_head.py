@@ -134,6 +134,156 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-split-apply":
+    plan = Path(sys.argv[4])
+    manifest = (plan / "gdn2-split-reference.json").read_bytes()
+    raw = (plan / "gdn2-out-reference.raw").read_bytes()
+    if len(manifest) > 8192 or len(raw) != 4 * 2048 * 2:
+        raise ValueError("unexpected split causal payload sizes")
+    if hashlib.sha256(raw).hexdigest() != json.loads(manifest)["out"]["exact_sha256"]:
+        raise ValueError("invalid split output certificate")
+    payloads = {"gdn2-split-reference.manifest": manifest,
+                "gdn2-split-reference.seal": hashlib.sha256(manifest).hexdigest().encode(),
+                "gdn2-out-reference.raw": raw}
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn2-rank-1.raw"}:',
+         '"gdn2-rank-1.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn2_history(metadata, conv):"
+    edit(path, anchor, """def _dictionary_gdn2_split_cell(root):
+    raw = (root / "gdn2-split-reference.manifest").read_bytes()
+    if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != (root / "gdn2-split-reference.seal").read_text():
+        raise ValueError("split causal manifest failed authentication")
+    return json.loads(raw)
+
+
+def apply_dictionary_gdn2_out(inputs, weight, output):
+    root, packet = _observer_directory(), _ACTIVE_PACKET
+    if not root or packet is None or packet["rank"] != 1:
+        return output
+    root = Path(root)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rows = packet["step"], packet["real_rows"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    cell = _dictionary_gdn2_split_cell(root)["out"]
+    if (stop - start != 4 or inputs.shape != (rows, 2048) or output.shape != (rows, 2048)
+            or weight.shape != (2048, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(weight) != cell["weight_sha256"] or digest(inputs[start:stop]) != cell["input_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(_dictionary_reference_step(step))]):
+        raise ValueError("rank-one split replay operands or stock result changed")
+    raw = (root / "gdn2-out-reference.raw").read_bytes()
+    if len(raw) != 4 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("rank-one reference failed authentication")
+    effective = output.clone()
+    effective[start:stop].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 2048))
+    if (digest(effective[:start]) != digest(output[:start]) or digest(effective[stop:]) != digest(output[stop:])
+            or digest(effective[start:stop]) != cell["exact_sha256"]):
+        raise ValueError("rank-one split replay changed a peer or missed its reference")
+    with (root / f"dictionary-gdn2-out-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, rows=rows, peers_exact=True,
+                       exact_sha256=cell["exact_sha256"]), stream)
+    return effective
+
+
+def apply_dictionary_gdn2_history(native, layer, inputs, state, weight, bias, activation, **kwargs):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 0 or not layer.prefix.endswith(".layers.2.linear_attn"):
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None or packet["real_rows"] != 8:
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step = packet["step"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    indices = kwargs["conv_state_indices"]
+    counts = kwargs["num_accepted_tokens"]
+    starts = kwargs["query_start_loc"]
+    cell = _dictionary_gdn2_split_cell(root)
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or stop - start != 4 or kwargs["max_query_len"] != 4 or inputs.shape != (8, 4096)
+            or inputs.stride() not in ((4096, 1), (6144, 1)) or tuple(state.shape[1:]) != (4096, 6)
+            or state.stride()[1:] not in ((6, 1), (1, 4096)) or bias is not None or activation != "silu"
+            or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16
+            or indices.numel() != 2 or starts[:3].tolist() != packet["query_starts"]
+            or counts[slot].item() - 1 != cell["window"]
+            or [digest(row) for row in inputs[start:stop]] != cell["conv_input_sha256"]):
+        raise ValueError("rank-zero split convolution descriptor changed")
+    slots = indices.tolist()
+    if len(set(slots)) != 2 or not all(0 < index < state.shape[0] for index in slots):
+        raise ValueError("invalid rank-zero convolution state indices")
+    window = cell["window"]
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 24576 or (3 * span) * state.element_size() > 144 * 1024:
+        raise ValueError("rank-zero convolution compact span exceeds its bound")
+    shadow = torch.empty_strided((3, 4096, 6), (span, *state.stride()[1:]),
+                                 device=state.device, dtype=state.dtype).zero_()
+    initial = state.index_select(0, indices.long())
+    shadow[1:].copy_(initial)
+    shadow_inputs = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    shadow_inputs.copy_(inputs)
+    remapped = dict(kwargs, conv_state_indices=torch.arange(1, 3, dtype=indices.dtype, device=indices.device))
+    unmodified = native(shadow_inputs, shadow, weight, bias, activation, **remapped).clone()
+    unmodified_state = shadow[1:].clone()
+    shadow[1:].copy_(initial)
+    history = shadow[slot + 1, :, window:window + 3]
+    if digest(history) != cell["history_stock_sha256"] or len(cell["history"]) != 2:
+        raise ValueError("rank-zero convolution stock history failed authentication")
+    words = shadow[slot + 1].view(torch.int16)
+    for item in cell["history"]:
+        channel, column = item["channel"], item["column"]
+        if not 0 <= channel < 4096 or not window <= column < window + 3:
+            raise ValueError("rank-zero history mask is outside the consumed window")
+        if words[channel, column].item() & 0xffff != item["stock"]:
+            raise ValueError("rank-zero history word changed")
+        value = item["solo"]
+        words[channel, column] = value if value < 32768 else value - 65536
+    if digest(history) != cell["history_solo_sha256"]:
+        raise ValueError("rank-zero patched history does not equal the solo window")
+    shadow_inputs.copy_(inputs)
+    corrected = native(shadow_inputs, shadow, weight, bias, activation, **remapped)
+    stock = native(inputs, state, weight, bias, activation, **kwargs)
+    if (digest(stock) != digest(unmodified) or digest(state.index_select(0, indices.long())) != digest(unmodified_state)
+            or [digest(row) for row in stock[start:stop]] != cell["conv_stock_by_step"][str(_dictionary_reference_step(step))]
+            or digest(corrected[:start]) != digest(stock[:start])
+            or digest(corrected[stop:]) != digest(stock[stop:])):
+        raise ValueError("rank-zero compact native fidelity or peer output failed")
+    result = stock.clone()
+    result[start:stop].copy_(corrected[start:stop])
+    with (root / f"dictionary-gdn2-history-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, stock_shadow_exact=True, peer_exact=True,
+                       history_words=2, effective=[digest(row) for row in result[start:stop]]), stream)
+    return result
+
+
+""" + anchor)
+    path = "target/linear.py"
+    anchor = "                capture_dictionary_gdn2_out(input_parallel, self.weight, output_parallel)"
+    edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn2_out
+
+                output_parallel = apply_dictionary_gdn2_out(input_parallel, self.weight, output_parallel)""")
+    path = "target/qwen_gdn_linear_attn.py"
+    edit(path,
+         "            mixed_qkv_spec = replay_gdn2_convolution(\n                causal_conv1d_update,",
+         "            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn2_history\n\n"
+         "            mixed_qkv_spec = apply_dictionary_gdn2_history(\n                replay_gdn2_convolution,")
+    edit(path,
+         "                replay_gdn2_convolution,\n                self,",
+         "                lambda inp, state, weight, bias, activation, **kwargs: replay_gdn2_convolution(\n"
+         "                    causal_conv1d_update, self, inp, state, weight, bias, activation, **kwargs),\n                self,")
 elif sys.argv[3:] == ["--dictionary-block-two-split"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_gdn2_qkvz(inputs, weight, output):"

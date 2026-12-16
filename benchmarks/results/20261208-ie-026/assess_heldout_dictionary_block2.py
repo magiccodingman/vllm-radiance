@@ -75,7 +75,9 @@ if __name__ == "__main__":
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "attention", "mlp",
                  "attention_candidate", "predecessor"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--allow-downstream-change", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple, args.frontier,
-                            args.attention, args.mlp, args.attention_candidate, args.predecessor), indent=2))
+                            args.attention, args.mlp, args.attention_candidate, args.predecessor,
+                            allow_downstream_change=args.allow_downstream_change), indent=2))
