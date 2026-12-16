@@ -1054,3 +1054,26 @@ The first launch failed before its measured panel because the runner
 classified a staged JSON filename as stale evidence. After endpoint
 restoration, the manifest filename and explicit pre-lease preflight
 cleared that gate. The failed attempt changed no measured evidence.
+
+The [packed MLP HyperConnection capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-hc.json)
+reproduced the causal GDN result with its original verifier history and
+observer-off wire. The normalized input and checkpoint-packed K8192/N272
+weight matched in both solo and both mixed placements. The independent
+reference certified 1,088 BF16 result words per rank. Stock solo and
+repeat solo were exact. Each mixed placement differed by one low-rank
+word at position 49 on each rank. The four injection columns and twelve
+padding columns were byte-identical to the reference. The capture
+therefore supports a position-49 causal substitution of the 256
+low-rank columns before SiLU, while preserving every native injection,
+padding, and other row. The original experimental endpoint passed
+health and streaming, and its lease was released.
+
+The [live position-49 HC substitution](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-hc-candidate.json)
+reconstructed the packed result independently from the stock capture
+and the reference. Every block-zero boundary and exit now matches
+across the four placements, including the two genuine mixed batches.
+The GDN and native state evidence remains exact. The first unequal exit
+moves to block 1 at positions 47–49 on both ranks. Full mixed raw logits
+still differ. The repeated solo logits, consumed wire, and observer-off
+positions match. The original experimental service passed health and
+streaming after restoration, and the lease was reacquired and released.

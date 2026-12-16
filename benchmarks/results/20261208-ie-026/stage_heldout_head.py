@@ -34,7 +34,132 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
+if len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-hc-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "hc0-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized HC reference manifest")
+    cells = json.loads(manifest)
+    payloads = {"hc0-reference.manifest": manifest,
+                "hc0-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"hc0-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("HC staged rows failed their certificate")
+        payloads[name] = raw
+    for name, payload in payloads.items():
+        file = directory / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn0-exact.seal"}:',
+         '"gdn0-exact.seal", "hc0-reference.manifest", "hc0-reference.seal", "hc0-rank-0.raw", "hc0-rank-1.raw"}:')
+    anchor = "def observe_target_verifier("
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_hc(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    manifest = (root / "hc0-reference.manifest").read_bytes()
+    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "hc0-reference.seal").read_text():
+        raise ValueError("HC causal manifest failed authentication")
+    cell = json.loads(manifest)[str(rank)]
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != cell["witness"] or inputs.shape != (rows, 8192)
+            or weight.shape != (272, 8192) or output.shape != (rows, 272)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(step)]):
+        raise ValueError("HC causal operand, stock result, or witness changed")
+    raw = (root / f"hc0-rank-{rank}.raw").read_bytes()
+    if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("HC exact packed rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 272)
+    effective = output.clone()
+    effective[start + 3, :256].copy_(exact[3, :256].to(output.device))
+    if (not torch.equal(effective[:start + 3], output[:start + 3])
+            or not torch.equal(effective[start + 4:], output[start + 4:])
+            or not torch.equal(effective[:, 256:], output[:, 256:])):
+        raise ValueError("HC causal intervention changed a peer or injection/padding")
+    receipt = dict(rank=rank, step=step, slot=slot, rows=rows, position=49,
+                   exact_sha256=cell["exact_sha256"], preserved_rows_and_injection=True,
+                   effective_sha256=digest(effective[start:stop]))
+    with (root / f"dictionary-hc-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return effective
+
+
+""" + anchor)
+    anchor = "                capture_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)"
+    edit("target/hyperconnection.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_hc
+
+                down_and_injection = apply_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight,
+                                                         down_and_injection)
+                observe_target_layer("successor.layer0.mlp.down_effective", down_and_injection)""")
+elif sys.argv[3:] == ["--stock-dictionary-hc-capture"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_target_verifier("
+    edit(path, anchor, """_DICTIONARY_HC_FRAMES = {}
+
+
+def capture_dictionary_hc(inputs, weight, output):
+    global _PROJECTION_REFERENCE_BYTES
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (inputs.shape != (rows, 8192) or output.shape != (rows, 272)
+            or weight.shape != (272, 8192) or not weight.is_contiguous()
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise ValueError("unexpected C# MLP HyperConnection descriptor")
+    source, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (source, stock))
+    name = f"down-{step:03}"
+    if (name in _DICTIONARY_HC_FRAMES
+            or _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2):
+        raise ValueError("C# MLP HyperConnection capture exceeded scope")
+    _PROJECTION_REFERENCE_BYTES += size
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot])
+    _DICTIONARY_HC_FRAMES[name] = (record, source.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+""" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "target-heldout-event").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-hc0-mlp", _DICTIONARY_HC_FRAMES, {"down-001", "down-007", "down-011", "down-015"},
+        )""")
+    anchor = "            if trace_successor_mlp:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_successor_hc_packed"
+    edit("target/hyperconnection.py", anchor, """            if trace_successor_mlp and successor_mlp_layer == 0:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_hc
+
+                observe_target_layer("successor.layer0.mlp.down_packed", down_and_injection)
+                capture_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)
+""" + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     raw = (plan / "gdn0-exact.raw").read_bytes()
