@@ -588,3 +588,19 @@ with 16,384 requested. Endpoint restoration and streaming smoke passed.
 The retry omits block-16 decoder-input and attention-input snapshots
 while retaining the carried inputs, the sealed QKVZ and output
 operands, and the earlier exit checks.
+
+The [live staged GDN holdout](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-staged-holdout.json)
+used held-out block-17 and block-18 checkpoint shards for QKVZ and
+output. Each solo and mixed rank-local projection matched independently
+rounded BF16 over all focal words, 262,144 total. The corresponding
+operands and effective outputs also matched across placements. The
+earlier substitutions, focal and peer geometry, and observer-off
+responses passed their frozen controls. The measured decoder exits
+through block 18 and emitted IDs agree. Full raw logits remain unequal.
+
+The event timings in this receipt include first-use effects. In particular,
+the first solo output projection measured about 642 ms per rank. The
+block-18 warm observations were about 66–84 µs. Neither figure includes
+full request cost, and this replay does not establish production readiness.
+The [isolated prepared panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
+provides matched warm comparisons against eager dense BF16.
