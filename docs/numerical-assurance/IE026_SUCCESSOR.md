@@ -853,3 +853,14 @@ cannot establish independent HC drift there. Their exact-input rows
 remain available as controls. The next decisive test authenticates and
 replays the block-21 shared operands. Both the endpoint stream and
 lease checks passed.
+
+The [block-21 shared projection candidate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-moe21-candidate.json)
+reproduced the independent full gate/up result from its live inputs
+in all four placements. Solo stock differed by one output word at
+rank 0 position 47. Both mixed placements matched the exact row.
+The scoped live correction preserved other rows, stock routing and
+the routed contribution, and cleared block 21. The first remaining
+unequal exit is block 22 at position 47. The full mixed logits still
+differ. Warm prepared execution measured approximately 0.098–0.102 ms
+per rank-0 projection, excluding setup. The observer-off wire,
+experimental stream and release checks passed.

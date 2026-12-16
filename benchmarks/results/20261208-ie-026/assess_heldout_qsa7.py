@@ -44,6 +44,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("moe20", "gate-up"): ("mlp20.gate-up.input", "mlp20.gate-up.output", 2048, 512),
         ("moe20", "down"): ("mlp20.down.input", "mlp20.down.output", 256, 2048),
         ("moe20", "gate"): ("mlp20.gate.input", "mlp20.gate.output", 2048, 1),
+        ("moe21", "gate-up"): ("mlp21.shared_gate_up_input", "mlp21.shared_gate_up_stock", 2048, 512),
     }[family, kind]
     for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]
