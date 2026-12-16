@@ -7626,3 +7626,18 @@ scratch slots were exact. This is evidence about the captured state
 differences under stock QKVZ at this packet. The combined experiment
 checks whether the result holds with canonical packed projection. Both
 state-only arms restored and released their lease.
+
+### Checkpoint 53 layer-32 full causal matrix
+
+The [combined replay and matrix](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-joint-matrix.json)
+showed the same sites and raw logits as the projection-only replay
+within each geometry. The state reference changed both solo
+convolution windows and the rank-1 solo recurrent state, with exact
+peer outputs and slots. Neither native focal operator output changed
+after substitution. The first differing block is 32 with stock or
+state-only execution, and 33 with certified QKVZ or the combined
+intervention. This demonstrates that substituting the measured state
+differences adds no effect on this focal packet, even after adjusting the
+projection. It leaves general live-state invariance and held-outs open.
+Both combined arms restored the experimental endpoint and released
+their lease. Continue from the projection-only cut for layer 33.
