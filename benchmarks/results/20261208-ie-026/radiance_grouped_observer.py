@@ -191,7 +191,8 @@ def _drain_packet_capture(root):
     _drain_gdn_entries(root)
     drain_target_layers(root)
     drain_projection_family(root)
-    drain_gdn_operands(root)
+    if limit is None:
+        drain_gdn_operands(root)
     drain_gdn_norm(root)
     drain_draft_features(root, key)
     drain_draft_queries(root)
