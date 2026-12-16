@@ -1,4 +1,4 @@
-"""Check both QSA projections on authenticated matched successor operands."""
+"""Certify QSA and GDN projections on authenticated matched successor operands."""
 
 import argparse
 from hashlib import sha256
@@ -13,6 +13,7 @@ from safetensors import safe_open
 
 from assess_grouped_hc_down_exact import private_bytes
 from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
+from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
@@ -52,6 +53,12 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
     elif family == "gdn4":
         in_site, out_site = "gdn4.normalized", "gdn4.out_local"
         input_width = output_width = 2048
+    elif family == "gdn9":
+        in_site, out_site, output_width = {
+            "qkvz": ("gdn9.qkvz_input", "gdn9.qkvz_raw", 6144),
+            "out": ("gdn9.normalized", "gdn9.out_local", 2048),
+        }[kind]
+        input_width = 2048
     else:
         prefix = f"successor.layer3.shared.{kind}"
         in_site, out_site = f"{prefix}.input", f"{prefix}.output"
@@ -68,11 +75,19 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
 def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
     torch.set_num_threads(1)
     cells, payloads = [], {}
-    family = f"qsa{layer}"
-    projections = (("out", out_weight),) if out_only else (("qkv", checkpoint_qkv), ("out", out_weight))
+    family = "gdn9" if layer == 9 else f"qsa{layer}"
+    projections = (
+        (("qkvz", checkpoint_weight), ("out", out_weight))
+        if family == "gdn9" else (("qkv", checkpoint_qkv), ("out", out_weight))
+    )
+    if out_only:
+        projections = projections[-1:]
     for kind, loader in projections:
         for rank in range(2):
-            weight = loader(model, rank, layer=layer)
+            if family == "gdn9" and kind == "out":
+                weight = out_weight(model, rank, layer=layer, projection="linear_attn.out_proj")
+            else:
+                weight = loader(model, rank, layer=layer)
             weight_hash = digest(weight)
             x, stock_a = read(solo, rank, kind, False, weight_hash, family=family)
             y, stock_b = read(mixed, rank, kind, True, weight_hash, family=family)
@@ -87,6 +102,9 @@ def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
                 counts = dict(stock_solo_vs_mixed=int(np.count_nonzero(stock_a[row] != stock_b[row])),
                               exact_vs_solo=int(np.count_nonzero(target != stock_a[row])),
                               exact_vs_mixed=int(np.count_nonzero(target != stock_b[row])))
+                if kind == "qkvz":
+                    counts["stock_solo_vs_mixed_qkv"] = int(np.count_nonzero(stock_a[row, :4096] != stock_b[row, :4096]))
+                    counts["stock_solo_vs_mixed_z"] = int(np.count_nonzero(stock_a[row, 4096:] != stock_b[row, 4096:]))
                 evidence.append(dict(position=53 + row, **counts))
                 if counts["stock_solo_vs_mixed"]:
                     payload = target.tobytes()
@@ -116,6 +134,6 @@ if __name__ == "__main__":
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--out-only", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 9), default=3)
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only, layer=args.layer), indent=2))

@@ -451,3 +451,22 @@ capture guard stopped that wave, and endpoint restoration passed.
 The corrected observer confines these taps to the authenticated
 successor mode. The resident CPU test verifies that neither the new
 GDN nor Decoder/MoE sites consume predecessor capture budget.
+
+The [block-nine boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-layer9-boundary.json)
+matched the carried block and injection, attention input, and observed
+recurrent state. Rank zero's incoming convolution state also matched.
+Rank one's incoming convolution digest differed, while its local output
+projection agreed. Rank zero's local output differed at positions 53
+and 55, and the reduced output differed at 53 before the MoE input.
+These observations localize the first measured output difference to GDN.
+They leave the internal-operation order and the effect of the rank-one
+state discrepancy open.
+
+The [packed stage overlay](../../benchmarks/results/20261208-ie-026/successor-layer-nine-gdn-packed-overlay.patch)
+adds GDN9 to the internal taps and authenticates retained QKVZ and output
+operands. Use `assess_verifier_successor_gdn_frontier.py` with
+`--layer 9 --last-exit 15` to require internal coverage and the existing
+frozen numerical gates. Run the [projection certificate](../../benchmarks/results/20261208-ie-026/assess_verifier_successor_qsa3_reference.py)
+with `SOLO MIXED MODEL PLAN --layer 9` on ai-deploy after restoration.
+It certifies only matched-input rows and reports excluded positions.
+This keeps projection rounding separate from upstream GDN state effects.
