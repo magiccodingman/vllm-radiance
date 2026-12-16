@@ -7585,3 +7585,17 @@ establish that the entry-state discrepancy is benign outside this
 packet. The native compact shadow must reproduce both native operators
 before a paired state-only intervention. The projection pair restored
 the experimental endpoint and released its lease.
+
+### Checkpoint 53 post-block-32 GDN family readback
+
+The [checkpoint-backed regrade](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-post32-gdn33-34-projections.json)
+used the previously batched projection operands from the layer-32
+projection-only pair. Layer-33 packed QKVZ now has exact focal inputs on
+both ranks. Stock solo versus mixed differs by two words on rank 0 and
+five on rank 1. Rank 0 also has an independent local output projection
+difference of two words on identical inputs. Rank 1's output projection
+inputs differ by three words, so the corresponding 74 output differences
+do not isolate output projection arithmetic. Layer 34 still receives
+unequal packed and output operands. This supplies a held-out repetition
+of the GDN projection failure mechanism at layer 33 under the repaired
+layer-32 cut. Native layer-33 incoming state has yet to be authenticated.
