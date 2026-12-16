@@ -7655,3 +7655,17 @@ Block 34 was the first unequal exit, on focal row offset 1 on both
 ranks. Raw target logits remained unequal. Both arms restored the
 experimental endpoint and released the lease. Regrade the layer-34
 operands from this pair before selecting any downstream intervention.
+
+### Checkpoint 53 layer-34 packed GDN causal pair
+
+The [prepared layer-34 pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn34-prepared-qkvz-pair.json)
+confirmed exact incoming convolution and recurrent state on both ranks.
+Stock QKVZ differed by seven and five words from the other geometry
+despite identical operands. The prepared replacement matched the
+independent CPU certificate and preserved the mixed stock peer rows.
+Convolution, recurrence and normalized rows then agreed. Local and
+reduced projection still differed, while the layer-34 block output
+became exact on both ranks. Block 35 is the first remaining unequal
+exit, and raw target logits still differ. Both arms restored the
+experimental stream and released the lease. The next bounded trace
+collects the QSA layer-35 frontier and layer-39 family witness together.
