@@ -26,11 +26,11 @@ def out_weight(model, rank):
     return weight[:, rank * 2048:(rank + 1) * 2048].contiguous()
 
 
-def read(root, rank, kind, mixed, weight_hash):
+def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
     obs = root / "panel-3/observer"
     step, rows, slot = (8, 8, 1) if mixed else (5, 4, 0)
     start = slot * 4
-    base = obs / f"qsa3-{kind}-successor-rank-{rank}-m{rows}-start{start}"
+    base = obs / f"{family}-{kind}-successor-rank-{rank}-m{rows}-start{start}"
     meta = json.loads(base.with_suffix(".json").read_text())
     packet = json.loads((obs / f"packet-rank-{rank}-step-{step:03}.json").read_text())
     trace = json.loads((obs / f"target-layer-rank-{rank}-step-{step:03}.json").read_text())
@@ -43,13 +43,20 @@ def read(root, rank, kind, mixed, weight_hash):
                       map_location="cpu", weights_only=True)
     if set(data) != {"input", "stock"}:
         raise ValueError("unexpected QSA capture bundle")
-    in_site, out_site = ("input", "raw-qkv") if kind == "qkv" else ("projection-input", "out_local")
-    for field, width, site in (("input", 2048, in_site),
-                               ("stock", 4608 if kind == "qkv" else 2048, out_site)):
+    if family == "qsa3":
+        in_site, out_site = ("qsa.input", "qsa.raw-qkv") if kind == "qkv" else (
+            "qsa.projection-input", "qsa.out_local",
+        )
+        input_width, output_width = 2048, 4608 if kind == "qkv" else 2048
+    else:
+        prefix = f"successor.layer3.shared.{kind}"
+        in_site, out_site = f"{prefix}.input", f"{prefix}.output"
+        input_width, output_width = {"gate-up": (2048, 512), "down": (256, 2048), "gate": (2048, 1)}[kind]
+    for field, width, site in (("input", input_width, in_site), ("stock", output_width, out_site)):
         x = data[field]
         if (x.dtype != torch.bfloat16 or x.shape != (4, width)
                 or digest(x) != meta[f"{field}_sha256"]
-                or [digest(row) for row in x] != trace["sites"][f"qsa.{site}"]):
+                or [digest(row) for row in x] != trace["sites"][site]):
             raise ValueError(f"QSA {kind} {field} differs from the frozen site fingerprint")
     return tuple(data[key].view(torch.uint16).numpy() for key in ("input", "stock"))
 
