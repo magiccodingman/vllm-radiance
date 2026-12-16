@@ -29,9 +29,17 @@ for rank in range(2):
         baseline = read(control, verifier_name)
         # Owner HMACs bind an individual request within a run. A fresh HTTP
         # request gets a different identity, even when the payload is identical.
-        if {k: v for k, v in verifier.items() if k != "owner"} != {
-            k: v for k, v in baseline.items() if k != "owner"
-        }:
+        # sampled_ids hashes the entire backing row, including the rejected
+        # suffix. The accepted IDs are independently committed by the emitted
+        # token digests, accepted wire HMAC, and actual sampled count.
+        def comparable(frame):
+            stable = {key: value for key, value in frame.items() if key != "owner"}
+            if frame["sampled_count"] < len(frame["query_positions"]):
+                stable["hashes"] = {key: value for key, value in frame["hashes"].items()
+                                    if key != "sampled_ids"}
+            return stable
+
+        if comparable(verifier) != comparable(baseline):
             raise ValueError(f"exit trace changed the established verifier frame for rank {rank}, step {step}")
         packet_name = f"panel-3/observer/packet-rank-{rank}-step-{step:03}.json"
         for capture, frame in ((trial, verifier), (control, baseline)):
