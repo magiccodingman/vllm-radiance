@@ -134,6 +134,49 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-six-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block5(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_BLOCK6_FRAMES = {}
+
+
+def capture_dictionary_block6(kind, inputs, weight, output):
+    shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}
+    _capture_dictionary_projection(kind, inputs, weight, output, shapes[kind], _DICTIONARY_BLOCK6_FRAMES)
+
+
+""" + anchor)
+    edit(path, "def capture_dictionary_gdn5_read(metadata, conv, recurrent):",
+         "def capture_dictionary_gdn5_read(metadata, conv, recurrent, *, layer=5):")
+    edit(path, 'f"dictionary-gdn5-state-rank-{rank}-step-{step:03}.json"',
+         'f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json"')
+    anchor = '        _drain_successor_projection_frames(\n            root, "heldout-block5", _DICTIONARY_BLOCK5_FRAMES,'
+    edit(path, anchor, """        _drain_successor_projection_frames(
+            root, "heldout-block6", _DICTIONARY_BLOCK6_FRAMES,
+            {f"{kind}-{step:03}" for kind in ("qkvz", "out") for step in _DICTIONARY_PLACEMENTS},
+        )
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 12),
+                                   ("qkvz_in", "mixed_qkvz", " " * 8)):
+        anchor = f'{indent}if self.prefix.endswith(".layers.5.linear_attn"):\n{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block5'
+        edit(path, anchor, f"""{indent}if self.prefix.endswith(".layers.6.linear_attn"):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block6
+
+{indent}    capture_dictionary_block6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output})
+""" + anchor)
+    anchor = "        # 1.1: Process the multi-query part"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.6.linear_attn") and trace_pure_spec:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn5_read
+
+            capture_dictionary_gdn5_read(attn_metadata, conv_state, ssm_state, layer=6)
+
+""" + anchor)
+    anchor = '            observe_target_layer("gdn6.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block6
+
+            capture_dictionary_block6("out", input_parallel, self.weight, output_parallel)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-five-canonical":
     plan = Path(sys.argv[4])
     payloads = {}

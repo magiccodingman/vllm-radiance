@@ -1799,3 +1799,20 @@ justify a generic state equivalence claim. The first differing
 exit advances to block six, where the attention input matches
 and the effective QKV already differs. Strict logits remain
 unequal. Observer-off outputs and restoration checks pass.
+
+The [block-six family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-frontier.json)
+reuses the block-five checkpoint grader on the same four
+placements and preserves the combined block-five projection
+repair. Both ranks have identical focal QKVZ projection inputs
+and independently certify one canonical result across all
+placements. The observed geometry-dependent QKVZ drift repeats
+on both mixed arms. Both ranks also read different convolution
+history and recurrent state at the same accepted count. The
+output-projection inputs differ, so the output projection
+comparison is downstream evidence. A bounded, independently
+rounded block-six projection plan was retained on ai-deploy for
+a projection-only test against unchanged incoming state. The
+block-five observation that different state was silent under
+canonical projection has not yet been established for block six.
+Strict logits remain unequal. Observer-off controls, restoration,
+and lease release passed.
