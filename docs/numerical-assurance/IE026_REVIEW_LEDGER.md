@@ -7702,3 +7702,13 @@ specific checkpoint-53 descriptor mismatch. Keep the original geometry,
 operand, stock-output and peer guards intact. A second GPU run requires
 a verified experimental endpoint and a specific fix to the replay
 contract. The run does not establish the cause of the host outage.
+
+Post-reboot readback found the same panel-3 failure on the earlier
+passive layer-35/39 run. Both runs captured identical stock QKV digests
+at step 7, M=8, focal start 4, before failing later in the on bracket.
+At failure, rank 0 reported the same QSA23 guard, while rank 1 reported
+a geometry rejection at different layer-22 projection sites. The
+layer-35 capture remains valid as a local witness. Neither on bracket
+completed. The generic guard errors do not establish which geometry
+predicate failed or which operand rows changed. The maintained observer
+now reports those fields on rejection without changing acceptance.
