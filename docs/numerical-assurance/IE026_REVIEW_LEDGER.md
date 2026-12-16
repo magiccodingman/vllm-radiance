@@ -7669,3 +7669,18 @@ became exact on both ranks. Block 35 is the first remaining unequal
 exit, and raw target logits still differ. Both arms restored the
 experimental stream and released the lease. The next bounded trace
 collects the QSA layer-35 frontier and layer-39 family witness together.
+
+### Checkpoint 53 QSA layers 35 and 39 projection frontier
+
+The [batched QSA tail receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-39-projection-frontier.json)
+reproduced the prior fixed packet, block exits and raw logits. Layer 35
+carried residual, block, injection and packed projection inputs were
+exact. Packed QKV differed by four words on rank 0 and seven on rank 1
+with matching weights. Selector outputs matched. Rank 0's output
+projection input differed by six words, and its local stock output
+differed by 131. Rank 1's input remained exact and its local stock
+output differed independently by two words. Layer 39 has unequal
+operands and remains a downstream witness. The next causal check should
+first correct layer-35 QKV, then compare the local output with the same
+current operands before applying any separate output correction. Both
+runs restored the stream and released their lease before CPU grading.
