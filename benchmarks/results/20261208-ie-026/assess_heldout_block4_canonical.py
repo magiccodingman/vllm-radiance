@@ -510,7 +510,72 @@ def grade_block7_boundaries(observer, placements, ranks):
             )
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False):
+def grade_block7_qsa(observer, placements, checkpoint, ranks, control):
+    from assess_heldout_dictionary_block3_cache import attention, read_cache
+    from assess_heldout_qsa7 import capture
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+    from replay_qsa3_qkv import checkpoint_qkv
+
+    frozen = control / "panel-1/observer"
+    old_placements, _ = assessed_placements(frozen)
+    cuts = {"q": slice(0, 4096), "k": slice(4096, 4352), "v": slice(4352, 4608)}
+    for rank, cases in ranks.items():
+        weight = checkpoint_qkv(checkpoint, rank, layer=7)
+        weight_hash = sha(weight)
+        solo_capture, solo_cache, exact = None, None, None
+        for layout, old, case in zip(placements, old_placements, cases, strict=True):
+            step, slot, _ = layout
+            logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
+            previous = read(frozen / f"target-verifier-rank-{rank}-step-{old[0]:03}.json")
+            if logits["hashes"]["target_logits"] != previous["hashes"]["target_logits"]:
+                raise ValueError("QSA7 capture changed the frozen raw verifier outputs")
+            _, frame = capture(observer, rank, *layout, weight_hash, family="qsa7", kind="qkv")
+            cache_meta, dtype, cache_frames = read_cache(observer, rank, *layout, layer=7)
+            if solo_capture is None:
+                solo_capture, solo_cache = frame, (cache_meta, dtype, cache_frames)
+                exact, _ = certify_tiled_fp64_bf16_projection(frame["input"], weight)
+            if sha(frame["input"]) != sha(solo_capture["input"]) or dtype != solo_cache[1]:
+                raise ValueError("QSA7 projection inputs or FP8 format changed across placements")
+            stock = frame["stock"].view(torch.int16)
+            comparisons = {
+                name: dict(stock_words_from_solo=(stock[:, span] != solo_capture["stock"].view(
+                    torch.int16)[:, span]).sum(1).tolist(),
+                           stock_words_from_canonical=(stock[:, span] != exact.view(
+                               torch.int16)[:, span]).sum(1).tolist())
+                for name, span in cuts.items()
+            }
+            cache = []
+            for previous_row, row, a, b in zip(solo_cache[0]["selected"], cache_meta["selected"],
+                                               solo_cache[2], cache_frames, strict=True):
+                left = {token: i for i, token in enumerate(previous_row["logical"])}
+                right = {token: i for i, token in enumerate(row["logical"])}
+                common = sorted(left.keys() & right.keys())
+                key_tokens_changed = [token for token in common if sha(a["key"][left[token]]) != sha(b["key"][right[token]])]
+                value_tokens_changed = [token for token in common if sha(a["value"][left[token]]) != sha(b["value"][right[token]])]
+                solo_attention = sha(attention(a, dtype))
+                contrasts = None
+                if previous_row["logical"] == row["logical"] and 45 in right:
+                    cache_only = dict(b, key=b["key"].clone(), value=b["value"].clone())
+                    cache_only["key"][right[45]].copy_(a["key"][left[45]])
+                    cache_only["value"][right[45]].copy_(a["value"][left[45]])
+                    contrasts = dict(
+                        query_only_exact=sha(attention(dict(b, query=a["query"]), dtype)) == solo_attention,
+                        token45_cache_only_exact=sha(attention(cache_only, dtype)) == solo_attention,
+                        both_exact=sha(attention(dict(cache_only, query=a["query"]), dtype)) == solo_attention,
+                    )
+                cache.append(dict(
+                    position=row["position"], order_exact=previous_row["logical"] == row["logical"],
+                    membership_exact=left.keys() == right.keys(), query_exact=sha(a["query"]) == sha(b["query"]),
+                    key_tokens_changed=key_tokens_changed, value_tokens_changed=value_tokens_changed,
+                    native_attention_exact=sha(a["stock"]) == sha(b["stock"]),
+                    fp64_attention_exact=solo_attention == sha(attention(b, dtype)),
+                    fp64_contrasts=contrasts,
+                ))
+            case["block7_qsa"] = dict(weight_sha256=weight_hash, input_sha256=sha(frame["input"]),
+                                       canonical_qkv_sha256=sha(exact), projection=comparisons, cache=cache)
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False, block7_qsa_control=None):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -584,6 +649,8 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
                          block6_mlp_plan, block6_mlp_applied)
     if block6_mlp_applied:
         grade_block7_boundaries(observer, placements, results)
+    if block7_qsa_control is not None:
+        grade_block7_qsa(observer, placements, checkpoint, results, block7_qsa_control)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -611,5 +678,6 @@ if __name__ == "__main__":
     parser.add_argument("--block6-mlp-control", type=Path)
     parser.add_argument("--block6-mlp-plan", type=Path)
     parser.add_argument("--block6-mlp-applied", action="store_true")
+    parser.add_argument("--block7-qsa-control", type=Path)
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

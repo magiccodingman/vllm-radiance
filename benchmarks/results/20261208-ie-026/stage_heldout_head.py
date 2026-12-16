@@ -134,6 +134,100 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-seven-qsa-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def capture_dictionary_mlp6(")
+    stop = source.index("\n\ndef ", start + 1)
+    block = source[start:stop]
+    updated = (block.replace("def capture_dictionary_mlp6(kind, inputs, weight, output):",
+                             "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):")
+               .replace("width, columns = _DICTIONARY_MLP_PROJECTIONS[kind]",
+                        'shapes = _DICTIONARY_MLP_PROJECTIONS if family == "mlp6" else {"qkv": (2048, 4608)}\n    width, columns = shapes[kind]')
+               .replace('size > 32 * 1024', 'size > 56 * 1024')
+               .replace('or name in _DICTIONARY_MLP6_FRAMES or len(_DICTIONARY_MLP6_FRAMES) >= 12',
+                        'or name in registry or len(registry) >= limit')
+               .replace('    size = ', '    registry = _DICTIONARY_MLP6_FRAMES if family == "mlp6" else _DICTIONARY_QSA7_STREAMED\n    limit = 12 if family == "mlp6" else 4\n    size = ')
+               .replace('f"heldout-mlp6-{name}', 'f"heldout-{family}-{name}')
+               .replace('_DICTIONARY_MLP6_FRAMES[name] = True', 'registry[name] = True'))
+    edit(path, block, updated)
+    anchor = "_DICTIONARY_MLP6_FRAMES = {}"
+    edit(path, anchor, anchor + """
+_DICTIONARY_QSA7_STREAMED = {}
+_DICTIONARY_QSA7_READS = set()
+
+
+def capture_dictionary_qsa7_read(query, keys, values, logical, table, owners, output):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (stop - start != 4 or packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or logical.shape[0] != rows or query.shape != output.shape or query.shape[0] != rows
+            or keys.ndim != 4 or keys.shape != values.shape or keys.dtype != values.dtype
+            or keys.element_size() != 1 or keys.shape[-1] != query.shape[-1]
+            or step in _DICTIONARY_QSA7_READS or len(_DICTIONARY_QSA7_READS) >= 4):
+        raise ValueError("QSA7 read capture exceeded its sealed scope")
+    pages, page_size, heads, width = keys.shape
+    bound = 4 * (2 * 64 * heads * width + 2 * query[0].numel() * query.element_size())
+    if bound > 1024**2:
+        raise ValueError("QSA7 streamed cache exceeds the capture bound")
+    frames, records = [], []
+    for focal in range(start, stop):
+        owner = int(owners[focal].item())
+        selected = [i for i in logical[focal].tolist() if i >= 0]
+        position = int(_PACKET_ARENA[step, 1, focal].item())
+        if (owner != slot or not 0 <= owner < table.shape[0]
+                or not 0 < len(selected) <= 64 or len(set(selected)) != len(selected)
+                or max(selected) > position or max(selected) // page_size >= table.shape[1]):
+            raise ValueError("QSA7 selected token is outside its sealed owner history")
+        indexes = torch.tensor(selected, dtype=torch.long, device=keys.device)
+        physical = table[owner].index_select(0, indexes // page_size).long()
+        coords = physical.tolist()
+        if not all(0 <= i < pages for i in coords):
+            raise ValueError("QSA7 selected page is outside its native cache")
+        offset = indexes % page_size
+        frame = dict(query=query[focal].detach().cpu(), stock=output[focal].detach().cpu(),
+                     key=keys.view(torch.uint8)[physical, offset].cpu(),
+                     value=values.view(torch.uint8)[physical, offset].cpu())
+        frames.append(frame)
+        records.append(dict(position=position, owner=owner, logical=selected, physical_pages=coords,
+                            hashes={name: digest(value) for name, value in frame.items()}))
+    stem = root / f"dictionary-qsa7-cache-rank-{rank}-step-{step:03}"
+    with open(stem.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+        torch.save(frames, stream)
+    with stem.with_suffix(".json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, rows=rows, page_size=page_size,
+                       dtype=str(keys.dtype), selected=records), stream)
+    _DICTIONARY_QSA7_READS.add(step)
+""")
+    anchor = '        if set(_DICTIONARY_MLP6_FRAMES) != {'
+    edit(path, anchor, """        if set(_DICTIONARY_QSA7_STREAMED) != {f"qkv-{step:03}" for step in _DICTIONARY_PLACEMENTS}:
+            raise ValueError("missing authenticated QSA7 projection captures")
+        if _DICTIONARY_QSA7_READS != set(_DICTIONARY_PLACEMENTS):
+            raise ValueError("missing authenticated QSA7 cache reads")
+""" + anchor)
+    path = "target/qsa.py"
+    anchor = '            capture_qsa_operands(7, hidden_states, self.qkv_proj.weight, qkv, kind="qkv")'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa7")""")
+    anchor = '        if ".layers.3." in layer.layer_name:\n            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa3_cache'
+    edit(path, anchor, """        if ".layers.7." in layer.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa7_read
+
+            capture_dictionary_qsa7_read(query[:num_tokens], key_cache, value_cache, logical_indices,
+                                         attn_metadata.block_table, token_to_req, output[:num_tokens])
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-mlp-apply":
     plan = Path(sys.argv[4])
     source_prefix = plan / "mlp6-gate-up-rank1"

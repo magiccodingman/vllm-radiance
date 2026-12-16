@@ -1948,3 +1948,22 @@ cache inputs cause those attention differences. The prior
 block-seven reference remains a candidate subject to
 authentication of the new operands and cache coordinates.
 Mixed raw logits still fail the strict gate.
+
+The [block-seven projection and cache trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block7-qsa.json)
+covers the C# token-46–49 verifier panel. The older held-out
+QSA7 capture uses a different verifier span, token 45–48.
+The new captures authenticate the exact QKV projection inputs
+and checkpoint shards across all four roles and quantify the
+separate Q, K and V rounding differences. Native selected-token
+membership and order agree, but token 45 contributes different
+FP8 K and V on both ranks to all four focal queries. The
+independent FP64 attention comparison reproduces differences
+at every focal position. Replacing just the query leaves all
+four positions different. Replacing just token-45 K/V restores
+three positions per rank, and position 47 still differs.
+Combining both gives exact solo reference outputs at all four
+positions in both mixed placements and on both ranks. These are
+independent arithmetic contrasts; they do not qualify native
+substitution or link the block-seven token-45 bytes to their
+producer yet. Frozen live raw logits, observer-off controls,
+endpoint restoration and lease release are verified.

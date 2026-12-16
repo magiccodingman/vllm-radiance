@@ -32,8 +32,8 @@ def attention(frame, dtype):
     return (probability @ value).reshape(heads, width).to(torch.bfloat16)
 
 
-def read_cache(observer, rank, step, slot, rows, *, shadow=False):
-    name = observer / f"dictionary-qsa3-cache-rank-{rank}-step-{step:03}"
+def read_cache(observer, rank, step, slot, rows, *, shadow=False, layer=3):
+    name = observer / f"dictionary-qsa{layer}-cache-rank-{rank}-step-{step:03}"
     receipt = read(name.with_suffix(".json"))
     dtype = {"torch.float8_e4m3fn": torch.float8_e4m3fn,
              "torch.float8_e4m3fnuz": torch.float8_e4m3fnuz}[receipt["dtype"]]
@@ -43,8 +43,9 @@ def read_cache(observer, rank, step, slot, rows, *, shadow=False):
         raise ValueError("QSA cache receipt does not match the sealed placement")
     queries = [sha(frame["query"]) for frame in frames]
     outputs = [sha(frame["stock"]) for frame in frames]
-    stock_site = "qsa.cache-stock-attention" if shadow and rows == 8 else "qsa.attention-result"
-    if (queries != fingerprint(observer, rank, step, slot, "qsa.main-query")
+    prefix = "qsa" if layer == 3 else f"qsa{layer}"
+    stock_site = f"{prefix}.cache-stock-attention" if shadow and rows == 8 else f"{prefix}.attention-result"
+    if (queries != fingerprint(observer, rank, step, slot, f"{prefix}.main-query")
             or outputs != fingerprint(observer, rank, step, slot, stock_site)):
         raise ValueError("QSA cache frame changed independent query or output")
     packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
@@ -56,8 +57,12 @@ def read_cache(observer, rank, step, slot, rows, *, shadow=False):
         selected = row["logical"]
         scheduler_offset = packet["computed_tokens_host"][slot] + offset
         # The first capture stored the scheduler offset in the position field.
-        position_valid = (row["position"] == scheduler_offset if "scheduler_computed_offset" not in row
-                          else row["position"] == position and row["scheduler_computed_offset"] == scheduler_offset)
+        if layer != 3:
+            position_valid = row["position"] == position
+        elif "scheduler_computed_offset" in row:
+            position_valid = row["position"] == position and row["scheduler_computed_offset"] == scheduler_offset
+        else:
+            position_valid = row["position"] == scheduler_offset
         if (not position_valid or row["owner"] != slot or not 0 < len(selected) <= 64
                 or not all(0 <= i <= position for i in selected) or len(set(selected)) != len(selected)
                 or len(row["physical_pages"]) != len(selected)
