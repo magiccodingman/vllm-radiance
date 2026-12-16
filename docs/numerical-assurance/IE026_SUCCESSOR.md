@@ -1229,3 +1229,18 @@ and solo repeat full logits remain exact. Mixed full raw logits
 remain unequal. The original experimental endpoint passed health
 and streaming after restoration, and the research lease was
 reacquired and released.
+
+The [sealed block-two frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2.json)
+reproduced the full predecessor receipt. Both four-row solo
+observations match across all observed block-two sites. Both
+eight-row mixed placements keep the block entry, carried injection,
+attention HyperConnection, and GDN attention input exact. The first
+unequal output is the GDN QKV tensor at positions 47–49 on rank 0
+and position 48 on rank 1. Each mixed placement reproduces the
+same signature. The GDN return and block exit differ at positions
+46, 48, and 49 after output reduction. The accepted wire and
+observer-off controls pass. Mixed raw logits remain unequal.
+The experimental endpoint was restored, passed health and streaming,
+and released the lease. This trace localizes the first difference.
+The next discriminator is a checkpoint-backed comparison of the
+packed projection operands and outputs in the same sealed placements.

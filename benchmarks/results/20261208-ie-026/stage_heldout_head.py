@@ -34,7 +34,68 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if len(sys.argv) == 5 and sys.argv[3] == "--dictionary-mlp1-apply":
+if sys.argv[3:] == ["--dictionary-block-two-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
+         'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1.", '
+         '"layer2.", "gdn.", "attn_hc2.", "mlp_hc2."))')
+    anchor = 'def captures_layer2_boundary():\n    directory = _observer_directory()'
+    edit(path, anchor, anchor + """
+    if directory and (Path(directory) / "dictionary-placement.manifest").is_file():
+        return _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None""")
+    path = "target/qwen4-model.py"
+    for old_site in ("input", "prior_block", "prior_injection", "after_ple", "pre_mix_block",
+                     "pre_mix_injection", "attention_residual", "attention_injection",
+                     "mlp_injection", "mlp_residual", "mlp_result"):
+        anchor = f'            observe_target_layer("{old_site}",'
+        lines = [line for line in (new / path).read_text().splitlines()
+                 if line.lstrip().startswith(anchor.lstrip())]
+        if len(lines) != 1:
+            raise ValueError(f"expected one block-two model tap for {old_site}")
+        line = lines[0]
+        variable = line.rsplit(", ", 1)[1][:-1]
+        indentation = line[:len(line) - len(line.lstrip())]
+        edit(path, line, line + f'\n{indentation}if {variable} is not None:\n'
+             f'{indentation}    observe_target_layer("layer2.{old_site}", {variable})')
+    path = "target/hyperconnection.py"
+    source = (new / path).read_text()
+    start = source.index("    def combine_and_mix(")
+    end = source.index("\n    def ", start + 5)
+    combine = source[start:end]
+    anchor = '        trace_hc1 = self.input_mix_weight_up.prefix.endswith('
+    if combine.count(anchor) != 1:
+        raise ValueError("block-two HyperConnection trace anchor changed")
+    updated = combine.replace(anchor, """        block2_site = next(
+            (site for branch, site in (("attn", "attn_hc2."), ("mlp", "mlp_hc2."))
+             if self.input_mix_weight_up.prefix.endswith(f".layers.2.{branch}_hyper_connection.input_mix_weight_up")),
+            None,
+        )
+        if block2_site:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer(block2_site + "residual_in", hidden_states)
+            observe_target_layer(block2_site + "block_in", prev_block_output)
+            observe_target_layer(block2_site + "injection_in", prev_injection)
+""" + anchor, 1)
+    for anchor, extra in (
+        ('        if trace_hc1:\n            observe_target_layer("hc1.residual_out", hidden_states)',
+         '        if block2_site:\n            observe_target_layer(block2_site + "residual_out", hidden_states)\n'
+         '            observe_target_layer(block2_site + "norm", xn)\n'),
+        ('            down_and_injection = self.input_mix_weight_down_block_inject(xn)',
+         ''),
+        ('        if trace_hc1:\n            observe_target_layer("hc1.up", gate)',
+         '        if block2_site:\n            observe_target_layer(block2_site + "silu", lowrank)\n'
+         '            observe_target_layer(block2_site + "up", gate)\n'),
+    ):
+        if updated.count(anchor) != 1:
+            raise ValueError(f"block-two trace anchor changed: {anchor}")
+        if extra:
+            updated = updated.replace(anchor, extra + anchor, 1)
+        else:
+            updated = updated.replace(anchor, anchor + '\n            if block2_site:\n'
+                                      '                observe_target_layer(block2_site + "down_packed", down_and_injection)', 1)
+    edit(path, combine, updated)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-mlp1-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "mlp1-reference.json").read_bytes()
