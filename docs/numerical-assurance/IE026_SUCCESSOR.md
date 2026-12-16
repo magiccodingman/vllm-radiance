@@ -497,3 +497,19 @@ captured convolution or recurrent outputs. The two-arm
 tests five disputed rank-local rows, retaining the prior GDN input state
 and the raw projection fingerprints. Its staged payloads live under
 `successor-gdn9-payloads/` with their own reference seal.
+
+The [guarded QKVZ substitution](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-qkvz-causal.json)
+restored exact block-nine outputs on both ranks. Incoming GDN state
+remained exact relative to each arm's own frozen replay. After the
+intervention, the independent
+[output reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn9-post-qkvz-out.json)
+certified every position on both ranks and found one remaining stock
+word difference on rank 0 at position 55. It did not survive reduction.
+Block 10 at position 55 is the first remaining differing exit.
+Full raw logits are still unequal.
+
+The [block-ten overlay](../../benchmarks/results/20261208-ie-026/successor-layer-ten-gdn-packed-overlay.patch)
+retains the previous causal intervention and adds block-ten input
+and carry taps alongside the parked GDN and packed projection taps.
+The reference reader accepts `--layer 10` and retains its block-nine
+output byte for byte on the archived regression witness.

@@ -53,10 +53,11 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
     elif family == "gdn4":
         in_site, out_site = "gdn4.normalized", "gdn4.out_local"
         input_width = output_width = 2048
-    elif family == "gdn9":
+    elif family in {"gdn9", "gdn10"}:
+        qkvz_prefix = family if family == "gdn9" else "successor.layer10"
         in_site, out_site, output_width = {
-            "qkvz": ("gdn9.qkvz_input", "gdn9.qkvz_raw", 6144),
-            "out": ("gdn9.normalized", "gdn9.out_local", 2048),
+            "qkvz": (f"{qkvz_prefix}.qkvz_input", f"{qkvz_prefix}.qkvz_raw", 6144),
+            "out": (f"{family}.normalized", f"{family}.out_local", 2048),
         }[kind]
         input_width = 2048
     else:
@@ -75,16 +76,17 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
 def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
     torch.set_num_threads(1)
     cells, payloads = [], {}
-    family = "gdn9" if layer == 9 else f"qsa{layer}"
+    is_gdn = layer in (9, 10)
+    family = f"gdn{layer}" if is_gdn else f"qsa{layer}"
     projections = (
         (("qkvz", checkpoint_weight), ("out", out_weight))
-        if family == "gdn9" else (("qkv", checkpoint_qkv), ("out", out_weight))
+        if is_gdn else (("qkv", checkpoint_qkv), ("out", out_weight))
     )
     if out_only:
         projections = projections[-1:]
     for kind, loader in projections:
         for rank in range(2):
-            if family == "gdn9" and kind == "out":
+            if is_gdn and kind == "out":
                 weight = out_weight(model, rank, layer=layer, projection="linear_attn.out_proj")
             else:
                 weight = loader(model, rank, layer=layer)
@@ -134,6 +136,6 @@ if __name__ == "__main__":
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--out-only", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(3, 7, 9), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, 9, 10), default=3)
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only, layer=args.layer), indent=2))
