@@ -134,6 +134,108 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-two-recurrent-apply":
+    plan = Path(sys.argv[4])
+    manifest = (plan / "recurrent-reference.json").read_bytes()
+    raw = (plan / "recurrent-rank0-heads.raw").read_bytes()
+    if len(manifest) > 8192 or len(raw) != 2 * 128 * 128 * 4:
+        raise ValueError("unexpected recurrent repair payload")
+    if hashlib.sha256(raw).hexdigest() != json.loads(manifest)["head_sha256"]:
+        raise ValueError("recurrent repair payload failed authentication")
+    payloads = {"gdn2-recurrent.manifest": manifest,
+                "gdn2-recurrent.seal": hashlib.sha256(manifest).hexdigest().encode(),
+                "gdn2-recurrent.raw": raw}
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn2-out-reference.raw"}:',
+         '"gdn2-out-reference.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    anchor = "def capture_dictionary_gdn2_recurrent(state, metadata, q, k, v, a, b, decay, bias):"
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_gdn2_recurrent(native, **kwargs):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 0 or packet["real_rows"] != 8:
+        return native(**kwargs)
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return native(**kwargs)
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step = packet["step"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    state = kwargs["initial_state"]
+    indices = kwargs["ssm_state_indices"]
+    counts = kwargs["num_accepted_tokens"]
+    manifest = (root / "gdn2-recurrent.manifest").read_bytes()
+    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "gdn2-recurrent.seal").read_text():
+        raise ValueError("recurrent repair manifest failed authentication")
+    cell = json.loads(manifest)
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or stop - start != 4 or indices.shape != (2, 4) or not kwargs["inplace_final_state"]
+            or kwargs["cu_seqlens"].tolist() != packet["query_starts"] or counts[slot].item() != cell["accepted"]
+            or state.shape[1:] != (16, 128, 128) or state.stride()[1:] != (16384, 128, 1)
+            or state.dtype != torch.float32 or cell["heads"] != [8, 9]):
+        raise ValueError("recurrent repair descriptor changed")
+    native_slots = indices.reshape(-1).tolist()
+    if len(set(native_slots)) != 8 or not all(0 < index < state.shape[0] for index in native_slots):
+        raise ValueError("recurrent repair requires disjoint native read/write slots")
+    focal = slot * 4 + cell["accepted"] - 1
+    if digest(state[native_slots[focal]]) != cell["mixed_state"]:
+        raise ValueError("recurrent repair state digest differs from the frozen mixed read")
+    operands = {name: kwargs[name][0, start:stop] for name in ("q", "k", "v")}
+    operands.update(a=kwargs["a"][start:stop], b=kwargs["b"][start:stop],
+                    decay=kwargs["A_log"], bias=kwargs["dt_bias"])
+    if {name: digest(value) for name, value in operands.items()} != cell["operands"]:
+        raise ValueError("recurrent repair operands differ from the frozen read")
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 262144 or 9 * span * state.element_size() > 9 * 1024**2:
+        raise ValueError("recurrent compact allocation span exceeds the research guard")
+    compact = torch.empty_strided((9, *state.shape[1:]), (span, *state.stride()[1:]),
+                                  dtype=state.dtype, device=state.device).zero_()
+    all_slots = indices.reshape(-1).long()
+    initial = state.index_select(0, all_slots)
+    compact[1:].copy_(initial)
+    shadow = dict(kwargs, initial_state=compact, ssm_state_indices=torch.arange(
+        1, 9, device=indices.device, dtype=indices.dtype).reshape(2, 4))
+    stock_shadow, _ = native(**shadow)
+    stock_shadow_state = digest(compact[1:])
+    compact[1:].copy_(initial)
+    raw = (root / "gdn2-recurrent.raw").read_bytes()
+    if len(raw) != 2 * 128 * 128 * 4 or hashlib.sha256(raw).hexdigest() != cell["head_sha256"]:
+        raise ValueError("recurrent repair raw heads failed authentication")
+    heads = torch.frombuffer(bytearray(raw), dtype=torch.float32).reshape(2, 128, 128)
+    compact[1 + focal, 8:10].copy_(heads)
+    if digest(compact[1 + focal]) != cell["solo_state"]:
+        raise ValueError("two-head substitution did not reproduce the exact solo state")
+    corrected, _ = native(**shadow)
+    stock, live_state = native(**kwargs)
+    if (stock.ndim != 4 or stock.shape[:2] != (1, 8) or digest(stock_shadow) != digest(stock)
+            or digest(state.index_select(0, all_slots)) != stock_shadow_state
+            or [digest(row) for row in stock[0, start:stop]] != cell["stock_recurrent_by_step"][str(_dictionary_reference_step(step))]
+            or digest(corrected[:, :start]) != digest(stock[:, :start])
+            or digest(corrected[:, stop:]) != digest(stock[:, stop:])):
+        raise ValueError("recurrent compact stock fidelity or peer output failed")
+    effective = stock.clone()
+    effective[:, start:stop].copy_(corrected[:, start:stop])
+    with (root / f"dictionary-gdn2-recurrent-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, heads=[8, 9], stock_shadow_exact=True, native_write_exact=True,
+                       peer_exact=True, effective=[digest(row) for row in effective[0, start:stop]]), stream)
+    return effective, live_state
+
+
+""" + anchor)
+    anchor = "            core_attn_out_spec, last_recurrent_state = (\n                fused_sigmoid_gating_delta_rule_update("
+    edit("target/qwen_gdn_linear_attn.py", anchor, """            recurrent_update = fused_sigmoid_gating_delta_rule_update
+            if self.prefix.endswith(".layers.2.linear_attn"):
+                from functools import partial
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn2_recurrent
+
+                recurrent_update = partial(apply_dictionary_gdn2_recurrent, recurrent_update)
+            core_attn_out_spec, last_recurrent_state = (
+                recurrent_update(""")
 elif sys.argv[3:] == ["--dictionary-block-two-recurrent"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def capture_dictionary_gdn2_history(metadata, conv):"

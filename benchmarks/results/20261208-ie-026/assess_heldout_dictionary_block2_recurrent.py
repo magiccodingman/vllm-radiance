@@ -1,8 +1,10 @@
 """Compare live recurrent entry reads with a sealed repaired verifier run."""
 
 import argparse
+from hashlib import file_digest
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -23,7 +25,7 @@ def words(tensor):
     return tensor.contiguous().view(dtype)
 
 
-def assess(root, stock, checkpoint, frontier, split, repaired):
+def assess(root, stock, checkpoint, frontier, split, repaired, *, plan=None, candidate=None, verified_frontier=None):
     previous = assess_predecessor(root, stock, checkpoint, frontier, split)
     frozen = read(repaired)
     for rank, cases in previous["ranks"].items():
@@ -31,10 +33,12 @@ def assess(root, stock, checkpoint, frontier, split, repaired):
             # The physical ordinals and state coordinates are recorded separately.
             fields = ("control_step", "rows", "slot", "differences_vs_solo",
                       "accepted_wire_exact_vs_solo", "target_logits_sha256")
+            if candidate is not None:
+                fields = ("control_step", "rows", "slot", "accepted_wire_exact_vs_solo")
             if any(case[key] != old[key] for key in fields):
                 raise ValueError("recurrent capture changed a frozen numerical boundary or verifier result")
-        if not all(case["frozen_native_state_exact"] for case in cases[:2]):
-            raise ValueError("recurrent capture lost frozen state in the causal pair")
+        if not all(case["frozen_native_state_exact"] for case in cases):
+            raise ValueError("recurrent capture lost a frozen predecessor state")
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)
     result = []
@@ -94,14 +98,77 @@ def assess(root, stock, checkpoint, frontier, split, repaired):
         head_map.append(dict(channel=channel, history_offset=offset, projection=projection, head=head,
                              associated_state_heads=[h for h in range(value_heads)
                                                      if (h if projection == "v" else h // (value_heads // q_heads)) == head]))
-    return dict(recurrent_reads=result, history_word_head_map=head_map, predecessor=previous,
-                restored_stream=previous["restored_stream"])
+    if plan is not None:
+        heads = [i for i, count in enumerate(result[1]["state_words_different_by_head"]) if count]
+        if heads != [8, 9] or any(
+            result[index]["receipt"]["state_sha256"] != result[1]["receipt"]["state_sha256"]
+            or not all(result[index]["operands_exact_vs_solo"].values()) for index in (1, 2)
+        ):
+            raise ValueError("recurrent repair plan requires the exact repeated two-head witness")
+        raw = solo["state"][heads].contiguous().view(torch.uint8).numpy().tobytes()
+        manifest = dict(
+            heads=heads, accepted=result[0]["receipt"]["accepted"],
+            solo_state=result[0]["receipt"]["state_sha256"],
+            mixed_state=result[1]["receipt"]["state_sha256"],
+            operands=result[0]["receipt"]["operand_sha256"],
+            head_sha256=sha(solo["state"][heads]),
+            stock_recurrent_by_step={
+                str(role["control_step"]): fingerprint(observer, 0, step, slot, "gdn.recurrent")
+                for role, (step, slot, _) in zip(assessed_placements(observer)[1], placements, strict=True)
+            },
+        )
+        for name, data in (("recurrent-reference.json", json.dumps(manifest, sort_keys=True).encode()),
+                           ("recurrent-rank0-heads.raw", raw)):
+            with open(plan / name, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                stream.write(data)
+    report = dict(recurrent_reads=result, history_word_head_map=head_map, predecessor=previous,
+                  restored_stream=previous["restored_stream"])
+    if candidate is not None:
+        before = read(candidate)
+        if result != before["recurrent_reads"] or head_map != before["history_word_head_map"]:
+            raise ValueError("recurrent intervention changed the sealed native read or current operands")
+        solo = fingerprint(observer, 0, *placements[0][:2], "gdn.recurrent")
+        controls = []
+        for step, slot, rows in placements:
+            effective = fingerprint(observer, 0, step, slot, "gdn.recurrent")
+            path = observer / f"dictionary-gdn2-recurrent-apply-step-{step:03}.json"
+            if rows == 8:
+                expected = dict(step=step, slot=slot, heads=[8, 9], stock_shadow_exact=True,
+                                native_write_exact=True, peer_exact=True, effective=effective)
+                if read(path) != expected:
+                    raise ValueError("recurrent shadow, native cache write or peer fidelity failed")
+            elif path.exists():
+                raise ValueError("recurrent intervention touched a solo control")
+            controls.append(dict(step=step, slot=slot, rows=rows, recurrent_exact_vs_solo=effective == solo))
+        report["recurrent_intervention"] = controls
+    if verified_frontier is not None:
+        verification = read(verified_frontier)
+        if candidate is None or not verification["observer_off_positions_exact"]:
+            raise ValueError("recurrent intervention requires an observer-off authenticated full frontier")
+        for rank, cases in previous["ranks"].items():
+            for case, full in zip(cases[1:], verification["verifier"][str(rank)], strict=True):
+                raw_exact = case["target_logits_sha256"] == cases[0]["target_logits_sha256"]
+                if (case["step"], case["accepted_wire_exact_vs_solo"], raw_exact) != (
+                    full["step"], full["accepted_wire_exact"], full["raw_target_logits_exact"]
+                ):
+                    raise ValueError("recurrent full grader disagrees with the causal receipt")
+        with verified_frontier.open("rb") as stream:
+            report["full_frontier_sha256"] = file_digest(stream, "sha256").hexdigest()
+        report["verifier"] = verification["verifier"]
+        report["all_four_predecessor_controls_exact"] = True
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("root", "stock", "checkpoint", "frontier", "split", "repaired"):
         parser.add_argument(arg, type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--plan", type=Path)
+    modes.add_argument("--candidate", type=Path)
+    parser.add_argument("--verified-frontier", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.checkpoint, args.frontier, args.split, args.repaired), indent=2))
+    print(json.dumps(assess(args.root, args.stock, args.checkpoint, args.frontier, args.split, args.repaired,
+                            plan=args.plan, candidate=args.candidate,
+                            verified_frontier=args.verified_frontier), indent=2))

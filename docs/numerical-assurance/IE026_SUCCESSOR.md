@@ -1342,3 +1342,20 @@ head correspondence does not establish producer causality.
 Raw state and operands remain private on ai-deploy. Mixed full
 logits remain unequal. Endpoint restoration passed health and
 streaming, and the lease was released.
+
+The [two-head recurrent intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-recurrent-apply.json)
+reproduced all four predecessor controls and exact focal and peer
+placement. The unmodified compact shadow matched native output and
+all eight native state writes. Substituting just the two certified
+rank-zero state heads in the shadow reproduced the full solo
+initial-state digest and made the effective recurrence and gated
+normalization exact in both mixed placements. Peer output and live
+cache writes matched stock. Rank zero still has local output GEMM
+drift at positions 47 and 49, but the reduced output and block-two
+exit are byte-identical. Block 3 is now the first unequal exit in
+both mixed placements. The accepted wire and repeat solo raw logits
+agree. Both mixed raw-logit comparisons remain unequal. The original
+experimental endpoint passed restored health and streaming, and
+the exclusive GPU lease was released. This intervention establishes
+causality for the observed consumer without identifying the producer
+responsible for the earlier saved-state difference.
