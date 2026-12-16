@@ -17,7 +17,8 @@ from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
-GDN_LAYERS = (9, 10, 12, 13)
+GDN_LAYERS = (9, 10, 12, 13, 14)
+QSA_LAYERS = (3, 7, 15)
 
 
 def out_weight(model, rank, *, layer=3, projection="self_attn.o_proj"):
@@ -47,7 +48,7 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
                       map_location="cpu", weights_only=True)
     if set(data) != {"input", "stock"}:
         raise ValueError("unexpected QSA capture bundle")
-    if family in {"qsa3", "qsa7"}:
+    if family in {f"qsa{layer}" for layer in QSA_LAYERS}:
         prefix = "qsa" if family == "qsa3" else family
         in_site, out_site = (f"{prefix}.input", f"{prefix}.raw-qkv") if kind == "qkv" else (
             f"{prefix}.projection-input", f"{prefix}.out_local",
@@ -98,7 +99,7 @@ def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
             x, stock_a = read(solo, rank, kind, False, weight_hash, family=family)
             y, stock_b = read(mixed, rank, kind, True, weight_hash, family=family)
             matching = [i for i in range(4) if np.array_equal(x[i], y[i])]
-            if not out_only and (kind == "qkv" or (layer == 3 and rank == 0)) and matching != list(range(4)):
+            if not out_only and ((kind == "qkv" and layer != 15) or (layer == 3 and rank == 0)) and matching != list(range(4)):
                 raise ValueError("matched-input QSA witness did not reproduce")
             tiles = (list(certified_tiles(x[matching], weight.view(torch.uint16).numpy()))
                      if matching else [])
@@ -140,6 +141,6 @@ if __name__ == "__main__":
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--out-only", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(3, 7, *GDN_LAYERS), default=3)
+    parser.add_argument("--layer", type=int, choices=(*QSA_LAYERS, *GDN_LAYERS), default=3)
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only, layer=args.layer), indent=2))

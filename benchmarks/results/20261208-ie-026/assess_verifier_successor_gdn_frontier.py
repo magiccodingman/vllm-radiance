@@ -9,14 +9,14 @@ from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attention="gdn", *, required_sites=()):
+def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attention="gdn", *, required_sites=(), adjacent_prefixes=()):
     last_exit = layer if last_exit is None else last_exit
     if not 0 <= layer <= last_exit:
         raise ValueError("invalid frontier exit range")
     exits = [f"exit.{index:02d}.block" for index in range(last_exit + 1)]
     ranks = {}
     attention_family = "qsa" if attention == "qsa" else "gdn"
-    prefixes = (f"layer{layer}.", f"{attention_family}{layer}.", f"successor.layer{layer}.")
+    prefixes = (f"layer{layer}.", f"{attention_family}{layer}.", f"successor.layer{layer}.", *adjacent_prefixes)
     stages = {
         "gdn": ("qkv", "conv", "recurrent", "z", "normalized", "out_local"),
         "gdn-boundary": ("out_local", "out_reduced"),
@@ -50,6 +50,8 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attent
                     raise ValueError(f"missing measured or frozen predecessor exit {key}")
                 if key in frozen and observed[key] != frozen[key]:
                     raise ValueError("measured decoder exit changed in the same arm")
+            if any(not any(key.startswith(prefix) for key in observed) for prefix in adjacent_prefixes):
+                raise ValueError("missing requested adjacent observer scope")
             if not expected.issubset(observed):
                 raise ValueError(f"missing frontier sites {sorted(expected - observed.keys())}")
             arms.append({key: hashes for key, hashes in observed.items()
@@ -95,5 +97,6 @@ if __name__ == "__main__":
     parser.add_argument("--last-exit", type=int)
     parser.add_argument("--attention", choices=("gdn", "gdn-boundary", "qsa"), default="gdn")
     parser.add_argument("--require-site", action="append", default=[])
+    parser.add_argument("--also-prefix", action="append", default=[])
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, args.layer, args.last_exit, args.attention), indent=2))
