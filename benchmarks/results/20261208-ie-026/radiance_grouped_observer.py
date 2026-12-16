@@ -1803,12 +1803,19 @@ def _replay_checkpoint53_projection(
     slot, = focus
     start, stop = packet["query_starts"][slot:slot + 2]
     rows, rank = packet["real_rows"], packet["rank"]
-    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+    capturing = torch.cuda.is_current_stream_capturing()
+    if (packet["graph_mode"] != "NONE" or capturing
             or (rows, start, len(packet["owners"])) not in {(4, 0, 1), (8, 0, 2), (8, 4, 2)}
             or stop - start != 4 or len(_CHECKPOINT53_PROJECTION_ROWS) >= _CHECKPOINT53_PROJECTION_LIMIT
             or inputs.shape != (rows, input_width) or stock.shape != (rows, output_width)
             or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
-        raise ValueError(f"unexpected canonical verifier geometry: {site}")
+        raise ValueError(
+            f"unexpected canonical verifier geometry: {site} rank={rank} step={packet['step']} "
+            f"rows={rows} focal_range=({start}, {stop}) owners={len(packet['owners'])} "
+            f"graph_mode={packet['graph_mode']} capturing={capturing} "
+            f"receipts={len(_CHECKPOINT53_PROJECTION_ROWS)}/{_CHECKPOINT53_PROJECTION_LIMIT} "
+            f"input={tuple(inputs.shape)}/{inputs.dtype} output={tuple(stock.shape)}/{stock.dtype}"
+        )
     with (root / fixture_name).open("rb") as stream:
         raw = stream.read(2 * 1024**2 + 1)
     if len(raw) > 2 * 1024**2 or hashlib.sha256(raw).hexdigest() != marker.read_text().strip():
@@ -1823,7 +1830,11 @@ def _replay_checkpoint53_projection(
     input_exact = equal(inputs[start:stop].cpu(), expected_in)
     stock_exact = equal(stock[start:stop].cpu(), expected_out)
     if not (input_exact.all() and stock_exact.all()):
-        raise ValueError(f"canonical verifier operands or stock output changed: {site}")
+        raise ValueError(
+            f"canonical verifier operands or stock output changed: {site} "
+            f"rank={rank} step={packet['step']} rows={rows} focal_start={start} "
+            f"input_exact_by_row={input_exact.tolist()} stock_exact_by_row={stock_exact.tolist()}"
+        )
     result = stock.clone()
     result[start:stop].copy_(canonical)
     peer = slice(4 - start, 8 - start)
