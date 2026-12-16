@@ -36,6 +36,8 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048, 2048),
         ("hc8", "down"): ("mlp_hc8.norm", "mlp_hc8.down_packed", 8192, 272),
         ("hc8", "up"): ("mlp_hc8.silu", "mlp_hc8.up", 256, 8192),
+        ("hc20", "down"): ("mlp_hc20.norm", "mlp_hc20.down_packed", 8192, 272),
+        ("hc20", "up"): ("mlp_hc20.silu", "mlp_hc20.up", 256, 8192),
     }[family, kind]
     for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]

@@ -806,3 +806,15 @@ computed outputs across placements, so the next trace must examine
 the remaining state and attention-to-MLP transition inside block 20.
 Mixed raw logits still differ. The solo raw-logit repeat and selected
 accepted-token records match.
+
+The [block-20 transition trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc20-independent.json)
+reproduced all 496 dense-family receipts and the preceding raw-logit
+comparison. The GDN convolution, recurrent and reduced output
+boundaries matched after the existing projection corrections.
+Both MLP HyperConnection projections and the resulting MLP input
+also matched. The first measured unequal effective boundary was the
+MLP output at position 45 on both ranks and in both mixed placements.
+A rank-local stock output-projection tap differed before the already
+qualified correction. The next check must separate shared and routed
+expert contributions under the frozen input and placement conditions.
+The original experimental stream and lease were restored.
