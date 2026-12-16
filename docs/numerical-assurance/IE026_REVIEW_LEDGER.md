@@ -7725,3 +7725,15 @@ peer check at the replacement site. Raw target logits changed. This
 establishes downstream influence on the mixed witness. Paired
 canonical parity remains untested because the corrected solo arm did
 not execute and the mixed bracket did not drain.
+
+The instrumented mixed rerun reproduced both rejections at verifier
+step 22. The packet was eager, had four rows, and had one owner at focal
+range [0, 4). Rank 1 had reached all 192 checkpoint-53 receipt slots
+before GDN22 QKVZ. Rank 0 reached QSA23 Q/K-gate and all four input and
+stock-output rows failed authentication. The authenticated layer-35
+mixed intervention is at step 7, in a different packet. Raising the
+receipt ceiling alone would leave the QSA23 mismatch unresolved.
+For a paired focal diagnostic, bind the intervention to the sealed
+packet identity and keep the full probe-off comparison. Treat the later
+step-22 witness as a separate case that needs its own operand reference
+before making any broader serving claim.
