@@ -7,8 +7,9 @@ from pathlib import Path
 
 import torch
 
-WIDTHS = {"qkvz": 6144, "out": 2048}
-LAYERS = (17, 18)
+WIDTHS = {"qkvz": 6144, "qkv": 4608, "out": 2048}
+LAYERS = range(17, 40)
+QSA_LAYERS = (19, 23, 27, 31, 35, 39)
 MAX_WORKSPACE = 64 * 1024**2
 
 
@@ -19,7 +20,7 @@ def digest(tensor):
 
 def read_manifest(root, seal):
     payload = (root / "successor-gdn-staged-weights.seal").read_bytes()
-    if len(payload) > 2048 or hashlib.sha256(payload).hexdigest() != seal.read_text().strip():
+    if len(payload) > 12288 or hashlib.sha256(payload).hexdigest() != seal.read_text().strip():
         raise ValueError("staged holdout weight manifest did not authenticate")
     return json.loads(payload)
 
@@ -33,7 +34,9 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
     rows = packet["real_rows"]
     placement = {(4, 0, 5): "solo", (8, 4, 8): "mixed"}.get((rows, start, step))
     width = WIDTHS[kind]
-    if (layer not in LAYERS or rank not in (0, 1) or placement is None
+    expected_input_kind = "qkv" if layer in QSA_LAYERS else "qkvz"
+    if (layer not in LAYERS or kind not in (expected_input_kind, "out")
+            or rank not in (0, 1) or placement is None
             or packet["graph_mode"] != "NONE" or stop - start != 4 or positions != [53, 54, 55, 56]
             or tuple(inputs.shape) != (rows, 2048) or tuple(weight.shape) != (width, 2048)
             or tuple(stock.shape) != (rows, width)
