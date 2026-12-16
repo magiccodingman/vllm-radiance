@@ -95,6 +95,45 @@ if sys.argv[3:] == ["--dictionary-block-two-frontier"]:
             updated = updated.replace(anchor, anchor + '\n            if block2_site:\n'
                                       '                observe_target_layer(block2_site + "down_packed", down_and_injection)', 1)
     edit(path, combine, updated)
+elif sys.argv[3:] == ["--dictionary-block-two-qkvz"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "_DICTIONARY_MLP1_FRAMES = {}"
+    edit(path, anchor, anchor + '\n_DICTIONARY_GDN2_FRAMES = {}')
+    anchor = "def observe_dictionary_mlp1_projection(kind, inputs, weight, output):"
+    edit(path, anchor, """def observe_dictionary_mlp1_projection(kind, inputs, weight, output):
+    _capture_dictionary_projection(kind, inputs, weight, output,
+                                   _DICTIONARY_MLP_PROJECTIONS[kind], _DICTIONARY_MLP1_FRAMES)
+
+
+def capture_dictionary_gdn2_qkvz(inputs, weight, output):
+    observe_target_layer("gdn.qkvz_input", inputs)
+    observe_target_layer("gdn.qkvz_stock", output)
+    _capture_dictionary_projection("qkvz", inputs, weight, output, (2048, 6144), _DICTIONARY_GDN2_FRAMES)
+
+
+def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):""")
+    edit(path, 'width, columns = _DICTIONARY_MLP_PROJECTIONS[kind]', 'width, columns = shape')
+    edit(path, 'if (name in _DICTIONARY_MLP1_FRAMES', 'if (name in frames')
+    edit(path, '_DICTIONARY_MLP1_FRAMES[name] = (record', 'frames[name] = (record')
+    anchor = '    _drain_gdn_entries(root)\n'
+    edit(path, anchor, anchor + """    if (root / "dictionary-placement.manifest").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-gdn2", _DICTIONARY_GDN2_FRAMES,
+            {f"qkvz-{step:03}" for step in _DICTIONARY_PLACEMENTS},
+        )
+""")
+    path = "target/qwen_gdn_linear_attn.py"
+    for ba, inputs, output, indent in (
+        ("projected_states_ba", "hidden_states", "projected_states_qkvz", " " * 12),
+        ("ba", "qkvz_in", "mixed_qkvz", " " * 8),
+    ):
+        tap = f'{indent}    observe_target_layer("gdn0.ba_raw", {ba})'
+        edit(path, tap, tap + f"""
+{indent}if self.prefix.endswith(".layers.2.linear_attn"):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn2_qkvz
+
+{indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
+""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-mlp1-apply":
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"

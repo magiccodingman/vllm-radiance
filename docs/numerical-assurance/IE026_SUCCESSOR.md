@@ -1244,3 +1244,20 @@ The experimental endpoint was restored, passed health and streaming,
 and released the lease. This trace localizes the first difference.
 The next discriminator is a checkpoint-backed comparison of the
 packed projection operands and outputs in the same sealed placements.
+
+The [checkpoint-backed QKVZ comparison](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block2-qkvz.json)
+confirmed that the authentic packed projection receives identical
+BF16 focal inputs across all four placements. Loaded weights matched
+both reconstructed checkpoint shards, and the raw slices reproduced
+the separately observed attention-input, QKV and Z hashes. The CPU
+certificate resolved all 49,152 rounded output words. Stock mixed QKV
+differs from solo in five words on rank 0 and one on rank 1. Both
+geometries differ from the independently rounded reference by at
+most one BF16 word distance per element. On each mixed placement,
+stock has four QKV words off reference on rank 0 and three on rank 1.
+Each solo placement has two off reference per rank. All Z words match
+the reference. The sealed predecessor and verifier receipts reproduced
+exactly. Health and streaming passed after endpoint restoration, and
+the lease was released. Use a guarded QKV-only intervention next to
+separate the projection contribution from convolution or recurrent
+history effects and local GDN output projection drift.
