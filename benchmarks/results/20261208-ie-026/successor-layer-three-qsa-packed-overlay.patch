@@ -1,0 +1,26 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -864,6 +864,10 @@
+         observe_qsa("input", hidden_states)
+         qkv, _ = self.qkv_proj(hidden_states)
+         observe_qsa("raw-qkv", qkv)
++        if ".layers.3." in self.layer_name and self.qkv_proj.bias is None:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa3
++
++            capture_successor_qsa3(hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
+         for tail_layer in (35, 39):
+             if f".layers.{tail_layer}." in self.layer_name and self.qkv_proj.bias is None:
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa_operands
+--- a/linear.py
++++ b/linear.py
+@@ -1978,6 +1978,10 @@
+ 
+             observe_target_layer("qsa.out_local", output_parallel)
+             if bias_ is None and self.bias is None:
++                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa3
++
++                capture_successor_qsa3(input_parallel, self.weight, output_parallel, kind="out")
++            if bias_ is None and self.bias is None:
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa3_output_reference
+ 
+                 output_parallel = replay_qsa3_output_reference(input_parallel, output_parallel)

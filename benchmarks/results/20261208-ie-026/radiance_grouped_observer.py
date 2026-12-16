@@ -232,6 +232,7 @@ def _drain_packet_capture(root):
     drain_draft_coefficient_substitutions(root, key)
     drain_target_verifier(root, key)
     _drain_successor_layer2_qkvz(root)
+    _drain_successor_qsa3(root)
     _PACKET_DRAINED = True
 
 
@@ -1941,6 +1942,63 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
     _capture_packed_operands("gdn", layer, inputs, weight, output, kind=kind)
 
 
+_SUCCESSOR_QSA3_FRAMES = {}
+
+
+def capture_successor_qsa3(inputs, weight, output, *, kind):
+    global _PROJECTION_REFERENCE_BYTES
+    packet = _SUCCESSOR_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory
+            or not (Path(directory) / "target-verifier-successor-qsa3-packed").is_file()):
+        return
+    import torch
+
+    output_width = {"qkv": 4608, "out": 2048}[kind]
+    slot = packet["successor_slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    rows = packet["real_rows"]
+    if (packet["graph_mode"] != "NONE" or (rows, start) not in {(4, 0), (8, 4)}
+            or stop - start != 4 or inputs.shape != (rows, 2048)
+            or weight.shape != (output_width, 2048) or output.shape != (rows, output_width)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device
+                   for t in (inputs, weight, output)) or kind in _SUCCESSOR_QSA3_FRAMES):
+        raise ValueError("unexpected successor layer-three QSA descriptor")
+    activation, stock = inputs[start:stop], output[start:stop]
+    size = sum(t.numel() * t.element_size() for t in (activation, stock))
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("successor layer-three QSA exceeds the shared panel budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _SUCCESSOR_QSA3_FRAMES[kind] = (dict(rank=packet["rank"], step=packet["step"], rows=rows,
+                                  focal_start=start, owner=packet["owners"][slot]),
+                             activation.detach().clone(), stock.detach().clone(), weight.detach())
+
+
+def _drain_successor_qsa3(root):
+    if not (root / "target-verifier-successor-qsa3-packed").is_file():
+        return
+    if set(_SUCCESSOR_QSA3_FRAMES) != {"qkv", "out"}:
+        raise ValueError("missing authenticated successor layer-three QSA capture")
+    import torch
+
+    for kind, (meta, activation, stock, weight) in _SUCCESSOR_QSA3_FRAMES.items():
+        digest = hashlib.sha256()
+        for chunk in weight.split(128):
+            digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+        meta["weight_sha256"] = digest.hexdigest()
+        frame = {"input": activation.cpu(), "stock": stock.cpu()}
+        for name, tensor in frame.items():
+            meta[f"{name}_sha256"] = hashlib.sha256(
+                tensor.contiguous().view(torch.uint8).numpy()
+            ).hexdigest()
+        name = (f"qsa3-{kind}-successor-rank-{meta['rank']}-m{meta['rows']}"
+                f"-start{meta['focal_start']}")
+        with open(root / f"{name}.pt", "xb", opener=_open_private_capture) as stream:
+            torch.save(frame, stream)
+        with (root / f"{name}.json").open("x") as stream:
+            json.dump(meta, stream, sort_keys=True)
+
+
 def capture_qsa3_operands(inputs, weight, output, *, kind):
     capture_qsa_operands(3, inputs, weight, output, kind=kind)
 
@@ -2532,7 +2590,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",
