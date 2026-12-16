@@ -25,7 +25,7 @@ def words(tensor):
     return tensor.contiguous().view(dtype)
 
 
-def assess(root, stock, checkpoint, frontier, split, repaired, *, plan=None, candidate=None, verified_frontier=None):
+def assess(root, stock, checkpoint, frontier, split, repaired, *, plan=None, candidate=None, verified_frontier=None, allow_relocated=False):
     previous = assess_predecessor(root, stock, checkpoint, frontier, split)
     frozen = read(repaired)
     for rank, cases in previous["ranks"].items():
@@ -37,7 +37,7 @@ def assess(root, stock, checkpoint, frontier, split, repaired, *, plan=None, can
                 fields = ("control_step", "rows", "slot", "accepted_wire_exact_vs_solo")
             if any(case[key] != old[key] for key in fields):
                 raise ValueError("recurrent capture changed a frozen numerical boundary or verifier result")
-        if not all(case["frozen_native_state_exact"] for case in cases):
+        if not all(case["frozen_native_state_exact"] for case in (cases[:2] if allow_relocated else cases)):
             raise ValueError("recurrent capture lost a frozen predecessor state")
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)
@@ -125,7 +125,17 @@ def assess(root, stock, checkpoint, frontier, split, repaired, *, plan=None, can
                   restored_stream=previous["restored_stream"])
     if candidate is not None:
         before = read(candidate)
-        if result != before["recurrent_reads"] or head_map != before["history_word_head_map"]:
+        frozen_reads = before["recurrent_reads"]
+        if allow_relocated:
+            strip = lambda frame: {**frame, "receipt": {
+                key: value for key, value in frame["receipt"].items() if key not in {"step", "indices", "selected"}
+            }}
+            exact_reads = result[:2] == frozen_reads[:2] and all(
+                strip(now) == strip(old) for now, old in zip(result[2:], frozen_reads[2:], strict=True)
+            )
+        else:
+            exact_reads = result == frozen_reads
+        if not exact_reads or head_map != before["history_word_head_map"]:
             raise ValueError("recurrent intervention changed the sealed native read or current operands")
         solo = fingerprint(observer, 0, *placements[0][:2], "gdn.recurrent")
         controls = []

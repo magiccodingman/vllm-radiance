@@ -134,6 +134,159 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-cache-apply":
+    plan = Path(sys.argv[4])
+    manifest = (plan / "qsa3-token45-reference.json").read_bytes()
+    if not 0 < len(manifest) <= 65536:
+        raise ValueError("unexpected token-45 cache certificate size")
+    cells = json.loads(manifest)
+    payloads = {"qsa3-token45.manifest": manifest,
+                "qsa3-token45.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"qsa3-token45-rank-{rank}.raw"
+        raw = (plan / name).read_bytes()
+        if (not 0 < len(raw) <= 4096 or len(raw) % 2
+                or any(hashlib.sha256(part).hexdigest() != cells[str(rank)]["solo"][f"{kind}_sha256"]
+                       for kind, part in (("key", raw[:len(raw) // 2]), ("value", raw[len(raw) // 2:])))):
+            raise ValueError("invalid token-45 cache payload")
+        payloads[name] = raw
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"qsa3-v-reference.seal"}:',
+         '"qsa3-v-reference.seal", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    anchor = "def capture_dictionary_qsa3_cache(query, keys, values, logical, table, owners, stock):"
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_qsa3_token45(native, query, keys, values, logical, table, owners, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["real_rows"] != 8:
+        return
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step = packet["rank"], packet["step"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    raw_manifest = (root / "qsa3-token45.manifest").read_bytes()
+    if len(raw_manifest) > 65536 or hashlib.sha256(raw_manifest).hexdigest() != (root / "qsa3-token45.seal").read_text():
+        raise ValueError("token-45 cache manifest failed authentication")
+    cell = json.loads(raw_manifest)[str(rank)]
+    expected = cell["captures"][str(_dictionary_reference_step(step))]
+    _, bundle = _DICTIONARY_QSA3_CACHE[step]
+    if len(bundle) != len(expected) or any(
+        entry["logical"] != prior["logical"]
+        or {name: digest(data) for name, data in tensors.items()} != prior["hashes"]
+        for (entry, tensors), prior in zip(bundle, expected, strict=True)
+    ):
+        raise ValueError("token-45 shadow changed frozen selection, cache bytes, query or stock output")
+    pages, page_size, heads, width = keys.shape
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing() or stop - start != 4
+            or page_size != 2176 or query.shape != stock.shape or query.shape[0] != 8
+            or values.shape != keys.shape or keys.element_size() != 1 or table.ndim != 2
+            or table.shape[0] < 2 or table.numel() * table.element_size() > 1024**2
+            or any(x not in (0, 1) for x in owners.tolist())
+            or int(logical.max().item()) >= page_size):
+        raise ValueError("token-45 shadow has an unsupported descriptor")
+    source = table[:2, 0].long()
+    if any(not 0 <= page < pages for page in source.tolist()):
+        raise ValueError("token-45 shadow has an invalid owner page")
+    # One page per owner prevents a shared physical prefix page from
+    # silently changing another owner's attention inputs.
+    span_bytes = 2 * page_size * heads * width * (keys.element_size() + values.element_size())
+    if not 0 < span_bytes <= 8 * 1024**2:
+        raise ValueError("token-45 shadow page allocation exceeds the limit")
+    sk = keys.view(torch.uint8).index_select(0, source).view(keys.dtype)
+    sv = values.view(torch.uint8).index_select(0, source).view(values.dtype)
+    mapping = torch.full_like(table, -1)
+    mapping[:2, 0] = torch.arange(2, dtype=table.dtype, device=table.device)
+    shadow_stock = torch.empty_like(stock)
+    native(query, sk, sv, logical, mapping, owners, shadow_stock)
+    if digest(shadow_stock) != digest(stock):
+        raise ValueError("compact token-45 stock replay changed native attention")
+    raw = (root / f"qsa3-token45-rank-{rank}.raw").read_bytes()
+    width_bytes = heads * width
+    if len(raw) != 2 * width_bytes:
+        raise ValueError("token-45 shadow byte width changed")
+    for kind, cache, data in (("key", sk, raw[:width_bytes]), ("value", sv, raw[width_bytes:])):
+        if hashlib.sha256(data).hexdigest() != cell["solo"][f"{kind}_sha256"]:
+            raise ValueError("token-45 shadow reference bytes failed authentication")
+        cache.view(torch.uint8)[slot, 45].copy_(torch.frombuffer(bytearray(data), dtype=torch.uint8).reshape(heads, width))
+    corrected = torch.empty_like(stock)
+    native(query, sk, sv, logical, mapping, owners, corrected)
+    if digest(corrected[:start]) != digest(stock[:start]) or digest(corrected[stop:]) != digest(stock[stop:]):
+        raise ValueError("token-45 shadow changed peer output")
+    observe_target_layer("qsa.cache-stock-attention", stock.flatten(1))
+    stock[start:stop].copy_(corrected[start:stop])
+    with (root / f"dictionary-qsa3-token45-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, rank=rank, slot=slot, token=45, shadow_stock_exact=True,
+                       peers_exact=True, live_cache_written=False,
+                       effective=[digest(row) for row in corrected[start:stop]]), stream)
+
+
+_DICTIONARY_QSA3_WRITERS = {}
+
+
+def capture_dictionary_qsa3_writer(layer, metadata, indexer, qkv):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or qkv is None:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rank, rows = (packet[name] for name in ("step", "rank", "real_rows"))
+    num_tokens = metadata.num_actual_tokens
+    if packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing() or num_tokens != rows:
+        return
+    positions = _PACKET_ARENA[step, 1, :rows].tolist()
+    matches = [i for i, position in enumerate(positions) if position == 45]
+    if not matches:
+        return
+    if len(_DICTIONARY_QSA3_WRITERS) >= 24 or step in _DICTIONARY_QSA3_WRITERS:
+        raise ValueError("token-45 producer probe exceeded its capture bound")
+    keys, values = layer.kv_cache.transpose(1, 2).split(layer.head_dim, dim=-1)
+    pages, size = keys.shape[:2]
+    records = []
+    starts = packet["query_starts"]
+    for row in matches:
+        owner = int(indexer.token_to_req[row].item())
+        index = int(metadata.slot_mapping[row].item())
+        logical = int(indexer.logical_positions[row].item())
+        if (logical != 45 or not 0 <= owner < len(starts) - 1 or not starts[owner] <= row < starts[owner + 1]
+                or int(metadata.block_table[owner, 0].item()) != index // size
+                or index % size != 45 or not 0 <= index < pages * size):
+            raise ValueError("token-45 producer does not bind to its owner page")
+        physical, offset = divmod(index, size)
+        records.append(dict(row=row, owner=owner, logical=logical, physical_page=physical,
+                            qkv_sha256=digest(qkv[row]), key_sha256=digest(keys[physical, offset]),
+                            value_sha256=digest(values[physical, offset])))
+    _DICTIONARY_QSA3_WRITERS[step] = dict(step=step, rank=rank, rows=rows, writers=records)
+
+
+def drain_dictionary_qsa3_writers(root):
+    with (root / f"dictionary-qsa3-writers-rank-{next(iter(_DICTIONARY_PLACEMENTS.values()))['rank']}.json").open("x") as stream:
+        json.dump(list(_DICTIONARY_QSA3_WRITERS.values()), stream)
+
+
+""" + anchor)
+    edit("gate/radiance_grouped_observer.py", "        drain_dictionary_qsa3_cache(root)",
+         "        drain_dictionary_qsa3_cache(root)\n        drain_dictionary_qsa3_writers(root)")
+    path = "target/qsa.py"
+    anchor = """            capture_dictionary_qsa3_cache(query[:num_tokens], key_cache, value_cache, logical_indices,
+                                          attn_metadata.block_table, token_to_req, output[:num_tokens])"""
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_qsa3_token45
+
+            apply_dictionary_qsa3_token45(qsa_sparse_paged_attention, query[:num_tokens], key_cache, value_cache,
+                                         logical_indices, attn_metadata.block_table, token_to_req, output[:num_tokens])""")
+    anchor = '            observe_target_layer("qsa.selected", selected)\n            observe_target_layer("qsa.main-query", query)'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa3_writer
+
+            capture_dictionary_qsa3_writer(self, main_metadata, indexer_metadata, qkv)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-cache":
     manifest = (Path(sys.argv[4]) / "qsa3-v-reference.json").read_bytes()
     if not 0 < len(manifest) < 2048:

@@ -1406,3 +1406,27 @@ and a private one-token shadow replay with the selected addresses
 and nonfocal writes preserved. Mixed raw logits remain unequal.
 The original experimental endpoint passed health and streaming,
 and the lease was released.
+
+The [token-45 causal cache replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block3-cache-apply.json)
+matched native stock attention in an unmodified compact shadow.
+It replaced one owner-local token in that private shadow. Ungated
+attention then matched solo at every focal position on both ranks.
+The live cache and peer outputs were preserved. The reader's
+physical page, request owner, and exact K/V bytes identify the
+preceding token-45 write in each placement. The writer's packed QKV
+already differs between solo and mixed before cache encoding.
+The repeat solo and opposite mixed placement reproduced their
+respective writer signatures. This locates divergence upstream of
+the observed write, while the precise producer operation remains open.
+
+The rank-one output GEMM receives byte-identical operands after the
+cache intervention. Both mixed placements differ from solo and the
+independent CPU reference by one word at each of positions 46, 47,
+and 48. Rank zero matches the certificate. The reduced result and
+block-three exit still differ at position 46, and mixed raw logits
+remain unequal. The first solo/mixed pair preserved exact frozen
+native state coordinates. Later placements moved physical cache
+indices, so the strict predecessor grader rejected full four-arm
+qualification. The partial grader preserves that rejection and
+reports those later results as diagnostic. The original endpoint
+passed health and streaming after restoration and the lease was released.

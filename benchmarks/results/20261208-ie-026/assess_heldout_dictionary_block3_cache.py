@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -13,6 +14,8 @@ from assess_heldout_dictionary_gdn_candidate import fingerprint
 from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_heldout_qsa7 import capture
 from assess_successor_stock_holdout import read
+from assess_verifier_successor_qsa3_reference import out_weight
+from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qkvz_family import differing, sha
 from replay_qsa3_qkv import checkpoint_qkv
 
@@ -29,7 +32,7 @@ def attention(frame, dtype):
     return (probability @ value).reshape(heads, width).to(torch.bfloat16)
 
 
-def read_cache(observer, rank, step, slot, rows):
+def read_cache(observer, rank, step, slot, rows, *, shadow=False):
     name = observer / f"dictionary-qsa3-cache-rank-{rank}-step-{step:03}"
     receipt = read(name.with_suffix(".json"))
     dtype = {"torch.float8_e4m3fn": torch.float8_e4m3fn,
@@ -40,8 +43,9 @@ def read_cache(observer, rank, step, slot, rows):
         raise ValueError("QSA cache receipt does not match the sealed placement")
     queries = [sha(frame["query"]) for frame in frames]
     outputs = [sha(frame["stock"]) for frame in frames]
+    stock_site = "qsa.cache-stock-attention" if shadow and rows == 8 else "qsa.attention-result"
     if (queries != fingerprint(observer, rank, step, slot, "qsa.main-query")
-            or outputs != fingerprint(observer, rank, step, slot, "qsa.attention-result")):
+            or outputs != fingerprint(observer, rank, step, slot, stock_site)):
         raise ValueError("QSA cache frame changed independent query or output")
     packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
     start, stop = packet["query_starts"][slot:slot + 2]
@@ -66,18 +70,23 @@ def read_cache(observer, rank, step, slot, rows):
     return receipt, dtype, frames
 
 
-def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified):
-    previous = assess_recurrent(root, stock, checkpoint, frontier, split, repaired,
-                                candidate=recurrent_capture, verified_frontier=verified)
+def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified, *, plan=None, candidate=None, partial_placement=False):
+    if partial_placement and candidate is None:
+        raise ValueError("partial evidence is only supported for a causal cache replay")
+    previous = assess_recurrent(root, stock, checkpoint, frontier, split, repaired, candidate=recurrent_capture,
+                                verified_frontier=None if partial_placement else verified,
+                                allow_relocated=partial_placement)
     old = read(baseline)
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)
     result = {}
+    manifest = {}
+    causal = {}
     for rank in (0, 1):
         weight = checkpoint_qkv(checkpoint, rank, layer=3)
         qkv = old["ranks"][str(rank)]["projections"]["qkv"]
         cases = []
-        captures = [read_cache(observer, rank, *layout) for layout in placements]
+        captures = [read_cache(observer, rank, *layout, shadow=candidate is not None) for layout in placements]
         solo_meta, dtype, solo_frames = captures[0]
         for index, ((step, slot, rows), (meta, live_dtype, frames)) in enumerate(zip(placements, captures, strict=True)):
             if live_dtype != dtype:
@@ -118,9 +127,95 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                     physical_pages=row["physical_pages"], hashes=row["hashes"],
                 ))
             cases.append(dict(step=step, slot=slot, rows=rows, selected=details))
+        if candidate is not None:
+            cert = read(candidate)["ranks"][str(rank)]
+            writers = read(observer / f"dictionary-qsa3-writers-rank-{rank}.json")
+            producer = []
+            for write in writers:
+                packet = read(observer / f"packet-rank-{rank}-step-{write['step']:03}.json")
+                for row in write["writers"]:
+                    if (write["rank"] != rank or write["rows"] != packet["real_rows"]
+                            or packet["positions"][row["row"]] != 45 or row["logical"] != 45):
+                        raise ValueError("QSA token-45 writer lost its packet coordinates")
+                    producer.append(dict(step=write["step"], record=row, owner=packet["owners"][row["owner"]]))
+            causal_cases = []
+            first = fingerprint(observer, rank, *placements[0][:2], "qsa.attention-result")
+            for layout, case, prior, (meta, _, frames) in zip(placements, cases, cert, captures, strict=True):
+                step, slot, rows = layout
+                for now, old_row in zip(case["selected"], prior["selected"], strict=True):
+                    if any(now[k] != old_row[k] for k in old_row if k != "physical_pages"):
+                        raise ValueError("token-45 replay changed observed stock K/V or its native FP64 controls")
+                actual = fingerprint(observer, rank, step, slot, "qsa.attention-result")
+                path = observer / f"dictionary-qsa3-token45-rank-{rank}-step-{step:03}.json"
+                if rows == 8:
+                    if read(path) != dict(step=step, rank=rank, slot=slot, token=45, shadow_stock_exact=True,
+                                          peers_exact=True, live_cache_written=False, effective=actual):
+                        raise ValueError("token-45 replay lost compact native or peer fidelity")
+                elif path.exists():
+                    raise ValueError("token-45 replay touched the solo control")
+                selected = meta["selected"][0]
+                index = selected["logical"].index(45)
+                owner = read(observer / f"packet-rank-{rank}-step-{step:03}.json")["owners"][slot]
+                matches = [record for record in producer if record["owner"] == owner and record["step"] < step
+                           and record["record"]["physical_page"] == selected["physical_pages"][index]
+                           and record["record"]["key_sha256"] == sha(frames[0]["key"][index])
+                           and record["record"]["value_sha256"] == sha(frames[0]["value"][index])]
+                causal_cases.append(dict(
+                    step=step, slot=slot, rows=rows,
+                    attention_positions_changed=[46 + i for i, (a, b) in enumerate(zip(first, actual, strict=True)) if a != b],
+                    token45_writer_matches=[item["step"] for item in matches],
+                    frozen_predecessor_state_exact=previous["predecessor"]["ranks"][rank][len(causal_cases)][
+                        "frozen_native_state_exact"
+                    ],
+                ))
+            weight = out_weight(checkpoint, rank, layer=3)
+            output_frames = [capture(observer, rank, *layout, sha(weight), family="block3", kind="out")[1]
+                             for layout in placements]
+            solo_out = output_frames[0]
+            reference, accounts = certify_tiled_fp64_bf16_projection(solo_out["input"], weight)
+            for result_case, frame in zip(causal_cases, output_frames, strict=True):
+                matches = [sha(a) == sha(b) for a, b in zip(solo_out["input"], frame["input"], strict=True)]
+                result_case["output_input_rows_exact"] = matches
+                result_case["output_stock_vs_solo"] = [
+                    differing(a, b) for a, b in zip(solo_out["stock"], frame["stock"], strict=True)
+                ]
+                result_case["output_stock_vs_exact_at_matched_rows"] = [
+                    differing(a, b) if same else None
+                    for a, b, same in zip(frame["stock"], reference, matches, strict=True)
+                ]
+                result_case["output_input_sha256"] = sha(frame["input"])
+                result_case["output_stock_sha256"] = sha(frame["stock"])
+            causal[rank] = dict(cases=causal_cases, weight_sha256=sha(weight), reference_sha256=sha(reference),
+                                certified_solo_words=sum(a["words"] for a in accounts),
+                                writers=[dict(step=item["step"], **item["record"]) for item in producer])
+        if plan is not None:
+            solo_row = solo_meta["selected"][0]
+            solo_frame = solo_frames[0]
+            index = solo_row["logical"].index(45)
+            key, value = solo_frame["key"][index], solo_frame["value"][index]
+            if any(case["selected"][0]["key_tokens_changed"] != [45]
+                   or case["selected"][0]["value_tokens_changed"] != [45] for case in cases[1:3]):
+                raise ValueError("cache replay plan requires the repeated one-token K/V witness")
+            manifest[str(rank)] = dict(
+                solo=dict(key_sha256=sha(key), value_sha256=sha(value)),
+                captures={str(role["control_step"]): meta["selected"]
+                          for role, (meta, _, _) in zip(assessed_placements(observer)[1], captures, strict=True)},
+            )
+            data = key.contiguous().numpy().tobytes() + value.contiguous().numpy().tobytes()
+            with open(plan / f"qsa3-token45-rank-{rank}.raw", "xb",
+                      opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                stream.write(data)
         result[rank] = cases
-    return dict(ranks=result, verifier=previous["verifier"], restored_stream=previous["restored_stream"],
-                all_four_predecessor_controls_exact=True)
+    if plan is not None:
+        with open(plan / "qsa3-token45-reference.json", "x",
+                  opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+            json.dump(manifest, stream, sort_keys=True)
+    report = dict(ranks=result, verifier=previous.get("verifier", previous["predecessor"]["ranks"]),
+                  restored_stream=previous["restored_stream"],
+                  all_four_predecessor_controls_exact=not partial_placement)
+    if candidate is not None:
+        report["cache_intervention"] = causal
+    return report
 
 
 if __name__ == "__main__":
@@ -128,6 +223,10 @@ if __name__ == "__main__":
     for name in ("root", "stock", "checkpoint", "frontier", "split", "repaired",
                  "recurrent_capture", "baseline", "verified"):
         parser.add_argument(name, type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--plan", type=Path)
+    modes.add_argument("--candidate", type=Path)
+    parser.add_argument("--partial-placement", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
