@@ -1646,3 +1646,16 @@ through token 45. The packed outputs match the actual Q/K/V
 fingerprints at the recurrent writer. A same-kernel token-44
 operand replay and a projection operand comparison remain
 necessary to prove the upstream causal path.
+
+The [block-four native convolution replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-conv-replay.json)
+independently reproduces the live convolution output and cache
+writes in bounded remapped slots. A single solo token-44 word
+at column 1612 on rank 0 and 2710 on rank 1, applied separately
+to each rank's shadow input, recovers the entire solo token-45
+convolution row in both mixed placements. Peer output and cache
+writes and the focal token-44 output remain exact. The live
+path uses its original result. Together with the recurrent
+operand replay this establishes the two token-44 projection
+words as causes of the isolated three-head drift. The upstream
+projection input and weight equality, and the effect of a
+combined intervention on mixed logits, remain open.

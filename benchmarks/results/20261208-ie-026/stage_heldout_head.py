@@ -134,6 +134,76 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-convolution-replay"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn4_conv(metadata, conv, qkv, weights, key_width):"
+    edit(path, anchor, """def replay_dictionary_gdn4_conv(native, inputs, state, weight, bias, activation, **kwargs):
+    packet = _ACTIVE_PACKET
+    if packet is None or packet["real_rows"] != 8 or packet["step"] not in _DICTIONARY_GDN4_CONV:
+        return native(inputs, state, weight, bias, activation, **kwargs)
+    from successor_gdn_staged_holdout import digest
+    import torch
+
+    step, rank = packet["step"], packet["rank"]
+    slot, count, start, _, recorded_weight, capture = _DICTIONARY_GDN4_CONV[step]
+    solo_slot, solo_count, _, _, solo_weight, solo = _DICTIONARY_GDN4_CONV[min(_DICTIONARY_GDN4_CONV)]
+    indices = kwargs["conv_state_indices"]
+    if (torch.cuda.is_current_stream_capturing() or inputs.shape != (8, 4096)
+            or inputs.stride() not in ((4096, 1), (6144, 1))
+            or inputs.dtype != torch.bfloat16 or state.dtype != torch.bfloat16
+            or state.shape[1:] != (4096, 6) or state.stride()[1:] not in ((6, 1), (1, 4096))
+            or count != solo_count or solo_slot != 0 or "output" not in solo
+            or kwargs["max_query_len"] != 4 or kwargs["query_start_loc"][:3].tolist() != packet["query_starts"]
+            or indices.numel() != 2 or bias is not None or activation != "silu"
+            or digest(weight) != digest(recorded_weight) or digest(weight) != digest(solo_weight)
+            or digest(capture["history"]) != digest(solo["history"])):
+        raise ValueError("block-four convolution replay descriptor, history or weights changed")
+    native_slots = indices.tolist()
+    if len(set(native_slots)) != 2 or not all(0 < index < state.shape[0] for index in native_slots):
+        raise ValueError("invalid block-four convolution shadow slot mapping")
+    span = 1 + sum((n - 1) * stride for n, stride in zip(state.shape[1:], state.stride()[1:], strict=True))
+    if span != 24576 or 3 * span * state.element_size() > 144 * 1024:
+        raise ValueError("block-four convolution compact state exceeds its bound")
+    compact = torch.empty_strided((3, 4096, 6), (span, *state.stride()[1:]),
+                                  dtype=state.dtype, device=state.device).zero_()
+    initial = state.index_select(0, indices.long())
+    compact[1:].copy_(initial)
+    alternate = torch.empty_strided(inputs.shape, inputs.stride(), dtype=inputs.dtype, device=inputs.device)
+    alternate.copy_(inputs)
+    shadow = dict(kwargs, conv_state_indices=torch.arange(
+        1, 3, dtype=indices.dtype, device=indices.device))
+    reference_stock = native(alternate, compact, weight, bias, activation, **shadow).clone()
+    stock_writes = digest(compact[1:])
+    compact[1:].copy_(initial)
+    alternate.copy_(inputs)
+    column = (1612, 2710)[rank]
+    if (digest(alternate[start, column:column + 1]) == digest(solo["input"][0, column:column + 1])
+            or digest(alternate[start + 1, column:column + 1]) != digest(solo["input"][1, column:column + 1])):
+        raise ValueError("block-four token-44 projection word witness changed")
+    alternate[start, column].copy_(solo["input"][0, column])
+    counterfactual = native(alternate, compact, weight, bias, activation, **shadow)
+    stock = native(inputs, state, weight, bias, activation, **kwargs)
+    peer = (1 - slot) * 4
+    if (digest(stock) != digest(reference_stock)
+            or digest(state.index_select(0, indices.long())) != stock_writes
+            or digest(counterfactual[peer:peer + 4]) != digest(stock[peer:peer + 4])
+            or digest(compact[2-slot]) != digest(state[native_slots[1-slot]])
+            or digest(counterfactual[start]) != digest(stock[start])):
+        raise ValueError("block-four convolution shadow lost stock, peer or token-44 fidelity")
+    root = Path(_observer_directory())
+    with (root / f"dictionary-gdn4-conv-replay-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(column=column, position=44, shadow_stock_exact=True,
+                       peer_and_predecessor_exact=True, stock45_sha256=digest(stock[start + 1]),
+                       counterfactual45_sha256=digest(counterfactual[start + 1]),
+                       solo45_sha256=digest(solo["output"][1])), stream)
+    return stock
+
+
+""" + anchor)
+    anchor = "def apply_dictionary_gdn2_history(native, layer, inputs, state, weight, bias, activation, **kwargs):"
+    edit(path, anchor, anchor + """
+    if layer.prefix.endswith(".layers.4.linear_attn"):
+        return replay_dictionary_gdn4_conv(native, inputs, state, weight, bias, activation, **kwargs)""")
 elif sys.argv[3:] == ["--dictionary-block-four-convolution-origin"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_dictionary_gdn4_writer(native, **kwargs):"

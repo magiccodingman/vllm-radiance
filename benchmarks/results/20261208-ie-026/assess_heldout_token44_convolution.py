@@ -74,7 +74,7 @@ def convolution_differences(meta, frame, solo_meta, solo, writer, rank):
     )
 
 
-def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False):
+def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False, convolution_replay=False):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -199,7 +199,25 @@ def assess(root, control, prior, writer_control=None, operand_replay=False, conv
                 if solo_conv is None:
                     solo_conv = conv_meta, conv_frame
                 conv_evidence = convolution_differences(conv_meta, conv_frame, *solo_conv, receipt, rank)
+            conv_replay = None
+            if convolution_replay:
+                if conv_evidence is None:
+                    raise ValueError("convolution replay requires authenticated boundary captures")
+                path = observer / f"dictionary-gdn4-conv-replay-rank-{rank}-step-{writer:03}.json"
+                if rows == 8:
+                    conv_replay = read(path)
+                    columns = [entry["column"] for entry in conv_evidence["affected_columns"]]
+                    if (columns != [conv_replay["column"]] or conv_replay["position"] != 44
+                            or conv_replay["stock45_sha256"] != sha(conv_frame["output"][1])
+                            or conv_replay["solo45_sha256"] != sha(solo_conv[1]["output"][1])
+                            or not conv_replay["shadow_stock_exact"] or not conv_replay["peer_and_predecessor_exact"]):
+                        raise ValueError("block-four convolution replay did not bind to the frozen operands")
+                    conv_replay["counterfactual45_matches_solo"] = (
+                        conv_replay["counterfactual45_sha256"] == conv_replay["solo45_sha256"])
+                elif path.exists():
+                    raise ValueError("block-four convolution replay touched a solo producer")
             cases.append(dict(
+                **({"block4_convolution_replay": conv_replay} if conv_replay is not None else {}),
                 **({"block4_convolution_origin": conv_evidence} if conv_evidence is not None else {}),
                 **({"block4_operand_replay": replay_evidence} if replay_evidence is not None else {}),
                 **({"block4_recurrent_writer": writer_evidence} if writer_evidence is not None else {}),
@@ -228,6 +246,7 @@ if __name__ == "__main__":
     parser.add_argument("--writer-control", type=Path)
     parser.add_argument("--operand-replay", action="store_true")
     parser.add_argument("--convolution-origin", action="store_true")
+    parser.add_argument("--convolution-replay", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
