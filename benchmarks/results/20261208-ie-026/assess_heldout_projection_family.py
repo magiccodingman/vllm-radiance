@@ -12,18 +12,18 @@ from assess_grouped_hc_down_exact import private_bytes
 from assess_heldout_qsa7_candidate import assess as grade_predecessor
 from assess_successor_stock_holdout import read
 from assess_verifier_successor_qsa3_reference import out_weight
-from heldout_projection_family import LAYERS, QSA_LAYERS
+from heldout_projection_family import LAYER_GROUPS, LAYERS, QSA_LAYERS
 from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
 from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
-def grade(root, stock, prior, model):
+def grade(root, stock, prior, model, *, tail=False):
     report = grade_predecessor(root, stock)
     baseline = grade_predecessor(prior, stock)
     observer = root / "panel-1/observer"
     weights = {}
-    for layer in LAYERS:
+    for layer in LAYERS if tail else LAYER_GROUPS[0]:
         is_qsa = layer in QSA_LAYERS
         input_kind = "qkv" if is_qsa else "qkvz"
         load_input = checkpoint_qkv if is_qsa else checkpoint_weight
@@ -84,6 +84,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("root", "stock", "prior", "model"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--tail", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(grade(args.root, args.stock, args.prior, args.model), indent=2))
+    print(json.dumps(grade(args.root, args.stock, args.prior, args.model, tail=args.tail), indent=2))

@@ -795,3 +795,14 @@ and outputs matched. The observer-off wire and restored endpoint
 stream passed. The tail remains open, and the bounded family approach
 is supported for the next panel with the existing state and output
 guards.
+
+The [extended tail panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-tail.json)
+passed 7,733,248 independent BF16 word checks over the 62 projection
+sites in blocks 9–39. It preserved both real mixed placements,
+peers, frozen off wires, and restoration. Exact decoder equality now
+extends through block 19. The first unequal exit is block 20 at
+position 45. Both captured GDN20 projections have exact inputs and
+computed outputs across placements, so the next trace must examine
+the remaining state and attention-to-MLP transition inside block 20.
+Mixed raw logits still differ. The solo raw-logit repeat and selected
+accepted-token records match.

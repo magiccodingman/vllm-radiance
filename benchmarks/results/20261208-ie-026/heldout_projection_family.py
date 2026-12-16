@@ -4,8 +4,9 @@ import json
 import os
 
 
-LAYERS = tuple(range(9, 17))
-QSA_LAYERS = (11, 15)
+LAYER_GROUPS = (range(9, 17), range(17, 28), range(28, 40))
+LAYERS = tuple(layer for group in LAYER_GROUPS for layer in group)
+QSA_LAYERS = (11, 15, 19, 23, 27, 31, 35, 39)
 WIDTHS = {"qkvz": 6144, "qkv": 4608, "out": 2048}
 MAX_WORKSPACE = 64 * 1024**2
 
