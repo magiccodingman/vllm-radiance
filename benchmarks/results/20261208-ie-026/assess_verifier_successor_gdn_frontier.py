@@ -1,4 +1,4 @@
-"""Locate a successor GDN frontier without changing its frozen replay."""
+"""Locate a successor GDN frontier or QSA frontier against frozen replay."""
 
 import argparse
 import json
@@ -9,14 +9,20 @@ from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None):
+def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None, attention="gdn"):
     last_exit = layer if last_exit is None else last_exit
     if not 0 <= layer <= last_exit:
         raise ValueError("invalid frontier exit range")
     exits = [f"exit.{index:02d}.block" for index in range(last_exit + 1)]
     ranks = {}
-    prefixes = (f"layer{layer}.", f"gdn{layer}.", f"successor.layer{layer}.")
-    expected = {f"gdn{layer}.{name}" for name in ("qkv", "conv", "recurrent", "z", "normalized", "out_local")}
+    prefixes = (f"layer{layer}.", f"{attention}{layer}.", f"successor.layer{layer}.")
+    stages = (
+        ("qkv", "conv", "recurrent", "z", "normalized", "out_local")
+        if attention == "gdn"
+        else ("input", "raw-qkv", "effective-qkv", "selected", "main-query",
+              "attention-result", "projection-input", "out_local", "out_reduced", "projection-output")
+    )
+    expected = {f"{attention}{layer}.{name}" for name in stages}
     expected |= {f"layer{layer}.{name}" for name in ("attention_input", "attention_result", "mlp_input", "mlp_result")}
     for rank in (0, 1):
         arms, lineages, verifiers = [], [], []
@@ -55,17 +61,18 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, layer, last_exit=None):
             raise ValueError("a previously restored decoder exit differs")
         first_exit = next((index for index, key in enumerate(exits) if delta[key]), None)
         left, right = verifiers
-        a, b = state(solo, rank, 5, layer=layer), state(mixed, rank, 8, layer=layer)
         ranks[rank] = {
             "first_differing_decoder_exit": first_exit,
             "full_raw_logits_equal": left["hashes"]["target_logits"] == right["hashes"]["target_logits"],
             "emitted_tokens_equal": left["emitted_token_sha256"] == right["emitted_token_sha256"],
-            "incoming_state_equal": {key: a[key] == b[key] for key in (
-                "accepted_tokens", "history_window", "convolution_sha256", "recurrent_sha256",
-            )},
             "differing_device_positions": {key: rows for key, rows in delta.items()
                                            if key.startswith(prefixes) or key.startswith("exit.")},
         }
+        if attention == "gdn":
+            a, b = state(solo, rank, 5, layer=layer), state(mixed, rank, 8, layer=layer)
+            ranks[rank]["incoming_state_equal"] = {key: a[key] == b[key] for key in (
+                "accepted_tokens", "history_window", "convolution_sha256", "recurrent_sha256",
+            )}
     for run, control in ((solo, frozen_solo), (mixed, frozen_mixed)):
         for wave in ("off-before", "off-after"):
             for suffix in (".json", "-positions.json"):
@@ -84,5 +91,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--layer", type=int, required=True)
     parser.add_argument("--last-exit", type=int)
+    parser.add_argument("--attention", choices=("gdn", "qsa"), default="gdn")
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, args.layer, args.last_exit), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, args.layer, args.last_exit, args.attention), indent=2))
