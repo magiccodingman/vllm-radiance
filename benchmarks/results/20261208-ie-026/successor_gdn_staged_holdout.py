@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -73,7 +74,8 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
         "other_rows_exact": peers_exact, "prepared_gpu_ms": start_event.elapsed_time(stop_event),
     }
     base = root / f"successor-gdn-staged-{layer}-{kind}-rank-{rank}"
-    with base.with_suffix(".raw").open("xb") as stream:
+    fd = os.open(base.with_suffix(".raw"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
         stream.write(focal.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
     with base.with_suffix(".json").open("x") as stream:
         json.dump(receipt, stream)
