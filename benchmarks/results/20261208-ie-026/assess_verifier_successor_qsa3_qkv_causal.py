@@ -11,7 +11,7 @@ from assess_verifier_successor_mlp_causal import capture
 
 def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False, adjacent_prefixes=()):
     layer = reference["layer"]
-    if layer not in (3, 7, 9, 10, 12, 13, 14):
+    if layer not in (3, 7, 9, 10, 12, 13, 14, 15):
         raise ValueError("unsupported sealed packed projection intervention layer")
     is_gdn = layer in (9, 10, 12, 13, 14)
     if is_gdn:
