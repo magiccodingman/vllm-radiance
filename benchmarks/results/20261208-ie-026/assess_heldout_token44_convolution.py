@@ -32,7 +32,49 @@ def recurrent_read_coordinate(observer, rank, writer, step, slot):
 
 
 
-def assess(root, control, prior, writer_control=None, operand_replay=False):
+def read_convolution(observer, rank, step, slot):
+    stem = observer / f"dictionary-gdn4-conv-rank-{rank}-step-{step:03}"
+    meta = read(stem.with_suffix(".json"))
+    frame = torch.load(BytesIO(private_bytes(stem.with_suffix(".pt"), 128 * 1024)),
+                       map_location="cpu", weights_only=True)
+    if ((meta["rank"], meta["step"], meta["slot"]) != (rank, step, slot)
+            or {name: sha(tensor) for name, tensor in frame.items()} != meta["hashes"]
+            or frame["history"].shape != (4096, 3)
+            or any(frame[name].shape != (2, 4096) for name in ("input", "output"))
+            or any(tensor.dtype != torch.bfloat16 for tensor in frame.values())):
+        raise ValueError("block-four convolution receipt failed integrity or ownership")
+    return meta, frame
+
+
+def convolution_differences(meta, frame, solo_meta, solo, writer, rank):
+    width = meta["key_width"]
+    if (width != solo_meta["key_width"] or meta["accepted"] != solo_meta["accepted"]
+            or meta["weight_sha256"] != solo_meta["weight_sha256"]):
+        raise ValueError("block-four convolution comparison changed geometry or weights")
+    output = frame["output"]
+    ranges = {"q": slice(0, width), "k": slice(width, 2 * width), "v": slice(2 * width, None)}
+    for name, columns in ranges.items():
+        if [sha(row[columns]) for row in output] != writer["operands"][name]:
+            raise ValueError("block-four packed convolution output differs from native writer input")
+    column_slice = ranges[("k", "v")[rank]]
+    start = column_slice.start
+    changed = {name: frame[name].view(torch.int16) != solo[name].view(torch.int16)
+               for name in frame}
+    output_columns = torch.nonzero(changed["output"][1, column_slice]).flatten() + start
+    return dict(
+        changed_input_counts=changed["input"].sum(dim=1).tolist(),
+        changed_output_counts=changed["output"].sum(dim=1).tolist(),
+        changed_history_count=int(changed["history"].sum()),
+        affected_columns=[dict(column=int(column),
+                               changed_projection_positions=[44 + i for i in range(2)
+                                                             if changed["input"][i, column]],
+                               changed_consumed_history_offsets=torch.nonzero(
+                                   changed["history"][column]).flatten().tolist())
+                          for column in output_columns],
+    )
+
+
+def assess(root, control, prior, writer_control=None, operand_replay=False, convolution_origin=False):
     evidence = assess_producer(root, control)
     previous = read(prior)
     previous_observer = prior.parent.parent / "panel-1/observer"
@@ -46,7 +88,7 @@ def assess(root, control, prior, writer_control=None, operand_replay=False):
         cases = []
         old = previous["producer"]["ranks"][str(rank)]
         solo_history, solo_state = read_state(observer, rank, *placements[0][:2])
-        solo_writer = None
+        solo_writer, solo_conv = None, None
         for index, (layout, arm, baseline) in enumerate(zip(placements, arms, old, strict=True)):
             step, slot, rows = layout
             writer = arm["writer_step"]
@@ -149,7 +191,16 @@ def assess(root, control, prior, writer_control=None, operand_replay=False):
                         raise ValueError("compact replay lost its matched stock or solo controls")
                 elif replay_path.exists():
                     raise ValueError("compact replay unexpectedly modified a solo arm")
+            conv_evidence = None
+            if convolution_origin:
+                if writer_evidence is None:
+                    raise ValueError("convolution origin requires frozen writer grading")
+                conv_meta, conv_frame = read_convolution(observer, rank, writer, slot)
+                if solo_conv is None:
+                    solo_conv = conv_meta, conv_frame
+                conv_evidence = convolution_differences(conv_meta, conv_frame, *solo_conv, receipt, rank)
             cases.append(dict(
+                **({"block4_convolution_origin": conv_evidence} if conv_evidence is not None else {}),
                 **({"block4_operand_replay": replay_evidence} if replay_evidence is not None else {}),
                 **({"block4_recurrent_writer": writer_evidence} if writer_evidence is not None else {}),
                 block4_recurrent_read=coordinate,
@@ -176,6 +227,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--writer-control", type=Path)
     parser.add_argument("--operand-replay", action="store_true")
+    parser.add_argument("--convolution-origin", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))

@@ -1632,3 +1632,17 @@ intervention was confined to the shadow, so the live mixed
 raw-logit mismatch remains the frozen control. This establishes
 local causality for the three recurrent heads. The source of
 the block-four post-convolution K/V differences remains open.
+
+The [block-four convolution capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block4-origin.json)
+matches all incoming consumed history words and the convolution
+weight fingerprint to solo. Both mixed placements diverge at
+rank-zero packed K column 1612 and rank-one packed V column
+2710 after convolution at token 45. At each affected column the
+token-44 projection word differs and the token-45 projection
+word agrees. The entire token-44 convolution output agrees on
+both ranks. Rank one has additional projection differences in
+other columns, but no additional convolution output differences
+through token 45. The packed outputs match the actual Q/K/V
+fingerprints at the recurrent writer. A same-kernel token-44
+operand replay and a projection operand comparison remain
+necessary to prove the upstream causal path.

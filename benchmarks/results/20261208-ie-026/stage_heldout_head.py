@@ -134,6 +134,83 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-four-convolution-origin"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_dictionary_gdn4_writer(native, **kwargs):"
+    edit(path, anchor, """_DICTIONARY_GDN4_CONV = {}
+
+
+def capture_dictionary_gdn4_conv(metadata, conv, qkv, weights, key_width):
+    global _PROJECTION_REFERENCE_BYTES
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return
+    import torch
+
+    step = packet["step"]
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    indices, accepted = metadata.spec_state_indices_tensor, metadata.num_accepted_tokens
+    if (torch.cuda.is_current_stream_capturing() or step in _DICTIONARY_GDN4_CONV
+            or len(_DICTIONARY_GDN4_CONV) >= 4 or stop - start != 4
+            or conv.dtype != torch.bfloat16 or conv.shape[1:] != (4096, 6)
+            or qkv.dtype != torch.bfloat16 or qkv.shape != (packet["real_rows"], 4096)
+            or key_width != 1024 or weights.shape != (4096, 4)
+            or indices.shape != (len(packet["owners"]), 4)
+            or metadata.spec_query_start_loc[:len(packet["owners"]) + 1].tolist() != packet["query_starts"]):
+        raise ValueError("block-four convolution descriptor changed")
+    native = int(indices[slot, 0].item())
+    count = int(accepted[slot].item())
+    if not 1 <= count <= 4 or not 0 < native < conv.shape[0]:
+        raise ValueError("block-four convolution state coordinate changed")
+    size = (3 + 2 + 2) * 4096 * qkv.element_size()
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("block-four convolution capture exceeds shared research budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    _DICTIONARY_GDN4_CONV[step] = (slot, count, start, key_width, weights,
+        dict(history=conv[native, :, count - 1:count + 2].detach().clone(),
+             input=qkv[start:start + 2].detach().clone()))
+
+
+def drain_dictionary_gdn4_conv(output):
+    packet = _ACTIVE_PACKET
+    if packet is None or packet["step"] not in _DICTIONARY_GDN4_CONV:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rank = packet["step"], packet["rank"]
+    slot, count, start, key_width, weights, frame = _DICTIONARY_GDN4_CONV[step]
+    if output.shape != (packet["real_rows"], 4096) or "output" in frame:
+        raise ValueError("block-four convolution output descriptor changed")
+    frame["output"] = output[start:start + 2].detach().cpu()
+    frame = {name: value.cpu() for name, value in frame.items()}
+    path = Path(_observer_directory()) / f"dictionary-gdn4-conv-rank-{rank}-step-{step:03}"
+    with open(path.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+        torch.save(frame, stream)
+    with path.with_suffix(".json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, accepted=count, key_width=key_width,
+                       weight_sha256=digest(weights.detach().cpu()),
+                       hashes={name: digest(value) for name, value in frame.items()}), stream)
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "        # 1.1: Process the multi-query part"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.4.linear_attn") and trace_pure_spec:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn4_conv
+
+            capture_dictionary_gdn4_conv(attn_metadata, conv_state, mixed_qkv_spec, conv_weights,
+                                         self.key_dim // self.tp_size)
+
+""" + anchor)
+    anchor = '            observe_target_layer(site_prefix + "conv", mixed_qkv_spec)'
+    edit(path, anchor, anchor + """
+            if self.prefix.endswith(".layers.4.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import drain_dictionary_gdn4_conv
+
+                drain_dictionary_gdn4_conv(mixed_qkv_spec)""")
 elif sys.argv[3:] == ["--dictionary-block-four-recurrent-operand-replay"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_dictionary_gdn4_writer(native, **kwargs):"
