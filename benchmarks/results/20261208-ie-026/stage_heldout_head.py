@@ -134,6 +134,28 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-seven-qsa-apply"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '                       live_cache_written=False, solo=plan["solo_attention"], variants=variants), stream)'
+    edit(path, anchor, anchor + """
+    if variants["both"] != plan["solo_attention"]:
+        raise ValueError("QSA7 corrected attention failed solo parity")
+    observe_target_layer("qsa7.cache-stock-attention", stock.flatten(1))
+    stock[start:stop].copy_(output[start:stop])
+    if [digest(row) for row in stock[start:stop]] != plan["solo_attention"]:
+        raise ValueError("QSA7 effective attention did not receive the authenticated focal rows")
+    with (root / f"dictionary-qsa7-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, effective=variants["both"],
+                       peers_exact=True, live_cache_written=False), stream)""")
+    edit(path, 'else {"qkv": (2048, 4608)}', 'else {"qkv": (2048, 4608), "out": (2048, 2048)}')
+    edit(path, 'limit = 12 if family == "mlp6" else 4', 'limit = 12 if family == "mlp6" else 8')
+    edit(path, '{f"qkv-{step:03}" for step in _DICTIONARY_PLACEMENTS}:',
+         '{f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in ("qkv", "out")}:')
+    anchor = '            observe_target_layer("qsa7.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+            capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa7")""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-seven-qsa-factorial":
     plan = Path(sys.argv[4])
     payloads = {}

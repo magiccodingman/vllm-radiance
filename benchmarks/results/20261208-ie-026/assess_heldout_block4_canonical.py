@@ -500,18 +500,22 @@ def grade_block7_boundaries(observer, placements, ranks):
         if not {"layer7.input", "layer7.attention_input", "exit.07.block"} <= set(available):
             raise ValueError("missing required block-seven boundary")
         solo = {site: fingerprint(observer, rank, step, slot, site) for site in available}
+        exits = [fingerprint(observer, rank, step, slot, f"exit.{layer:02d}.block") for layer in range(40)]
         for (step, slot, _), case in zip(placements, cases, strict=True):
+            first_exit = next((layer for layer, expected in enumerate(exits) if fingerprint(
+                observer, rank, step, slot, f"exit.{layer:02d}.block") != expected), None)
             changes = {site: [46 + i for i, (a,b) in enumerate(zip(
                 reference, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
                 for site, reference in solo.items()}
             case["block7_frontier"] = dict(
-                changed_positions=changes, unobserved_sites=missing,
+                changed_positions=changes, unobserved_sites=missing, first_different_block_exit=first_exit,
                 first_changed_site=next((site for site, values in changes.items() if values), None),
             )
 
 
-def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False):
+def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False, applied=False):
     from assess_heldout_dictionary_block3_cache import attention, read_cache
+    from assess_verifier_successor_qsa3_reference import out_weight
     from assess_heldout_qsa7 import capture
     from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
     from replay_qsa3_qkv import checkpoint_qkv
@@ -525,15 +529,16 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
         solo_capture, solo_cache, exact = None, None, None
         arms = []
         writer_log = read(observer / f"dictionary-qsa7-writers-rank-{rank}.json") if factorial else None
-        solo_writer_input = None
+        solo_writer_input, solo_out = None, None
+        output_weight = out_weight(checkpoint, rank, layer=7) if applied else None
         for layout, old, case in zip(placements, old_placements, cases, strict=True):
             step, slot, _ = layout
             logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             previous = read(frozen / f"target-verifier-rank-{rank}-step-{old[0]:03}.json")
-            if logits["hashes"]["target_logits"] != previous["hashes"]["target_logits"]:
+            if not applied and logits["hashes"]["target_logits"] != previous["hashes"]["target_logits"]:
                 raise ValueError("QSA7 capture changed the frozen raw verifier outputs")
             _, frame = capture(observer, rank, *layout, weight_hash, family="qsa7", kind="qkv")
-            cache_meta, dtype, cache_frames = read_cache(observer, rank, *layout, layer=7)
+            cache_meta, dtype, cache_frames = read_cache(observer, rank, *layout, layer=7, shadow=applied)
             if solo_capture is None:
                 solo_capture, solo_cache = frame, (cache_meta, dtype, cache_frames)
                 exact, _ = certify_tiled_fp64_bf16_projection(frame["input"], weight)
@@ -632,6 +637,30 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                 elif path.exists():
                     raise ValueError("QSA7 factorial unexpectedly reached the solo arm")
 
+            if applied:
+                path = observer / f"dictionary-qsa7-apply-rank-{rank}-step-{step:03}.json"
+                solo_attention = [sha(item["stock"]) for item in solo_cache[2]]
+                if layout[2] == 8:
+                    receipt = read(path)
+                    if receipt != dict(rank=rank, step=step, slot=slot, effective=solo_attention,
+                                       peers_exact=True, live_cache_written=False):
+                        raise ValueError("QSA7 combined application did not preserve peers or native cache")
+                elif path.exists():
+                    raise ValueError("QSA7 combined application reached the solo control")
+                if fingerprint(observer, rank, step, slot, "qsa7.attention-result") != solo_attention:
+                    raise ValueError("QSA7 effective attention did not match the authenticated solo rows")
+                _, out = capture(observer, rank, *layout, sha(output_weight), family="qsa7", kind="out")
+                if solo_out is None:
+                    solo_out = out
+                canonical, _ = certify_tiled_fp64_bf16_projection(out["input"], output_weight)
+                case["block7_qsa"]["output_projection"] = dict(
+                    input_sha256=sha(out["input"]), weight_sha256=sha(output_weight),
+                    stock_sha256=sha(out["stock"]), canonical_sha256=sha(canonical),
+                    input_words_changed=(out["input"].view(torch.int16) != solo_out["input"].view(torch.int16)).sum(1).tolist(),
+                    stock_words_changed=(out["stock"].view(torch.int16) != solo_out["stock"].view(torch.int16)).sum(1).tolist(),
+                    stock_words_from_canonical=(out["stock"].view(torch.int16) != canonical.view(torch.int16)).sum(1).tolist(),
+                )
+
         if plan_dir is not None:
             meta, _, frames = solo_cache
             indices = [row["logical"].index(45) for row in meta["selected"]]
@@ -654,7 +683,7 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                     stream.write(data)
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False, block7_qsa_control=None, block7_qsa_plan=None, block7_qsa_factorial=False):
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False, block7_qsa_control=None, block7_qsa_plan=None, block7_qsa_factorial=False, block7_qsa_applied=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -729,7 +758,7 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
     if block6_mlp_applied:
         grade_block7_boundaries(observer, placements, results)
     if block7_qsa_control is not None:
-        grade_block7_qsa(observer, placements, checkpoint, results, block7_qsa_control, block7_qsa_plan, block7_qsa_factorial)
+        grade_block7_qsa(observer, placements, checkpoint, results, block7_qsa_control, block7_qsa_plan, block7_qsa_factorial, block7_qsa_applied)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -760,5 +789,6 @@ if __name__ == "__main__":
     parser.add_argument("--block7-qsa-control", type=Path)
     parser.add_argument("--block7-qsa-plan", type=Path)
     parser.add_argument("--block7-qsa-factorial", action="store_true")
+    parser.add_argument("--block7-qsa-applied", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

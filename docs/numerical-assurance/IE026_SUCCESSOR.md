@@ -1989,3 +1989,18 @@ shadow therefore localizes the downstream mechanisms without
 attributing both to the same producer arithmetic. A guarded
 combined serving intervention and certification of its next
 frontier remain open.
+
+The [guarded block-seven attention application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block7-applied.json)
+writes only the focal attention outputs after the compact
+shadow matches the frozen solo rows. Native selected inputs,
+cache writes, and peers are preserved. The effective attention
+result and output-projection inputs match bit for bit. The
+output projection still shows batch-geometry drift against
+the independent checkpoint reference, and the reduced
+projection differs at position 49. Despite that internal
+difference, the recorded MLP input and block-seven exit match
+in both mixed placements on both ranks. The first differing
+block exit is block eight. This comparison covers the block
+output and does not establish parity of every carried tensor.
+Strict raw logits remain unequal, and observer-off controls,
+original endpoint health/streaming and lease release passed.
