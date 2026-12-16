@@ -9,7 +9,7 @@ from assess_verifier_successor_layer2 import state
 from assess_verifier_successor_mlp_causal import capture
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False):
+def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projection=False, adjacent_prefixes=()):
     layer = reference["layer"]
     if layer not in (3, 7, 9, 10, 12, 13, 14):
         raise ValueError("unsupported sealed packed projection intervention layer")
@@ -32,7 +32,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
         kind, input_site, raw_site, effective_site = (
             "out", "gdn12.normalized", "gdn12.out_local", "successor.layer12.out_effective",
         )
-    tracked = (f"{prefix}.", f"layer{layer}.", f"successor.layer{layer}.", "exit.")
+    tracked = (f"{prefix}.", f"layer{layer}.", f"successor.layer{layer}.", "exit.", *adjacent_prefixes)
     ranks = {}
     for rank in (0, 1):
         accepted, initial = [], []
@@ -81,6 +81,8 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, reference, *, output_projecti
                 expected[row["position"] - 53] = row["canonical_sha256"]
             if observed[0][effective_site] != expected:
                 raise ValueError("effective projection differs from the sealed reference or an untouched row")
+            if any(not any(site.startswith(prefix) for site in observed[0]) for prefix in adjacent_prefixes):
+                raise ValueError("missing requested adjacent observer scope")
             accepted.append(observed)
             initial.append(frozen)
         before = compare(initial[0][0], initial[1][0])
@@ -118,7 +120,8 @@ if __name__ == "__main__":
     for arg in ("solo", "mixed", "frozen_solo", "frozen_mixed", "reference"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--output-projection", action="store_true")
+    parser.add_argument("--also-prefix", action="append", default=[])
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed,
                             json.loads(args.reference.read_text()),
-                            output_projection=args.output_projection), indent=2))
+                            output_projection=args.output_projection, adjacent_prefixes=args.also_prefix), indent=2))
