@@ -1976,6 +1976,7 @@ def capture_gdn_operands(layer, inputs, weight, output, *, kind="qkvz"):
 
 
 _SUCCESSOR_QSA3_FRAMES = {}
+_SUCCESSOR_QSA7_FRAMES = {}
 _SUCCESSOR_GDN4_FRAMES = {}
 
 
@@ -2176,6 +2177,8 @@ def substitute_successor_qsa3_qkv(inputs, weight, output):
 def _drain_successor_qsa3(root):
     if (root / "target-verifier-successor-qsa3-packed").is_file():
         _drain_successor_projection_frames(root, "qsa3", _SUCCESSOR_QSA3_FRAMES, {"qkv", "out"})
+    if (root / "target-verifier-successor-qsa7-packed").is_file():
+        _drain_successor_projection_frames(root, "qsa7", _SUCCESSOR_QSA7_FRAMES, {"qkv", "out"})
     if (root / "target-verifier-successor-gdn4-packed").is_file():
         _drain_successor_projection_frames(root, "gdn4", _SUCCESSOR_GDN4_FRAMES, {"out"})
     if (root / "target-verifier-successor-shared3").is_file():
@@ -2210,6 +2213,9 @@ def capture_qsa3_operands(inputs, weight, output, *, kind):
 
 
 def capture_qsa_operands(layer, inputs, weight, output, *, kind):
+    if layer == 7:
+        _capture_successor_dense(inputs, weight, output, kind, {"qkv": 4608, "out": 2048}[kind],
+                                 "qsa7", _SUCCESSOR_QSA7_FRAMES)
     _capture_packed_operands("qsa", layer, inputs, weight, output, kind=kind)
 
 
@@ -2796,7 +2802,7 @@ _RESIDENT_EXIT30 = False
 _PANEL_STATE = (
     "_COUNTER", "_STATE_COUNTER", "_PREFILL_COUNTER",
     "_PACKET_COUNTS", "_PACKET_RECORDS", "_PACKET_ARENA", "_PACKET_DRAINED",
-    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
+    "_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME", "_SUCCESSOR_QSA3_FRAMES", "_SUCCESSOR_QSA7_FRAMES", "_SUCCESSOR_GDN4_FRAMES", "_SUCCESSOR_SHARED_FRAMES", "_SUCCESSOR_HC_WEIGHT", "_STATE_ARENA", "_STATE_ENTRIES",
     "_DRAFT_FEATURE_ARENA", "_DRAFT_FEATURE_RECORDS",
     "_DRAFT_QUERY_BATCH", "_DRAFT_QUERY_ENTRIES", "_DRAFT_QUERY_BYTES",
     "_DRAFT_CONTEXT_ENTRIES", "_DRAFT_CONTEXT_BYTES",

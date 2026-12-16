@@ -43,9 +43,10 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
                       map_location="cpu", weights_only=True)
     if set(data) != {"input", "stock"}:
         raise ValueError("unexpected QSA capture bundle")
-    if family == "qsa3":
-        in_site, out_site = ("qsa.input", "qsa.raw-qkv") if kind == "qkv" else (
-            "qsa.projection-input", "qsa.out_local",
+    if family in {"qsa3", "qsa7"}:
+        prefix = "qsa" if family == "qsa3" else family
+        in_site, out_site = (f"{prefix}.input", f"{prefix}.raw-qkv") if kind == "qkv" else (
+            f"{prefix}.projection-input", f"{prefix}.out_local",
         )
         input_width, output_width = 2048, 4608 if kind == "qkv" else 2048
     elif family == "gdn4":
@@ -64,18 +65,19 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
     return tuple(data[key].view(torch.uint16).numpy() for key in ("input", "stock"))
 
 
-def assess(solo, mixed, model, plan, *, out_only=False):
+def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
     torch.set_num_threads(1)
     cells, payloads = [], {}
+    family = f"qsa{layer}"
     projections = (("out", out_weight),) if out_only else (("qkv", checkpoint_qkv), ("out", out_weight))
     for kind, loader in projections:
         for rank in range(2):
-            weight = loader(model, rank)
+            weight = loader(model, rank, layer=layer)
             weight_hash = digest(weight)
-            x, stock_a = read(solo, rank, kind, False, weight_hash)
-            y, stock_b = read(mixed, rank, kind, True, weight_hash)
+            x, stock_a = read(solo, rank, kind, False, weight_hash, family=family)
+            y, stock_b = read(mixed, rank, kind, True, weight_hash, family=family)
             matching = [i for i in range(4) if np.array_equal(x[i], y[i])]
-            if not out_only and (kind == "qkv" or rank == 0) and matching != list(range(4)):
+            if not out_only and (kind == "qkv" or (layer == 3 and rank == 0)) and matching != list(range(4)):
                 raise ValueError("matched-input QSA witness did not reproduce")
             tiles = (list(certified_tiles(x[matching], weight.view(torch.uint16).numpy()))
                      if matching else [])
@@ -99,7 +101,7 @@ def assess(solo, mixed, model, plan, *, out_only=False):
                               integer_fallback_words=sum(n for _, _, n in tiles),
                               unequal_input_positions=[53 + i for i in range(4) if i not in matching],
                               matched_input_evidence=evidence))
-    result = {"layer": 3, "cells": cells}
+    result = {"layer": layer, "cells": cells}
     plan.mkdir(mode=0o700)
     payloads["receipt.json"] = json.dumps(result).encode()
     for name, payload in payloads.items():
@@ -114,5 +116,6 @@ if __name__ == "__main__":
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--out-only", action="store_true")
+    parser.add_argument("--layer", type=int, choices=(3, 7), default=3)
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only, layer=args.layer), indent=2))
