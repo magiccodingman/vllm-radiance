@@ -134,6 +134,100 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-six-mlp-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"layer6.", "gdn6.", "successor.layer6."))):',
+         '"layer6.", "gdn6.", "successor.layer6.", "mlp6.", "attn_hc6.", "mlp_hc6."))):')
+    anchor = "def capture_dictionary_block6(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_MLP6_FRAMES = {}
+
+
+def capture_dictionary_mlp6(kind, inputs, weight, output):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step, rank, rows = (packet[key] for key in ("step", "rank", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    width, columns = _DICTIONARY_MLP_PROJECTIONS[kind]
+    name = f"{kind}-{step:03}"
+    size = 4 * (width + columns) * inputs.element_size()
+    if (stop - start != 4 or size > 32 * 1024 or inputs.shape != (rows, width)
+            or output.shape != (rows, columns) or weight.shape != (columns, width)
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, output))
+            or name in _DICTIONARY_MLP6_FRAMES or len(_DICTIONARY_MLP6_FRAMES) >= 12):
+        raise ValueError("block-six shared projection exceeded its descriptor or capture bound")
+    frame = dict(input=inputs[start:stop].detach().cpu(), stock=output[start:stop].detach().cpu())
+    record = dict(rank=rank, step=step, rows=rows, focal_start=start, owner=packet["owners"][slot],
+                  input_sha256=digest(frame["input"]), stock_sha256=digest(frame["stock"]))
+    digester = hashlib.sha256()
+    for chunk in weight.split(128):
+        digester.update(chunk.detach().cpu().contiguous().view(torch.uint8).numpy())
+    record["weight_sha256"] = digester.hexdigest()
+    stem = root / f"heldout-mlp6-{name}-successor-rank-{rank}-m{rows}-start{start}"
+    with open(stem.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+        torch.save(frame, stream)
+    with stem.with_suffix(".json").open("x") as stream:
+        json.dump(record, stream)
+    _DICTIONARY_MLP6_FRAMES[name] = True
+
+
+""" + anchor)
+    anchor = '        _drain_successor_projection_frames(\n            root, "heldout-block6", _DICTIONARY_BLOCK6_FRAMES,'
+    edit(path, anchor, """        if set(_DICTIONARY_MLP6_FRAMES) != {
+            f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in _DICTIONARY_MLP_PROJECTIONS
+        }:
+            raise ValueError("missing authenticated block-six shared projections")
+""" + anchor)
+    edit("target/hyperconnection.py", 'for layer in (2, 3, 4, 5) for branch in ("attn", "mlp")',
+         'for layer in (2, 3, 4, 5, 6) for branch in ("attn", "mlp")')
+    path = "target/qwen4-model.py"
+    anchor = '        if prefix.endswith(".layers.18.mlp"):'
+    edit(path, anchor, """        if prefix.endswith(".layers.6.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6, observe_target_layer
+
+            def capture_projection(kind):
+                def observe(module, inputs, output):
+                    projected = output[0] if isinstance(output, tuple) else output
+                    observe_target_layer(f"mlp6.{kind}.input", inputs[0])
+                    observe_target_layer(f"mlp6.{kind}.output", projected)
+                    capture_dictionary_mlp6(kind, inputs[0], module.weight, projected)
+                return observe
+
+            if self.shared_expert is not None:
+                self.shared_expert.gate_up_proj.register_forward_hook(capture_projection("gate-up"))
+                self.shared_expert.down_proj.register_forward_hook(capture_projection("down"))
+                self.shared_expert.expert_gate.register_forward_hook(capture_projection("gate"))
+""" + anchor)
+    path = "target/moe_runner.py"
+    anchor = '            observe_target_layer("successor.layer3.moe.router_logits", router_logits)'
+    edit(path, anchor, anchor + """
+        if self.layer_name.endswith(".layers.6.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp6.router_input", hidden_states)
+            observe_target_layer("mlp6.router_logits", router_logits)""")
+    anchor = '                observe_target_layer("mlp1.topk_weights", topk_weights)'
+    edit(path, anchor, anchor + """
+            if self.layer_name.endswith(".layers.6.mlp.experts"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer("mlp6.topk_ids", topk_ids)
+                observe_target_layer("mlp6.topk_weights", topk_weights)""")
+    anchor = '        if self.layer_name.endswith(".layers.18.mlp.experts"):'
+    edit(path, anchor, """        if self.layer_name.endswith(".layers.6.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp6.routed_before_combine", fused_output)
+            if shared_output is not None:
+                observe_target_layer("mlp6.shared_before_combine", shared_output)
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-six-output":
     plan = Path(sys.argv[4])
     payloads = {}

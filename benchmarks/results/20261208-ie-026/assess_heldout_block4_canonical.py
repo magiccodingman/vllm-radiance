@@ -406,7 +406,61 @@ def grade_block6_producers(observer, ranks, *, require_projection=False):
             )
 
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False):
+def grade_block6_mlp(observer, placements, checkpoint, ranks, control):
+    from assess_heldout_qsa7 import capture
+    from assess_verifier_successor_shared3_reference import checkpoint_weight
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+
+    frozen = control / "panel-1/observer"
+    old_placements, _ = assessed_placements(frozen)
+    sites = ("layer6.attention_result", "mlp_hc6.norm", "mlp_hc6.down_packed", "mlp_hc6.up",
+             "layer6.mlp_input", "mlp6.router_input", "mlp6.router_logits", "mlp6.topk_ids",
+             "mlp6.topk_weights", "mlp6.routed_before_combine", "mlp6.gate-up.input",
+             "mlp6.gate-up.output", "mlp6.down.input", "mlp6.down.output",
+             "mlp6.gate.input", "mlp6.gate.output", "mlp6.shared_before_combine",
+             "layer6.mlp_result", "exit.06.block")
+    for rank in (0, 1):
+        solo_step, solo_slot, _ = placements[0]
+        optional = {"mlp6.topk_ids", "mlp6.topk_weights"}
+        available = tuple(site for site in sites if site not in optional or (
+            observer / f"heldout-{site}-rank-{rank}-step-{solo_step:03}.json").is_file())
+        missing = sorted(optional - set(available))
+        baseline = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in available}
+        weights = {kind: checkpoint_weight(checkpoint, rank, kind, layer=6)
+                   for kind in ("gate-up", "down", "gate")}
+        solo_projection = {}
+        for layout, old, case in zip(placements, old_placements, ranks[rank], strict=True):
+            step, slot, _ = layout
+            logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
+            prior = read(frozen / f"target-verifier-rank-{rank}-step-{old[0]:03}.json")
+            if logits["hashes"]["target_logits"] != prior["hashes"]["target_logits"]:
+                raise ValueError("block-six MLP observer changed frozen raw logits")
+            if any((observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json").is_file()
+                   for site in missing):
+                raise ValueError("block-six router trace availability differs between placements")
+            positions = {site: [46 + i for i, (a, b) in enumerate(zip(
+                baseline[site], fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site in available}
+            projections = {}
+            for kind, weight in weights.items():
+                _, frame = capture(observer, rank, *layout, sha(weight), family="mlp6", kind=kind)
+                actual, stock = frame["input"], frame["stock"]
+                if kind not in solo_projection:
+                    solo_projection[kind] = frame
+                exact, _ = certify_tiled_fp64_bf16_projection(actual, weight)
+                original = solo_projection[kind]
+                projections[kind] = dict(
+                    weight_sha256=sha(weight), input_sha256=sha(actual),
+                    stock_sha256=sha(stock), canonical_sha256=sha(exact),
+                    input_words_changed=(actual.view(torch.int16) != original["input"].view(torch.int16)).sum(1).tolist(),
+                    stock_words_changed=(stock.view(torch.int16) != original["stock"].view(torch.int16)).sum(1).tolist(),
+                    stock_words_from_canonical=(stock.view(torch.int16) != exact.view(torch.int16)).sum(1).tolist(),
+                )
+            case["block6_mlp"] = dict(changed_positions=positions, projections=projections,
+                                     unobserved_router_stages=missing, frozen_logits_exact=True)
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -475,6 +529,8 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
         grade_block6_factorial(observer, placements, block6_state_control, results, block6_combined)
     if block6_combined:
         grade_block6_producers(observer, results, require_projection=block6_output_applied)
+    if block6_mlp_control is not None:
+        grade_block6_mlp(observer, placements, checkpoint, results, block6_mlp_control)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -499,5 +555,6 @@ if __name__ == "__main__":
     parser.add_argument("--block6-combined", action="store_true")
     parser.add_argument("--block6-output-plan", type=Path)
     parser.add_argument("--block6-output-applied", action="store_true")
+    parser.add_argument("--block6-mlp-control", type=Path)
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

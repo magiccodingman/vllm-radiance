@@ -1907,3 +1907,26 @@ producer-projection explanation would omit the earlier token-45
 activation difference. The guarded output intervention leaves
 native cache writes and observer-off output unchanged. Strict
 mixed raw-logit parity remains open.
+
+The [block-six MLP family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block6-mlp.json)
+holds the entire prior live raw-logit waveform fixed. The given
+MLP input, router logits, routed output, and rank-zero shared
+branch agree. The first differing shared operation is the
+rank-one gate/up projection at position 49. Both mixed arms
+match the checkpoint-certified BF16 result exactly at every
+captured row. Both solo arms differ by one BF16 word at
+position 49. The difference also appears at the down-projection
+input, down output and shared output. Top-k IDs and weights are
+not observed on this path; the routed output comparison alone
+does not certify their internal equality. This is another case
+where canonical arithmetic favors mixed over solo stock. A
+combined experiment should establish a certified gate/up
+reference across all four roles and recheck downstream
+projection inputs before replacing any additional operation.
+
+The first capture attempt was rejected by the existing shared
+writer budget. The retry writes at most twelve authenticated
+focal projection frames per rank directly to private scratch
+with a 32 KiB payload guard per frame and does not retain new
+GPU tensors across events. The existing global guard was
+preserved. The endpoint and lease were restored after the run.
