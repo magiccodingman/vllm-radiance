@@ -1581,3 +1581,14 @@ coordinates shifted. Repeat-solo logits and the restored endpoint's
 health and streaming passed, and the lease was released.
 The remaining discriminator is a matched block-four recurrent
 read with the now-exact token-45 K/V held fixed.
+
+Offline grading of the authenticated block-four read narrows the
+recurrent differences to rank-zero local heads 8 and 9 (16,254
+and 16,204 FP32 words) and rank-one local head 5 (128 words).
+Both mixed placements give the same head counts and BF16 history
+coordinates. Both solo placements have zero differences. The
+read selected the second accepted speculative slot on every arm.
+This supports a compact three-head discriminator with the other
+heads and peers as controls. The captured read alone does not
+identify its writer or establish that the remaining history and
+recurrent differences have a common cause.

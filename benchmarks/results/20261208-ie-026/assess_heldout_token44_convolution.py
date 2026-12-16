@@ -9,7 +9,7 @@ import torch
 
 from assess_grouped_hc_down_exact import private_bytes
 from assess_heldout_dictionary_ple_candidate import assessed_placements
-from assess_heldout_token45_producer import assess as assess_producer, read_writer
+from assess_heldout_token45_producer import assess as assess_producer, read_state, read_writer
 from assess_successor_stock_holdout import read
 from replay_qkvz_family import sha
 
@@ -26,6 +26,7 @@ def assess(root, control, prior):
     for rank, arms in evidence["ranks"].items():
         cases = []
         old = previous["producer"]["ranks"][str(rank)]
+        solo_history, solo_state = read_state(observer, rank, *placements[0][:2])
         for index, (layout, arm, baseline) in enumerate(zip(placements, arms, old, strict=True)):
             step, slot, rows = layout
             writer = arm["writer_step"]
@@ -62,7 +63,17 @@ def assess(root, control, prior):
             _, actual_writer, _ = read_writer(observer, rank, step, slot)
             if baseline["block4_history_words_different_from_stock"] or baseline["block4_recurrent_words_different_from_stock"]:
                 raise ValueError("prior producer state no longer matches the preserved stock read")
+            history, state = read_state(observer, rank, step, slot)
+            history_changed = history.view(torch.int16) != solo_history.view(torch.int16)
+            state_changed = state.view(torch.int32) != solo_state.view(torch.int32)
+            history_coordinates = torch.nonzero(history_changed).tolist()
+            per_head = state_changed.flatten(1).sum(dim=1).tolist()
+            if (len(history_coordinates) != arm["block4_history_words_different_from_solo"]
+                    or sum(per_head) != arm["block4_recurrent_words_different_from_solo"]):
+                raise ValueError("block-four state disaggregation disagrees with producer totals")
             cases.append(dict(
+                block4_history_changed_coordinates=history_coordinates,
+                block4_recurrent_words_different_by_head=per_head,
                 step=step, slot=slot, rows=rows, writer_step=writer, intervention=intervention,
                 token45_cache_changed_vs_previous=[name for name in ("key_sha256", "value_sha256")
                                                    if actual_writer[name] != prior_writer[name]],
