@@ -1996,3 +1996,22 @@ persisted with equal GDN20 projection inputs and outputs. Reuse the
 and [independent grader](../../benchmarks/results/20261208-ie-026/assess_heldout_projection_family.py)
 to screen the declared checkpoint descriptors. Keep isolated sums
 separate from integrated generation performance.
+
+## R-P73 · Tiled exact vocabulary projection on an independent held-out request
+
+The [held-out operation receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-candidate.json)
+uses the previously staged arithmetic for BF16 inputs and weights at
+four focal rows, K2048, N124160 per rank, with N tiles of at most 6144.
+Each tile declared at most 38,129,764 bytes of workspace. This is the
+largest single tile's bound. It excludes the full result tensor and
+the rest of the worker. Warm device-event time across ranks and mixed
+or repeated-solo placements was 3.20–3.25 ms. First-use device-event
+times were 9.33 and 11.15 ms. The targeted bracket includes tiled
+projection and copies. It excludes the stock projection, host
+fingerprints, gather, and serving latency.
+
+The [independent reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-arithmetic.json)
+certifies every word on both shards and exposes the stock M4/M8
+difference on identical inputs. Retain the bounded tiled implementation
+as an arithmetic and causal comparator. The operation evidence
+establishes no speedup over stock and provides no end-to-end TPS result.

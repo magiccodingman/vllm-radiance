@@ -1,0 +1,276 @@
+{
+  "ranks": {
+    "0": {
+      "receipts": [
+        {
+          "rank": 0,
+          "step": 3,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+          "peers_exact": true,
+          "prepared_gpu_ms": 31.873184204101562,
+          "vocabulary": {
+            "rank": 0,
+            "step": 3,
+            "slot": 0,
+            "rows": 4,
+            "output_sha256": "71c571032bf26f4944cb195660bc2aba08b291a69c47fb98297523fecd6dafe5",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 11.149296760559082,
+            "project_and_copy_wall_ms": 11.327164000249468
+          }
+        },
+        {
+          "rank": 0,
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.11196199804544449,
+          "vocabulary": {
+            "rank": 0,
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "output_sha256": "71c571032bf26f4944cb195660bc2aba08b291a69c47fb98297523fecd6dafe5",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.2066268920898438,
+            "project_and_copy_wall_ms": 3.299333002360072
+          }
+        },
+        {
+          "rank": 0,
+          "step": 11,
+          "slot": 0,
+          "rows": 8,
+          "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.168722003698349,
+          "vocabulary": {
+            "rank": 0,
+            "step": 11,
+            "slot": 0,
+            "rows": 8,
+            "output_sha256": "71c571032bf26f4944cb195660bc2aba08b291a69c47fb98297523fecd6dafe5",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.20432710647583,
+            "project_and_copy_wall_ms": 3.297242998087313
+          }
+        },
+        {
+          "rank": 0,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "5ac13283efffa9b4384c5a20f19658a0bd95961edd251d37316a1402be5edafb",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.11352100223302841,
+          "vocabulary": {
+            "rank": 0,
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "output_sha256": "71c571032bf26f4944cb195660bc2aba08b291a69c47fb98297523fecd6dafe5",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.2128069400787354,
+            "project_and_copy_wall_ms": 3.3063429946196266
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 1,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [
+            "qsa7.out_local",
+            "qsa7.raw-qkv"
+          ],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        },
+        {
+          "step": 11,
+          "rows": 8,
+          "slot": 0,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [
+            "qsa7.out_local",
+            "qsa7.raw-qkv"
+          ],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        },
+        {
+          "step": 19,
+          "rows": 4,
+          "slot": 0,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        }
+      ]
+    },
+    "1": {
+      "receipts": [
+        {
+          "rank": 1,
+          "step": 3,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+          "peers_exact": true,
+          "prepared_gpu_ms": 31.866151809692383,
+          "vocabulary": {
+            "rank": 1,
+            "step": 3,
+            "slot": 0,
+            "rows": 4,
+            "output_sha256": "9d64466c520c5f6a2054629c6e57861f45df88e90a372e0a2ab91b763a6c1eef",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 9.32868480682373,
+            "project_and_copy_wall_ms": 9.48885599791538
+          }
+        },
+        {
+          "rank": 1,
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.11084199696779251,
+          "vocabulary": {
+            "rank": 1,
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "output_sha256": "9d64466c520c5f6a2054629c6e57861f45df88e90a372e0a2ab91b763a6c1eef",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.24153995513916,
+            "project_and_copy_wall_ms": 3.333802000270225
+          }
+        },
+        {
+          "rank": 1,
+          "step": 11,
+          "slot": 0,
+          "rows": 8,
+          "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.10804200172424316,
+          "vocabulary": {
+            "rank": 1,
+            "step": 11,
+            "slot": 0,
+            "rows": 8,
+            "output_sha256": "9d64466c520c5f6a2054629c6e57861f45df88e90a372e0a2ab91b763a6c1eef",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.2261600494384766,
+            "project_and_copy_wall_ms": 3.319053001177963
+          }
+        },
+        {
+          "rank": 1,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "9aeaa9040f090d22953c482709fa530a8622f8c8ffa0f73cceedac2795d9785b",
+          "peers_exact": true,
+          "prepared_gpu_ms": 0.10596100240945816,
+          "vocabulary": {
+            "rank": 1,
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "output_sha256": "9d64466c520c5f6a2054629c6e57861f45df88e90a372e0a2ab91b763a6c1eef",
+            "peers_exact": true,
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 38129764,
+            "project_and_copy_gpu_ms": 3.2394700050354004,
+            "project_and_copy_wall_ms": 3.3314930042251945
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 1,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [
+            "qsa7.out_local",
+            "qsa7.raw-qkv"
+          ],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        },
+        {
+          "step": 11,
+          "rows": 8,
+          "slot": 0,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [
+            "qsa7.out_local",
+            "qsa7.raw-qkv"
+          ],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        },
+        {
+          "step": 19,
+          "rows": 4,
+          "slot": 0,
+          "effective_qkv_exact": true,
+          "changed_block7_boundaries": [],
+          "first_different_exit": null,
+          "different_exit_count": 0,
+          "raw_target_logits_exact": true,
+          "sampled_tensor_exact": false,
+          "accepted_wire_exact": true
+        }
+      ]
+    }
+  },
+  "observer_off_positions_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "all_heldout_raw_target_logits_exact": true
+}

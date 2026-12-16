@@ -915,3 +915,24 @@ observed placement before replacing output. The
 [live grader](../../benchmarks/results/20261208-ie-026/assess_heldout_head_candidate.py)
 checks the final mixer, stock head, peer rows, and the original raw-logit
 gate independently of the live kernel's self-reported result.
+
+The [live vocabulary intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-candidate.json)
+matched the independently certified output on both ranks in all four
+placements while preserving every peer row. All four gathered raw-logit
+rows are now byte-identical between solo, both natural mixed placements,
+and repeat solo. Accepted tokens and counts, the original observer-off
+wire, and all recorded decoder exits passed. The experimental endpoint
+passed health and streaming after restoration. The research lease
+was reacquired and released.
+
+Full sampler backing-tensor hashes still differ, including between
+the two solo repetitions. Each observation has three consumed tokens,
+one reject, and an identical accepted-prefix HMAC. The verified serving
+image contains `rejection_sampler_utils.py` SHA-256
+`bf1f3bdc9c9b9d6ff76b9fd5dd8127d54ad6a82e4ecfb10ba963b5dddb9f7b78`.
+That implementation allocates a four-column buffer with `new_empty`;
+the consumed length is tracked separately. The receipt proves exact
+consumed slices. It retains the full backing-tensor mismatch as evidence.
+This is one natural held-out request and one authenticated verifier
+packet. Sampling-distribution, general serving performance, and
+production qualification remain open.
