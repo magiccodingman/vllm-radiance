@@ -7758,3 +7758,12 @@ because that export requires all placements. The comparison above is
 provisional until the fresh mixed arm drains with the same scoped
 export policy as solo. The checkpoint-53 step-22 operand mismatch,
 full-width serving parity and held-out geometry remain open.
+
+The [completed pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-qsa35-prefix-pair.json)
+confirmed the provisional boundary. The grader verified the exact
+sealed packet prefix, both frozen probe-off brackets, stock peers,
+checkpoint tensors and independent CPU projection references.
+Both arms drained and restored the original experimental stream
+before the lease was released. The next causal discriminator is
+the remaining layer-35 output-projection difference on identical
+operands, followed by a check of the first unequal block at layer 36.
