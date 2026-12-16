@@ -1,5 +1,7 @@
 """Certify and substitute only the four authenticated successor projection rows."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 import os
@@ -11,6 +13,16 @@ WIDTHS = {"qkvz": 6144, "qkv": 4608, "out": 2048}
 LAYERS = range(17, 40)
 QSA_LAYERS = (19, 23, 27, 31, 35, 39)
 MAX_WORKSPACE = 64 * 1024**2
+TARGET_FORWARD = ContextVar("radiance_successor_target_forward", default=False)
+
+
+@contextmanager
+def target_forward():
+    token = TARGET_FORWARD.set(True)
+    try:
+        yield
+    finally:
+        TARGET_FORWARD.reset(token)
 
 
 def digest(tensor):
@@ -26,6 +38,8 @@ def read_manifest(root, seal):
 
 
 def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
+    if not TARGET_FORWARD.get():
+        return stock
     seal = root / "target-verifier-successor-gdn-staged-holdout"
     if not seal.is_file():
         return stock
