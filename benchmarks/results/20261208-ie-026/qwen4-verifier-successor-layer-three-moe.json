@@ -1,0 +1,44 @@
+{
+  "ranks": {
+    "0": {
+      "differing_device_positions": {
+        "input": [],
+        "routed": [],
+        "router_logits": [],
+        "shared": [
+          53
+        ]
+      },
+      "observed_modular_topk": false,
+      "block_three_exit_differing_positions": [
+        53
+      ]
+    },
+    "1": {
+      "differing_device_positions": {
+        "input": [],
+        "routed": [],
+        "router_logits": [],
+        "shared": []
+      },
+      "observed_modular_topk": false,
+      "block_three_exit_differing_positions": [
+        53
+      ]
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}
