@@ -425,7 +425,9 @@ def observe_gdn_entry(layer, metadata, conv, recurrent):
     elif (root / "target-gdn-two").is_file():
         layer_index = 2
     if successor_only:
-        if (root / "target-verifier-successor-layer5").is_file():
+        if (root / "target-verifier-successor-layer9").is_file():
+            layer_index = 9
+        elif (root / "target-verifier-successor-layer5").is_file():
             layer_index = 5
         elif (root / "target-verifier-successor-layer4").is_file():
             layer_index = 4
@@ -1257,7 +1259,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
                 and (root / "target-verifier-successor-layer3-moe").is_file())
         shared3 = (site.startswith("successor.layer3.shared.")
                    and (root / "target-verifier-successor-shared3").is_file())
-        if (root / "target-verifier-successor-layer7").is_file():
+        if (root / "target-verifier-successor-layer9").is_file():
+            capture_site = exits or site.startswith(("layer9.", "gdn9.", "successor.layer9."))
+        elif (root / "target-verifier-successor-layer7").is_file():
             capture_site = exits or site.startswith(("layer7.", "qsa7.", "successor.layer7."))
         elif (root / "target-verifier-successor-layer5").is_file():
             capture_site = exits or site.startswith(("layer5.", "gdn5.", "successor.layer5."))
