@@ -1,0 +1,73 @@
+"""Locate block-21 drift after certifying the same decoder-tail projections."""
+
+import argparse
+import json
+from pathlib import Path
+
+from assess_successor_gdn_staged_holdout import verify_controls
+from assess_verifier_successor_hc_causal import compare, read
+
+
+PREFIXES = ("layer21.", "mlp21.", "gdn21.")
+
+
+def verify_arm(root, frozen, original, rank, step):
+    trial = verify_controls(root, frozen, rank, step, tail=True)
+    baseline = verify_controls(original, frozen, rank, step, tail=True)
+    if trial[0] != baseline[0] or trial[2] != baseline[2]:
+        raise ValueError("observer-on decoder or authenticated input changed")
+    for field in ("target_logits", "draft_logits"):
+        if trial[1]["hashes"].get(field) != baseline[1]["hashes"].get(field):
+            raise ValueError(f"observer changed {field}")
+    for field in ("sampled_count", "rejected_count", "accepted_wire_hmac", "emitted_token_sha256"):
+        if trial[1][field] != baseline[1][field]:
+            raise ValueError(f"observer changed {field}")
+    p, q = (path / "panel-3/observer" for path in (root, original))
+    receipts = sorted(q.glob(f"successor-gdn-staged-*-rank-{rank}.json"))
+    if len(receipts) != 46:
+        raise ValueError("baseline lacks complete staged projection coverage")
+    for old in receipts:
+        before, after = read(q, old.name), read(p, old.name)
+        before.pop("prepared_gpu_ms")
+        after.pop("prepared_gpu_ms")
+        if before != after:
+            raise ValueError(f"observer changed the staged projection receipt {old.name}")
+    sites = {}
+    for path in p.glob(f"successor-tail-*-rank-{rank}.json"):
+        receipt = read(p, path.name)
+        site = receipt["site"]
+        if site.startswith(PREFIXES):
+            if (receipt["rank"], receipt["step"], len(receipt["sha256"])) != (rank, step, 4):
+                raise ValueError(f"trace geometry changed at {site}")
+            sites[site] = receipt["sha256"]
+    expected = {
+        "layer21.input", "layer21.attention_input", "layer21.attention_result",
+        "layer21.mlp_input", "layer21.mlp_result", "layer21.hc_down", "layer21.hc_up",
+        "mlp21.router_logits", "mlp21.experts_input", "mlp21.experts_output",
+    }
+    if not expected <= sites.keys():
+        raise ValueError(f"missing block-21 trace sites {sorted(expected - sites.keys())}")
+    return sites
+
+
+def assess(solo, mixed, frozen_solo, frozen_mixed, original_solo, original_mixed):
+    restored = {name: read(root, "restored-stream.json") for name, root in (("solo", solo), ("mixed", mixed))}
+    if not all(r["done"] and r["content_chunks"] and r["finish_events"] for r in restored.values()):
+        raise ValueError("experimental endpoint restoration is unverified")
+    return {
+        "ranks": {
+            rank: compare(verify_arm(solo, frozen_solo, original_solo, rank, 5),
+                          verify_arm(mixed, frozen_mixed, original_mixed, rank, 8))
+            for rank in (0, 1)
+        },
+        "restored_streams": restored,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    names = ("solo", "mixed", "frozen_solo", "frozen_mixed", "original_solo", "original_mixed")
+    for name in names:
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    print(json.dumps(assess(*(getattr(args, name) for name in names)), indent=2))
