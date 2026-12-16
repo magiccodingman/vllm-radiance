@@ -101,6 +101,23 @@ class ResidentPanelTest(unittest.TestCase):
             snapshot.assert_called_once_with(name, None, module._SUCCESSOR_PACKET, 0,
                                              owner_override=None, prepared_norm=False)
 
+    def test_successor_carry_tap_skips_predecessor_even_when_enabled(self):
+        directory = self.publish(1)
+        module = self.workers[0]
+        module._activate_resident_panel("NONE", 0)
+        for name in ("target-layer-enabled", "target-verifier-successor-layer3"):
+            (directory / name).touch()
+        module._ACTIVE_PACKET = {}
+        site = "successor.layer3.carried_block"
+        with patch.object(module, "_snapshot_target_layer") as snapshot:
+            module.observe_target_layer(site, None)
+            snapshot.assert_not_called()
+            module._ACTIVE_PACKET = None
+            module._SUCCESSOR_PACKET = {"successor_slot": 1}
+            module.observe_target_layer(site, None)
+            snapshot.assert_called_once_with(site, None, module._SUCCESSOR_PACKET, 1,
+                                             owner_override=None, prepared_norm=False)
+
     def test_successor_gdn_entry_routes_to_layer_zero_only(self):
         from types import SimpleNamespace
 
