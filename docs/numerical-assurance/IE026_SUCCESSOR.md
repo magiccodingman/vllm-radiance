@@ -539,3 +539,25 @@ restored exact exits through block 12 with earlier certificates intact.
 Block 13 is the next differing exit, at position 56. Full raw target
 logits remain unequal. These results preserve a scoped causal chain
 without establishing performance or coverage for a live family policy.
+
+The [block-thirteen QKVZ replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn13-qkvz-causal.json)
+restored that block's exit. Residual rank-local output differences
+canceled in the reduction on this witness.
+
+At block fourteen, the [four-row QKVZ intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn14-qkvz-causal.json)
+made every focal row of the normalized output-projection input equal
+across placements. The [independent output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn14-post-qkvz-out.json)
+then isolated six rank-local stock word differences: rank 0 positions
+53, 55, and 56, and rank 1 positions 53, 54, and 55. A stock reduced
+output difference remained at position 55. The first unequal decoder
+exit was block 15, and raw target logits still differed.
+
+The same capture made all block-15 focal QKV operands comparable.
+The [checkpoint-backed QSA certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa15-post-gdn14-qkvz.json)
+covered all 36,864 QKV output words across both ranks. The QSA output
+projection still had one unmatched input on rank 1 at position 56.
+The [block-14 output overlay](../../benchmarks/results/20261208-ie-026/successor-layer-fourteen-out-causal-overlay.patch)
+keeps the QKVZ substitutions and replaces only the six disputed output
+rows under their separate certificate. The observer checks the original
+input and stock output fingerprints before substituting a row and checks
+that all neighboring rows are unchanged.
