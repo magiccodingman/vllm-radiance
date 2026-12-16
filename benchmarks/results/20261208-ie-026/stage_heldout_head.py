@@ -134,6 +134,157 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-cache":
+    manifest = (Path(sys.argv[4]) / "qsa3-v-reference.json").read_bytes()
+    if not 0 < len(manifest) < 2048:
+        raise ValueError("unexpected QSA V certificate size")
+    for name, payload in (("qsa3-v-reference.manifest", manifest),
+                          ("qsa3-v-reference.seal", hashlib.sha256(manifest).hexdigest().encode())):
+        file = new / "observer/panel-1" / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn2-recurrent.raw"}:',
+         '"gdn2-recurrent.raw", "qsa3-v-reference.manifest", "qsa3-v-reference.seal"}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block3(kind, inputs, weight, output):"
+    edit(path, anchor, """_DICTIONARY_QSA3_CACHE = {}
+
+
+def apply_dictionary_qsa3_value(inputs, weight, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 1 or packet["real_rows"] != 8:
+        return stock
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return stock
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step = packet["step"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    raw = (root / "qsa3-v-reference.manifest").read_bytes()
+    if not 0 < len(raw) < 2048 or hashlib.sha256(raw).hexdigest() != (root / "qsa3-v-reference.seal").read_text():
+        raise ValueError("QSA V certificate failed authentication")
+    cell = json.loads(raw)
+    if (stop - start != 4 or inputs.shape != (8, 2048) or weight.shape != (4608, 2048)
+            or stock.shape != (8, 4608) or cell["row"] != 2 or not 4352 <= cell["column"] < 4608
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, stock))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(stock[start:stop]) != cell["stock_sha256"]):
+        raise ValueError("QSA V substitution operands or stock result changed")
+    effective = stock.clone()
+    word = cell["word"]
+    effective.view(torch.int16)[start + 2, cell["column"]] = word if word < 32768 else word - 65536
+    if (digest(effective[start:stop]) != cell["exact_sha256"]
+            or digest(effective[:start]) != digest(stock[:start]) or digest(effective[stop:]) != digest(stock[stop:])):
+        raise ValueError("QSA V substitution changed a peer or missed the reference")
+    with (root / f"dictionary-qsa3-v-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, position=48, column=cell["column"],
+                       exact_sha256=cell["exact_sha256"], peers_exact=True), stream)
+    return effective
+
+
+def capture_dictionary_qsa3_cache(query, keys, values, logical, table, owners, stock):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None:
+        return
+    slot = _heldout_event_slot(Path(directory), packet)
+    if slot is None:
+        return
+    import torch
+
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or stop - start != 4 or logical.shape[0] != rows or query.shape != stock.shape
+            or keys.ndim != 4 or keys.shape != values.shape or keys.element_size() != 1
+            or keys.dtype != values.dtype or query.dtype != torch.bfloat16
+            or query.shape[0] != rows or keys.shape[-1] != query.shape[-1]
+            or step in _DICTIONARY_QSA3_CACHE or len(_DICTIONARY_QSA3_CACHE) == 4):
+        raise ValueError("unexpected packed QSA cache capture descriptor")
+    pages, page_size, heads, width = keys.shape
+    bundle = []
+    for focal in range(start, stop):
+        owner = int(owners[focal].item())
+        if owner != slot or not 0 <= owner < table.shape[0]:
+            raise ValueError("QSA cache capture owner disagrees with sealed packet")
+        IDs = [i for i in logical[focal].tolist() if i >= 0]
+        position = int(_PACKET_ARENA[step, 1, focal].item())
+        scheduler_computed_offset = int(packet["computed_tokens_host"][slot]) + focal - start
+        if not 0 < len(IDs) <= 64 or len(set(IDs)) != len(IDs) or max(IDs) > position:
+            raise ValueError("QSA cache capture selection exceeds the synthetic witness")
+        selected = torch.tensor(IDs, dtype=torch.long, device=keys.device)
+        page = selected // page_size
+        if max(IDs) // page_size >= table.shape[1]:
+            raise ValueError("QSA selection exceeds the owner page table")
+        physical = table[owner].index_select(0, page).long()
+        coords = physical.tolist()
+        if any(not 0 <= value < pages for value in coords):
+            raise ValueError("QSA consumer selected an invalid physical page")
+        offset = selected % page_size
+        size = 2 * len(IDs) * heads * width + 2 * query[focal].numel() * query.element_size()
+        if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+            raise ValueError("QSA selected K/V capture exceeds shared reference budget")
+        _PROJECTION_REFERENCE_BYTES += size
+        tensors = dict(query=query[focal].detach().clone(), stock=stock[focal].detach().clone(),
+                       key=keys.view(torch.uint8)[physical, offset], value=values.view(torch.uint8)[physical, offset])
+        bundle.append((dict(position=position, scheduler_computed_offset=scheduler_computed_offset,
+                            owner=owner, logical=IDs, physical_pages=coords),
+                       tensors))
+    _DICTIONARY_QSA3_CACHE[step] = (
+        dict(rank=rank, step=step, slot=slot, rows=rows, page_size=page_size, dtype=str(keys.dtype)), bundle,
+    )
+
+
+def drain_dictionary_qsa3_cache(root):
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    if _DICTIONARY_QSA3_CACHE.keys() != _DICTIONARY_PLACEMENTS.keys():
+        raise ValueError("missing selected QSA cache read receipts")
+    for step, (meta, bundle) in _DICTIONARY_QSA3_CACHE.items():
+        record = []
+        frames = []
+        for item, values in bundle:
+            frame = {name: value.cpu() for name, value in values.items()}
+            record.append(dict(item, hashes={name: digest(value) for name, value in frame.items()}))
+            frames.append(frame)
+        name = root / f"dictionary-qsa3-cache-rank-{meta['rank']}-step-{step:03}"
+        with name.with_suffix(".json").open("x") as stream:
+            json.dump(dict(meta, selected=record), stream)
+        with open(name.with_suffix(".pt"), "xb", opener=_open_private_capture) as stream:
+            torch.save(frames, stream)
+
+
+""" + anchor)
+    edit(path, '        drain_dictionary_gdn2_recurrent(root)', '        drain_dictionary_gdn2_recurrent(root)\n'
+         '        drain_dictionary_qsa3_cache(root)')
+    path = "target/qsa.py"
+    anchor = '            capture_dictionary_block3("qkv", hidden_states, self.qkv_proj.weight, qkv)'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_qsa3_value
+
+            qkv = apply_dictionary_qsa3_value(hidden_states, self.qkv_proj.weight, qkv)""")
+    anchor = """            output[:num_tokens],
+        )
+        return output
+
+
+class Qwen4ExpQSAAttention"""
+    edit(path, anchor, """            output[:num_tokens],
+        )
+        if ".layers.3." in layer.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa3_cache
+
+            capture_dictionary_qsa3_cache(query[:num_tokens], key_cache, value_cache, logical_indices,
+                                          attn_metadata.block_table, token_to_req, output[:num_tokens])
+        return output
+
+
+class Qwen4ExpQSAAttention""")
 elif sys.argv[3:] == ["--dictionary-block-three-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '"layer2.", "gdn.", "attn_hc2.", "mlp_hc2."))'

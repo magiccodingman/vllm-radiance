@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -38,7 +39,7 @@ REQUIRED = {"layer3.input", "layer3.attention_input", "qsa.raw-qkv", "qsa.out_lo
             "layer3.attention_result", "layer3.mlp_input", "layer3.mlp_result", "exit.03.block"}
 
 
-def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, predecessor, verified):
+def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, predecessor, verified, *, plan=None):
     previous = assess_recurrent(root, stock, checkpoint, frontier, split, repaired,
                                 candidate=recurrent_capture, verified_frontier=verified)
     frozen = read(predecessor)
@@ -91,6 +92,20 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                         )
                     }
                 comparisons.append(comparison)
+            if plan is not None and (rank, kind) == (1, "qkv"):
+                mixed = frames[1]["stock"]
+                match = torch.nonzero(solo["stock"].view(torch.int16) != mixed.view(torch.int16)).tolist()
+                if len(match) != 1 or match[0][0] != 2 or not 4352 <= match[0][1] < 4608:
+                    raise ValueError("QSA value plan requires exactly one retained value word at position 48")
+                row, column = match[0]
+                if (sha(exact) != sha(solo["stock"]) or sha(mixed) != sha(frames[2]["stock"])
+                        or any(sha(f["input"]) != sha(solo["input"]) for f in frames)):
+                    raise ValueError("QSA value plan lost exact operands or repeated mixed geometry")
+                cell = dict(row=row, column=column, weight_sha256=sha(weight), input_sha256=sha(solo["input"]),
+                            exact_sha256=sha(exact), stock_sha256=sha(mixed),
+                            word=int(exact.view(torch.uint16)[row, column]))
+                with open(plan / "qsa3-v-reference.json", "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                    json.dump(cell, stream, sort_keys=True)
             projections[kind] = dict(weight_sha256=sha(weight), solo_reference_sha256=sha(exact),
                                      certified_solo_words=sum(x["words"] for x in accounts), comparisons=comparisons)
         ranks[rank] = dict(frontier=cases, projections=projections)
@@ -103,6 +118,7 @@ if __name__ == "__main__":
     for name in ("root", "stock", "checkpoint", "frontier", "split", "repaired", "recurrent_capture",
                  "predecessor", "verified"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))

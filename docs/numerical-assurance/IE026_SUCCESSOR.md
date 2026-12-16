@@ -1380,3 +1380,29 @@ intervention with a rank-zero capture of resolved selected K/V
 bytes and attention metadata using the existing QSA replay tools.
 Mixed raw logits remain unequal. Original endpoint health and
 streaming passed, and the research lease was released.
+
+The [V-only substitution and cache read](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block3-cache.json)
+made current packed QKV exact across all four placements. In both
+mixed placements and on both ranks, the consumed FP8 key and value
+bytes differ from solo at **only logical token 45**. The selected
+tokens, their order, and the main queries agree. The repeated solo
+placement reproduces the original cache bytes and attention output.
+The first capture's scheduler offset was two greater than the
+sealed verifier position. The grader binds each captured row to
+the independently authenticated positions 46–49, verifies causal
+selection bounds there, and preserves both position concepts in the
+stager for later runs.
+
+An independent FP64 attention calculation using the captured FP8
+bytes also differs after BF16 rounding at all four positions, with
+25–115 changed words on rank 0 and 35–641 on rank 1. The native
+results differ by 23–113 and 30–632 respectively. FP64 and native
+have different rounding, so the FP64 calculation establishes
+sensitivity to the cache operand rather than native parity. The
+loaded `amd/ops/qsa.py` SHA-256 is
+`9c446db0ffaca7e4cace86c53f8cf2e21469ad5dc429ddeeef105345bc760343`.
+The next narrow discriminator is the actual token-45 cache writer
+and a private one-token shadow replay with the selected addresses
+and nonfocal writes preserved. Mixed raw logits remain unequal.
+The original experimental endpoint passed health and streaming,
+and the lease was released.
