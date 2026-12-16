@@ -7870,3 +7870,19 @@ inputs with independently graded stock differences. Compare its
 native incoming state before attributing all of the divergence to
 projection arithmetic. Both arms restored streaming and released
 the lease before grading.
+
+### Layer-38 prepared QKVZ moved the first unequal exit to 39
+
+The [drained causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn38-prepared-pair.json)
+verified identical incoming convolution and recurrent state on both
+ranks, with matched history window and accepted tokens. The certified
+packed projection preserved stock peers, aligned the internal GDN
+stages and restored layer-38 block parity. Raw verifier logits still
+differ and layer 39 is the first unequal block exit. The layer-38
+stock output projection still differs on identical normalized inputs.
+Layer 39 receives unequal QSA inputs, so the next experiment should
+first test whether correcting the layer-38 output difference aligns
+that input. The earlier position-49 final-mixer and vocabulary
+projection witnesses provide separate downstream controls once the
+matched checkpoint-53 trajectory reaches those sites. Both arms
+restored streaming and released their leases.
