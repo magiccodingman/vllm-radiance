@@ -8,7 +8,6 @@ from assess_verifier_successor_hc_causal import compare, read
 from assess_verifier_successor_mlp_causal import capture
 
 TAIL = (16, 17, 19, 23, 27, 31, 35, 39)
-TAIL_SITES = {f"exit.{layer:02d}.block" for layer in TAIL}
 GEOMETRY = (
     "computed_tokens_host", "graph_mode", "logit_offsets", "padded_rows",
     "input_hmac", "proposal_hmac", "seed_hmac", "positions", "proposed_drafts",
@@ -16,7 +15,7 @@ GEOMETRY = (
 )
 
 
-def verify_arm(trial, frozen, step, extra_prefixes):
+def verify_arm(trial, frozen, step, extra_prefixes, tail_sites):
     observer = trial / "panel-3/observer"
     control = frozen / "panel-3/observer"
     receipts = {path.name for path in control.glob("successor-*-intervention-rank-*.json")}
@@ -31,6 +30,7 @@ def verify_arm(trial, frozen, step, extra_prefixes):
             if (trial / relative).read_bytes() != (frozen / relative).read_bytes():
                 raise ValueError(f"frozen observer-off wire changed: {relative}")
     ranks = {}
+    sampler_storage_differences = []
     for rank in (0, 1):
         observed, old = capture(trial, rank, step), capture(frozen, rank, step)
         packet = f"packet-rank-{rank}-step-{step:03}.json"
@@ -41,7 +41,13 @@ def verify_arm(trial, frozen, step, extra_prefixes):
         verifier = {key: value for key, value in observed[1].items() if key != "owner"}
         frozen_verifier = {key: value for key, value in old[1].items() if key != "owner"}
         added = observed[0].keys() - old[0].keys()
-        expected = TAIL_SITES - old[0].keys()
+        # Only sampled_count entries are valid. The observer already hashes
+        # those IDs in accepted_wire_hmac and emitted_token_sha256.
+        for record in (verifier, frozen_verifier):
+            record["hashes"] = dict(record["hashes"])
+        if verifier["hashes"].pop("sampled_ids") != frozen_verifier["hashes"].pop("sampled_ids"):
+            sampler_storage_differences.append(rank)
+        expected = tail_sites - old[0].keys()
         extra = added - expected
         if (not expected <= added
                 or any(not any(site.startswith(prefix) for site in extra) for prefix in extra_prefixes)
@@ -53,19 +59,22 @@ def verify_arm(trial, frozen, step, extra_prefixes):
     restored = read(trial, "restored-stream.json")
     if not (restored["done"] and restored["content_chunks"] and restored["finish_events"]):
         raise ValueError("missing restored stream smoke")
-    return ranks, restored
+    return ranks, restored, sampler_storage_differences
 
 
-def assess(solo, mixed, frozen_solo, frozen_mixed, extra_prefixes=()):
-    left, restored_solo = verify_arm(solo, frozen_solo, 5, extra_prefixes)
-    right, restored_mixed = verify_arm(mixed, frozen_mixed, 8, extra_prefixes)
+def assess(solo, mixed, frozen_solo, frozen_mixed, extra_prefixes=(), tail=TAIL):
+    tail_sites = {f"exit.{layer:02d}.block" for layer in tail}
+    left, restored_solo, solo_storage = verify_arm(solo, frozen_solo, 5, extra_prefixes, tail_sites)
+    right, restored_mixed, mixed_storage = verify_arm(mixed, frozen_mixed, 8, extra_prefixes, tail_sites)
+    storage = {"solo": solo_storage, "mixed": mixed_storage}
     return {
-        "sampled_late_exits": TAIL,
+        "sampled_late_exits": tail,
+        **({"sampler_storage_differences": storage} if any(storage.values()) else {}),
         "ranks": {
             rank: {
                 "sampled_exit_differences": compare(
-                    {site: left[rank][0][site] for site in TAIL_SITES},
-                    {site: right[rank][0][site] for site in TAIL_SITES},
+                    {site: left[rank][0][site] for site in tail_sites},
+                    {site: right[rank][0][site] for site in tail_sites},
                 ),
                 **({"added_site_differences": compare(
                     {k: v for k, v in left[rank][0].items() if k.startswith(extra_prefixes)},
@@ -86,5 +95,6 @@ if __name__ == "__main__":
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--extra-prefix", action="append", default=[])
+    parser.add_argument("--sample-exit", type=int, action="append", choices=TAIL)
     args = parser.parse_args()
-    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, tuple(args.extra_prefix)), indent=2))
+    print(json.dumps(assess(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed, tuple(args.extra_prefix), tuple(args.sample_exit or TAIL)), indent=2))
