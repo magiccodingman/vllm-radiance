@@ -147,6 +147,10 @@ _PACKET_ARENA = None
 _PACKET_DRAINED = False
 _ACTIVE_PACKET = None
 _SUCCESSOR_PACKET = None
+_SUCCESSOR_HC_SITES = frozenset(
+    f"successor.layer0.{part}"
+    for part in ("layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up")
+)
 _SUCCESSOR_EXIT_SITES = frozenset(f"exit.{layer:02d}.block" for layer in range(4))
 _STATE_ARENA = None
 _STATE_ENTRIES = []
@@ -1215,7 +1219,9 @@ def observe_target_layer(site, tensor, *, owner_override=None):
         exits = site in _SUCCESSOR_EXIT_SITES and (root / "target-verifier-successor-exits").is_file()
         attention = (site in {"successor.layer0.attention_input", "successor.layer0.attention_result"}
                      and (root / "target-verifier-successor-attention").is_file())
-        if exits or attention:
+        hyperconnection = (site in _SUCCESSOR_HC_SITES
+                           and (root / "target-verifier-successor-hc").is_file())
+        if exits or attention or hyperconnection:
             packet = _SUCCESSOR_PACKET
             _snapshot_target_layer(site, tensor, packet, packet["successor_slot"],
                                    owner_override=owner_override, prepared_norm=False)

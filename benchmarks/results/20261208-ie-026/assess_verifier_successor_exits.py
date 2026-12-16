@@ -15,9 +15,14 @@ parser.add_argument("solo_control", type=Path)
 parser.add_argument("mixed_control", type=Path)
 parser.add_argument("--gdn-entry", action="store_true")
 parser.add_argument("--attention", action="store_true")
+parser.add_argument("--hyperconnection", action="store_true")
 args = parser.parse_args()
 if args.attention and not args.gdn_entry:
     parser.error("--attention requires --gdn-entry")
+if args.hyperconnection and not args.attention:
+    parser.error("--hyperconnection requires --attention")
+hc_sites = {f"successor.layer0.{part}"
+            for part in ("layer_input", "mix_input", "hc_norm", "hc_down", "hc_silu", "hc_up")}
 exit_sites = {f"exit.{layer:02d}.block" for layer in range(4)}
 attention_sites = {"successor.layer0.attention_input", "successor.layer0.attention_result"}
 solo, mixed, solo_control, mixed_control = (
@@ -54,12 +59,16 @@ for rank in range(2):
         trace = read(trial, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
         if trace["owner"] != verifier["owner"] or trace["slot"] != verifier["slot"]:
             raise ValueError("exit trace lost focal ownership")
-        if set(trace["sites"]) != exit_sites | (attention_sites if args.attention else set()):
+        expected = exit_sites | (attention_sites if args.attention else set())
+        if args.hyperconnection:
+            expected |= hc_sites
+        if set(trace["sites"]) != expected:
             raise ValueError("exit trace missed its declared four-block panel")
         fields.append(trace["sites"])
         if args.gdn_entry:
             previous_trace = read(control, f"panel-3/observer/target-layer-rank-{rank}-step-{step:03}.json")
-            if {site: trace["sites"][site] for site in exit_sites} != previous_trace["sites"]:
+            baseline_sites = exit_sites | (attention_sites if args.hyperconnection else set())
+            if {site: trace["sites"][site] for site in baseline_sites} != previous_trace["sites"]:
                 raise ValueError("GDN entry observer changed the decoder exit fingerprints")
             entry = read(trial, f"panel-3/observer/gdn-rank-{rank}-step-{step:03}.json")
             packet = read(trial, packet_name)
