@@ -1,0 +1,208 @@
+{
+  "layer": 14,
+  "attention_trace": "gdn",
+  "ranks": {
+    "0": {
+      "first_differing_decoder_exit": 14,
+      "full_raw_logits_equal": false,
+      "emitted_tokens_equal": true,
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.a": [],
+        "gdn14.b": [],
+        "gdn14.conv": [],
+        "gdn14.normalized": [],
+        "gdn14.out_local": [
+          53,
+          55,
+          56
+        ],
+        "gdn14.out_reduced": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.qkv": [
+          56
+        ],
+        "gdn14.recurrent": [],
+        "gdn14.z": [],
+        "layer14.attention_input": [],
+        "layer14.attention_result": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "layer14.input": [],
+        "layer14.mlp_input": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "layer14.mlp_result": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "successor.layer14.carried_block": [],
+        "successor.layer14.carried_injection": [],
+        "successor.layer14.qkvz_input": [],
+        "successor.layer14.qkvz_raw": [
+          56
+        ]
+      },
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      }
+    },
+    "1": {
+      "first_differing_decoder_exit": 14,
+      "full_raw_logits_equal": false,
+      "emitted_tokens_equal": true,
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.a": [],
+        "gdn14.b": [],
+        "gdn14.conv": [
+          53
+        ],
+        "gdn14.normalized": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.out_local": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.out_reduced": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.qkv": [
+          53,
+          54
+        ],
+        "gdn14.recurrent": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn14.z": [
+          55
+        ],
+        "layer14.attention_input": [],
+        "layer14.attention_result": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "layer14.input": [],
+        "layer14.mlp_input": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "layer14.mlp_result": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "successor.layer14.carried_block": [],
+        "successor.layer14.carried_injection": [],
+        "successor.layer14.qkvz_input": [],
+        "successor.layer14.qkvz_raw": [
+          53,
+          54,
+          55
+        ]
+      },
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      }
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}
