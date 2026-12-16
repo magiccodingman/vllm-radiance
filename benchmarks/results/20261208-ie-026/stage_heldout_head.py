@@ -134,6 +134,132 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-output-apply":
+    plan = Path(sys.argv[4])
+    manifest = (plan / "qsa3-out-reference.json").read_bytes()
+    raw = (plan / "qsa3-out-rank1.raw").read_bytes()
+    if (not 0 < len(manifest) <= 2048 or len(raw) != 4 * 2048 * 2
+            or hashlib.sha256(raw).hexdigest() != json.loads(manifest)["exact_sha256"]):
+        raise ValueError("invalid block-three output certificate")
+    payloads = {"qsa3-out-reference.manifest": manifest,
+                "qsa3-out-reference.seal": hashlib.sha256(manifest).hexdigest().encode(),
+                "qsa3-out-rank1.raw": raw}
+    for name, payload in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    allowlist = '"qsa3-token45-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", allowlist,
+         '"qsa3-token45-rank-1.raw", ' + ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_qsa3_writer(layer, metadata, indexer, qkv):"
+    edit(path, anchor, """_DICTIONARY_TOKEN45_OPERANDS = {}
+_DICTIONARY_TOKEN45_ROWS = {}
+_DICTIONARY_TOKEN45_SITES = {
+    "exit.01.block", "exit.02.block", "layer3.input", "successor.layer3.carried_block",
+    "successor.layer3.carried_injection", "attn_hc3.residual_in", "attn_hc3.block_in",
+    "attn_hc3.residual_out", "attn_hc3.norm", "attn_hc3.down_packed", "attn_hc3.silu",
+    "attn_hc3.up", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
+}
+
+
+def observe_dictionary_token45_operand(site, tensor):
+    global _PROJECTION_REFERENCE_BYTES
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if site not in _DICTIONARY_TOKEN45_SITES or not directory or packet is None:
+        return
+    import torch
+
+    if packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing():
+        return
+    step, rows = packet["step"], packet["real_rows"]
+    if tensor is None or not tensor.ndim or tensor.shape[0] != rows:
+        return
+    if step not in _DICTIONARY_TOKEN45_ROWS:
+        positions = _PACKET_ARENA[step, 1, :rows].tolist()
+        _DICTIONARY_TOKEN45_ROWS[step] = tuple(i for i, p in enumerate(positions) if p == 45)
+    focus = _DICTIONARY_TOKEN45_ROWS[step]
+    if not focus:
+        return
+    if len(focus) > 2 or (step not in _DICTIONARY_TOKEN45_OPERANDS and len(_DICTIONARY_TOKEN45_OPERANDS) == 24):
+        raise ValueError("token-45 writer trace exceeds its scope")
+    stage = _DICTIONARY_TOKEN45_OPERANDS.setdefault(step, {})
+    if site in stage:
+        raise ValueError("token-45 producer boundary recorded twice")
+    size = len(focus) * tensor[0].numel() * tensor.element_size()
+    if _PROJECTION_REFERENCE_BYTES + _TARGET_LAYER_BYTES + size > 16 * 1024**2:
+        raise ValueError("token-45 writer trace exceeds the shared budget")
+    _PROJECTION_REFERENCE_BYTES += size
+    stage[site] = [(row, tensor[row].detach().clone()) for row in focus]
+
+
+def drain_dictionary_token45_operands(root):
+    from successor_gdn_staged_holdout import digest
+
+    rank = next(iter(_DICTIONARY_PLACEMENTS.values()))["rank"]
+    report = {step: {site: {row: digest(value) for row, value in records} for site, records in stages.items()}
+              for step, stages in _DICTIONARY_TOKEN45_OPERANDS.items()}
+    with (root / f"dictionary-qsa3-writer-operands-rank-{rank}.json").open("x") as stream:
+        json.dump(report, stream)
+
+
+def apply_dictionary_qsa3_out(inputs, weight, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["rank"] != 1 or packet["real_rows"] != 8:
+        return stock
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return stock
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    step = packet["step"]
+    start, stop = packet["query_starts"][slot:slot+2]
+    manifest = (root / "qsa3-out-reference.manifest").read_bytes()
+    if len(manifest) > 2048 or hashlib.sha256(manifest).hexdigest() != (root / "qsa3-out-reference.seal").read_text():
+        raise ValueError("block-three output manifest failed authentication")
+    cell = json.loads(manifest)
+    if (stop-start != 4 or inputs.shape != (8, 2048) or stock.shape != (8, 2048)
+            or weight.shape != (2048, 2048) or cell["mask"] != [0, 1, 2]
+            or any(t.dtype != torch.bfloat16 for t in (inputs, weight, stock))
+            or digest(weight) != cell["weight_sha256"] or digest(inputs[start:stop]) != cell["input_sha256"]
+            or digest(stock[start:stop]) != cell["stock_sha256"]):
+        raise ValueError("block-three output operands or stock result changed")
+    raw = (root / "qsa3-out-rank1.raw").read_bytes()
+    if len(raw) != 4 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("block-three output reference failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 2048)
+    effective = stock.clone()
+    effective[start:start+3].copy_(exact[:3])
+    if (digest(effective[:start]) != digest(stock[:start])
+            or digest(effective[start+3:]) != digest(stock[start+3:])
+            or digest(effective[start:stop]) != cell["exact_sha256"]):
+        raise ValueError("block-three output intervention changed a peer or missed its reference")
+    with (root / f"dictionary-qsa3-out-apply-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(step=step, slot=slot, mask=[0, 1, 2], peers_exact=True,
+                       exact_sha256=cell["exact_sha256"]), stream)
+    return effective
+
+
+""" + anchor)
+    edit(path, "        drain_dictionary_qsa3_writers(root)",
+         "        drain_dictionary_qsa3_writers(root)\n        drain_dictionary_token45_operands(root)")
+    anchor = "def observe_target_layer(site, tensor, *, owner_override=None):"
+    # Leave the docstring first, then add the independent producer tap before the selected-role filter.
+    source = (new / path).read_text()
+    i = source.index(anchor)
+    body = source.index("    directory = _observer_directory()", i)
+    signature = source[i:body + len("    directory = _observer_directory()")]
+    edit(path, signature, signature.replace("    directory = _observer_directory()",
+                                             "    observe_dictionary_token45_operand(site, tensor)\n"
+                                             "    directory = _observer_directory()"))
+    anchor = '                capture_dictionary_block3("out", input_parallel, self.weight, output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_qsa3_out
+
+                output_parallel = apply_dictionary_qsa3_out(input_parallel, self.weight, output_parallel)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-three-cache-apply":
     plan = Path(sys.argv[4])
     manifest = (plan / "qsa3-token45-reference.json").read_bytes()

@@ -1430,3 +1430,24 @@ indices, so the strict predecessor grader rejected full four-arm
 qualification. The partial grader preserves that rejection and
 reports those later results as diagnostic. The original endpoint
 passed health and streaming after restoration and the lease was released.
+
+The [block-three output intervention and token-45 writer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-dictionary-block3-output-apply.json)
+passed all four frozen predecessor controls, including the original
+native state indices. The rank-one intervention replaced only the
+three discrepant focal output rows using the checkpoint-backed
+certificate. Stock rank zero and peer rows were preserved. The
+reduced attention result, MLP input and result, and block-three exit
+are now byte-identical in all four placements. Block 4 is the first
+unequal exit in both mixed placements. Accepted wire and repeated
+solo raw logits match, while both mixed raw logits still differ.
+
+The producer records bind token 45 to steps 0, 6, 10, and 14 in
+the same run by owner, resolved cache page, and exact written bytes.
+For both mixed placements and both ranks, that producer already
+has unequal block-three entry and carried block output before
+attention HyperConnection. The solo producer repeat is exact.
+The first visible difference is therefore upstream of the
+block-three QKV projection for the token-45 writer. The exact
+producer operation still requires an earlier row trace. The
+original endpoint passed restored health and streaming, and the
+lease was independently reacquired and released.

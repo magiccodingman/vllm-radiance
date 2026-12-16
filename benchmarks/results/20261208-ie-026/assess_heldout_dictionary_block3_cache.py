@@ -70,7 +70,7 @@ def read_cache(observer, rank, step, slot, rows, *, shadow=False):
     return receipt, dtype, frames
 
 
-def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified, *, plan=None, candidate=None, partial_placement=False):
+def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture, baseline, verified, *, plan=None, candidate=None, partial_placement=False, output_plan=None, output_trial=None):
     if partial_placement and candidate is None:
         raise ValueError("partial evidence is only supported for a causal cache replay")
     previous = assess_recurrent(root, stock, checkpoint, frontier, split, repaired, candidate=recurrent_capture,
@@ -82,6 +82,7 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
     result = {}
     manifest = {}
     causal = {}
+    output_controls = {}
     for rank in (0, 1):
         weight = checkpoint_qkv(checkpoint, rank, layer=3)
         qkv = old["ranks"][str(rank)]["projections"]["qkv"]
@@ -185,6 +186,79 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                 ]
                 result_case["output_input_sha256"] = sha(frame["input"])
                 result_case["output_stock_sha256"] = sha(frame["stock"])
+            if output_plan is not None and rank == 1:
+                if (sha(reference) != sha(solo_out["stock"]) or any(
+                    not all(case["output_input_rows_exact"]) for case in causal_cases
+                )):
+                    raise ValueError("rank-one output plan requires an exact solo numerical oracle")
+                mask = [i for i, count in enumerate(causal_cases[1]["output_stock_vs_solo"]) if count]
+                if mask != [0, 1, 2] or sha(output_frames[1]["stock"]) != sha(output_frames[2]["stock"]):
+                    raise ValueError("rank-one output plan lost its repeated three-row mask")
+                manifest = dict(mask=mask, weight_sha256=sha(weight), input_sha256=sha(solo_out["input"]),
+                                stock_sha256=sha(output_frames[1]["stock"]), exact_sha256=sha(reference))
+                for name, raw in (
+                    ("qsa3-out-reference.json", json.dumps(manifest, sort_keys=True).encode()),
+                    ("qsa3-out-rank1.raw", reference.contiguous().view(torch.uint8).numpy().tobytes()),
+                ):
+                    with open(output_plan / name, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                        stream.write(raw)
+            if output_trial is not None:
+                prior = read(output_trial)["cache_intervention"][str(rank)]
+                for case, old_case in zip(causal_cases, prior["cases"], strict=True):
+                    for key in ("output_input_sha256", "output_stock_sha256", "output_stock_vs_solo"):
+                        if case[key] != old_case[key]:
+                            raise ValueError("output intervention changed the frozen GEMM operand or stock result")
+                if rank == 1 and sha(reference) != sha(solo_out["stock"]):
+                    raise ValueError("rank-one output certificate no longer matches stock solo")
+                proof = []
+                for step, slot, rows in placements:
+                    expected = [sha(row) for row in reference] if rank == 1 else fingerprint(
+                        observer, rank, step, slot, "qsa.out_local"
+                    )
+                    actual = fingerprint(observer, rank, step, slot, "qsa.out_replayed")
+                    path = observer / f"dictionary-qsa3-out-apply-step-{step:03}.json"
+                    if actual != expected:
+                        raise ValueError("effective block-three projection differs from its scoped oracle")
+                    if rank == 1 and rows == 8:
+                        if read(path) != dict(step=step, slot=slot, mask=[0, 1, 2], peers_exact=True,
+                                              exact_sha256=sha(reference)):
+                            raise ValueError("block-three output intervention lost its three-row receipt")
+                    elif rank == 1 and path.exists():
+                        raise ValueError("block-three projection intervention altered a solo control")
+                    proof.append(dict(step=step, slot=slot, rows=rows,
+                                      block_three_exact=fingerprint(observer, rank, step, slot, "exit.03.block")
+                                      == fingerprint(observer, rank, *placements[0][:2], "exit.03.block")))
+                ordered_sites = (
+                    "exit.01.block", "exit.02.block", "layer3.input", "successor.layer3.carried_block",
+                    "successor.layer3.carried_injection", "attn_hc3.residual_in", "attn_hc3.block_in",
+                    "attn_hc3.residual_out", "attn_hc3.norm", "attn_hc3.down_packed", "attn_hc3.silu",
+                    "attn_hc3.up", "layer3.attention_input", "qsa.input", "qsa.raw-qkv",
+                )
+                observed = read(observer / f"dictionary-qsa3-writer-operands-rank-{rank}.json")
+                writers_by_step = {item["step"]: item["record"] for item in producer}
+                solo_steps = causal_cases[0]["token45_writer_matches"]
+                if len(solo_steps) != 1:
+                    raise ValueError("token-45 producer trace requires one bound solo writer")
+
+                def writer_sites(step):
+                    row = str(writers_by_step[step]["row"])
+                    sites = {key: rows[row] for key, rows in observed[str(step)].items() if row in rows}
+                    if sites.get("qsa.raw-qkv") != writers_by_step[step]["qkv_sha256"] or "qsa.input" not in sites:
+                        raise ValueError("token-45 upstream trace does not bind to the written QKV")
+                    return sites
+
+                solo_sites = writer_sites(solo_steps[0])
+                for case, item in zip(causal_cases, proof, strict=True):
+                    matches = case["token45_writer_matches"]
+                    if len(matches) != 1:
+                        raise ValueError("token-45 producer comparison requires one bound writer per arm")
+                    live_sites = writer_sites(matches[0])
+                    if live_sites.keys() != solo_sites.keys():
+                        raise ValueError("token-45 producer trace coverage changed")
+                    item.update(writer_step=matches[0], writer_sites=live_sites,
+                                writer_differences=[site for site in ordered_sites
+                                                    if live_sites.get(site) != solo_sites.get(site)])
+                output_controls[rank] = proof
             causal[rank] = dict(cases=causal_cases, weight_sha256=sha(weight), reference_sha256=sha(reference),
                                 certified_solo_words=sum(a["words"] for a in accounts),
                                 writers=[dict(step=item["step"], **item["record"]) for item in producer])
@@ -215,6 +289,8 @@ def assess(root, stock, checkpoint, frontier, split, repaired, recurrent_capture
                   all_four_predecessor_controls_exact=not partial_placement)
     if candidate is not None:
         report["cache_intervention"] = causal
+    if output_trial is not None:
+        report["output_intervention"] = output_controls
     return report
 
 
@@ -227,6 +303,8 @@ if __name__ == "__main__":
     modes.add_argument("--plan", type=Path)
     modes.add_argument("--candidate", type=Path)
     parser.add_argument("--partial-placement", action="store_true")
+    parser.add_argument("--output-plan", type=Path)
+    parser.add_argument("--output-trial", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(args)), indent=2))
