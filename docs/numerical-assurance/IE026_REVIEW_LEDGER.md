@@ -7886,3 +7886,17 @@ that input. The earlier position-49 final-mixer and vocabulary
 projection witnesses provide separate downstream controls once the
 matched checkpoint-53 trajectory reaches those sites. Both arms
 restored streaming and released their leases.
+
+### Layer-38 output correction aligned layer-39 attention inputs
+
+The [completed causal pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn38-output-causal-pair.json)
+verified that the certified layer-38 output intervention made the
+layer-39 attention inputs byte-identical on both ranks. With the
+resulting equal operands, the independent checkpoint reference
+isolated a stock packed QKV discrepancy at layer 39. Selector indices
+remain exact. Block 39 and the raw verifier logits still differ.
+This establishes QSA packed QKV as the next independent intervention
+after the upstream output correction. Both arms drained and restored
+streaming before lease release. A stale prior-state field name in
+the offline grader was corrected and the grade reran from preserved
+captures with its layer-38 state checks intact.
