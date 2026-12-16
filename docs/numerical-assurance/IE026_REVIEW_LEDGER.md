@@ -7916,3 +7916,17 @@ verifier hidden and head boundaries. The earlier position-49 head
 result is a comparison case and must be authenticated separately on
 this packet. Both arms drained, restored streaming and released
 the lease before CPU grading.
+
+### Checkpoint 53 final mixer and vocabulary projection frontier
+
+The [drained passive pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-final-head-frontier.json)
+reproduced each arm's verifier packet, raw logits and block exits.
+Final residual, block, injection, both mixer outputs, and the hidden
+rows handed to the vocabulary projection agree byte-for-byte across
+arms. The rank-local vocabulary projection differs on every focal row
+before gather or logit processing. This reproduces the operation
+family implicated at position 49 on the separately authenticated
+checkpoint-53 witness. Next certify the two checkpoint head shards
+on these captured hidden operands and apply a focal-only intervention
+before gather. The experimental endpoint was restored and streaming
+and lease release were verified after both arms.
