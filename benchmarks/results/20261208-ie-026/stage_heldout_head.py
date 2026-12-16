@@ -134,6 +134,151 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-seven-qsa-factorial":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"qsa7-factorial-rank{rank}"
+        manifest, raw = (plan / f"{prefix}.manifest").read_bytes(), (plan / f"{prefix}.raw").read_bytes()
+        if not 0 < len(manifest) <= 32768 or not 0 < len(raw) <= 65536:
+            raise ValueError("block-seven QSA factorial payload outside guard")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, data in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(data)
+        file.chmod(0o600)
+        os.chown(file, *owner)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"block6-gate-up-rank1.seal"}:',
+         '"block6-gate-up-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def capture_dictionary_qsa3_writer(")
+    stop = source.index("\n\ndef capture_dictionary_qsa3_cache", start + 1)
+    block = source[start:stop]
+    updated = (block.replace("metadata, indexer, qkv):", "metadata, indexer, qkv, *, number=3):")
+               .replace("def drain_dictionary_qsa3_writers(root):", "def drain_dictionary_qsa3_writers(root, *, number=3):")
+               .replace("_DICTIONARY_QSA3_WRITERS", "registry")
+               .replace("    num_tokens = metadata.num_actual_tokens",
+                        "    registry = _DICTIONARY_QSA3_WRITERS if number == 3 else _DICTIONARY_QSA7_WRITERS\n    num_tokens = metadata.num_actual_tokens")
+               .replace('    with (root / f"dictionary-qsa3-writers-', '    registry = _DICTIONARY_QSA3_WRITERS if number == 3 else _DICTIONARY_QSA7_WRITERS\n    with (root / f"dictionary-qsa{number}-writers-'))
+    edit(path, block, updated)
+    edit(path, "_DICTIONARY_QSA3_WRITERS = {}", "_DICTIONARY_QSA3_WRITERS = {}\n_DICTIONARY_QSA7_WRITERS = {}")
+    anchor = "        drain_dictionary_qsa3_writers(root)"
+    edit(path, anchor, anchor + "\n        drain_dictionary_qsa3_writers(root, number=7)")
+    anchor = "def capture_dictionary_qsa7_read(query, keys, values, logical, table, owners, output):"
+    edit(path, anchor, """def replay_dictionary_qsa7_factorial(native, query, keys, values, logical, table, owners, stock):
+    directory, packet = _observer_directory(), _ACTIVE_PACKET
+    if not directory or packet is None or packet["real_rows"] != 8:
+        return
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step = packet["rank"], packet["step"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    prefix = root / f"qsa7-factorial-rank{rank}"
+    manifest = prefix.with_suffix(".manifest").read_bytes()
+    if len(manifest) > 32768 or hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text():
+        raise ValueError("QSA7 factorial manifest seal changed")
+    plan = json.loads(manifest)
+    cache = json.loads((root / f"dictionary-qsa7-cache-rank-{rank}-step-{step:03}.json").read_bytes())
+    capture = [{key: row[key] for key in ("position", "logical", "hashes")} for row in cache["selected"]]
+    if (rank != plan["rank"] or dict(slot=slot, rows=8, captures=capture) not in plan["arms"]
+            or [row["position"] for row in capture] != plan["positions"]):
+        raise ValueError("QSA7 factorial did not reproduce the frozen query, cache, selection and output")
+    pages, page_size, heads, width = keys.shape
+    if (packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing() or stop - start != 4
+            or page_size != plan["page_size"] or str(keys.dtype) != plan["dtype"]
+            or query.shape != stock.shape or list(query[start:stop].shape) != plan["query_shape"]
+            or keys.shape != values.shape or keys.element_size() != 1 or [heads, width] != plan["cache_shape"]
+            or table.ndim != 2 or table.shape[0] < 2 or table.numel() * table.element_size() > 1024**2
+            or any(x not in (0, 1) for x in owners.tolist()) or int(logical.max().item()) >= page_size):
+        raise ValueError("QSA7 factorial cache geometry changed")
+    source = table[:2, 0].long()
+    if any(not 0 <= i < pages for i in source.tolist()):
+        raise ValueError("QSA7 factorial source page is invalid")
+    span = 2 * page_size * heads * width * (keys.element_size() + values.element_size())
+    if not 0 < span <= 8 * 1024**2:
+        raise ValueError("QSA7 factorial page allocation exceeds the guard")
+    sk = keys.view(torch.uint8).index_select(0, source).view(keys.dtype)
+    sv = values.view(torch.uint8).index_select(0, source).view(values.dtype)
+    mapping = torch.full_like(table, -1)
+    mapping[:2, 0] = torch.arange(2, dtype=table.dtype, device=table.device)
+    output = torch.empty_like(stock)
+    native(query, sk, sv, logical, mapping, owners, output)
+    if digest(output) != digest(stock):
+        raise ValueError("QSA7 factorial compact stock output mismatch")
+    query_bytes = query[start:stop].numel() * query.element_size()
+    cache_bytes = heads * width
+    payload = prefix.with_suffix(".raw").read_bytes()
+    if len(payload) != query_bytes + 2 * cache_bytes:
+        raise ValueError("QSA7 factorial reference size changed")
+    q = torch.frombuffer(bytearray(payload[:query_bytes]), dtype=torch.bfloat16).reshape(plan["query_shape"])
+    k = torch.frombuffer(bytearray(payload[query_bytes:query_bytes + cache_bytes]), dtype=torch.uint8).reshape(heads, width)
+    v = torch.frombuffer(bytearray(payload[-cache_bytes:]), dtype=torch.uint8).reshape(heads, width)
+    if [digest(t) for t in (q, k, v)] != [plan[f"{name}_sha256"] for name in ("query", "key", "value")]:
+        raise ValueError("QSA7 factorial reference bytes failed authentication")
+    substituted_query = torch.empty_strided(query.shape, query.stride(), dtype=query.dtype, device=query.device)
+    substituted_query.copy_(query)
+    substituted_query[start:stop].copy_(q)
+    variants = {}
+    for name in ("query", "cache", "both"):
+        if name == "cache":
+            sk.view(torch.uint8)[slot, 45].copy_(k)
+            sv.view(torch.uint8)[slot, 45].copy_(v)
+        actual_query = query if name == "cache" else substituted_query
+        native(actual_query, sk, sv, logical, mapping, owners, output)
+        if digest(output[:start]) != digest(stock[:start]) or digest(output[stop:]) != digest(stock[stop:]):
+            raise ValueError("QSA7 factorial altered the peer output")
+        variants[name] = [digest(row) for row in output[start:stop]]
+    with (root / f"dictionary-qsa7-factorial-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, stock_exact=True, peers_exact=True,
+                       live_cache_written=False, solo=plan["solo_attention"], variants=variants), stream)
+
+
+def capture_dictionary_qsa7_producer(inputs, packed):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return
+    from successor_gdn_staged_holdout import digest
+
+    step, rank, rows = (packet[key] for key in ("step", "rank", "real_rows"))
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if inputs.shape != (rows, 2048) or packed.shape != (rows, 4608) or stop - start != 4:
+        raise ValueError("QSA7 producer projection geometry changed")
+    stem = Path(directory) / f"dictionary-qsa7-producer-rank-{rank}-step-{step:03}.json"
+    with stem.open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot,
+                       inputs=[digest(row) for row in inputs[start:start + 2]],
+                       packed=[digest(row) for row in packed[start:start + 2]]), stream)
+
+
+""" + anchor)
+    path = "target/qsa.py"
+    anchor = '            capture_dictionary_qsa7_read(query[:num_tokens], key_cache, value_cache, logical_indices,\n                                         attn_metadata.block_table, token_to_req, output[:num_tokens])'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_dictionary_qsa7_factorial
+
+            replay_dictionary_qsa7_factorial(qsa_sparse_paged_attention, query[:num_tokens], key_cache, value_cache,
+                                              logical_indices, attn_metadata.block_table, token_to_req, output[:num_tokens])""")
+    anchor = '            capture_dictionary_qsa3_writer(self, main_metadata, indexer_metadata, qkv)'
+    edit(path, anchor, anchor + """
+        if ".layers.7." in self.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa3_writer
+
+            capture_dictionary_qsa3_writer(self, main_metadata, indexer_metadata, qkv, number=7)""")
+    anchor = '            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa7")'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa7_producer
+
+            capture_dictionary_qsa7_producer(hidden_states, qkv)""")
 elif sys.argv[3:] == ["--dictionary-block-seven-qsa-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

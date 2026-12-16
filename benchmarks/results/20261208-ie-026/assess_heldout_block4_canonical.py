@@ -510,7 +510,7 @@ def grade_block7_boundaries(observer, placements, ranks):
             )
 
 
-def grade_block7_qsa(observer, placements, checkpoint, ranks, control):
+def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False):
     from assess_heldout_dictionary_block3_cache import attention, read_cache
     from assess_heldout_qsa7 import capture
     from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
@@ -523,6 +523,9 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control):
         weight = checkpoint_qkv(checkpoint, rank, layer=7)
         weight_hash = sha(weight)
         solo_capture, solo_cache, exact = None, None, None
+        arms = []
+        writer_log = read(observer / f"dictionary-qsa7-writers-rank-{rank}.json") if factorial else None
+        solo_writer_input = None
         for layout, old, case in zip(placements, old_placements, cases, strict=True):
             step, slot, _ = layout
             logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
@@ -571,11 +574,87 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control):
                     fp64_attention_exact=solo_attention == sha(attention(b, dtype)),
                     fp64_contrasts=contrasts,
                 ))
+            arms.append(dict(slot=slot, rows=layout[2], captures=[
+                {key: row[key] for key in ("position", "logical", "hashes")} for row in cache_meta["selected"]
+            ]))
             case["block7_qsa"] = dict(weight_sha256=weight_hash, input_sha256=sha(frame["input"]),
                                        canonical_qkv_sha256=sha(exact), projection=comparisons, cache=cache)
 
+            if factorial:
+                slot = layout[1]
+                consumer = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+                owner = consumer["owners"][slot]
+                found = []
+                for item in writer_log:
+                    if item["rank"] != rank or item["step"] >= step:
+                        continue
+                    prior = read(observer / f"packet-rank-{rank}-step-{item['step']:03}.json")
+                    for writer in item["writers"]:
+                        if writer["logical"] == 45 and prior["owners"][writer["owner"]] == owner:
+                            found.append((item["step"], writer))
+                if not found:
+                    raise ValueError("QSA7 token-45 read has no preceding owner write")
+                writer_step, writer = max(found, key=lambda item: item[0])
+                producer = read(observer / f"dictionary-qsa7-producer-rank-{rank}-step-{writer_step:03}.json")
+                if (producer["rank"], producer["step"], producer["slot"]) != (rank, writer_step, writer["owner"]):
+                    raise ValueError("QSA7 packed producer receipt lost its owner")
+                if producer["packed"][1] != writer["qkv_sha256"]:
+                    raise ValueError("QSA7 raw producer does not match its native cache writer input")
+                for row, frame in zip(cache_meta["selected"], cache_frames, strict=True):
+                    index = row["logical"].index(45)
+                    if (row["physical_pages"][index] != writer["physical_page"]
+                            or sha(frame["key"][index]) != writer["key_sha256"]
+                            or sha(frame["value"][index]) != writer["value_sha256"]):
+                        raise ValueError("QSA7 token-45 cache read did not bind the last native owner write")
+                if solo_writer_input is None:
+                    solo_writer_input = producer
+                case["block7_qsa"]["writer"] = dict(
+                    writer_step=writer_step, owner_slot=writer["owner"], position=45,
+                    native_bytes_match_selected_read=True,
+                    projection_input_exact_by_token=[a == b for a,b in zip(
+                        producer["inputs"], solo_writer_input["inputs"], strict=True)],
+                    packed_qkv_exact_by_token=[a == b for a,b in zip(
+                        producer["packed"], solo_writer_input["packed"], strict=True)],
+                )
+                path = observer / f"dictionary-qsa7-factorial-rank-{rank}-step-{step:03}.json"
+                if layout[2] == 8:
+                    receipt = read(path)
+                    solo_attention = [sha(frame["stock"]) for frame in solo_cache[2]]
+                    if ((receipt["rank"], receipt["step"], receipt["slot"]) != (rank, step, slot)
+                            or receipt["solo"] != solo_attention or not receipt["stock_exact"]
+                            or not receipt["peers_exact"] or receipt["live_cache_written"]
+                            or set(receipt["variants"]) != {"query", "cache", "both"}):
+                        raise ValueError("QSA7 factorial lost native stock, solo or peer evidence")
+                    case["block7_qsa"]["native_factorial"] = {
+                        name: [46 + i for i, (a,b) in enumerate(zip(hashes, solo_attention, strict=True)) if a != b]
+                        for name, hashes in receipt["variants"].items()
+                    }
+                elif path.exists():
+                    raise ValueError("QSA7 factorial unexpectedly reached the solo arm")
 
-def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False, block7_qsa_control=None):
+        if plan_dir is not None:
+            meta, _, frames = solo_cache
+            indices = [row["logical"].index(45) for row in meta["selected"]]
+            query = torch.stack([frame["query"] for frame in frames])
+            key, value = (frames[0][name][indices[0]].contiguous() for name in ("key", "value"))
+            if any(sha(frame["key"][index]) != sha(key) or sha(frame["value"][index]) != sha(value)
+                   for index, frame in zip(indices, frames, strict=True)):
+                raise ValueError("QSA7 solo token-45 bytes differ across focal lookups")
+            for kin in arms:
+                if any(45 not in item["logical"] for item in kin["captures"]):
+                    raise ValueError("QSA7 token 45 is absent from a frozen lookup")
+            payload = b"".join(t.contiguous().view(torch.uint8).numpy().tobytes() for t in (query, key, value))
+            manifest = dict(rank=rank, query_shape=list(query.shape), cache_shape=list(key.shape),
+                            page_size=meta["page_size"], dtype=meta["dtype"], positions=[46, 47, 48, 49],
+                            query_sha256=sha(query), key_sha256=sha(key), value_sha256=sha(value),
+                            solo_attention=[sha(frame["stock"]) for frame in frames], arms=arms)
+            for suffix, data in (("manifest", json.dumps(manifest, sort_keys=True).encode()), ("raw", payload)):
+                path = plan_dir / f"qsa7-factorial-rank{rank}.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(data)
+
+
+def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=False, qsa_applied=False, block5_frontier=False, block5_plan=None, block5_applied=False, block5_state_control=None, block6_frontier=False, block6_plan=None, block6_applied=False, block6_state_control=None, block6_factorial=False, block6_combined=False, block6_output_plan=None, block6_output_applied=False, block6_mlp_control=None, block6_mlp_plan=None, block6_mlp_applied=False, block7_qsa_control=None, block7_qsa_plan=None, block7_qsa_factorial=False):
     evidence = assess_producer(root, control)
     observer, frozen = (path / "panel-1/observer" for path in (root, control))
     frozen_placements, _ = assessed_placements(frozen)
@@ -650,7 +729,7 @@ def assess(root, control, checkpoint=None, split_applied=False, qsa_reference=Fa
     if block6_mlp_applied:
         grade_block7_boundaries(observer, placements, results)
     if block7_qsa_control is not None:
-        grade_block7_qsa(observer, placements, checkpoint, results, block7_qsa_control)
+        grade_block7_qsa(observer, placements, checkpoint, results, block7_qsa_control, block7_qsa_plan, block7_qsa_factorial)
     return dict(ranks=results, block2_split_authenticated=split_applied, qsa_output_authenticated=qsa_applied, observer_off_positions_exact=evidence["observer_off_positions_exact"],
                 restored_stream=evidence["restored_stream"])
 
@@ -679,5 +758,7 @@ if __name__ == "__main__":
     parser.add_argument("--block6-mlp-plan", type=Path)
     parser.add_argument("--block6-mlp-applied", action="store_true")
     parser.add_argument("--block7-qsa-control", type=Path)
+    parser.add_argument("--block7-qsa-plan", type=Path)
+    parser.add_argument("--block7-qsa-factorial", action="store_true")
     torch.set_num_threads(1)
     print(json.dumps(assess(**vars(parser.parse_args())), indent=2))

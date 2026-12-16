@@ -1967,3 +1967,25 @@ independent arithmetic contrasts; they do not qualify native
 substitution or link the block-seven token-45 bytes to their
 producer yet. Frozen live raw logits, observer-off controls,
 endpoint restoration and lease release are verified.
+
+The [native block-seven QSA factorial](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block7-factorial.json)
+matches the stock kernel with one compact page per owner before
+substitution. It authenticates each query, selected-token order,
+FP8 cache input, stock attention output and replacement tensor
+against the frozen placement. The cache allocation is bounded
+before creating the remapped pages. Native query-only leaves
+all four rows different. Native token-45 K/V-only leaves
+position 47 different. Both substitutions recover the full solo
+output in both mixed orientations on both ranks. No live cache
+or attention output is changed. Peer outputs and frozen raw
+logits match.
+
+Token 45's most recent matching owner write is bound to the
+physical page and bytes actually read by all four focal queries.
+Producer projection inputs already differ at token 45 on both
+ranks. Rank 0 also has a token-44 packed outcome difference
+with identical token-44 activation input. The combined native
+shadow therefore localizes the downstream mechanisms without
+attributing both to the same producer arithmetic. A guarded
+combined serving intervention and certification of its next
+frontier remain open.
