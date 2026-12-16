@@ -7557,3 +7557,16 @@ and incoming state. Use native state readback and compact guarded
 substitution to separate their effects. A QKVZ-only outcome cannot
 qualify recurrent or convolution parity. Both runs restored the
 experimental stream and released the lease before independent CPU grading.
+
+### Checkpoint 53 layer-32 native state export
+
+The [paired native state receipt](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn32-native-state.json)
+authenticated each export against the earlier state and verifier receipts.
+Each rank's 24 KiB BF16 convolution window differs by two words across
+solo and mixed execution. The 1 MiB FP32 recurrent state is identical on
+rank 0 and differs by 128 words on rank 1. The window, accepted column
+and checkpoint position were identical. Raw tensors remain in private
+ai-deploy scratch. Both capture arms restored the original streaming
+endpoint and released the lease. The projection-only arm is now
+running with stock state preserved and a separately sealed packed
+projection fixture.
