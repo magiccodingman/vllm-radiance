@@ -7641,3 +7641,17 @@ differences adds no effect on this focal packet, even after adjusting the
 projection. It leaves general live-state invariance and held-outs open.
 Both combined arms restored the experimental endpoint and released
 their lease. Continue from the projection-only cut for layer 33.
+
+### Checkpoint 53 layer-33 packed GDN causal pair
+
+The [prepared QKVZ pair](../../benchmarks/results/20261208-ie-026/qwen4-checkpoint53-gdn33-prepared-qkvz-pair.json)
+confirmed exact layer-33 incoming convolution and recurrent state,
+history bounds and accepted tokens on both ranks. The prepared
+projection matched the independent CPU reference while preserving the
+mixed stock peer rows. The measured layer-33 convolution, recurrent and
+normalized boundaries became exact. Local and reduced output
+projections still differed, but the layer-33 block output agreed.
+Block 34 was the first unequal exit, on focal row offset 1 on both
+ranks. Raw target logits remained unequal. Both arms restored the
+experimental endpoint and released the lease. Regrade the layer-34
+operands from this pair before selecting any downstream intervention.
