@@ -17,6 +17,9 @@ from replay_qkvz_family import checkpoint_weight
 from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
+GDN_LAYERS = (9, 10, 12)
+
+
 def out_weight(model, rank, *, layer=3, projection="self_attn.o_proj"):
     key = f"model.language_model.layers.{layer}.{projection}.weight"
     name = json.loads((model / "model.safetensors.index.json").read_text())["weight_map"][key]
@@ -53,8 +56,8 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
     elif family == "gdn4":
         in_site, out_site = "gdn4.normalized", "gdn4.out_local"
         input_width = output_width = 2048
-    elif family in {"gdn9", "gdn10"}:
-        qkvz_prefix = family if family == "gdn9" else "successor.layer10"
+    elif family in {f"gdn{layer}" for layer in GDN_LAYERS}:
+        qkvz_prefix = family if family == "gdn9" else family.replace("gdn", "successor.layer", 1)
         in_site, out_site, output_width = {
             "qkvz": (f"{qkvz_prefix}.qkvz_input", f"{qkvz_prefix}.qkvz_raw", 6144),
             "out": (f"{family}.normalized", f"{family}.out_local", 2048),
@@ -76,7 +79,7 @@ def read(root, rank, kind, mixed, weight_hash, *, family="qsa3"):
 def assess(solo, mixed, model, plan, *, out_only=False, layer=3):
     torch.set_num_threads(1)
     cells, payloads = [], {}
-    is_gdn = layer in (9, 10)
+    is_gdn = layer in GDN_LAYERS
     family = f"gdn{layer}" if is_gdn else f"qsa{layer}"
     projections = (
         (("qkvz", checkpoint_weight), ("out", out_weight))
@@ -136,6 +139,6 @@ if __name__ == "__main__":
     for field in ("solo", "mixed", "model", "plan"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--out-only", action="store_true")
-    parser.add_argument("--layer", type=int, choices=(3, 7, 9, 10), default=3)
+    parser.add_argument("--layer", type=int, choices=(3, 7, *GDN_LAYERS), default=3)
     args = parser.parse_args()
     print(json.dumps(assess(args.solo, args.mixed, args.model, args.plan, out_only=args.out_only, layer=args.layer), indent=2))
