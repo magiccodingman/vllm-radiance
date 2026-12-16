@@ -645,3 +645,13 @@ Carried residual and injection matched at block 37 and the block output
 matched again by block 38. Both guarded arms restored health and completed
 a streamed inference check.
 [Boundary receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-block37-mlp-boundaries.json)
+
+The [independent checkpoint reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-shared37-independent.json)
+checked 4,096 BF16 outputs across the four positions and both ranks.
+The stock mixed arm matched every exact output. The stock solo arm
+differed by one word, at rank 1 position 56. The operand-capture run
+reproduced the prior full boundary receipt byte for byte and passed
+the frozen control, health, stream restoration and lease checks.
+This supplies an independent reference for the observed drift.
+Its correction has yet to be replayed against the downstream block
+exit or tested on a different history.
