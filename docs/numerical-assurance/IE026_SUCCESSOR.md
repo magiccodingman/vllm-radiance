@@ -406,3 +406,35 @@ and overwrote overlapping block-three rows in its disposable stage.
 The block-three digest guard stopped the diagnostic wave, and the
 original experimental endpoint recovered. The corrected stage preserves
 and authenticates both sets independently.
+
+### Packed QKV family comparison on the successor verifier
+
+Both sites use pinned BF16 K2048/N4608 rank-local weights at eager M4
+with focal start 0 and M8 with focal start 4. The table counts words
+across the four certified device rows on each rank. All QKV input bytes
+match between the two placements in every cell.
+
+| Layer and rank | Certified words | Stock solo vs mixed | Exact vs solo | Exact vs mixed |
+| --- | ---: | ---: | ---: | ---: |
+| 3, rank 0 | 18,432 | 2 | 1 | 1 |
+| 3, rank 1 | 18,432 | 3 | 3 | 0 |
+| 7, rank 0 | 18,432 | 4 | 2 | 2 |
+| 7, rank 1 | 18,432 | 4 | 1 | 4 |
+
+The [layer-three certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa3-independent-reference.json)
+and [layer-seven certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-independent-reference.json)
+cover distinct loaded shards and activating rows. Together they show
+why selecting an existing stock placement as the family reference can
+preserve an arithmetic error. Both arms receive the same independently
+certified values in the causal replay.
+
+At block seven, the [common QKV intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-qkv-causal.json)
+restored effective QKV and the attention and decoder exits on both
+ranks. The [post-intervention certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-qsa7-post-qkv-out.json)
+found five rank-one output-projection word differences at positions
+53, 54 and 55 with matching projection inputs. They cancel in the
+measured TP reduction. These two sites are evidence of a recurring
+descriptor-level mechanism. A live batch-compatible candidate still
+requires held-out placements, independent fidelity checks, measured
+cost and end-to-end score qualification. Full raw logits remain
+unequal on the captured successor packet.
