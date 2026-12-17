@@ -3860,3 +3860,47 @@ equivalence are separate outcomes.
 [Prepared GDN device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
 · [GDN family screen](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
 · [Performance catalog](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md)
+
+### Bounded upstream reconciliation after the frozen witness
+
+- vLLM's batch-invariance implementation constrains collective
+  reduction and disables AITER and QuickReduce collective paths in
+  that mode. Its published coverage does not establish Qwen4 GDN,
+  native state and QSA invariance on dual gfx1201. The upstream GDN
+  support issue remains relevant context. Treat this as a comparison
+  contract, with actual dispatch and full-logit checks required.
+  [vLLM batch invariance](https://github.com/vllm-project/vllm/blob/main/docs/features/batch_invariance.md)
+  · [GDN coverage issue](https://github.com/vllm-project/vllm/issues/48613)
+- The RDNA4 skinny-GEMM proposal is a dispatch-default lead. The
+  late GDN and vocabulary witnesses require both stock dispatch
+  identity and independently rounded words before attributing a
+  change to that switch. Separately, upstream speculative row routing
+  addresses recurrent-state execution ownership. Its applicability
+  does not establish canonical BF16 projection arithmetic.
+  [Skinny-GEMM proposal](https://github.com/vllm-project/vllm/pull/72063)
+  · [Speculative row routing](https://github.com/vllm-project/vllm/pull/56531)
+- AITER documents gfx1201 support as experimental, with coverage
+  dependent on the kernel family. Its tuned BF16 dispatcher provides
+  candidate entry points. Triton's AMD release notes include RDNA4
+  code-generation changes. Neither source provides a descriptor-level
+  exactness receipt for the measured M4/M8 K2048/N6144 witnesses.
+  [AITER hardware coverage](https://github.com/ROCm/aiter)
+  · [AITER GEMM dispatcher](https://github.com/ROCm/aiter/blob/main/aiter/tuned_gemm.py)
+  · [Triton releases](https://github.com/triton-lang/triton/releases)
+- hipBLASLt revalidates recorded solution indices against kernel
+  names and may fall back to heuristics. A reproducible comparison
+  needs the installed library identity, solution and observable
+  dispatch for each geometry. A tuning-table identifier alone is
+  insufficient evidence of a fixed numerical reduction.
+  [hipBLASLt offline tuning](https://rocm.docs.amd.com/projects/hipBLASLt/en/develop/how-to/how-to-use-hipblaslt-offline-tuning.html)
+- The Qwen4 architecture material describes sparse attention over
+  selected history tokens. The position-44 case still requires
+  following the actual cached bytes under the frozen owner and
+  coordinates before crediting arithmetic or KV changes.
+  [Qwen4 architecture overview](https://huggingface.co/blog/qwen4)
+
+Keep the pinned stack for the next matched test. Screen alternative
+dispatch on the already authenticated late operands, then advance
+only candidates that preserve exact outputs and reduce observed cost.
+This research pass did not establish an upstream replacement for
+the causal chain or a reason to change the dependency baseline.
