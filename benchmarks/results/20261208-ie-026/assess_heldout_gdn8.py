@@ -63,6 +63,41 @@ def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8", 
     return result
 
 
+def seal_block9_qkvz(observer, checkpoint, plan):
+    """Seal one exact packed reference per rank across the authenticated placements."""
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+
+    placements, sealed = assessed_placements(observer)
+    if sealed is None:
+        raise ValueError("Block 9 canonical plan requires sealed placements")
+    for rank in (0, 1):
+        weight = checkpoint_weight(checkpoint, rank, 9)
+        weight_digest = digest(weight)
+        arms = []
+        for layout in placements:
+            _, slot, rows = layout
+            live_identity, frame = capture(observer, rank, *layout, weight_digest,
+                                           family="gdn9", kind="qkvz")
+            live_digest = digest(frame["input"])
+            if not arms:
+                identity, input_digest = live_identity, live_digest
+                tiles = certified_tiles(frame["input"].view(torch.uint16).numpy(),
+                                        weight.view(torch.uint16).numpy())
+                exact = np.concatenate([part for _, part, _ in tiles])
+            if (live_identity, live_digest) != (identity, input_digest):
+                raise ValueError("Block 9 QKVZ left the identical-operand witness")
+            arms.append(dict(slot=slot, rows=rows, stock_sha256=digest(frame["stock"])))
+        if len({arm["stock_sha256"] for arm in arms}) < 2:
+            raise ValueError("Block 9 stock projection no longer exhibits a placement difference")
+        prefix = plan / f"block9-qkvz-rank{rank}"
+        with prefix.with_suffix(".manifest").open("x") as stream:
+            json.dump(dict(rank=rank, positions=[46, 47, 48, 49], arms=arms,
+                           weight_sha256=weight_digest, input_sha256=input_digest,
+                           canonical_sha256=digest(torch.from_numpy(exact).view(torch.bfloat16))), stream)
+        with prefix.with_suffix(".raw").open("xb") as stream:
+            stream.write(exact.astype("<u2", copy=False).tobytes())
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)

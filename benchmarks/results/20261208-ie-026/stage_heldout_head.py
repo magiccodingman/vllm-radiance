@@ -156,16 +156,19 @@ elif sys.argv[3:] == ["--dictionary-block-nine-projection-operands"]:
 
                 observe_target_layer("gdn9.projection_input", input_parallel)
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn9")""")
-elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-eight-hc-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in (
+        "--dictionary-block-eight-hc-apply", "--dictionary-block-nine-qkvz-apply"):
+    block9 = sys.argv[3] == "--dictionary-block-nine-qkvz-apply"
+    layer, kind, columns = (9, "qkvz", 6144) if block9 else (8, "hc-down", 272)
     plan = Path(sys.argv[4])
     names = []
     for rank in (0, 1):
-        prefix = f"block8-hc-down-rank{rank}"
+        prefix = f"block{layer}-{kind}-rank{rank}"
         manifest = (plan / f"{prefix}.manifest").read_bytes()
         raw = (plan / f"{prefix}.raw").read_bytes()
-        if (len(manifest) > 4096 or len(raw) != 4 * 272 * 2
+        if (len(manifest) > 4096 or len(raw) != 4 * columns * 2
                 or hashlib.sha256(raw).hexdigest() != json.loads(manifest)["canonical_sha256"]):
-            raise ValueError("Block 8 HC reference failed payload checks")
+            raise ValueError("Canonical projection reference failed payload checks")
         for suffix, payload in (("manifest", manifest), ("raw", raw),
                                 ("seal", hashlib.sha256(manifest).hexdigest().encode())):
             destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
@@ -177,20 +180,30 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-eight-hc-apply":
             names.append(destination.name)
     edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
          '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
-    path = "gate/radiance_grouped_observer.py"
-    edit(path, '(7, "q"), (7, "out")):', '(7, "q"), (7, "out"), (8, "hc-down")):')
-    edit(path, '"q": 4096}[kind]', '"q": 4096, "hc-down": 272}[kind]')
-    anchor = '    prefix = root / f"block{layer}-{kind}-rank{rank}"'
-    edit(path, anchor, '    input_width = 8192 if kind == "hc-down" else 2048\n' + anchor)
-    edit(path, 'or inputs.shape != (rows, 2048) or weight.shape != (width, 2048) or stock.shape != (rows, width)',
-         'or inputs.shape != (rows, input_width) or weight.shape != (width, input_width) or stock.shape != (rows, width)')
-    anchor = '    if kind == "gate-up" and digest(result[start:start + 3])'
-    edit(path, anchor, """    if kind == "hc-down" and (digest(result[start:start + 3]) != digest(stock[start:start + 3])
+    if block9:
+        edit("gate/radiance_grouped_observer.py", '(8, "hc-down")):', '(8, "hc-down"), (9, "qkvz")):')
+        anchor = '                observe_target_layer("gdn9.qkvz_effective", projected_states_qkvz)'
+        edit("target/qwen_gdn_linear_attn.py", anchor, """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                projected_states_qkvz = apply_dictionary_gdn5_qkvz(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=9)
+""" + anchor)
+    else:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(7, "q"), (7, "out")):', '(7, "q"), (7, "out"), (8, "hc-down")):')
+        edit(path, '"q": 4096}[kind]', '"q": 4096, "hc-down": 272}[kind]')
+        anchor = '    prefix = root / f"block{layer}-{kind}-rank{rank}"'
+        edit(path, anchor, '    input_width = 8192 if kind == "hc-down" else 2048\n' + anchor)
+        edit(path, 'or inputs.shape != (rows, 2048) or weight.shape != (width, 2048) or stock.shape != (rows, width)',
+             'or inputs.shape != (rows, input_width) or weight.shape != (width, input_width) or stock.shape != (rows, width)')
+        anchor = '    if kind == "gate-up" and digest(result[start:start + 3])'
+        edit(path, anchor, """    if kind == "hc-down" and (digest(result[start:start + 3]) != digest(stock[start:start + 3])
             or digest(result[start:stop, 256:]) != digest(stock[start:stop, 256:])):
         raise ValueError("Block 8 HC correction changed another position or the packed injection/padding")
 """ + anchor)
-    anchor = '                        down_and_injection, family="hc8")'
-    edit("target/hyperconnection.py", anchor, anchor + """
+        anchor = '                        down_and_injection, family="hc8")'
+        edit("target/hyperconnection.py", anchor, anchor + """
                     from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
 
                     down_and_injection = apply_dictionary_gdn5_qkvz(
