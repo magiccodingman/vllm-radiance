@@ -70,6 +70,30 @@ def assess(root, stock, gdn, hc, ple, frontier, predecessor, *, coalescing=False
     return report
 
 
+def assess_prefill_writer(root, report, baseline):
+    reads = report.pop("native_state_reads")
+    if json.loads(json.dumps(reads)) != baseline["state_reads"]:
+        raise ValueError("writer observer changed the frozen GDN entry state")
+    observer = root / "panel-1/observer"
+    evidence = {}
+    for rank, cases in reads.items():
+        writers = read(observer / f"gdn1-prefill-writer-rank-{rank}.json")
+        links = []
+        for entry in cases:
+            state = entry["state"]
+            slot = state["indices"][state["accepted_tokens"] - 1]
+            candidates = [writer for writer in writers
+                          if writer["slot"] == slot and writer["next_step"] <= entry["step"]]
+            if not candidates:
+                raise ValueError("no preceding prefill writer for the consumed recurrent slot")
+            writer = candidates[-1]
+            links.append(dict(read_step=entry["step"], writer=writer,
+                              produced_matches_stored=writer["produced_sha256"] == writer["stored_sha256"],
+                              stored_matches_read=writer["stored_sha256"] == state["recurrent_sha256"]))
+        evidence[rank] = links
+    return evidence
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -77,12 +101,18 @@ if __name__ == "__main__":
     parser.add_argument("--coalescing", action="store_true",
                         help="Use the coalescing witness; pass - for hc")
     parser.add_argument("--gdn1-entry", action="store_true")
+    parser.add_argument("--gdn1-writer-baseline", type=Path)
     args = parser.parse_args()
+    if args.gdn1_writer_baseline and not args.gdn1_entry:
+        parser.error("the writer comparison requires native GDN entry receipts")
     if args.gdn1_entry and not args.coalescing:
         parser.error("the GDN state read check requires the coalescing witness")
     if args.coalescing and args.hc != Path("-"):
         parser.error("coalescing uses the two-rank GDN control")
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
-                            args.frontier, args.predecessor, coalescing=args.coalescing,
-                            state_layer=1 if args.gdn1_entry else 0), indent=2))
+    report = assess(args.root, args.stock, args.gdn, args.hc, args.ple,
+                    args.frontier, args.predecessor, coalescing=args.coalescing,
+                    state_layer=1 if args.gdn1_entry else 0)
+    if args.gdn1_writer_baseline:
+        report["prefill_writer"] = assess_prefill_writer(args.root, report, read(args.gdn1_writer_baseline))
+    print(json.dumps(report, indent=2))

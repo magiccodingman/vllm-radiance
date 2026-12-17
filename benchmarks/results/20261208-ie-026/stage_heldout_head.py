@@ -7385,6 +7385,73 @@ elif sys.argv[3:] == ["--coalescing-gdn1-entry"]:
     records.append(marker)
     edit("gate/run_resident_panels.py", '"attn-hc1-rank-1.raw"}:',
          '"attn-hc1-rank-1.raw", "target-gdn1-followup"}:')
+elif sys.argv[3:] == ["--coalescing-gdn1-prefill-writer"]:
+    marker = new / "observer/panel-1/target-gdn1-prefill-writer"
+    marker.touch()
+    records.append(marker)
+    edit("gate/run_resident_panels.py", '"target-gdn1-followup"}:',
+         '"target-gdn1-followup", "target-gdn1-prefill-writer"}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def _prepare_gdn_entries(conv, recurrent):"
+    edit(path, anchor, """_GDN1_PREFILL_WRITES = []
+_GDN1_PREFILL_WRITE_BYTES = 0
+
+
+def observe_gdn1_prefill_write(layer, ssm_state, final_state, slots, starts):
+    global _GDN1_PREFILL_WRITE_BYTES
+    directory = _observer_directory()
+    if (not directory or not (Path(directory) / "target-gdn1-prefill-writer").is_file()
+            or not layer.prefix.endswith(".layers.1.linear_attn")
+            or not (Path(directory) / "packet-enabled").is_file()):
+        return
+    import torch
+
+    if not (slots.ndim == 1 and 0 < slots.numel() <= 2 and final_state.shape[0] == slots.numel()
+            and starts is not None and starts.numel() == slots.numel() + 1
+            and final_state.shape[1:] == ssm_state.shape[1:] and final_state.dtype == ssm_state.dtype):
+        raise ValueError("unexpected native prefill writer layout")
+    byte_count = 2 * final_state.numel() * final_state.element_size()
+    if _GDN1_PREFILL_WRITE_BYTES + byte_count > 32 * 1024**2:
+        raise ValueError("native prefill writer capture exceeds fixed byte budget")
+    _GDN1_PREFILL_WRITE_BYTES += byte_count
+    stored = torch.index_select(ssm_state, 0, slots.long().clamp(0, ssm_state.shape[0] - 1))
+    _GDN1_PREFILL_WRITES.append((len(_PACKET_RECORDS), ssm_state.shape[0], slots.detach().clone(),
+                                starts.detach().clone(), final_state.detach().clone(), stored))
+
+
+def _drain_gdn1_prefill_writes(root):
+    import torch
+
+    rank = _PACKET_RECORDS[0]["rank"]
+    records = []
+    for next_step, capacity, slots, starts, produced, stored in _GDN1_PREFILL_WRITES:
+        starts = starts.tolist()
+        physical_slots = slots.tolist()
+        if (len(set(physical_slots)) != len(physical_slots)
+                or any(not 0 < slot < capacity for slot in physical_slots)
+                or starts[0] != 0 or any(a >= b for a, b in zip(starts, starts[1:]))):
+            raise ValueError("native prefill writer coordinates failed drain validation")
+        for index, slot in enumerate(physical_slots):
+            before = produced[index].cpu().contiguous().view(torch.uint8).numpy()
+            after = stored[index].cpu().contiguous().view(torch.uint8).numpy()
+            records.append(dict(next_step=next_step, slot=slot, query_rows=starts[index + 1] - starts[index],
+                                produced_sha256=hashlib.sha256(before).hexdigest(),
+                                stored_sha256=hashlib.sha256(after).hexdigest()))
+    with (root / f"gdn1-prefill-writer-rank-{rank}.json").open("x") as stream:
+        json.dump(records, stream)
+
+
+""" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "target-gdn1-prefill-writer").is_file():
+        _drain_gdn1_prefill_writes(root)""")
+    anchor = "            scatter_states(ssm_state, last_recurrent_state, prefill_state_indices)"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_write
+
+            observe_gdn1_prefill_write(self, ssm_state, last_recurrent_state, prefill_state_indices,
+                                       attn_metadata.prefill_query_start_loc)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

@@ -4124,3 +4124,15 @@ all inspected state fields. This moves the first demonstrated GDN
 difference to carried state. A native state substitution can test its
 causal effect while an earlier writer trace can locate its producer.
 The original endpoint passed streaming smoke and the lease was released.
+
+The [native prefill writer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn1-prefill-writer.json)
+links each of the eight focal reads to the preceding 32-row prefill
+writer by physical state slot and chronology. On both ranks, the
+prefill-produced state matches the scattered cache bytes, which
+match the state later read by the verifier. The mixed/solo difference
+therefore exists in the produced prefill state before cache storage.
+The trace preserves the previous causal and native-entry receipts.
+Prefill activation and kernel operand comparisons are still required
+to distinguish upstream input differences from the recurrent kernel's
+own arithmetic. The original endpoint passed streaming smoke and
+the lease was released.
