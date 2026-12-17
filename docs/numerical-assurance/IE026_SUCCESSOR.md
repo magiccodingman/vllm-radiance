@@ -2887,3 +2887,13 @@ hang to a specific operation. After HTTP 200 and independent lease
 verification, one guarded post-reboot replay was started at
 `ie026-a12-block17-post-reboot.Tl6WZC9r` with the prior pinned
 plans, placement guards, restoration script, and resource limits.
+
+The post-reboot Block 17 writer replay completed. All eight
+rank/placement applications preserved peer rows and the native
+convolution consumed the certified packed QKV. Both the reader's
+convolution window and recurrent state matched solo in all four
+placements on both ranks. The first unequal reader block exit
+advanced to Block 18 in both mixed placements. Full raw logits
+still differ and the accepted wire remains frozen. The experimental
+endpoint and stream were restored and the lease was independently
+reacquired and released.
