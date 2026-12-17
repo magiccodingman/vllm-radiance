@@ -511,7 +511,8 @@ elif sys.argv[3:] == ["--dictionary-block-fourteen-projection-operands"]:
                 observe_target_layer("gdn14.projection_input", input_parallel)
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn14")
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn14-out")""")
-elif sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]:
+elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
+      or (len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-fifteen-writer-qkv-apply")):
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN14_STREAMED = {}',
          '_DICTIONARY_GDN14_STREAMED = {}\n_DICTIONARY_GDN16_STREAMED = {}\n_DICTIONARY_15_16_WRITERS = set()')
@@ -582,6 +583,40 @@ elif sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]:
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
 
             capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa15")""")
+    if len(sys.argv) == 5:
+        family, rank, width = "writer-qsa15", 1, 4608
+        plan = Path(sys.argv[4])
+        prefix = f"{family}-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        cell = json.loads(manifest)
+        if (len(manifest) > 4096 or len(raw) != width * 2
+                or (cell["family"], cell["rank"], cell["width"], cell["positions"]) != (family, rank, width, [44])
+                or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+            raise ValueError("Block 15 writer QKV plan differs from its certified scope")
+        names = []
+        for suffix, data in (("manifest", manifest), ("raw", raw),
+                             ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+            with destination.open("xb") as stream:
+                stream.write(data)
+            destination.chmod(0o600)
+            os.chown(destination, *owner)
+            records.append(destination)
+            names.append(destination.name)
+        edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+             '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '    if (family == "writer-qsa7" and rank != 0)',
+             '    if (family == "writer-qsa15" and rank != 1) or (family == "writer-qsa7" and rank != 0)')
+        edit(path, '"writer-gdn14": (6144, "qkvz")}[family]',
+             '"writer-gdn14": (6144, "qkvz"), "writer-qsa15": (4608, "qkv")}[family]')
+        path = "target/qsa.py"
+        anchor = '            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa15")'
+        edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+            qkv = apply_dictionary_writer_gdn5(hidden_states, qkv, family="writer-qsa15")""")
 elif sys.argv[3:] == ["--dictionary-block-nine-writer-shared-operands"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN9_WRITER_OUT = set()',
