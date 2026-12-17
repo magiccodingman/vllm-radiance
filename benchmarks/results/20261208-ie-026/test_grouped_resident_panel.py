@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 
-from assess_verifier_emissions import match_wire_emission
+from assess_verifier_emissions import compare_successor_wire, match_wire_emission
 
 
 SOURCE = Path(__file__).with_name("radiance_grouped_observer.py")
@@ -48,6 +48,88 @@ class WireEmissionTest(unittest.TestCase):
             match_wire_emission([row], [53], [])
         with self.assertRaisesRegex(ValueError, "more than once"):
             match_wire_emission([row, row], [53], ["same"])
+
+
+class NextWireEvidenceTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.solo = self.fixture("solo", mixed=False, next_wire=True)
+        self.mixed = self.fixture("mixed", mixed=True, next_wire=True)
+        self.prior_solo = self.fixture("prior-solo", mixed=False, next_wire=False)
+        self.prior_mixed = self.fixture("prior-mixed", mixed=True, next_wire=False)
+
+    def fixture(self, name, *, mixed, next_wire):
+        panel = self.root / name / "panel-3"
+        observer = panel / "observer"
+        observer.mkdir(parents=True)
+        rows = [dict(query_position=pos, token_id=f"token-{pos}", token_logprobs="score", top_logprobs="top")
+                for pos in range(48, 61)]
+        wire = {wave: {"transaction-retry": rows} for wave in ("solo_before", "solo_after", "paired_reversed")}
+        if mixed:
+            paired = [dict(row) for row in rows]
+            paired[8]["token_id"] = "mixed-56"
+            wire["paired_first"] = {"transaction-retry": paired}
+        for wave in ("on", "off-before", "off-after"):
+            (panel / f"{wave}-positions.json").write_text(json.dumps(wire))
+            (panel / f"{wave}.json").write_text("{}")
+        specs = [(49, 49, 3, False, None), (53, 52, 1, False, None)]
+        if mixed:
+            specs += [(49, 49, 3, True, None), (53, 52, 1, True, None)]
+        specs.append((57, 53, 3, mixed, "successor_slot"))
+        if next_wire:
+            # The focal owner moves to slot zero in the mixed continuation.
+            specs.append((60, 56, 1, False, "next_wire_slot"))
+        for rank in (0, 1):
+            for step, (host, start, count, paired, kind) in enumerate(specs):
+                slot = int(paired)
+                owners = ["peer", "focal"] if paired else ["focal"]
+                positions = list(range(start, start + 4))
+                packet = dict(owners=owners, query_starts=[0, 4, 8] if paired else [0, 4],
+                              positions=[20, 21, 22, 23] + positions if paired else positions,
+                              computed_tokens_host=[23, host] if paired else [host],
+                              proposed_drafts=[3, 3] if paired else [3], input_hmac=["input"] * len(owners),
+                              seed_hmac=["seed"] * len(owners), proposal_hmac=["draft"] * len(owners))
+                if kind:
+                    packet[kind] = slot
+                emitted = [f"token-{position}" for position in positions[:count]]
+                if mixed and kind == "next_wire_slot":
+                    emitted[0] = "mixed-56"
+                verifier = dict(rank=rank, step=step, slot=slot, owner="focal", query_positions=positions,
+                                emitted_token_sha256=emitted, sampled_count=count, rejected_count=4 - count,
+                                hashes=dict(hidden="hidden", target_logits="logits"))
+                if kind == "next_wire_slot":
+                    verifier["first_query_hashes"] = {"hidden": "a" * 64, "target_logits": ("b" if mixed else "c") * 64}
+                (observer / f"packet-rank-{rank}-step-{step:03}.json").write_text(json.dumps(packet))
+                (observer / f"target-verifier-rank-{rank}-step-{step:03}.json").write_text(json.dumps(verifier))
+        return panel
+
+    def compare(self):
+        return compare_successor_wire(self.solo, self.mixed, next_wire=True,
+                                      original_solo=self.prior_solo, original_mixed=self.prior_mixed)
+
+    def test_joins_next_emission_after_slot_change_and_compares_first_query(self):
+        report = self.compare()
+        self.assertEqual(report["exact_prefix"], list(range(48, 56)))
+        self.assertEqual(report["first_divergent_wire"]["position"], 56)
+        self.assertEqual(report["first_divergent_wire"]["producers"]["mixed"]["step"], 5)
+        self.assertTrue(report["next_packet_matches"]["seed_hmac"])
+        self.assertEqual(report["next_first_query_matches"], {"hidden": True, "target_logits": False})
+
+    def test_changed_seed_and_missing_first_query_are_rejected(self):
+        path = self.mixed / "observer/packet-rank-0-step-005.json"
+        packet = json.loads(path.read_text())
+        path.write_text(json.dumps(dict(packet, seed_hmac=["stale"])))
+        with self.assertRaisesRegex(ValueError, "TP ranks disagree on the position-56 packet"):
+            self.compare()
+        path.write_text(json.dumps(packet))
+        path = self.mixed / "observer/target-verifier-rank-0-step-005.json"
+        frame = json.loads(path.read_text())
+        del frame["first_query_hashes"]
+        path.write_text(json.dumps(frame))
+        with self.assertRaisesRegex(ValueError, "lacks first query fingerprints"):
+            self.compare()
 
 
 class ResidentPanelTest(unittest.TestCase):

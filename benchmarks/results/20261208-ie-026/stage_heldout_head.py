@@ -3997,6 +3997,16 @@ elif sys.argv[3:] == ["--trace-next-wire-emission"]:
                 or continuation["seed_hmac"][slot] != _token_hmac(key, [next_values["sampled_ids"][sample - 1].cpu().item()])):
             raise ValueError("next wire packet did not continue the accepted position-55 token")
 ''')
+    anchor = '        logits = values["target_logits"].cpu().float()'
+    edit(path, anchor, '''        packet = _PACKET_RECORDS[record["step"]]
+        if "next_wire_slot" in packet:
+            if packet["next_wire_slot"] != record["slot"]:
+                raise ValueError("next wire score rows changed focal owner")
+            record["first_query_hashes"] = {
+                name: hashlib.sha256(values[name][0].cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                for name in ("hidden", "target_logits")
+            }
+''' + anchor)
     marker = new / "observer/panel-3/target-next-wire-emission"
     marker.touch(exist_ok=False)
     records.append(marker)

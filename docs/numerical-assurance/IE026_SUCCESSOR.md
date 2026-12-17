@@ -5393,3 +5393,15 @@ still listed as running and the control health probe returned no HTTP
 response. The control endpoint was not restored. An unlocked lease
 does not establish that this GPU or endpoint is available. Owner-directed
 recovery is required before another experimental admission.
+
+While GPU recovery is pending, both capture stages were regenerated
+and their input manifests verified without starting Docker. The
+position-56 observer now records separate first-row hidden and raw
+target score digests. Whole-packet hashes remain available, since
+draft proposals or query widths may differ after the shared seed.
+The CPU fixture confirms that a mixed request can move slots without
+losing ownership, identifies a mismatch isolated to the first target
+row, and rejects a stale seed or a missing first-row fingerprint.
+Regrading the retained live prefix still reproduces the previous
+wire-attribution receipt byte for byte. The first-row capture still
+requires verification on recovered hardware.

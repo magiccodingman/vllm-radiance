@@ -74,6 +74,11 @@ def assess(panel, *, prefix_arm=None, successor=False, next_wire=False):
         for wave in candidates:
             rows = wire[wave]["transaction-retry"]
             placements[wave] = match_wire_emission(rows, positions, emitted)
+        first_query = verifier.get("first_query_hashes")
+        if is_next:
+            if (not isinstance(first_query, dict) or set(first_query) != {"hidden", "target_logits"}
+                    or any(not isinstance(digest, str) or len(digest) != 64 for digest in first_query.values())):
+                raise ValueError("next wire frame lacks first query fingerprints")
         geometry = (rank, checkpoint, len(packet["owners"]), slot)
         if is_next:
             next_wires[rank] = placements
@@ -89,6 +94,7 @@ def assess(panel, *, prefix_arm=None, successor=False, next_wire=False):
             "rejected_count": verifier["rejected_count"], "score_hashes": {
                 name: verifier["hashes"][name] for name in ("hidden", "target_logits")
             },
+            **({"first_query_hashes": first_query} if is_next else {}),
         })
     placements = {
         None: ((1, 0, 2), (2, 0, 1), (2, 1, 1)),
@@ -163,7 +169,7 @@ def compare_successor_wire(solo, mixed, *, next_wire=False, original_solo=None, 
                 per_rank.append(dict(
                     query_positions=frame["query_positions"], owner_count=frame["owners"],
                     sampled_count=frame["emitted_count"], rejected_count=frame["rejected_count"],
-                    score_hashes=frame["score_hashes"],
+                    score_hashes=frame["score_hashes"], first_query_hashes=frame["first_query_hashes"],
                     **{field: packet[field][slot] for field in ("input_hmac", "seed_hmac", "proposal_hmac")},
                 ))
             if per_rank[0] != per_rank[1]:
@@ -192,7 +198,11 @@ def compare_successor_wire(solo, mixed, *, next_wire=False, original_solo=None, 
         result["next_packet"] = next_packets
         result["next_packet_matches"] = {
             field: solo_packet[field] == mixed_packet[field]
-            for field in ("input_hmac", "seed_hmac", "proposal_hmac", "query_positions", "score_hashes")
+            for field in ("input_hmac", "seed_hmac", "proposal_hmac", "query_positions", "score_hashes", "first_query_hashes")
+        }
+        result["next_first_query_matches"] = {
+            field: solo_packet["first_query_hashes"][field] == mixed_packet["first_query_hashes"][field]
+            for field in ("hidden", "target_logits")
         }
         if not result["next_packet_matches"]["seed_hmac"]:
             raise ValueError("paired next packets do not consume the same accepted seed")
