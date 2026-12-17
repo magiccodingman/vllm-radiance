@@ -5306,3 +5306,18 @@ reference in this case.
 
 - [Live down-projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-apply.json)
 - [Independent head reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-reference.json)
+
+The live canonical head replay closed the raw mixed-prefill difference on
+this alternate Python panel. Both ranks returned all 248,320 score words
+exactly equal to the concatenated independent CPU reference in four
+placements. The grader verified 328 preceding projection receipts,
+eight rank-local head receipts, exact observer-off wires, and unchanged
+C# peer positional evidence. Paired versus solo tokens, text, finish
+reason and wire logprobs all agreed. The canonical head changes some raw
+stock solo values, as predicted by the independent reference. This is
+eager one-row focal prefill evidence at 32/66 tokens. The experimental
+prompt, schedule and arithmetic guards remain in force. This does not
+qualify unrestricted concurrency, target-only/MTP parity, or the
+performance and stability of the intended production configuration.
+
+[Integrated prefill and vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-apply.json)
