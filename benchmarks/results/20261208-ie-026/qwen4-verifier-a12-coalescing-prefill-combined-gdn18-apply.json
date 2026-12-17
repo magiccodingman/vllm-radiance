@@ -733,5 +733,20 @@
   "checkpoint_ple_layer_ids": [
     2
   ],
-  "block19_ple_module_active": false
+  "block19_ple_module_active": false,
+  "trace_label_correction": {
+    "mislabeled_qsa_layer": 19,
+    "actual_qsa_layer": 11,
+    "affected_phase_suffixes": [
+      "input",
+      "raw-qkv",
+      "projection-input",
+      "projection-output"
+    ],
+    "unaffected_evidence": [
+      "rank-local linear operands and checkpoint certificate",
+      "sealed projection equality and peer receipts",
+      "decoder census"
+    ]
+  }
 }

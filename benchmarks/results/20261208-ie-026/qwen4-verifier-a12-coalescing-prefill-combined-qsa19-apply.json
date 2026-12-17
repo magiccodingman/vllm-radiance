@@ -719,5 +719,20 @@
     "finish_events": 1
   },
   "original_health_verified": true,
-  "exclusive_lease_reacquired": true
+  "exclusive_lease_reacquired": true,
+  "trace_label_correction": {
+    "mislabeled_qsa_layer": 19,
+    "actual_qsa_layer": 11,
+    "affected_phase_suffixes": [
+      "input",
+      "raw-qkv",
+      "projection-input",
+      "projection-output"
+    ],
+    "unaffected_evidence": [
+      "rank-local linear operands and checkpoint certificate",
+      "sealed projection equality and peer receipts",
+      "decoder census"
+    ]
+  }
 }

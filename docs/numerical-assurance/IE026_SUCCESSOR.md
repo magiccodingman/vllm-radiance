@@ -4841,3 +4841,23 @@ Block 29 GDN verifier case, whose separate downstream raw-logit
 closure is preserved. The next panel applies the Block 29 prefill
 certificate and retains the Block 30 capture. Endpoint and lease
 checks passed before launch.
+
+The [Block 29 correction and Block 30 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn29-apply.json)
+passed 240 guarded projection checks and moved the first prefill decoder
+mismatch to Block 30. Block 30 receives identical projection inputs,
+with 20 and 26 unequal stock words on ranks 0 and 1. The independent
+reference certified 65,536 outputs per rank. The next panel applies
+Block 30 and observes QSA Block 31. Endpoint restoration and lease
+release passed before launch.
+
+A staged-source audit found that the historical helper routed four
+QSA diagnostic phases labeled 15, 19, and 27 through Block 11's
+`observe_qsa` branch. Earlier statements of exact QSA input, packed QKV,
+and reduced output at those three layers are withdrawn. The raw
+rank-local linear captures were correctly scoped to their stated
+layers and retain their independent certificates. The applied
+intervention receipts, separately captured decoder attention/MLP
+boundaries, and decoder census retain their original scope. The
+six affected receipts identify the invalid phase labels. The revised
+probe checks the exact layer name at the common observation entry point.
+The staged Block 31 source was checked for that binding.
