@@ -159,12 +159,15 @@ def grade_block9_qkvz(root, control, predecessor, checkpoint):
 
 def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=None, *, layer=10):
     """Verify both Block 10 applications before assessing the corrected output inputs."""
-    from assess_heldout_blocks9_to12 import assess_block9_writer_shared_application
+    from assess_heldout_blocks9_to12 import assess_block9_writer_shared_application, grade_lineage
     from assess_heldout_dictionary_gdn_candidate import fingerprint
     from assess_heldout_dictionary_ple_candidate import assessed_placements
     from assess_writer_projection_pair import grade_projections
 
-    report = assess_block9_writer_shared_application(root, control, stock)
+    if layer == 13:
+        report = grade_block12_hc(root, control, stock, previous, checkpoint)
+    else:
+        report = assess_block9_writer_shared_application(root, control, stock)
     observer, frozen = (run / "panel-1/observer" for run in (root, previous))
     layouts, _ = assessed_placements(observer)
     prior, _ = assessed_placements(frozen)
@@ -179,6 +182,7 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
         if len(raw) != 4 * stride or hashlib.sha256(raw).hexdigest() != reader["canonical_sha256"]:
             raise ValueError(f"Block {layer} reader payload failed authentication")
         hashes = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        lineage_baseline = {}
         for layout, old_layout, writer_arm, case in zip(layouts, prior, writer["arms"], cases, strict=True):
             step, slot, rows = layout
             old_step, old_slot, old_rows = old_layout
@@ -197,6 +201,13 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
                     or fingerprint(observer, rank, step, slot, f"successor.layer{layer}.qkvz_effective") != hashes):
                 raise ValueError(f"Block {layer} effective projection or application receipt differs from the plan")
             case[f"block{layer}_qkvz_certified"] = True
+            if layer == 13:
+                case["block13_lineage"] = grade_lineage(observer, rank, step, slot, 13, lineage_baseline)
+                record = read(observer / f"dictionary-gdn13-state-rank-{rank}-step-{step:03}.json")
+                solo_state = lineage_baseline.setdefault("reader", record)
+                case["block13_state_exact_to_solo"] = {
+                    key: record[key] == solo_state[key] for key in ("history_sha256", "recurrent_sha256")
+                }
         out = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
         cases[0][f"block{layer}_corrected_reader_output"] = compare_projection(
             observer, rank, layouts, "out", out, family=f"gdn{layer}", first_position=46,

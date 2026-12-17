@@ -2602,3 +2602,14 @@ The sampled-ID hash differed on rank zero in both mixed
 placements, and this remains a separate unresolved control
 difference. The current comparison establishes projection
 arithmetic on authenticated operands.
+
+The [Block 13 joint QKVZ application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block13-qkvz-causal.json)
+authenticates both interventions and links each convolution
+and recurrent read to its accepted native write. Both state
+reads match solo across placements on both ranks. Reader
+output-projection inputs also match, while the reduced
+attention output differs at positions 48 and 49 and the
+Block 13 exit at 48. The measured Block 14 exit differences
+now begin at position 47. The next output experiment can use
+matched operands and keep the prior state correction in place.
+The control endpoint and streaming recovered after the run.
