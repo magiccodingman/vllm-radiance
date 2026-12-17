@@ -134,6 +134,19 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-gdn6-mlp-apply":
+    plan = Path(sys.argv[4])
+    prefix = "block6-gate-up-rank1"
+    manifest = (plan / "mlp6-gate-up-rank1.manifest").read_bytes()
+    payload = (plan / "mlp6-gate-up-rank1.raw").read_bytes()
+    if len(manifest) > 4096 or len(payload) != 4 * 512 * 2:
+        raise ValueError("GDN6 MLP certificate exceeds its descriptor")
+    for suffix, value in (("manifest", manifest), ("raw", payload),
+                          ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        (new / "observer/panel-1" / f"{prefix}.{suffix}").write_bytes(value)
+    edit("gate/radiance_grouped_observer.py",
+         'and (layer, kind) not in ((5, "qkvz"), (6, "qkvz"), (6, "out")):',
+         'and (layer, kind) not in ((5, "qkvz"), (6, "qkvz"), (6, "out"), (6, "gate-up")):')
 elif len(sys.argv) == 6 and sys.argv[3] == "--dictionary-corrected-gdn6-output-and-state-writers":
     writer_plan, output_plan = map(Path, sys.argv[4:])
     names = []

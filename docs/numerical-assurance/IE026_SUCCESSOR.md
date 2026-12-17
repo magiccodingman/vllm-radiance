@@ -2301,3 +2301,18 @@ capture in every placement, permitting a bounded combined
 test subject to reauthentication at each live site. Full
 mixed raw logits still differ. Accepted output, observer-off,
 restored endpoint streaming and lease release passed.
+
+The [Block 6 output and Block 8–9 writer application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn6-output-state-writers-applied.json)
+authenticates all certified rows and retains the frozen
+Block 6 state inputs. Block 6 reduced attention output and MLP
+input match in both mixed placements. The Block 8 and 9
+convolution and recurrent reads now match solo on both ranks.
+Block 10 and 12 reads still differ. Block 6 remains the first
+different exit at position 49. The fresh
+[Block 6 MLP reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn6-corrected-mlp-certificate.json)
+localizes that difference to the rank-one shared gate/up
+projection with matching inputs. Its mixed outputs agree with
+the CPU certificate, and its solo result differs at position
+49. Router logits and recorded routed output match. The
+accepted wire, observer-off, restored streaming and lease
+controls passed. Full mixed raw logits still differ.
