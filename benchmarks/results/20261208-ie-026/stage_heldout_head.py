@@ -887,16 +887,6 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                 path = "target/qwen4-model.py"
                 edit(path, '            if layer_idx < 19:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
                      '            if layer_idx < 20:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
-                path = "target/qsa.py"
-                anchor = '            qkv = replay_qsa19_qkv_reference(hidden_states, qkv)'
-                edit(path, anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
-
-            observe_target_layer("qsa19.input", hidden_states)
-            observe_target_layer("qsa19.raw-qkv", qkv)
-""" + anchor)
-                path = "target/linear.py"
-                anchor = '            observe_target_layer("qsa19.out_local", output_parallel)'
-                edit(path, anchor, '            observe_target_layer("qsa19.projection-input", input_parallel)\n' + anchor)
             if len(sys.argv) in (12, 14):
                 path = "target/qwen_gdn_linear_attn.py"
                 anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(18, hidden_states, projected_states_qkvz)'
