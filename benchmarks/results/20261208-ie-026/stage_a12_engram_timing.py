@@ -68,6 +68,36 @@ edit(engram, """    num_tokens = input_ids.shape[0]
         embedding.stage_rows(num_tokens)
     record_engram_host_timing(started, copied, ready, perf_counter_ns())""")
 
+if sys.argv[3:] == ["--queue"]:
+    edit(timer, "def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) -> None:",
+         """def sample_engram_queue() -> None:
+    timer = _active_timer.get()
+    if timer is None or timer._started is None:
+        return
+    events = (timer._previous_completion, timer._started[2], timer.preparation_events.get("embeddings"))
+    for key, event in zip(("previous_end", "iteration_start", "before_model_inputs"), events, strict=True):
+        if event is not None:
+            timer.preparation_host_ns[f"engram_queue_{key}"] = int(event.query())
+
+
+def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) -> None:""")
+    edit(timer, '        self._indices = count()',
+         '        self._indices = count()\n        self._previous_completion = None')
+    edit(timer, '        index, end = next(self._indices), _record_event()',
+         '        index, end = next(self._indices), _record_event()\n        self._previous_completion = end')
+    edit(timer, '        if "engram_wait" in self.preparation_host_ns:',
+         """        if "engram_queue_previous_end" in self.preparation_host_ns:
+            logger.info(
+                "Radiance Engram queue iteration(%d): previous_end=%d iteration_start=%d before_model_inputs=%d",
+                self.index, *(self.preparation_host_ns.get(f"engram_queue_{k}", -1) for k in
+                              ("previous_end", "iteration_start", "before_model_inputs")),
+            )
+        if "engram_wait" in self.preparation_host_ns:""")
+    edit(engram, '    from vllm.v1.worker.iteration_timing import record_engram_host_timing',
+         '    from vllm.v1.worker.iteration_timing import record_engram_host_timing, sample_engram_queue')
+    edit(engram, '    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":',
+         '    sample_engram_queue()\n    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":')
+
 for lane in ("a1", "b1"):
     directory = root / lane
     compose = directory / "compose.yml"

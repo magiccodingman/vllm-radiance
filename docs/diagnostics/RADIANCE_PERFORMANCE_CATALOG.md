@@ -2476,3 +2476,40 @@ Reproduce from the inner preparation split using
 `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --engram`.
 
 [Engram host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-host-timing.json)
+
+### Previous iteration still pending at the Engram wait
+
+Nonblocking queries sampled three existing current-stream events just
+before the Engram synchronization: the previous iteration's end, the
+current iteration's start, and entry to model-input assembly. The
+previous end was pending on all 65 measured SHM rounds and 59 of 65
+peer-IPC rounds. Within this sample the three readiness checks always
+agreed. The six peer rounds with completed preceding work waited about
+0.03 ms. Pending rounds had per-wave median waits of 17.07–17.18 ms
+on SHM and 29.32–30.07 ms on peer IPC. This establishes that the
+ordinary wait includes preceding GPU work in both timing regimes.
+It does not apportion that pending work by kernel or by target/draft.
+
+Both request pairs matched prompt and output IDs, speculative counters
+and draft rounds, including the corresponding previous archive.
+SHM ran 158.76–158.82 TPS and peer IPC ran 93.17–93.18 TPS.
+The speed regimes varied across earlier sessions using the same
+routes, so these paired timings do not establish a causal
+transport regression.
+
+Timed row staging still had a 0.54–0.59 ms median across both routes.
+The slower peer sessions also exposed 32.57–34.21 ms p95 staging,
+with about 71–91 ms extra staging per wave across the logged rounds.
+These longest staging samples occurred after a pending stream wait,
+so they are distinct elapsed segments in the host helper. The timed
+routine includes reader submission and completion, CPU scheduling,
+and staging copies. It does not by itself identify a physical NVMe
+cause. Separate reader timing is warranted for reproducing this tail.
+For this run, the prior GPU queue wait was the larger cross-session
+host-time difference.
+
+Reproduce using the same staged Engram host timing setup with
+`stage_a12_engram_timing.py ... --queue` and assess with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --queue`.
+
+[Engram queue readiness and tail receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-queue-readiness.json)

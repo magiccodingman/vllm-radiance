@@ -26,7 +26,14 @@ ENGRAM_TIMING = re.compile(
 )
 
 
-def assess(root, baseline, *, phases=PHASES, engram=False):
+QUEUE_PHASES = ("previous_end", "iteration_start", "before_model_inputs")
+QUEUE_TIMING = re.compile(
+    r"Radiance Engram queue iteration\((\d+)\): previous_end=(-?\d+) "
+    r"iteration_start=(-?\d+) before_model_inputs=(-?\d+)"
+)
+
+
+def assess(root, baseline, *, phases=PHASES, engram=False, queue=False):
     arms = {}
     for lane in ("a1", "b1"):
         directory = root / lane
@@ -60,6 +67,16 @@ def assess(root, baseline, *, phases=PHASES, engram=False):
                 engram_rows[index] = dict(zip(ENGRAM_PHASES, values, strict=True))
             if indices - set(engram_rows):
                 raise ValueError("missing Engram timing from measured iterations")
+        queue_rows = {}
+        if queue:
+            for match in QUEUE_TIMING.finditer(log):
+                index = int(match[1])
+                values = tuple(map(int, match.groups()[1:]))
+                if index in queue_rows or index not in engram_rows or any(v not in (0, 1) for v in values):
+                    raise ValueError(f"invalid readiness sample at {index}")
+                queue_rows[index] = dict(zip(QUEUE_PHASES, values, strict=True))
+            if indices - set(queue_rows):
+                raise ValueError("missing stream readiness at logged Engram waits")
         waves = []
         for index in (1, 2):
             name = f"2048-c1-r{index}.json"
@@ -89,6 +106,26 @@ def assess(root, baseline, *, phases=PHASES, engram=False):
                     row["engram_host_ms"][phase] = dict(
                         median=median(values), p95=values[ceil(0.95 * len(values))-1], total=sum(values)
                     )
+            if queue:
+                ready_stats = {}
+                for phase in QUEUE_PHASES:
+                    partitions = {
+                        state: [engram_rows[item["index"]]["wait"] for item in group
+                                if queue_rows[item["index"]][phase] == value]
+                        for state, value in (("ready", 1), ("pending", 0))
+                    }
+                    ready_stats[phase] = {
+                        state: dict(count=len(values), wait_total_ms=sum(values),
+                                    wait_median_ms=median(values) if values else None)
+                        for state, values in partitions.items()
+                    }
+                row["engram_queue_readiness"] = ready_stats
+                row["longest_row_staging"] = [
+                    dict(iteration=index, stage_rows_ms=engram_rows[index]["stage_rows"],
+                         wait_ms=engram_rows[index]["wait"], readiness=queue_rows[index])
+                    for index in sorted((item["index"] for item in group),
+                                        key=lambda index: engram_rows[index]["stage_rows"], reverse=True)[:3]
+                ]
             waves.append(row)
         arms[lane] = dict(server_log_sha256=timing["server_log_sha256"], waves=waves)
     pairs = []
@@ -112,7 +149,8 @@ def assess(root, baseline, *, phases=PHASES, engram=False):
 
 if __name__ == "__main__":
     flags = sys.argv[3:]
-    if flags not in ([], ["--inner"], ["--engram"]):
-        raise SystemExit("expected optional --inner or --engram")
+    if flags not in ([], ["--inner"], ["--engram"], ["--queue"]):
+        raise SystemExit("expected optional --inner, --engram or --queue")
     phases = INNER_PHASES if flags else PHASES
-    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags == ["--engram"]), indent=2))
+    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags in (["--engram"], ["--queue"]),
+                          queue=flags == ["--queue"]), indent=2))
