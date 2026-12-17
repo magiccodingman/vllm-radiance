@@ -4829,3 +4829,15 @@ checkpoint oracle certified 65,536 words per rank. Block 29 still
 receives unequal inputs. The next guarded panel applies Block 28 and
 captures Blocks 29 and 30. Endpoint health, streaming, and lease
 release passed before launch.
+
+The [Block 28 correction and Block 29/30 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn28-apply.json)
+passed 232 guarded projection checks and matched the mixed decoder
+census through Block 28. In this prefill witness, Block 29 receives
+identical projection inputs but has 25 and 16 unequal rank-local
+stock BF16 words, respectively. The independent checkpoint reference
+certified 65,536 words per rank. Block 30 still receives different
+operands. This prefill result is distinct from the original frozen
+Block 29 GDN verifier case, whose separate downstream raw-logit
+closure is preserved. The next panel applies the Block 29 prefill
+certificate and retains the Block 30 capture. Endpoint and lease
+checks passed before launch.
