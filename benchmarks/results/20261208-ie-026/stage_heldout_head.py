@@ -7647,6 +7647,34 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn0-operands"]:
     edit(path, '        if self.layer_idx == 0:\n'
                '            observe_prefill_decoder_boundary(self.linear_attn, "layer0.input", hidden=hidden_states)\n', '')
     edit(path, '            observe_prefill_decoder_boundary(self.linear_attn, "layer0.mlp_input", hidden=block_input)\n', '')
+elif sys.argv[3:] == ["--coalescing-prefill-gdn0-output"]:
+    anchor = 'def observe_gdn1_prefill_operands(layer, slots, starts, state, *, phase="kernel", **operands):'
+    edit("gate/radiance_grouped_observer.py", anchor, anchor + """
+    if phase in ("layer0.projection", "layer0.kernel"):
+        return
+""")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "            # Init cache\n            scatter_states(ssm_state, last_recurrent_state, prefill_state_indices)"
+    edit(path, anchor, """            if self.prefix.endswith(".layers.0.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                    None, phase="layer0.recurrent", output=core_attn_out_non_spec,
+                )
+""" + anchor)
+    path = "target/linear.py"
+    anchor = '            observe_target_layer("gdn0.out_local", output_parallel)'
+    edit(path, anchor, anchor + """
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_prefill_decoder_boundary
+
+            context = get_forward_context()
+            layer = context.no_compile_layers.get(self.prefix.removesuffix(".out_proj"))
+            if layer is not None:
+                observe_prefill_decoder_boundary(layer, "layer0.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

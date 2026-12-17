@@ -138,7 +138,10 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-projections-baseline", type=Path)
     parser.add_argument("--prefill-frontier-baseline", type=Path)
     parser.add_argument("--gdn0-prefill-operands", type=Path)
+    parser.add_argument("--gdn0-prefill-output", type=Path)
     args = parser.parse_args()
+    if args.gdn0_prefill_output and not args.gdn0_prefill_operands:
+        parser.error("Block 0 output grading requires the frozen Block 0 operand trace")
     if args.gdn0_prefill_operands and not args.prefill_frontier_baseline:
         parser.error("Block 0 operands require the frozen decoder frontier")
     if args.prefill_frontier_baseline and not args.gdn1_projections_baseline:
@@ -177,6 +180,9 @@ if __name__ == "__main__":
         )
         if args.gdn0_prefill_operands:
             phases = ("layer0.attention_input", "layer0.attention_result", "layer0.projection", "layer0.kernel")
+        if args.gdn0_prefill_output:
+            phases = ("layer0.attention_input", "layer0.attention_result",
+                      "layer0.recurrent", "layer0.out_projection")
         report["prefill_frontier"] = {
             phase: assess_prefill_operands(args.root, report["prefill_writer"],
                                            read(args.gdn1_operands_baseline), phase=phase)
@@ -187,4 +193,10 @@ if __name__ == "__main__":
         for phase in ("layer0.attention_input", "layer0.attention_result"):
             if json.loads(json.dumps(report["prefill_frontier"][phase])) != retained[phase]:
                 raise ValueError("Block 0 operand observer changed its frozen input or output")
+    if args.gdn0_prefill_output:
+        ordered = report["prefill_frontier"]
+        reference = read(args.gdn0_prefill_output)["prefill_frontier"]
+        for phase in ("layer0.attention_input", "layer0.attention_result"):
+            if json.loads(json.dumps(ordered[phase])) != reference[phase]:
+                raise ValueError(f"output observer changed frozen {phase}")
     print(json.dumps(report, indent=2))

@@ -4177,3 +4177,15 @@ measured tensor remains the attention return. A recurrent output,
 gated normalization, and rank-local output projection comparison
 is now warranted on these authenticated operands. The original
 endpoint passed streaming smoke and the research lease was released.
+
+The [Block 0 prefill output trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn0-output.json)
+finds matching recurrent output rows and matching gated-normalized
+projection operands on both ranks. The rank-local output projection
+already differs before tensor-parallel reduction in both mixed placements,
+with an exact repeat solo. This is the same operator family as the earlier
+verifier repair, now observed on the natural 32-row prefill. The next
+reference must certify these prefill operands independently. Two wider
+probes hit the allocation guard. The passing probe captured outputs in
+a separate run and reproduced the frozen Block 0 input and output and
+Block 1 controls. The endpoint passed streaming smoke and the lease
+was released.
