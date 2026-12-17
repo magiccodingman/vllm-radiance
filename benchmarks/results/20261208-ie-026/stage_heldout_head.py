@@ -450,6 +450,57 @@ elif sys.argv[3:] == ["--dictionary-block-thirteen-projection-operands"]:
                 observe_target_layer("gdn13.projection_input", input_parallel)
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn13")
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn13-out")""")
+elif sys.argv[3:] == ["--dictionary-block-fourteen-projection-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN13_STREAMED = {}',
+         '_DICTIONARY_GDN13_STREAMED = {}\n_DICTIONARY_GDN14_STREAMED = {}\n_DICTIONARY_GDN14_WRITERS = set()')
+    edit(path, '"writer-gdn13", "writer-gdn13-out")\n    if writer:',
+         '"writer-gdn13", "writer-gdn13-out", "writer-gdn14", "writer-gdn14-out")\n    if writer:')
+    edit(path, '"writer-gdn13", "writer-gdn13-out"):\n        shapes',
+         '"writer-gdn13", "writer-gdn13-out", "gdn14", "writer-gdn14", "writer-gdn14-out"):\n        shapes')
+    anchor = '    if family == "gdn13":\n        registry, limit = _DICTIONARY_GDN13_STREAMED, 8'
+    edit(path, anchor, anchor + '\n    if family == "gdn14":\n        registry, limit = _DICTIONARY_GDN14_STREAMED, 8')
+    edit(path, 'max_frame_bytes = 64 * 1024 if family in ("block8", "gdn9", "gdn10", "gdn12", "gdn13")',
+         'max_frame_bytes = 64 * 1024 if family in ("block8", "gdn9", "gdn10", "gdn12", "gdn13", "gdn14")')
+    anchor = '            writer_frames, writer_limit = _DICTIONARY_GDN13_WRITERS, 8'
+    edit(path, anchor, anchor + """
+        if family in ("writer-gdn14", "writer-gdn14-out"):
+            writer_frames, writer_limit = _DICTIONARY_GDN14_WRITERS, 8""")
+    edit(path, '_WRITER_FRONTIER_SITES = {', """_WRITER_FRONTIER_SITES = {
+    "gdn14.projection_input", "successor.layer14.qkvz_input", "successor.layer14.qkvz_raw",
+    "writer.exit.15.block",
+    *(f"layer15.{kind}" for kind in ("input", "attention_input", "attention_result", "mlp_input", "mlp_result")),
+    *(f"gdn14.{kind}" for kind in ("qkv", "conv", "recurrent", "normalized", "out_local", "out_reduced")),
+""".rstrip())
+    edit(path, '"layer14.", "gdn14."))):',
+         '"layer14.", "gdn14.", "successor.layer14.", "attn_hc14.", "mlp_hc14.", "layer15.", "qsa15."))):')
+    suffixes = '(".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn", ".layers.13.linear_attn")'
+    expanded = suffixes[:-1] + ', ".layers.14.linear_attn")'
+    edit(path, f"and layer.prefix.endswith({suffixes})):", f"and layer.prefix.endswith({expanded})):")
+    edit("target/qwen4-model.py", '            if layer_idx < 15:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
+         '            if layer_idx < 16:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
+    edit("target/hyperconnection.py", 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13) for branch',
+         'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14) for branch')
+    path = "target/qwen_gdn_linear_attn.py"
+    source = (new / path).read_text()
+    if source.count(suffixes) != 4:
+        raise ValueError("Block 14 state lineage anchors changed")
+    edit(path, source, source.replace(suffixes, expanded))
+    anchor = '                observe_target_layer("successor.layer14.qkvz_raw", projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn14")
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn14")""")
+    anchor = '                capture_gdn_operands(14, input_parallel, self.weight, output_parallel, kind="out")'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("gdn14.projection_input", input_parallel)
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn14")
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn14-out")""")
 elif sys.argv[3:] == ["--dictionary-block-nine-writer-shared-operands"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN9_WRITER_OUT = set()',
