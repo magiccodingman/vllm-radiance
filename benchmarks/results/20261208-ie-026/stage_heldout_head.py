@@ -723,6 +723,17 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
         if len(sys.argv) == 9:
             path = "gate/radiance_grouped_observer.py"
             edit(path, '(15, "out")):', '(15, "out"), (17, "qkvz")):')
+            edit(path, '"writer-gdn16", "writer-gdn16-out")\n    if writer:',
+                 '"writer-gdn16", "writer-gdn16-out", "writer-gdn17")\n    if writer:')
+            edit(path, '"writer-gdn16-out", "gdn17"):\n        shapes',
+                 '"writer-gdn16-out", "gdn17", "writer-gdn17"):\n        shapes')
+            edit(path, '_DICTIONARY_GDN17_STREAMED = {}',
+                 '_DICTIONARY_GDN17_STREAMED = {}\n_DICTIONARY_GDN17_WRITERS = set()')
+            anchor = '            writer_frames, writer_limit = _DICTIONARY_15_16_WRITERS, 16'
+            edit(path, anchor, anchor + '\n        if family == "writer-gdn17":\n'
+                 '            writer_frames, writer_limit = _DICTIONARY_GDN17_WRITERS, 4')
+            edit(path, '_WRITER_FRONTIER_SITES = {',
+                 '_WRITER_FRONTIER_SITES = {\n    "gdn17.qkvz_input", "gdn17.qkvz_raw",')
             lineage_layers = expanded[:-1] + ', ".layers.17.linear_attn")'
             edit(path, f"and layer.prefix.endswith({expanded})):",
                  f"and layer.prefix.endswith({lineage_layers})):")
@@ -731,6 +742,11 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             if source.count(expanded) != 4:
                 raise ValueError("Block 17 state lineage anchors changed")
             edit(path, source, source.replace(expanded, lineage_layers))
+            anchor = """                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn17")"""
+            edit(path, anchor, anchor + """
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn17")""")
             anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(17, hidden_states, projected_states_qkvz)'
             edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
 

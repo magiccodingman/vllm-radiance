@@ -2839,3 +2839,13 @@ of an already different state and identifies two new exact-input
 writer projection witnesses. Checkpoint-backed writer operands and
 a causal repair of those state transitions remain pending. Endpoint,
 streaming and independent lease release checks passed.
+
+The Block 17 writer operand run (`ie026-a12-block17-writer.CS7Mi9eK`)
+preserved observer-off behavior, the accepted wire, frozen raw
+logits, and native writer-to-reader lineage. Independent checkpoint
+arithmetic certified the rank-0 position-45 and rank-1 position-44
+writer QKVZ references against identical inputs across all four
+sealed placements. Both ranks' packed captures authenticated
+against the actual convolution operands. The private sealed plan
+is available for a guarded joint writer replay. Restoration,
+streaming, and independent lease release passed.
