@@ -2678,19 +2678,12 @@ elif sys.argv[3:] == ["--coalescing-prefill-early-residual"]:
 
 """ + anchor)
     path = "target/qwen4-model.py"
-    for site, tag in (
-        ('        # Fuse a pending combine with this HC module\'s mix when possible.',
-         "attention_hc_in"),
-        ('        hidden_states, block_input, injection = mlp_hc.combine_and_mix(',
-         "mlp_hc_in"),
-        ('        return hidden_states, mlp_out, injection',
-         "return"),
-    ):
-        edit(path, site, f"""        if 0 <= self.layer_idx <= 3:
+    anchor = "        return hidden_states, mlp_out, injection"
+    edit(path, anchor, """        if 0 <= self.layer_idx <= 3:
             from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
 
-            observe_early_prefill_residual("frontier.early.layer{{}}.{tag}".format(self.layer_idx), residual=hidden_states)
-""" + site)
+            observe_early_prefill_residual(f"frontier.early.layer{self.layer_idx}.return", residual=hidden_states)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-gdn4-residual"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.layer5.")',

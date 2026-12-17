@@ -4444,3 +4444,10 @@ operand capture budget before it produced a complete census. Both workers
 rejected the capture. The compact retry stages only the residual at
 three boundaries per early block and preserves the original byte guard,
 four placements, and independent projection checks.
+
+The residual-only retry still exceeded the byte guard with three sites
+per early block. Its endpoint restoration, completed stream, and released
+lease were checked before staging a single return probe per block. This
+reduces new retained tensors from 12 to four per placement and keeps
+the unchanged 32 MiB limit. The two rejected runs contribute capture
+budget evidence and no numerical verdict.
