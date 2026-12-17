@@ -67,11 +67,12 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-two-operands"]:
 """.rstrip())
 elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-two-reader", "--dictionary-block-twenty-three-reader",
-        "--dictionary-block-twenty-three-output"):
+        "--dictionary-block-twenty-three-output", "--dictionary-block-twenty-six-hc"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
         "--dictionary-block-twenty-three-output": (23, "out", 2048),
+        "--dictionary-block-twenty-six-hc": (26, "hc-down", 272),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -97,10 +98,27 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "qkvz": '"block21-qkvz-rank1.seal",',
         "qkv": '"block22-qkvz-rank1.seal",',
         "out": '"block23-qkv-rank1.seal",',
+        "hc-down": '"block23-out-rank1.seal",',
     }[kind]
     edit("gate/run_resident_panels.py", anchor,
          anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
-    if kind == "out":
+    if kind == "hc-down":
+        if not all(json.loads((plan / f"block26-hc-down-rank{rank}.manifest").read_text())[
+                "changed_positions"] == [49] for rank in (0, 1)):
+            raise ValueError("Block 26 HC replay requires a position-49-only plan")
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(23, "out")):', '(23, "out"), (26, "hc-down")):')
+        edit(path, 'if layer == 8 and kind == "hc-down" and',
+             'if layer in (8, 26) and kind == "hc-down" and')
+        anchor = '                    down_and_injection, family="hc26")'
+        edit("target/hyperconnection.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                down_and_injection = apply_dictionary_gdn5_qkvz(
+                    xn, self.input_mix_weight_down_block_inject.weight,
+                    down_and_injection, layer=26, kind="hc-down")
+""".rstrip())
+    elif kind == "out":
         edit("gate/radiance_grouped_observer.py", '(23, "qkv")):', '(23, "qkv"), (23, "out")):')
         anchor = '                output_parallel = replay_qsa23_output_reference(input_parallel, output_parallel)'
         edit("target/linear.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
@@ -201,6 +219,60 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-six-frontier"]:
     edit("gate/radiance_grouped_observer.py",
          '"layer23.", "qsa23."))):',
          '"layer23.", "qsa23.", "layer26.", "gdn26."))):')
+elif sys.argv[3:] == ["--dictionary-block-twenty-six-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN22_STREAMED = {}',
+         '_DICTIONARY_GDN22_STREAMED = {}\n_DICTIONARY_GDN26_STREAMED = {}\n'
+         '_DICTIONARY_GDN26_WRITERS = set()\n_DICTIONARY_HC26_STREAMED = {}')
+    edit(path, '"writer-gdn20-out", "writer-gdn22", "writer-qsa23")\n    if writer:',
+         '"writer-gdn20-out", "writer-gdn22", "writer-qsa23", "writer-gdn26")\n    if writer:')
+    edit(path, '"gdn22", "writer-gdn22"):\n        shapes',
+         '"gdn22", "writer-gdn22", "gdn26", "writer-gdn26"):\n        shapes')
+    edit(path, '        registry, limit = _DICTIONARY_GDN22_STREAMED, 4',
+         '        registry, limit = _DICTIONARY_GDN22_STREAMED, 4\n'
+         '    if family == "gdn26":\n        registry, limit = _DICTIONARY_GDN26_STREAMED, 8\n'
+         '    if family == "hc26":\n        registry, limit = _DICTIONARY_HC26_STREAMED, 4')
+    edit(path, '"gdn21", "gdn22") else 56 * 1024',
+         '"gdn21", "gdn22", "gdn26") else 56 * 1024')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN22_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN22_WRITERS, 4\n'
+         '        if family == "writer-gdn26":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN26_WRITERS, 4')
+    source = (new / path).read_text()
+    anchor = 'if family in ("hc8", "hc12"):'
+    if source.count(anchor) != 2:
+        raise ValueError("unexpected HyperConnection capture bounds")
+    edit(path, source, source.replace(anchor, 'if family in ("hc8", "hc12", "hc26"):'))
+    for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
+        source = (new / path).read_text()
+        anchor = ', ".layers.21.linear_attn", ".layers.22.linear_attn")'
+        if source.count(anchor) != count:
+            raise ValueError(f"unexpected Block 26 lineage anchors in {path}")
+        edit(path, source, source.replace(anchor, anchor[:-1] + ', ".layers.26.linear_attn")'))
+    anchor = '                capture_gdn_operands(26, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                for family in ("gdn26", "writer-gdn26"):
+                    capture_dictionary_mlp6(
+                        "qkvz", hidden_states, self.in_proj_qkvz.weight,
+                        projected_states_qkvz, family=family)
+""".rstrip())
+    anchor = '                capture_gdn_operands(26, input_parallel, self.weight, output_parallel, kind="out")'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn26")
+""".rstrip())
+    anchor = '            if hc22_site == "layer27.attn_hc_":'
+    edit("target/hyperconnection.py", anchor, """            if hc22_site == "layer26.attn_hc_":
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("layer26.attn_hc_down_packed", down_and_injection)
+                capture_dictionary_mlp6(
+                    "down", xn, self.input_mix_weight_down_block_inject.weight,
+                    down_and_injection, family="hc26")
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

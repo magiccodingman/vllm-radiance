@@ -3282,3 +3282,18 @@ positions 46–48 on rank 0 and 46–47 on rank 1. Position 49's GDN
 input already differs, so its GDN output requires regrading after
 the HyperConnection correction. The reduced attention and Block
 26 exit differ at positions 46 and 49 on both ranks.
+
+The captured Block 26 operands
+(`ie026-a12-block26-operands.NJ3mWCfh`) authenticate against the
+live boundary and pinned weights. Both HC ranks differ by one BF16
+word at position 49 under identical input, and the checkpoint-backed
+reference matches solo. The sealed plan in
+`block26-hc-plan.YMBmwJhS` changes only the low-rank values of that
+row. All other focal rows, injection and padding remain exact.
+Packed GDN QKV also exhibits equal-input stock splits, and the
+rank-1 local output projection has a one-word split at position 47
+with identical input. The newly traced incoming convolution history
+and recurrent state differ on rank 0 in both mixed placements and
+match on rank 1. The writer operands are available for separate
+certification after the HC intervention establishes its downstream
+boundary.
