@@ -2245,3 +2245,19 @@ consumer exit moves from Block 5 to Block 6, where incoming
 attention activations match and native packed QKV differs.
 Accepted wire, observer-off and restored endpoint checks
 passed. Full mixed raw logits still differ.
+
+The [QSA7 writer intervention and Block 6 consumer certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-writer-and-block6-certificate.json)
+applies the certified rank-zero QSA7 row at writer token 44
+while keeping all other projection rows unchanged. Both
+writer block-seven exits now match solo across both mixed
+orientations. The batched observations also find exact writer
+block-eight exits and block-nine attention input at positions
+44 and 45. At the consumer, Block 8 and 9 recurrent reads
+match solo on both ranks, while their convolution history
+still differs. The first differing consumer exit stays at
+Block 6. Its QKVZ projection receives identical focal inputs
+and independently rounded output across all placements,
+with stock disagreements persisting. The fresh Block 6 plan
+is bound to that trajectory. Accepted wire, observer-off,
+restored endpoint streaming and lease release passed. Strict
+mixed raw logits remain unequal.

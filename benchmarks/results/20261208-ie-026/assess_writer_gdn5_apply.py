@@ -68,6 +68,11 @@ def grade(root, control, *, native_consumers=False, qsa7_writer=False):
                 "writer_block5_exit": "writer.exit.05.block",
                 "writer_qsa7_input": "qsa7.input",
                 "writer_block7_exit": "writer.exit.07.block",
+                "writer_qsa7_query": "qsa7.main-query",
+                "writer_qsa7_selected": "qsa7.selected",
+                "writer_qsa7_attention": "qsa7.attention-result",
+                "writer_block8_exit": "writer.exit.08.block",
+                "writer_block9_attention_input": "layer9.attention_input",
             }
             writer_changes = {}
             for name, site in boundaries.items():

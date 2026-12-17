@@ -134,6 +134,37 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-gdn6-consumer-apply":
+    plan = Path(sys.argv[4])
+    for rank in (0, 1):
+        prefix = f"block6-qkvz-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 6144 * 2:
+            raise ValueError("corrected writer consumer payload exceeds the GDN6 descriptor")
+        for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            (new / "observer/panel-1" / f"{prefix}.{suffix}").write_bytes(payload)
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and (layer, kind) != (5, "qkvz"):',
+         'and (layer, kind) not in ((5, "qkvz"), (6, "qkvz")):')
+    edit(path, '    writer = family in ("writer-gdn5", "writer-qsa7")',
+         '    writer = family in ("writer-gdn5", "writer-qsa7", "writer-gdn6", "writer-gdn8", "writer-gdn9")')
+    edit(path, '    if family in ("block8", "writer-gdn5"):',
+         '    if family in ("block8", "writer-gdn5", "writer-gdn6", "writer-gdn8", "writer-gdn9"):')
+    edit(path, 'if (key in _WRITER_PROJECTION_FRAMES or len(_WRITER_PROJECTION_FRAMES) >= 8',
+         'if (key in _WRITER_PROJECTION_FRAMES or len(_WRITER_PROJECTION_FRAMES) >= 20'
+         '\n                or sum(entry[0] == family for entry in _WRITER_PROJECTION_FRAMES) >= 4')
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 12),
+                                   ("qkvz_in", "mixed_qkvz", " " * 8)):
+        anchor = f'{indent}if self.prefix.endswith(".layers.5.linear_attn"):\n{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6'
+        edit(path, anchor, f"""{indent}if self.prefix.endswith((".layers.6.linear_attn", ".layers.8.linear_attn", ".layers.9.linear_attn")):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+{indent}    trace_layer = int(self.prefix.split(".")[-2])
+{indent}    capture_dictionary_mlp6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output}, family=f"writer-gdn{{trace_layer}}")
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-qsa7-apply":
     plan = Path(sys.argv[4])
     prefix = "writer-qsa7-rank0"
