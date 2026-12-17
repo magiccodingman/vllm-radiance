@@ -244,7 +244,11 @@ if __name__ == "__main__":
     parser.add_argument("--admission-dir", type=Path)
     parser.add_argument("--holdout-peer-pair", action="store_true",
                         help="Use independent C# and event-processing prompts in a stock peer bracket")
+    parser.add_argument("--holdout-tasks", nargs=2, metavar=("FIRST", "SECOND"),
+                        help="Override the stock holdout pair with two existing answer holdout names")
     args = parser.parse_args()
+    if args.holdout_tasks and not args.holdout_peer_pair:
+        parser.error("holdout tasks require --holdout-peer-pair")
     peer_bracket = args.stock_peers or args.stock_target_only_peers or args.prompt_end_peers
     if args.holdout_peer_pair and not (peer_bracket and args.admission_dir):
         parser.error("the held-out pair requires controlled paired admission")
@@ -257,9 +261,12 @@ if __name__ == "__main__":
         if args.holdout_peer_pair:
             from check_qwen4_packaged_answer_holdouts import TASKS as answer_tasks
 
+            names = args.holdout_tasks or ("csharp-dictionary", "idempotent-event")
+            if len(set(names)) != 2 or any(name not in answer_tasks for name in names):
+                parser.error("choose two distinct answer holdouts from " + ", ".join(answer_tasks))
             tasks = {
                 key: (f"Give only the exact answer.\n{answer_tasks[key][0]}\nAnswer:", answer_tasks[key][1])
-                for key in ("csharp-dictionary", "idempotent-event")
+                for key in names
             }
         run_stock_peers(args.root, target_only=args.stock_target_only_peers,
                         admission_dir=args.admission_dir, prompt_end=args.prompt_end_peers,

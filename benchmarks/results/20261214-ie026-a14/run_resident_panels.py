@@ -99,7 +99,8 @@ def preflight(root, panel_count):
         require_prepared_panel(root, number)
 
 
-def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None, diagnostic_on=False):
+def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
+              diagnostic_on=False, holdout_tasks=()):
     """Execute and drain one already-admitted, frozen bracket."""
     require_prepared_panel(root, number)
     holdout = predecessor is None
@@ -134,7 +135,8 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
                 subprocess.run(
                     [sys.executable, root / "gate/check_qwen4_packaged_stock_mtp.py",
                      panel, "--stock-peers", "--admission-dir", root / "admission",
-                     *(["--holdout-peer-pair"] if holdout else [])],
+                     *(["--holdout-peer-pair"] if holdout else []),
+                     *(["--holdout-tasks", *holdout_tasks] if holdout_tasks else [])],
                     check=True, timeout=300,
                 )
             finally:
@@ -183,12 +185,13 @@ def run_panel(root, number, predecessor, log, *, retain_rejected_on_sha256=None,
     return panel
 
 
-def run(root, predecessors, log, *, retain_rejected_on_sha256=None, diagnostic_on=False):
+def run(root, predecessors, log, *, retain_rejected_on_sha256=None,
+              diagnostic_on=False, holdout_tasks=()):
     preflight(root, len(predecessors))
     for number, predecessor in enumerate(predecessors, start=1):
         run_panel(root, number, predecessor, log, retain_rejected_on_sha256=(
             retain_rejected_on_sha256 if number == len(predecessors) else None
-        ), diagnostic_on=diagnostic_on and number == len(predecessors))
+        ), diagnostic_on=diagnostic_on and number == len(predecessors), holdout_tasks=holdout_tasks)
 
 
 def main():
@@ -207,7 +210,11 @@ def main():
                         help="drain a pinned rejected on response on the final panel, then fail")
     parser.add_argument("--preflight-only", action="store_true",
                         help="check all prepared panel directories without opening an endpoint")
+    parser.add_argument("--holdout-tasks", nargs=2, metavar=("FIRST", "SECOND"),
+                        help="Select two existing answer holdouts for the fresh stock bracket")
     args = parser.parse_args()
+    if args.holdout_tasks and not args.stock_holdout:
+        parser.error("holdout tasks require --stock-holdout")
     digest = args.retain_rejected_on_sha256
     if digest is not None and (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
         parser.error("expected an exact rejected on response SHA-256")
@@ -232,7 +239,7 @@ def main():
         return
     with (root / "panel-timing.jsonl").open("x") as log:
         run(root, predecessors, log, retain_rejected_on_sha256=digest,
-            diagnostic_on=args.diagnostic_on)
+            diagnostic_on=args.diagnostic_on, holdout_tasks=args.holdout_tasks or ())
 
 
 if __name__ == "__main__":
