@@ -5096,3 +5096,12 @@ mixed geometries. Its focal slice and existing 32 MiB per-rank budget
 still apply. The staged rerun requires endpoint recovery and lease
 release, and the transfer grader checks the original stock wire and
 raw scores before authenticating the projection.
+
+The [alternate Block 0 transfer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-block0-trace.json)
+preserved the stock census, raw scores and wire. Between the 63-token
+and 66-token mixed layouts, the exact focal projection inputs and
+stock local outputs match on both ranks in all four placements. The
+independent checkpoint computation certified all 65,536 words per
+rank, with the same input, weight and reference output hashes as the
+first layout. The alternate manifest records its own live placements.
+It is queued for a guarded live replay after endpoint restoration.
