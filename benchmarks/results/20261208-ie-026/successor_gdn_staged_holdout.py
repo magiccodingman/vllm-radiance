@@ -97,3 +97,55 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
     with base.with_suffix(".json").open("x") as stream:
         json.dump(receipt, stream)
     return effective
+
+
+def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock):
+    """Test one first-query rank-zero QKVZ row on the frozen position-56 witness."""
+    rank, step, slot = (packet[key] for key in ("rank", "step", "next_wire_slot"))
+    if rank != 0:
+        return stock
+    raw = (root / "next-wire-gdn2-causal.json").read_bytes()
+    if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / "next-wire-gdn2-causal.seal").read_text():
+        raise ValueError("position-56 QKVZ reference seal mismatch")
+    guard = json.loads(raw)
+    rows = packet["real_rows"]
+    first = packet["query_starts"][slot]
+    if (packet["graph_mode"] != "NONE" or position != 56 or step != guard["step"]
+            or rows != guard["rows"] or slot != guard["slot"] or first != guard["first"]
+            or inputs.shape != (rows, 2048) or weight.shape != (6144, 2048)
+            or stock.shape != (rows, 6144)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, stock))):
+        raise ValueError("position-56 QKVZ descriptor or placement changed")
+    focal = inputs[first:first + 1].contiguous()
+    native = stock[first:first + 1]
+    if (digest(focal) != guard["input_sha256"] or digest(weight) != guard["weight_sha256"]
+            or digest(native) != guard["stock_sha256"]):
+        raise ValueError("position-56 QKVZ input, checkpoint weight, or stock output changed")
+
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    descriptor = Descriptor(CertifiedArithmetic.STAGED, 6144, 2048, fallback_capacity=768)
+    if not 0 < descriptor.workspace_bytes(1) <= MAX_WORKSPACE:
+        raise ValueError("position-56 QKVZ scratch exceeds its cap")
+    plan = PreparedProjection(descriptor, weight, 1)
+    exact = plan.run(focal)
+    if not torch.isfinite(exact).all().item():
+        raise ValueError("position-56 QKVZ arithmetic could not certify the focal row")
+    # The disputed region is Q/K/V. Keep the original Z output and all other rows.
+    effective = stock.clone()
+    effective[first:first + 1, :4096].copy_(exact[:, :4096])
+    preserved = (torch.equal(effective[:first], stock[:first])
+                 and torch.equal(effective[first + 1:], stock[first + 1:])
+                 and torch.equal(effective[first, 4096:], stock[first, 4096:]))
+    if not preserved:
+        raise ValueError("position-56 QKVZ replay changed Z or another row")
+    path = root / "next-wire-gdn2-causal-rank-0.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(dict(inputs=focal.cpu(), stock=native.cpu(), exact=exact.cpu()), stream)
+    with (root / "next-wire-gdn2-causal-rank-0.json").open("x") as stream:
+        json.dump(dict(step=step, rank=rank, slot=slot, position=position,
+                       weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
+                       preserved_other_rows_and_z=True, workspace_bytes=descriptor.workspace_bytes(1)), stream)
+    return effective

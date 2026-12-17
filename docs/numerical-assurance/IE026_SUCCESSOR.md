@@ -5591,3 +5591,20 @@ the AITER HIP projection path. The corrected stage observes QKVZ and
 BA there as well, keeping the same full operation contract at drain.
 The previous attempt's rejection remains a capture failure and
 does not supply evidence of projection or state parity.
+
+The corrected native HIP trace first differs at rank 0 QKVZ.
+The BA projection, rank-1 QKVZ, consumed convolution history and
+initial recurrent state agree. The QKV difference persists through
+rank 0 convolution and recurrence. Both arms consume three accepted
+tokens. This is a producer/operand localization, without evidence that
+the stock write or slot restoration is wrong for this witness.
+
+The next candidate retains both staged predecessor histories and tests
+canonical QKV on rank 0's first query row only. Authenticated input,
+loaded checkpoint weight and original packed output are preconditions.
+Z and every other row stay stock. The isolated live result must also
+match independent CPU arithmetic before assigning a causal result.
+The stage manifests verified, and the original endpoint restored with
+health, streaming and a free GPU lease after the passive pair.
+
+[Paired native GDN2 receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn2-paired.json)

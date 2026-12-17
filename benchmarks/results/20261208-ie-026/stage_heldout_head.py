@@ -3987,6 +3987,55 @@ curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests
   for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
     sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
   done''')
+elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn2-causal":
+    checkpoint_receipt = json.loads(Path(sys.argv[4]).read_text())
+    observer = old / "observer/panel-3"
+    state = json.loads((observer / "next-wire-gdn2-rank-0.json").read_text())
+    boundary = json.loads((observer / "next-wire-block2-rank-0.json").read_text())
+    step = state["step"]
+    packet = json.loads((observer / f"packet-rank-0-step-{step:03}.json").read_text())
+    slot = packet["next_wire_slot"]
+    start = packet["query_starts"][slot]
+    if packet["positions"][start] != 56 or boundary["step"] != step:
+        raise ValueError("position-56 causal stage did not start from the frozen trace")
+    guard = dict(step=step, slot=slot, first=start, rows=packet["real_rows"],
+                 input_sha256=boundary["boundaries"]["attention_input"],
+                 stock_sha256=state["stages"]["projection"]["qkvz"],
+                 weight_sha256=checkpoint_receipt["ranks"]["0"]["weight_sha256"])
+    raw = json.dumps(guard, sort_keys=True).encode()
+    for name, payload in (("next-wire-gdn2-causal.json", raw),
+                          ("next-wire-gdn2-causal.seal", hashlib.sha256(raw).hexdigest().encode())):
+        item = new / "observer/panel-3" / name
+        item.write_bytes(payload)
+        records.append(item)
+    module = new / "gate/successor_gdn_staged_holdout.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_next_wire_gdn2(layer, site, **tensors):"
+    edit(path, anchor, '''def replay_next_wire_qkvz(layer, inputs, weight, stock):
+    packet = _NEXT_WIRE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory or not layer.prefix.endswith(".layers.2.linear_attn")
+            or not (Path(directory) / "next-wire-gdn2-causal.seal").is_file()):
+        return stock
+    slot = packet["next_wire_slot"]
+    first = packet["query_starts"][slot]
+    position = int(_PACKET_ARENA[packet["step"], 1, first].item())
+    from successor_gdn_staged_holdout import apply_next_wire_gdn2
+
+    return apply_next_wire_gdn2(Path(directory), packet, position, inputs, weight, stock)
+
+
+''' + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = '            observe_next_wire_gdn2(self, "projection", qkvz=projected_states_qkvz, ba=projected_states_ba)'
+    edit(path, anchor, anchor + '''
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_next_wire_qkvz
+
+            projected_states_qkvz = replay_next_wire_qkvz(
+                self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+            )''')
 elif sys.argv[3:] == ["--trace-next-wire-gdn2"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_BLOCK2 = {}\n", "_NEXT_WIRE_BLOCK2 = {}\n_NEXT_WIRE_GDN2 = {}\n")
