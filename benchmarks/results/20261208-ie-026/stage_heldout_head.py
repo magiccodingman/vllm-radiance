@@ -1426,6 +1426,31 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-seven-writer-state"]:
                         capture_dictionary_mlp6(
                             "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="writer-gdn37")
 """.rstrip())
+elif sys.argv[3:] == ["--dictionary-block-thirty-eight-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"frontier37.", "gdn37.", "layer37."))):',
+         '"frontier37.", "gdn37.", "layer37.", "frontier38.", "gdn38.", "layer38."))):')
+    edit(path, '_DICTIONARY_GDN37_STREAMED = {}',
+         '_DICTIONARY_GDN37_STREAMED = {}\n_DICTIONARY_GDN38_STREAMED = {}')
+    edit(path, '"gdn37", "writer-gdn37", "writer-gdn36"):\n        shapes',
+         '"gdn37", "writer-gdn37", "writer-gdn36", "gdn38"):\n        shapes')
+    edit(path, '"gdn33", "gdn37") else 56 * 1024',
+         '"gdn33", "gdn37", "gdn38") else 56 * 1024')
+    edit(path, '        registry, limit = _DICTIONARY_GDN37_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_GDN37_STREAMED, 8\n'
+         '    if family == "gdn38":\n        registry, limit = _DICTIONARY_GDN38_STREAMED, 8')
+    anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn38'
+    edit("target/qwen_gdn_linear_attn.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6(
+                            "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="gdn38")
+""" + anchor)
+    anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn38_output'
+    edit("target/linear.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn38")
+""" + anchor)
+    edit("target/hyperconnection.py", "34, 35, 37) for branch", "34, 35, 37, 38) for branch")
 elif sys.argv[3:] == ["--dictionary-block-thirty-seven-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"frontier35.", "qsa35."))):',

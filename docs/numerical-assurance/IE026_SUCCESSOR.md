@@ -3742,3 +3742,12 @@ Rank 1 matched throughout. The second writer reference was sealed in
 `block37-writer-plan.bDNEe1F0` for a separate causal check.
 
 [Block 37 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-writer-reference.json)
+
+The combined Block 36 and Block 37 writer corrections, with the
+Block 37 reader reference active, restore incoming history,
+convolution, recurrence, reduced attention and the Block 37 exit in
+both mixed placements. Rank-local output differences remain at 46
+and 49 on rank 0 and 48 and 49 on rank 1, but disappear in the TP
+reduction. The first unequal block exit is now Block 38 at 48 and 49.
+The known experimental endpoint passed restoration, streaming and
+lease release checks after the causal run.
