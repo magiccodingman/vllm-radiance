@@ -134,6 +134,61 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-qsa7-apply":
+    plan = Path(sys.argv[4])
+    prefix = "writer-qsa7-rank0"
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    fields = json.loads(manifest)
+    if len(manifest) > 4096 or len(raw) != 9216 or fields["positions"] != [44] or fields["rank"] != 0:
+        raise ValueError("QSA7 writer reference is outside the certified focal row")
+    names = []
+    for suffix, payload in (("manifest", manifest), ("raw", raw),
+                            ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        with destination.open("xb") as stream:
+            stream.write(payload)
+        destination.chmod(0o600)
+        os.chown(destination, *owner)
+        records.append(destination)
+        names.append(destination.name)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def apply_dictionary_writer_gdn5(")
+    end = source.index("\n\ndef ", start + 1)
+    block = source[start:end]
+    amended = block.replace('def apply_dictionary_writer_gdn5(inputs, stock):',
+                            'def apply_dictionary_writer_gdn5(inputs, stock, *, family="writer-gdn5"):')
+    amended = amended.replace('    prefix = root / f"writer-gdn5-rank{rank}"', '''    if family == "writer-qsa7" and rank != 0:
+        return stock
+    width, kind = {"writer-gdn5": (6144, "qkvz"), "writer-qsa7": (4608, "qkv")}[family]
+    prefix = root / f"{family}-rank{rank}"''')
+    amended = amended.replace('cell["family"] != "writer-gdn5" or cell["width"] != 6144',
+                              'cell["family"] != family or cell["width"] != width')
+    amended = amended.replace('len(positions) * 12288', 'len(positions) * width * 2').replace('stock.shape != (rows, 6144)', 'stock.shape != (rows, width)')
+    amended = amended.replace('f"heldout-writer-gdn5-qkvz-', 'f"heldout-{family}-{kind}-')
+    amended = amended.replace('sum(entry[0] == rank for entry in _WRITER_GDN5_APPLIED_ARMS)',
+                              'sum(entry[:2] == (family, rank) for entry in _WRITER_GDN5_APPLIED_ARMS)')
+    amended = amended.replace('    operand_changes = [key for key in arm if key != "step" and arm[key] != expected[key]]',
+                              '''    if family == "writer-qsa7":
+        comparable = ("slot", "rows")
+        operand_changes = [key for key in comparable if arm[key] != expected[key]]
+        operand_changes.extend(key for key in ("input_sha256", "stock_sha256")
+                               if arm[key][0] != expected[key][0])
+    else:
+        operand_changes = [key for key in arm if key != "step" and arm[key] != expected[key]]''')
+    amended = amended.replace('f"writer-gdn5-reject-', 'f"{family}-reject-').replace('f"writer-gdn5-apply-', 'f"{family}-apply-')
+    amended = amended.replace('.reshape(-1, 6144)', '.reshape(-1, width)').replace('.add((rank, matched[0]))', '.add((family, rank, matched[0]))')
+    if amended == block or 'operand_changes.extend' not in amended:
+        raise ValueError("missing ordered writer projection anchors")
+    edit(path, block, amended)
+    anchor = '            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa7")'
+    edit("target/qsa.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+            qkv = apply_dictionary_writer_gdn5(hidden_states, qkv, family="writer-qsa7")""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-gdn5-consumer-apply":
     plan = Path(sys.argv[4])
     for rank in (0, 1):

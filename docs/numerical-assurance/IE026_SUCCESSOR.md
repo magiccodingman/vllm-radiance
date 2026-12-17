@@ -2234,3 +2234,14 @@ agree across the placements. The new sealed plan authenticates
 the corrected writer trajectory's consumer operands while
 the remaining downstream consumers stay native in the
 diagnostic configuration.
+
+The [corrected writer and Block 5 consumer bracket](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-corrected-writer-gdn5-consumer-applied.json)
+applies the fresh consumer certificate in all four placements
+on both ranks. It preserves the newly authenticated native
+state inputs. Block 5 recurrence and reduced attention output
+match solo. The residual local output-projection differences
+cancel at TP reduction in this witness. The first differing
+consumer exit moves from Block 5 to Block 6, where incoming
+attention activations match and native packed QKV differs.
+Accepted wire, observer-off and restored endpoint checks
+passed. Full mixed raw logits still differ.

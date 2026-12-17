@@ -9,7 +9,7 @@ from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_successor_stock_holdout import read
 
 
-def grade(root, control, *, native_consumers=False):
+def grade(root, control, *, native_consumers=False, qsa7_writer=False):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("experimental endpoint did not recover streaming")
@@ -28,6 +28,10 @@ def grade(root, control, *, native_consumers=False):
         raise ValueError("native writer control requires the native consumer lane")
     if marker.is_file() != native_consumers:
         raise ValueError("unexpected consumer execution lane")
+    qsa_plan_path = observer / "writer-qsa7-rank0.manifest"
+    if qsa_plan_path.is_file() != qsa7_writer:
+        raise ValueError("unexpected QSA7 writer intervention lane")
+    qsa_plan = read(qsa_plan_path) if qsa7_writer else None
     for rank in (0, 1):
         manifest = read(observer / f"writer-gdn5-rank{rank}.manifest")
         solo_step, solo_slot, _ = placements[0]
@@ -48,6 +52,14 @@ def grade(root, control, *, native_consumers=False):
                     expected["reference_step"] = base_step - 1
                 if receipt != expected:
                     raise ValueError("writer application differs from its certified plan")
+            qsa_application = observer / f"writer-qsa7-apply-rank-{rank}-step-{writer_step:03}.json"
+            if qsa_plan is not None and rank == 0:
+                if read(qsa_application) != dict(rank=0, step=writer_step, reference_step=base_step - 1,
+                                                 slot=slot, positions=[44], peers_exact=True,
+                                                 canonical_sha256=qsa_plan["canonical_sha256"]):
+                    raise ValueError("QSA7 writer application left its certified rank-zero row")
+            elif qsa_application.exists():
+                raise ValueError("QSA7 writer application reached an uncertified rank or lane")
             boundaries = {
                 "writer_input": "layer5.attention_input",
                 "writer_qkv": "gdn5.qkv",
@@ -107,7 +119,7 @@ def grade(root, control, *, native_consumers=False):
                                 accepted_wire_unchanged=live["accepted_wire_hmac"] == prior["accepted_wire_hmac"],
                                 raw_logits_exact_to_solo=live["hashes"]["target_logits"] == solo["hashes"]["target_logits"]))
         results[rank] = records
-    return dict(ranks=results, native_writer=native_writer, native_consumers=native_consumers,
+    return dict(ranks=results, native_writer=native_writer, native_consumers=native_consumers, qsa7_writer=qsa7_writer,
                 observer_off_exact=True, restored_stream=stream)
 
 
@@ -204,7 +216,8 @@ if __name__ == "__main__":
     parser.add_argument("control", type=Path)
     parser.add_argument("--stopped", action="store_true")
     parser.add_argument("--native-consumers", action="store_true")
+    parser.add_argument("--qsa7-writer", action="store_true")
     args = parser.parse_args()
     report = (grade_stopped(args.root, args.control) if args.stopped
-              else grade(args.root, args.control, native_consumers=args.native_consumers))
+              else grade(args.root, args.control, native_consumers=args.native_consumers, qsa7_writer=args.qsa7_writer))
     print(json.dumps(report, indent=2))
