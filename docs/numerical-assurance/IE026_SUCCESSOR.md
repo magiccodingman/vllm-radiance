@@ -2861,3 +2861,10 @@ unhealthy at the last check and the bounded restore process was
 still active. No reset or additional GPU run was initiated. Check
 the existing lease terminal receipt and baseline health before
 admitting further physical work.
+
+During follow-up, ai-deploy first answered SSH and showed the
+experimental container running with the API resetting connections
+and the lease still held. A fresh bounded SSH probe subsequently
+returned `No route to host`. The last observed restore phase was
+`restore_begin`. Terminal restoration and lease disposition
+remain unverified. No new run or hardware reset was initiated.
