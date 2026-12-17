@@ -4136,3 +4136,13 @@ Prefill activation and kernel operand comparisons are still required
 to distinguish upstream input differences from the recurrent kernel's
 own arithmetic. The original endpoint passed streaming smoke and
 the lease was released.
+
+The [native prefill operand capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn1-prefill-operands.json)
+reproduces the causal and writer receipts. The Block 1 Triton prefill
+kernel receives identical initial recurrent state across all four
+placements. Its query, key, value, gate, and beta operands already
+differ in both mixed placements on both ranks. The repeated solo
+matches every observed operand. This shows an upstream input difference
+before the native prefill kernel. It does not qualify arithmetic
+invariance for the kernel on matched operands. The original endpoint
+passed streaming smoke and the lease was released.

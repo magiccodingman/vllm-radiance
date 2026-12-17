@@ -7452,6 +7452,75 @@ def _drain_gdn1_prefill_writes(root):
 
             observe_gdn1_prefill_write(self, ssm_state, last_recurrent_state, prefill_state_indices,
                                        attn_metadata.prefill_query_start_loc)""")
+elif sys.argv[3:] == ["--coalescing-gdn1-prefill-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def _drain_gdn1_prefill_writes(root):"
+    edit(path, anchor, """_GDN1_PREFILL_OPERANDS = []
+_GDN1_PREFILL_OPERAND_BYTES = 0
+
+
+def observe_gdn1_prefill_operands(layer, slots, starts, state, **operands):
+    global _GDN1_PREFILL_OPERAND_BYTES
+    directory = _observer_directory()
+    if (not directory or not (Path(directory) / "target-gdn1-prefill-writer").is_file()
+            or not layer.prefix.endswith(".layers.1.linear_attn")
+            or not (Path(directory) / "packet-enabled").is_file()):
+        return
+    if state.shape[0] != slots.numel():
+        raise ValueError("prefill initial state does not match the selected cache slots")
+    size = sum(t.numel() * t.element_size() for t in (*operands.values(), state))
+    if _GDN1_PREFILL_OPERAND_BYTES + size > 24 * 1024**2:
+        raise ValueError("native prefill operand capture exceeds fixed byte budget")
+    _GDN1_PREFILL_OPERAND_BYTES += size
+    _GDN1_PREFILL_OPERANDS.append((len(_PACKET_RECORDS), slots.detach().clone(), starts.detach().clone(),
+                                  state.detach().clone(), layer.gdn_prefill_backend,
+                                  {key: t.detach().clone() for key, t in operands.items()}))
+
+
+def _drain_gdn1_prefill_operands(root):
+    import torch
+
+    rank = _PACKET_RECORDS[0]["rank"]
+    records = []
+    for next_step, slots, starts, states, backend, operands in _GDN1_PREFILL_OPERANDS:
+        starts = starts.tolist()
+        slots = slots.tolist()
+        for index, slot in enumerate(slots):
+            begin, end = starts[index:index + 2]
+            fingerprints = {}
+            for name, tensor in operands.items():
+                if tensor.shape[0] == starts[-1]:
+                    selected = tensor[begin:end]
+                elif tensor.ndim >= 2 and tensor.shape[0] == 1 and tensor.shape[1] == starts[-1]:
+                    selected = tensor[:, begin:end]
+                else:
+                    raise ValueError(f"unexpected prefill token axis for {name}")
+                fingerprints[name] = hashlib.sha256(selected.cpu().contiguous().view(
+                    torch.uint8).numpy()).hexdigest()
+            state = states[index].cpu().contiguous().view(torch.uint8).numpy()
+            fingerprints["initial_state"] = hashlib.sha256(state).hexdigest()
+            records.append(dict(next_step=next_step, slot=slot, query_rows=end - begin,
+                                backend=backend, fingerprints=fingerprints))
+    with (root / f"gdn1-prefill-operands-rank-{rank}.json").open("x") as stream:
+        json.dump(records, stream)
+
+
+""" + anchor)
+    anchor = "        _drain_gdn1_prefill_writes(root)"
+    edit(path, anchor, anchor + "\n        _drain_gdn1_prefill_operands(root)")
+    anchor = """                (
+                    core_attn_out_non_spec,
+                    last_recurrent_state,
+                ) = self.chunk_gated_delta_rule("""
+    edit("target/qwen_gdn_linear_attn.py", anchor, """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc, initial_state,
+                    query=query_non_spec, key=key_non_spec, value=value_non_spec,
+                    gate=g_non_spec, beta=beta_non_spec,
+                )
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

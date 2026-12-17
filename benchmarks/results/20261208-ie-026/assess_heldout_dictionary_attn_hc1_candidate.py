@@ -94,6 +94,34 @@ def assess_prefill_writer(root, report, baseline):
     return evidence
 
 
+def assess_prefill_operands(root, writers, baseline):
+    if json.loads(json.dumps(writers)) != baseline["prefill_writer"]:
+        raise ValueError("operand capture changed the frozen GDN prefill writer links")
+    observer = root / "panel-1/observer"
+    result = {}
+    for rank, links in writers.items():
+        records = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        linked = []
+        for link in links:
+            writer = link["writer"]
+            matches = [
+                record for record in records
+                if all(record[k] == writer[k] for k in ("next_step", "slot", "query_rows"))
+            ]
+            if len(matches) != 1:
+                raise ValueError("prefill writer lacks unique authenticated kernel operands")
+            linked.append(matches[0])
+        solo = linked[0]
+        result[rank] = []
+        for record in linked:
+            if record["backend"] != solo["backend"] or record["fingerprints"].keys() != solo["fingerprints"].keys():
+                raise ValueError("prefill operand coverage or backend changed across placements")
+            differs = [key for key, value in record["fingerprints"].items()
+                       if value != solo["fingerprints"][key]]
+            result[rank].append(dict(**record, changed_operands=differs))
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -102,7 +130,10 @@ if __name__ == "__main__":
                         help="Use the coalescing witness; pass - for hc")
     parser.add_argument("--gdn1-entry", action="store_true")
     parser.add_argument("--gdn1-writer-baseline", type=Path)
+    parser.add_argument("--gdn1-operands-baseline", type=Path)
     args = parser.parse_args()
+    if args.gdn1_operands_baseline and not args.gdn1_writer_baseline:
+        parser.error("prefill operands require the frozen writer comparison")
     if args.gdn1_writer_baseline and not args.gdn1_entry:
         parser.error("the writer comparison requires native GDN entry receipts")
     if args.gdn1_entry and not args.coalescing:
@@ -115,4 +146,7 @@ if __name__ == "__main__":
                     state_layer=1 if args.gdn1_entry else 0)
     if args.gdn1_writer_baseline:
         report["prefill_writer"] = assess_prefill_writer(args.root, report, read(args.gdn1_writer_baseline))
+    if args.gdn1_operands_baseline:
+        report["prefill_operands"] = assess_prefill_operands(
+            args.root, report["prefill_writer"], read(args.gdn1_operands_baseline))
     print(json.dumps(report, indent=2))
