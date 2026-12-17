@@ -3528,3 +3528,17 @@ projection still exhibits its original one-word difference.
 Blocks 30 and 31 now match at their exits. Both mixed placements
 first diverge at Block 32, and their raw verifier logits remain
 unequal. Observer-off output and accepted wire remain exact.
+
+The Block 32 operand capture (`ie026-a12-block32-operands.bDHPe6TB`)
+preserves all frozen exits, raw logits, accepted wire and
+observer-off responses. The reader's normalized attention input
+is exact but its packed projection splits at 47–49 on rank 0 and
+46–48 on rank 1. Both checkpoint-backed reader plans are sealed
+in `block32-reader-plan.eAQQUm2x`. Incoming convolution history
+and recurrent state differ on both ranks. Both position-44 and
+position-45 writer inputs already differ, with corresponding packed
+outputs authenticated to native convolution. Neither writer rank
+therefore qualifies for a same-input substitution. The combined
+reader replay also extends writer exit fingerprints through Block 31
+to localize the predecessor mismatch without importing any
+uncertified writer result.

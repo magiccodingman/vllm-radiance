@@ -71,7 +71,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-six-reader", "--dictionary-block-twenty-six-output",
         "--dictionary-block-twenty-seven-reader", "--dictionary-block-twenty-seven-output",
         "--dictionary-block-twenty-eight-reader", "--dictionary-block-twenty-nine-reader",
-        "--dictionary-block-thirty-reader", "--dictionary-block-thirty-output"):
+        "--dictionary-block-thirty-reader", "--dictionary-block-thirty-output",
+        "--dictionary-block-thirty-two-reader"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -85,6 +86,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-nine-reader": (29, "qkvz", 6144),
         "--dictionary-block-thirty-reader": (30, "qkvz", 6144),
         "--dictionary-block-thirty-output": (30, "out", 2048),
+        "--dictionary-block-thirty-two-reader": (32, "qkvz", 6144),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -113,6 +115,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             28: '"block27-out-rank1.seal",',
             29: '"block28-qkvz-rank1.seal",',
             30: '"block29-qkvz-rank1.seal",',
+            32: '"block30-qkvz-rank1.seal",',
         }.get(layer),
         "qkv": '"block22-qkvz-rank1.seal",' if layer == 23 else '"block26-out-rank1.seal",',
         "out": {
@@ -199,6 +202,20 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
 
             qkv = apply_dictionary_gdn5_qkvz(
                 hidden_states, self.qkv_proj.weight, qkv, layer=27, kind="qkv")
+""" + anchor)
+    elif layer == 32:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(30, "out"), (30, "gate-up")):',
+             '(30, "out"), (30, "gate-up"), (32, "qkvz")):')
+        edit(path, 'for layer in range(28)\n      for kind in ("residual", "block", "injection")',
+             'for layer in range(32)\n      for kind in ("residual", "block", "injection")')
+        edit("target/qwen4-model.py", "            if layer_idx < 28:",
+             "            if layer_idx < 32:")
+        anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn32'
+        edit("target/qwen_gdn_linear_attn.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                        projected_states_qkvz = apply_dictionary_gdn5_qkvz(
+                            hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=32)
 """ + anchor)
     elif layer == 30:
         edit("gate/radiance_grouped_observer.py", '(29, "qkvz")):', '(29, "qkvz"), (30, "qkvz")):')
