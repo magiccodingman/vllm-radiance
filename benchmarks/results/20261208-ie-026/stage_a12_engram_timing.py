@@ -68,7 +68,7 @@ edit(engram, """    num_tokens = input_ids.shape[0]
         embedding.stage_rows(num_tokens)
     record_engram_host_timing(started, copied, ready, perf_counter_ns())""")
 
-if sys.argv[3:] == ["--queue"]:
+if sys.argv[3:] in (["--queue"], ["--reader"]):
     edit(timer, "def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) -> None:",
          """def sample_engram_queue() -> None:
     timer = _active_timer.get()
@@ -97,6 +97,40 @@ def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) 
          '    from vllm.v1.worker.iteration_timing import record_engram_host_timing, sample_engram_queue')
     edit(engram, '    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":',
          '    sample_engram_queue()\n    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":')
+
+if sys.argv[3:] == ["--reader"]:
+    edit(timer, "def sample_engram_queue() -> None:", """def record_engram_reader(elapsed: int, rows: int, size: int) -> None:
+    timer = _active_timer.get()
+    if timer is None:
+        return
+    data = timer.preparation_host_ns
+    data["reader_ns"] = data.get("reader_ns", 0) + elapsed
+    data["reader_max_ns"] = max(data.get("reader_max_ns", 0), elapsed)
+    data["reader_calls"] = data.get("reader_calls", 0) + 1
+    data["reader_rows"] = data.get("reader_rows", 0) + rows
+    data["reader_bytes"] = data.get("reader_bytes", 0) + rows * size
+
+
+def sample_engram_queue() -> None:""")
+    edit(timer, '        if "engram_wait" in self.preparation_host_ns:',
+         """        data = self.preparation_host_ns
+        if "reader_calls" in data:
+            logger.info(
+                "Radiance Engram reader iteration(%d): calls=%d rows=%d logical_bytes=%d batch_total=%.4f ms max_batch=%.4f ms",
+                self.index, data["reader_calls"], data["reader_rows"], data["reader_bytes"],
+                data["reader_ns"] / 1e6, data["reader_max_ns"] / 1e6,
+            )
+        if "engram_wait" in self.preparation_host_ns:""")
+    edit(engram, """                fs_io_C.batch_read_spans(
+                    direct.numpy(), start.numpy(), row_bytes, rows.numpy()
+                )""",
+         """                from time import perf_counter_ns
+                from vllm.v1.worker.iteration_timing import record_engram_reader
+
+                arguments = direct.numpy(), start.numpy(), row_bytes, rows.numpy()
+                begin = perf_counter_ns()
+                fs_io_C.batch_read_spans(*arguments)
+                record_engram_reader(perf_counter_ns() - begin, direct.numel(), row_bytes)""")
 
 for lane in ("a1", "b1"):
     directory = root / lane

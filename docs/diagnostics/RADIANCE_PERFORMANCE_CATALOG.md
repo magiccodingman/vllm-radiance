@@ -2513,3 +2513,35 @@ Reproduce using the same staged Engram host timing setup with
 `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --queue`.
 
 [Engram queue readiness and tail receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-queue-readiness.json)
+
+### Direct reader accounts for the reproduced staging outliers
+
+The pinned runtime reported active O_DIRECT io_uring on both
+transports. A CPU timer around `batch_read_spans` isolates the
+extension call inside Engram row staging. Both request pairs matched
+prompt IDs, output IDs and speculative counters, and each wave
+matched the preceding queue-readiness archive's correctness fields.
+
+All measured decode rounds used one batch of 64 distinct rows
+with 16 KiB of logical payload. The batch median was 0.41–0.43 ms.
+The SHM arm's largest staging outlier was 32.63 ms with 32.42 ms
+inside the reader. The peer arm's four largest staging outliers
+were 34.87–36.20 ms, with 34.71–36.04 ms inside the reader.
+The p95 reader times were 0.53 ms for SHM and 34.71–35.37 ms
+for peer IPC in this run. The outliers had the same logical payload
+as the ordinary rounds. Neither transport changes the reader
+configuration, so a transport-to-storage causal claim would
+require independent repetitions.
+
+This localizes the sampled outliers to the direct reader call.
+The wall interval includes submission, completion and host
+scheduling while the call is active. Logical bytes do not measure
+physical read volume, and the interval does not identify media
+service time. CPU throttling and block-layer service evidence are
+the next discriminators. Median storage cost remains distinct from
+the dominant queued-work wait measured in the preceding experiment.
+
+Reproduce the staged timings with `stage_a12_engram_timing.py ... --reader`
+and assess with `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --reader`.
+
+[Direct reader timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-direct-reader-timing.json)

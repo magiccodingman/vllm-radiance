@@ -33,7 +33,13 @@ QUEUE_TIMING = re.compile(
 )
 
 
-def assess(root, baseline, *, phases=PHASES, engram=False, queue=False):
+READER_TIMING = re.compile(
+    r"Radiance Engram reader iteration\((\d+)\): calls=(\d+) rows=(\d+) logical_bytes=(\d+) "
+    r"batch_total=([\d.]+) ms max_batch=([\d.]+) ms"
+)
+
+
+def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=False):
     arms = {}
     for lane in ("a1", "b1"):
         directory = root / lane
@@ -77,6 +83,18 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False):
                 queue_rows[index] = dict(zip(QUEUE_PHASES, values, strict=True))
             if indices - set(queue_rows):
                 raise ValueError("missing stream readiness at logged Engram waits")
+        reader_rows = {}
+        if reader:
+            for match in READER_TIMING.finditer(log):
+                index, calls, rows, logical_bytes = map(int, match.groups()[:4])
+                batch, longest = map(float, match.groups()[4:])
+                if (index in reader_rows or index not in engram_rows or not 0 < calls <= rows <= logical_bytes
+                        or not 0 <= longest <= batch <= engram_rows[index]["stage_rows"] + 0.02):
+                    raise ValueError(f"reader timing escapes its staged host interval at {index}")
+                reader_rows[index] = dict(calls=calls, rows=rows, logical_bytes=logical_bytes,
+                                          batch_total_ms=batch, max_batch_ms=longest)
+            if indices - set(reader_rows):
+                raise ValueError("missing reader records on measured iterations")
         waves = []
         for index in (1, 2):
             name = f"2048-c1-r{index}.json"
@@ -126,8 +144,23 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False):
                     for index in sorted((item["index"] for item in group),
                                         key=lambda index: engram_rows[index]["stage_rows"], reverse=True)[:3]
                 ]
+            if reader:
+                row["engram_direct_reader"] = {}
+                for field in ("calls", "rows", "logical_bytes", "batch_total_ms", "max_batch_ms"):
+                    values = sorted(reader_rows[item["index"]][field] for item in group)
+                    row["engram_direct_reader"][field] = dict(
+                        median=median(values), p95=values[ceil(0.95 * len(values))-1], total=sum(values)
+                    )
+                for tail in row["longest_row_staging"]:
+                    tail["reader"] = reader_rows[tail["iteration"]]
+                    tail["outside_reader_ms"] = tail["stage_rows_ms"] - tail["reader"]["batch_total_ms"]
             waves.append(row)
         arms[lane] = dict(server_log_sha256=timing["server_log_sha256"], waves=waves)
+        if reader:
+            backends = sorted(set(re.findall(r"PLE disk offload reads rows with O_DIRECT \(([^)]+)\)", log)))
+            if not backends:
+                raise ValueError("missing active direct reader identity")
+            arms[lane]["active_direct_readers"] = backends
     pairs = []
     if len(arms) == 2:
         for stock, peer in zip(arms["a1"]["waves"], arms["b1"]["waves"], strict=True):
@@ -149,8 +182,8 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False):
 
 if __name__ == "__main__":
     flags = sys.argv[3:]
-    if flags not in ([], ["--inner"], ["--engram"], ["--queue"]):
-        raise SystemExit("expected optional --inner, --engram or --queue")
+    if flags not in ([], ["--inner"], ["--engram"], ["--queue"], ["--reader"]):
+        raise SystemExit("expected optional --inner, --engram, --queue or --reader")
     phases = INNER_PHASES if flags else PHASES
-    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags in (["--engram"], ["--queue"]),
-                          queue=flags == ["--queue"]), indent=2))
+    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags in (["--engram"], ["--queue"], ["--reader"]),
+                          queue=flags in (["--queue"], ["--reader"]), reader=flags == ["--reader"]), indent=2))
