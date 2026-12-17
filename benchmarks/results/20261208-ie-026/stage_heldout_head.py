@@ -1392,6 +1392,38 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-nine-writer":
+    plan = Path(sys.argv[4])
+    prefix = "writer-qsa39-rank1"
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    cell = json.loads(manifest)
+    if (len(manifest) > 4096 or len(raw) != 9216 or cell["rank"] != 1
+            or cell["family"] != "writer-qsa39" or cell["positions"] != [44]
+            or cell["width"] != 4608 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+        raise ValueError("Block 39 writer plan failed scope or payload validation")
+    names = []
+    for suffix, data in (("manifest", manifest), ("raw", raw),
+                         ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        target = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        with target.open("xb") as stream:
+            stream.write(data)
+        target.chmod(0o600)
+        records.append(target)
+        names.append(target.name)
+    anchor = '"block39-out-rank0.seal",'
+    edit("gate/run_resident_panels.py", anchor,
+         anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '(family in ("writer-gdn36", "writer-gdn37") and rank != 0):',
+         '(family in ("writer-gdn36", "writer-gdn37") and rank != 0) or (family == "writer-qsa39" and rank != 1):')
+    edit(path, '"writer-gdn37": (6144, "qkvz")}[family]',
+         '"writer-gdn37": (6144, "qkvz"), "writer-qsa39": (4608, "qkv")}[family]')
+    anchor = '                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_qsa39'
+    edit("target/qsa.py", anchor, """                    from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+                    qkv = apply_dictionary_writer_gdn5(hidden_states, qkv, family="writer-qsa39")
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-seven-writer":
     plan = Path(sys.argv[4])
     prefix = "writer-gdn37-rank0"

@@ -3792,3 +3792,16 @@ same-geometry repeat match. The QKV plans are sealed in
 from the persistent history difference.
 
 [Block 39 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block39-reader-reference.json)
+
+The Block 39 reader correction restored rank 0 attention, while the
+rank-1 position-44 key discrepancy remained. Rank 0 had three
+additional local output projection differences at identical inputs.
+Its output plan applies the authenticated independent reference.
+Both ranks have matching position-44 writer inputs through Block 38.
+Rank 1 then differs by one BF16 QKV word at position 44, where the
+independent reference matches solo. The next guarded replay applies
+only that writer reference with the earlier reader and output plans
+retained. Rank 0's distinct position-45 projection difference has no
+observed counterpart in its selected cache bytes.
+
+[Block 39 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block39-writer-reference.json)
