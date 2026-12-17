@@ -2342,3 +2342,39 @@ dispatch-policy intervention. Any future trace must pass the local
 and request-level gates.
 
 [Asynchronous graph receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-async.json)
+
+### Native-timed RCCL transport crossover
+
+The historical TP2 image ran shared memory, peer IPC, peer IPC, then
+shared memory under one guarded lease. Only the P2P selection changed
+between lanes. RCCL channel initialization confirmed SHM/direct/direct
+and P2P/IPC respectively. The fixed 2K/C1 prompt IDs and output IDs
+agreed across all paired requests. Two of four paired requests also
+matched all speculative counters and draft rounds.
+
+| Lane | RCCL channel route | Median decode TPS | Median target graph replay |
+| --- | --- | ---: | ---: |
+| A1 | Shared memory | 117.16 | 26.47 ms |
+| B1 | Peer IPC | 115.90 | 22.50 ms |
+| B2 | Peer IPC | 113.42 | 22.42 ms |
+| A2 | Shared memory | 118.47 | 21.60 ms |
+
+For the first fully matched pair, peer IPC shortened replay by 3.97 ms
+while total observed preparation rose from 105.36 to 227.84 ms and
+decode fell by 1.21 TPS. In the return pair, peer IPC took 0.79 ms
+longer in replay and delivered 3.99 fewer TPS. Both shared-memory
+sessions selected the same channel route yet had different replay
+timing. Graphics clocks were higher in A1 than in the other sessions,
+while sampled memory clocks were unchanged. The experiment therefore
+does not establish a stable transport advantage or explain the
+historical fast mode. It identifies pre-replay preparation tails as
+a separate limiter in the middle replay regime.
+
+The phase sums cover logged four-token iterations and retain each
+coverage count. They exclude nonmatching or unreported worker
+iterations, so use request and server metrics for end-to-end timing.
+The next targeted discriminator can split preparation at existing
+engine boundaries under the same native timer, with no extra device
+waits. This crossover supplies no deployment setting change.
+
+[Native transport crossover receipt](../../benchmarks/results/20261208-ie-026/a12-stock-transport-crossover.json)

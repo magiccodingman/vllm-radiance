@@ -4,6 +4,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+from math import ceil
 from pathlib import Path
 from statistics import median
 
@@ -101,6 +102,10 @@ def graph_timings(directory, *, expected_groups=4, selected_round=1):
                 waves=[dict(iterations=len(group), first_decode_replay_ms=group[0]["replay_ms"],
                             first_decode_iteration=group[0]["index"],
                             selected_round=group[selected_round - 1],
+                            total_phase_ms={phase: sum(row[f"{phase}_ms"] for row in group)
+                                            for phase in phases},
+                            p95_phase_ms={phase: sorted(row[f"{phase}_ms"] for row in group)[
+                                ceil(0.95 * len(group)) - 1] for phase in phases},
                             later_decode_replay_median_ms=median(row["replay_ms"] for row in group[1:]), **{
                     phase: median(row[f"{phase}_ms"] for row in group) for phase in phases
                 }) for group in groups])
