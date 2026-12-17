@@ -189,7 +189,12 @@ BLOCK5_BOUNDARIES = (
 
 
 def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, applied=False,
-                       state_control=None, *, layer=5, output_plan=None, output_applied=False):
+                       state_control=None, *, layer=5, output_plan=None, output_applied=False,
+                       projection_kinds=("qkvz", "out")):
+    if (not projection_kinds or not set(projection_kinds) <= {"qkvz", "out"}
+            or ((applied or plan_dir is not None) and "qkvz" not in projection_kinds)
+            or ((output_applied or output_plan is not None) and "out" not in projection_kinds)):
+        raise ValueError("requested projection references do not cover the requested intervention")
     sites = BLOCK5_BOUNDARIES
     if layer == 6:
         sites = tuple(site.replace("5.", "6.") for site in BLOCK5_BOUNDARIES if "_hc5." not in site)
@@ -208,6 +213,7 @@ def grade_gdn_frontier(observer, placements, checkpoint, ranks, plan_dir=None, a
     for rank in (0, 1):
         weights = dict(qkvz=checkpoint_weight(checkpoint, rank, layer),
                        out=out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj"))
+        weights = {kind: weight for kind, weight in weights.items() if kind in projection_kinds}
         checks = {kind: sha(weight) for kind, weight in weights.items()}
         solo_step, solo_slot, _ = placements[0]
         solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in sites}

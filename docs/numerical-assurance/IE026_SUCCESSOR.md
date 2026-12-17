@@ -2284,3 +2284,20 @@ native convolution writer bindings. Block 8 has a
 checkpoint-bound direct projection capture but no separate
 native writer binding in this bracket. Private plan payloads
 preserve the canonical rows for the next causal tests.
+
+The [Block 6 writer intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn6-writer-applied.json)
+substitutes only the certified rank-one row at writer token
+44. Both incoming consumer state fields, recurrence and
+normalized output now match solo on both ranks in both mixed
+placements. The reduced GDN6 output still differs at 46
+and 48, and the block exit differs at 49. The next independent
+[output projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn6-corrected-writer-output-certificate.json)
+uses identical normalized operands and both checkpoint shards
+in all placements. It seals the independently rounded
+output projection for the next causal bracket. Captured
+writer inputs, stock outputs and weight digests at Blocks 8
+and 9 also remain identical to their previous certified
+capture in every placement, permitting a bounded combined
+test subject to reauthentication at each live site. Full
+mixed raw logits still differ. Accepted output, observer-off,
+restored endpoint streaming and lease release passed.

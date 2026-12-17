@@ -134,6 +134,85 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 6 and sys.argv[3] == "--dictionary-corrected-gdn6-output-and-state-writers":
+    writer_plan, output_plan = map(Path, sys.argv[4:])
+    names = []
+    for layer in (8, 9):
+        for rank in (0, 1):
+            prefix = f"writer-gdn{layer}-rank{rank}"
+            manifest = (writer_plan / f"{prefix}.manifest").read_bytes()
+            raw = (writer_plan / f"{prefix}.raw").read_bytes()
+            fields = json.loads(manifest)
+            if (len(manifest) > 4096 or fields["rank"] != rank or fields["family"] != f"writer-gdn{layer}"
+                    or fields["positions"] not in ([44], [45], [44, 45])
+                    or len(raw) != len(fields["positions"]) * 12288):
+                raise ValueError("state writer batch exceeds the certified descriptor")
+            for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                    ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+                destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+                with destination.open("xb") as stream:
+                    stream.write(payload)
+                destination.chmod(0o600)
+                os.chown(destination, *owner)
+                records.append(destination)
+                names.append(destination.name)
+    for rank in (0, 1):
+        prefix = f"block6-out-rank{rank}"
+        manifest = (output_plan / f"{prefix}.manifest").read_bytes()
+        raw = (output_plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 2048 * 2:
+            raise ValueError("GDN6 output reference exceeds the certified descriptor")
+        for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            (new / "observer/panel-1" / f"{prefix}.{suffix}").write_bytes(payload)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and (layer, kind) not in ((5, "qkvz"), (6, "qkvz")):',
+         'and (layer, kind) not in ((5, "qkvz"), (6, "qkvz"), (6, "out")):')
+    edit(path, '"writer-gdn6": (6144, "qkvz")}[family]',
+         '"writer-gdn6": (6144, "qkvz"), "writer-gdn8": (6144, "qkvz"), "writer-gdn9": (6144, "qkvz")}[family]')
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 20),
+                                   ("qkvz_in", "mixed_qkvz", " " * 16)):
+        anchor = f'{indent}{output} = apply_dictionary_writer_gdn5({inputs}, {output}, family="writer-gdn6")'
+        edit(path, f'{indent[:-4]}if trace_layer == 6:\n{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5\n\n' + anchor,
+             f'{indent[:-4]}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5\n\n'
+             f'{indent[:-4]}{output} = apply_dictionary_writer_gdn5({inputs}, {output}, family=f"writer-gdn{{trace_layer}}")')
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-state-writer-gdn6-apply":
+    prefix = "writer-gdn6-rank1"
+    plan = Path(sys.argv[4])
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    fields = json.loads(manifest)
+    if len(manifest) > 4096 or len(raw) != 12288 or fields["positions"] != [44] or fields["rank"] != 1:
+        raise ValueError("GDN6 writer reference left its certified row")
+    names = []
+    for suffix, payload in (("manifest", manifest), ("raw", raw),
+                            ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        with destination.open("xb") as stream:
+            stream.write(payload)
+        destination.chmod(0o600)
+        os.chown(destination, *owner)
+        records.append(destination)
+        names.append(destination.name)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if family == "writer-qsa7" and rank != 0:',
+         '    if (family == "writer-qsa7" and rank != 0) or (family == "writer-gdn6" and rank != 1):')
+    edit(path, '{"writer-gdn5": (6144, "qkvz"), "writer-qsa7": (4608, "qkv")}[family]',
+         '{"writer-gdn5": (6144, "qkvz"), "writer-qsa7": (4608, "qkv"), "writer-gdn6": (6144, "qkvz")}[family]')
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 16),
+                                   ("qkvz_in", "mixed_qkvz", " " * 12)):
+        anchor = f'{indent}capture_dictionary_mlp6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output}, family=f"writer-gdn{{trace_layer}}")'
+        edit(path, anchor, anchor + f"""
+{indent}if trace_layer == 6:
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+{indent}    {output} = apply_dictionary_writer_gdn5({inputs}, {output}, family="writer-gdn6")""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-gdn6-consumer-apply":
     plan = Path(sys.argv[4])
     for rank in (0, 1):
