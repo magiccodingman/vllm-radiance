@@ -2651,3 +2651,29 @@ The next discriminator can observe the Block 15 QSA writer and
 Block 16 reader state together. Strict mixed raw-logit parity
 remains open. The control endpoint, streaming and lease checks
 passed.
+
+The combined Block 15/16 observer ran on ai-deploy under
+`ie026-a12-heldout-block15-16-lineage.kmtjYaxL`. The target exited
+and the original experimental model, chat, reasoning, and tool
+smokes passed after restoration. Direct comparison of the four
+observer arms localized the Block 15 writer mismatch to rank 1
+raw QKV at position 44. The projection input and selected indices
+matched on both ranks. Rank 1 also differed at position 45 in the
+local output projection with matching projection input at that
+position. The reduced output differs only at 44. The repeat-solo
+arm matched the initial solo at these boundaries.
+
+At Block 16 on the writer packet, the incoming convolution history
+and incoming recurrent state matched on both ranks. QKVZ input
+already differs at 44 and is exact at 45. At 45 the packed QKV
+differs on rank 0 in both mixed arms, then the convolution outputs
+and written recurrent state differ on both ranks. The repeat-solo
+arm matches those payloads despite a different physical slot.
+This preserves the distinction between a changed predecessor at 44
+and an identical-input projection witness at 45. The automated
+grade stopped because it looked for a generic Block 16 convolution
+tap while the run emitted the native dictionary writer schemas.
+Checkpoint-backed grading, wire and raw-logit adjudication, and a
+guarded causal replay remain pending. The private captures were
+retained so the grading issue can be corrected without another
+capture run.
