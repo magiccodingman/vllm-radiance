@@ -135,17 +135,36 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
 elif sys.argv[3:] == ["--dictionary-block-eight-hc-operands"]:
-    shape_line = '    "attn-down": (8192, 272), "mlp-down": (8192, 272), "qkv": (2048, 4608), "out": (2048, 2048),'
-    edit("gate/radiance_grouped_observer.py", shape_line,
-         '    "block8-mlp-down": (8192, 272),\n' + shape_line)
+    path = "gate/radiance_grouped_observer.py"
+    signature = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"
+    edit(path, signature, "_DICTIONARY_HC8_STREAMED = {}\n\n\n" + signature)
+    source = (new / path).read_text()
+    start = source.index(signature)
+    end = source.index("\n\ndef ", start + len(signature))
+    capture = source[start:end]
+    updated = capture.replace('    width, columns = shapes[kind]', """    if family == "hc8":
+        shapes = {"down": (8192, 272)}
+    width, columns = shapes[kind]""").replace(
+        '    count = 2 if writer else 4', """    if family == "hc8":
+        registry, limit = _DICTIONARY_HC8_STREAMED, 4
+    count = 2 if writer else 4""").replace(
+        '    if writer:\n        key = family, step', """    if family == "hc8":
+        max_frame_bytes = 4 * (8192 + 272) * 2
+    if writer:
+        key = family, step""")
+    if any(marker not in updated for marker in (
+            'shapes = {"down": (8192, 272)}', 'registry, limit = _DICTIONARY_HC8_STREAMED, 4',
+            'max_frame_bytes = 4 * (8192 + 272) * 2')):
+        raise ValueError("missing bounded HC8 streaming capture anchors")
+    edit(path, capture, updated)
     anchor = '                observe_target_layer(block2_site + "down_packed", down_and_injection)'
     edit("target/hyperconnection.py", anchor, anchor + """
                 if block2_site == "mlp_hc8.":
-                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block3
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
 
-                    capture_dictionary_block3(
-                        "block8-mlp-down", xn, self.input_mix_weight_down_block_inject.weight,
-                        down_and_injection)""")
+                    capture_dictionary_mlp6(
+                        "down", xn, self.input_mix_weight_down_block_inject.weight,
+                        down_and_injection, family="hc8")""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-qsa7-output-block8-trace":
     plan = Path(sys.argv[4])
     names = []

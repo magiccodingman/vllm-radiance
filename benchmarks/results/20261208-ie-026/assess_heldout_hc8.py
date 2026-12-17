@@ -13,6 +13,52 @@ from assess_successor_stock_holdout import read
 from replay_qwen4_hc_projection import load_weight
 
 
+def certify_corrected_dictionary_down(observer, model):
+    """Authenticate the corrected dictionary placements and replay the packed projection."""
+    import numpy as np
+
+    from assess_grouped_hc_down_exact import partition_counts
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from assess_heldout_qsa7 import capture
+    from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
+    from replay_qwen4_hc_projection import digest
+
+    placements, sealed = assessed_placements(observer)
+    if sealed is None:
+        raise ValueError("sealed dictionary placements are required")
+    weight, components = load_weight(model, layer=8, branch="mlp")
+    weight_digest = digest(weight)
+    ranks = {}
+    for rank in (0, 1):
+        cases = []
+        for layout in placements:
+            identity, frame = capture(observer, rank, *layout, weight_digest,
+                                      family="hc8", kind="down")
+            inputs = frame["input"].view(torch.uint16).numpy()
+            stock = frame["stock"].view(torch.uint16).numpy()
+            if not cases:
+                solo_identity, solo_inputs, solo_stock = identity, inputs, stock
+                tiles = list(certified_tiles(inputs, weight.view(torch.uint16).numpy()))
+                exact = np.concatenate([words for _, words, _ in tiles])
+                fallbacks = sum(count for _, _, count in tiles)
+            if identity != solo_identity or not np.array_equal(inputs, solo_inputs):
+                raise ValueError("Block 8 replay left the identical-operand witness")
+            differences = [
+                partition_counts(stock[index:index + 1], solo_stock[index:index + 1])
+                for index in range(4)
+            ]
+            if any(part["injection"] or part["padding"] for part in differences):
+                raise ValueError("Block 8 replay changed stock injection or padding")
+            cases.append(dict(layout=layout, input_sha256=digest(frame["input"]),
+                              stock_sha256=digest(frame["stock"]), vs_solo=differences,
+                              vs_exact=[partition_counts(stock[i:i + 1], exact[i:i + 1])
+                                        for i in range(4)]))
+        ranks[rank] = dict(cases=cases, rounding_fallbacks=fallbacks,
+                           exact_sha256=digest(torch.from_numpy(exact).view(torch.bfloat16)))
+    return dict(sealed_placements=sealed, checkpoint_components=components,
+                weight_sha256=weight_digest, ranks=ranks)
+
+
 def stage_receipts(observer, rank, step, slot):
     taps = {}
     for prefix in ("attn_hc8.", "mlp_hc8."):
