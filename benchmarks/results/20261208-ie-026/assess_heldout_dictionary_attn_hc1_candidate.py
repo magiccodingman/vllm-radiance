@@ -419,7 +419,7 @@ def assess_gdn1_prefill_causal(root, report, reference):
                 restored_stream=report["restored_stream"])
 
 
-def assess_prefill_producer_only(root, certificates):
+def assess_prefill_producer_only(root, certificates, *, live=False):
     observer = root / "panel-1/observer"
     panel = root / "panel-1"
     stream = read(root / "restored-stream.json")
@@ -444,11 +444,21 @@ def assess_prefill_producer_only(root, certificates):
         for placement in placement_rows:
             step = placement["step"]
             applied = []
-            for block, certificate in enumerate(certificates):
+            for block, certificate in certificates.items():
                 record = read(observer / f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json")
-                if record != dict(rank=rank, step=step, slot=record["slot"], rows=32, peers_exact=True,
-                                  effective_sha256=certificate["certificate"][str(rank)]["exact_sha256"]):
+                comparison = {key: value for key, value in record.items()
+                              if key not in {"computed_from_live_operands", "workspace_bytes", "created_workspace", "gpu_ms"}}
+                if comparison != dict(rank=rank, step=step, slot=record["slot"], rows=32, peers_exact=True,
+                                      effective_sha256=certificate["certificate"][str(rank)]["exact_sha256"]):
                     raise ValueError("producer-only application differs from the checkpoint certificate")
+                if live:
+                    import math
+
+                    if (not record.get("computed_from_live_operands")
+                            or not 0 < record.get("workspace_bytes", 0) <= 16 * 1024**2
+                            or not math.isfinite(record.get("gpu_ms", float("nan"))) or record["gpu_ms"] <= 0
+                            or record.get("created_workspace") != (step == 3 and block == 0)):
+                        raise ValueError("shared live projection did not use one bounded workspace per rank")
                 applied.append(record)
             writer, = [record for record in writers if record["next_step"] == step]
             if writer["produced_sha256"] != writer["stored_sha256"]:
@@ -479,7 +489,11 @@ def assess_prefill_decoder_census(root, producer, baseline, *, candidate=False):
     if candidate:
         for arms in observed["ranks"].values():
             for arm in arms:
-                arm["projections"] = arm["projections"][:2]
+                arm["projections"] = [
+                    {key: value for key, value in projection.items() if key not in {
+                        "computed_from_live_operands", "workspace_bytes", "created_workspace", "gpu_ms"
+                    }} for projection in arm["projections"][:2]
+                ]
     else:
         evidence.append("token_wire")
     for key in evidence:
@@ -570,7 +584,10 @@ if __name__ == "__main__":
     parser.add_argument("--prefill-block2-output-plan", type=Path)
     parser.add_argument("--prefill-block2-causal-certificate", type=Path)
     parser.add_argument("--prefill-output-layer", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--prefill-block4-live-certificate", type=Path)
     args = parser.parse_args()
+    if args.prefill_block4_live_certificate and not args.prefill_block2_causal_certificate:
+        parser.error("the shared family arm requires all four pinned CPU certificates")
     if args.prefill_block2_causal_certificate and not args.prefill_decoder_census_baseline:
         parser.error("Block 2 prefill intervention requires a frozen producer baseline")
     if bool(args.prefill_block2_output_baseline) != bool(args.prefill_block2_output_checkpoint) or (
@@ -581,17 +598,22 @@ if __name__ == "__main__":
     if args.prefill_producer_only:
         if not (args.gdn0_causal_certificate and args.gdn1_prefill_causal_certificate and args.coalescing):
             parser.error("producer-only grading needs both frozen coalescing prefill certificates")
-        certificates = [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)]
+        certificates = {0: read(args.gdn0_causal_certificate), 1: read(args.gdn1_prefill_causal_certificate)}
         if args.prefill_block2_causal_certificate:
-            certificates.append(read(args.prefill_block2_causal_certificate))
-        producer = assess_prefill_producer_only(args.root, certificates)
+            certificates[2] = read(args.prefill_block2_causal_certificate)
+        if args.prefill_block4_live_certificate:
+            certificates[4] = read(args.prefill_block4_live_certificate)
+        producer = assess_prefill_producer_only(args.root, certificates, live=args.prefill_block4_live_certificate is not None)
         report = producer
         if args.prefill_decoder_census_baseline:
             report = assess_prefill_decoder_census(
-                args.root, producer, read(args.prefill_decoder_census_baseline), candidate=len(certificates) == 3)
+                args.root, producer, read(args.prefill_decoder_census_baseline), candidate=len(certificates) >= 3)
         if args.prefill_block2_causal_certificate:
-            report["projection_receipts"] = {rank: [arm["projections"][-1] for arm in arms]
-                                             for rank, arms in producer["ranks"].items()}
+            report["projection_receipts"] = {
+                rank: [dict(step=arm["step"], blocks=dict(zip(certificates, arm["projections"], strict=True)))
+                       if args.prefill_block4_live_certificate else arm["projections"][-1] for arm in arms]
+                for rank, arms in producer["ranks"].items()
+            }
             report["token_wire"] = producer["token_wire"]
         if args.prefill_block2_output_checkpoint:
             report = assess_prefill_output(

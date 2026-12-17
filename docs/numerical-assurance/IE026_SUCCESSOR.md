@@ -4367,3 +4367,17 @@ mechanism. Subsequent candidate work can test a shared descriptor
 route across these proven layers instead of adding another independent
 layer implementation. The endpoint passed streaming smoke and the
 lease was released.
+
+The [shared live prefill candidate rejection](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-shared-family-rejected.json)
+tested one prepared staged BF16 workspace per rank for the four proven
+layers. The pinned backend uses explicit eager repacking. An initial
+API mismatch was corrected before the numerical retry. The rank-zero
+Block 0 solo candidate produced thirteen 0x7fc0 rejection words
+at row 28, with all other words matching the CPU certificate. The
+output guard stopped before substitution on that rank and before a
+later-block family result. The workspace was 13,386,500 bytes.
+This is a coverage limit of the selected numerical route on these
+operands. No default or serving adoption follows. The narrowly relevant
+next comparison is the existing extended exact fallback against the
+same CPU certificate and a deliberate rejection control. The original
+endpoint passed streaming smoke and the lease was released.

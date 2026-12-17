@@ -2283,8 +2283,10 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn1-output"]:
 """
     edit(path, snippet, snippet.replace(".layers.0.linear_attn", ".layers.1.linear_attn")
                        .replace("layer0.recurrent", "frontier.layer1.recurrent"))
-elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn1-apply", "--coalescing-prefill-gdn2-apply"):
-    block = 1 if sys.argv[3] == "--coalescing-prefill-gdn1-apply" else 2
+elif (len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn1-apply", "--coalescing-prefill-gdn2-apply")
+      or len(sys.argv) == 6 and sys.argv[3] == "--coalescing-prefill-gdn4-live-family"):
+    block = {"--coalescing-prefill-gdn1-apply": 1, "--coalescing-prefill-gdn2-apply": 2,
+             "--coalescing-prefill-gdn4-live-family": 4}[sys.argv[3]]
     prefix = f"prefill-gdn{block}"
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
@@ -2304,7 +2306,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn1-apply", "
         file.write_bytes(content)
         file.chmod(0o600)
         records.append(file)
-    allowlist_end = '"gdn2-reference-rank-1.raw"' if block == 1 else '"prefill-decoder-census"'
+    allowlist_end = {1: '"gdn2-reference-rank-1.raw"', 2: '"prefill-decoder-census"',
+                     4: '"prefill-gdn2-rank-1.raw"'}[block]
     edit("gate/run_resident_panels.py", allowlist_end + '}:',
          allowlist_end + ', ' + ", ".join(json.dumps(name) for name in payloads) + '}:')
     path = "gate/radiance_grouped_observer.py"
@@ -2336,6 +2339,58 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn1-apply", "
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
                                                               output_parallel, block={block})
 """)
+    if block == 4:
+        backend = Path(sys.argv[5])
+        for name in ("bf16_experimental_backend.py", "bf16_certified_digit_pipeline.py"):
+            destination = new / "gate" / name
+            shutil.copy2(backend / name, destination)
+            records.append(destination)
+            anchor = ' -v "$context/../gate/successor_gdn_staged_holdout.py:'
+            edit("target/launch.sh", anchor,
+                 f' -v "$context/../gate/{name}:/usr/local/lib/python3.14/dist-packages/{name}:ro" '
+                 + chr(92) + "\n" + anchor)
+        anchor = "def apply_gdn0_prefill_reference(layer, inputs, weight, output, *, block=0):"
+        edit(path, anchor, """_PREFILL_GDN_SHARED = {}
+
+
+def compute_prefill_gdn_output(weight, inputs):
+    import torch
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    device = weight.device
+    cached = _PREFILL_GDN_SHARED.get(device)
+    created = cached is None
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+    start.record()
+    if created:
+        descriptor = Descriptor(CertifiedArithmetic.STAGED, 2048, 2048,
+                                fallback_capacity=32 * 2048 // 8)
+        if descriptor.workspace_bytes(32) > 16 * 1024**2:
+            raise ValueError("prefill shared projection exceeds the fixed workspace budget")
+        plan = PreparedProjection(descriptor, weight, 32)
+    else:
+        plan, prior_weight = cached
+        if prior_weight != weight.data_ptr():
+            plan.repack_weights(weight)
+    _PREFILL_GDN_SHARED[device] = plan, weight.data_ptr()
+    result = plan.run(inputs.contiguous())
+    end.record()
+    return result, start, end, plan.workspace_bytes, created
+
+
+""" + anchor)
+        edit(path, """    effective[start:end].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+                               .view(32, 2048).to(output.device))""",
+             """    calculated, begin, done, workspace, created = compute_prefill_gdn_output(weight, inputs[start:end])
+    if digest(calculated) != cell["exact_sha256"]:
+        raise ValueError("shared live prefill projection disagrees with the independent CPU certificate")
+    effective[start:end].copy_(calculated)""")
+        edit(path, '                   effective_sha256=digest(effective[start:end]))',
+             '                   effective_sha256=digest(effective[start:end]), computed_from_live_operands=True,\n'
+             '                   workspace_bytes=workspace, created_workspace=created, gpu_ms=begin.elapsed_time(done))')
+
 elif sys.argv[3:] == ["--coalescing-prefill-gdn1-rejection-receipt"]:
     anchor = '        raise ValueError("GDN causal operand, stock result, or witness changed")'
     edit("gate/radiance_grouped_observer.py", anchor, """        failures = [name for name, value in witness.items() if value != plan["witness"][name]]
@@ -2604,6 +2659,23 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-family-rejection-receipt"]:
+    anchor = '        raise ValueError("shared live prefill projection disagrees with the independent CPU certificate")'
+    edit("gate/radiance_grouped_observer.py", anchor, """        cpu = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).view(32, 2048)
+        actual = calculated.cpu().view(torch.uint16)
+        expected = cpu.view(torch.uint16)
+        difference = actual != expected
+        with (root / f"prefill-family-rejection-block-{block}-rank-{rank}-step-{step:03}.json").open("x") as stream:
+            json.dump(dict(block=block, rank=rank, step=step, workspace_bytes=workspace,
+                           live_sha256=digest(calculated), reference_sha256=cell["exact_sha256"],
+                           mismatches_per_row=difference.sum(dim=1).tolist(),
+                           nonfinite_words=int((~torch.isfinite(calculated)).sum().item()),
+                           differing_words=[
+                               dict(row=int(i), column=int(j), actual=int(actual.numpy()[i, j]),
+                                    expected=int(expected.numpy()[i, j]))
+                               for i, j in torch.nonzero(difference).tolist()[:32]
+                           ]), stream)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()
