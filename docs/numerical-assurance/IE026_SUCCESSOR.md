@@ -4706,3 +4706,13 @@ projection operands and unequal stock rank-local results, by 16 and 26
 words across the two ranks. The independent checkpoint oracle certified
 65,536 words per rank. The next replay applies Block 16 and checks
 Blocks 17 and 18. Original endpoint and lease checks passed before launch.
+
+The [Block 16 correction and downstream family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn16-apply.json)
+passed 136 guarded projection checks and moved the first unequal
+decoder output to Block 17. Its normalized projection inputs match,
+while stock rank-local output differs by 19 and 27 words on ranks 0
+and 1 in each mixed placement. The independent checkpoint reference
+certified 65,536 words per rank. Block 18 still receives unequal
+operands. The next sealed run applies Block 17 and recaptures Block 18.
+Original endpoint health, streaming, and lease release passed before
+launch.
