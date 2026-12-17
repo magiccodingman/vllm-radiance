@@ -4923,3 +4923,10 @@ normalized operands. Stock rank-local outputs differ by 23 and 22 BF16
 words in both mixed placements. The independent checkpoint reference
 certified 65,536 words per rank. The staged Block 37 replay observes
 Block 38 with the same bounded capture and authenticated inputs.
+
+The [Block 37 correction and Block 38 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn37-apply.json)
+passed 304 guarded projection checks. Block 38 receives identical
+normalized focal operands, yet stock output differs by 21 and 16 BF16
+words before reduction in both mixed placements. The independent reference
+certified 65,536 words per rank. The staged Block 38 replay captures the
+final QSA block using its exact module label.
