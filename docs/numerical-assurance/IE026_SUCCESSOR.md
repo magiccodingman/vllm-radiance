@@ -4461,3 +4461,13 @@ first measured residual divergence to the QSA block without establishing
 which operation causes it. The next staged trace compares its attention
 and MLP HyperConnection boundaries. Endpoint health, stream completion,
 and lease release were verified.
+
+The [Block 3 residual trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-qsa3-residual.json)
+reproduced the full census and prior projection receipts. Both ranks and
+mixed placements matched at attention HyperConnection input and output.
+At MLP HyperConnection entry only the attention result differed. The
+carried residual and injection still matched, and the return residual
+then differed. This narrows the causal search to the QSA attention path
+between those two boundaries. The original endpoint passed health and
+streaming checks and the lease was released before the QSA operation
+trace began.

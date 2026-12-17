@@ -2659,6 +2659,18 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-qsa3-operations"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and not phase.startswith("frontier.early.")',
+         'and not phase.startswith("frontier.qsa3.")')
+    path = "target/qsa.py"
+    anchor = '                observe_target_layer("qsa." + stage, value)'
+    edit(path, anchor, anchor + """
+                if stage in ("raw-qkv", "effective-qkv", "projection-input", "projection-output"):
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
+
+                    observe_early_prefill_residual(f"frontier.qsa3.{stage}", value=value)
+""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-residual"]:
     path = "target/qwen4-model.py"
     edit(path, "        if 0 <= self.layer_idx <= 3:",
