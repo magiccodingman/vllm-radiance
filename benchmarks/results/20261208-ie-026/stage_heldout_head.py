@@ -2121,6 +2121,96 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-block-two-qkvz-apply":
 
 {indent}{output} = apply_coalescing_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--coalescing-block-two-prefill-writer"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    global _GDN1_PREFILL_OPERAND_BYTES\n    directory = _observer_directory()'
+    edit(path, anchor, anchor + """
+    block2 = phase.startswith("layer2.") and layer.prefix.endswith(".layers.2.linear_attn")""")
+    edit(path, 'or (not phase.startswith("layer0.") and not layer.prefix.endswith(".layers.1.linear_attn"))',
+         'or (not block2 and not phase.startswith("layer0.") and not layer.prefix.endswith(".layers.1.linear_attn"))')
+    anchor = '    if state is not None and state.shape[0] != slots.numel():'
+    edit(path, anchor, """    if block2:
+        boundaries = starts.tolist()
+        candidates = [(i, lo, hi) for i, (lo, hi) in enumerate(zip(boundaries, boundaries[1:])) if hi - lo == 32]
+        if not candidates:
+            return
+        (i, lo, hi), = candidates
+        sliced = {}
+        for key, value in operands.items():
+            if value.shape[0] == boundaries[-1]:
+                sliced[key] = value[lo:hi]
+            elif value.ndim >= 2 and value.shape[0] == 1 and value.shape[1] == boundaries[-1]:
+                sliced[key] = value[:, lo:hi]
+            else:
+                raise ValueError(f"unexpected Block 2 prefill token axis for {key}")
+        operands = sliced
+        state = None if state is None else state[i:i + 1]
+        slots, starts = slots[i:i + 1], starts[i:i + 2] - lo
+""" + anchor)
+    edit(path, '    if phase in ("layer0.projection", "layer0.kernel"):', '    if phase in ("layer0.projection", "layer0.kernel", "layer0.recurrent", "layer0.out_projection"):')
+    edit(path, 'phase="layer0.projection" if layer.prefix.endswith(".layers.0.linear_attn") else "projection",',
+         'phase={"0": "layer0.projection", "2": "layer2.projection"}.get(layer.prefix.split(".")[-2], "projection"),')
+    anchor = "def _drain_gdn1_prefill_writes(root):"
+    edit(path, anchor, """_GDN2_PREFILL_WRITES = []
+
+
+def observe_gdn2_prefill_write(layer, conv, recurrent, final_state, slots, starts):
+    global _GDN1_PREFILL_WRITE_BYTES
+    directory = _observer_directory()
+    if (not directory or not layer.prefix.endswith(".layers.2.linear_attn")
+            or not (Path(directory) / "packet-enabled").is_file()):
+        return
+    boundaries = starts.tolist()
+    candidates = [i for i, (lo, hi) in enumerate(zip(boundaries, boundaries[1:])) if hi - lo == 32]
+    if not candidates:
+        return
+    i, = candidates
+    slot = int(slots[i].item())
+    if not 0 < slot < min(conv.shape[0], recurrent.shape[0]):
+        raise ValueError("Block 2 prefill writer slot is outside native state storage")
+    history = conv[slot, ..., :layer.conv1d.weight.size(-1) - 1]
+    produced, stored = final_state[i], recurrent[slot]
+    size = sum(t.numel() * t.element_size() for t in (history, produced, stored))
+    if _GDN1_PREFILL_WRITE_BYTES + size > 32 * 1024**2:
+        raise ValueError("native prefill writer capture exceeds fixed byte budget")
+    _GDN1_PREFILL_WRITE_BYTES += size
+    _GDN2_PREFILL_WRITES.append((len(_PACKET_RECORDS), slot, history.detach().clone(),
+                                produced.detach().clone(), stored.detach().clone()))
+
+
+def _drain_gdn2_prefill_writes(root):
+    import torch
+
+    rank = _PACKET_RECORDS[0]["rank"]
+    records = []
+    for step, slot, history, produced, stored in _GDN2_PREFILL_WRITES:
+        hashes = [hashlib.sha256(t.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                  for t in (history, produced, stored)]
+        records.append(dict(next_step=step, slot=slot, history_sha256=hashes[0],
+                            produced_sha256=hashes[1], stored_sha256=hashes[2]))
+    with (root / f"gdn2-prefill-writer-rank-{rank}.json").open("x") as stream:
+        json.dump(records, stream)
+
+
+""" + anchor)
+    anchor = "        _drain_gdn1_prefill_writes(root)"
+    edit(path, anchor, anchor + "\n        _drain_gdn2_prefill_writes(root)")
+    path = "target/qwen_gdn_linear_attn.py"
+    for indent in ("            ", "        "):
+        hook = "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_projection"
+        original = 'if self.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn")):'
+        replacement = 'if self.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn", ".layers.2.linear_attn")):'
+        edit(path, "\n" + indent + original + "\n" + indent + "    " + hook,
+             "\n" + indent + replacement + "\n" + indent + "    " + hook)
+    edit(path, 'phase="layer0.kernel" if self.prefix.endswith(".layers.0.linear_attn") else "kernel",',
+         'phase={"0": "layer0.kernel", "2": "layer2.kernel"}.get(self.prefix.split(".")[-2], "kernel"),')
+    anchor = "                                       attn_metadata.prefill_query_start_loc)\n            if self.use_replayssm"
+    edit(path, anchor, """                                       attn_metadata.prefill_query_start_loc)
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn2_prefill_write
+
+            observe_gdn2_prefill_write(self, conv_state, ssm_state, last_recurrent_state,
+                                       prefill_state_indices, attn_metadata.prefill_query_start_loc)
+            if self.use_replayssm""")
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

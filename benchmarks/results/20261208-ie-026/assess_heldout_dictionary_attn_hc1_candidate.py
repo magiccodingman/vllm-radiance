@@ -318,6 +318,43 @@ def certify_coalescing_block2(root, checkpoint, plan=None, *, candidate=False):
     return result
 
 
+def assess_coalescing_block2_writer(root, certificate):
+    observer = root / "panel-1/observer"
+    result = {}
+    for rank, arm in certificate.items():
+        writers = read(observer / f"gdn2-prefill-writer-rank-{rank}.json")
+        operands = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        rows = []
+        solo = None
+        for case in arm["cases"]:
+            step, state = case["step"], case["state"]
+            offset = state["accepted_tokens"] - 1
+            slot = state["indices"][offset]
+            writer, = [row for row in writers if row["next_step"] == step and row["slot"] == slot]
+            if state["history_window"][0] != 0 or state["indices"][0] != slot:
+                raise ValueError("Block 2 prefill writer history is not the consumed native slice")
+            phases = {}
+            for phase in ("layer2.projection", "layer2.kernel"):
+                phase_record, = [
+                    row for row in operands if row.get("phase") == phase
+                    and row["next_step"] == step and row["slot"] == slot and row["query_rows"] == 32
+                ]
+                phases[phase] = phase_record["fingerprints"]
+            if solo is None:
+                solo = phases
+            rows.append(dict(
+                step=step, writer=writer, produced_matches_stored=writer["produced_sha256"] == writer["stored_sha256"],
+                recurrent_matches_read=writer["stored_sha256"] == state["recurrent_sha256"],
+                convolution_matches_read=writer["history_sha256"] == state["convolution_sha256"],
+                operands=phases, changed_operands={
+                    phase: [key for key, value in fields.items() if value != solo[phase][key]]
+                    for phase, fields in phases.items()
+                },
+            ))
+        result[rank] = rows
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -339,7 +376,10 @@ if __name__ == "__main__":
     parser.add_argument("--block2-frontier-baseline", type=Path)
     parser.add_argument("--block2-reference-plan", type=Path)
     parser.add_argument("--block2-candidate-baseline", type=Path)
+    parser.add_argument("--block2-writer-baseline", type=Path)
     args = parser.parse_args()
+    if args.block2_writer_baseline and not args.block2_candidate_baseline:
+        parser.error("Block 2 writer tracing requires the frozen projection-only intervention")
     if args.block2_candidate_baseline and not args.block2_checkpoint:
         parser.error("the Block 2 causal candidate requires the checkpoint")
     if args.block2_reference_plan and not args.block2_checkpoint:
@@ -395,6 +435,16 @@ if __name__ == "__main__":
             if (args.block2_candidate_baseline and json.loads(json.dumps(report["block2_certificate"]))
                     != read(args.block2_candidate_baseline)["certificate"]):
                 raise ValueError("Block 2 candidate changed stock operands, arithmetic, or native entry reads")
+        if args.block2_writer_baseline:
+            prior = read(args.block2_writer_baseline)
+            compact = {
+                str(rank): [dict(step=case["step"], differences=case["differences"]) for case in cases]
+                for rank, cases in report["block_two"].items()
+            }
+            if compact != prior["frontier"] or json.loads(json.dumps(report["ranks"])) != prior["verifier"]:
+                raise ValueError("prefill writer capture changed the sealed projection-only result")
+            report["block2_writer"] = assess_coalescing_block2_writer(root=args.root,
+                                                                     certificate=report["block2_certificate"])
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:

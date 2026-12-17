@@ -4244,3 +4244,15 @@ logits differ, with exact repeat solo, accepted wire, and observer-off
 controls. This separates the packed projection correction from the
 remaining carried-state problem. The original endpoint passed
 streaming smoke and the research lease was released.
+
+The [Block 2 prefill writer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2-writer.json)
+preserves the packed projection-only intervention and its verifier
+receipt. For all eight native reads, the recurrent kernel output matches
+the stored state and the later read, and the stored convolution window
+matches its later read. The mixed prefill hidden activations already
+differ before Block 2's packed projections. The packed QKVZ and BA,
+then Triton query/key/value/gate/beta, differ on both ranks. Initial
+recurrent state and the repeated solo match. This locates the remaining
+state drift upstream of Block 2 prefill projection while excluding a
+store/read discrepancy for this witness. The original endpoint passed
+streaming smoke and the research lease was released.
