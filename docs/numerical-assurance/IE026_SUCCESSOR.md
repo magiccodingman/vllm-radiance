@@ -2484,3 +2484,15 @@ rows and rank-one branch match the reference. The guarded
 causal bracket applies that one rank-zero row in solo and
 mixed runs, preserving the prior attention correction and
 testing whether the MLP exit and downstream native state agree.
+
+The [native Block 9 writer gate/up application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block9-writer-shared-causal.json)
+restores bitwise parity at the shared expert, the Block 9
+MLP result and the writer exit across both ranks and both
+mixed orders. The Block 10 writer attention input now
+matches. Its packed QKV projection still differs at position
+45 on both ranks. Native lineage links those projected
+differences to the carried state instead of a cache slot
+selection error. The next checkpoint-backed comparison can
+test the Block 10 producer projection without inheriting the
+Block 9 operand discrepancy. The control endpoint and
+streaming checks passed. Strict mixed raw logits still differ.

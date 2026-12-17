@@ -254,6 +254,65 @@ def assess_block9_writer_mlp_frontier(root, control, predecessor):
     return report
 
 
+def assess_block9_writer_shared_application(root, control, predecessor):
+    """Authenticate the shared gate/up replay and follow the native Block 10 read."""
+    from hashlib import sha256
+
+    from assess_writer_projection_pair import boundary
+
+    report = assess_block9_writer_output_application(root, control, predecessor)
+    observer, frozen = (run / "panel-1/observer" for run in (root, predecessor))
+    layouts, _ = assessed_placements(observer)
+    prior, _ = assessed_placements(frozen)
+    prefix = observer / "writer-mlp9-rank0"
+    manifest = prefix.with_suffix(".manifest").read_bytes()
+    plan = json.loads(manifest)
+    raw = prefix.with_suffix(".raw").read_bytes()
+    if (sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text()
+            or len(raw) != 1024 or sha256(raw).hexdigest() != plan["canonical_sha256"]
+            or (plan["rank"], plan["positions"], plan["family"], plan["width"]) != (0, [45], "writer-mlp9", 512)):
+        raise ValueError("Block 9 writer shared reference failed authentication")
+    writer_sites = ("mlp9.gate-up.effective", "mlp9.down.input", "mlp9.down.output", "mlp9.shared",
+                    "mlp9.experts", "layer9.mlp_result", "writer.exit.09.block", "layer10.attention_input")
+    reader_sites = ("layer10.input", "layer10.attention_input", "gdn10.qkv", "gdn10.conv",
+                    "gdn10.recurrent", "gdn10.normalized", "gdn10.out_local", "gdn10.out_reduced",
+                    "layer10.mlp_input", "layer10.mlp_result", "exit.10.block")
+    solo_step, solo_slot, _ = layouts[0]
+    for rank, cases in report["ranks"].items():
+        solo_writer = {site: boundary(observer, rank, solo_step - 1, solo_slot, site) for site in writer_sites}
+        solo_reader = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in reader_sites}
+        for (step, slot, rows), (old_step, old_slot, old_rows), arm, case in zip(
+                layouts, prior, plan["arms"], cases, strict=True):
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("writer shared correction changed placement")
+            for site in ("gdn9.out_reduced", "layer9.mlp_input", "mlp9.router",
+                         "mlp9.gate-up.input", "mlp9.gate-up.output"):
+                if boundary(observer, rank, step - 1, slot, site) != boundary(frozen, rank, old_step - 1, old_slot, site):
+                    raise ValueError(f"writer shared correction changed frozen {site}")
+            receipt = observer / f"writer-mlp9-apply-rank-{rank}-step-{step-1:03}.json"
+            effective = boundary(observer, rank, step - 1, slot, "mlp9.gate-up.effective")
+            stock = boundary(observer, rank, step - 1, slot, "mlp9.gate-up.output")
+            if rank == 0:
+                if (read(receipt) != dict(rank=0, step=step - 1, reference_step=arm["step"], slot=slot,
+                                          positions=[45], peers_exact=True,
+                                          canonical_sha256=plan["canonical_sha256"])
+                        or effective != [stock[0], plan["canonical_sha256"]]):
+                    raise ValueError("writer shared correction differs from its certified payload")
+            elif receipt.exists() or effective != stock:
+                raise ValueError("writer shared correction reached the protected rank")
+            case["writer_shared_frontier"] = {
+                site: [44 + i for i, (a, b) in enumerate(zip(
+                    hashes, boundary(observer, rank, step - 1, slot, site), strict=True)) if a != b]
+                for site, hashes in solo_writer.items()
+            }
+            case["block10_reader_frontier"] = {
+                site: [46 + i for i, (a, b) in enumerate(zip(
+                    hashes, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site, hashes in solo_reader.items()
+            }
+    return report
+
+
 def grade_lineage(observer, rank, step, slot, layer, baselines, *, producer=False):
     writer_step = step - 1
     writer, reader = [
