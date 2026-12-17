@@ -2391,3 +2391,17 @@ difference despite an exact normalized GDN result. These are
 separate projection checks from the rank-zero recurrent
 difference. Strict mixed raw logits still differ. Observer-off
 and endpoint restoration passed, including streaming.
+
+The [Block 9 checkpoint-backed projection comparison](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn9-projections.json)
+repeats the Block 8 application and authenticates both GDN
+projections on each rank. At rank-zero QKVZ position 46, mixed
+matches the exact reference and solo differs by one BF16 word.
+At position 47, solo matches and mixed differs by two words.
+At rank-one position 47, both stock QKVZ arms differ from the
+reference. These results require a canonical test across both
+solo and mixed placements. The rank-one output projection also
+has independent mismatches at positions 46 and 49 on identical
+inputs. Rank-zero output differences at positions 47–49 have
+different inputs, so they must be reassessed after the upstream
+QKVZ intervention. Observer-off, control restoration and
+streaming checks passed.
