@@ -5472,3 +5472,17 @@ solo drain, restored streaming and a released lease before the
 mixed arm. Abort on a new driver failure before attempting another
 GPU launch. Keep the position-56 score diagnosis separate from the
 mitigation's long-term stability assessment.
+
+The owner-approved ROCm BLAS launch `ie026-a12-next-wire-rocblas-solo.DqzQtF6h`
+passed startup smoke and reported both requested environment variables.
+The first observer-off panel then failed its frozen wire comparison.
+Token IDs, text and logprobs changed for both prompts in all four
+placements, while finish reasons agreed. Draft acceptance counts also
+changed. The diagnostic-on wave and mixed arm were never launched.
+The saved off-host kernel stream did not show another GPU fault
+during the candidate run. This startup sample cannot establish a
+lower crash rate. It does show that using both switches together
+requires a new numerical baseline and cannot continue the existing
+position-56 replay as-is.
+
+[Stock smoke and frozen wire comparison](../../benchmarks/results/20261208-ie-026/a12-rocblas-stability-smoke.json)
