@@ -5538,3 +5538,13 @@ sampler without identifying the first differing decoder operation or
 separating arithmetic from inherited cache state.
 
 [Paired position-56 packet receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-stock-paired.json)
+
+The paired run restored HTTP health and one streaming finish event,
+and the lease was independently released. No SSH interruption or
+new GPU error was observed. Both next decoder stages were prepared
+with `--trace-next-wire-decoder`. The observer retains at most
+1,966,080 bytes per rank for the first focal row's residual, block
+and injection at all 40 exits. It leaves prior verifier packets
+outside that extra capture. The offline grader requires the paired
+wire, ownership and raw-score receipt to remain exact before
+reporting the first unequal exit. The staged manifests verified.

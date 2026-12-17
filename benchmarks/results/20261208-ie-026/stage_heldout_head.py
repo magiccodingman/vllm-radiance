@@ -3987,6 +3987,50 @@ curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests
   for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
     sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
   done''')
+elif sys.argv[3:] == ["--trace-next-wire-decoder"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "\n_NEXT_WIRE_PACKET = None\n", "\n_NEXT_WIRE_PACKET = None\n_NEXT_WIRE_EXITS = {}\n")
+    edit(path, '"_NEXT_WIRE_PACKET", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_PACKET", "_NEXT_WIRE_EXITS", "_SUCCESSOR_QKVZ_FRAME"')
+    anchor = "def drain_target_verifier(root, key):"
+    edit(path, anchor, '''def observe_next_wire_decoder(layer, residual, block, injection):
+    packet = _NEXT_WIRE_PACKET
+    if packet is None:
+        return
+    rows = packet["real_rows"]
+    start = packet["query_starts"][packet["next_wire_slot"]]
+    if (len(_NEXT_WIRE_EXITS) >= 40 or layer in _NEXT_WIRE_EXITS
+            or any(value is None or value.shape[0] != rows or value[0].numel() > 8192
+                   or value.element_size() != 2 for value in (residual, block, injection))):
+        raise ValueError("next-wire decoder tap exceeded its focal descriptor")
+    # 40 layers, up to three single rows of 8192 two-byte elements per layer.
+    _NEXT_WIRE_EXITS[layer] = tuple(value[start].detach().clone()
+                                    for value in (residual, block, injection))
+
+
+''' + anchor)
+    anchor = 'def drain_target_verifier(root, key):\n    if not _TARGET_VERIFIER_FRAMES:'
+    edit(path, anchor, '''def drain_target_verifier(root, key):
+    if (root / "target-next-wire-emission").is_file():
+        if set(_NEXT_WIRE_EXITS) != set(range(40)):
+            raise ValueError("next-wire decoder trace lost a block")
+        import torch
+
+        packet = _PACKET_RECORDS[-1]
+        rank = packet["rank"]
+        evidence = {str(layer): {
+            name: hashlib.sha256(value.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+            for name, value in zip(("residual", "block", "injection"), tensors, strict=True)
+        } for layer, tensors in _NEXT_WIRE_EXITS.items()}
+        with (root / f"next-wire-decoder-rank-{rank}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=packet["step"], layers=evidence), stream)
+    if not _TARGET_VERIFIER_FRAMES:''')
+    path = "target/qwen4-model.py"
+    anchor = "            from vllm.v1.worker.gpu.radiance_grouped_observer import captures_decoder_exit"
+    edit(path, anchor, '''            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_decoder
+
+            observe_next_wire_decoder(layer_idx, hidden_states, block_output, injection)
+''' + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-emission"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "\n_SUCCESSOR_PACKET = None\n", "\n_SUCCESSOR_PACKET = None\n_NEXT_WIRE_PACKET = None\n")

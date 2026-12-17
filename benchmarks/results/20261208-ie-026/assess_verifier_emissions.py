@@ -209,6 +209,38 @@ def compare_successor_wire(solo, mixed, *, next_wire=False, original_solo=None, 
     return result
 
 
+def compare_next_decoder(solo, mixed, original_solo, original_mixed, receipt):
+    result = compare_successor_wire(solo, mixed, next_wire=True,
+                                    original_solo=original_solo, original_mixed=original_mixed)
+    frozen = read(receipt)
+    for key in set(frozen) - {"solo", "mixed"}:
+        if result.get(key) != frozen[key]:
+            raise ValueError(f"decoder observation changed frozen paired result: {key}")
+    first = result["first_divergent_wire"]
+    if not first or first["position"] != 56:
+        raise ValueError("decoder trace requires the position-56 wire witness")
+    fields = ("residual", "block", "injection")
+    ranks = {}
+    for rank in (0, 1):
+        paths = (("solo", solo), ("mixed", mixed))
+        layers = {}
+        for arm, panel in paths:
+            frame = read(panel / "observer" / f"next-wire-decoder-rank-{rank}.json")
+            if (frame["rank"] != rank or frame["step"] != first["producers"][arm]["step"]
+                    or set(frame["layers"]) != {str(layer) for layer in range(40)}):
+                raise ValueError(f"incomplete decoder trace for {arm}, rank {rank}")
+            if any(set(row) != set(fields) for row in frame["layers"].values()):
+                raise ValueError(f"incomplete block tuple for {arm}, rank {rank}")
+            layers[arm] = frame["layers"]
+        differences = {
+            layer: [field for field in fields if layers["solo"][str(layer)][field] != layers["mixed"][str(layer)][field]]
+            for layer in range(40)
+        }
+        ranks[rank] = dict(first_unequal_exit=next((layer for layer, fields in differences.items() if fields), None),
+                           differences=differences)
+    return dict(solo=solo.parent.name, mixed=mixed.parent.name, frozen_wire_and_scores_exact=True, ranks=ranks)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
@@ -218,14 +250,21 @@ def main():
     parser.add_argument("--compare-mixed-panel", type=Path)
     parser.add_argument("--original-solo", type=Path)
     parser.add_argument("--original-mixed", type=Path)
+    parser.add_argument("--decoder-receipt", type=Path)
     args = parser.parse_args()
     if args.compare_mixed_panel:
         if args.prefix_arm or args.successor:
             parser.error("paired successor comparison selects both prefix arms automatically")
         if bool(args.original_solo) != bool(args.original_mixed):
             parser.error("provide both original panels for next packet comparison")
-        result = compare_successor_wire(args.panel, args.compare_mixed_panel, next_wire=bool(args.original_solo),
-                                        original_solo=args.original_solo, original_mixed=args.original_mixed)
+        if args.decoder_receipt:
+            if not args.original_solo:
+                parser.error("decoder comparison requires both original panels and the paired receipt")
+            result = compare_next_decoder(args.panel, args.compare_mixed_panel, args.original_solo,
+                                          args.original_mixed, args.decoder_receipt)
+        else:
+            result = compare_successor_wire(args.panel, args.compare_mixed_panel, next_wire=bool(args.original_solo),
+                                            original_solo=args.original_solo, original_mixed=args.original_mixed)
     else:
         result = assess(args.panel, prefix_arm=args.prefix_arm, successor=args.successor)
     print(json.dumps(result, indent=2))
