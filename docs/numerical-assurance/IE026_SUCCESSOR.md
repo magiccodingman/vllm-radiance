@@ -3310,3 +3310,16 @@ matching native packed-output receipts. Its writer correction is
 sealed alongside the reader plans. Rank 1 has no qualifying writer
 difference. Block 26 still differs at the exit, and raw-logit
 parity remains open.
+
+The Block 26 GDN replay (`ie026-a12-block26-gdn-causal.fxF6JzvI`)
+authenticates both readers and the rank-0 position-44 writer
+projection, including the native packed convolution row. Incoming
+history, recurrent state, packed QKV, convolution, recurrent
+output, and normalized output match the solo anchor on both
+ranks. Block 26 exits also match. The local output projection
+still differs at identical inputs and reduces to a position-47
+difference on both ranks. The first unequal block exit is now
+Block 27, with mixed raw logits still unequal. Both Block 26
+output plans were independently sealed in
+`block26-output-plan.T9GQ9sQj`; the output replay also observes
+Block 27 to check for remaining downstream differences.
