@@ -3567,3 +3567,19 @@ checkpoint-backed writer plans are in
 `block31-writer-plan.MGGuEa08`. The combined replay authenticates
 both and captures the updated writer outputs and Block 32 native
 state before any additional intervention.
+
+The Block 31 writer replay
+(`ie026-a12-block31-writer-causal.UD0Cblw0`) aligns its writer
+exit and the input to Block 32's writer on both ranks. The first
+unequal reader exit moves to Block 33, although Block 32 incoming
+history still differs on both ranks and recurrent state differs on
+rank 0. Regrading the now-equal rank-0 Block 31 writer output
+inputs found one stock BF16-word split at each of positions 44
+and 45. The remaining Block 32 writer packed differences are
+one and three words on rank 0 at 44 and 45, respectively, and
+two words on rank 1 at 44. All three plans are independently
+sealed in `block31-writer-output-plan.N11DWSYh` and
+`block32-rebased-writer-plan.7tfOhdta`. The combined replay
+retains full packet, input, stock output and peer checks. If
+the upstream output intervention changes a sealed downstream
+operand, the harness rejects the stale plan for recertification.
