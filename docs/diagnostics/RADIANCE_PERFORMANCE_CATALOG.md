@@ -2378,3 +2378,37 @@ engine boundaries under the same native timer, with no extra device
 waits. This crossover supplies no deployment setting change.
 
 [Native transport crossover receipt](../../benchmarks/results/20261208-ie-026/a12-stock-transport-crossover.json)
+
+### Pre-replay preparation split in shared-memory and peer-IPC sessions
+
+Three additional nonblocking stream events partition the historical
+preparation timer. They bracket request dispatch, input and state
+preparation, attention metadata and model inputs, and the final
+pre-graph tail. CPU timestamps share the same boundaries. The
+grader verifies that the four measured stream intervals reconcile
+to the preparation timer on each logged four-token round.
+
+The first SHM and peer-IPC waves matched prompt and output IDs,
+speculative counters, and draft rounds. In that pair the median replay
+fell from 26.50 to 22.35 ms. The stream interval from slot/state
+preparation through attention metadata and model inputs increased
+from 125.68 to 243.08 ms in total and from 9.31 to 20.56 ms at p95.
+The other preparation intervals account for about -8.87 ms combined.
+Decode measured 115.47 and 117.00 TPS. Both SHM waves matched the
+prior SHM archive's counters. The peer waves had different speculative
+counters from the prior peer archive, so they do not form exact
+across-run observer A/B comparisons.
+
+Elapsed host time in the larger interval was 1,189.97 and
+1,227.11 ms across logged rounds of the matched pair. The host
+and GPU intervals overlap; these measurements cannot be added.
+The stream timer may include idle time waiting on host submission.
+The interval includes attention metadata construction, input embedding
+preparation where enabled, and model input assembly. It does not
+identify which call or synchronization caused its tail.
+
+Reproduce from a staged historical transport crossover with
+`stage_a12_preparation_split.py`, then grade with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN`.
+
+[Preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-split.json)
