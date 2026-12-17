@@ -10,7 +10,10 @@ LATE_SITES = ((35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv"))
 BLOCK29_SITES = ((28, "qkvz"), (29, "qkvz"), (30, "qkvz")) + LATE_SITES
 
 
-def assess(baseline, live, sites=LATE_SITES):
+REPACKED_SITES = BLOCK29_SITES + ((32, "qkvz"), (33, "qkvz"))
+
+
+def assess(baseline, live, sites=LATE_SITES, *, repacked=False):
     if (live / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("resident gate or endpoint restoration failed")
     stream = json.loads((live / "restored-stream.json").read_text())
@@ -37,6 +40,8 @@ def assess(baseline, live, sites=LATE_SITES):
             for layer, kind in sites:
                 path = observer / f"dictionary-gdn{layer}-{kind}-apply-rank-{rank}-step-{step:03}.json"
                 old, actual = (json.loads((root / path).read_text()) for root in (baseline, live))
+                if repacked and actual.pop("shared_workspace") is not True:
+                    raise ValueError(f"projection did not use shared workspace at {path}")
                 if actual.pop("computed_from_live_operands") is not True or actual != old or not actual["peers_exact"]:
                     raise ValueError(f"live projection or placement receipt changed at {path}")
                 prefix = live / observer / f"block{layer}-{kind}-rank{rank}"
@@ -44,7 +49,8 @@ def assess(baseline, live, sites=LATE_SITES):
                 if hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text():
                     raise ValueError(f"projection operand manifest lost custody at {prefix}")
                 checks.append(dict(layer=layer, kind=kind,
-                                   input_sha256=json.loads(manifest)["input_sha256"], **actual))
+                                   input_sha256=json.loads(manifest)["input_sha256"],
+                                   shared_workspace=repacked, **actual))
     return dict(run=live.name, baseline=baseline.name, restored_stream=stream,
                 observer_off_exact=True, raw_logits_and_accepted_wire_exact=True,
                 computed_projection_receipts=checks)
@@ -120,11 +126,14 @@ if __name__ == "__main__":
     parser.add_argument("live", type=Path)
     parser.add_argument("--block29", action="store_true")
     parser.add_argument("--writer", action="store_true")
+    parser.add_argument("--repacked", action="store_true")
     parser.add_argument("--independent-history", type=Path)
     args = parser.parse_args()
     sites = BLOCK29_SITES if args.block29 or args.writer else LATE_SITES
-    report = assess(args.baseline, args.live, sites)
-    if args.writer:
+    if args.repacked:
+        sites = REPACKED_SITES
+    report = assess(args.baseline, args.live, sites, repacked=args.repacked)
+    if args.writer or args.repacked:
         report["computed_writer_receipts"] = assess_live_writer(args.baseline, args.live)
     if args.independent_history:
         report["independent_history_operator_comparison"] = compare_independent_history(

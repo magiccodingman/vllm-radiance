@@ -39,9 +39,12 @@ live_family_sites = {
     "--dictionary-computed-block29-family": ((28, "qkvz"), (29, "qkvz"), (30, "qkvz"),
                                              (35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv")),
 }
-computed_writer = sys.argv[3:] == ["--dictionary-computed-block29-writer"]
+repacked = len(sys.argv) == 5 and sys.argv[3] == "--dictionary-repacked-family"
+computed_writer = repacked or sys.argv[3:] == ["--dictionary-computed-block29-writer"]
 if computed_writer or (len(sys.argv) == 4 and sys.argv[3] in live_family_sites):
     sites = live_family_sites["--dictionary-computed-block29-family" if computed_writer else sys.argv[3]]
+    if repacked:
+        sites += ((32, "qkvz"), (33, "qkvz"))
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}',
          '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}\n_DICTIONARY_LATE_PREPARED = {}')
@@ -108,6 +111,67 @@ if computed_writer or (len(sys.argv) == 4 and sys.argv[3] in live_family_sites):
              'canonical_sha256=cell["canonical_sha256"], peers_exact=True,\n'
              '                       computed_from_live_operands=family == "writer-gdn29"), stream)\n'
              '    return result\n\n\ndef capture_dictionary_gdn_producer')
+    if repacked:
+        prefix = Path(sys.argv[4])
+        for name in ("bf16_experimental_backend.py", "bf16_certified_digit_pipeline.py"):
+            dest = new / "gate" / name
+            shutil.copy2(prefix / name, dest)
+            records.append(dest)
+            anchor = ' -v "$context/../gate/successor_gdn_staged_holdout.py:'
+            edit("target/launch.sh", anchor,
+                 f' -v "$context/../gate/{name}:/usr/local/lib/python3.14/dist-packages/{name}:ro" \\\n' + anchor)
+        edit(path, '_DICTIONARY_LATE_PREPARED = {}', """_DICTIONARY_LATE_PREPARED = {}
+
+
+def _dictionary_shared_projection(weight, focal, identity):
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+    width, inner = weight.shape
+    key = (weight.device, width, inner)
+    if key not in _DICTIONARY_LATE_PREPARED:
+        descriptor = Descriptor(CertifiedArithmetic.STAGED, width, inner,
+                                fallback_capacity=4 * width // 8)
+        if descriptor.workspace_bytes(4) > 64 * 1024**2:
+            raise ValueError("shared projection exceeds its workspace budget")
+        plan = PreparedProjection(descriptor, weight, 4)
+    else:
+        plan, previous = _DICTIONARY_LATE_PREPARED[key]
+        if previous != identity:
+            plan.repack_weights(weight)
+    _DICTIONARY_LATE_PREPARED[key] = plan, identity
+    return plan.run(focal.contiguous())
+""")
+        reader_start = """        from bf16_experimental_backend import PreparedProjection
+        from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+        if key not in _DICTIONARY_LATE_PREPARED:
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, input_width,
+                                    fallback_capacity=4 * width // 8)
+            if descriptor.workspace_bytes(4) > 64 * 1024**2:
+                raise ValueError("late projection exceeds its workspace budget")
+            _DICTIONARY_LATE_PREPARED[key] = PreparedProjection(descriptor, weight, 4)
+        focal = _DICTIONARY_LATE_PREPARED[key].run(inputs[start:stop].contiguous())"""
+        edit(path, reader_start,
+             '        focal = _dictionary_shared_projection(weight, inputs[start:stop], weight_key)')
+        writer_start = """        if key not in _DICTIONARY_LATE_PREPARED:
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, 2048,
+                                    fallback_capacity=4 * width // 8)
+            if descriptor.workspace_bytes(4) > 64 * 1024**2:
+                raise ValueError("live writer exceeds its workspace budget")
+            _DICTIONARY_LATE_PREPARED[key] = PreparedProjection(descriptor, weight, 4)
+        replacement = _DICTIONARY_LATE_PREPARED[key].run(inputs[start:stop].contiguous())[offsets]"""
+        edit(path, writer_start,
+             '        replacement = _dictionary_shared_projection(weight, inputs[start:stop], weight_key)[offsets]')
+        edit(path, """    if family == "writer-gdn29":
+        from bf16_experimental_backend import PreparedProjection
+        from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+        key = (29, "qkvz", rank)""",
+             """    if family == "writer-gdn29":
+        key = (29, "qkvz", rank)""")
+        edit(path, 'computed_from_live_operands=computed), stream)',
+             'computed_from_live_operands=computed, shared_workspace=computed), stream)')
 elif sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
     edit("gate/radiance_grouped_observer.py",
          '"gdn21.", "layer21.", "mlp21."))):',

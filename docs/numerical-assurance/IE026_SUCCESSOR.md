@@ -3974,3 +3974,24 @@ Graph capture and serving performance require a different lifetime
 strategy for packed weights.
 
 [Workspace correctness and matched timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-workspace.json)
+
+The shared-workspace variant passed the same resident panel with Block
+32 and 33 readers added. Across seven GDN QKVZ sites and two QSA QKV
+sites, all 72 live projection applications matched the authenticated
+reference without changing peer rows. The eight live Block 29 writer
+applications and native consumer receipts also matched. The grader
+confirmed exact hidden values, full target logits and accepted wire,
+identical observer-off positions, and successful restoration streaming
+and lease release. All 18 operator/rank pairs also have independently
+certified, distinct inputs from the earlier natural history.
+
+The eager candidate retains one exact plan per descriptor per rank,
+with 63.6 MiB of declared projection scratch across both widths versus
+309.1 MiB for nine independent plans. These figures exclude output
+buffers and other serving allocations. Weight-specific packed data is
+regenerated as execution moves between layers. The guarded panel
+still relies on sealed admission and other frozen corrections. It
+supplies integration correctness evidence and leaves graph behavior
+and matched serving performance open.
+
+[Shared-workspace resident receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-repacked-family.json)
