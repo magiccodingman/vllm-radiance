@@ -37,9 +37,12 @@ runner = (old / "run.sh").read_text().replace(old.name, new.name)
 anchor = 'for repeat in 0 1 2; do'
 if runner.count(anchor) != 1:
     raise ValueError("historical request loop changed")
-runner = runner.replace(anchor, '''for repeat in 0 1 2 3; do
-    if [[ "$repeat" == 2 ]]; then touch "$dir/control/trace-next"; fi
-    if [[ "$repeat" == 3 ]]; then rm "$dir/control/trace-next"; fi''')
+runner = runner.replace(anchor, '''for repeat in 0 1 2 3 4 5; do
+    case "$repeat" in
+      2) printf '%s\\n' sync >"$dir/control/trace-next" ;;
+      4) printf '%s\\n' trace >"$dir/control/trace-next" ;;
+      3|5) rm "$dir/control/trace-next" ;;
+    esac''')
 anchor = '--salt "tp2-fp8-QWbPNJWt-$mark"'
 if runner.count(anchor) != 1:
     raise ValueError("historical prompt salt changed")

@@ -2272,3 +2272,39 @@ Kernel interval unions are descriptive and do not identify a critical
 path.
 
 [Finalized worker captures and per-wave timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-worker-closure.json)
+
+### Steady-state synchronization control
+
+Both speed regimes reproduced with the same historical image and
+verified compiler volumes. The eighth eligible target round was measured
+with ordinary execution, current-stream synchronization immediately before
+and after target replay, and the same synchronization with selected-region
+tracing. Each treatment had an untraced request immediately before and after
+it. Both workers left rank-specific completion receipts for the selected
+round. The graph-launch event span includes the intervention.
+
+| Session | Ordinary selected replay | Synchronization only | Synchronization and tracing |
+| --- | ---: | ---: | ---: |
+| Slow | 26.22–26.38 ms | 37.78 ms | 66.93 ms |
+| Fast | 15.57–15.64 ms | 35.00 ms | 38.27 ms |
+
+The slow synchronization-only request differed in speculative counters
+from its brackets and moved just beyond the predeclared 5% request
+tolerance. The other three treatments met request-level admission. The
+fast synchronization-only result alone demonstrates that the barrier
+can add substantially to the observed target span even when full-request
+TPS and counters match. The slow traced graph had 59.34 and 29.46 ms
+device spans on the two ranks, with 31.35 and 15.51 ms of RCCL kernel
+interval union. The fast traced graph had about 14.93 ms device span
+on both ranks. These are observations of the intervention. They leave
+the cause of the ordinary slow regime open.
+
+A faithful follow-up must avoid synchronous waits around target launch.
+The next method to evaluate is an asynchronous selected-region window
+with worker initialization outside the measured request and graph
+correlation validated against the native per-round timer. Passive
+collection still requires checking both local replay fidelity and
+request-level counters. Reproduction uses the matched serving grader
+with `--factorial-round 8`.
+
+[Selected-round factorial receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-sync-factorial.json)

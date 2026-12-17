@@ -74,11 +74,11 @@ def collect_targets(directory):
     return graphs
 
 
-def graph_timings(directory):
+def graph_timings(directory, *, expected_groups=4, selected_round=1):
     path = directory / "server.log"
     blob = path.read_bytes()
     log = blob.decode()
-    groups = decode_groups(log, expected_groups=4)
+    groups = decode_groups(log, expected_groups=expected_groups)
     trailing = groups[-1][-1]["index"] + 1
     extras = [match[0] for pattern in (SPLIT, GRAPH, GRAPH_HOST)
               for match in pattern.finditer(log) if int(match[1]) == trailing]
@@ -90,10 +90,13 @@ def graph_timings(directory):
     apply_graph_splits(log, groups)
     apply_host_splits(log, groups)
     phases = ("target", "sample_and_draft", *GRAPH_PHASES, *HOST_PHASES)
+    if any(len(group) < max(selected_round, 2) for group in groups):
+        raise ValueError("missing selected decode round")
     return dict(server_log_sha256=hashlib.sha256(blob).hexdigest(),
                 trailing_worker_only_records=extras,
                 waves=[dict(iterations=len(group), first_decode_replay_ms=group[0]["replay_ms"],
                             first_decode_iteration=group[0]["index"],
+                            selected_round=group[selected_round - 1],
                             later_decode_replay_median_ms=median(row["replay_ms"] for row in group[1:]), **{
                     phase: median(row[f"{phase}_ms"] for row in group) for phase in phases
                 }) for group in groups])
@@ -168,8 +171,56 @@ def assess(root):
                 max_relative_decode_shift=MAX_RELATIVE_DECODE_SHIFT)
 
 
+
+def assess_factorial(root, selected_round):
+    fields = ("prompt_ids", "output_ids", "counters", "draft_rounds")
+    arms = {}
+    for lane in ("a1", "a2"):
+        directory = root / lane
+        wave_timing = graph_timings(directory, expected_groups=6, selected_round=selected_round)
+        rows = {}
+        for repeat in range(1, 6):
+            row = load_wave(directory / f"2048-c1-r{repeat}.json")
+            row["server_phases"] = server_phases(directory, repeat)
+            row["draft_rounds"] = row["server_phases"]["draft_rounds"]
+            row["graph_timing_ms"] = wave_timing["waves"][repeat]
+            rows[repeat] = row
+        treatments = {}
+        for repeat, name in ((2, "sync"), (4, "trace")):
+            control = (repeat - 1, repeat + 1)
+            matches = {key: all(rows[index][key] == rows[repeat][key] for index in control)
+                       for key in fields}
+            shift = rows[repeat]["decode_tps"] / median(rows[index]["decode_tps"] for index in control) - 1
+            marker_paths = sorted((directory / "control").glob(f"{name}-complete-device-*"))
+            marked = [path.read_text().split() for path in marker_paths]
+            if ({path.name for path in marker_paths} != {f"{name}-complete-device-{rank}" for rank in (0, 1)}
+                    or {int(record[1]) for record in marked} != {selected_round}
+                    or len({record[0] for record in marked}) != 2):
+                raise ValueError(f"incomplete selected-round controls for {lane}/{name}")
+            treatment = rows[repeat]["graph_timing_ms"]["selected_round"]
+            controls = [rows[index]["graph_timing_ms"]["selected_round"] for index in control]
+            treatments[name] = dict(
+                repeat=repeat, exact_bracket=matches, relative_decode_shift=shift,
+                request_admitted=all(matches.values()) and abs(shift) <= MAX_RELATIVE_DECODE_SHIFT,
+                replay_ms=treatment["replay_ms"], control_replay_ms=[row["replay_ms"] for row in controls],
+                delta_from_control_replay_ms=treatment["replay_ms"] - median(row["replay_ms"] for row in controls),
+            )
+        graphs = collect_targets(directory)
+        if {g["marker"] for g in graphs} != {f"a12-target-device-{rank}-m4-c1" for rank in (0, 1)} or len(graphs) != 2:
+            raise ValueError(f"missing selected-round graph trace on {lane}")
+        code, oom = (directory / "container-exit.txt").read_text().split()
+        arms[lane] = dict(waves=rows, treatments=treatments, graphs=graphs,
+                          server_log_sha256=wave_timing["server_log_sha256"],
+                          trailing_worker_only_records=wave_timing["trailing_worker_only_records"],
+                          container_exit_code=int(code), container_oom_killed=oom == "true")
+    return dict(run=root.name, selected_round=selected_round, arms=arms,
+                max_relative_decode_shift=MAX_RELATIVE_DECODE_SHIFT)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--factorial-round", type=int)
     args = parser.parse_args()
-    print(json.dumps(assess(args.root), indent=2))
+    result = assess_factorial(args.root, args.factorial_round) if args.factorial_round else assess(args.root)
+    print(json.dumps(result, indent=2))
