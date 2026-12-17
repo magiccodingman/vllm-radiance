@@ -4871,3 +4871,13 @@ words on ranks 0 and 1 in both mixed placements. The projection return
 also differs. The checkpoint reference certified 65,536 outputs per
 rank. The next panel applies Block 31 and observes Blocks 32 and 33.
 Original endpoint recovery and lease release passed before launch.
+
+The [QSA Block 31 correction and tail GDN capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa31-apply.json)
+passed 256 guarded projection checks. The layer-bound QSA return
+matches and the decoder census is exact through Block 31. Block 32
+receives identical normalized operands but differs before reduction by
+9 and 18 BF16 words on ranks 0 and 1. The independent checkpoint
+reference certified 65,536 outputs per rank. Block 33 still receives
+unequal inputs. The next guarded panel applies Block 32 and captures
+Blocks 33 and 34. Original endpoint health, streaming, and lease release
+passed before launch.
