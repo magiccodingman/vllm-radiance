@@ -3071,3 +3071,16 @@ still differs at position 48. Hashes across all decoder exits
 place the next reader block difference at Block 21 for both
 mixed placements. The full logits still differ. Accepted wire,
 observer-off, endpoint, stream, and independent lease checks passed.
+
+Block 21 capture (`ie026-a12-block21-frontier.rpE22hsj`) preserved
+the frozen raw logits, accepted wire, observer-off output, and
+Block 20/21 exits. Identical reader projection inputs produce
+stock QKVZ differences at position 49 on rank 0 and 47–49 on
+rank 1. Both reader references were sealed. On the writer, the
+projection input already differs at 44 on both ranks. At 45
+the inputs match and the rank-1 projection independently differs,
+so that row was sealed for replay. Native lineage ties the reader
+state to the accepted writer and authenticates the captured stock
+writer output as the actual convolution operand. Correcting the
+independent discrepancies and tracing the input at writer position
+44 remain open. Endpoint, stream, and independent lease checks passed.

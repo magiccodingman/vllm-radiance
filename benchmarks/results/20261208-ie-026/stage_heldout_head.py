@@ -979,8 +979,26 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                 edit(path, '"writer-qsa19": (4608, "qkv")}[family]',
                      '"writer-qsa19": (4608, "qkv"), "writer-qsa19-out": (2048, "out")}[family]')
                 lineage20 = lineage18[:-1] + ', ".layers.20.linear_attn")'
+                lineage21 = lineage20[:-1] + ', ".layers.21.linear_attn")'
                 edit(path, f"and layer.prefix.endswith({lineage18})):",
-                     f"and layer.prefix.endswith({lineage20})):")
+                     f"and layer.prefix.endswith({lineage21})):")
+                edit(path, '"attn_hc20.", "mlp_hc20.", "mlp20."))):',
+                     '"attn_hc20.", "mlp_hc20.", "mlp20.", "gdn21.", "layer21.", "mlp21."))):')
+                edit(path, '"writer-qsa19", "writer-qsa19-out")\n    if writer:',
+                     '"writer-qsa19", "writer-qsa19-out", "writer-gdn21")\n    if writer:')
+                edit(path, '"writer-gdn17-out", "gdn20"):\n        shapes',
+                     '"writer-gdn17-out", "gdn20", "gdn21", "writer-gdn21"):\n        shapes')
+                edit(path, '_DICTIONARY_GDN20_STREAMED = {}',
+                     '_DICTIONARY_GDN20_STREAMED = {}\n_DICTIONARY_GDN21_STREAMED = {}\n_DICTIONARY_GDN21_WRITERS = set()')
+                anchor = '        registry, limit = _DICTIONARY_GDN20_STREAMED, 4'
+                edit(path, anchor, anchor + '\n    if family == "gdn21":\n'
+                     '        registry, limit = _DICTIONARY_GDN21_STREAMED, 4')
+                anchor = '            writer_frames, writer_limit = _DICTIONARY_QSA19_WRITERS, 8'
+                edit(path, anchor, anchor + '\n        if family == "writer-gdn21":\n'
+                     '            writer_frames, writer_limit = _DICTIONARY_GDN21_WRITERS, 4')
+                edit(path, '"gdn18", "gdn20") else 56 * 1024',
+                     '"gdn18", "gdn20", "gdn21") else 56 * 1024')
+                edit(path, '_WRITER_FRONTIER_SITES = {', '_WRITER_FRONTIER_SITES = {\n    "gdn21.qkvz_input", "gdn21.qkvz_raw",')
                 edit(path, 'site.startswith("exit.")) or site.startswith(("successor.layer0.",',
                      'site.startswith("exit.")) or site in ("exit.19.residual", "exit.19.injection")'
                      ' or site.startswith(("successor.layer0.",')
@@ -988,7 +1006,19 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                 source = (new / path).read_text()
                 if source.count(lineage18) != 4:
                     raise ValueError("Block 20 state lineage anchors changed")
-                edit(path, source, source.replace(lineage18, lineage20))
+                edit(path, source, source.replace(lineage18, lineage21))
+                anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(21, hidden_states, projected_states_qkvz)'
+                edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    capture_dictionary_mlp6, observe_target_layer,
+                )
+
+                observe_target_layer("gdn21.qkvz_input", hidden_states)
+                observe_target_layer("gdn21.qkvz_raw", projected_states_qkvz)
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn21")
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn21")
+""" + anchor)
                 path = "target/linear.py"
                 anchor = '                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-qsa19-out")'
                 edit(path, anchor, anchor + """
