@@ -355,6 +355,34 @@ def assess_coalescing_block2_writer(root, certificate):
     return result
 
 
+def assess_block2_writer_frontier(root, writer, baseline):
+    if json.loads(json.dumps(writer)) != baseline["writer"]:
+        raise ValueError("decoder frontier changed the frozen Block 2 prefill writer or operands")
+    observer = root / "panel-1/observer"
+    phases = (
+        "layer0.mlp_input", "layer0.mlp_result", "layer1.before_ple", "layer1.after_ple",
+        "layer1.attention_input", "layer1.attention_result", "layer1.mlp_input", "layer1.mlp_result",
+    )
+    optional = {"layer1.attention_input", "layer1.attention_result", "layer1.mlp_input"}
+    result = {}
+    for rank, cases in writer.items():
+        records = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        arm = {}
+        for phase in phases:
+            cells = [cell for cell in records if cell.get("phase") == f"frontier.{phase}" and cell["query_rows"] == 32]
+            if not cells and phase in optional:
+                continue
+            if [cell["next_step"] for cell in cells] != [case["step"] for case in cases]:
+                if phase in optional:
+                    continue
+                raise ValueError(f"incomplete authenticated writer frontier at {phase}")
+            solo = cells[0]["fingerprints"]
+            arm[phase] = [dict(step=cell["next_step"], fingerprints=cell["fingerprints"],
+                               exact=cell["fingerprints"] == solo) for cell in cells]
+        result[rank] = arm
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -377,7 +405,10 @@ if __name__ == "__main__":
     parser.add_argument("--block2-reference-plan", type=Path)
     parser.add_argument("--block2-candidate-baseline", type=Path)
     parser.add_argument("--block2-writer-baseline", type=Path)
+    parser.add_argument("--block2-writer-frontier", type=Path)
     args = parser.parse_args()
+    if args.block2_writer_frontier and not args.block2_writer_baseline:
+        parser.error("writer frontier grading requires a frozen writer and projection-only baseline")
     if args.block2_writer_baseline and not args.block2_candidate_baseline:
         parser.error("Block 2 writer tracing requires the frozen projection-only intervention")
     if args.block2_candidate_baseline and not args.block2_checkpoint:
@@ -445,6 +476,9 @@ if __name__ == "__main__":
                 raise ValueError("prefill writer capture changed the sealed projection-only result")
             report["block2_writer"] = assess_coalescing_block2_writer(root=args.root,
                                                                      certificate=report["block2_certificate"])
+        if args.block2_writer_frontier:
+            report["block2_writer_frontier"] = assess_block2_writer_frontier(
+                args.root, report["block2_writer"], read(args.block2_writer_frontier))
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:

@@ -4256,3 +4256,14 @@ recurrent state and the repeated solo match. This locates the remaining
 state drift upstream of Block 2 prefill projection while excluding a
 store/read discrepancy for this witness. The original endpoint passed
 streaming smoke and the research lease was released.
+
+The [upstream prefill frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2-writer-frontier.json)
+reproduces the frozen Block 2 writer. Across both ranks and all four
+placements, Block 0 MLP input and output and Block 1 pre/post-PLE
+hidden activations match. The first unequal captured boundary is
+the Block 1 MLP result in both mixed placements, with an exact
+repeat solo. Three intermediate taps were gated by the existing
+verifier observer and yielded no prefill records. The measured
+interval is therefore post-PLE through the MLP result, and does not
+yet distinguish attention, HyperConnection, or MLP arithmetic.
+The endpoint passed streaming smoke and the lease was released.

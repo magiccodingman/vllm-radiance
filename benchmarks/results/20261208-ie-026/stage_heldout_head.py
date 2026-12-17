@@ -2211,6 +2211,32 @@ def _drain_gdn2_prefill_writes(root):
             observe_gdn2_prefill_write(self, conv_state, ssm_state, last_recurrent_state,
                                        prefill_state_indices, attn_metadata.prefill_query_start_loc)
             if self.use_replayssm""")
+elif sys.argv[3:] == ["--coalescing-block-two-writer-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    block2 = phase.startswith("layer2.") and layer.prefix.endswith(".layers.2.linear_attn")',
+         '    focal_only = (phase.startswith("layer2.") and layer.prefix.endswith(".layers.2.linear_attn"))\n'
+         '    focal_only = focal_only or phase.startswith("frontier.")')
+    edit(path, 'or (not block2 and not phase.startswith("layer0.")', 'or (not focal_only and not phase.startswith("layer0.")')
+    edit(path, "    if block2:\n        boundaries = starts.tolist()", "    if focal_only:\n        boundaries = starts.tolist()")
+    path = "target/qwen4-model.py"
+    for phase, marker, tensor in (
+        ("layer0.mlp_input", "successor.layer0.mlp.input", "block_input"),
+        ("layer1.before_ple", "ple1.before", "hidden_states"),
+        ("layer1.after_ple", "ple1.after", "hidden_states"),
+        ("layer1.attention_input", "layer1.attention_input", "block_input"),
+        ("layer1.attention_result", "layer1.attention_result", "attn_out"),
+        ("layer1.mlp_input", "layer1.mlp_input", "block_input"),
+    ):
+        anchor = f'observe_target_layer("{marker}", {tensor})'
+        line, = [line for line in (new / path).read_text().splitlines() if line.strip() == anchor]
+        indent = line[:len(line) - len(line.lstrip())]
+        edit(path, line, line + "\n" + indent +
+             f'observe_prefill_decoder_boundary(self.linear_attn, "frontier.{phase}", hidden={tensor})')
+    anchor = "        return hidden_states, mlp_out, injection"
+    edit(path, anchor, """        if self.layer_idx in (0, 1):
+            observe_prefill_decoder_boundary(self.linear_attn, f"frontier.layer{self.layer_idx}.mlp_result",
+                                             hidden=mlp_out)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()
