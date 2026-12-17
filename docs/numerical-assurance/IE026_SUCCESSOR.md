@@ -4481,3 +4481,14 @@ rank-local capture authenticates the live projection weight against the
 checkpoint and can distinguish local arithmetic from reduction drift.
 The operation trace completed and the original endpoint passed health
 and streaming checks before the new lease.
+
+The [QSA rank-local certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-qsa3-out-certificate.json)
+authenticated the loaded BF16 checkpoint shards and exact focal
+inputs across all four placements. The stock projection differed
+from solo before TP reduction by 19 words on rank 0 and 15 on rank 1
+in each mixed placement. The independent checkpoint-backed integer
+reference certified all 65,536 words per rank. The sealed intervention
+reuses the prepared projection family on the QSA descriptor with the
+existing CPU equality and peer guards. The capture exited successfully,
+restored the original health and streaming endpoints, and released
+the lease.

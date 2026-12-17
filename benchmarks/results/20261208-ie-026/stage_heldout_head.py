@@ -2659,6 +2659,48 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-out-apply":
+    prefix = "prefill-qsa3"
+    plan = Path(sys.argv[4])
+    manifest = (plan / f"{prefix}-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized QSA prefill manifest")
+    cells = json.loads(manifest)
+    payloads = {f"{prefix}-reference.manifest": manifest,
+                f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("QSA prefill reference payload failed authentication")
+        payloads[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        file.write_bytes(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = '"prefill-gdn4-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
+         ", ".join(map(json.dumps, payloads)) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    begin = source.index("def apply_gdn0_prefill_reference(")
+    end = source.index("\n\ndef ", begin)
+    original = source[begin:end]
+    edit(path, original, original.replace("*, block=0):", "*, block=0, family='gdn'):")
+         .replace("prefill-gdn{block}-", "prefill-{family}{block}-"))
+    edit("target/linear.py", """            observe_early_prefill_residual("frontier.qsa3.out-local",
+                                           normalized=input_parallel, local=output_parallel)""",
+         """            observe_early_prefill_residual("frontier.qsa3.out-local",
+                                           normalized=input_parallel, local=output_parallel)
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
+
+            layers = [module for name, module in get_forward_context().no_compile_layers.items()
+                      if name.endswith(".layers.4.linear_attn")]
+            if len(layers) == 1:
+                output_parallel = apply_gdn0_prefill_reference(
+                    layers[0], input_parallel, self.weight, output_parallel, block=3, family="qsa",
+                )""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
