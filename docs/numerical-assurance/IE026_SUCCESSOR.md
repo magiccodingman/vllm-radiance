@@ -4682,3 +4682,15 @@ by 22 and 14 words on ranks 0 and 1 in both mixed placements. Independent
 checkpoint arithmetic certified 65,536 outputs per rank. The next
 panel applies Block 14 and captures QSA Block 15 with the same controls.
 Endpoint health, streaming, and lease release passed before launch.
+
+The [Block 14 correction and QSA 15 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn14-apply.json)
+passed 120 guarded projection checks and matched the decoder census
+through Block 14. Block 15 input, packed QKV, normalized output-projection
+input, and reduced projection output all match. Its stock rank-local
+output differs by 25 and 45 BF16 words in both mixed placements before
+reduction, and the independent reference certified 65,536 words per
+rank. Because the measured reduced output is already exact, the local
+difference alone does not establish the cause of the Block 15 decoder
+mismatch. The next sealed run applies the local correction and captures
+the downstream attention and MLP boundaries to distinguish those
+mechanisms. Endpoint and lease checks passed before launch.

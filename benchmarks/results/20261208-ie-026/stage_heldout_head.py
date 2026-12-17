@@ -2948,10 +2948,12 @@ elif sys.argv[3:] == ["--coalescing-prefill-qsa3-block4-refresh"]:
 """, "")
 elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply",
                                            "--coalescing-prefill-combined-qsa7-apply",
-                                           "--coalescing-prefill-combined-qsa11-apply"):
+                                           "--coalescing-prefill-combined-qsa11-apply",
+                                           "--coalescing-prefill-combined-qsa15-apply"):
     block = {"--coalescing-prefill-qsa3-out-apply": 3,
              "--coalescing-prefill-combined-qsa7-apply": 7,
-             "--coalescing-prefill-combined-qsa11-apply": 11}[sys.argv[3]]
+             "--coalescing-prefill-combined-qsa11-apply": 11,
+             "--coalescing-prefill-combined-qsa15-apply": 15}[sys.argv[3]]
     prefix = f"prefill-qsa{block}"
     plan = Path(sys.argv[4])
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2970,7 +2972,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
         file.write_bytes(content)
         file.chmod(0o600)
         records.append(file)
-    prior_block = {3: 4, 7: 6, 11: 10}[block]
+    prior_block = {3: 4, 7: 6, 11: 10, 15: 14}[block]
     end = f'"prefill-gdn{prior_block}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
          ", ".join(map(json.dumps, payloads)) + '}:')
@@ -2982,7 +2984,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
         original = source[begin:end]
         edit(path, original, original.replace("*, block=0):", "*, block=0, family='gdn'):")
              .replace("prefill-gdn{block}-", "prefill-{family}{block}-"))
-    phase = f"frontier.layer{block}.out_projection" if block == 11 else f"frontier.qsa{block}.out-local"
+    phase = f"frontier.layer{block}.out_projection" if block in (11, 15) else f"frontier.qsa{block}.out-local"
     anchor = f"""            observe_early_prefill_residual("{phase}",
                                            normalized=input_parallel, local=output_parallel)"""
     edit("target/linear.py", anchor, anchor + f"""
@@ -3021,6 +3023,35 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
             anchor = f'            observe_target_layer("layer12.{phase}", {tensor})'
             edit("target/qwen4-model.py", anchor, anchor + f'\n            observe_prefill_decoder_boundary('
                  f'self.linear_attn, "frontier.layer12.{phase}", hidden={tensor})')
+    if block == 15:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, 'and not phase.startswith(("frontier.layer14.", "frontier.layer15."))',
+             'and not phase.startswith(("frontier.layer15.", "frontier.layer16."))')
+        edit(path, '".layers.13.linear_attn", ".layers.14.linear_attn")):',
+             '".layers.13.linear_attn", ".layers.14.linear_attn", ".layers.16.linear_attn")):')
+        path = "target/linear.py"
+        anchor = '            observe_target_layer("gdn16.out_local", output_parallel)'
+        edit(path, anchor, anchor + """
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_prefill_decoder_boundary,
+                retain_prefill_projection_weight,
+            )
+
+            layer = get_forward_context().no_compile_layers.get(self.prefix.removesuffix(".out_proj"))
+            if layer is not None:
+                retain_prefill_projection_weight(self.weight, block=16)
+                observe_prefill_decoder_boundary(layer, "frontier.layer16.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+""")
+        for phase, tensor in (("attention_result", "attn_out"), ("mlp_input", "block_input"), ("mlp_result", "mlp_out")):
+            anchor = f'            observe_target_layer("layer15.{phase}", {tensor})'
+            edit("target/qwen4-model.py", anchor, anchor + f'\n            observe_early_prefill_residual('
+                 f'"frontier.layer15.{phase}", value={tensor})')
+        anchor = '            observe_target_layer("layer15.attention_result", attn_out)'
+        edit("target/qwen4-model.py", anchor,
+             "            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual\n\n"
+             + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
