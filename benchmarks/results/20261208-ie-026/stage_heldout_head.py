@@ -7231,7 +7231,7 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
                 down_and_injection = apply_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight,
                                                          down_and_injection, reference="attn-hc1", row=2)
                 observe_target_layer("attn_hc1.down_effective", down_and_injection)""")
-elif sys.argv[3:] == ["--dictionary-attn-hc1-capture"]:
+elif sys.argv[3:] in (["--dictionary-attn-hc1-capture"], ["--coalescing-attn-hc1-capture"]):
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_target_verifier("
     edit(path, anchor, """_DICTIONARY_ATTN_HC1_FRAMES = {}
@@ -7275,6 +7275,15 @@ def capture_dictionary_attn_hc1(kind, inputs, weight, output):
             {f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in ("down", "up")},
         )
 """)
+    if sys.argv[3] == "--coalescing-attn-hc1-capture":
+        edit(path, '    if (root / "dictionary-placement.manifest").is_file():\n'
+                   '        _drain_successor_projection_frames(\n'
+                   '            root, "heldout-attn-hc1", _DICTIONARY_ATTN_HC1_FRAMES,\n'
+                   '            {f"{kind}-{step:03}" for step in _DICTIONARY_PLACEMENTS for kind in ("down", "up")},',
+             '    if (root / "target-heldout-event").is_file():\n'
+             '        _drain_successor_projection_frames(\n'
+             '            root, "heldout-attn-hc1", _DICTIONARY_ATTN_HC1_FRAMES,\n'
+             '            {f"{kind}-{step:03}" for step in (3, 6, 12, 21) for kind in ("down", "up")},')
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1."))',
          'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1."))')
     path = "target/hyperconnection.py"

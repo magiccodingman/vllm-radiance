@@ -8,6 +8,7 @@ import numpy as np
 from safetensors import safe_open
 import torch
 
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS
 from assess_heldout_dictionary_gdn_candidate import fingerprint
 from assess_heldout_dictionary_hc import differences, write_private
 from assess_heldout_dictionary_ple_candidate import assess as assess_ple, assessed_placements
@@ -23,14 +24,14 @@ def count_regions(left, right, kind):
     return dict(gate=np.count_nonzero(left != right, axis=1).tolist())
 
 
-def assess(root, stock, gdn, hc, ple, frontier, predecessor, checkpoint, *, plan=None):
-    upstream = assess_ple(root, stock, gdn, hc, ple, frontier)
+def assess(root, stock, gdn, hc, ple, frontier, predecessor, checkpoint, *, plan=None, coalescing=False):
+    upstream = assess_ple(root, stock, gdn, hc, ple, frontier, coalescing=coalescing)
     frozen = read(predecessor)
-    for arm in ("ranks", "block_one", "sealed_placements"):
+    for arm in ("ranks", "block_one") if coalescing else ("ranks", "block_one", "sealed_placements"):
         if json.loads(json.dumps(upstream[arm])) != frozen[arm]:
             raise ValueError(f"attention HC instrumentation changed the sealed {arm}")
     observer = root / "panel-1/observer"
-    placements, _ = assessed_placements(observer)
+    placements = COALESCING_PLACEMENTS if coalescing else assessed_placements(observer)[0]
     packed, components = load_weight(checkpoint, layer=1, branch="attn")
     index = read(checkpoint / "model.safetensors.index.json")["weight_map"]
     name = "model.language_model.layers.1.attn_hyper_connection.input_mix_weight_up.weight"
@@ -104,7 +105,7 @@ def assess(root, stock, gdn, hc, ple, frontier, predecessor, checkpoint, *, plan
             write_private(plan / f"attn-hc1-rank-{rank}.raw", raw)
         write_private(plan / "attn-hc1-reference.json", json.dumps(plan_cells, sort_keys=True).encode())
     return dict(ranks=results, checkpoint_components=components,
-                sealed_placements=upstream["sealed_placements"], restored_stream=upstream["restored_stream"],
+                sealed_placements=upstream.get("sealed_placements"), restored_stream=upstream["restored_stream"],
                 observer_off_positions_exact=upstream["observer_off_positions_exact"])
 
 
@@ -113,7 +114,11 @@ if __name__ == "__main__":
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor", "checkpoint"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing witness; pass - for hc")
     args = parser.parse_args()
+    if args.coalescing and (args.hc != Path("-") or args.plan):
+        parser.error("coalescing uses the two-rank GDN control and review-only HC certification")
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
-                            args.frontier, args.predecessor, args.checkpoint, plan=args.plan), indent=2))
+                            args.frontier, args.predecessor, args.checkpoint, plan=args.plan, coalescing=args.coalescing), indent=2))

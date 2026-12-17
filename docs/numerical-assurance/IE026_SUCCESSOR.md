@@ -4090,3 +4090,15 @@ unequal, while the accepted wire and speculative counts still match.
 The repeated solo remains exact. This directs the next trace between the
 PLE return and the GDN input. The original endpoint passed streaming
 smoke and the research lease was released.
+
+The [attention HyperConnection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-attn-hc1.json)
+reproduced the PLE causal result and authenticated identical packed-down
+inputs and checkpoint weights in all placements. At position 35, one
+low-rank BF16 word differs in each mixed placement on both ranks.
+Stock solo matches the independent down-projection reference for all
+1,088 measured words per rank. The injection and padding words remain
+exact, and the up-projection already receives a different operand at
+position 35. This supports testing the existing low-rank-only repair
+on the independent isolated word. The up-projection requires a new
+matched-input comparison after the down projection is corrected.
+The endpoint passed streaming smoke and the lease was released.
