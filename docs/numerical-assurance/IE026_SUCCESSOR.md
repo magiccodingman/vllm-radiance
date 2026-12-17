@@ -3471,3 +3471,15 @@ at position 47 under identical inputs, while the observed TP
 reduction is exact. The first unequal exit is now Block 30 on
 both mixed placements, and full raw logits still differ.
 Accepted wire and observer-off output remain exact.
+
+The Block 30 operand capture (`ie026-a12-block30-operands.pFf4JLhK`)
+leaves all predecessor exits, raw logits, accepted wire and
+observer-off responses unchanged. Both reader projections have
+identical inputs and split at position 47 (three BF16 words on
+rank 0 and one on rank 1). Native writer stock differs under
+identical input at rank 0 positions 44–45 (two and three words)
+and at rank 1 position 44 (one word). Mixed convolution history
+differs on both ranks; recurrent state differs on rank 0 only.
+Both reader and writer plans are independently sealed in
+`block30-reader-plan.Jv7Fy4Kz` and
+`block30-writer-plan.SjAGRqEk` for a combined replay.

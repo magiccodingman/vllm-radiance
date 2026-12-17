@@ -70,7 +70,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-three-output", "--dictionary-block-twenty-six-hc",
         "--dictionary-block-twenty-six-reader", "--dictionary-block-twenty-six-output",
         "--dictionary-block-twenty-seven-reader", "--dictionary-block-twenty-seven-output",
-        "--dictionary-block-twenty-eight-reader", "--dictionary-block-twenty-nine-reader"):
+        "--dictionary-block-twenty-eight-reader", "--dictionary-block-twenty-nine-reader",
+        "--dictionary-block-thirty-reader"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -82,6 +83,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-seven-output": (27, "out", 2048),
         "--dictionary-block-twenty-eight-reader": (28, "qkvz", 6144),
         "--dictionary-block-twenty-nine-reader": (29, "qkvz", 6144),
+        "--dictionary-block-thirty-reader": (30, "qkvz", 6144),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -109,6 +111,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             26: '"block26-hc-down-rank1.seal",',
             28: '"block27-out-rank1.seal",',
             29: '"block28-qkvz-rank1.seal",',
+            30: '"block29-qkvz-rank1.seal",',
         }.get(layer),
         "qkv": '"block22-qkvz-rank1.seal",' if layer == 23 else '"block26-out-rank1.seal",',
         "out": {
@@ -175,6 +178,14 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
 
             qkv = apply_dictionary_gdn5_qkvz(
                 hidden_states, self.qkv_proj.weight, qkv, layer=27, kind="qkv")
+""" + anchor)
+    elif layer == 30:
+        edit("gate/radiance_grouped_observer.py", '(29, "qkvz")):', '(29, "qkvz"), (30, "qkvz")):')
+        anchor = '                from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn30'
+        edit("target/qwen_gdn_linear_attn.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                projected_states_qkvz = apply_dictionary_gdn5_qkvz(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=30)
 """ + anchor)
     elif layer == 29:
         edit("gate/radiance_grouped_observer.py", '(28, "qkvz")):', '(28, "qkvz"), (29, "qkvz")):')
@@ -669,6 +680,88 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-operands"]:
 
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"layer29.", "gdn29."))):', '"layer29.", "gdn29.", "layer30.", "gdn30."))):')
+    edit(path, '    return _RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file()',
+         """    return bool(directory and (
+        (_RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file())
+        or ((Path(directory) / "target-heldout-event").is_file()
+            and _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None)
+    ))""")
+    anchor = '                capture_gdn_operands(30, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                for family in ("gdn30", "writer-gdn30"):
+                    capture_dictionary_mlp6(
+                        "qkvz", hidden_states, self.in_proj_qkvz.weight,
+                        projected_states_qkvz, family=family)
+""".rstrip())
+    anchor = '            observe_target_layer("gdn30.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            if self.bias is None:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn30")
+""".rstrip())
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-writer":
+    plan = Path(sys.argv[4])
+    names = []
+    for rank, positions in ((0, [44, 45]), (1, [44])):
+        prefix = f"writer-gdn30-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        cell = json.loads(manifest)
+        if (len(manifest) > 4096 or len(raw) != len(positions) * 6144 * 2 or cell["rank"] != rank
+                or cell["family"] != "writer-gdn30" or cell["positions"] != positions
+                or cell["width"] != 6144 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+            raise ValueError("Block 30 writer plan failed scope or payload validation")
+        for suffix, data in (("manifest", manifest), ("raw", raw),
+                             ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            target = new / "observer/panel-1" / f"{prefix}.{suffix}"
+            with target.open("xb") as stream:
+                stream.write(data)
+            target.chmod(0o600)
+            records.append(target)
+            names.append(target.name)
+    anchor = '"block30-qkvz-rank1.seal",'
+    edit("gate/run_resident_panels.py", anchor,
+         anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"writer-gdn29": (6144, "qkvz")}[family]',
+         '"writer-gdn29": (6144, "qkvz"), "writer-gdn30": (6144, "qkvz")}[family]')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = '                projected_states_qkvz = apply_dictionary_gdn5_qkvz(\n'
+    marker = anchor + '                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=30)'
+    edit(path, marker, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+                projected_states_qkvz = apply_dictionary_writer_gdn5(
+                    hidden_states, projected_states_qkvz, family="writer-gdn30")
+""" + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN30_STREAMED = {}',
+         '_DICTIONARY_GDN30_STREAMED = {}\n_DICTIONARY_GDN30_STREAMED = {}\n_DICTIONARY_GDN30_WRITERS = set()')
+    edit(path, '"writer-gdn26", "writer-qsa27", "writer-gdn28", "writer-qsa27-out", "writer-gdn30")\n    if writer:',
+         '"writer-gdn26", "writer-qsa27", "writer-gdn28", "writer-qsa27-out", "writer-gdn30", "writer-gdn30")\n    if writer:')
+    edit(path, '"gdn30", "writer-gdn30"):\n        shapes',
+         '"gdn30", "writer-gdn30", "gdn30", "writer-gdn30"):\n        shapes')
+    edit(path, '        registry, limit = _DICTIONARY_GDN30_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_GDN30_STREAMED, 8\n'
+         '    if family == "gdn30":\n        registry, limit = _DICTIONARY_GDN30_STREAMED, 8')
+    edit(path, '"gdn28", "gdn30") else 56 * 1024',
+         '"gdn28", "gdn30", "gdn30") else 56 * 1024')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN30_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN30_WRITERS, 4\n'
+         '        if family == "writer-gdn30":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN30_WRITERS, 4')
+    for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
+        source = (new / path).read_text()
+        anchor = ', ".layers.28.linear_attn", ".layers.30.linear_attn")'
+        if source.count(anchor) != count:
+            raise ValueError(f"unexpected Block 28 lineage anchors in {path}")
+        edit(path, source, source.replace(anchor, anchor[:-1] + ', ".layers.30.linear_attn")'))
+
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"layer30.", "gdn30."))):', '"layer30.", "gdn30.", "layer30.", "gdn30."))):')
     edit(path, '    return _RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file()',
          """    return bool(directory and (
         (_RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file())
