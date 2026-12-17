@@ -2692,3 +2692,26 @@ experimental image, on one admitted discrete GPU at a time.
 
 [Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_geometry.py)
 · [Exact output hashes and matched operation timings](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-geometry-screen.json)
+
+### Live exact GDN and QSA workspace reuse
+
+The isolated paired-block screen used the live certified projector
+on the independent 32-row focal operands. It held one workspace
+per GPU while alternating the Block 0 GDN and Block 3 QSA weights.
+All 74 projections matched the independent checkpoint references.
+Both operations fit in 13,386,500 declared bytes per GPU. No extra
+full-range repairs were needed in these cases.
+
+Warm median GPU intervals were 169–173 µs for repeated GDN weights,
+177–196 µs for GDN with a weight repack and 159–165 µs for QSA with
+a repack, across the two GPUs. First use took about 1.53–1.61 s and
+includes initialization and compilation. The screen measures the
+focal projection and repack, without the serving observer's
+authentication, peer output copy or tensor-parallel reduction.
+The stock geometry screen used different process launches and
+smaller operation envelopes, so the timings do not establish a
+matched whole-serving slowdown or a fresh-versus-reused allocation
+speedup. The exact path remains a bounded research route.
+
+[Workspace reuse source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_reuse.py)
+· [Numerical and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-reuse-screen.json)

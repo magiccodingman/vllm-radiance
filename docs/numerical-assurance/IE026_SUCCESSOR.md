@@ -5178,3 +5178,14 @@ separates the observed geometry-dependent stock behavior from peer
 content under the tested shapes. Fixed-M padding is ruled out as an
 exact repair for these cases. The arithmetic route remains the
 certified reference.
+
+The [isolated projection reuse screen](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-reuse-screen.json)
+reused a single live exact workspace per rank across the independent
+prefill Block 0 GDN and Block 3 QSA weight descriptors. All 74 projections
+matched their authenticated references, including the alternating
+weight sequence on both GPUs. This validates weight replacement
+and exact output under the measured eager isolated conditions.
+Warm median projection intervals were 159–196 µs across the
+same-weight and repacked cases. The tested path uses approximately
+12.77 MiB of declared workspace per GPU. It does not establish
+production cost or full-score parity on the independent prompt.
