@@ -4034,3 +4034,15 @@ solo through every measured boundary. This reproduces the earlier C#
 dictionary failure signature on an independent history. A matched
 native-state and pre-projection capture is required to distinguish
 GDN state or intermediate drift from output-projection rounding here.
+
+The [native GDN and checkpoint-backed projection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn-out.json)
+reproduced that frontier. Native convolution and recurrent reads, packed
+projections, and normalized output-projection operands matched across
+all four placements. The independent CPU reference certified 8,192 BF16
+output words per rank. For each mixed placement, the rank-local stock
+projection differs from solo in four words on rank 0 and one on rank 1
+before the reduction. The reduced GDN return differs at positions 33
+and 35. The earlier dictionary repair only intervened on rank 0, so its
+scope cannot be assumed sufficient for this history. Both ranks require
+the independent reference when testing the causal effect here. The
+original endpoint passed streaming smoke and the lease was released.

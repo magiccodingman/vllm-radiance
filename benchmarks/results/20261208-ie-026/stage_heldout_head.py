@@ -7765,7 +7765,8 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
 
                 output_parallel = apply_dictionary_gdn_out(input_parallel, self.weight, output_parallel)
                 observe_target_layer("gdn0.out_effective_local", output_parallel)""")
-elif sys.argv[3:] in (["--stock-coalescing-trace"], ["--stock-coalescing-frontier"]):
+elif sys.argv[3:] in (["--stock-coalescing-trace"], ["--stock-coalescing-frontier"],
+                      ["--stock-coalescing-gdn-out"]):
     path = "gate/radiance_grouped_observer.py"
     edit(path, "slots = {1: (0, 4), 7: (0, 8), 11: (1, 8), 15: (0, 4)}",
          "slots = {3: (0, 4), 6: (1, 8), 12: (0, 8), 21: (0, 4)}")
@@ -7775,7 +7776,10 @@ elif sys.argv[3:] in (["--stock-coalescing-trace"], ["--stock-coalescing-frontie
     edit("gate/run_resident_panels.py", '*(["--holdout-peer-pair"] if holdout else [])],',
          '*(["--holdout-peer-pair", "--holdout-tasks", "csharp-checked", "csharp-coalesce"]'
          ' if holdout else [])],')
-    if sys.argv[3] == "--stock-coalescing-frontier":
+    if sys.argv[3] == "--stock-coalescing-gdn-out":
+        edit(path, '{"out-001", "out-007", "out-011", "out-015"}',
+             '{"out-003", "out-006", "out-012", "out-021"}')
+    elif sys.argv[3] == "--stock-coalescing-frontier":
         edit(path, 'slot is not None and site.endswith(".block") and site.startswith("exit.")',
              'slot is not None and ((site.endswith(".block") and site.startswith("exit."))'
              ' or site.startswith("successor.layer0."))')

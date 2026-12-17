@@ -8,24 +8,24 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_heldout_dictionary_gdn import PLACEMENTS, assess as assess_gdn
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS, PLACEMENTS, assess as assess_gdn
 from assess_heldout_qsa7 import capture, certified_tiles
 from assess_successor_stock_holdout import read
 from assess_verifier_successor_qsa3_reference import out_weight
 from replay_qsa3_qkv import digest
 
 
-def assess(root, stock, predecessor, frontier, gdn, checkpoint, *, plan=None):
-    report = assess_gdn(root, stock, predecessor, frontier)
-    historic = read(gdn)["block_zero_gdn"]
-    if json.loads(json.dumps(report["block_zero_gdn"])) != historic:
+def assess(root, stock, predecessor, frontier, gdn, checkpoint, *, plan=None, coalescing=False):
+    report = assess_gdn(root, stock, predecessor, frontier, coalescing=coalescing)
+    historic = read(gdn)["block_zero_gdn"] if gdn is not None else None
+    if historic is not None and json.loads(json.dumps(report["block_zero_gdn"])) != historic:
         raise ValueError("operand capture changed the frozen GDN boundaries or native reads")
     observer = root / "panel-1/observer"
     for rank, cases in report["block_zero_gdn"].items():
         weight = out_weight(checkpoint, rank, layer=0, projection="linear_attn.out_proj")
         weight_sha = digest(weight)
         frames = [capture(observer, rank, *layout, weight_sha, family="gdn0", kind="out")
-                  for layout in PLACEMENTS]
+                  for layout in (COALESCING_PLACEMENTS if coalescing else PLACEMENTS)]
         reference = frames[0][1]
         inputs = reference["input"].view(torch.uint16).numpy()
         exact_parts = list(certified_tiles(inputs, weight.view(torch.uint16).numpy()))
@@ -73,6 +73,13 @@ if __name__ == "__main__":
     for name in ("root", "stock", "predecessor", "frontier", "gdn", "checkpoint"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing controls; pass - for gdn when tracing state and operands together")
     args = parser.parse_args()
+    if args.coalescing and args.plan:
+        parser.error("the historical causal plan is specific to the dictionary witness")
+    if args.gdn == Path("-") and not args.coalescing:
+        parser.error("the dictionary witness requires its frozen GDN reference")
     torch.set_num_threads(1)
-    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier, args.gdn, args.checkpoint, plan=args.plan), indent=2))
+    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier, None if args.gdn == Path("-") else args.gdn,
+                            args.checkpoint, plan=args.plan, coalescing=args.coalescing), indent=2))

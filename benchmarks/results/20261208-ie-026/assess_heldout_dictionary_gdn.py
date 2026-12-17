@@ -6,6 +6,7 @@ from pathlib import Path
 
 from assess_successor_stock_holdout import opening, read, trace
 
+COALESCING_PLACEMENTS = ((3, 0, 4), (6, 1, 8), (12, 0, 8), (21, 0, 4))
 PLACEMENTS = ((1, 0, 4), (7, 0, 8), (11, 1, 8), (15, 0, 4))
 SITES = ("qkvz_raw", "ba_raw", "qkv", "a", "b", "conv", "recurrent", "z",
          "norm_input", "normalized", "projection_out")
@@ -51,21 +52,22 @@ def inspect_case(observer, rank, step, slot, rows):
     return dict(step=step, slot=slot, rows=rows, opening=opening(packet, slot), sites=results, state=state)
 
 
-def assess(root, stock, predecessor, frontier):
-    report = trace(root, stock, dictionary=True, frontier=predecessor)
-    reference = read(frontier)["focused_dictionary_trace"]
-    if json.loads(json.dumps(report["focused_dictionary_trace"])) != reference:
+def assess(root, stock, predecessor, frontier, *, coalescing=False):
+    report = trace(root, stock, dictionary=not coalescing, coalescing=coalescing, frontier=predecessor)
+    key = "focused_coalescing_trace" if coalescing else "focused_dictionary_trace"
+    reference = read(frontier)[key]
+    if json.loads(json.dumps(report[key])) != reference:
         raise ValueError("GDN probe changed the established block-zero frontier")
     observer = root / "panel-1/observer"
     for rank in (0, 1):
-        cases = [inspect_case(observer, rank, *layout) for layout in PLACEMENTS]
+        cases = [inspect_case(observer, rank, *layout) for layout in (COALESCING_PLACEMENTS if coalescing else PLACEMENTS)]
         solo = cases[0]
         for other in cases[1:]:
             if (other["opening"] != solo["opening"] or other["sites"].keys() != solo["sites"].keys()
                     or (other["state"] is None) != (solo["state"] is None)):
                 raise ValueError("GDN coverage differs across the matched placements")
             other["changed_positions"] = {
-                site: [46 + i for i, (a, b) in enumerate(zip(values, other["sites"][site], strict=True)) if a != b]
+                site: [solo["opening"]["positions"][i] for i, (a, b) in enumerate(zip(values, other["sites"][site], strict=True)) if a != b]
                 for site, values in solo["sites"].items()
             }
             if solo["state"] is not None:
@@ -81,5 +83,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "predecessor", "frontier"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--coalescing", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier), indent=2))
+    print(json.dumps(assess(args.root, args.stock, args.predecessor, args.frontier,
+                            coalescing=args.coalescing), indent=2))
