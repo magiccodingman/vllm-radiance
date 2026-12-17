@@ -9,6 +9,20 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def match_wire_emission(rows, query_positions, emitted):
+    """Match every emitted token to the corresponding accepted-prefix row."""
+    count = len(emitted)
+    if not 0 < count <= len(query_positions):
+        raise ValueError("emission count falls outside verifier query")
+    expected = list(zip(query_positions[:count], emitted, strict=True))
+    wire = [(row["query_position"], row["token_id"]) for row in rows]
+    matches = [query_positions[:count] for offset in range(len(wire) - count + 1)
+               if wire[offset:offset + count] == expected]
+    if len(matches) > 1:
+        raise ValueError("wire emission appears more than once at the same positions")
+    return matches
+
+
 def assess(panel, *, prefix_arm=None, successor=False):
     if successor and prefix_arm is None:
         raise ValueError("successor attribution requires the sealed prefix arm")
@@ -47,13 +61,7 @@ def assess(panel, *, prefix_arm=None, successor=False):
         placements = {}
         for wave in candidates:
             rows = wire[wave]["transaction-retry"]
-            ordinal = [
-                [row["query_position"] for row in rows[i:i + len(emitted)]]
-                for i in range(len(rows) - len(emitted) + 1)
-                if [row["token_id"] for row in rows[i:i + len(emitted)]] == emitted
-                and rows[i]["query_position"] in positions
-            ]
-            placements[wave] = ordinal
+            placements[wave] = match_wire_emission(rows, positions, emitted)
         geometry = (rank, checkpoint, len(packet["owners"]), slot)
         if is_successor:
             successors[rank] = placements
@@ -91,14 +99,61 @@ def assess(panel, *, prefix_arm=None, successor=False):
     }, "frames": frames}
 
 
+def compare_successor_wire(solo, mixed):
+    """Identify the first divergent wire position and its verified producer."""
+    by_arm = {}
+    for name, panel, wave in (("solo", solo, "solo_before"), ("mixed", mixed, "paired_first")):
+        captures = assess(panel, prefix_arm=name, successor=True)
+        if not all(captures["same_scheduled_input_by_checkpoint"].values()):
+            raise ValueError("scheduled focal inputs differ within the packet bracket")
+        by_rank = {0: {}, 1: {}}
+        for frame in captures["frames"]:
+            placements = frame["emission_candidates"].get(wave, ())
+            if not placements:
+                continue
+            positions, = placements
+            per_rank = by_rank[frame["rank"]]
+            for position in positions:
+                if position in per_rank:
+                    raise ValueError("more than one packet claims a wire position")
+                per_rank[position] = {key: frame[key] for key in ("step", "query_positions", "score_hashes")}
+        if by_rank[0] != by_rank[1]:
+            raise ValueError("TP ranks disagree on wire producers or raw scores")
+        by_arm[name] = (read(panel / "on-positions.json")[wave]["transaction-retry"], by_rank[0])
+    (a, producers_a), (b, producers_b) = by_arm.values()
+    positions = [row["query_position"] for row in a]
+    if (not positions or positions != [row["query_position"] for row in b]
+            or positions != list(range(positions[0], positions[0] + len(positions)))):
+        raise ValueError("paired wire positions do not cover the same contiguous interval")
+    fields = ("token_id", "token_logprobs", "top_logprobs")
+    compared = []
+    for before, after in zip(a, b, strict=True):
+        position = before["query_position"]
+        producers = dict(solo=producers_a.get(position), mixed=producers_b.get(position))
+        compared.append(dict(position=position, differences=[key for key in fields if before[key] != after[key]],
+                             producers=producers))
+    first_difference = next((i for i, row in enumerate(compared) if row["differences"]), len(compared))
+    return dict(solo=solo.parent.name, mixed=mixed.parent.name,
+                exact_prefix=[row["position"] for row in compared[:first_difference]],
+                first_divergent_wire=compared[first_difference] if first_difference < len(compared) else None,
+                compared=compared)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
     parser.add_argument("--prefix-arm", choices=("solo", "mixed"),
                         help="validate an explicitly bounded resident prefix instead of the full matrix")
     parser.add_argument("--successor", action="store_true")
+    parser.add_argument("--compare-mixed-panel", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.panel, prefix_arm=args.prefix_arm, successor=args.successor), indent=2))
+    if args.compare_mixed_panel:
+        if args.prefix_arm or args.successor:
+            parser.error("paired successor comparison selects both prefix arms automatically")
+        result = compare_successor_wire(args.panel, args.compare_mixed_panel)
+    else:
+        result = assess(args.panel, prefix_arm=args.prefix_arm, successor=args.successor)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

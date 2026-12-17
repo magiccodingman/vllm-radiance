@@ -5333,3 +5333,32 @@ distribution measurements on one focal prediction. They do not
 establish sampled parity or semantic quality on other prompts.
 
 [Downstream score effects](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-effects.json)
+
+### First unsupported wire position after the certified successor packet
+
+The stricter verifier-emission grader now requires every emitted token
+fingerprint and absolute position to match the accepted query prefix in
+order. Matching tokens later in the same verifier packet, a skipped wire
+position, or a repeated occurrence cannot establish ownership. The CPU
+gate covers those negative cases. Regrading the retained sealed and
+live vocabulary interventions independently produced the same boundary.
+
+The transaction-retry wire matches at positions 48–55. On both ranks the
+corrected successor executes query rows 53–56 but emits only positions
+53–55. Its raw scores and emitted prefix agree across the diagnostic
+arms. The first wire difference is at position 56 and includes the token
+ID as well as both score fields. The saved captures contain no verified
+producer for that emission. Position 56 is in the previous packet's
+query span, which does not make that packet its output producer.
+
+The analogous Qwen3.8 sampler comparison already found exact native/API
+scores on equal raw inputs, with later checked rows differing before
+sampling. That evidence supports extending the Qwen4 producer trace
+before changing sampling. It does not establish the mechanism for Qwen4
+position 56. The next trace must preserve the existing corrected
+53–55 emission and capture the subsequent packet using the accepted seed
+at 55, actual device query position, native raw scores and emitted score
+rows. Keep the existing separate ordinary-stock and diagnostic controls.
+
+- [Sealed and live wire attribution](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-next-wire-frontier.json)
+- [Qwen3.8 sampler comparison](../../benchmarks/results/20261208-ie-026/qwen38-holdout-sampler-boundary.json)
