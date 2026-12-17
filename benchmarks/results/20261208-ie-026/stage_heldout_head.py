@@ -2676,6 +2676,32 @@ elif sys.argv[3:] == ["--coalescing-prefill-family-rejection-receipt"]:
                                for i, j in torch.nonzero(difference).tolist()[:32]
                            ]), stream)
 """ + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-family-full-range":
+    native = Path(sys.argv[4])
+    mount = ' -v "$context/../gate/successor_gdn_staged_holdout.py:'
+    for name in ("bf16_full_range_oracle.py", "bf16_integer_decode.py", "bf16_integer_tiles.py",
+                 "invariant_bf16_screen.py"):
+        destination = new / "gate" / name
+        shutil.copy2(native / name, destination)
+        records.append(destination)
+        edit("target/launch.sh", mount,
+             f' -v "$context/../gate/{name}:/usr/local/lib/python3.14/dist-packages/{name}:ro" '
+             + chr(92) + "\n" + mount)
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, """    result = plan.run(inputs.contiguous())
+    end.record()
+    return result, start, end, plan.workspace_bytes, created""", """    from bf16_full_range_oracle import repair_rejected_cells
+
+    contiguous = inputs.contiguous()
+    result = plan.run(contiguous)
+    # Bound the eager research fallback independently of the staged queue.
+    repaired = repair_rejected_cells(contiguous, weight, result, capacity=128)
+    end.record()
+    return result, start, end, plan.workspace_bytes, created, repaired""")
+    edit(path, "calculated, begin, done, workspace, created = compute_prefill_gdn_output",
+         "calculated, begin, done, workspace, created, repaired = compute_prefill_gdn_output")
+    edit(path, "created_workspace=created, gpu_ms=begin.elapsed_time(done)",
+         "created_workspace=created, full_range_repaired_cells=repaired, gpu_ms=begin.elapsed_time(done)")
 elif sys.argv[3:] == ["--coalescing-prefill-family-extended"]:
     anchor = """        descriptor = Descriptor(CertifiedArithmetic.STAGED, 2048, 2048,
                                 fallback_capacity=32 * 2048 // 8)"""
