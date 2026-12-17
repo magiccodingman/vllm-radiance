@@ -374,6 +374,74 @@ def grade_block12_hc(root, control, stock, predecessor, checkpoint):
     return report
 
 
+def grade_block13_output(root, control, stock, predecessor, checkpoint):
+    """Verify both output references and trace their downstream consumers."""
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from assess_writer_projection_pair import boundary
+
+    report = grade_block10_qkvz(root, control, stock, predecessor, checkpoint, layer=13)
+    observer = root / "panel-1/observer"
+    layouts, _ = assessed_placements(observer)
+    solo_step, solo_slot, _ = layouts[0]
+    writer_prefix = observer / "writer-gdn13-out-rank0"
+    writer = read(writer_prefix.with_suffix(".manifest"))
+    writer_raw = writer_prefix.with_suffix(".raw").read_bytes()
+    stride = 2048 * 2
+    if (writer["positions"] != [44, 45] or len(writer_raw) != stride * 2
+            or hashlib.sha256(writer_raw).hexdigest() != writer["canonical_sha256"]):
+        raise ValueError("Block 13 writer output payload failed authentication")
+    writer_expected = [hashlib.sha256(writer_raw[i:i + stride]).hexdigest()
+                       for i in range(0, len(writer_raw), stride)]
+    reader_sites = (
+        "gdn13.out_effective", "gdn13.out_reduced", "mlp_hc13.norm", "mlp_hc13.down_packed",
+        "mlp_hc13.silu", "mlp_hc13.up", "layer13.mlp_input", "mlp13.router", "mlp13.gate-up.input",
+        "mlp13.gate-up.output", "mlp13.down.input", "mlp13.down.output", "mlp13.shared",
+        "mlp13.experts", "layer13.mlp_result", "exit.13.block", "layer14.attention_input",
+        "gdn14.qkv", "gdn14.conv", "gdn14.recurrent", "exit.14.block",
+    )
+    writer_sites = ("gdn13.out_effective", "gdn13.out_reduced", "writer.exit.13.block",
+                    "layer14.attention_input", "writer.exit.14.block")
+    for rank, cases in report["ranks"].items():
+        prefix = observer / f"block13-out-rank{rank}"
+        reader = read(prefix.with_suffix(".manifest"))
+        raw = prefix.with_suffix(".raw").read_bytes()
+        if len(raw) != stride * 4 or hashlib.sha256(raw).hexdigest() != reader["canonical_sha256"]:
+            raise ValueError("Block 13 reader output payload failed authentication")
+        expected = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in reader_sites}
+        writer_solo = {site: boundary(observer, rank, solo_step-1, solo_slot, site) for site in writer_sites}
+        for (step, slot, rows), arm, case in zip(layouts, writer["arms"], cases, strict=True):
+            effective = boundary(observer, rank, step-1, slot, "gdn13.out_effective")
+            writer_receipt = observer / f"writer-gdn13-out-apply-rank-{rank}-step-{step-1:03}.json"
+            if rank == 0:
+                if (read(writer_receipt) != dict(rank=0, step=step-1, slot=slot, positions=[44, 45],
+                                                peers_exact=True, reference_step=arm["step"],
+                                                canonical_sha256=writer["canonical_sha256"])
+                        or effective != writer_expected):
+                    raise ValueError("Block 13 writer output did not match the certified rows")
+            elif writer_receipt.exists() or effective != boundary(observer, rank, step-1, slot, "gdn13.out_local"):
+                raise ValueError("Block 13 writer correction reached the protected rank")
+            receipt = read(observer / f"dictionary-gdn13-out-apply-rank-{rank}-step-{step:03}.json")
+            if (receipt != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                                canonical_sha256=reader["canonical_sha256"], stock_sha256=receipt["stock_sha256"])
+                    or dict(slot=slot, rows=rows, stock_sha256=receipt["stock_sha256"]) not in reader["arms"]
+                    or fingerprint(observer, rank, step, slot, "gdn13.out_effective") != expected):
+                raise ValueError("Block 13 reader output did not match the certified rows")
+            case["block13_output_certified"] = True
+            case["block13_output_frontier"] = {
+                site: [46+i for i,(a,b) in enumerate(zip(
+                    hashes, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site, hashes in solo.items()
+            }
+            case["block13_writer_frontier"] = {
+                site: [44+i for i,(a,b) in enumerate(zip(
+                    hashes, boundary(observer, rank, step-1, slot, site), strict=True)) if a != b]
+                for site, hashes in writer_solo.items()
+            }
+    return report
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)

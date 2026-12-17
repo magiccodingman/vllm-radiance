@@ -2613,3 +2613,15 @@ Block 13 exit at 48. The measured Block 14 exit differences
 now begin at position 47. The next output experiment can use
 matched operands and keep the prior state correction in place.
 The control endpoint and streaming recovered after the run.
+
+The [Block 13 native output application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block13-output-causal.json)
+restores exact reduced attention, the MLP path and the reader
+exit in both mixed orders. The writer exit also matches.
+The first remaining reader exit difference is Block 14 at
+position 47. Block 14 starts with matching attention inputs.
+Rank one first shows a position-47 Z difference in the GDN
+projection, while the observed convolution and recurrence
+match. Both projection families need checkpoint-backed
+comparison at the updated trajectory. Strict mixed raw
+logits remain unequal. Control endpoint, streaming and lease
+checks passed.
