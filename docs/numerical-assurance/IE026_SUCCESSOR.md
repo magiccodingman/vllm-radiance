@@ -3097,3 +3097,16 @@ The Block 21 exit and raw-logit comparisons remain unequal.
 The remaining writer position-44 input is the upstream
 discriminator. The accepted wire, observer-off controls, prior
 reader exits, endpoint, stream, and independent lease check passed.
+
+The Block 21 upstream writer trace
+(`ie026-a12-block21-writer-frontier.Y9kDnaLo`) preserved
+the frozen raw logits, accepted wire, observer-off output, and
+reader block exits. The Block 19 writer exit triple matches solo.
+At Block 20 the writer's QKVZ projection inputs match on both
+ranks. Its stock QKVZ first differs on rank 1 at positions 44
+and 45. Rank-1 convolution and recurrent output differ at 44,
+and the reduced attention preserves that difference through
+the Block 20 writer exit into Block 21. This identifies the
+Block 20 writer projection as the next independent checkpoint
+comparison before retesting Block 21 native state. Endpoint
+and stream restoration and independent lease release passed.
