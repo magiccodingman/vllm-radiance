@@ -4819,3 +4819,13 @@ rank-local projection has 31 and 21 unequal BF16 words on ranks
 words per rank. The next guarded run tests the sealed correction
 and captures Blocks 28 and 29. Endpoint health, streaming, and
 lease release passed before launch.
+
+The [QSA Block 27 correction and downstream capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa27-apply.json)
+passed 224 guarded projection checks. The decoder census is exact
+through Block 27 in both mixed placements. Block 28 now sees identical
+normalized projection operands. Stock rank-local output differs by
+25 and 24 BF16 words on ranks 0 and 1, respectively. The independent
+checkpoint oracle certified 65,536 words per rank. Block 29 still
+receives unequal inputs. The next guarded panel applies Block 28 and
+captures Blocks 29 and 30. Endpoint health, streaming, and lease
+release passed before launch.
