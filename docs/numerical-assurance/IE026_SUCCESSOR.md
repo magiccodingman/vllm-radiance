@@ -4974,3 +4974,34 @@ per rank when warm and 1.31–1.32 s on first invocation, with a declared
 weight authentication step and do not represent serving throughput.
 This closes the exact prefill score and wire gates on the frozen witness.
 Qualification across independent schedules and model families remains open.
+
+### December 17 upstream check and independent qualification order
+
+The restored control image `d08e2271326f` reports
+`0.34.1rc1.dev0+g937ab3837` and `rocm101`. Its vLLM label matches
+the Qwen4 merge. The repository distribution's stack manifest has a
+different vLLM pin. Public vLLM main was
+`3a01b2953960a2860ce4d746db27506aa3677c38` at review.
+[Qwen4 vLLM merge](https://github.com/vllm-project/vllm/pull/71659)
+· [Transformers merge at e5f7ee364564d7ab48ae13507bbbb7bd4326fbda](https://github.com/huggingface/transformers/pull/51678)
+· [Qwen reference at a2d8b7b6ebc9500b13725877f2cefacae5e72e25](https://github.com/QwenLM/Qwen4/tree/a2d8b7b6ebc9500b13725877f2cefacae5e72e25)
+
+| Upstream evidence | Applicability to IE-026-A12 |
+|---|---|
+| [vLLM #73680](https://github.com/vllm-project/vllm/pull/73680), open at `3495d75be9d44c3c799646e9cccf82dfd7aaea5e` | Sparse MLA and top-k determinism work. The new prefill result exposes rank-local BF16 projection differences with identical inputs, independently of gather. Revisit stable top-k separately if the next QSA witness diverges at selection. |
+| [vLLM #48613](https://github.com/vllm-project/vllm/issues/48613) and [GLM-5.3 DFlash2 #70168](https://github.com/vllm-project/vllm/issues/70168), both open | GDN batch-invariance and batch-dependent KDA input projection on another architecture are related investigation leads. The latter is an NVIDIA witness with its own geometry. |
+| [vLLM #74243](https://github.com/vllm-project/vllm/issues/74243), open | The staged `qwen3_dflash2.py` (SHA-256 `7bc0e8a8081b8434c15300b29132cd7cebc0aab4c98ae03ab62db32cba37f03f`) has the reported Python branches. Both dispatch predicates use tensor `is_cuda`, which is also true of ROCm GPU tensors under PyTorch's CUDA-compatible HIP API. The selected GPU branches call registered Triton custom ops. Preserve actual dispatch evidence on the next DFlash2 control before attributing a GPU discrepancy to fallback math. |
+| [vLLM #72063](https://github.com/vllm-project/vllm/pull/72063), open at `95684d0e03b4586d8f8ed7c617bf50bc27006e34` | The author's single-R9700 throughput evidence motivates a scoped dispatch A/B if timing shows the same path. The setting change does not establish a numerical contract across the geometries used here. |
+| [AITER #4188](https://github.com/ROCm/aiter/pull/4188), merged as `3febddf6a1017549d3eef1ef02846a089fbe1c9c` | gfx1201 FlyDSL attention optimization. The distribution AITER pin `84077b3c0461dac1f0f3f8b9590a9282e2035a2f` precedes it in public ancestry. This is a future matched attention benchmark lead, separate from the BF16 dense projection contract. |
+| [Triton #8444](https://github.com/triton-lang/triton/pull/8444), merged as `2e205939563748597ae70eb95fdb16058fd3b4bf` | gfx11/gfx12 BF16 dot lowering predates the distribution Triton pin. Observed kernel dispatch and independent output certificates remain necessary when changing tile or compilation policy. |
+| [TheRock #7881](https://github.com/ROCm/TheRock/issues/7881) and [#9228](https://github.com/ROCm/TheRock/issues/9228), both open | The former concerns batched GEMM performance, the latter spawn-dependent R9700 throughput. Retain paired session and operation evidence before attributing Radiance's session variability to hipBLASLt. |
+
+Use an independent prompt history with preserved solo/paired order first.
+Separate a same-geometry held-out history from a genuinely different
+schedule. Record the first differing tensor or raw score before any
+intervention. The frozen intervention manifests bind exact histories,
+operands and placements, so none transfers to a new witness as a
+runtime policy. Qualify the operation family under the new operands
+before the first new combined replay. Keep a matched no-draft target
+control beside DFlash2, and add MTP where the same workload geometry
+can be authenticated. No stack updates were applied in this review.
