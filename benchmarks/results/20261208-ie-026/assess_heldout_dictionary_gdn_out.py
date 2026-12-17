@@ -20,6 +20,8 @@ def assess(root, stock, predecessor, frontier, gdn, checkpoint, *, plan=None, co
     historic = read(gdn)["block_zero_gdn"] if gdn is not None else None
     if historic is not None and json.loads(json.dumps(report["block_zero_gdn"])) != historic:
         raise ValueError("operand capture changed the frozen GDN boundaries or native reads")
+    if plan is not None:
+        plan.mkdir(mode=0o700)
     observer = root / "panel-1/observer"
     for rank, cases in report["block_zero_gdn"].items():
         weight = out_weight(checkpoint, rank, layer=0, projection="linear_attn.out_proj")
@@ -50,16 +52,16 @@ def assess(root, stock, predecessor, frontier, gdn, checkpoint, *, plan=None, co
                 certified_words=exact.size, stock_vs_solo=np.count_nonzero(native != prior, axis=1).tolist(),
                 stock_vs_exact=np.count_nonzero(native != exact, axis=1).tolist(),
             )
-        if plan is not None and rank == 0:
-            plan.mkdir(mode=0o700)
+        if plan is not None and (coalescing or rank == 0):
+            prefix = f"gdn0-exact-rank-{rank}" if coalescing else "gdn0-exact"
             manifest = dict(
                 weight_sha256=weight_sha, input_sha256=digest(reference["input"]),
                 exact_sha256=digest(exact_tensor),
                 stock_by_step={str(case["step"]): case["independent_projection"]["stock_sha256"] for case in cases},
-                witness=cases[0]["opening"], positions=[46, 49],
+                witness=cases[0]["opening"], positions=[32, 33, 34, 35] if coalescing else [46, 49],
             )
-            for name, data in (("gdn0-exact.raw", exact.tobytes()),
-                               ("gdn0-exact.json", json.dumps(manifest, sort_keys=True).encode())):
+            for name, data in ((f"{prefix}.raw", exact.tobytes()),
+                               (f"{prefix}.json", json.dumps(manifest, sort_keys=True).encode())):
                 fd = os.open(plan / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(data)
@@ -76,8 +78,6 @@ if __name__ == "__main__":
     parser.add_argument("--coalescing", action="store_true",
                         help="Use the coalescing controls; pass - for gdn when tracing state and operands together")
     args = parser.parse_args()
-    if args.coalescing and args.plan:
-        parser.error("the historical causal plan is specific to the dictionary witness")
     if args.gdn == Path("-") and not args.coalescing:
         parser.error("the dictionary witness requires its frozen GDN reference")
     torch.set_num_threads(1)

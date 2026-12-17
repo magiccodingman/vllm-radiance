@@ -7692,22 +7692,28 @@ def capture_dictionary_hc(inputs, weight, output):
                 observe_target_layer("successor.layer0.mlp.down_packed", down_and_injection)
                 capture_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)
 """ + anchor)
-elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--stock-dictionary-gdn-apply", "--stock-coalescing-gdn-apply"):
+    coalescing = sys.argv[3] == "--stock-coalescing-gdn-apply"
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
-    raw = (plan / "gdn0-exact.raw").read_bytes()
-    manifest = (plan / "gdn0-exact.json").read_bytes()
-    if (len(raw) != 4 * 2048 * 2 or len(manifest) > 8192
-            or hashlib.sha256(raw).hexdigest() != json.loads(manifest)["exact_sha256"]):
-        raise ValueError("invalid independently generated GDN output archive")
-    for name, data in (("gdn0-exact.raw", raw), ("gdn0-exact.manifest", manifest),
-                       ("gdn0-exact.seal", hashlib.sha256(manifest).hexdigest().encode())):
-        file = directory / name
-        file.write_bytes(data)
-        file.chmod(0o600)
-        records.append(file)
+    prefixes = ("gdn0-exact-rank-0", "gdn0-exact-rank-1") if coalescing else ("gdn0-exact",)
+    marker_names = []
+    for prefix in prefixes:
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        manifest = (plan / f"{prefix}.json").read_bytes()
+        if (len(raw) != 4 * 2048 * 2 or len(manifest) > 8192
+                or hashlib.sha256(raw).hexdigest() != json.loads(manifest)["exact_sha256"]):
+            raise ValueError("invalid independently generated GDN output archive")
+        for extension, data in (("raw", raw), ("manifest", manifest),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            name = f"{prefix}.{extension}"
+            file = directory / name
+            file.write_bytes(data)
+            file.chmod(0o600)
+            records.append(file)
+            marker_names.append(json.dumps(name))
     edit("gate/run_resident_panels.py", '"gdn-entry-enabled"}:',
-         '"gdn-entry-enabled", "gdn0-exact.raw", "gdn0-exact.manifest", "gdn0-exact.seal"}:')
+         '"gdn-entry-enabled", ' + ", ".join(marker_names) + '}:')
     anchor = "def observe_target_verifier("
     edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_gdn_out(inputs, weight, output):
     directory = _observer_directory()
@@ -7759,6 +7765,25 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
 
 
 """ + anchor)
+    if coalescing:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, 'if slot is None or packet["rank"] != 0:\n        return output\n    import torch\n    from successor_gdn_staged_holdout import digest',
+             'if slot is None:\n        return output\n    import torch\n    from successor_gdn_staged_holdout import digest')
+        edit(path, '    raw_manifest = (root / "gdn0-exact.manifest").read_bytes()',
+             '    prefix = f"gdn0-exact-rank-{packet[\'rank\']}"\n'
+             '    raw_manifest = (root / f"{prefix}.manifest").read_bytes()')
+        edit(path, '(root / "gdn0-exact.seal").read_text()', '(root / f"{prefix}.seal").read_text()')
+        edit(path, '(root / "gdn0-exact.raw").read_bytes()', '(root / f"{prefix}.raw").read_bytes()')
+        edit(path, 'witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),',
+             'witness = dict(positions=[32, 33, 34, 35], input_hmac=_token_hmac(key, ids),')
+        edit(path, 'plan["positions"] != [46, 49]', 'plan["positions"] != [32, 33, 34, 35]')
+        edit(path, '    effective[start].copy_(exact[0])\n    effective[start + 3].copy_(exact[3])\n    if (not torch.equal(effective[:start], output[:start])\n            or not torch.equal(effective[start + 1:start + 3], output[start + 1:start + 3])\n            or not torch.equal(effective[stop:], output[stop:])):',
+             "    effective[start:stop].copy_(exact)\n"
+             "    if not torch.equal(effective[:start], output[:start]) or not torch.equal(effective[stop:], output[stop:]):")
+        edit(path, 'record = dict(rank=0, step=step, slot=slot, rows=rows, positions=[46, 49],',
+             'record = dict(rank=packet["rank"], step=step, slot=slot, rows=rows, positions=[32, 33, 34, 35],')
+        edit(path, 'f"dictionary-gdn-causal-step-{step:03}.json"',
+             'f"coalescing-gdn-causal-rank-{packet[\'rank\']}-step-{step:03}.json"')
     anchor = '                capture_dictionary_gdn_out(input_parallel, self.weight, output_parallel)'
     edit("target/linear.py", anchor, anchor + """
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn_out

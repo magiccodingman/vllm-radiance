@@ -4046,3 +4046,14 @@ and 35. The earlier dictionary repair only intervened on rank 0, so its
 scope cannot be assumed sufficient for this history. Both ranks require
 the independent reference when testing the causal effect here. The
 original endpoint passed streaming smoke and the lease was released.
+
+The [two-rank causal replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn-causal.json)
+substituted independently certified GDN projection values for the four
+matched focal rows in all placements, including solo. It verified the
+stock projection, native state reads, peer rows, and observer-off
+responses. The reduced projection and Block 0 exit now match exactly
+in both mixed placements. The first remaining unequal exit is Block 1
+at positions 32–35 on both ranks. Raw target logits remain unequal, while
+the accepted token prefix and sample/reject counts still match. The repeat
+solo is exact. The original endpoint passed streaming smoke and the lease
+was reacquired and released.
