@@ -4003,7 +4003,7 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn2-causal":
                  stock_sha256=state["stages"]["projection"]["qkvz"],
                  weight_sha256=checkpoint_receipt["ranks"]["0"]["weight_sha256"])
     raw = json.dumps(guard, sort_keys=True).encode()
-    for name, payload in (("next-wire-gdn2-causal.json", raw),
+    for name, payload in (("next-wire-gdn2-causal.config", raw),
                           ("next-wire-gdn2-causal.seal", hashlib.sha256(raw).hexdigest().encode())):
         item = new / "observer/panel-3" / name
         item.write_bytes(payload)

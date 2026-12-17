@@ -9,7 +9,7 @@ import torch
 
 from assess_grouped_hc_down_exact import private_bytes
 from assess_gdn29_packed_reference import PARTS
-from assess_verifier_emissions import read
+from assess_verifier_emissions import assess as read_emissions, read
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qkvz_family import checkpoint_weight, differing, sha
 
@@ -24,7 +24,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, checkpoint, frozen_receipt):
             if (panel / name).read_bytes() != (original / name).read_bytes():
                 raise ValueError(f"causal replay changed the observer-off control in {panel}")
         obs = panel / "observer"
-        guard = read(obs / "next-wire-gdn2-causal.json")
+        guard = read(obs / "next-wire-gdn2-causal.config")
         old_state = read(original / "observer/next-wire-gdn2-rank-0.json")
         receipt = read(obs / "next-wire-gdn2-causal-rank-0.json")
         frame = torch.load(BytesIO(private_bytes(obs / "next-wire-gdn2-causal-rank-0.pt", 64 * 1024)),
@@ -54,7 +54,28 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, checkpoint, frozen_receipt):
             raise ValueError("effective packed result differs from certified QKV plus stock Z")
         comparisons.append({part: differing(frame["stock"][:, section], reference[:, section])
                             for part, section in PARTS.items()})
+    diagnostics = {}
+    for arm, panel, original, wave in zip(("solo", "mixed"), panels, frozen, ("solo_before", "paired_first"), strict=True):
+        actual = read_emissions(panel, prefix_arm=arm, successor=True, next_wire=True)
+        expected = read_emissions(original, prefix_arm=arm, successor=True, next_wire=True)
+        if [frame for frame in actual["frames"] if frame["query_positions"][0] != 56] != [
+            frame for frame in expected["frames"] if frame["query_positions"][0] != 56
+        ]:
+            raise ValueError(f"causal replay changed the corrected predecessor packets in {arm}")
+        focal = [frame for frame in actual["frames"] if frame["query_positions"][0] == 56]
+        if len(focal) != 2 or focal[0]["score_hashes"] != focal[1]["score_hashes"]:
+            raise ValueError(f"TP ranks disagree on causal verifier output in {arm}")
+        wire = read(panel / "on-positions.json")[wave]
+        original_wire = read(original / "on-positions.json")[wave]
+        prefix = [row for row in wire["transaction-retry"] if row["query_position"] < 56]
+        if prefix != [row for row in original_wire["transaction-retry"] if row["query_position"] < 56]:
+            raise ValueError(f"causal replay changed the wire before position 56 in {arm}")
+        diagnostics[arm] = dict(first_query_hashes=focal[0]["first_query_hashes"],
+                                score_hashes=focal[0]["score_hashes"], emission_count=focal[0]["emitted_count"],
+                                csharp_peer_wire_exact=wire["csharp-first-duplicate"] == original_wire["csharp-first-duplicate"],
+                                focal_wire=next(row for row in wire["transaction-retry"] if row["query_position"] == 56))
     states = []
+    block_exits = {}
     for rank in (0, 1):
         pair = [read(panel / "observer" / f"next-wire-gdn2-rank-{rank}.json") for panel in panels]
         old = [read(panel / "observer" / f"next-wire-gdn2-rank-{rank}.json") for panel in frozen]
@@ -68,10 +89,23 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, checkpoint, frozen_receipt):
                 raise ValueError("rank-one local GDN arithmetic changed")
         states.append({site: sorted(name for name in fields if fields[name] != pair[1]["stages"][site][name])
                        for site, fields in pair[0]["stages"].items()})
+        current_layers = [read(panel / "observer" / f"next-wire-decoder-rank-{rank}.json")["layers"]
+                          for panel in panels]
+        old_layers = [read(panel / "observer" / f"next-wire-decoder-rank-{rank}.json")["layers"]
+                      for panel in frozen]
+        if any(now.get(str(layer)) != before.get(str(layer))
+               for now, before in zip(current_layers, old_layers, strict=True) for layer in (0, 1)):
+            raise ValueError(f"causal replay changed a decoder exit before Block 2 on rank {rank}")
+        expected_layers = {str(layer) for layer in range(40)}
+        if any(set(layers) != expected_layers for layers in current_layers):
+            raise ValueError(f"causal decoder census incomplete on rank {rank}")
+        block_exits[rank] = next((layer for layer in range(40)
+                                  if current_layers[0][str(layer)] != current_layers[1][str(layer)]), None)
     return dict(solo=solo.parent.name, mixed=mixed.parent.name,
                 certified_words=sum(row["words"] for row in accounting),
                 reference_sha256=sha(reference), stock_differences_vs_reference=comparisons,
-                rank_differences_after_intervention=states,
+                rank_differences_after_intervention=states, first_unequal_exit=block_exits,
+                diagnostics=diagnostics,
                 historical_first_wire_difference=read(frozen_receipt)["first_divergent_wire"]["position"])
 
 

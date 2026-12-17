@@ -5608,3 +5608,26 @@ The stage manifests verified, and the original endpoint restored with
 health, streaming and a free GPU lease after the passive pair.
 
 [Paired native GDN2 receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn2-paired.json)
+
+The first causal attempt stopped at panel activation. The sealed input
+descriptor had a `.json` suffix, so the resident harness correctly
+rejected it under the rule that prevents reusing stale JSON receipts.
+The descriptor now uses `.config` and keeps the same sealed contents.
+The retry uses fresh panel directories and revalidates the input
+manifests. The stale-evidence rule still applies to output receipts.
+
+The paired retry certified all 6,144 live packed output words against
+the checkpoint-backed CPU reference. Stock solo matched all words.
+Stock mixed differed at two QKV words. Z matched in both arms and the
+intervention preserved it. The effective projection agreed across arms.
+Rank 0 core input, convolution, and recurrent output became exact,
+with unchanged consumed state and unchanged local arithmetic on rank 1.
+The first unequal decoder exit moved from Block 2 to Block 14 on both
+ranks. The focal raw logits and token still differ at position 56.
+Earlier wire rows, observer-off waves and the C# peer stayed exact.
+This establishes a causal contribution on the frozen witness. The
+result supports tracing Block 14 with the intervention preserved and
+does not qualify a serving change. Both runs returned the guarded lease
+and restored the original experimental endpoint with a passing stream.
+
+[Paired certified QKV intervention receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn2-causal.json)

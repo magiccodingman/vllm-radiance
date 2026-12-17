@@ -104,7 +104,7 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock):
     rank, step, slot = (packet[key] for key in ("rank", "step", "next_wire_slot"))
     if rank != 0:
         return stock
-    raw = (root / "next-wire-gdn2-causal.json").read_bytes()
+    raw = (root / "next-wire-gdn2-causal.config").read_bytes()
     if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / "next-wire-gdn2-causal.seal").read_text():
         raise ValueError("position-56 QKVZ reference seal mismatch")
     guard = json.loads(raw)
