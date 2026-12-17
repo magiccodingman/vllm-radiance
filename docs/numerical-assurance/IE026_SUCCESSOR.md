@@ -3263,3 +3263,11 @@ output operands now have a common input and were independently
 certified against both checkpoint shards. The resulting plans are
 in `block23-output-plan.nyhvDeQi`. Pre-Block-23 exits, accepted
 wire, and observer-off output retain their predecessor digests.
+
+The guarded Block 23 output replay
+(`ie026-a12-block23-output-causal.E5uAlRA7`) authenticated both
+projection applications and preserved all peer rows. The first
+unequal exit moves to Block 26 in both mixed placements on both
+ranks. Block 23 through Block 25 now match solo. The accepted wire,
+observer-off position files, solo logits and predecessor exits
+through Block 22 remain exact. Mixed raw logits still differ.

@@ -197,6 +197,10 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-three-operands"]:
 
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa23")
 """.rstrip())
+elif sys.argv[3:] == ["--dictionary-block-twenty-six-frontier"]:
+    edit("gate/radiance_grouped_observer.py",
+         '"layer23.", "qsa23."))):',
+         '"layer23.", "qsa23.", "layer26.", "gdn26."))):')
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
