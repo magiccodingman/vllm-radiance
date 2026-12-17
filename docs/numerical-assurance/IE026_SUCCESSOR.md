@@ -2981,3 +2981,13 @@ Block 18. The first unequal reader exit is Block 19, and full raw
 logits remain unequal. Repeat solo is exact. The original
 experimental endpoint and stream were restored and the lease was
 independently reacquired and released.
+
+The first Block 19 frontier attempt
+(`ie026-a12-block19-frontier.J2eW1JdA`) stopped in the earlier
+Block 4 canonical QKV guard. The live placement and projection
+fingerprints did not identify an unconsumed sealed arm. This run
+provides no valid Block 19 comparison. Restoration, streaming,
+HTTP health, and independent lease reacquisition passed. The
+stager now emits a bounded rejection receipt containing candidate
+placement and digest-match booleans before raising the same error.
+No guard was relaxed.

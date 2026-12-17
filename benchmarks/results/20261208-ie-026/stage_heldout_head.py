@@ -863,6 +863,40 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                 output_parallel = apply_dictionary_writer_gdn5(
                     input_parallel, output_parallel, family="writer-gdn17-out")
                 observe_target_layer("gdn17.out_effective", output_parallel)""")
+            if len(sys.argv) == 14:
+                path = "gate/radiance_grouped_observer.py"
+                anchor = '        raise ValueError("canonical QKV did not reproduce an unconsumed frozen placement and operands")'
+                edit(path, anchor, """        candidates = [item for item in plan["arms"] if (item["slot"], item["rows"]) == (slot, rows)]
+        with (root / f"dictionary-gdn4-reject-rank-{rank}-step-{packet['step']:03}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=packet["step"], slot=slot, rows=rows, candidates=[
+                dict(step=item["step"], consumed=(rank, item["step"]) in _DICTIONARY_GDN4_CANONICAL_ARMS,
+                     input_matches=item["input_sha256"] == actual_input,
+                     stock_matches=item["stock_qkv_sha256"] == actual_stock)
+                for item in candidates]), stream)
+""" + anchor)
+                edit(path, '"attn_hc18.", "mlp_hc18."))):',
+                     '"attn_hc18.", "mlp_hc18.", "qsa19.", "layer19.", "attn_hc19.", "mlp_hc19."))):')
+                edit(path, '_WRITER_FRONTIER_SITES = {', """_WRITER_FRONTIER_SITES = {
+    *(f"qsa19.{site}" for site in ("input", "raw-qkv", "main-query", "selected",
+                                  "attention-result", "projection-input", "out_local", "out_reduced")),
+    *(f"writer.exit.19.{site}" for site in ("block", "residual", "injection")),
+""".rstrip())
+                path = "target/hyperconnection.py"
+                edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17, 18) for branch in',
+                     'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19) for branch in')
+                path = "target/qwen4-model.py"
+                edit(path, '            if layer_idx < 19:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
+                     '            if layer_idx < 20:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
+                path = "target/qsa.py"
+                anchor = '            qkv = replay_qsa19_qkv_reference(hidden_states, qkv)'
+                edit(path, anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("qsa19.input", hidden_states)
+            observe_target_layer("qsa19.raw-qkv", qkv)
+""" + anchor)
+                path = "target/linear.py"
+                anchor = '            observe_target_layer("qsa19.out_local", output_parallel)'
+                edit(path, anchor, '            observe_target_layer("qsa19.projection-input", input_parallel)\n' + anchor)
             if len(sys.argv) in (12, 14):
                 path = "target/qwen_gdn_linear_attn.py"
                 anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(18, hidden_states, projected_states_qkvz)'
