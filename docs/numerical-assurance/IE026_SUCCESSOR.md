@@ -2897,3 +2897,17 @@ advanced to Block 18 in both mixed placements. Full raw logits
 still differ and the accepted wire remains frozen. The experimental
 endpoint and stream were restored and the lease was independently
 reacquired and released.
+
+A single passive Block 18 lease
+(`ie026-a12-block18-frontier.XFZagQKx`) captured both packet roles
+and native state lineage. The predecessor's raw logits, accepted
+wire, and observer-off results held. In both mixed placements
+the reader's attention HyperConnection and packed projection input
+match solo. Stock packed QKVZ differs at positions 46–48 on rank 0
+and 49 on rank 1. Independently graded writer projections differ
+at 45 on both ranks with identical inputs, and the captured packed
+outputs authenticate against the actual convolution operands.
+The reader state read authenticates against the relevant accepted
+writer. Both writer and reader checkpoint-backed plans are sealed
+for the joint replay. Endpoint and stream restoration and
+independent lease release passed. Strict raw-logit parity remains open.

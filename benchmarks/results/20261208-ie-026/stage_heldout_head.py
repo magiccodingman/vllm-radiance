@@ -761,7 +761,46 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             path = "gate/radiance_grouped_observer.py"
             edit(path, '"writer-gdn16": (6144, "qkvz")}[family]',
                  '"writer-gdn16": (6144, "qkvz"), "writer-gdn17": (6144, "qkvz")}[family]')
+            edit(path, '"attn_hc17.", "mlp_hc17."))):',
+                 '"attn_hc17.", "mlp_hc17.", "layer18.", "gdn18.", "attn_hc18.", "mlp_hc18."))):')
+            edit(path, '"writer-gdn17")\n    if writer:',
+                 '"writer-gdn17", "writer-gdn18")\n    if writer:')
+            edit(path, '"gdn17", "writer-gdn17"):\n        shapes',
+                 '"gdn17", "writer-gdn17", "gdn18", "writer-gdn18"):\n        shapes')
+            edit(path, '_DICTIONARY_GDN17_WRITERS = set()',
+                 '_DICTIONARY_GDN17_WRITERS = set()\n_DICTIONARY_GDN18_WRITERS = set()\n_DICTIONARY_GDN18_STREAMED = {}')
+            anchor = '            writer_frames, writer_limit = _DICTIONARY_GDN17_WRITERS, 4'
+            edit(path, anchor, anchor + '\n        if family == "writer-gdn18":\n'
+                 '            writer_frames, writer_limit = _DICTIONARY_GDN18_WRITERS, 4')
+            anchor = '        registry, limit = _DICTIONARY_GDN17_STREAMED, 8'
+            edit(path, anchor, anchor + '\n    if family == "gdn18":\n'
+                 '        registry, limit = _DICTIONARY_GDN18_STREAMED, 8')
+            edit(path, '"gdn16", "gdn17") else 56 * 1024', '"gdn16", "gdn17", "gdn18") else 56 * 1024')
+            edit(path, '_WRITER_FRONTIER_SITES = {',
+                 '_WRITER_FRONTIER_SITES = {\n    "gdn18.qkvz_input", "gdn18.qkvz_raw",')
+            lineage18 = lineage_layers[:-1] + ', ".layers.18.linear_attn")'
+            edit(path, f"and layer.prefix.endswith({lineage_layers})):",
+                 f"and layer.prefix.endswith({lineage18})):")
+            path = "target/hyperconnection.py"
+            edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17) for branch in',
+                 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17, 18) for branch in')
             path = "target/qwen_gdn_linear_attn.py"
+            source = (new / path).read_text()
+            if source.count(lineage_layers) != 4:
+                raise ValueError("Block 18 state lineage anchors changed")
+            edit(path, source, source.replace(lineage_layers, lineage18))
+            anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(18, hidden_states, projected_states_qkvz)'
+            edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    capture_dictionary_mlp6, observe_target_layer,
+                )
+
+                observe_target_layer("gdn18.qkvz_input", hidden_states)
+                observe_target_layer("gdn18.qkvz_raw", projected_states_qkvz)
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn18")
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn18")
+""" + anchor)
             anchor = """                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
                                         projected_states_qkvz, family="writer-gdn17")"""
             edit(path, anchor, anchor + """
