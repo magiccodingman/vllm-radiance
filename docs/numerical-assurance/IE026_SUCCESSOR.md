@@ -4599,3 +4599,13 @@ reference certified 65,536 output words per rank. This is a second
 measured QSA member of the same output linear family. The next trial
 reuses the parametrized QSA gate with the new sealed operands. Endpoint
 health, streaming, and lease release passed before it began.
+
+The [eight-projection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa7-apply.json)
+passed 64 live rank-and-placement projection checks and exact peer
+guards. Both mixed arms match solo through Block 7, including the QSA
+projection result. Observer-off and repeat-solo controls stayed exact.
+Block 8 is the first unequal decoder output. The next bounded panel
+captures Blocks 8–10 together with the same byte budget, allowing
+matched-input sites to be independently certified and incoming-drift
+sites to be excluded from local arithmetic attribution. Endpoint
+health, streaming, and lease release passed before it began.

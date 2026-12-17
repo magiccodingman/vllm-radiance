@@ -2659,6 +2659,62 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-combined-gdn-family-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and not phase.startswith("frontier.qsa7.")',
+         'and not phase.startswith(("frontier.layer8.", "frontier.layer9.", "frontier.layer10."))')
+    edit(path, '".layers.5.linear_attn", ".layers.6.linear_attn")):',
+         '".layers.5.linear_attn", ".layers.6.linear_attn", ".layers.8.linear_attn", '
+         '".layers.9.linear_attn", ".layers.10.linear_attn")):')
+    edit(path, "_GDN0_PREFILL_WEIGHT = None", "_GDN0_PREFILL_WEIGHT = {}")
+    edit(path, "def retain_prefill_projection_weight(weight):", "def retain_prefill_projection_weight(weight, *, block):")
+    edit(path, """    if _GDN0_PREFILL_WEIGHT is None:
+        _GDN0_PREFILL_WEIGHT = weight.detach()
+    elif _GDN0_PREFILL_WEIGHT.data_ptr() != weight.data_ptr():""", """    previous = _GDN0_PREFILL_WEIGHT.setdefault(block, weight.detach())
+    if previous.data_ptr() != weight.data_ptr():""")
+    edit(path, """            if phase == "frontier.qsa7.out-local" and end - begin == 32 and next_step in (3, 6, 12, 21):
+                if _GDN0_PREFILL_WEIGHT is None:
+                    raise ValueError("missing live Block 0 output weight")
+                live = _GDN0_PREFILL_WEIGHT.cpu().contiguous().view(torch.uint8).numpy()""",
+         """            if phase.endswith(".out_projection") and end - begin == 32 and next_step in (3, 6, 12, 21):
+                block = int(phase.split(".")[1].removeprefix("layer"))
+                if block not in _GDN0_PREFILL_WEIGHT:
+                    raise ValueError("missing live rank-local output weight")
+                live = _GDN0_PREFILL_WEIGHT[block].cpu().contiguous().view(torch.uint8).numpy()""")
+    edit(path, 'f"qsa7-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"gdn{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    path = "target/linear.py"
+    edit(path, "            retain_prefill_projection_weight(self.weight)\n", "")
+    for block in (8, 9, 10):
+        anchor = f'            observe_target_layer("gdn{block}.out_local", output_parallel)'
+        edit(path, anchor, anchor + f"""
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_prefill_decoder_boundary,
+                retain_prefill_projection_weight,
+            )
+
+            layer = get_forward_context().no_compile_layers.get(self.prefix.removesuffix(".out_proj"))
+            if layer is not None:
+                retain_prefill_projection_weight(self.weight, block={block})
+                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+""")
+    recurrent = """            if self.prefix.endswith(".layers.6.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                    None, phase="frontier.layer6.recurrent", output=core_attn_out_non_spec,
+                )
+"""
+    edit("target/qwen_gdn_linear_attn.py", recurrent,
+         recurrent.replace("layer6", "layer8").replace(".layers.6.", ".layers.8."))
+    for phase, tensor in (("attention_input", "block_input"), ("attention_result", "attn_out"),
+                          ("mlp_input", "block_input"), ("mlp_result", "mlp_out")):
+        anchor = f'            observe_target_layer("layer8.{phase}", {tensor})'
+        edit("target/qwen4-model.py", anchor, anchor + f'\n            observe_prefill_decoder_boundary('
+             f'self.linear_attn, "frontier.layer8.{phase}", hidden={tensor})')
 elif sys.argv[3:] == ["--coalescing-prefill-combined-qsa7-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.layer6.")', 'and not phase.startswith("frontier.qsa7.")')
