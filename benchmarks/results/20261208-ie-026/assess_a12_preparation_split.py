@@ -44,7 +44,7 @@ COUNTER_FIELDS = ("throttle_events", "throttle_us", "cpu_usage_us", "block_reads
 READER_COUNTERS = re.compile(r"Radiance Engram counters iteration\((\d+)\): ([\d,-]+)")
 
 
-def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=False, counters=False):
+def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=False, counters=False, archive_lane=None):
     arms = {}
     for lane in ("a1", "b1"):
         directory = root / lane
@@ -114,9 +114,10 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=F
         for index in (1, 2):
             name = f"2048-c1-r{index}.json"
             row = load_wave(directory / name)
-            old = load_wave(baseline / lane / name)
+            archived = baseline / (archive_lane or lane)
+            old = load_wave(archived / name)
             row["server_phases"] = server_phases(directory, index)
-            baseline_phases = server_phases(baseline / lane, index)
+            baseline_phases = server_phases(archived, index)
             row["archive_match"] = {field: old[field] == row[field]
                                     for field in ("prompt_ids", "output_ids", "counters")}
             row["archive_match"]["draft_rounds"] = baseline_phases["draft_rounds"] == row["server_phases"]["draft_rounds"]
@@ -181,6 +182,7 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=F
                         rounds=len(items), reader_total_ms=sum(durations),
                         reader_median_ms=median(durations) if durations else None,
                         reader_max_ms=max(durations, default=None),
+                        reader_batches_over_10ms=sum(value > 10 for value in durations),
                         counters={field: sum(counter_rows[index][field] for index in items)
                                   for field in COUNTER_FIELDS},
                     )

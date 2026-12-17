@@ -2581,3 +2581,39 @@ thread-count control at the same CPU quota and queue depth can test
 whether the large tail is avoidable without allocating more CPU.
 
 [Direct reader counters and matched receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-counters.json)
+
+### Two reader threads under the same four-CPU quota
+
+The historical peer-IPC profile varied only
+`disk_offload_threads`, with the same retained compiler cache,
+O_DIRECT io_uring backend, four-CPU quota, queue depth 16 per ring,
+checkpoint and fixed 2K/C1 prompts. The reader partitions extents
+across at most the configured thread count and limits active
+workers by extent count and ring queue depth. A cap of two was
+chosen to exercise fewer workers on this 64-row workload.
+
+| Measure | 16 threads | Two threads |
+| --- | ---: | ---: |
+| Observed decode rounds | 65 | 66 |
+| Reader calls over 10 ms | 5 | 0 |
+| Calls overlapping CPU quota throttling | 5 | 0 |
+| Median reader call across waves | 0.42–0.45 ms | 0.38–0.39 ms |
+| Reader p95 across waves | 29.28–34.79 ms | 0.47–1.10 ms |
+| Longest reader call | 35.68 ms | 6.29 ms |
+| Median target graph replay | 27.72–27.78 ms | 15.81–15.83 ms |
+| Decode TPS across waves | 97.67–105.66 | 155.27–158.79 |
+
+Both prompt and output ID comparisons passed. One of the two
+pairs also matched all speculative counters and draft rounds.
+The direct reader tail and its CPU-quota correlation improved in
+this sequence, while the two-thread experiment also entered the
+historical fast graph regime. Session variability leaves the
+causal contribution of reader thread count to graph replay and
+whole-request throughput unresolved. Capture memory was 0.39 GiB
+on both 16-thread ranks and 0.32–0.36 GiB on the two-thread ranks
+at reported precision. The next comparison should reverse order
+and retain the same correctness and resource boundaries. Longer
+contexts and concurrency require separate qualification because
+they can use a different number of concurrent read extents.
+
+[Reader thread comparison and exact wave receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-pair.json)
