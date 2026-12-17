@@ -3057,3 +3057,17 @@ The next replay uses the recertified writer plans and checks
 Block 20 native lineage and the carried reader residual. The
 Block 20 capture restored the experimental endpoint, stream,
 and independent lease availability.
+
+The Block 19 writer output replay
+(`ie026-a12-block19-o-causal.4Zoqmg3c`) authenticated all eight
+rank/placement applications with peer rows preserved. The writer
+reduced output matches solo. Both ranks' Block 20 recurrent
+state reads and recurrent return now match solo. Rank 1 still
+has an unequal convolution window and one convolution-output
+position. Block 20 exit matches on both ranks despite the local
+differences. The Block 19 reader block, residual, and injection
+exits all match, while the Block 20 attention projection input
+still differs at position 48. Hashes across all decoder exits
+place the next reader block difference at Block 21 for both
+mixed placements. The full logits still differ. Accepted wire,
+observer-off, endpoint, stream, and independent lease checks passed.
