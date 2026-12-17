@@ -9,7 +9,7 @@ from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_successor_stock_holdout import read
 
 
-def grade(root, control):
+def grade(root, control, *, native_consumers=False):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("experimental endpoint did not recover streaming")
@@ -22,6 +22,12 @@ def grade(root, control):
     placements, _ = assessed_placements(observer)
     baseline, _ = assessed_placements(frozen)
     results = {}
+    marker = observer / "writer-gdn5-observe-consumers"
+    native_writer = (observer / "writer-gdn5-native-control").is_file()
+    if native_writer and not native_consumers:
+        raise ValueError("native writer control requires the native consumer lane")
+    if marker.is_file() != native_consumers:
+        raise ValueError("unexpected consumer execution lane")
     for rank in (0, 1):
         manifest = read(observer / f"writer-gdn5-rank{rank}.manifest")
         solo_step, solo_slot, _ = placements[0]
@@ -30,10 +36,18 @@ def grade(root, control):
             if (rows, slot) != (base_rows, base_slot):
                 raise ValueError("writer application left the matched placement")
             writer_step = step - 1
-            receipt = read(observer / f"writer-gdn5-apply-rank-{rank}-step-{writer_step:03}.json")
-            if receipt != dict(rank=rank, step=writer_step, slot=slot, positions=manifest["positions"],
-                               canonical_sha256=manifest["canonical_sha256"], peers_exact=True):
-                raise ValueError("writer application differs from its certified plan")
+            application = observer / f"writer-gdn5-apply-rank-{rank}-step-{writer_step:03}.json"
+            if native_writer:
+                if application.exists():
+                    raise ValueError("sealed application ran in the native writer control")
+            else:
+                receipt = read(application)
+                expected = dict(rank=rank, step=writer_step, slot=slot, positions=manifest["positions"],
+                                canonical_sha256=manifest["canonical_sha256"], peers_exact=True)
+                if "writer_packets" in manifest:
+                    expected["reference_step"] = base_step - 1
+                if receipt != expected:
+                    raise ValueError("writer application differs from its certified plan")
             boundaries = {
                 "writer_input": "layer5.attention_input",
                 "writer_qkv": "gdn5.qkv",
@@ -59,18 +73,42 @@ def grade(root, control):
                 )
             if writer_changes["writer_input"]["from_frozen"]:
                 raise ValueError("intervention changed its own pre-projection operands")
+            if native_writer and any(values["from_frozen"] for values in writer_changes.values()):
+                raise ValueError("native writer did not reproduce the frozen producer trajectory")
             first_exit = next((layer for layer in range(40)
                                if fingerprint(observer, rank, step, slot, f"exit.{layer:02d}.block")
                                != fingerprint(observer, rank, solo_step, solo_slot, f"exit.{layer:02d}.block")), None)
             live = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             prior = read(frozen / f"target-verifier-rank-{rank}-step-{base_step:03}.json")
             solo = read(observer / f"target-verifier-rank-{rank}-step-{solo_step:03}.json")
+            observed_states = {}
+            if native_consumers:
+                for kind in ("dictionary-gdn6-combined", "dictionary-gdn8-combined", "dictionary-qsa7-apply"):
+                    if (observer / f"{kind}-rank-{rank}-step-{step:03}.json").exists():
+                        raise ValueError("stale consumer intervention ran in the native-observation lane")
+                for layer in (5, 6, 8, 9, 10, 12):
+                    path = f"dictionary-gdn{layer}-state-rank-{rank}-step-{{step:03}}.json"
+                    actual = read(observer / path.format(step=step))
+                    solo_state = read(observer / path.format(step=solo_step))
+                    prior_state = read(frozen / path.format(step=base_step))
+                    if (actual["rank"], actual["step"], actual["slot"]) != (rank, step, slot):
+                        raise ValueError("native consumer state left the sealed placement")
+                    fields = ("accepted", "history_sha256", "recurrent_sha256")
+                    observed_states[layer] = dict(
+                        from_live_solo={key: actual[key] == solo_state[key] for key in fields},
+                        from_frozen={key: actual[key] == prior_state[key] for key in fields},
+                        read={key: actual[key] for key in fields},
+                    )
+                if rows == 4 and not all(all(item["from_live_solo"].values()) for item in observed_states.values()):
+                    raise ValueError("new consumer repeat solo state changed")
             records.append(dict(step=step, slot=slot, rows=rows, writer_changes=writer_changes,
+                                native_consumer_states=observed_states,
                                 first_different_consumer_exit=first_exit,
                                 accepted_wire_unchanged=live["accepted_wire_hmac"] == prior["accepted_wire_hmac"],
                                 raw_logits_exact_to_solo=live["hashes"]["target_logits"] == solo["hashes"]["target_logits"]))
         results[rank] = records
-    return dict(ranks=results, observer_off_exact=True, restored_stream=stream)
+    return dict(ranks=results, native_writer=native_writer, native_consumers=native_consumers,
+                observer_off_exact=True, restored_stream=stream)
 
 
 def grade_stopped(root, control):
@@ -130,5 +168,8 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("control", type=Path)
     parser.add_argument("--stopped", action="store_true")
+    parser.add_argument("--native-consumers", action="store_true")
     args = parser.parse_args()
-    print(json.dumps((grade_stopped if args.stopped else grade)(args.root, args.control), indent=2))
+    report = (grade_stopped(args.root, args.control) if args.stopped
+              else grade(args.root, args.control, native_consumers=args.native_consumers))
+    print(json.dumps(report, indent=2))

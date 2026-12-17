@@ -134,6 +134,109 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-writer-gdn5-ordered-packet"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = """    matched = []
+    for observed, expected in zip(cell["writer_packets"], cell["arms"], strict=True):
+        if identity == observed and all(arm[key] == expected[key] for key in arm if key != "step"):
+            matched.append(expected["step"])
+    if (len(matched) != 1 or (rank, matched[0]) in _WRITER_GDN5_APPLIED_ARMS
+            or json.loads(frame.read_bytes())["weight_sha256"] != cell["weight_sha256"]):
+        raise ValueError("writer GDN5 left its certified operands")"""
+    edit(path, anchor, """    completed = sum(entry[0] == rank for entry in _WRITER_GDN5_APPLIED_ARMS)
+    if completed >= len(cell["arms"]):
+        raise ValueError("writer GDN5 exceeded its four sealed placements")
+    expected = cell["arms"][completed]
+    writer_packet = cell["writer_packets"][completed]
+    packet_changes = [key for key in identity if identity[key] != writer_packet[key]]
+    operand_changes = [key for key in arm if key != "step" and arm[key] != expected[key]]
+    if json.loads(frame.read_bytes())["weight_sha256"] != cell["weight_sha256"]:
+        operand_changes.append("weight_sha256")
+    if packet_changes or operand_changes:
+        with (root / f"writer-gdn5-reject-rank-{rank}-step-{step:03}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=step, expected_step=expected["step"],
+                           packet_fields=packet_changes, operand_fields=operand_changes), stream)
+        raise ValueError("writer GDN5 left its next sealed packet or operands")
+    matched = [expected["step"]]""")
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-writer-gdn5-packet-bound":
+    plan = Path(sys.argv[4])
+    for rank in (0, 1):
+        prefix = f"writer-gdn5-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        if len(manifest) > 4096 or "writer_packets" not in json.loads(manifest):
+            raise ValueError("writer identity manifest exceeds its bound")
+        (new / "observer/panel-1" / f"{prefix}.manifest").write_bytes(manifest)
+        (new / "observer/panel-1" / f"{prefix}.seal").write_text(hashlib.sha256(manifest).hexdigest())
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_writer_gdn5(inputs, stock):"
+    edit(path, anchor, "_WRITER_GDN5_APPLIED_ARMS = set()\n\n\n" + anchor)
+    anchor = '    if arm not in cell["arms"] or json.loads(frame.read_bytes())["weight_sha256"] != cell["weight_sha256"]:'
+    edit(path, anchor, """    ids, positions_in_packet = _PACKET_ARENA[step, :2, :rows].tolist()
+    starts = packet["query_starts"]
+    hmac_key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    identity = dict(
+        graph_mode=packet["graph_mode"], query_starts=starts, positions=positions_in_packet,
+        input_hmac=[_token_hmac(hmac_key, ids[a:b]) for a, b in zip(starts, starts[1:])],
+        proposal_hmac=packet["proposal_hmac"], seed_hmac=[_token_hmac(hmac_key, ids[a:a + 1]) for a in starts[:-1]],
+    )
+    matched = []
+    for observed, expected in zip(cell["writer_packets"], cell["arms"], strict=True):
+        if identity == observed and all(arm[key] == expected[key] for key in arm if key != "step"):
+            matched.append(expected["step"])
+    if (len(matched) != 1 or (rank, matched[0]) in _WRITER_GDN5_APPLIED_ARMS
+            or json.loads(frame.read_bytes())["weight_sha256"] != cell["weight_sha256"]):""")
+    anchor = '    with (root / f"writer-gdn5-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:'
+    edit(path, anchor, """    _WRITER_GDN5_APPLIED_ARMS.add((rank, matched[0]))
+""" + anchor)
+    anchor = '        json.dump(dict(rank=rank, step=step, slot=slot, positions=positions,'
+    edit(path, anchor, '        json.dump(dict(rank=rank, step=step, reference_step=matched[0], slot=slot, positions=positions,')
+elif sys.argv[3:] == ["--dictionary-writer-gdn5-native-control"]:
+    marker = "writer-gdn5-native-control"
+    destination = new / "observer/panel-1" / marker
+    with destination.open("x") as stream:
+        stream.write("Matched native writer and native consumer control.\n")
+    destination.chmod(0o600)
+    os.chown(destination, *owner)
+    records.append(destination)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-observe-consumers",',
+         f'"{marker}", "writer-gdn5-observe-consumers",')
+    anchor = "def apply_dictionary_writer_gdn5(inputs, stock):"
+    edit("gate/radiance_grouped_observer.py", anchor, anchor + f"""
+    directory = _observer_directory()
+    if directory and (Path(directory) / "{marker}").is_file():
+        return stock""")
+elif sys.argv[3:] == ["--dictionary-writer-gdn5-observe-consumers"]:
+    marker = "writer-gdn5-observe-consumers"
+    destination = new / "observer/panel-1" / marker
+    with destination.open("x") as stream:
+        stream.write("GDN5 writer application only; native consumer execution.\n")
+    destination.chmod(0o600)
+    os.chown(destination, *owner)
+    records.append(destination)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         f'"{marker}", "writer-gdn5-rank0.manifest",')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def apply_dictionary_gdn5_qkvz(inputs, weight, stock, *, layer=5, kind='qkvz'):"
+    edit(path, anchor, f"""def observes_new_writer_consumers(directory):
+    return bool(directory and (Path(directory) / "{marker}").is_file())
+
+
+""" + anchor + """
+    if observes_new_writer_consumers(_observer_directory()):
+        return stock""")
+    anchor = "def replay_dictionary_qsa7_factorial(native, query, keys, values, logical, table, owners, stock):"
+    edit(path, anchor, anchor + """
+    if observes_new_writer_consumers(_observer_directory()):
+        return""")
+    anchor = '    layer_id = 8 if layer.prefix.endswith(".layers.8.linear_attn") else 6'
+    edit(path, anchor, """    if observes_new_writer_consumers(directory):
+        return native(inputs, state, weight, bias, activation, **kwargs)
+""" + anchor)
+    anchor = '        return observe_dictionary_gdn4_writer(native, layer=6, **kwargs)\n    slot = _heldout_event_slot(root, packet)'
+    edit(path, anchor, """        return observe_dictionary_gdn4_writer(native, layer=6, **kwargs)
+    if observes_new_writer_consumers(directory):
+        return native(**kwargs)
+    slot = _heldout_event_slot(root, packet)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-writer-gdn5-apply":
     plan = Path(sys.argv[4])
     payloads = {}

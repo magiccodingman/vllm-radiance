@@ -2193,3 +2193,19 @@ the pre-probe control, and the original experimental endpoint
 passed health and streaming after the verified lease release.
 The new producer trajectory needs a separate set of authenticated
 consumer controls before applying downstream interventions.
+
+The corrected-writer observation lane retains the upstream
+interventions and GDN5 writer certificate, and runs the
+affected downstream consumers on their native paths. It is a
+separate diagnostic configuration. The previous consumer
+validation lane and its sealed admissions remain available.
+The first observation run stopped when the second mixed
+writer moved from ordinal 9 to 12 despite matching the
+certified slot, geometry, weights, input bytes and stock
+projection bytes on both ranks. A full-packet comparison then
+exposed that the sealed solo-before and solo-after packets
+and operands are identical. The ordered packet gate uses
+the next declared role to distinguish identical solo arms.
+It still requires the full focal and peer token/proposal
+identity and certified operands, rejects duplicate or extra
+arms, and records only the differing field names on rejection.

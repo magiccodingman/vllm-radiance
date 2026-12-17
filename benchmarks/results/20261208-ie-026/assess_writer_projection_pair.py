@@ -45,7 +45,7 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
                       else checkpoint_qkv(checkpoint, rank, layer=7))
             weight_hash = sha(weight)
             checked, baseline_input, baseline_stock = {}, None, None
-            arms = []
+            arms, packets = [], []
             for step, slot, rows in placements:
                 writer_step = step - 1
                 writer = read(observer / f"packet-rank-{rank}-step-{writer_step:03}.json")
@@ -53,6 +53,8 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
                 writer_slot = writer["owners"].index(reader["owners"][slot])
                 start = writer["query_starts"][writer_slot]
                 writer_rows = writer["real_rows"]
+                packets.append({key: writer[key] for key in (
+                    "graph_mode", "query_starts", "positions", "input_hmac", "proposal_hmac", "seed_hmac")})
                 name = f"heldout-{family}-{kind}-{writer_step:03}-successor-rank-{rank}-m{writer_rows}-start{start}"
                 meta = read(observer / f"{name}.json")
                 expected = dict(rank=rank, step=writer_step, rows=writer_rows, focal_start=start,
@@ -102,19 +104,20 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
             sites[family] = dict(weight_sha256=weight_hash, distinct_certified_words=len(checked) * width,
                                  positions_eligible_for_causal_replay=[44 + i for i in positions], arms=arms)
             if plan_dir is not None and positions:
-                write_plan(plan_dir, family, rank, width, weight_hash, arms, positions, checked)
+                write_plan(plan_dir, family, rank, width, weight_hash, arms, positions, checked, packets)
         results[rank] = sites
     return dict(ranks=results, frozen_raw_logits_exact=frozen["frozen_raw_logits_exact"],
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
-def write_plan(root, family, rank, width, weight_hash, arms, positions, checked):
+def write_plan(root, family, rank, width, weight_hash, arms, positions, checked, packets):
     payload = b"".join(checked[arms[0]["input_sha256"][i]].view(torch.uint8).numpy().tobytes() for i in positions)
     selected = [44 + index for index in positions]
     manifest = dict(rank=rank, family=family, width=width, positions=selected, weight_sha256=weight_hash,
                     canonical_sha256=sha256(payload).hexdigest(),
                     arms=[{key: arm[key] for key in ("step", "slot", "rows", "input_sha256", "stock_sha256")}
                           for arm in arms])
+    manifest["writer_packets"] = packets
     root.mkdir(mode=0o700, exist_ok=True)
     for extension, data in (("raw", payload), ("manifest", json.dumps(manifest, sort_keys=True).encode())):
         path = root / f"{family}-rank{rank}.{extension}"
