@@ -58,7 +58,8 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
             if kind == "qkvz":
                 weight = checkpoint_weight(checkpoint, rank, layer)
             elif kind == "out":
-                weight = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
+                projection = "self_attn.o_proj" if family.startswith("writer-qsa") else "linear_attn.out_proj"
+                weight = out_weight(checkpoint, rank, layer=layer, projection=projection)
             elif kind == "gate-up":
                 weight = shared_weight(checkpoint, rank, kind, layer=layer)
             else:
