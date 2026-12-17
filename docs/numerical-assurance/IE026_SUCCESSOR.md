@@ -3483,3 +3483,15 @@ differs on both ranks; recurrent state differs on rank 0 only.
 Both reader and writer plans are independently sealed in
 `block30-reader-plan.Jv7Fy4Kz` and
 `block30-writer-plan.SjAGRqEk` for a combined replay.
+
+The Block 30 GDN replay (`ie026-a12-block30-gdn-causal.tlg2JyDp`)
+authenticates both packed readers and corrected native writer
+rows. History, recurrent state, QKV, convolution and normalized
+GDN output match solo on both ranks. With identical projection
+inputs the local outputs still differ at 46 on rank 0 and at
+47–48 on rank 1. The reduced output differs at 46, while the
+Block 30 exit differs at 48. This leaves open an independent MLP
+or HyperConnection difference after attention. Both checkpoint
+output plans are sealed in `block30-output-plan.2NTr1cPe` and
+the causal replay observes these downstream boundaries as well
+as Block 31. Accepted wire and observer-off controls remain exact.
