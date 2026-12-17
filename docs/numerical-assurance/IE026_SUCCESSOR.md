@@ -2125,3 +2125,19 @@ solely by projection rounding with identical operands. The
 accepted wire and observer-off outputs. Streaming and lease
 restoration passed. The next trace follows positions 44 and 45
 through earlier decoder exits without retaining more GPU tensors.
+
+The [writer upstream frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-writer-frontier.json)
+traces positions 44 and 45 on their actual producer iteration.
+Among the observed exits, position 45 first differs at Block 5
+and position 44 at Block 7, across both ranks and both mixed
+placements. Block 5 attention input matches at position 45,
+and Block 7 attention input matches at position 44. Each
+difference first appears at that block's attention result
+within the recorded stage set. Raw Block 3 QSA differs at
+position 45 but the measured Block 3 exit matches. Block 0
+and 1 exit receipts are absent in this producer pass. The
+34.0-second panel preserves frozen consumer raw logits and
+accepted wire, observer-off responses, and restored streaming
+and lease checks. This identifies two producer paths to
+inspect rather than treating downstream GDN state differences
+as separate projection defects.

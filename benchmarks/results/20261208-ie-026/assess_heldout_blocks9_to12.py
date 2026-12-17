@@ -95,15 +95,15 @@ def assess(root, control, *, state_shadow=False, lineage=False, producer=False, 
                     }
             cases.append(dict(step=step, slot=slot, rows=rows, layers=layers))
         if writer_frontier:
-            compare_writer_frontier(observer, rank, placements, cases)
+            compare_writer_frontier(observer, prior, rank, placements, prior_placements, cases)
         results[rank] = cases
     return dict(ranks=results, frozen_raw_logits_exact=frozen["frozen_raw_logits_exact"],
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
-def compare_writer_frontier(observer, rank, placements, cases):
+def compare_writer_frontier(observer, prior, rank, placements, prior_placements, cases):
     references = {}
-    for (step, slot, rows), case in zip(placements, cases, strict=True):
+    for (step, slot, rows), (prior_step, _, _), case in zip(placements, prior_placements, cases, strict=True):
         writer_step = step - 1
         writer = read(observer / f"packet-rank-{rank}-step-{writer_step:03}.json")
         reader = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
@@ -122,7 +122,13 @@ def compare_writer_frontier(observer, rank, placements, cases):
                     or receipt["positions"] != [44, 45] or len(receipt["sha256"]) != 2):
                 raise ValueError(f"invalid writer boundary receipt {site}")
             receipts[site] = receipt["sha256"]
-        if not {f"writer.exit.{layer:02d}.block" for layer in range(9)} <= receipts.keys():
+        prior_suffix = f"-rank-{rank}-step-{prior_step - 1:03}.json"
+        for path in prior.glob(f"{prefix}*{prior_suffix}"):
+            site = path.name[len(prefix):-len(prior_suffix)]
+            previous = read(path)
+            if receipts.get(site) != previous["sha256"] or previous["positions"] != [44, 45]:
+                raise ValueError(f"additional instrumentation changed frozen writer boundary {site}")
+        if not {f"writer.exit.{layer:02d}.block" for layer in range(2, 9)} <= receipts.keys():
             raise ValueError("writer frontier missed a decoder exit")
         if not references:
             references = receipts
@@ -134,8 +140,10 @@ def compare_writer_frontier(observer, rank, placements, cases):
             raise ValueError("writer frontier repeat solo changed")
         case["writer_frontier"] = dict(
             changed_positions=changed,
+            unobserved_block_exits=[layer for layer in range(9) if f"writer.exit.{layer:02d}.block" not in changed],
             first_different_writer_exit={
-                position: next((layer for layer in range(9) if position in changed[f"writer.exit.{layer:02d}.block"]), None)
+                position: next((layer for layer in range(9)
+                                if position in changed.get(f"writer.exit.{layer:02d}.block", ())), None)
                 for position in (44, 45)
             },
         )

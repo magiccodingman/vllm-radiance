@@ -134,6 +134,14 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-writer-block-five-and-qsa-seven"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    "gdn0.producer_qkvz_input", "gdn.producer_qkvz_input", "qsa.input", "qsa.raw-qkv",'
+    edit(path, anchor, anchor + """
+    *(f"gdn5.{kind}" for kind in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                  "normalized", "out_local", "out_reduced")),
+    *(f"qsa7.{kind}" for kind in ("input", "raw-qkv", "main-query", "selected",
+                                  "attention-result", "projection-input", "out_local", "out_reduced")),""")
 elif sys.argv[3:] == ["--dictionary-writer-upstream-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_dictionary_token45_operand(site, tensor):"
