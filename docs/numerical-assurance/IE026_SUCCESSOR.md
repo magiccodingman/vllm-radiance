@@ -4788,3 +4788,13 @@ receives unequal projection inputs. The next panel applies the sealed
 Block 24 certificate and captures Blocks 25 and 26 under the same
 budget. The original endpoint passed health and streaming checks
 and the lease was verified free before launch.
+
+The [Block 24 correction and downstream family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn24-apply.json)
+passed 200 guarded projection checks and moved the first unequal
+decoder output to Block 25. Its normalized projection inputs match,
+while the stock rank-local output differs by 29 and 28 words on ranks
+0 and 1 in each mixed placement. The independent checkpoint reference
+certified 65,536 outputs per rank. Block 26 retains unequal inputs.
+The next guarded panel applies Block 25 and repeats the Block 26
+capture. Original endpoint, streaming, and lease checks passed
+before launch.

@@ -2818,7 +2818,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block20-apply",
                                            "--coalescing-prefill-combined-block21-apply",
                                            "--coalescing-prefill-combined-block22-apply",
-                                           "--coalescing-prefill-combined-block24-apply"):
+                                           "--coalescing-prefill-combined-block24-apply",
+                                           "--coalescing-prefill-combined-block25-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2834,7 +2835,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block20-apply": 20,
              "--coalescing-prefill-combined-block21-apply": 21,
              "--coalescing-prefill-combined-block22-apply": 22,
-             "--coalescing-prefill-combined-block24-apply": 24}[sys.argv[3]]
+             "--coalescing-prefill-combined-block24-apply": 24,
+             "--coalescing-prefill-combined-block25-apply": 25}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2865,7 +2867,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                13: '"prefill-gdn12-rank-1.raw"}:', 14: '"prefill-gdn13-rank-1.raw"}:',
                16: '"prefill-qsa15-rank-1.raw"}:', 17: '"prefill-gdn16-rank-1.raw"}:', 18: '"prefill-gdn17-rank-1.raw"}:',
                20: '"prefill-qsa19-rank-1.raw"}:', 21: '"prefill-gdn20-rank-1.raw"}:', 22: '"prefill-gdn21-rank-1.raw"}:',
-               24: '"prefill-qsa23-rank-1.raw"}:'}[block]
+               24: '"prefill-qsa23-rank-1.raw"}:', 25: '"prefill-gdn24-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
