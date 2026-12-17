@@ -2418,3 +2418,15 @@ is exact for this witness without an output intervention.
 The first unequal exit advances to Block 10, and strict mixed
 raw logits remain unequal. The control endpoint and streaming
 passed after lease release.
+
+The [native writer-lineage check](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn10-writer-lineage.json)
+traces the Block 10 and 12 reader states to the exact accepted
+position-45 cache writes on both ranks. The writer starts with
+matching convolution history and recurrent state but receives
+different position-45 QKVZ inputs on both ranks. This establishes
+an upstream writer-activation difference rather than a wrong-slot
+read for the measured case. The existing writer fingerprints show
+the first position-45 attention-result difference at Block 9
+after matching Block 9 attention input, so the next bracket
+expands the passive writer trace through Blocks 9–12 and records
+the Block 9 GDN output boundaries on the accepted writer packet.

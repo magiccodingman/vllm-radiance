@@ -134,6 +134,20 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-ten-writer-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '_WRITER_FRONTIER_SITES = {'
+    edit(path, anchor, anchor + """
+    *(f"writer.exit.{layer:02d}.{kind}" for layer in (9, 10, 11, 12)
+      for kind in ("residual", "block", "injection")),
+    *(f"layer{layer}.{kind}" for layer in (10, 11, 12)
+      for kind in ("input", "attention_input", "attention_result", "mlp_input", "mlp_result")),
+    *(f"gdn{layer}.{kind}" for layer in (8, 9, 10, 12)
+      for kind in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized", "out_local", "out_reduced")),
+    "gdn9.projection_input", "successor.layer10.qkvz_input", "successor.layer10.qkvz_raw",
+""")
+    edit("target/qwen4-model.py", '            if layer_idx < 9:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
+         '            if layer_idx < 13:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
 elif sys.argv[3:] == ["--dictionary-block-nine-projection-operands"]:
     path = "gate/radiance_grouped_observer.py"
     signature = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"
