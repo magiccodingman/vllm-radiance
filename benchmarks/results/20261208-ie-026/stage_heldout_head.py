@@ -136,9 +136,9 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 """)
 elif len(sys.argv) == 6 and sys.argv[3] in (
         "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply",
-        "--dictionary-block-twelve-qkvz-apply"):
+        "--dictionary-block-twelve-qkvz-apply", "--dictionary-block-twelve-output-apply"):
     writer_plan, reader_plan = map(Path, sys.argv[4:])
-    output = sys.argv[3] == "--dictionary-block-ten-output-apply"
+    output = sys.argv[3].endswith("-output-apply")
     scope = (
         [(writer_plan, "writer-gdn10-out", 1, [44, 45])]
         + [(reader_plan, "block10-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
@@ -149,8 +149,10 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
                 (writer_plan, "writer-gdn10", [45]), (reader_plan, "block10-qkvz", [46, 47, 48, 49]))
         ]
     )
-    layer = 12 if sys.argv[3] == "--dictionary-block-twelve-qkvz-apply" else 10
-    if layer == 12:
+    layer = 12 if "block-twelve" in sys.argv[3] else 10
+    if layer == 12 and output:
+        scope = [(reader_plan, "block12-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
+    elif layer == 12:
         scope = [
             (source, family, rank, positions)
             for rank in (0, 1)
@@ -180,7 +182,42 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
             names.append(destination.name)
     edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
          '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
-    if output:
+    if output and layer == 12:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(12, "qkvz")):', '(12, "qkvz"), (12, "out")):')
+        edit(path, '"layer12.", "gdn12.", "successor.layer12.qkvz_raw"',
+             '"layer12.", "gdn12.", "mlp_hc12.", "mlp12.", "successor.layer12.qkvz_raw"')
+        anchor = '                output_parallel = replay_gdn_output_reference(12, input_parallel, output_parallel)'
+        edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                output_parallel = apply_dictionary_gdn5_qkvz(
+                    input_parallel, self.weight, output_parallel, layer=12, kind="out")
+                observe_target_layer("gdn12.out_effective", output_parallel)""")
+        edit("target/hyperconnection.py", 'for layer in (2, 3, 4, 5, 6, 8, 9) for branch in ("attn", "mlp")\n             if layer not in (8, 9) or branch == "mlp"',
+             'for layer in (2, 3, 4, 5, 6, 8, 9, 12) for branch in ("attn", "mlp")\n             if layer not in (8, 9, 12) or branch == "mlp"')
+        anchor = '        if prefix.endswith(".layers.9.mlp"):'
+        edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.12.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def reader_mlp_tap(site, *, operands=False):
+                def capture(_module, args, output):
+                    tensor = output[0] if isinstance(output, tuple) else output
+                    if operands:
+                        observe_target_layer(f"mlp12.{site}.input", args[0])
+                    target = f"mlp12.{site}.output" if operands else f"mlp12.{site}"
+                    observe_target_layer(target, tensor)
+                return capture
+
+            self.gate.register_forward_hook(reader_mlp_tap("router"))
+            self.experts.register_forward_hook(reader_mlp_tap("experts"))
+            if self.shared_expert is not None:
+                self.shared_expert.register_forward_hook(reader_mlp_tap("shared"))
+                self.shared_expert.gate_up_proj.register_forward_hook(reader_mlp_tap("gate-up", operands=True))
+                self.shared_expert.down_proj.register_forward_hook(reader_mlp_tap("down", operands=True))
+                self.shared_expert.expert_gate.register_forward_hook(reader_mlp_tap("gate", operands=True))
+""" + anchor)
+    elif output:
         path = "gate/radiance_grouped_observer.py"
         edit(path, '(10, "qkvz")):', '(10, "qkvz"), (10, "out")):')
         edit(path, '(family == "writer-gdn6" and rank != 1)',
