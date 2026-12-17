@@ -1033,6 +1033,19 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             if len(sys.argv) == 19:
                 path = "gate/radiance_grouped_observer.py"
                 edit(path, '(19, "qkv")):', '(19, "qkv"), (21, "qkvz")):')
+                edit(path, '_WRITER_FRONTIER_SITES = {', """_WRITER_FRONTIER_SITES = {
+    *(f"writer.exit.{layer:02d}.{kind}" for layer in (20, 21)
+      for kind in ("residual", "block", "injection")),
+    *(f"gdn{layer}.{kind}" for layer in (20, 21)
+      for kind in ("qkvz_input", "qkvz_raw", "conv", "recurrent", "normalized", "out_local", "out_reduced")),
+    *(f"layer{layer}.{kind}" for layer in (20, 21)
+      for kind in ("input", "attention_input", "attention_result", "mlp_input", "mlp_result",
+                   "hc_residual_in", "hc_residual_out", "hc_block_in", "hc_injection_in")),
+""".rstrip())
+                path = "target/qwen4-model.py"
+                edit(path, '            if layer_idx < 20:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
+                     '            if layer_idx < 22:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
+                path = "gate/radiance_grouped_observer.py"
                 edit(path, '"writer-qsa19-out": (2048, "out")}[family]',
                      '"writer-qsa19-out": (2048, "out"), "writer-gdn21": (6144, "qkvz")}[family]')
                 edit(path, 'family in ("writer-gdn17-out", "writer-qsa19") and rank != 1',
