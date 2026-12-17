@@ -2911,3 +2911,17 @@ The reader state read authenticates against the relevant accepted
 writer. Both writer and reader checkpoint-backed plans are sealed
 for the joint replay. Endpoint and stream restoration and
 independent lease release passed. Strict raw-logit parity remains open.
+
+The joint Block 18 replay (`ie026-a12-block18-causal.17x5sNF0`)
+applied both certified reader and writer references across all
+placements with peer rows preserved. Native convolution consumed
+the corrected writer row at position 45, and effective reader
+QKVZ matched solo at all four positions. The earlier writer
+position 44 still differs on both ranks, where the projection
+input already differs. Both mixed readers consequently still
+ingest unequal convolution history and recurrent state. The
+first unequal reader exit stays at Block 18 and raw logits
+remain unequal. The next discriminator is the upstream writer
+path feeding position 44, beginning with the preceding writer
+exit and the Block 18 attention HyperConnection input. Restoration,
+streaming, and independent lease release passed.
