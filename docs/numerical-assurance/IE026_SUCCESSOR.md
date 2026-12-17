@@ -5405,3 +5405,47 @@ row, and rejects a stale seed or a missing first-row fingerprint.
 Regrading the retained live prefix still reproduces the previous
 wire-attribution receipt byte for byte. The first-row capture still
 requires verification on recovered hardware.
+
+### Post-reboot cross-incident driver triage
+
+Read-only inspection after the December 17 19:53:23 UTC reboot found
+four MES/compute-queue reset incidents in the retained journals, all
+on Ubuntu `7.0.0-48-generic` (upstream base 7.0.14).
+
+| UTC | PCI | First matching kernel message | Workload evidence |
+|---|---|---|---|
+| Dec 15 08:54:10 | 0000:03:00.0 | INVALIDATE_TLBS and REMOVE_QUEUE in the same second | Workload not matched |
+| Dec 17 03:40:20 | 0000:06:00.0 | INVALIDATE_TLBS and REMOVE_QUEUE in the same second | Block 17 run, after observer-off |
+| Dec 17 14:45:57 | 0000:03:00.0 | REMOVE_QUEUE | Startup smoke, before resident panels |
+| Dec 17 19:18:32 | 0000:06:00.0 | INVALIDATE_TLBS, then REMOVE_QUEUE three seconds later | Panel 2 observer-off, before position-56 instrumentation |
+
+The December 17 19:18, December 17 03:40 and December 15 incidents
+record errors from KFD user-pointer queue restoration, including the
+same warning in `restore_process_queues_cpsch`. The latest prior
+journal continued until 19:22:25 UTC after inference failed. The later
+SSH outage has no directly observed cause. Targeted searches in these
+four boots found no logged OOM kill, NVMe timeout/reset, PCIe AER,
+machine check or preceding SMU timeout. The evidence does not isolate
+the first operation that wedged MES.
+
+Current hardware is Ryzen 5 9600X, X870E Taichi BIOS 4.43, dual
+gfx1201 with MES 0x89 and SMC 104.76.0, in-tree amdgpu, CWSR enabled,
+THP madvise, and GPU PCIe AtomicOps requests enabled. The checks
+found no retained GPU devcoredump or pstore crash record. Both GPUs
+enumerated after reboot. Root and designated storage had free space,
+RAID1 reported both members up, and host swap was idle. Production,
+the experimental control and the failed target were all stopped.
+No driver settings or service state changed during this audit.
+
+The alternating PCI addresses and failure in startup and observer-off
+controls favor investigating a common AMDGPU/KFD/MES path before
+attributing this to the position-56 code or a single card. Upstream
+reports describe multiple superficially similar failures. Their
+Atomics, memory invalidation and hipBLASLt observations are candidate
+discriminators, not established fixes for this host. Capture an exact
+driver/firmware and workload baseline before selecting a narrowly scoped
+stability test. Keep numerical replay on hold pending stability review.
+
+- [ROCm R9700 host freeze and related failure classes](https://github.com/ROCm/TheRock/issues/9299)
+- [ROCm AtomicOps and queue-eviction investigation](https://github.com/ROCm/TheRock/issues/9279)
+- [ROCm KFD host-memory invalidation investigation](https://github.com/ROCm/legacy-rocm-build/issues/6386)
