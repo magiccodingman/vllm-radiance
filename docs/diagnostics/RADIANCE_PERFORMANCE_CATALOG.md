@@ -2201,3 +2201,37 @@ Reproduce using the pinned historical image with
 `rocprofv3 --selected-regions --marker-trace --hip-graph-trace --kernel-trace -f json -d TRACE -- python3 -B PREFLIGHT`.
 
 [ROCTx graph preflight evidence](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-graph-preflight.json)
+
+### Matched serving sessions isolate the speed gap inside graph replay
+
+Two fresh TP2 sessions on the same historical image ran the fixed
+2K/C1, 128-output-token DFlash2 request. The first collection-off pair
+matched prompt IDs, output IDs, speculative counters and draft rounds.
+It reproduced 157.85 and 109.05 decode TPS respectively.
+
+| Median four-token iteration phase | Fast | Slow |
+| --- | ---: | ---: |
+| Target | 16.706 ms | 27.691 ms |
+| Target graph replay | 15.761 ms | 26.717 ms |
+| Target preparation | 0.866 ms | 0.848 ms |
+| Host graph enqueue | 0.155 ms | 0.151 ms |
+| Sampling and drafting | 3.313 ms | 3.613 ms |
+
+A second collection-off pair matched its own across-session workload
+and repeated a 10.84 ms graph replay gap. The low-overhead stream
+events establish where the slow session spends additional time.
+They do not apportion it among GPU kernels, collectives, and device
+dependencies. ROCm tool loading and stream intercepts were present
+in both sessions even when collection was off.
+
+The bounded device trace was rejected. Both traced prompts and wire
+outputs matched, but the two surrounding requests within each session
+differed in draft rounds. Relative to those brackets, the traced request
+shifted by +0.85% in the fast session and +5.19% in the slow session.
+Both targets then exited 137 with OOMKilled=false. The ROCm finalizer
+on PID 1 reported waiting for two children and neither rank wrote
+a result file. Endpoint restoration, streaming and lease release passed.
+A follow-up profiler lifecycle test needs to preserve the worker results
+before service teardown and reapply the same matched request gates.
+
+[Matched graph split and rejected trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-split.json)

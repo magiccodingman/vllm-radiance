@@ -88,7 +88,7 @@ def apply_host_splits(log, groups):
         raise ValueError("Graph host records without matching worker iterations")
 
 
-def decode_groups(log):
+def decode_groups(log, *, expected_groups=3):
     groups = []
     previous_index = -1
     for match in ITERATION.finditer(log):
@@ -105,7 +105,7 @@ def decode_groups(log):
             groups[-1].append({"index": index, "elapsed_ms": elapsed})
         else:
             raise ValueError(f"Unexpected non-dummy worker geometry in {match[0]}")
-    if len(groups) != 3 or any(not group for group in groups):
+    if len(groups) != expected_groups or any(not group for group in groups):
         raise ValueError("Missing 2K prefill delimiters or decode records")
     return groups
 
