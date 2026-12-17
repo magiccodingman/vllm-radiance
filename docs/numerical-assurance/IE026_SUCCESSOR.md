@@ -4747,3 +4747,13 @@ Independent checkpoint arithmetic certified 65,536 words per rank.
 Block 21 still receives unequal inputs. The staged intervention applies
 Block 20 and retains the Block 21 capture boundaries. Endpoint health,
 streaming, and lease release were verified before launch.
+
+The [Block 20 causal replay and Block 21 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn20-apply.json)
+passed 168 guarded projection checks and moved the first mixed decoder
+mismatch to Block 21. Its normalized projection inputs now match across
+all placements, and stock outputs differ by 20 BF16 words on each rank
+in both mixed placements. The independent checkpoint reference certified
+all 65,536 words per rank. The next replay applies Block 21 while
+capturing GDN Block 22 and QSA Block 23 rank-local operands to distinguish
+local effects from inherited drift. Original endpoint, streaming, and
+lease checks passed before launch.
