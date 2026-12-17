@@ -387,6 +387,38 @@ def assess_final_head_apply(run, control, certificate):
                 wire_comparisons=comparisons, receipts=receipts)
 
 
+def assess_final_head_effects(run, control, certificate):
+    """Quantify the downstream effects of canonical scores without resampling."""
+    verified = assess_final_head_apply(run, control, certificate)
+    archive = []
+    for root in (run, control):
+        path = root / "panel-1/observer/prefill-scores-rank-0.pt"
+        archive.append(torch.load(BytesIO(private_bytes(path, 5 * 1024**2)), map_location="cpu", weights_only=True))
+    canonical, stock = archive
+    effects = {}
+    for step in STEPS:
+        current = canonical[step][1].double()
+        previous = stock[step][1].double()
+        if not (torch.isfinite(current).all() and torch.isfinite(previous).all()):
+            raise ValueError("nonfinite score in certified final head panel")
+        canonical_top = current.topk(20).indices
+        stock_top = previous.topk(20).indices
+        log_current = current.log_softmax(dim=0)
+        log_previous = previous.log_softmax(dim=0)
+        effects[step] = dict(
+            changed_bf16_words=int((canonical[step][1].view(torch.int16) != stock[step][1].view(torch.int16)).sum()),
+            max_absolute_logit_delta=float((current - previous).abs().max()),
+            top1_agrees=int(canonical_top[0]) == int(stock_top[0]),
+            top5_order_agrees=torch.equal(canonical_top[:5], stock_top[:5]),
+            top20_order_agrees=torch.equal(canonical_top, stock_top),
+            stock_top1_margin=float(previous[stock_top[0]] - previous[stock_top[1]]),
+            canonical_top1_margin=float(current[canonical_top[0]] - current[canonical_top[1]]),
+            kl_canonical_to_stock=float((log_current.exp() * (log_current - log_previous)).sum()),
+            total_variation=float((log_current.exp() - log_previous.exp()).abs().sum() / 2),
+        )
+    return dict(run=verified["run"], control=verified["control"], downstream_score_effects=effects)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "frozen", "checkpoint"):
@@ -397,9 +429,12 @@ if __name__ == "__main__":
     mode.add_argument("--final-apply", action="store_true")
     mode.add_argument("--final-head", type=Path)
     mode.add_argument("--final-head-apply", action="store_true")
+    mode.add_argument("--final-head-effects", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    if args.final_head_apply:
+    if args.final_head_effects:
+        result = assess_final_head_effects(args.run, args.frozen, args.checkpoint)
+    elif args.final_head_apply:
         result = assess_final_head_apply(args.run, args.frozen, args.checkpoint)
     elif args.final_head:
         result = assess_final_head(args.run, args.checkpoint, args.final_head)

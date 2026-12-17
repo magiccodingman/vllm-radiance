@@ -1,0 +1,50 @@
+{
+  "run": "ie026-a12-final-head.YKOMYAXq",
+  "control": "ie026-a12-final-down-apply.sDcP4TnR",
+  "downstream_score_effects": {
+    "3": {
+      "changed_bf16_words": 30,
+      "max_absolute_logit_delta": 0.00390625,
+      "top1_agrees": true,
+      "top5_order_agrees": true,
+      "top20_order_agrees": true,
+      "stock_top1_margin": 2.25,
+      "canonical_top1_margin": 2.25,
+      "kl_canonical_to_stock": 1.0267492025594674e-14,
+      "total_variation": 5.67214265611028e-12
+    },
+    "6": {
+      "changed_bf16_words": 88,
+      "max_absolute_logit_delta": 0.015625,
+      "top1_agrees": true,
+      "top5_order_agrees": true,
+      "top20_order_agrees": true,
+      "stock_top1_margin": 2.25,
+      "canonical_top1_margin": 2.25,
+      "kl_canonical_to_stock": 5.738871921897578e-12,
+      "total_variation": 7.464269182021311e-10
+    },
+    "12": {
+      "changed_bf16_words": 88,
+      "max_absolute_logit_delta": 0.015625,
+      "top1_agrees": true,
+      "top5_order_agrees": true,
+      "top20_order_agrees": true,
+      "stock_top1_margin": 2.25,
+      "canonical_top1_margin": 2.25,
+      "kl_canonical_to_stock": 5.738871921897578e-12,
+      "total_variation": 7.464269182021311e-10
+    },
+    "21": {
+      "changed_bf16_words": 30,
+      "max_absolute_logit_delta": 0.00390625,
+      "top1_agrees": true,
+      "top5_order_agrees": true,
+      "top20_order_agrees": true,
+      "stock_top1_margin": 2.25,
+      "canonical_top1_margin": 2.25,
+      "kl_canonical_to_stock": 1.0267492025594674e-14,
+      "total_variation": 5.67214265611028e-12
+    }
+  }
+}

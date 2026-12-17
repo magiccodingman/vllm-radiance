@@ -5321,3 +5321,15 @@ qualify unrestricted concurrency, target-only/MTP parity, or the
 performance and stability of the intended production configuration.
 
 [Integrated prefill and vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-apply.json)
+
+For this witness, comparing canonical with the corresponding stock
+scores changes 30 BF16 words in solo and 88 in mixed. The largest
+absolute changes are 0.00390625 and 0.015625 respectively. The top-20
+ordering and 2.25-logit top-one margin are unchanged in all four
+placements. The largest observed KL divergence from canonical to stock
+is about 5.74e-12 and total variation about 7.46e-10, calculated from
+the retained raw vectors with FP64 log-softmax. These are local
+distribution measurements on one focal prediction. They do not
+establish sampled parity or semantic quality on other prompts.
+
+[Downstream score effects](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-effects.json)
