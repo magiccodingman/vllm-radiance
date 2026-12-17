@@ -2091,3 +2091,22 @@ QSA cache, speculative parity, exact arithmetic and serving
 performance as additional gates.
 
 [QSA dispatch and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-dispatch.json)
+
+## A12 late main QSA prepared exact panel
+
+Prepared exact BF16 QKV matched 221,184 independently certified
+words on the Block 35 and 39 checkpoint shards across both ranks,
+M4 and both M8 focal offsets. The inputs are authenticated focal
+rows with synthetic peers. Warm isolated operation latency was
+51.3–65.1 µs versus 16.9–19.4 µs for paired dense execution in the
+same run. Plan construction is outside the timed interval.
+The prepared path provides a cross-family exact comparator.
+The preceding dispatch screen found that fast dense execution
+was placement-invariant here but disagreed with the canonical
+reference. Integrated cache and serving remain separate gates.
+
+Reproduce with the guarded family runner and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qsa`,
+using the sealed Block 35 and 39 manifests.
+
+[Device and endpoint-restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-family-device.json)
