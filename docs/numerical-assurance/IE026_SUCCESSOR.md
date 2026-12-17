@@ -4767,3 +4767,13 @@ rank. QSA Block 23 still has unequal output-projection operands, so
 the next panel applies Block 22 and also traces the QSA sub-boundaries.
 Original endpoint health, streaming, and lease release passed before
 launch.
+
+The [Block 22 correction and QSA 23 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn22-apply.json)
+passed 184 guarded projection checks and matched the decoder census
+through Block 22. At Block 23, QSA input, packed QKV, and normalized
+projection inputs match. Stock local projection differs by 25 and
+38 words on ranks 0 and 1 before reduction, and the reduced output
+also differs. The independent checkpoint reference certified 65,536
+outputs per rank. The next panel applies the sealed correction and
+captures Blocks 24 and 25. Original endpoint health, streaming, and
+lease release passed before launch.
