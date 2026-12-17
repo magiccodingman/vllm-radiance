@@ -17,7 +17,7 @@ def read(root, name):
     return json.loads((root / name).read_text())
 
 
-def assess(run, previous):
+def assess(run, previous, *, block0=False):
     if (run / "observer-key").read_bytes() != (previous / "observer-key").read_bytes():
         raise ValueError("cannot compare prompt authentication across these runs")
     panel = run / "panel-1"
@@ -31,11 +31,15 @@ def assess(run, previous):
         raise ValueError("stock observer changed the positional wire")
     now, old = (root / "observer/panel-1" for root in (run, previous))
     ranks = {}
+    details = {}
     restored = read(run, "restored-stream.json") if (run / "restored-stream.json").exists() else None
     for rank in (0, 1):
         name = f"prefill-producer-rank-{rank}.json"
         admitted, earlier = read(now, name), read(old, name)
-        if {entry["input_hmac"] for entry in admitted} & {entry["input_hmac"] for entry in earlier}:
+        if block0:
+            if admitted != earlier:
+                raise ValueError("Block 0 observer changed the frozen independent admission")
+        elif {entry["input_hmac"] for entry in admitted} & {entry["input_hmac"] for entry in earlier}:
             raise ValueError("independent prompt reused the original focal history")
         layouts = []
         for step, row in zip(STEPS, admitted, strict=True):
@@ -73,17 +77,40 @@ def assess(run, previous):
             score_changes[step] = changes
         if first[21] is not None or any(score_changes[21][field] for field in ("hidden", "logits")):
             raise ValueError("repeat-solo numerical control changed")
+        if block0:
+            if rows != read(old, f"prefill-decoder-census-rank-{rank}.json"):
+                raise ValueError("Block 0 observer changed independent decoder outputs")
+            baseline = torch.load(BytesIO(private_bytes(old / frame_path.name, 5 * 1024**2)),
+                                  map_location="cpu", weights_only=True)
+            if not all(torch.equal(a.view(torch.int16), b.view(torch.int16))
+                       for step in STEPS for a, b in zip(frames[step], baseline[step], strict=True)):
+                raise ValueError("Block 0 observer changed independent raw scores")
+            phase_rows = read(now, f"gdn1-prefill-operands-rank-{rank}.json")
+            by_phase = {}
+            for phase in ("attention_input", "projection", "kernel", "recurrent",
+                          "out_projection", "attention_result"):
+                records = [row for row in phase_rows if row.get("phase") == f"layer0.{phase}"]
+                if tuple(row["next_step"] for row in records) != STEPS:
+                    raise ValueError(f"missing frozen capture for Block 0 {phase}")
+                expected = records[0]["fingerprints"]
+                by_phase[phase] = {row["next_step"]: sorted(key for key, value in row["fingerprints"].items()
+                                                             if expected[key] != value) for row in records}
+            if any(by_step[21] for by_step in by_phase.values()):
+                raise ValueError("a Block 0 repeat-solo operand changed")
+            details[rank] = by_phase
         ranks[rank] = dict(layouts=layouts, first_unequal_block=first, score_changes=score_changes)
     if ranks[0] != ranks[1]:
         raise ValueError("rank summaries disagree")
     return dict(run=run.name, independent_focal_prompt=True, observer_preserved_wire=True,
                 original_physical_geometry_preserved=True, ranks=ranks,
-                wire_comparisons=scores[1]["comparisons"], endpoint_restoration=restored)
+                wire_comparisons=scores[1]["comparisons"], endpoint_restoration=restored,
+                block0_operand_changes=details)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("previous", type=Path)
+    parser.add_argument("--block0", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.previous), indent=2))
+    print(json.dumps(assess(args.run, args.previous, block0=args.block0), indent=2))

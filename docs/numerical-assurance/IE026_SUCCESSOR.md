@@ -5022,3 +5022,13 @@ wire fields and positional wire. A reverse submission order preserved
 the physical focal slot, so this panel establishes a genuinely
 independent history under the same geometry. A separate physical
 placement test and Block 0 operand localization remain open.
+
+The independent Block 0 trace reuses the existing bounded GDN operand
+capture. The first attempt,
+`ie026-a12-independent-stock-prefill-block0.Y5TmwcPo`, stopped when
+the raw projection capture parsed `layer0.out_projection` as though
+it had the `frontier.layerN.out_projection` prefix. It supplies no
+numerical result. The corrected parser takes the layer from the
+component immediately preceding the operation, retaining the 32 MiB
+per-rank limit. The retry begins only after the original endpoint
+passes health and streaming and the experimental lease is released.

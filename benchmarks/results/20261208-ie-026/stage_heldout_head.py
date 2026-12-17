@@ -3513,6 +3513,42 @@ elif sys.argv[3:] == ["--independent-stock-prefill-census"]:
     anchor = '    "csharp-coalesce": ('
     edit(path, anchor, '    "python-arithmetic": ("Evaluate Python code. x = 5; y = 3; print(x * y + 4)", "19"),\n'
          + anchor)
+elif sys.argv[3:] == ["--independent-stock-prefill-block0"]:
+    marker = new / "observer/panel-1/target-gdn1-prefill-writer"
+    marker.touch(exist_ok=False)
+    records.append(marker)
+    edit("gate/run_resident_panels.py", '"prefill-decoder-census"}:',
+         '"prefill-decoder-census", "target-gdn1-prefill-writer"}:')
+    path = "gate/radiance_grouped_observer.py"
+    begin = '    if phase in ("layer0.projection", "layer0.kernel", "layer0.recurrent", "layer0.out_projection",'
+    source = (new / path).read_text()
+    start = source.index(begin)
+    stop = source.index("\n\n    global _GDN1_PREFILL_OPERAND_BYTES", start)
+    edit(path, source[start:stop], '''    if not layer.prefix.endswith(".layers.0.linear_attn") or not phase.startswith(
+        ("layer0.", "frontier.layer0.")
+    ):
+        return''')
+    edit(path, '    focal_only = (phase.startswith("layer2.") and layer.prefix.endswith(".layers.2.linear_attn"))\n'
+               '    focal_only = focal_only or phase.startswith("frontier.")',
+         '    focal_only = True')
+    edit(path, 'block = int(phase.split(".")[1].removeprefix("layer"))',
+         'block = int(phase.split(".")[-2].removeprefix("layer"))')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "            # Init cache\n            scatter_states(ssm_state, last_recurrent_state, prefill_state_indices)"
+    edit(path, anchor, """            if self.prefix.endswith(".layers.0.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                    None, phase="layer0.recurrent", output=core_attn_out_non_spec,
+                )
+""" + anchor)
+    path = "target/linear.py"
+    anchor = '                observe_prefill_decoder_boundary(layer, "layer0.out_projection",'
+    edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import retain_prefill_projection_weight
+
+                retain_prefill_projection_weight(self.weight, block=0)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
