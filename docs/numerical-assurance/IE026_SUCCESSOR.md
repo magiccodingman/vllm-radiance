@@ -3354,3 +3354,15 @@ and 47–49 on rank 1. Reduction differs at 47 and 49, and position
 were independently sealed in `block27-output-plan.wfUnDpBC`.
 The staged output replay also traces Blocks 28 and 29, preserving
 the accepted-wire and observer-off gates.
+
+The Block 27 output replay
+(`ie026-a12-block27-output-causal.blNhmXTK`) authenticated both
+output applications and preserves peers, observer-off responses,
+and accepted wire. The first unequal exit moves to Block 28 in
+both mixed placements and raw logits remain unequal. Block 28's
+attention input matches exactly. Packed QKV differs on rank 0
+at 48–49 and on rank 1 at 47–49, while rank-0 Z also differs at 46.
+Both ranks show convolution differences at 46–47, preceding some
+of the QKV differences in token order. The next capture therefore
+includes the native writer, consumed state and packed projections
+rather than attributing all convolution differences to the reader.

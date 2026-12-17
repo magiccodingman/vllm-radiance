@@ -75,6 +75,8 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("gdn22", "qkvz"): ("layer22.attention_input", None, 2048, 6144),
         ("gdn26", "qkvz"): ("layer26.attention_input", None, 2048, 6144),
         ("gdn26", "out"): ("gdn26.normalized", "gdn26.out_local", 2048, 2048),
+        ("gdn28", "qkvz"): ("layer28.attention_input", None, 2048, 6144),
+        ("gdn28", "out"): ("gdn28.normalized", "gdn28.out_local", 2048, 2048),
         ("hc26", "down"): ("layer26.attn_hc_norm", "layer26.attn_hc_down_packed", 8192, 272),
         ("mlp1", "gate-up"): ("mlp1.gate-up.input", "mlp1.gate-up.output", 2048, 512),
         ("mlp1", "down"): ("mlp1.down.input", "mlp1.down.output", 256, 2048),
@@ -111,7 +113,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         if site is not None and read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
                 rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
             raise ValueError(f"held-out {site} differs from its independent boundary receipt")
-    if family in ("gdn10", "gdn22", "gdn26") and kind == "qkvz":
+    if family in ("gdn10", "gdn22", "gdn26", "gdn28") and kind == "qkvz":
         raw_site = "successor.layer10.qkvz_raw"
         raw_path = observer / f"heldout-{raw_site}-rank-{rank}-step-{step:03}.json"
         if family == "gdn10" and raw_path.is_file():
