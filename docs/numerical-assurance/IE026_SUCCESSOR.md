@@ -2811,3 +2811,17 @@ matches. Exact checkpoint-backed reader references are sealed
 for both ranks. Their downstream causal replay remains open.
 The experimental endpoint and stream passed restoration and the
 lease was independently reacquired and released.
+
+The Block 17 reader replay
+(`ie026-a12-block17-reader-causal.fSIaEh7C`) preserved the
+Block 16 exit, raw Block 17 packed projection operands and
+peer rows. Effective QKVZ and convolution output now match
+solo at all four positions on both ranks. The rank-1 recurrent
+return still differs at 46–48 in both mixed placements, while
+rank 0 agrees. The same three positions differ at the reduced
+attention output and Block 17 exit. Position 49 is restored.
+The next discriminator is the native recurrent state read and
+its accepted writer lineage, compared before interpreting the
+rank-1 recurrence mismatch as an arithmetic defect. Raw-logit
+parity remains open. Endpoint and streaming restoration and
+independent lease release passed.
