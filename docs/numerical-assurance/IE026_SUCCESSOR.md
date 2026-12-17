@@ -2733,3 +2733,19 @@ position 49 on rank 0 and at 46, 47, and 49 on rank 1. Reduced
 output differs at 47–48 and raw logits still differ in both mixed
 arms. This isolates the reader projection from state carryover.
 The endpoint restoration and independently reacquired lease passed.
+
+The checkpoint-backed Block 16 reader reference authenticated identical
+projection inputs at every position in both mixed placements. Relative
+to solo, stock differed by two BF16 words at position 49 on rank 0 and
+by one, one, and two words at positions 46, 47, and 49 on rank 1.
+In the guarded reader replay
+(`ie026-a12-block16-reader-qkvz.zzvJrFCh`), all eight
+rank/placement applications preserved incoming native state and peer
+rows. Effective QKVZ, convolution, gated normalization, and
+TP-reduced attention output matched solo at all four positions.
+Rank-local output differences remained but canceled after reduction.
+The first unequal block exit remains Block 16, now only at position
+49 on both ranks. Both mixed raw-logit comparisons remain unequal.
+The next discriminator is the first unequal post-attention boundary
+at position 49. The experimental endpoint and stream passed restoration
+and the lease was independently reacquired and released.
