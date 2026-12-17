@@ -2659,6 +2659,34 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-block4-reapply":
+    plan = Path(sys.argv[4])
+    prefix = "prefill-gdn4"
+    manifest = (plan / f"{prefix}-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized refreshed Block 4 manifest")
+    cells = json.loads(manifest)
+    payloads = {f"{prefix}-reference.manifest": manifest,
+                f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("refreshed Block 4 reference failed authentication")
+        payloads[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        if file not in records:
+            raise ValueError("refreshed payload would replace an untracked file")
+        file.write_bytes(content)
+        file.chmod(0o600)
+    anchor = """                observe_prefill_decoder_boundary(layer, "frontier.layer4.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+                retain_prefill_projection_weight(self.weight)"""
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
+
+                output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
+                                                              output_parallel, block=4)""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-block4-refresh"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.qsa3.")',

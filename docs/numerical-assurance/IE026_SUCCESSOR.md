@@ -4527,3 +4527,14 @@ mixed-placement closure. Original endpoint health, streaming, and
 lease release passed. The next bracket retains the upstream sealed
 interventions and captures the new Block 4 stock operands before
 using another independently certified correction.
+
+The [refreshed Block 4 bracket](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-qsa3-block4-refresh.json)
+passed all eight live QSA projection checks and preserved all 24 earlier
+GDN projection receipts. QSA return and Block 3 residual matched across
+all placements. The earliest unequal decoder block is now Block 4 on
+both ranks in both mixed arms. Its refreshed normalized inputs match,
+while the stock rank-local projection differs by 24 and 18 words
+respectively. The independent CPU reference certifies 65,536 words per
+rank. The original endpoint passed health and streaming checks and the
+lease was reacquired before staging the combined QSA and refreshed Block
+4 replay with the same operand, stock, and peer guards.
