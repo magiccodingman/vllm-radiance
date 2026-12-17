@@ -5548,3 +5548,19 @@ and injection at all 40 exits. It leaves prior verifier packets
 outside that extra capture. The offline grader requires the paired
 wire, ownership and raw-score receipt to remain exact before
 reporting the first unequal exit. The staged manifests verified.
+
+The paired 40-block census preserved the frozen position-56 wire,
+ownership and raw scores. Exits 0 and 1 agree on both GPUs. Block 2
+is the first unequal exit on both ranks. Its carried residual and
+block result differ, and its injection agrees. Block 3 differs in
+all three fields. The census localizes the discrepancy to Block 2
+without distinguishing its attention input transform, recurrent
+history, or later mixing.
+
+Both prepared follow-up stages retain the same census and add eight
+focal boundaries from post-PLE through attention and the MLP mix
+at Block 2. Their input manifests passed. The grader rechecks the
+paired stock receipt and the Block 2 frontier before reporting
+boundary differences.
+
+[Paired position-56 decoder census](../../benchmarks/results/20261208-ie-026/a12-next-wire-decoder-paired.json)

@@ -3987,6 +3987,54 @@ curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests
   for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
     sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
   done''')
+elif sys.argv[3:] == ["--trace-next-wire-block2"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_EXITS = {}\n", "_NEXT_WIRE_EXITS = {}\n_NEXT_WIRE_BLOCK2 = {}\n")
+    edit(path, '"_NEXT_WIRE_EXITS", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_EXITS", "_NEXT_WIRE_BLOCK2", "_SUCCESSOR_QKVZ_FRAME"')
+    anchor = "def observe_next_wire_decoder(layer, residual, block, injection):"
+    edit(path, anchor, '''def observe_next_wire_block2(site, value):
+    packet = _NEXT_WIRE_PACKET
+    if packet is None:
+        return
+    if (site in _NEXT_WIRE_BLOCK2 or len(_NEXT_WIRE_BLOCK2) >= 8 or value is None
+            or value.shape[0] != packet["real_rows"] or value[0].numel() > 8192
+            or value.element_size() > 4):
+        raise ValueError("next-wire Block 2 tap exceeded its focal descriptor")
+    start = packet["query_starts"][packet["next_wire_slot"]]
+    _NEXT_WIRE_BLOCK2[site] = value[start].detach().clone()
+
+
+''' + anchor)
+    anchor = '            json.dump(dict(rank=rank, step=packet["step"], layers=evidence), stream)'
+    edit(path, anchor, anchor + '''
+        expected = {"post_ple", "attention_residual", "attention_input", "attention_injection",
+                    "attention_result", "mlp_residual", "mlp_input", "mlp_injection"}
+        if set(_NEXT_WIRE_BLOCK2) != expected:
+            raise ValueError("next-wire Block 2 trace lost an operation boundary")
+        boundaries = {site: hashlib.sha256(value.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                      for site, value in _NEXT_WIRE_BLOCK2.items()}
+        with (root / f"next-wire-block2-rank-{rank}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=packet["step"], boundaries=boundaries), stream)
+''')
+    path = "target/qwen4-model.py"
+    anchor = '        if observe_first_layer:\n            observe_target_layer("after_ple", hidden_states)'
+    edit(path, anchor, '''        if self.layer_idx == 2:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2
+
+            observe_next_wire_block2("post_ple", hidden_states)
+''' + anchor)
+    for anchor, calls in (
+        ('        if observe_first_layer:\n            observe_target_layer("attention_input", block_input)',
+         (("attention_residual", "hidden_states"), ("attention_input", "block_input"),
+          ("attention_injection", "injection"))),
+        ('        if observe_first_layer:\n            observe_target_layer("attention_result", attn_out)',
+         (("attention_result", "attn_out"),)),
+        ('        if observe_first_layer:\n            observe_target_layer("mlp_input", block_input)',
+         (("mlp_residual", "hidden_states"), ("mlp_input", "block_input"), ("mlp_injection", "injection"))),
+    ):
+        edit(path, anchor, "        if self.layer_idx == 2:\n" +
+             "".join(f"            observe_next_wire_block2({site!r}, {value})\n" for site, value in calls) + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-decoder"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "\n_NEXT_WIRE_PACKET = None\n", "\n_NEXT_WIRE_PACKET = None\n_NEXT_WIRE_EXITS = {}\n")

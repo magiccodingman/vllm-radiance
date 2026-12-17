@@ -209,7 +209,7 @@ def compare_successor_wire(solo, mixed, *, next_wire=False, original_solo=None, 
     return result
 
 
-def compare_next_decoder(solo, mixed, original_solo, original_mixed, receipt):
+def compare_next_decoder(solo, mixed, original_solo, original_mixed, receipt, *, block2=False):
     result = compare_successor_wire(solo, mixed, next_wire=True,
                                     original_solo=original_solo, original_mixed=original_mixed)
     frozen = read(receipt)
@@ -238,6 +238,21 @@ def compare_next_decoder(solo, mixed, original_solo, original_mixed, receipt):
         }
         ranks[rank] = dict(first_unequal_exit=next((layer for layer, fields in differences.items() if fields), None),
                            differences=differences)
+        if block2:
+            if ranks[rank]["first_unequal_exit"] != 2:
+                raise ValueError(f"Block 2 trace changed the frozen decoder frontier on rank {rank}")
+            sites = ("post_ple", "attention_residual", "attention_input", "attention_injection",
+                     "attention_result", "mlp_residual", "mlp_input", "mlp_injection")
+            boundaries = {}
+            for arm, panel in paths:
+                frame = read(panel / "observer" / f"next-wire-block2-rank-{rank}.json")
+                if (frame["rank"] != rank or frame["step"] != first["producers"][arm]["step"]
+                        or set(frame["boundaries"]) != set(sites)):
+                    raise ValueError(f"incomplete Block 2 trace for {arm}, rank {rank}")
+                boundaries[arm] = frame["boundaries"]
+            ranks[rank]["block2_differences"] = [
+                site for site in sites if boundaries["solo"][site] != boundaries["mixed"][site]
+            ]
     return dict(solo=solo.parent.name, mixed=mixed.parent.name, frozen_wire_and_scores_exact=True, ranks=ranks)
 
 
@@ -251,6 +266,7 @@ def main():
     parser.add_argument("--original-solo", type=Path)
     parser.add_argument("--original-mixed", type=Path)
     parser.add_argument("--decoder-receipt", type=Path)
+    parser.add_argument("--block2", action="store_true")
     args = parser.parse_args()
     if args.compare_mixed_panel:
         if args.prefix_arm or args.successor:
@@ -261,7 +277,7 @@ def main():
             if not args.original_solo:
                 parser.error("decoder comparison requires both original panels and the paired receipt")
             result = compare_next_decoder(args.panel, args.compare_mixed_panel, args.original_solo,
-                                          args.original_mixed, args.decoder_receipt)
+                                          args.original_mixed, args.decoder_receipt, block2=args.block2)
         else:
             result = compare_successor_wire(args.panel, args.compare_mixed_panel, next_wire=bool(args.original_solo),
                                             original_solo=args.original_solo, original_mixed=args.original_mixed)
