@@ -5105,3 +5105,19 @@ independent checkpoint computation certified all 65,536 words per
 rank, with the same input, weight and reference output hashes as the
 first layout. The alternate manifest records its own live placements.
 It is queued for a guarded live replay after endpoint restoration.
+
+The [alternate live Block 0 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-block0-apply.json)
+matched all eight CPU-certified rank/placement checks with unchanged
+stock operands, peer rows and observer-off controls. Block 1 is the
+first mismatch in both mixed placements. Compared with the corrected
+63-token panel, all 40 decoder outputs and the raw focal hidden and
+vocabulary score frames match byte for byte for each corresponding
+placement on both ranks. The alternation therefore validates live
+Block 0 certificate transfer between the two tested packed
+geometries. Mixed-versus-solo focal logprobs still differ.
+
+Pipeline [21275](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/pipelines/21275)
+passed at `a292b9b4` after restoring immutable MHM copies to the
+archive and keeping the active adapted workspace code. The checks
+cover the 146 archived artifacts and the registered CPU controls.
+Hardware results retain their own narrower qualification receipts.
