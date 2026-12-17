@@ -4024,3 +4024,13 @@ Block 0 is the first unequal observed boundary, so this request requires a
 Block 0 internal trace before it can validate the Block 29 repair
 end to end. [Stock pair receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-fresh-stock-peer-pair.json)
 and [focused trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-stock-trace.json).
+
+The [coalescing Block 0 boundary trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-frontier.json)
+preserved the prior stock logits, decoder exits, and positional responses.
+In both mixed placements and on both ranks, the first unequal observed
+tensor is the attention GDN return at positions 33 and 35. The attention
+HyperConnection stages and the GDN input match, as does the repeated
+solo through every measured boundary. This reproduces the earlier C#
+dictionary failure signature on an independent history. A matched
+native-state and pre-projection capture is required to distinguish
+GDN state or intermediate drift from output-projection rounding here.

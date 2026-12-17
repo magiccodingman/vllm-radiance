@@ -7765,7 +7765,7 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-gdn-apply":
 
                 output_parallel = apply_dictionary_gdn_out(input_parallel, self.weight, output_parallel)
                 observe_target_layer("gdn0.out_effective_local", output_parallel)""")
-elif sys.argv[3:] == ["--stock-coalescing-trace"]:
+elif sys.argv[3:] in (["--stock-coalescing-trace"], ["--stock-coalescing-frontier"]):
     path = "gate/radiance_grouped_observer.py"
     edit(path, "slots = {1: (0, 4), 7: (0, 8), 11: (1, 8), 15: (0, 4)}",
          "slots = {3: (0, 4), 6: (1, 8), 12: (0, 8), 21: (0, 4)}")
@@ -7775,6 +7775,10 @@ elif sys.argv[3:] == ["--stock-coalescing-trace"]:
     edit("gate/run_resident_panels.py", '*(["--holdout-peer-pair"] if holdout else [])],',
          '*(["--holdout-peer-pair", "--holdout-tasks", "csharp-checked", "csharp-coalesce"]'
          ' if holdout else [])],')
+    if sys.argv[3] == "--stock-coalescing-frontier":
+        edit(path, 'slot is not None and site.endswith(".block") and site.startswith("exit.")',
+             'slot is not None and ((site.endswith(".block") and site.startswith("exit."))'
+             ' or site.startswith("successor.layer0."))')
     launch = new / "gate/check_qwen4_packaged_stock_mtp.py"
     stock_source = old.with_name("ie026-a12-heldout-stock.TfwJyAZh")
     shutil.copyfile(stock_source / "gate/check_qwen4_packaged_stock_mtp.py", launch)

@@ -194,7 +194,7 @@ def trace(root, stock, *, dictionary=False, frontier=None, coalescing=False):
     )
     report[name] = result
     if frontier is not None:
-        baseline = read(frontier)["focused_dictionary_trace"]
+        baseline = read(frontier)[name]
         for rank, cases in result.items():
             unchanged = [{key: value for key, value in cell.items()
                           if key != "block_zero_boundary_differences"} for cell in cases]
@@ -222,8 +222,8 @@ if __name__ == "__main__":
         parser.error("choose two distinct tasks for a fresh stock bracket")
     if (args.dictionary or args.coalescing) and not args.stock:
         parser.error("a focused witness requires --stock")
-    if args.frontier_baseline and not args.dictionary:
-        parser.error("--frontier-baseline requires --dictionary")
+    if args.frontier_baseline and not (args.dictionary or args.coalescing):
+        parser.error("--frontier-baseline requires --dictionary or --coalescing")
     report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline,
                     coalescing=args.coalescing)
               if args.stock else assess(args.root, tuple(args.holdout_tasks or TASKS),
