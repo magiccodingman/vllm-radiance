@@ -5005,3 +5005,20 @@ runtime policy. Qualify the operation family under the new operands
 before the first new combined replay. Keep a matched no-draft target
 control beside DFlash2, and add MTP where the same workload geometry
 can be authenticated. No stack updates were applied in this review.
+
+### Independent history under matched prefill geometry
+
+The [stock independent Python arithmetic witness](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-independent-stock-prefill-census.json)
+replaced the focal prompt with a distinct authenticated 32-token
+history and retained the 31-token checked-C# peer. All historical
+intervention payloads were removed. The admitted layouts matched the
+earlier panel, including the focal slot 1 in both mixed placements.
+The two solo runs agree bit for bit. Both mixed placements first
+diverge at decoder Block 0 on both ranks. The final focal hidden row
+differs in 2,030 of 2,048 BF16 words and the raw logits in 246,020 of
+248,320 words. The focal argmax and emitted token agree while returned
+logprobs differ from solo. The stock observer preserves the off-wave
+wire fields and positional wire. A reverse submission order preserved
+the physical focal slot, so this panel establishes a genuinely
+independent history under the same geometry. A separate physical
+placement test and Block 0 operand localization remain open.

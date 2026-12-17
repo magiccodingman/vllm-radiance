@@ -3488,6 +3488,31 @@ elif len(sys.argv) == 7 and sys.argv[3] == "--coalescing-prefill-vocabulary-live
     with (root / f"prefill-vocabulary-causal-rank-{rank}.json").open("x") as stream:
         json.dump(_PREFILL_VOCABULARY_RECEIPTS, stream)
 """ + anchor)
+elif sys.argv[3:] == ["--independent-stock-prefill-census"]:
+    keep = ("packet-prepare", "target-positional-wire", "prefill-producer-only", "prefill-decoder-census")
+    observer = new / "observer/panel-1"
+    for file in tuple(observer.iterdir()):
+        if file.name not in keep:
+            records.remove(file)
+            file.unlink()
+    if {file.name for file in observer.iterdir()} != set(keep):
+        raise ValueError("independent stock observer allowlist does not match")
+    path = "gate/run_resident_panels.py"
+    source = (new / path).read_text()
+    guards = [line for line in source.splitlines() if line.startswith(
+        "    if holdout and {path.name for path in observer.iterdir()} !=")]
+    if len(guards) != 1:
+        raise ValueError("expected one stock observer allowlist")
+    edit(path, guards[0], "    if holdout and {path.name for path in observer.iterdir()} != {"
+         + ", ".join(map(json.dumps, keep)) + "}:")
+    edit(path, '"csharp-checked", "csharp-coalesce"] if holdout else [])',
+         '"csharp-checked", "python-arithmetic"] if holdout else [])')
+    edit(path, 'f"gdn2-prefill-writer-rank-{rank}.json" if',
+         'f"prefill-decoder-census-rank-{rank}.json" if')
+    path = "gate/check_qwen4_packaged_answer_holdouts.py"
+    anchor = '    "csharp-coalesce": ('
+    edit(path, anchor, '    "python-arithmetic": ("Evaluate Python code. x = 5; y = 3; print(x * y + 4)", "19"),\n'
+         + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
