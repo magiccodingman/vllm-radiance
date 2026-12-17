@@ -3393,3 +3393,15 @@ respectively. The next run extends the existing writer-specific
 exit fingerprints through Block 27 to find where the position-44
 input diverges. Accepted wire, observer-off output and all exits
 through Block 27 remain exact on the reader path.
+
+The passive writer sweep
+(`ie026-a12-block28-writer-lineage.ex2rmreD`) preserved all exit
+fingerprints, raw verifier logits, accepted wire, and observer-off
+responses. Its writer-specific residual, block and injection taps
+were populated from Block 2 through Block 27. Exits through Block
+26 match both solo placements. The first unequal writer exit is
+Block 27 at position 44, where residual and block output differ
+on both ranks and injection stays exact. Position 45 remains
+exact at these exits. The next guarded capture traces Block 27's
+writer-specific QSA and HyperConnection boundaries and collects
+the packed QKV and output projection operands in the same lease.

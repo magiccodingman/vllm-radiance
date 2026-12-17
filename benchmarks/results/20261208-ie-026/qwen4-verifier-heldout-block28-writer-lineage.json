@@ -1,0 +1,90 @@
+{
+  "run": "ie026-a12-block28-writer-lineage.ex2rmreD",
+  "accepted_wire_exact": true,
+  "observer_off_exact": true,
+  "raw_logits_unchanged": true,
+  "all_exit_fingerprints_unchanged": true,
+  "first_observed_writer_exit": 2,
+  "ranks": {
+    "0": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 11,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 16,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      }
+    ],
+    "1": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 11,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 16,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      }
+    ]
+  }
+}

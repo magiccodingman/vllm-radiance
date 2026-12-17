@@ -480,6 +480,25 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-eight-writer-lineage"]:
 """.rstrip())
     edit("target/qwen4-model.py", "            if layer_idx < 22:",
          "            if layer_idx < 28:")
+elif sys.argv[3:] == ["--dictionary-block-twenty-seven-writer-frontier"]:
+    anchor = '_WRITER_FRONTIER_SITES = {'
+    edit("gate/radiance_grouped_observer.py", anchor, anchor + """
+    *(f"qsa27.{kind}" for kind in ("input", "raw-qkv", "effective-qkv", "main-query",
+                                    "attention-result", "projection-input", "out_local", "out_reduced")),
+    *(f"layer27.{kind}" for kind in ("input", "attention_input", "attention_result", "mlp_input", "mlp_result")),
+    *(f"layer27.{branch}_hc_{kind}" for branch in ("attn", "mlp")
+      for kind in ("residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up")),
+""".rstrip())
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"writer-gdn26", "writer-qsa27", "writer-gdn28")\n    if writer:',
+         '"writer-gdn26", "writer-qsa27", "writer-gdn28", "writer-qsa27-out")\n    if writer:')
+    edit(path, '        if family == "writer-qsa27":\n            writer_frames, writer_limit = _DICTIONARY_QSA27_WRITERS, 4',
+         '        if family in ("writer-qsa27", "writer-qsa27-out"):\n'
+         '            writer_frames, writer_limit = _DICTIONARY_QSA27_WRITERS, 8')
+    anchor = '                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa27")'
+    edit("target/linear.py", anchor, anchor + '\n'
+         '                capture_dictionary_mlp6(\n'
+         '                    "out", input_parallel, self.weight, output_parallel, family="writer-qsa27-out")')
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
