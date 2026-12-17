@@ -1286,6 +1286,28 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-four-writer-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {",
+         '_WRITER_FRONTIER_SITES = {\n    "gdn34.out_input",')
+    edit(path, '_DICTIONARY_QSA35_WRITERS = set()',
+         '_DICTIONARY_QSA35_WRITERS = set()\n_DICTIONARY_GDN34_WRITERS = set()')
+    edit(path, '"writer-qsa35", "writer-qsa35-out")\n    if writer:',
+         '"writer-qsa35", "writer-qsa35-out", "writer-gdn34-out")\n    if writer:')
+    edit(path, '"gdn33", "writer-gdn33"):\n        shapes',
+         '"gdn33", "writer-gdn33", "writer-gdn34-out"):\n        shapes')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_QSA35_WRITERS, 8',
+         '            writer_frames, writer_limit = _DICTIONARY_QSA35_WRITERS, 8\n'
+         '        if family == "writer-gdn34-out":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN34_WRITERS, 4')
+    anchor = '                    if tail_layer == 33:\n                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6'
+    edit("target/linear.py", anchor, """                    if tail_layer == 34:
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        observe_target_layer("gdn34.out_input", input_parallel)
+                        capture_dictionary_mlp6(
+                            "out", input_parallel, self.weight, output_parallel, family="writer-gdn34-out")
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-thirty-four-writer-internals"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {

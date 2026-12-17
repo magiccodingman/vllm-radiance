@@ -3660,3 +3660,15 @@ restoration and streaming smoke, with bytewise observer-off
 controls and a released lease.
 
 [Block 35 selected-token cache receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-cache-token-diff.json)
+
+The position-44 writer trace matches the residual, block output and
+injection through Block 33. Within Block 34, incoming attention
+operands, the convolution, recurrent state and normalized state
+match. The first measured divergence is rank 1's local GDN output
+projection. It survives TP reduction and enters the outgoing
+residual on both ranks while the block output and injection match.
+The same-geometry repeat matches throughout. A subsequent capture
+authenticates the projection operands directly for independent
+checkpoint-backed grading.
+
+[Block 34 position-44 writer lineage](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block34-writer-lineage.json)
