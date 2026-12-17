@@ -4492,3 +4492,15 @@ reuses the prepared projection family on the QSA descriptor with the
 existing CPU equality and peer guards. The capture exited successfully,
 restored the original health and streaming endpoints, and released
 the lease.
+
+The sealed QSA intervention run
+`ie026-a12-coalescing-prefill-qsa3-out-apply.fJ0EXTa9` stopped during
+startup smoke before `resident_panels_begin`. At 14:45:57 UTC on
+December 17, AMD MES queue removal failed on PCI `0000:03:00.0` and
+the kernel began a driver-initiated reset. The target exited without
+an OOM kill. The original endpoint container started with its pinned
+image, but its health probe reset the connection and the restoration
+script still held the lease at the last check. This run supplies no
+candidate numerical result. Preserve the staged certificate and
+require verified device and endpoint recovery before another hardware
+run.
