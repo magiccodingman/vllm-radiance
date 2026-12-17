@@ -538,6 +538,22 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-seven-writ
 
             qkv = apply_dictionary_writer_gdn5(hidden_states, qkv, family="writer-qsa27")
 """ + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-eight-rebased-writer":
+    plan = Path(sys.argv[4])
+    prefix = "writer-gdn28-rank1"
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    cell = json.loads(manifest)
+    if (len(manifest) > 4096 or len(raw) != 2 * 6144 * 2 or cell["rank"] != 1
+            or cell["family"] != "writer-gdn28" or cell["positions"] != [44, 45]
+            or cell["width"] != 6144 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+        raise ValueError("Rebased Block 28 writer plan failed scope or payload validation")
+    for suffix, data in (("manifest", manifest), ("raw", raw),
+                         ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        target = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        if target not in records:
+            raise ValueError("Rebased Block 28 plan must replace the previously sealed writer")
+        target.write_bytes(data)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

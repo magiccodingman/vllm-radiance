@@ -49,7 +49,7 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
-def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir=None):
+def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir=None, native_replacements=None):
     torch.set_num_threads(2)
     results = {}
     for rank in (0, 1):
@@ -105,7 +105,22 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
                 native_writer_link = None
                 if kind == "qkvz" and writer_path.is_file():
                     source = read(writer_path)
-                    native_writer_link = [sha(row[:4096]) for row in stock] == source["packed"]
+                    expected_packed = [sha(row[:4096]) for row in stock]
+                    replacement = (native_replacements or {}).get((family, rank))
+                    if replacement is not None:
+                        manifest = read(replacement.with_suffix(".manifest"))
+                        raw = private_bytes(replacement.with_suffix(".raw"), 2 * width * 2)
+                        app = read(observer / f"{family}-apply-rank-{rank}-step-{writer_step:03}.json")
+                        positions = manifest["positions"]
+                        if (not app["peers_exact"] or app["positions"] != positions
+                                or app["canonical_sha256"] != sha256(raw).hexdigest()
+                                or app["canonical_sha256"] != manifest["canonical_sha256"]
+                                or len(raw) != len(positions) * width * 2):
+                            raise ValueError("retained writer replacement failed native linkage")
+                        for index, position in enumerate(positions):
+                            start = index * width * 2
+                            expected_packed[position - 44] = sha256(raw[start:start + 8192]).hexdigest()
+                    native_writer_link = expected_packed == source["packed"]
                     if not native_writer_link:
                         raise ValueError("packed writer capture was not the native convolution operand")
                 if input_site is None and native_writer_link is not True:

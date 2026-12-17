@@ -3420,3 +3420,18 @@ projection. The downstream Block 28 position-45 intervention
 continues to require an exact packet, weight and selected row.
 Position 44 is left as computed after the intentional upstream
 intervention, with peer preservation checked on the live result.
+
+Applying both certified Block 27 writer QKV rows
+(`ie026-a12-block27-writer-causal.m5OPd425`) clears the preceding
+writer exit and makes the captured Block 28 writer inputs exact
+on both ranks. Rank 0's consumed history and recurrent state now
+match. Rank 1 still differs on both, despite preserving its
+authenticated position-45 correction. Regrading confirms a
+three-word stock split at rank 1 position 44 and the prior
+two-word split at 45, with the two-row writer capture linked to
+the native operand, accounting for the already applied position-45
+reference. The rebased writer plan in
+`block28-rebased-writer.Rg4JR8hD` covers both positions. This
+restores full two-row operand authentication before applying the
+combined correction. Frozen accepted wire and observer-off
+responses held, while Block 28 still has the first unequal exit.
