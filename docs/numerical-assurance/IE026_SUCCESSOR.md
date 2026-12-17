@@ -4438,3 +4438,9 @@ the early decoder carry stream. The reusable residual grader verifies
 all four placements and the prior projection receipts before comparing
 boundary operands. The original endpoint passed health and streaming
 checks and the lease was released.
+
+The first early decoder sweep exceeded the unchanged 32 MiB per-rank
+operand capture budget before it produced a complete census. Both workers
+rejected the capture. The compact retry stages only the residual at
+three boundaries per early block and preserves the original byte guard,
+four placements, and independent projection checks.

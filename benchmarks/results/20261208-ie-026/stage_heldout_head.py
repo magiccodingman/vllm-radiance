@@ -2662,7 +2662,7 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
 elif sys.argv[3:] == ["--coalescing-prefill-early-residual"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith(("frontier.layer4.", "frontier.layer5."))',
-         'and not phase.startswith(("frontier.layer4.", "frontier.layer5.", "frontier.early."))')
+         'and not phase.startswith("frontier.early.")')
     anchor = "def observe_prefill_decoder_boundary(layer, phase, **operands):"
     edit(path, anchor, """def observe_early_prefill_residual(phase, **operands):
     from vllm.forward_context import get_forward_context
@@ -2678,18 +2678,18 @@ elif sys.argv[3:] == ["--coalescing-prefill-early-residual"]:
 
 """ + anchor)
     path = "target/qwen4-model.py"
-    for site, tag, operands in (
+    for site, tag in (
         ('        # Fuse a pending combine with this HC module\'s mix when possible.',
-         "attention_hc_in", "residual=hidden_states, block=prev_block_output, injection=prev_injection"),
+         "attention_hc_in"),
         ('        hidden_states, block_input, injection = mlp_hc.combine_and_mix(',
-         "mlp_hc_in", "residual=hidden_states, block=attn_out, injection=injection"),
+         "mlp_hc_in"),
         ('        return hidden_states, mlp_out, injection',
-         "return", "residual=hidden_states, block=mlp_out, injection=injection"),
+         "return"),
     ):
         edit(path, site, f"""        if 0 <= self.layer_idx <= 3:
             from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
 
-            observe_early_prefill_residual("frontier.early.layer{{}}.{tag}".format(self.layer_idx), {operands})
+            observe_early_prefill_residual("frontier.early.layer{{}}.{tag}".format(self.layer_idx), residual=hidden_states)
 """ + site)
 elif sys.argv[3:] == ["--coalescing-prefill-gdn4-residual"]:
     path = "gate/radiance_grouped_observer.py"
