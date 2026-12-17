@@ -3833,3 +3833,30 @@ lease release passed. This closes the frozen placement witness.
 Operation-family qualification and held-outs remain open.
 
 [Final causal parity receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-causal.json)
+
+### Operation-family qualification after frozen parity
+
+The earliest full-logit pass uses placement-bound causal references.
+A family candidate must compute from live operands on an unseen
+descriptor instance and preserve the same raw-logit and emitted-wire
+checks where an integrated held-out request is admitted.
+
+| Family | Existing independent evidence | Next discrimination |
+| --- | --- | --- |
+| GDN packed QKVZ and output | Prepared GPU execution over Blocks 12, 14 and 16 at M4/M8, plus live Blocks 17–18 | Reuse that prepared route with fixed selection on Blocks 37–38 and subsequent independent held-out operands. Compare exact BF16 values on both ranks with same-shape repeat, relocated rows and wrong-weight rejection. |
+| GDN writer, convolution and recurrence | Native producer/consumer links and causal repairs across the frozen panel | Hold current rows and history fixed while varying peer placement. Perturb only history position in a negative control. Grade local, reduced and subsequent state separately. |
+| Main QSA QKV and output | Checkpoint-backed Block 35 and 39 projection certificates | Grade prepared arithmetic on both descriptor shapes. Add isolated query-only and selected-key-only controls before measuring integrated cache parity. |
+| Final vocabulary | Two independently authenticated checkpoint shards and exact frozen raw-logit replay | Qualify a computed candidate on independent hidden rows, exercise both ranks and hold gather and sampler controls fixed. Report its cost with matched stock without counting fixture installation as execution. |
+
+The existing isolated GDN result is a numerical reference and a
+performance control. Prepared execution was approximately 3× slower
+for QKVZ and 4.5× slower for the output projection than paired eager
+dense execution. It excluded plan construction and used synthetic
+peers, so it supplies no integrated serving estimate. Retain the
+frozen pass as an independent control when comparing faster
+candidates. Exact canonical arithmetic and historical stock byte
+equivalence are separate outcomes.
+
+[Prepared GDN device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
+· [GDN family screen](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
+· [Performance catalog](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md)
