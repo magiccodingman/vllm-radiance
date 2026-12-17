@@ -3160,3 +3160,15 @@ sealed independent Block 21 writer mismatches at rank 0 position
 44 and rank 1 position 45 plus both reader projections. Accepted
 wire, prior exits, observer-off, endpoint, stream and lease checks
 passed.
+
+The rebased Block 21 writer and reader replay
+(`ie026-a12-block21-rebased-causal.PRAdB7x9`) authenticated the
+rank-local application digests and peer-preservation receipts.
+The observed convolution history and recurrent state match the
+solo anchor in all four placements on both ranks. Exits through
+Block 20 retain their previous fingerprints. Both mixed placements
+now first differ at Block 22, and their raw target logits still
+differ. The solo repeat remains exact. Observer-off position files
+match the predecessor byte for byte. The original experimental
+endpoint returned HTTP 200, its streaming smoke passed, and the
+lease was independently reacquired after exit 0.
