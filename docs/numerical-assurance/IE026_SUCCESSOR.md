@@ -3774,3 +3774,10 @@ is used in the next causal replay, which also traces Block 39's
 incoming residual and attention boundaries.
 
 [Block 38 output reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block38-output-reference.json)
+
+The rank-0 Block 38 output correction restored byte-exact reduced
+attention, carried residual, block output and injection across both
+mixed placements. Block 39 receives exact attention inputs, while
+its raw QKV differs at 46, 47 and 49 on rank 0 and at 46 and 49 on
+rank 1. Selector indices match. The next run captures the Block 39
+projections and selected cache payloads under the same geometry.

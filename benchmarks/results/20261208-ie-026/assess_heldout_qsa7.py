@@ -45,6 +45,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("qsa27", "qkv"): ("qsa27.input", "qsa27.raw-qkv", 2048, 4608),
         ("qsa27", "out"): ("qsa27.projection-input", "qsa27.out_local", 2048, 2048),
         ("qsa35", "qkv"): ("qsa35.input", "qsa35.raw-qkv", 2048, 4608),
+        ("qsa39", "qkv"): ("qsa39.input", "qsa39.raw-qkv", 2048, 4608),
         ("qsa35", "out"): ("qsa35.projection-input", "qsa35.out_local", 2048, 2048),
         ("gdn2", "out"): ("gdn.out_input", "gdn.out_local", 2048, 2048),
         ("gdn2", "qkvz"): ("gdn.qkvz_input", "gdn.qkvz_stock", 2048, 6144),

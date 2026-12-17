@@ -1467,6 +1467,42 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-seven-writer-state"]:
                         capture_dictionary_mlp6(
                             "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="writer-gdn37")
 """.rstrip())
+elif sys.argv[3:] == ["--dictionary-block-thirty-nine-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_QSA35_READS = set()',
+         '_DICTIONARY_QSA35_READS = set()\n_DICTIONARY_QSA39_READS = set()')
+    edit(path, 'if number not in (7, 35):', 'if number not in (7, 35, 39):')
+    edit(path, 'reads = _DICTIONARY_QSA7_READS if number == 7 else _DICTIONARY_QSA35_READS',
+         'reads = {7: _DICTIONARY_QSA7_READS, 35: _DICTIONARY_QSA35_READS, 39: _DICTIONARY_QSA39_READS}[number]')
+    anchor = '            raise ValueError("missing authenticated QSA35 cache reads")'
+    edit(path, anchor, anchor + """
+        if _DICTIONARY_QSA39_READS != set(_DICTIONARY_PLACEMENTS):
+            raise ValueError("missing authenticated QSA39 cache reads")
+""".rstrip())
+    edit(path, '_DICTIONARY_QSA35_STREAMED = {}',
+         '_DICTIONARY_QSA35_STREAMED = {}\n_DICTIONARY_QSA39_STREAMED = {}')
+    edit(path, '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8\n'
+         '    if family == "qsa39":\n        registry, limit = _DICTIONARY_QSA39_STREAMED, 8')
+    anchor = '        if ".layers.35." in layer.layer_name:'
+    edit("target/qsa.py", anchor, """        if ".layers.39." in layer.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa7_read
+
+            capture_dictionary_qsa7_read(
+                query[:num_tokens], key_cache, value_cache, logical_indices,
+                attn_metadata.block_table, token_to_req, output[:num_tokens], number=39)
+""" + anchor)
+    anchor = '                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_qsa39'
+    edit("target/qsa.py", anchor, """                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                    capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa39")
+""" + anchor)
+    anchor = '                    if tail_layer == 35:\n                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6'
+    edit("target/linear.py", anchor, """                    if tail_layer == 39:
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa39")
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-thirty-eight-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"frontier37.", "gdn37.", "layer37."))):',
