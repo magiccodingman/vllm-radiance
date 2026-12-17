@@ -3731,3 +3731,14 @@ original stock receipts and tests the effect of the same canonical
 writer outcome across placements on Block 37's incoming state.
 
 [Block 36 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block36-writer-reference.json)
+
+The Block 36 writer correction restored Block 37's incoming history,
+recurrent state and local outputs on rank 1. On rank 0, one focal
+position still differed in convolution and recurrence, and the
+difference survived TP reduction. In that corrected run, the Block 37
+rank-0 writer had identical position-45 inputs and one different
+stock BF16 word. The independent reference matched the mixed word.
+Rank 1 matched throughout. The second writer reference was sealed in
+`block37-writer-plan.bDNEe1F0` for a separate causal check.
+
+[Block 37 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-writer-reference.json)
