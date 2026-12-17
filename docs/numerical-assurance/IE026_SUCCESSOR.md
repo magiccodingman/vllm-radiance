@@ -2954,3 +2954,17 @@ and must be reverified before reuse. A separate stock-solo causal
 control would answer a different question and should be labeled
 as such. Endpoint restoration, streaming, and independent lease
 release passed.
+
+The position-44 canonical output replay
+(`ie026-a12-block17-canonical-o.hcK9JnYi`) made the writer's
+Block 17 reduced output and Block 18 writer projection input
+byte-identical to canonical solo at both focal positions on
+both ranks. All four rank-1 applications preserved peer rows
+and the other focal position. As expected, raw logits changed
+from the legacy trajectory on both solo and mixed arms. Accepted
+wire and observer-off controls remained exact, canonical solo
+repeated exactly, and mixed full logits still differed.
+The fresh Block 18 captures certify writer positions 44 and 45
+on both ranks and reader QKVZ on both ranks against matched
+inputs. The updated plans are sealed for joint replay. Endpoint
+and streaming restoration and independent lease release passed.
