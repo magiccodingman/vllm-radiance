@@ -1,0 +1,1000 @@
+{
+  "run": "ie026-a12-orthogonal-prefill-gdn4-apply.uhyHkEMF",
+  "frozen": "ie026-a12-orthogonal-prefill-gdn456-trace.TebWqVTK",
+  "frozen_observer_off_exact": true,
+  "frozen_scores_exact": null,
+  "frozen_wire_exact": null,
+  "applied": 4,
+  "applied_receipts": {
+    "0": {
+      "3": {
+        "rank": 0,
+        "step": 3,
+        "slot": 1,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "5033f05d2fa2850bba99d2ed086c6d1e7501d8c0b0292cb20e63ce5c35e0aeb4",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.2107830047607422
+      },
+      "6": {
+        "rank": 0,
+        "step": 6,
+        "slot": 20,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "5033f05d2fa2850bba99d2ed086c6d1e7501d8c0b0292cb20e63ce5c35e0aeb4",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.21197199821472168
+      },
+      "12": {
+        "rank": 0,
+        "step": 12,
+        "slot": 38,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "5033f05d2fa2850bba99d2ed086c6d1e7501d8c0b0292cb20e63ce5c35e0aeb4",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.22261199355125427
+      },
+      "21": {
+        "rank": 0,
+        "step": 21,
+        "slot": 1,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "5033f05d2fa2850bba99d2ed086c6d1e7501d8c0b0292cb20e63ce5c35e0aeb4",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.23982299864292145
+      }
+    },
+    "1": {
+      "3": {
+        "rank": 1,
+        "step": 3,
+        "slot": 1,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "2331fbfa1f62079a317d897aecba6c5fbbd76c844c9c2e4a93da491fe71087c6",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.2111629992723465
+      },
+      "6": {
+        "rank": 1,
+        "step": 6,
+        "slot": 20,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "2331fbfa1f62079a317d897aecba6c5fbbd76c844c9c2e4a93da491fe71087c6",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.22127200663089752
+      },
+      "12": {
+        "rank": 1,
+        "step": 12,
+        "slot": 38,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "2331fbfa1f62079a317d897aecba6c5fbbd76c844c9c2e4a93da491fe71087c6",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.2317429929971695
+      },
+      "21": {
+        "rank": 1,
+        "step": 21,
+        "slot": 1,
+        "rows": 32,
+        "peers_exact": true,
+        "effective_sha256": "2331fbfa1f62079a317d897aecba6c5fbbd76c844c9c2e4a93da491fe71087c6",
+        "computed_from_live_operands": true,
+        "workspace_bytes": 13386500,
+        "created_workspace": false,
+        "full_range_repaired_cells": 0,
+        "gpu_ms": 0.23476199805736542
+      }
+    }
+  },
+  "first_unequal_block": {
+    "0": {
+      "3": null,
+      "6": 5,
+      "12": 5,
+      "21": null
+    },
+    "1": {
+      "3": null,
+      "6": 5,
+      "12": 5,
+      "21": null
+    }
+  },
+  "prior_projection_receipts_exact": 32,
+  "ranks": {
+    "0": {
+      "frontier.layer5.attention_input": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.hc_operands": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.mlp_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.mlp_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.out_projection": {
+        "3": [],
+        "6": [
+          "local"
+        ],
+        "12": [
+          "local"
+        ],
+        "21": []
+      },
+      "frontier.layer6.attention_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.entry": {
+        "3": [],
+        "6": [
+          "carried",
+          "residual"
+        ],
+        "12": [
+          "carried",
+          "residual"
+        ],
+        "21": []
+      },
+      "frontier.layer6.mlp_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.mlp_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.out_projection": {
+        "3": [],
+        "6": [
+          "local",
+          "normalized"
+        ],
+        "12": [
+          "local",
+          "normalized"
+        ],
+        "21": []
+      }
+    },
+    "1": {
+      "frontier.layer5.attention_input": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.hc_operands": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "frontier.layer5.mlp_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.mlp_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer5.out_projection": {
+        "3": [],
+        "6": [
+          "local"
+        ],
+        "12": [
+          "local"
+        ],
+        "21": []
+      },
+      "frontier.layer6.attention_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.entry": {
+        "3": [],
+        "6": [
+          "carried",
+          "residual"
+        ],
+        "12": [
+          "carried",
+          "residual"
+        ],
+        "21": []
+      },
+      "frontier.layer6.mlp_input": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.mlp_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      },
+      "frontier.layer6.out_projection": {
+        "3": [],
+        "6": [
+          "local",
+          "normalized"
+        ],
+        "12": [
+          "local",
+          "normalized"
+        ],
+        "21": []
+      }
+    }
+  },
+  "checkpoint_references": {
+    "5": {
+      "0": {
+        "weight_sha256": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+        "input_sha256": "a25c837ab59e53a5cc19df718595b96c75f2fb6740e595bb086baac0c415a56d",
+        "exact_sha256": "c4aced10789ffa60b717bd4f606a6cf9d82b8277391818d75a654860d312d4d7",
+        "certified_words": 65536,
+        "integer_fallbacks": 3,
+        "placements": [
+          {
+            "step": 3,
+            "slot": 5,
+            "rows": 32,
+            "stock_sha256": "b29ab00dee394585490ad7ea58910613efdd6de8053bcb957e91d48b98ee9db2",
+            "stock_vs_solo": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_vs_exact": [
+              0,
+              3,
+              0,
+              0,
+              3,
+              0,
+              0,
+              2,
+              1,
+              2,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 24,
+            "rows": 32,
+            "stock_sha256": "714e3cc6d3c3cb596f9a32db1d387c53f112ed92b93418566e717d39a81914fe",
+            "stock_vs_solo": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2,
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              2
+            ],
+            "stock_vs_exact": [
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              1,
+              0,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 34,
+            "rows": 32,
+            "stock_sha256": "714e3cc6d3c3cb596f9a32db1d387c53f112ed92b93418566e717d39a81914fe",
+            "stock_vs_solo": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2,
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              2
+            ],
+            "stock_vs_exact": [
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              1,
+              0,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 5,
+            "rows": 32,
+            "stock_sha256": "b29ab00dee394585490ad7ea58910613efdd6de8053bcb957e91d48b98ee9db2",
+            "stock_vs_solo": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_vs_exact": [
+              0,
+              3,
+              0,
+              0,
+              3,
+              0,
+              0,
+              2,
+              1,
+              2,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              2,
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "1": {
+        "weight_sha256": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+        "input_sha256": "99a060a6ac28e5f8cd7908955cf8d12a372f1c8ad06a6c645262b04e84be68b9",
+        "exact_sha256": "756c4ffe4cb83cf058b5e8d0a27d919e6faacfc3565d4b14866622646c22be5c",
+        "certified_words": 65536,
+        "integer_fallbacks": 0,
+        "placements": [
+          {
+            "step": 3,
+            "slot": 5,
+            "rows": 32,
+            "stock_sha256": "2e4f8d0b30faf0b498119572bcdc477483af06947fdc9e0ef322cd8793b2cbb4",
+            "stock_vs_solo": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_vs_exact": [
+              0,
+              2,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              2,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 24,
+            "rows": 32,
+            "stock_sha256": "6bfc0db79830268e35e22ffab50c0c10e8060a8e762b92b0e41091210dd7e44b",
+            "stock_vs_solo": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              2,
+              0,
+              1,
+              0,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            "stock_vs_exact": [
+              0,
+              3,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 34,
+            "rows": 32,
+            "stock_sha256": "6bfc0db79830268e35e22ffab50c0c10e8060a8e762b92b0e41091210dd7e44b",
+            "stock_vs_solo": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              2,
+              0,
+              1,
+              0,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            "stock_vs_exact": [
+              0,
+              3,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 5,
+            "rows": 32,
+            "stock_sha256": "2e4f8d0b30faf0b498119572bcdc477483af06947fdc9e0ef322cd8793b2cbb4",
+            "stock_vs_solo": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_vs_exact": [
+              0,
+              2,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              2,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "unequal_normalized_inputs": [
+    6
+  ]
+}

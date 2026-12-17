@@ -5199,3 +5199,13 @@ certified all 65,536 words per rank. Blocks 5 and 6 currently receive
 unequal normalized inputs, so their local projection outputs cannot
 yet be attributed independently. The next live run applies only the
 certified Block 4 reference while retaining the window captures.
+
+The [live Block 4 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-gdn4-apply.json)
+passed eight new checks and preserved the 32 prior receipts and
+observer-off wire. The first unequal decoder block moved to Block 5
+on both ranks. With identical normalized inputs, Block 5 stock output
+differs by 21 and 15 BF16 words in each mixed placement. Independent
+checkpoint arithmetic certified all 65,536 words per rank. Block 6
+still receives unequal operands and is not assigned a new certificate.
+The next guarded run applies the independently certified Block 5
+projection.
