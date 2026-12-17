@@ -28,7 +28,41 @@ def elapsed_us(operation):
     return first.elapsed_time(last) * 50
 
 
-def screen(case, checkpoint):
+def compare_dispatch(focal, weight, exact_hash):
+    from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
+
+    # Preserve the real M8 placements and use explicit zero rows for M4 padding.
+    repeat = focal.flip(0).contiguous()
+    packs = (
+        (4, 0, focal),
+        (8, 0, torch.cat((focal, -repeat))),
+        (8, 4, torch.cat((repeat, focal))),
+    )
+    result = []
+    for rows, start, pack in packs:
+        padded = torch.cat((pack, torch.zeros_like(pack))) if rows == 4 else pack
+        operations = {
+            "runtime_native": lambda: rocm_unquantized_gemm_impl(pack, weight),
+            "dense_actual_m": lambda: linear(pack, weight),
+            "dense_fixed_m8": lambda: linear(padded, weight),
+        }
+        paths = {}
+        for name, operation in operations.items():
+            output = operation()[start:start + 4]
+            fingerprint = digest(output.cpu())
+            repeated_hash = digest(operation()[start:start + 4].cpu())
+            if fingerprint != repeated_hash:
+                raise ValueError(f"{name} is not repeatable at M={rows}, start={start}")
+            paths[name] = dict(
+                focal_sha256=fingerprint,
+                exact_reference=fingerprint == exact_hash,
+                warm_us=median(elapsed_us(operation) for _ in range(3)),
+            )
+        result.append(dict(rows=rows, focal_start=start, paths=paths))
+    return result
+
+
+def screen(case, checkpoint, *, dispatch_only=False):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     if kind == "gate-up":
         from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
@@ -62,6 +96,9 @@ def screen(case, checkpoint):
     with torch.cuda.device(rank):
         weight = weight.to(f"cuda:{rank}")
         focal = focal_cpu.to(weight.device)
+        if dispatch_only:
+            return {**{key: case[key] for key in ("layer", "rank", "kind", "words", "exact_sha256")},
+                    "geometries": compare_dispatch(focal, weight, case["exact_sha256"])}
         results = []
         for rows, start in ((4, 0), (8, 4), (8, 0)):
             # Peer rows are deterministic and deliberately differ from the focal order.
@@ -98,7 +135,10 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--shared37", action="store_true")
     mode.add_argument("--late-qkvz", action="store_true")
+    parser.add_argument("--dispatch-only", action="store_true")
     args = parser.parse_args()
+    if args.dispatch_only and not args.late_qkvz:
+        parser.error("--dispatch-only requires --late-qkvz")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
     if torch.cuda.device_count() != 2:
@@ -117,4 +157,4 @@ if __name__ == "__main__":
         raise ValueError("expected twelve sealed GDN descriptor cells")
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
-                      "cells": [screen(case, args.checkpoint) for case in ref["cells"]]}, indent=2))
+                      "cells": [screen(case, args.checkpoint, dispatch_only=args.dispatch_only) for case in ref["cells"]]}, indent=2))

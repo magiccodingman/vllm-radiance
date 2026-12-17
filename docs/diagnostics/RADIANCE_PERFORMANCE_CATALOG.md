@@ -2056,3 +2056,21 @@ restoration are recorded in the device receipt.
 
 [Device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-family-device.json)
 · [Screen source](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
+
+## A12 late GDN dispatch comparison
+
+The same four Block 37/38 QKVZ descriptor-and-rank cells ran at M4
+and both synthetic M8 focal placements. The installed vLLM native
+route was repeatable at each placement, but none of the four cells
+was invariant across all three placements. Two of 12 placement
+outputs matched the canonical reference. Its warm operation time
+was 49.0–67.0 µs. Torch dense was invariant in all four cells both
+at actual M and fixed M8, at 18.2–19.8 µs, but neither route matched
+the canonical reference in any of its 12 placements. Fixed M8
+timing excludes the padding copy, and fixed M8 showed no benefit
+over actual M on this panel. These figures do not identify device
+kernel symbols or include serving overhead. Torch dense is useful
+as an invariant comparison on these geometries, while the exact
+prepared implementation remains the arithmetic reference.
+
+[Dispatch result and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-dispatch.json)
