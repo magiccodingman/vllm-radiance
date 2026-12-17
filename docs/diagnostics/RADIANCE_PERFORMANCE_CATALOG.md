@@ -2235,3 +2235,40 @@ A follow-up profiler lifecycle test needs to preserve the worker results
 before service teardown and reapply the same matched request gates.
 
 [Matched graph split and rejected trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-split.json)
+
+### Worker traces flushed, but the marked slow-session step sped up
+
+With ROCm signal handlers disabled and ordinary application shutdown
+allowed to proceed, both TP ranks wrote their selected-region records
+in both sessions. The prior run's verified compiler volumes were
+reused per lane. Both containers still reached the shutdown timeout
+after trace files had been finalized. Neither exit was an OOM.
+The original endpoint passed streaming and the lease was released.
+
+The original request fidelity checks passed for both traced requests,
+including tokens, speculative counters, and draft-round counts.
+The fast session ran 158.77/158.83/158.76 decode TPS in off/on/off
+order, and the slower session ran 116.58/121.75/120.89. Both
+shifts from the untraced bracket were within 5%. The collection-off
+paired graph replay difference was 5.95–5.98 ms in this run.
+
+| Captured target measure | Fast session | Slower session |
+| --- | ---: | ---: |
+| Kernel launches per rank | 1,608 | 1,608 |
+| RCCL launches per rank | 81 | 81 |
+| Device kernel span across ranks | 15.51 ms | 15.09–15.16 ms |
+| Kernel interval union across ranks | 11.14–11.21 ms | 10.87–10.93 ms |
+| Rank-0 engine replay for first eligible round | 16.48 ms | 16.15 ms |
+
+Both ranks had identical kernel symbol counts across sessions. The
+slower session's untraced first eligible rounds took 21.35 and 22.24 ms
+and subsequent untraced rounds within the traced request returned to
+about 22 ms. The traced step therefore does not represent the slow
+regime despite request-level admission. Queue draining, the active
+intercept path, or timing relative to preceding work remain plausible
+explanations. The next discriminator is a synchronization-only
+control and a trace window over a known slow steady-state round.
+Kernel interval unions are descriptive and do not identify a critical
+path.
+
+[Finalized worker captures and per-wave timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-worker-closure.json)

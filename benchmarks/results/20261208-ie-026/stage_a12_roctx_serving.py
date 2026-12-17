@@ -6,7 +6,8 @@ import shutil
 import sys
 
 
-old, new, observer = map(Path, sys.argv[1:])
+old, new, observer = map(Path, sys.argv[1:4])
+cache_run = Path(sys.argv[4]) if len(sys.argv) == 5 else None
 for name in ("iteration_timing.py", "model_runner.py", "cudagraph_utils.py", "stream.py"):
     shutil.copy2(old / name, new / name)
 shutil.copytree(old / "gate", new / "gate", ignore=shutil.ignore_patterns("__pycache__"))
@@ -29,6 +30,7 @@ launcher = new / "launch-traced.sh"
 launcher.write_text("""#!/bin/bash
 set -euo pipefail
 exec rocprofv3 --selected-regions --marker-trace --hip-graph-trace --kernel-trace \
+    --disable-signal-handlers true --process-sync false \
     -f json -d /a12-control/traces -- vllm serve "$@"
 """)
 runner = (old / "run.sh").read_text().replace(old.name, new.name)
@@ -42,6 +44,13 @@ anchor = '--salt "tp2-fp8-QWbPNJWt-$mark"'
 if runner.count(anchor) != 1:
     raise ValueError("historical prompt salt changed")
 runner = runner.replace(anchor, '--salt "tp2-fp8-QWbPNJWt-2048-c1-r$((repeat == 0 ? 0 : 1))"')
+anchor = '  sudo -n docker stop --timeout 10 "$target" >/dev/null'
+if runner.count(anchor) != 1:
+    raise ValueError("historical session shutdown anchor changed")
+runner = runner.replace(anchor, """  sudo -n docker stop --timeout 40 "$target" >/dev/null
+  sudo -n docker logs --timestamps "$target" >"$dir/server-final.log" 2>&1
+  sudo -n docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' "$target" >"$dir/container-exit.txt"
+""")
 (new / "run.sh").write_text(runner)
 for lane in ("a1", "a2"):
     src, dst = old / lane, new / lane
@@ -62,6 +71,18 @@ for lane in ("a1", "a2"):
       - {new / observer.name}:/usr/local/lib/python3.14/dist-packages/{observer.name}:ro
       - {control}:/a12-control
 """)
+    if cache_run:
+        prior = (cache_run / lane / "compose.yml").read_text()
+        if ((cache_run / "exit-status.txt").read_text().strip() != "0"
+                or (cache_run / lane / "candidate.env").read_bytes() != (src / "candidate.env").read_bytes()
+                or cache_run.name not in prior):
+            raise ValueError("retained compiler volume does not match the archived lane")
+        volume = f"ie026-a11-{cache_run.name.rsplit('-', 1)[-1].lower()}-{lane}_qwen4-cache"
+        anchor = "volumes:\n  qwen4-cache:\nnetworks:"
+        if compose.count(anchor) != 1:
+            raise ValueError("historical cache declaration changed")
+        compose = compose.replace(anchor, f"volumes:\n  qwen4-cache:\n    external: true\n"
+                                 f"    name: {volume}\nnetworks:")
     (dst / "compose.yml").write_text(compose)
     files = [dst / "compose.yml", dst / "candidate.env", model, launcher, new / observer.name,
              new / "iteration_timing.py", new / "cudagraph_utils.py", new / "run.sh"]

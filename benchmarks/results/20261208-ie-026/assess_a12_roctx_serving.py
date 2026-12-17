@@ -1,7 +1,7 @@
 """Grade request fidelity and per-target graph attribution on the pinned image."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -54,12 +54,18 @@ def collect_targets(directory):
                 ordered = sorted(trace, key=lambda item: item["start_timestamp"])
                 symbol = lambda item: symbols[item["dispatch_info"]["kernel_id"]]
                 collectives = [item for item in ordered if "ncclDevKernel" in symbol(item)]
+                active_ns = defaultdict(int)
+                for item in ordered:
+                    active_ns[symbol(item)] += item["end_timestamp"] - item["start_timestamp"]
+                span_ns = max(item["end_timestamp"] for item in trace) - ordered[0]["start_timestamp"]
+                kernel_union_ns = union_ns(trace)
                 graphs.append(dict(
                     marker=name, trace_sha256=hashlib.sha256(raw).hexdigest(), trace_file=path.name,
                     device_agent=device, graph_exec_id=graph_id, kernels=len(trace),
-                    graph_span_us=(max(item["end_timestamp"] for item in trace)
-                                   - ordered[0]["start_timestamp"]) / 1000,
-                    graph_kernel_union_us=union_ns(trace) / 1000,
+                    graph_span_us=span_ns / 1000,
+                    graph_kernel_union_us=kernel_union_ns / 1000,
+                    graph_span_outside_kernel_union_us=(span_ns - kernel_union_ns) / 1000,
+                    symbol_active_us={name: ns / 1000 for name, ns in active_ns.items()},
                     collective_kernels=len(collectives), collective_union_us=union_ns(collectives) / 1000,
                     symbol_counts=dict(Counter(map(symbol, ordered))),
                     observed_start_order_sha256=hashlib.sha256(
@@ -86,7 +92,9 @@ def graph_timings(directory):
     phases = ("target", "sample_and_draft", *GRAPH_PHASES, *HOST_PHASES)
     return dict(server_log_sha256=hashlib.sha256(blob).hexdigest(),
                 trailing_worker_only_records=extras,
-                waves=[dict(iterations=len(group), **{
+                waves=[dict(iterations=len(group), first_decode_replay_ms=group[0]["replay_ms"],
+                            first_decode_iteration=group[0]["index"],
+                            later_decode_replay_median_ms=median(row["replay_ms"] for row in group[1:]), **{
                     phase: median(row[f"{phase}_ms"] for row in group) for phase in phases
                 }) for group in groups])
 
@@ -104,7 +112,17 @@ def assess(root):
                 row["draft_rounds"] = row["server_phases"]["draft_rounds"]
                 waves[repeat] = row
         graphs = collect_targets(directory)
-        receipt = dict(waves=waves, graphs=graphs, admitted=False)
+        markers = sorted(path.name for path in (directory / "control").glob("trace-complete-device-*"))
+        receipt = dict(waves=waves, graphs=graphs, trace_completion_markers=markers, admitted=False)
+        exit_path = directory / "container-exit.txt"
+        final_log = directory / "server-final.log"
+        if exit_path.is_file():
+            code, oom = exit_path.read_text().split()
+            receipt.update(container_exit_code=int(code), container_oom_killed=oom == "true")
+        if final_log.is_file():
+            receipt["profiler_finalizer_lines"] = [line for line in final_log.read_text().splitlines()
+                                                  if "Opened result file:" in line
+                                                  or "waiting for " in line and "children to exit" in line]
         if len(waves) == 3:
             receipt["four_token_graph_timings_ms"] = graph_timings(directory)
             fields = ("prompt_ids", "output_ids", "counters", "draft_rounds")
@@ -128,6 +146,24 @@ def assess(root):
                 matched_untraced[repeat] = dict(exact=list(fields),
                                                a2_minus_a1_ms={phase: slow_time[phase] - fast_time[phase]
                                                                for phase in GRAPH_PHASES + HOST_PHASES})
+    if all(arm["admitted"] for arm in arms.values()):
+        for first, second in zip(*(sorted(arm["graphs"], key=lambda graph: graph["marker"])
+                                  for arm in arms.values()), strict=True):
+            if first["marker"] != second["marker"]:
+                raise ValueError("admitted graph devices differ")
+            names = first["symbol_active_us"].keys() | second["symbol_active_us"].keys()
+            deltas = sorted(((name, second["symbol_active_us"].get(name, 0)
+                              - first["symbol_active_us"].get(name, 0)) for name in names),
+                            key=lambda pair: (-abs(pair[1]), pair[0]))
+            second["comparison_to_a1"] = dict(
+                top_symbol_active_time_deltas_us=dict(deltas[:12]),
+                same_symbol_counts=first["symbol_counts"] == second["symbol_counts"],
+                same_observed_start_order=(first["observed_start_order_sha256"]
+                                           == second["observed_start_order_sha256"]),
+                graph_span_delta_us=second["graph_span_us"] - first["graph_span_us"],
+                kernel_union_delta_us=second["graph_kernel_union_us"] - first["graph_kernel_union_us"],
+                collective_union_delta_us=second["collective_union_us"] - first["collective_union_us"],
+            )
     return dict(run=root.name, arms=arms, matched_untraced=matched_untraced,
                 max_relative_decode_shift=MAX_RELATIVE_DECODE_SHIFT)
 

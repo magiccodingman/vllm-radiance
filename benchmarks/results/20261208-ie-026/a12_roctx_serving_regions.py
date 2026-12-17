@@ -1,6 +1,7 @@
 """Opt-in observer for one isolated target graph per worker and traced wave."""
 
 import ctypes
+import os
 from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
@@ -47,3 +48,4 @@ def trace_target_graph(batch):
     finally:
         if api.roctxProfilerPause(0):
             raise RuntimeError("could not stop ROCm selected-region tracing")
+    Path(f"/a12-control/trace-complete-device-{device}").write_text(f"{os.getpid()}\n")
