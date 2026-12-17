@@ -4907,3 +4907,11 @@ and projection input match. Stock pre-reduction output differs by 24 and
 checkpoint reference certified the full rank-local output. The staged
 Block 35 replay carries forward the frozen controls and observes the
 next two GDN projection boundaries.
+
+The [QSA Block 35 correction and Block 36 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa35-apply.json)
+passed 288 guarded projection checks. Block 36 now receives identical
+normalized inputs. Stock rank-local output differs by 17 and 27 BF16
+words in both mixed placements. The independent checkpoint reference
+certified all 65,536 words per rank. Block 37 still receives unequal
+inputs. The staged Block 36 replay will test whether the same projection
+mechanism explains the next mismatch.
