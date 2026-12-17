@@ -4560,3 +4560,13 @@ checkpoint shards and all 65,536 output words per rank were independently
 certified. The sealed follow-up extends the same projection route to
 Block 5 with unchanged equality and peer guards. Endpoint restoration
 and lease release were verified before the next run.
+
+The [six-projection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-block5-apply.json)
+passed 48 live CPU equality and peer checks across both ranks and four
+placements. Earlier decoder output matches through Block 5, including
+the measured Block 5 attention and MLP returns. Observer-off evidence
+stayed exact and the repeated solo census matched. Block 6 now has the
+first unequal decoder output in both mixed placements. The remaining
+divergences still preclude an end-to-end numerical verdict for this
+witness. Endpoint, stream, and lease checks passed before starting the
+Block 6 boundary trace.
