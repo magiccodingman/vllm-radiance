@@ -3644,3 +3644,19 @@ The reader-only intervention uses the independently sealed QKV
 references and preserves the writer path for the causal comparison.
 
 [Block 35 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-writer-reference.json)
+
+The reader-only replay equalized effective QKV and selector indices
+on both ranks and placements. Reduced attention and Block 35 exit
+remained different. The resulting cache trace
+(`ie026-a12-block35-cache.lNQ21gra`) authenticated the retained
+tensor bytes against their producer receipts. Queries and selection
+order matched. Logical position 44 was the only unequal FP8 key or
+value byte source across all four focal rows, both arms and ranks.
+Position 45 was byte-identical in the actual cache read. Its isolated
+rank-1 writer projection discrepancy therefore does not explain
+this attention mismatch. The same-geometry repeat matched queries,
+K/V and attention bytes. The experimental endpoint passed
+restoration and streaming smoke, with bytewise observer-off
+controls and a released lease.
+
+[Block 35 selected-token cache receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-cache-token-diff.json)
