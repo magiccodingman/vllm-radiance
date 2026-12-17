@@ -62,7 +62,7 @@ def compare_dispatch(focal, weight, exact_hash):
     return result
 
 
-def screen(case, checkpoint, *, dispatch_only=False):
+def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     if kind == "gate-up":
         from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
@@ -106,27 +106,46 @@ def screen(case, checkpoint, *, dispatch_only=False):
         for rows, start in ((4, 0), (8, 4), (8, 0)):
             # Peer rows are deterministic and deliberately differ from the focal order.
             pack = focal if rows == 4 else torch.cat((focal.flip(0), focal) if start else (focal, -focal.flip(0)))
-            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, inner, fallback_capacity=rows * width // 8)
-            if descriptor.workspace_bytes(rows) > 64 * 1024**2:
-                raise ValueError("descriptor would exceed the isolated workspace cap")
-            plan = PreparedProjection(descriptor, weight, rows)
-            result = plan.run(pack)
-            if not torch.isfinite(result).all().item():
-                raise ValueError("certified candidate rejected at least one output")
-            exact_hash = digest(result[start:start + 4].cpu())
-            if exact_hash != case["exact_sha256"]:
-                raise ValueError(f"Certified candidate mismatch: {layer}/{kind}/{rank}, M={rows}, start={start}")
-            candidate_us, dense_us = [], []
-            for _ in range(3):
+            policies = tuple(CertifiedArithmetic) if compare_certified else (CertifiedArithmetic.STAGED,)
+            plans = {}
+            for policy in policies:
+                descriptor = Descriptor(policy, width, inner, fallback_capacity=rows * width // 8)
+                if descriptor.workspace_bytes(rows) > 64 * 1024**2:
+                    raise ValueError("descriptor would exceed the isolated workspace cap")
+                plan = PreparedProjection(descriptor, weight, rows)
+                result = plan.run(pack)
+                if not torch.isfinite(result).all().item():
+                    raise ValueError(f"{policy.value} rejected at least one output")
+                exact_hash = digest(result[start:start + 4].cpu())
+                if exact_hash != case["exact_sha256"]:
+                    raise ValueError(
+                        f"{policy.value} differs from reference: {layer}/{kind}/{rank}, M={rows}, start={start}")
+                plans[policy] = plan
+            timings = {policy: [] for policy in policies}
+            dense_us = []
+            for repeat in range(3):
                 dense_us.append(elapsed_us(lambda: linear(pack, weight)))
-                candidate_us.append(elapsed_us(lambda: plan.run(pack)))
-            results.append({
-                "rows": rows, "focal_start": start, "focal_sha256": exact_hash,
-                "workspace_bytes": plan.workspace_bytes,
-                "prepared_candidate_us": median(candidate_us),
+                order = policies if repeat % 2 == 0 else policies[::-1]
+                for policy in order:
+                    timings[policy].append(elapsed_us(lambda: plans[policy].run(pack)))
+            row = {
+                "rows": rows,
+                "focal_start": start,
+                "focal_sha256": exact_hash,
+                "workspace_bytes": plans[CertifiedArithmetic.STAGED].workspace_bytes,
+                "prepared_candidate_us": median(timings[CertifiedArithmetic.STAGED]),
                 "torch_linear_us": median(dense_us),
-            })
-            del plan, result
+            }
+            if compare_certified:
+                row["certified_paths"] = {
+                    policy.value: {
+                        "warm_us": median(timings[policy]),
+                        "workspace_bytes": plans[policy].workspace_bytes,
+                    }
+                    for policy in policies
+                }
+            results.append(row)
+            del plans, plan, result
     return {**{key: case[key] for key in ("layer", "rank", "kind", "words", "exact_sha256")},
             "geometries": results}
 
@@ -139,7 +158,9 @@ if __name__ == "__main__":
     mode.add_argument("--shared37", action="store_true")
     mode.add_argument("--late-qkvz", action="store_true")
     mode.add_argument("--late-qsa", action="store_true")
-    parser.add_argument("--dispatch-only", action="store_true")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--dispatch-only", action="store_true")
+    comparison.add_argument("--compare-certified", action="store_true")
     args = parser.parse_args()
     if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
         parser.error("--dispatch-only requires a late held-out panel")
@@ -162,4 +183,5 @@ if __name__ == "__main__":
         raise ValueError("expected twelve sealed GDN descriptor cells")
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
-                      "cells": [screen(case, args.checkpoint, dispatch_only=args.dispatch_only) for case in ref["cells"]]}, indent=2))
+                      "cells": [screen(case, args.checkpoint, dispatch_only=args.dispatch_only,
+                                       compare_certified=args.compare_certified) for case in ref["cells"]]}, indent=2))

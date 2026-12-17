@@ -2110,3 +2110,26 @@ Reproduce with the guarded family runner and
 using the sealed Block 35 and 39 manifests.
 
 [Device and endpoint-restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-family-device.json)
+
+## A12 exact GDN arithmetic variants at verifier geometry
+
+Staged nine-product, sparse corrected eight-product and compact
+adaptive-int32 paths each matched all 294,912 reference words on
+the same authenticated Block 37/38 QKVZ operands and synthetic
+peer placements. Their respective medians across 12 cells were
+58.88, 59.73 and 57.82 µs. Ranges were 56.06–62.89, 55.79–63.05 and
+56.47–62.33 µs. Paired dense execution took 18.48–20.72 µs.
+Each cell alternated exact-path timing order, and plan construction
+is outside the measured interval. Compact used 38.03–38.17 MB of
+declared workspace versus 38.13–38.36 MB for staged. The small
+median difference does not establish a consistent verifier-speed
+advantage. Keep staged as the exact comparator and preserve both
+variants for separately qualified geometries. See the Matrix Hail
+Mary catalog for their independent wide-geometry results.
+
+Reproduce on the pinned ai-deploy image with the same Block 37/38
+manifest and `screen_successor_gdn_family.py CHECKPOINT REFERENCE
+--late-qkvz --compare-certified`.
+
+[Comparison and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-certified-comparison.json)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
