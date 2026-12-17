@@ -19,8 +19,13 @@ from replay_qsa3_qkv import checkpoint_qkv
 
 
 DESCRIPTORS = (
-    ("writer-gdn5", "qkvz", 6144, "layer5.attention_input", "gdn5.qkv", "gdn5.z"),
-    ("writer-qsa7", "qkv", 4608, "qsa7.input", "qsa7.raw-qkv", None),
+    (5, "writer-gdn5", "qkvz", 6144, "layer5.attention_input", "gdn5.qkv", "gdn5.z"),
+    (7, "writer-qsa7", "qkv", 4608, "qsa7.input", "qsa7.raw-qkv", None),
+)
+
+STATE_WRITER_DESCRIPTORS = tuple(
+    (layer, f"writer-gdn{layer}", "qkvz", 6144, f"layer{layer}.attention_input", None, None)
+    for layer in (6, 8, 9)
 )
 
 
@@ -37,12 +42,19 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
     frozen = assess(root, prior, lineage=True, producer=True, writer_frontier=True)
     observer = root / "panel-1/observer"
     placements, _ = assessed_placements(observer)
+    results = grade_projections(observer, placements, checkpoint, DESCRIPTORS, plan_dir=plan_dir)
+    return dict(ranks=results, frozen_raw_logits_exact=frozen["frozen_raw_logits_exact"],
+                observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
+
+
+def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir=None):
+    torch.set_num_threads(2)
     results = {}
     for rank in (0, 1):
         sites = {}
-        for family, kind, width, input_site, stock_site, tail_site in DESCRIPTORS:
-            weight = (checkpoint_weight(checkpoint, rank, 5) if kind == "qkvz"
-                      else checkpoint_qkv(checkpoint, rank, layer=7))
+        for layer, family, kind, width, input_site, stock_site, tail_site in descriptors:
+            weight = (checkpoint_weight(checkpoint, rank, layer) if kind == "qkvz"
+                      else checkpoint_qkv(checkpoint, rank, layer=layer))
             weight_hash = sha(weight)
             checked, baseline_input, baseline_stock = {}, None, None
             arms, packets = [], []
@@ -73,11 +85,19 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
                         or [sha(row) for row in inputs] != boundary(observer, rank, writer_step, writer_slot, input_site)):
                     raise ValueError("writer projection inputs failed authentication")
                 main = stock if tail_site is None else stock[:, :4096]
-                if [sha(row) for row in main] != boundary(observer, rank, writer_step, writer_slot, stock_site):
+                if stock_site is not None and [sha(row) for row in main] != boundary(
+                        observer, rank, writer_step, writer_slot, stock_site):
                     raise ValueError("stock packed projection failed its native boundary")
                 if tail_site is not None and [sha(row) for row in stock[:, 4096:]] != boundary(
                         observer, rank, writer_step, writer_slot, tail_site):
                     raise ValueError("stock Z did not match its native boundary")
+                writer_path = observer / f"dictionary-gdn{layer}-conv-writer-rank-{rank}-step-{writer_step:03}.json"
+                native_writer_link = None
+                if kind == "qkvz" and writer_path.is_file():
+                    source = read(writer_path)
+                    native_writer_link = [sha(row[:4096]) for row in stock] == source["packed"]
+                    if not native_writer_link:
+                        raise ValueError("packed writer capture was not the native convolution operand")
                 if baseline_input is None:
                     baseline_input, baseline_stock = inputs, stock
                 canonical_rows = []
@@ -89,7 +109,7 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
                     canonical_rows.append(checked[digest])
                 canonical = torch.stack(canonical_rows)
                 arms.append(dict(
-                    step=writer_step, slot=writer_slot, rows=writer_rows,
+                    step=writer_step, slot=writer_slot, rows=writer_rows, native_writer_link=native_writer_link,
                     input_exact_to_solo=[sha(a) == sha(b) for a, b in zip(inputs, baseline_input, strict=True)],
                     stock_words_from_solo=(stock.view(torch.int16) != baseline_stock.view(torch.int16)).sum(1).tolist(),
                     stock_words_from_canonical=(stock.view(torch.int16) != canonical.view(torch.int16)).sum(1).tolist(),
@@ -106,8 +126,7 @@ def grade(root, prior, checkpoint, *, plan_dir=None):
             if plan_dir is not None and positions:
                 write_plan(plan_dir, family, rank, width, weight_hash, arms, positions, checked, packets)
         results[rank] = sites
-    return dict(ranks=results, frozen_raw_logits_exact=frozen["frozen_raw_logits_exact"],
-                observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
+    return results
 
 
 def write_plan(root, family, rank, width, weight_hash, arms, positions, checked, packets):

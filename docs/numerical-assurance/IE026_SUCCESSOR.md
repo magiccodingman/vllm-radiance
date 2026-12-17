@@ -2261,3 +2261,26 @@ with stock disagreements persisting. The fresh Block 6 plan
 is bound to that trajectory. Accepted wire, observer-off,
 restored endpoint streaming and lease release passed. Strict
 mixed raw logits remain unequal.
+
+The [Block 6 consumer application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-corrected-writer-gdn6-consumer-applied.json)
+keeps the frozen incoming state for the corrected writer
+trajectory. Both mixed arms now match solo at packed QKV and
+native convolution on both ranks. Recurrence and normalized
+output match on rank 0. Both still differ at position 49 on
+rank 1. The reduced output projection differs at positions
+46, 48 and 49, so Block 6 remains the first differing exit.
+Accepted wire, observer-off output, restored streaming and
+lease release passed. Strict mixed raw logits remain unequal.
+
+The [batched state writer certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-corrected-state-writer-projections.json)
+checks Blocks 6, 8 and 9 in one bracket. All captured writer
+activation inputs at positions 44 and 45 and their checkpoint
+shards match across placements. Stock differences identify
+one eligible Block 6 rank-one row at position 44, position
+44 on both Block 8 ranks, both positions on Block 9 rank 0,
+and position 45 on Block 9 rank 1. Rank zero at Block 6 shows
+no stock disagreement. Blocks 6 and 9 have exact
+native convolution writer bindings. Block 8 has a
+checkpoint-bound direct projection capture but no separate
+native writer binding in this bracket. Private plan payloads
+preserve the canonical rows for the next causal tests.
