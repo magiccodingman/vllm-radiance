@@ -5132,3 +5132,13 @@ Focal token IDs and text still agree, and focal returned logprobs still
 differ from solo. The queued Block 3 trace uses its exact QSA layer
 binding to check whether the same output projection mechanism or a
 distinct upstream operation explains the next mismatch.
+
+The [alternate QSA Block 3 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-qsa3-trace.json)
+preserved the 24 GDN receipts, decoder census, raw scores and wire.
+The exact-layer attention input, packed QKV and output projection input
+match across placements. The first captured mismatch is the local
+output projection, with 17 and 23 differing BF16 words in each mixed
+placement on ranks 0 and 1. The independently calculated reference
+certified all 65,536 words per rank. The queued replay uses the existing
+guarded QSA projection route and authenticates the alternate physical
+placement before calculating the reference from live operands.

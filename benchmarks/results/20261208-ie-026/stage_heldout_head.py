@@ -3674,6 +3674,28 @@ elif sys.argv[3:] == ["--orthogonal-prefill-qsa3-trace"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "'qsa' if block in (11, 15, 19, 23, 27, 31, 35, 39) else 'gdn'",
          "'qsa' if block in (3, 11, 15, 19, 23, 27, 31, 35, 39) else 'gdn'")
+elif len(sys.argv) == 5 and sys.argv[3] == "--orthogonal-prefill-qsa3-apply":
+    plan = Path(sys.argv[4])
+    prefix = "prefill-qsa3"
+    manifest = (plan / f"{prefix}-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized alternate QSA manifest")
+    cells = json.loads(manifest)
+    payloads = {f"{prefix}-reference.manifest": manifest,
+                f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("alternate QSA projection payload authentication failed")
+        payloads[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = '"prefill-gdn2-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
