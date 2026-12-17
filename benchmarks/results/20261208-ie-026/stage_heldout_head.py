@@ -930,6 +930,29 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
 """ + anchor)
             if len(sys.argv) == 16:
                 path = "gate/radiance_grouped_observer.py"
+                edit(path, '"attn_hc19.", "mlp_hc19."))):',
+                     '"attn_hc19.", "mlp_hc19.", "layer20.", "gdn20.", "attn_hc20.", "mlp_hc20.", "mlp20."))):')
+                edit(path, '_DICTIONARY_GDN18_STREAMED = {}',
+                     '_DICTIONARY_GDN18_STREAMED = {}\n_DICTIONARY_GDN20_STREAMED = {}')
+                edit(path, '"writer-gdn18", "writer-gdn17-out"):\n        shapes',
+                     '"writer-gdn18", "writer-gdn17-out", "gdn20"):\n        shapes')
+                anchor = '        registry, limit = _DICTIONARY_GDN18_STREAMED, 8'
+                edit(path, anchor, anchor + '\n    if family == "gdn20":\n'
+                     '        registry, limit = _DICTIONARY_GDN20_STREAMED, 4')
+                edit(path, '"gdn17", "gdn18") else 56 * 1024',
+                     '"gdn17", "gdn18", "gdn20") else 56 * 1024')
+                path = "target/qwen_gdn_linear_attn.py"
+                anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(20, hidden_states, projected_states_qkvz)'
+                edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    capture_dictionary_mlp6, observe_target_layer,
+                )
+
+                observe_target_layer("gdn20.qkvz_input", hidden_states)
+                observe_target_layer("gdn20.qkvz_raw", projected_states_qkvz)
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn20")
+""" + anchor)
+                path = "gate/radiance_grouped_observer.py"
                 edit(path, '(18, "qkvz")):', '(18, "qkvz"), (19, "qkv")):')
                 edit(path, 'width = {"qkvz": 6144, "out": 2048, "gate-up": 512, "q": 4096, "hc-down": 272}[kind]',
                      'width = {"qkvz": 6144, "qkv": 4608, "out": 2048, "gate-up": 512, "q": 4096, "hc-down": 272}[kind]')

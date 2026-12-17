@@ -3041,3 +3041,19 @@ Block 20 and still have unequal full raw logits. Accepted wire,
 observer-off controls, and preceding reader exits passed. The
 rank-local output projection witnesses remain separately recorded.
 Endpoint and stream restoration and independent lease release passed.
+
+Block 20 passive capture (`ie026-a12-block20-frontier.afZqDVfk`)
+preserved the frozen logits, accepted wire, and Block 19/20 exits.
+The Block 20 GDN projection input already differs at position 48
+on both ranks, despite the matching Block 19 reader block output.
+Rank 1 has a separate equal-input QKVZ difference at position 47.
+Convolution and recurrent output differences are also present.
+Block 19's writer reduced output still differs at position 45.
+The retained post-QKV Block 19 operands now certify the writer
+output projection at rank 0 position 45 and rank 1 positions
+44–45. The reader's distinct local rounding differences have no
+observed reduced-output effect in the captured placements.
+The next replay uses the recertified writer plans and checks
+Block 20 native lineage and the carried reader residual. The
+Block 20 capture restored the experimental endpoint, stream,
+and independent lease availability.

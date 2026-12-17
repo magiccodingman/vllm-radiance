@@ -1,0 +1,483 @@
+{
+  "writer": {
+    "0": {
+      "writer-qsa19-out": {
+        "weight_sha256": "833a7ce8e1b334ede0dc527fa13030b9b15708a2fae979415733d99dc634bb31",
+        "distinct_certified_words": 4096,
+        "positions_eligible_for_causal_replay": [
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "a46b087358b47eb3f7a3c3477b21c45d0b554f5542de8fd809f85b089d198fbd",
+              "e53892fa5c63870e78c3b3a5eae38be9ca8580c20e05d72bce8ebc41760abfe3"
+            ],
+            "stock_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ],
+            "canonical_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "a46b087358b47eb3f7a3c3477b21c45d0b554f5542de8fd809f85b089d198fbd",
+              "e53892fa5c63870e78c3b3a5eae38be9ca8580c20e05d72bce8ebc41760abfe3"
+            ],
+            "stock_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "bea55d71a1fc105aa12c6b0e4a3983a3f0899442afd886eb53f82435e936414f"
+            ],
+            "canonical_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "a46b087358b47eb3f7a3c3477b21c45d0b554f5542de8fd809f85b089d198fbd",
+              "e53892fa5c63870e78c3b3a5eae38be9ca8580c20e05d72bce8ebc41760abfe3"
+            ],
+            "stock_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "bea55d71a1fc105aa12c6b0e4a3983a3f0899442afd886eb53f82435e936414f"
+            ],
+            "canonical_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "a46b087358b47eb3f7a3c3477b21c45d0b554f5542de8fd809f85b089d198fbd",
+              "e53892fa5c63870e78c3b3a5eae38be9ca8580c20e05d72bce8ebc41760abfe3"
+            ],
+            "stock_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ],
+            "canonical_sha256": [
+              "9cc2cd0ce3f943364583b50819675405752b1bb589ba734e32bacd85e951ce19",
+              "c93416a47f649193e112559707910213a87e9f3022c360f9cde9dec427e754c5"
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "writer-qsa19-out": {
+        "weight_sha256": "4a60f50bb8c927d4e1d70b194f536314e674a0696a7b9b1f8272bf7850d80e2a",
+        "distinct_certified_words": 4096,
+        "positions_eligible_for_causal_replay": [
+          44,
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "683e171c174f293d8e0855eda9cd0437cd1500c11acd3de3227c6745734ac617",
+              "ddc5ad2f67807a8621733eee78f7aeb8b67953d33a1540a0c6670626e41624b9"
+            ],
+            "stock_sha256": [
+              "5a720cc0e8f0eed295c59696f5e2d9dfe69966eb2a2f6301c943f67d63784934",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ],
+            "canonical_sha256": [
+              "1d46a683c393f0ee428a7ae704f064da45c09c9af070e3eb8f97007151c8967e",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              2,
+              1
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "683e171c174f293d8e0855eda9cd0437cd1500c11acd3de3227c6745734ac617",
+              "ddc5ad2f67807a8621733eee78f7aeb8b67953d33a1540a0c6670626e41624b9"
+            ],
+            "stock_sha256": [
+              "b317fc9f7bb6b2423a361bf217d6d02bfa82f521c91b3efe128f6dced72b6a36",
+              "2457493423fc50455c2b28b7b5fe99a0cc924accf13306268bdc93132ff49e72"
+            ],
+            "canonical_sha256": [
+              "1d46a683c393f0ee428a7ae704f064da45c09c9af070e3eb8f97007151c8967e",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              2,
+              1
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "683e171c174f293d8e0855eda9cd0437cd1500c11acd3de3227c6745734ac617",
+              "ddc5ad2f67807a8621733eee78f7aeb8b67953d33a1540a0c6670626e41624b9"
+            ],
+            "stock_sha256": [
+              "b317fc9f7bb6b2423a361bf217d6d02bfa82f521c91b3efe128f6dced72b6a36",
+              "2457493423fc50455c2b28b7b5fe99a0cc924accf13306268bdc93132ff49e72"
+            ],
+            "canonical_sha256": [
+              "1d46a683c393f0ee428a7ae704f064da45c09c9af070e3eb8f97007151c8967e",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "683e171c174f293d8e0855eda9cd0437cd1500c11acd3de3227c6745734ac617",
+              "ddc5ad2f67807a8621733eee78f7aeb8b67953d33a1540a0c6670626e41624b9"
+            ],
+            "stock_sha256": [
+              "5a720cc0e8f0eed295c59696f5e2d9dfe69966eb2a2f6301c943f67d63784934",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ],
+            "canonical_sha256": [
+              "1d46a683c393f0ee428a7ae704f064da45c09c9af070e3eb8f97007151c8967e",
+              "bfcf7f4241ff0ea2a597e16e6c412d6876a8b079e3dde8a9a8c07c67bc77e3f1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "reader": {
+    "0": [
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 2,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 3
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 2,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 3
+          }
+        ]
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 1
+          }
+        ]
+      }
+    ],
+    "1": [
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 1,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 1,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 1,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 1,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          }
+        ]
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "comparison": [
+          {
+            "position": 46,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 47,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 1,
+            "exact_vs_mixed": 1
+          },
+          {
+            "position": 48,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          },
+          {
+            "position": 49,
+            "equal_input": true,
+            "stock_differences": 0,
+            "exact_vs_solo": 0,
+            "exact_vs_mixed": 0
+          }
+        ]
+      }
+    ]
+  }
+}
