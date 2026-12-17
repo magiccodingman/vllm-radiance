@@ -35,6 +35,18 @@ def assess_thread_pair(root, baseline):
         for name in tuple(pair):
             if name.startswith("peer_minus_stock_"):
                 pair[name.replace("peer_minus_stock_", "two_minus_sixteen_")] = pair.pop(name)
+    report["thread_metrics"] = {}
+    for lane, arm in report["arms"].items():
+        waves = arm["waves"]
+        partitions = [wave["engram_direct_reader_counter_partitions"] for wave in waves]
+        report["thread_metrics"][str(arm["reader_threads"])] = dict(
+            rounds=sum(part["throttled"]["rounds"] + part["unthrottled"]["rounds"] for part in partitions),
+            throttled_rounds=sum(part["throttled"]["rounds"] for part in partitions),
+            batches_over_10ms=sum(entry["reader_batches_over_10ms"] for part in partitions for entry in part.values()),
+            reader_p95_ms=[wave["engram_direct_reader"]["batch_total_ms"]["p95"] for wave in waves],
+            decode_tps=[wave["decode_tps"] for wave in waves],
+            replay_median_ms=[wave["timing_ms"]["replay"] for wave in waves],
+        )
     return report
 
 

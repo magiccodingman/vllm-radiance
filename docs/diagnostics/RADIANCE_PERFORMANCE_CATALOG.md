@@ -2617,3 +2617,26 @@ contexts and concurrency require separate qualification because
 they can use a different number of concurrent read extents.
 
 [Reader thread comparison and exact wave receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-pair.json)
+
+The reverse order reproduced stable reader timing at two threads.
+Both settings were free of quota-throttled reader rounds in this
+repeat. Active transport, queue depth and four-CPU quota were
+verified again on the same retained compiler cache.
+
+| Reverse-order lane | Reader rounds over 10 ms | Reader p95 | Median graph replay | Decode TPS |
+| --- | ---: | ---: | ---: | ---: |
+| Two threads, first | 0/66 | 0.490–0.494 ms | 22.53–22.57 ms | 114.32–118.78 |
+| 16 threads, second | 0/65 | 0.580–1.305 ms | 15.79–15.85 ms | 155.41–155.47 |
+
+Across the two execution orders, two threads yielded 0/132
+throttled or over-10-ms calls, and 16 threads yielded 5/130,
+all from the first order. In each order one of the two wave
+pairs matched prompt and output IDs, speculative counters and draft
+rounds. The other pair matched prompt and output IDs. The graph
+speed regimes flipped when the order reversed. Thread count
+therefore does not predict the historical graph speed regime here.
+The two-thread setting is an experimental low-concurrency candidate
+for the same quota. Order-sensitive graph behavior and larger
+concurrent reads need their own controls before choosing any default.
+
+[Reverse-order reader receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-reverse.json)

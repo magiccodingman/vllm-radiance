@@ -20,6 +20,13 @@ second_text = second.read_text()
 first_volume, = [line for line in first_text.splitlines() if line.strip().startswith("name: ie026-a11-")]
 second_volume, = [line for line in second_text.splitlines() if line.strip().startswith("name: ie026-a11-")]
 first.write_text(first_text.replace(first_volume, second_volume))
+if sys.argv[2:] == ["--reverse"]:
+    runner = root / "run.sh"
+    source = runner.read_text()
+    anchor = 'for lane in a1 b1; do\n  dir="$r/$lane"'
+    if source.count(anchor) != 1:
+        raise ValueError("unexpected serving execution order anchor")
+    runner.write_text(source.replace(anchor, 'for lane in b1 a1; do\n  dir="$r/$lane"'))
 for lane in lanes.values():
     manifest = lane / "inputs.sha256"
     paths = [Path(line.split("  ", 1)[1]) for line in manifest.read_text().splitlines()]
