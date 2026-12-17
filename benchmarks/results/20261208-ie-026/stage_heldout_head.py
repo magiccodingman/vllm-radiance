@@ -134,6 +134,18 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-eight-hc-operands"]:
+    shape_line = '    "attn-down": (8192, 272), "mlp-down": (8192, 272), "qkv": (2048, 4608), "out": (2048, 2048),'
+    edit("gate/radiance_grouped_observer.py", shape_line,
+         '    "block8-mlp-down": (8192, 272),\n' + shape_line)
+    anchor = '                observe_target_layer(block2_site + "down_packed", down_and_injection)'
+    edit("target/hyperconnection.py", anchor, anchor + """
+                if block2_site == "mlp_hc8.":
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block3
+
+                    capture_dictionary_block3(
+                        "block8-mlp-down", xn, self.input_mix_weight_down_block_inject.weight,
+                        down_and_injection)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-qsa7-output-block8-trace":
     plan = Path(sys.argv[4])
     names = []
