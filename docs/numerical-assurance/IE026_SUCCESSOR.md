@@ -3366,3 +3366,16 @@ Both ranks show convolution differences at 46–47, preceding some
 of the QKV differences in token order. The next capture therefore
 includes the native writer, consumed state and packed projections
 rather than attributing all convolution differences to the reader.
+
+Block 28 operand capture
+(`ie026-a12-block28-operands.l0nJ1ibG`) preserved frozen raw logits,
+all exit fingerprints, accepted wire and observer-off output.
+Checkpoint grading sealed packed reader plans on both ranks.
+Both ranks' native incoming history and recurrent state differ in
+mixed placements. The writer grader authenticated the native packed
+convolution operands and found a same-input stock split at
+position 45 on rank 1 only. Its writer plan addresses that
+witness. The rank-0 state discrepancy still requires localization
+if it survives the combined replay. The three sealed plans are
+in `block28-reader-plan.0vYJ991V` and
+`block28-writer-plan.7LjWi4nC`.
