@@ -4471,3 +4471,13 @@ then differed. This narrows the causal search to the QSA attention path
 between those two boundaries. The original endpoint passed health and
 streaming checks and the lease was released before the QSA operation
 trace began.
+
+The [Block 3 QSA operation trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-qsa3-operations.json)
+found exact raw QKV, effective QKV, and output-projection input across
+the frozen placements. The projection return differed in both mixed
+arms on both ranks. This confines the observed discrepancy to the
+output linear path, including its rank reduction. A subsequent
+rank-local capture authenticates the live projection weight against the
+checkpoint and can distinguish local arithmetic from reduction drift.
+The operation trace completed and the original endpoint passed health
+and streaming checks before the new lease.

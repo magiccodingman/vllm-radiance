@@ -2659,6 +2659,28 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
+         'phase == "frontier.qsa3.out-local" and end - begin == 32')
+    edit(path, 'f"gdn5-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"qsa3-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    path = "target/linear.py"
+    edit(path, "                retain_prefill_projection_weight(self.weight)\n", "")
+    anchor = '            observe_target_layer("qsa.out_local", output_parallel)'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_early_prefill_residual,
+                retain_prefill_projection_weight,
+            )
+
+            retain_prefill_projection_weight(self.weight)
+            observe_early_prefill_residual("frontier.qsa3.out-local",
+                                           normalized=input_parallel, local=output_parallel)
+""")
+    path = "target/qsa.py"
+    edit(path, 'if stage in ("raw-qkv", "effective-qkv", "projection-input", "projection-output"):',
+         'if stage in ("projection-input", "projection-output"):')
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-operations"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.early.")',

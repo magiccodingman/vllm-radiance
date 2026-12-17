@@ -126,7 +126,9 @@ def assess_prefill_operands(root, writers, baseline, *, phase="kernel"):
     return result
 
 
-def certify_gdn_prefill_output(root, projections, checkpoint, plan, *, layer=0):
+def certify_prefill_projection(root, projections, checkpoint, plan, *, layer=0,
+                              family="gdn", projection="linear_attn.out_proj"):
+    """Authenticate rank-local prefill operands and compute the checkpoint-backed reference."""
     from io import BytesIO
 
     import numpy as np
@@ -143,13 +145,13 @@ def certify_gdn_prefill_output(root, projections, checkpoint, plan, *, layer=0):
     report = {}
     observer = root / "panel-1/observer"
     for rank, placements in projections.items():
-        weight = out_weight(checkpoint, int(rank), layer=layer, projection="linear_attn.out_proj")
+        weight = out_weight(checkpoint, int(rank), layer=layer, projection=projection)
         weight_hash = digest(weight)
         certified = None
         records = []
         for placement in placements:
             step = placement["next_step"]
-            name = f"gdn{layer}-prefill-proj-rank-{rank}-step-{step:03}.pt"
+            name = f"{family}{layer}-prefill-proj-rank-{rank}-step-{step:03}.pt"
             frame = torch.load(BytesIO(private_bytes(observer / name, 320 * 1024)),
                                map_location="cpu", weights_only=True)
             fingerprints = placement["fingerprints"]
@@ -157,7 +159,7 @@ def certify_gdn_prefill_output(root, projections, checkpoint, plan, *, layer=0):
                     or frame["weight_sha256"] != weight_hash
                     or any(frame[field].shape != (32, 2048) or frame[field].dtype != torch.bfloat16
                            or digest(frame[field]) != fingerprints[field] for field in ("normalized", "local"))):
-                raise ValueError("Block 0 prefill capture failed checkpoint or operand authentication")
+                raise ValueError("prefill projection failed checkpoint or operand authentication")
             stock = frame["local"].view(torch.uint16).numpy()
             if certified is None:
                 input_hash = fingerprints["normalized"]
@@ -178,7 +180,7 @@ def certify_gdn_prefill_output(root, projections, checkpoint, plan, *, layer=0):
         if plan is not None:
             write_private(plan / f"rank-{rank}.raw", certified.tobytes())
     if plan is not None:
-        write_private(plan / f"prefill-gdn{layer}-reference.json", json.dumps(report, sort_keys=True).encode())
+        write_private(plan / f"prefill-{family}{layer}-reference.json", json.dumps(report, sort_keys=True).encode())
     return report
 
 
@@ -586,7 +588,7 @@ def assess_prefill_output(root, census, baseline, checkpoint, plan=None, *, laye
     report = dict(phases=result, census_exact=True, restored_stream=census["restored_stream"])
     projection = result["out_projection"]
     if all("normalized" not in cell["changed_fields"] for arm in projection.values() for cell in arm):
-        report["certificate"] = certify_gdn_prefill_output(root, projection, checkpoint, plan, layer=layer)
+        report["certificate"] = certify_prefill_projection(root, projection, checkpoint, plan, layer=layer)
     return report
 
 
@@ -765,7 +767,7 @@ if __name__ == "__main__":
             report["block1_output"] = records
             projections = records["frontier.layer1.out_projection"]
             if all("normalized" not in row["changed_fields"] for arm in projections.values() for row in arm):
-                report["block1_output_certificate"] = certify_gdn_prefill_output(
+                report["block1_output_certificate"] = certify_prefill_projection(
                     args.root, projections, args.gdn1_prefill_output_checkpoint, args.gdn1_prefill_output_plan,
                     layer=1)
         print(json.dumps(report, indent=2))
@@ -838,6 +840,6 @@ if __name__ == "__main__":
         expected = read(args.gdn0_prefill_output)["prefill_frontier"]["layer0.out_projection"]
         if json.loads(json.dumps(output_phase)) != expected:
             raise ValueError("operand capture changed the frozen rank-local projection")
-        report["prefill_gdn0_certificate"] = certify_gdn_prefill_output(
+        report["prefill_gdn0_certificate"] = certify_prefill_projection(
             args.root, output_phase, args.gdn0_checkpoint, args.gdn0_reference_plan)
     print(json.dumps(report, indent=2))
