@@ -5273,3 +5273,15 @@ arithmetic and actual kernel dispatch for this descriptor remain separate
 questions.
 
 [Final-mixer trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-mixer-trace.json)
+
+A separate bounded capture reproduced the trace with the same 320 receipts
+and exact observer-on scores and wire fields. On each rank the live
+replicated down-projection weight matched the pinned AMD checkpoint.
+Across 8,192 focal BF16 words, both solo calls matched the independent
+CPU reference exactly and both mixed calls differed in the same five
+words. The normalized operands were byte-identical across the four calls.
+This establishes stock geometry dependence and a reference for this
+descriptor. A guarded causal replay still needs to verify downstream
+scores and cost before the candidate can be considered for integration.
+
+[Checkpoint-backed arithmetic receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-reference.json)

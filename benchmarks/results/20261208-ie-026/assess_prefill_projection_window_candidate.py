@@ -181,13 +181,69 @@ def assess_final_mixer(run, control):
                 frozen_projection_receipts_exact=len(receipts), first_unequal_phase=first, ranks=evidence)
 
 
+def assess_final_down(run, control, checkpoint):
+    from safetensors import safe_open
+
+    report = assess_final_mixer(run, control)
+    key = "model.language_model.hyper_connection_mixer.input_mix_weight_down.weight"
+    shard = read(checkpoint, "model.safetensors.index.json")["weight_map"][key]
+    if Path(shard).name != shard:
+        raise ValueError("invalid checkpoint shard")
+    with safe_open(checkpoint / shard, framework="pt", device="cpu") as tensors:
+        weight = tensors.get_tensor(key)
+    if weight.ndim != 2 or weight.dtype != torch.bfloat16 or weight.numel() * 2 > 16 * 1024**2:
+        raise ValueError("unexpected final mixer checkpoint weight")
+    obs = run / "panel-1" / "observer"
+    weight_sha = digest(weight)
+    ranks = {}
+    for rank in (0, 1):
+        traces = read(obs, f"gdn1-prefill-operands-rank-{rank}.json")
+        frames = {}
+        for step in STEPS:
+            path = obs / f"final-mixer-down-rank-{rank}-step-{step:03}.pt"
+            payload = torch.load(BytesIO(private_bytes(path, 1024**2)), weights_only=True, map_location="cpu")
+            xn, stock = payload["normalized"], payload["lowrank"]
+            trace, = (row for row in traces if row["next_step"] == step and row["phase"] == "frontier.final.down")
+            if (payload["weight_sha256"] != weight_sha
+                    or xn.shape != (32, weight.shape[1]) or stock.shape != (32, weight.shape[0])
+                    or xn.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16
+                    or trace["fingerprints"] != {"normalized": digest(xn), "lowrank": digest(stock)}):
+                raise ValueError(f"final mixer operand authentication failed on rank {rank}, step {step}")
+            frames[step] = xn, stock
+        xn, solo = frames[3]
+        if any(digest(operands) != digest(xn) for operands, _ in frames.values()):
+            raise ValueError("final mixer operand changed with placement")
+        tiles = list(certified_tiles(xn.view(torch.uint16).numpy(), weight.view(torch.uint16).numpy()))
+        reference = torch.from_numpy(np.concatenate([part for _, part, _ in tiles]).copy())
+        differences = {}
+        for step, (_, stock) in frames.items():
+            words = stock.view(torch.uint16)
+            differences[step] = dict(vs_reference=int((words != reference).sum()),
+                                     vs_solo=int((words != solo.view(torch.uint16)).sum()),
+                                     stock_sha256=digest(stock))
+        if differences[21]["vs_solo"] or not all(differences[step]["vs_solo"] for step in (6, 12)):
+            raise ValueError(f"stock geometry witness did not reproduce on rank {rank}")
+        ranks[rank] = dict(weight_sha256=weight_sha, normalized_sha256=digest(xn),
+                           reference_sha256=digest(reference.view(torch.bfloat16)),
+                           reference_words=reference.numel(),
+                           integer_fallbacks=sum(count for _, _, count in tiles), differences=differences)
+    report["independent_arithmetic"] = ranks
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "frozen", "checkpoint"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--final-mixer", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--final-mixer", action="store_true")
+    mode.add_argument("--final-down", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    result = (assess_final_mixer(args.run, args.frozen) if args.final_mixer
-              else assess(args.run, args.frozen, args.checkpoint))
+    if args.final_down:
+        result = assess_final_down(args.run, args.frozen, args.checkpoint)
+    elif args.final_mixer:
+        result = assess_final_mixer(args.run, args.frozen)
+    else:
+        result = assess(args.run, args.frozen, args.checkpoint)
     print(json.dumps(result, indent=2))

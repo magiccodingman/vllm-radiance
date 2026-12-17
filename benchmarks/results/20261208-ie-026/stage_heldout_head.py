@@ -3835,6 +3835,35 @@ elif sys.argv[3:] == ["--orthogonal-prefill-final-mixer-trace"]:
             raise ValueError(f"unexpected final mixer trace anchor {anchor}")
         updated = updated.replace(anchor, replacement)
     edit(path, original, updated)
+elif sys.argv[3:] == ["--orthogonal-prefill-final-mixer-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_early_prefill_residual(phase, **operands):"
+    edit(path, anchor, '''_FINAL_MIXER_DOWN_WEIGHT = None
+
+
+def observe_final_mixer_down(weight, normalized, lowrank):
+    global _FINAL_MIXER_DOWN_WEIGHT
+    _FINAL_MIXER_DOWN_WEIGHT = weight
+    observe_early_prefill_residual("frontier.final.down", normalized=normalized, lowrank=lowrank)
+
+
+''' + anchor)
+    anchor = '            if states is not None:\n                state = states[index].cpu().contiguous().view(torch.uint8).numpy()'
+    edit(path, anchor, '''            if phase == "frontier.final.down" and end - begin == 32 and next_step in (3, 6, 12, 21):
+                weight = _FINAL_MIXER_DOWN_WEIGHT
+                if weight is None or weight.numel() * weight.element_size() > 16 * 1024**2:
+                    raise ValueError("unexpected final mixer weight span")
+                payload = {name: value[begin:end].cpu().contiguous() for name, value in operands.items()}
+                payload["weight_sha256"] = hashlib.sha256(weight.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                with open(root / f"final-mixer-down-rank-{rank}-step-{next_step:03}.pt",
+                          "xb", opener=_open_private_capture) as stream:
+                    torch.save(payload, stream)
+''' + anchor)
+    path = "target/hyperconnection.py"
+    anchor = '            observe_early_prefill_residual("frontier.final.down", lowrank=lowrank)'
+    edit(path, anchor, '''            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_final_mixer_down
+
+            observe_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)''')
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
