@@ -1286,6 +1286,20 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-five-writer-lineage"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'for layer in range(32)\n      for kind in ("residual", "block", "injection"))',
+         'for layer in range(35)\n      for kind in ("residual", "block", "injection"))')
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    *(f"frontier{layer}.{kind}" for layer in (32, 35)
+      for kind in ("residual", "block", "injection", "attention_input", "attention_return")),
+    *(f"gdn{layer}.{kind}" for layer in (32, 33)
+      for kind in ("qkvz_input", "qkvz_raw", "conv", "recurrent", "normalized", "out_local", "out_reduced")),
+    *(f"layer35.attn_hc_{kind}" for kind in
+      ("block_in", "injection_in", "residual_in", "down", "up", "residual_out")),
+""".rstrip())
+    anchor = '            if layer_idx < 32:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier'
+    edit("target/qwen4-model.py", anchor, anchor.replace("layer_idx < 32", "layer_idx < 35"))
 elif sys.argv[3:] == ["--dictionary-block-thirty-five-cache"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()
