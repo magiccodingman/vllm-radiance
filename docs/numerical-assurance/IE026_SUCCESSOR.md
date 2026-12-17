@@ -4940,3 +4940,15 @@ rank-local outputs. The staged Block 39 replay also captures the
 authenticated focal final hidden row and full vocabulary logits before
 masking or sampling, limited to one row at each of the four frozen
 placements. The raw score captures stay in private ai-deploy scratch.
+
+The [QSA Block 39 correction and prefill vocabulary receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa39-apply.json)
+passed all 320 guarded projection checks. All 40 decoder exits and the
+final focal hidden row are byte-identical across the four frozen
+placements on both ranks. Raw pre-mask scores still differ in exactly
+53 of 248,320 BF16 words in each mixed placement, with maximum absolute
+difference 0.03125 and exact argmax agreement. Both ranks observe the
+same gathered scores. The independent checkpoint reference certified
+all 248,320 words. It differs from stock in 18 solo words and 49 mixed
+words. Live head weight and rank-local score authentication for this
+prefill witness is the next discriminator. The endpoint passed health
+and streaming recovery and the lease was reacquirable.
