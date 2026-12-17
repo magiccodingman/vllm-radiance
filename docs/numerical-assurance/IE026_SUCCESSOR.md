@@ -4331,3 +4331,14 @@ on both ranks. These are propagated downstream differences, and the
 census does not independently attribute a fault to each later block.
 Position 8 at Block 2 is the smallest next internal comparison. The
 original endpoint passed streaming smoke and the lease was released.
+
+The [Block 2 prefill checkpoint certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn2-output.json)
+reproduces the complete frozen census and producer controls. Attention
+input, recurrent output, and normalized projection operands all match.
+The first differing step is the rank-local GDN output projection before
+reduction, reproducing the same operator class on Blocks 0–2. Each mixed
+placement differs from solo by 10 BF16 words on rank 0 and 12 on rank 1.
+The independent CPU reference certified 65,536 words per rank. The
+reference is staged privately for the next causal arm. A broader probe
+hit the allocation guard. A focused retry kept the same guard, preserved
+the earlier evidence, and restored the streaming endpoint and lease.

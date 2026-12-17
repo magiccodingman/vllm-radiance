@@ -2511,6 +2511,53 @@ def _drain_prefill_decoder_returns(root):
 
         observe_prefill_decoder_return(self.layer_idx, mlp_out)
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-prefill-gdn2-output"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if phase in ("layer0.projection", "layer0.kernel", "layer0.recurrent", "layer0.out_projection"):',
+         '    if phase in ("layer0.projection", "layer0.kernel", "layer0.recurrent", "layer0.out_projection",\n'
+         '                 "projection", "kernel") or (phase.startswith("frontier.")\n'
+         '                 and not phase.startswith("frontier.layer2.")\n'
+         '                 and phase not in ("frontier.layer1.attention_result", "frontier.layer1.mlp_result")):')
+    edit(path, 'phase == "frontier.layer1.out_projection" and end - begin == 32',
+         'phase == "frontier.layer2.out_projection" and end - begin == 32')
+    edit(path, 'f"gdn1-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"gdn2-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    edit(path, 'if not layer.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn")):',
+         'if not layer.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn", ".layers.2.linear_attn")):')
+    path = "target/linear.py"
+    edit(path, '                retain_prefill_projection_weight(self.weight)\n', '')
+    edit(path, '                retain_prefill_projection_weight,\n', '')
+    anchor = '            observe_target_layer("gdn.out_local", output_parallel)'
+    edit(path, anchor, anchor + """
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_prefill_decoder_boundary,
+                retain_prefill_projection_weight,
+            )
+
+            layer = get_forward_context().no_compile_layers.get(self.prefix.removesuffix(".out_proj"))
+            if layer is not None:
+                retain_prefill_projection_weight(self.weight)
+                observe_prefill_decoder_boundary(layer, "frontier.layer2.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+""")
+    path = "target/qwen_gdn_linear_attn.py"
+    snippet = """            if self.prefix.endswith(".layers.1.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                    None, phase="frontier.layer1.recurrent", output=core_attn_out_non_spec,
+                )
+"""
+    edit(path, snippet, snippet.replace(".layers.1.linear_attn", ".layers.2.linear_attn")
+                       .replace("frontier.layer1.recurrent", "frontier.layer2.recurrent"))
+    path = "target/qwen4-model.py"
+    for phase, tensor in (("attention_input", "block_input"), ("attention_result", "attn_out"),
+                          ("mlp_input", "block_input")):
+        anchor = f'                observe_target_layer("layer2.{phase}", {tensor})'
+        edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
+                                   f'"frontier.layer2.{phase}", hidden={tensor})')
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

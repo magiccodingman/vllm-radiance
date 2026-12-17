@@ -505,6 +505,30 @@ def assess_prefill_decoder_census(root, producer, baseline):
                 frozen_producer_exact=True, restored_stream=producer["restored_stream"])
 
 
+def assess_prefill_block2_output(root, census, baseline, checkpoint, plan=None):
+    if json.loads(json.dumps(census)) != baseline:
+        raise ValueError("Block 2 output observer changed the frozen decoder census")
+    observer = root / "panel-1/observer"
+    phases = ("attention_input", "recurrent", "out_projection", "attention_result", "mlp_input")
+    result = {}
+    for phase in phases:
+        result[phase] = {}
+        for rank, arms in census["ranks"].items():
+            records = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+            cells = [record for record in records if record.get("phase") == f"frontier.layer2.{phase}"]
+            if [cell["next_step"] for cell in cells] != [arm["step"] for arm in arms]:
+                raise ValueError(f"incomplete Block 2 prefill output phase {phase}")
+            solo = cells[0]["fingerprints"]
+            result[phase][rank] = [dict(**cell, changed_fields=[
+                key for key, value in cell["fingerprints"].items() if value != solo[key]
+            ]) for cell in cells]
+    report = dict(phases=result, census_exact=True, restored_stream=census["restored_stream"])
+    projection = result["out_projection"]
+    if all("normalized" not in cell["changed_fields"] for arm in projection.values() for cell in arm):
+        report["certificate"] = certify_gdn_prefill_output(root, projection, checkpoint, plan, layer=2)
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -534,7 +558,13 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-prefill-causal-certificate", type=Path)
     parser.add_argument("--prefill-producer-only", action="store_true")
     parser.add_argument("--prefill-decoder-census-baseline", type=Path)
+    parser.add_argument("--prefill-block2-output-baseline", type=Path)
+    parser.add_argument("--prefill-block2-output-checkpoint", type=Path)
+    parser.add_argument("--prefill-block2-output-plan", type=Path)
     args = parser.parse_args()
+    if bool(args.prefill_block2_output_baseline) != bool(args.prefill_block2_output_checkpoint) or (
+            args.prefill_block2_output_checkpoint and not args.prefill_decoder_census_baseline):
+        parser.error("Block 2 prefill output grading requires the checkpoint and frozen census")
     if args.prefill_decoder_census_baseline and not args.prefill_producer_only:
         parser.error("prefill census requires the producer-only receipt")
     if args.prefill_producer_only:
@@ -544,6 +574,10 @@ if __name__ == "__main__":
             args.root, [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)])
         if args.prefill_decoder_census_baseline:
             report = assess_prefill_decoder_census(args.root, report, read(args.prefill_decoder_census_baseline))
+        if args.prefill_block2_output_checkpoint:
+            report = assess_prefill_block2_output(
+                args.root, report, read(args.prefill_block2_output_baseline),
+                args.prefill_block2_output_checkpoint, args.prefill_block2_output_plan)
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn1_prefill_causal_certificate and not args.gdn0_causal_certificate:

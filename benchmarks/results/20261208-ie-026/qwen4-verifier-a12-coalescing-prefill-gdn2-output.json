@@ -1,0 +1,1125 @@
+{
+  "phases": {
+    "attention_input": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "ccda830d64ca71627017caabb110e1181b54f6166d634e599d0f11e3bbf14de0"
+          },
+          "phase": "frontier.layer2.attention_input",
+          "changed_fields": []
+        }
+      ]
+    },
+    "recurrent": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "5f26cd1a9bfbe5789f4e62921a55b1f6183ba39cd07496c5ced78609bdc9071f"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "5f26cd1a9bfbe5789f4e62921a55b1f6183ba39cd07496c5ced78609bdc9071f"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "5f26cd1a9bfbe5789f4e62921a55b1f6183ba39cd07496c5ced78609bdc9071f"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "5f26cd1a9bfbe5789f4e62921a55b1f6183ba39cd07496c5ced78609bdc9071f"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "d224087ad64425840e4e041ee0a7529bbc3a0aeda56c63479f05c528848ba5b0"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "d224087ad64425840e4e041ee0a7529bbc3a0aeda56c63479f05c528848ba5b0"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "d224087ad64425840e4e041ee0a7529bbc3a0aeda56c63479f05c528848ba5b0"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "output": "d224087ad64425840e4e041ee0a7529bbc3a0aeda56c63479f05c528848ba5b0"
+          },
+          "phase": "frontier.layer2.recurrent",
+          "changed_fields": []
+        }
+      ]
+    },
+    "out_projection": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "49238868b8e87d117fa55724e91f4fbbc8382a257ddbe0d32d174fe28eee3366",
+            "local": "b5569ed947f8c4f7e73bc61aa86e2db47d59c7daad11310ddfae562fc81dc777"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "49238868b8e87d117fa55724e91f4fbbc8382a257ddbe0d32d174fe28eee3366",
+            "local": "8b024e4f33cfdd878a529e5c80caeae3e69a6834ba15fbe6fef41dbb0bd9dbf9"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": [
+            "local"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "49238868b8e87d117fa55724e91f4fbbc8382a257ddbe0d32d174fe28eee3366",
+            "local": "8b024e4f33cfdd878a529e5c80caeae3e69a6834ba15fbe6fef41dbb0bd9dbf9"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": [
+            "local"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "49238868b8e87d117fa55724e91f4fbbc8382a257ddbe0d32d174fe28eee3366",
+            "local": "b5569ed947f8c4f7e73bc61aa86e2db47d59c7daad11310ddfae562fc81dc777"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "88e7396e992911ded85131f492fa6b38d8c2364e7f99f1681a04039ca2c49586",
+            "local": "eb62a1b02c43a7494ac647739a74df4edfda3821c8d3056031ab2c287ffdcb85"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "88e7396e992911ded85131f492fa6b38d8c2364e7f99f1681a04039ca2c49586",
+            "local": "51714323ec0eb542c236c923311e006439714df0000585f4118e47be8a8e545e"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": [
+            "local"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "88e7396e992911ded85131f492fa6b38d8c2364e7f99f1681a04039ca2c49586",
+            "local": "51714323ec0eb542c236c923311e006439714df0000585f4118e47be8a8e545e"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": [
+            "local"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "normalized": "88e7396e992911ded85131f492fa6b38d8c2364e7f99f1681a04039ca2c49586",
+            "local": "eb62a1b02c43a7494ac647739a74df4edfda3821c8d3056031ab2c287ffdcb85"
+          },
+          "phase": "frontier.layer2.out_projection",
+          "changed_fields": []
+        }
+      ]
+    },
+    "attention_result": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6080f2b260da0915725eaca170d9e25fd2264ec785842b5157befe33650829c6"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "dd23057d227ff14d4932eb60992a58546ba2ef8dcdb210e3d47f688aff9fa4f0"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "dd23057d227ff14d4932eb60992a58546ba2ef8dcdb210e3d47f688aff9fa4f0"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6080f2b260da0915725eaca170d9e25fd2264ec785842b5157befe33650829c6"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6080f2b260da0915725eaca170d9e25fd2264ec785842b5157befe33650829c6"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "dd23057d227ff14d4932eb60992a58546ba2ef8dcdb210e3d47f688aff9fa4f0"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "dd23057d227ff14d4932eb60992a58546ba2ef8dcdb210e3d47f688aff9fa4f0"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6080f2b260da0915725eaca170d9e25fd2264ec785842b5157befe33650829c6"
+          },
+          "phase": "frontier.layer2.attention_result",
+          "changed_fields": []
+        }
+      ]
+    },
+    "mlp_input": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "52b1ba61afaadc06840b2f40ba2b5a265ec7b2f6e19468c601803fbd309474b9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6fda9715db760a026d1292d330d5654e108ea7b92b227f6c117ab9aa4ca7afc9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6fda9715db760a026d1292d330d5654e108ea7b92b227f6c117ab9aa4ca7afc9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "52b1ba61afaadc06840b2f40ba2b5a265ec7b2f6e19468c601803fbd309474b9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "52b1ba61afaadc06840b2f40ba2b5a265ec7b2f6e19468c601803fbd309474b9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": []
+        },
+        {
+          "next_step": 6,
+          "slot": 28,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6fda9715db760a026d1292d330d5654e108ea7b92b227f6c117ab9aa4ca7afc9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 30,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "6fda9715db760a026d1292d330d5654e108ea7b92b227f6c117ab9aa4ca7afc9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 9,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "52b1ba61afaadc06840b2f40ba2b5a265ec7b2f6e19468c601803fbd309474b9"
+          },
+          "phase": "frontier.layer2.mlp_input",
+          "changed_fields": []
+        }
+      ]
+    }
+  },
+  "census_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "certificate": {
+    "0": {
+      "weight_sha256": "5c977d442442693dd0f55faa26dd0f7f1275b7f10560fe66c4774fce7af6497a",
+      "input_sha256": "49238868b8e87d117fa55724e91f4fbbc8382a257ddbe0d32d174fe28eee3366",
+      "exact_sha256": "be5ba47b4c14a6d38654786409e18769140156a285ee0d421b97384d7a36b4b9",
+      "certified_words": 65536,
+      "integer_fallbacks": 1,
+      "placements": [
+        {
+          "step": 3,
+          "slot": 9,
+          "rows": 32,
+          "stock_sha256": "b5569ed947f8c4f7e73bc61aa86e2db47d59c7daad11310ddfae562fc81dc777",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 28,
+          "rows": 32,
+          "stock_sha256": "8b024e4f33cfdd878a529e5c80caeae3e69a6834ba15fbe6fef41dbb0bd9dbf9",
+          "stock_vs_solo": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "stock_vs_exact": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 30,
+          "rows": 32,
+          "stock_sha256": "8b024e4f33cfdd878a529e5c80caeae3e69a6834ba15fbe6fef41dbb0bd9dbf9",
+          "stock_vs_solo": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "stock_vs_exact": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 9,
+          "rows": 32,
+          "stock_sha256": "b5569ed947f8c4f7e73bc61aa86e2db47d59c7daad11310ddfae562fc81dc777",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "b298614aa789dacf93095e7b318f86c3189c10acc3386334ace09cb528b4fc16",
+      "input_sha256": "88e7396e992911ded85131f492fa6b38d8c2364e7f99f1681a04039ca2c49586",
+      "exact_sha256": "d67245ee841d23785b05657bce16cbc05fc1c70d84595408d1a92bfdc6e17285",
+      "certified_words": 65536,
+      "integer_fallbacks": 0,
+      "placements": [
+        {
+          "step": 3,
+          "slot": 9,
+          "rows": 32,
+          "stock_sha256": "eb62a1b02c43a7494ac647739a74df4edfda3821c8d3056031ab2c287ffdcb85",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 28,
+          "rows": 32,
+          "stock_sha256": "51714323ec0eb542c236c923311e006439714df0000585f4118e47be8a8e545e",
+          "stock_vs_solo": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 30,
+          "rows": 32,
+          "stock_sha256": "51714323ec0eb542c236c923311e006439714df0000585f4118e47be8a8e545e",
+          "stock_vs_solo": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 9,
+          "rows": 32,
+          "stock_sha256": "eb62a1b02c43a7494ac647739a74df4edfda3821c8d3056031ab2c287ffdcb85",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}
