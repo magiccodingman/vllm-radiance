@@ -3448,3 +3448,15 @@ raw logits are still unequal. Accepted wire and observer-off
 responses were preserved. The next resident capture exposes
 Block 29 reader and writer projections and state lineage without
 changing Block 28's already exact reduced result.
+
+Block 29 capture (`ie026-a12-block29-operands.AsnYQEeD`) preserves
+all predecessor exits, raw logits, accepted wire and observer-off
+responses. Attention inputs are exact, but packed reader QKV has
+same-input differences at 46 and 48 on rank 0 and at 46 and 47
+on rank 1. The native writer also has same-input differences
+at position 45 on rank 0 and at 44–45 on rank 1, each one BF16
+word. Mixed history differs on both ranks, and recurrent state
+differs on rank 1. Both reader and writer references were sealed
+against the checkpoint in `block29-reader-plan.JWVgsDCC` and
+`block29-writer-plan.8nF8Om9P`. The combined replay will establish
+the aligned input boundary for any remaining output correction.
