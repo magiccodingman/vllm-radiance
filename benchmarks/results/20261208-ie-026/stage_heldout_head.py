@@ -3944,10 +3944,12 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-appl
     edit(path, 'import observe_local_target_logits',
          'import observe_local_target_logits, replay_final_prefill_head')
     edit(path, anchor, anchor + '\n        logits = replay_final_prefill_head(lm_head.weight, hidden_states, logits)')
-elif sys.argv[3:] == ["--next-wire-rocblas-control"]:
-    path = "target/launch.sh"
-    anchor = " -e VLLM_ROCM_USE_AITER=1 "
-    edit(path, anchor, anchor + "-e TORCH_BLAS_PREFER_HIPBLASLT=0 -e ROCBLAS_USE_HIPBLASLT=0 ")
+elif sys.argv[3:] in (["--next-wire-rocblas-control"], ["--next-wire-kernel-guard"]):
+    rocblas_control = sys.argv[3] == "--next-wire-rocblas-control"
+    if rocblas_control:
+        path = "target/launch.sh"
+        anchor = " -e VLLM_ROCM_USE_AITER=1 "
+        edit(path, anchor, anchor + "-e TORCH_BLAS_PREFER_HIPBLASLT=0 -e ROCBLAS_USE_HIPBLASLT=0 ")
     path = "run.sh"
     anchor = "test \"$(sudo -n docker inspect -f '{{.Image}} {{.State.Running}}' \"$old\")\" = "
     template = (new / path).read_text()
@@ -3979,8 +3981,9 @@ curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests
 ''' + anchor)
     anchor = 'stamp target_health_and_smoke_end'
     edit(path, anchor, anchor + '\nkernel_clean')
-    anchor = '  bash "$dir/launch.sh" io_uring'
-    edit(path, anchor, anchor + '''
+    if rocblas_control:
+        anchor = '  bash "$dir/launch.sh" io_uring'
+        edit(path, anchor, anchor + '''
   for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
     sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
   done''')

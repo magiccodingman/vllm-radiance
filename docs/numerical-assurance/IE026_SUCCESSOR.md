@@ -5506,3 +5506,12 @@ capture. Keep the ROCm BLAS switches absent for that experiment.
 No boot settings were changed during this check.
 
 [AMD ROCM-33088 discussion](https://github.com/ROCm/TheRock/issues/9299)
+
+The owner then elected to resume on the original runtime and defer
+driver mitigation. The resumed solo and mixed stages use
+`--next-wire-kernel-guard` from the sealed row-hash runs. This reuses
+the kernel-error latch and existing lease/rollback checks without
+setting either BLAS override. The runner requires a clean kernel log,
+completed solo diagnostic drain, verified streaming restoration and
+released lease before it admits mixed. A fresh driver failure or
+connection loss calls for operator notification and recovery.
