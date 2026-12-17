@@ -94,7 +94,7 @@ def assess_prefill_writer(root, report, baseline):
     return evidence
 
 
-def assess_prefill_operands(root, writers, baseline):
+def assess_prefill_operands(root, writers, baseline, *, phase="kernel"):
     if json.loads(json.dumps(writers)) != baseline["prefill_writer"]:
         raise ValueError("operand capture changed the frozen GDN prefill writer links")
     observer = root / "panel-1/observer"
@@ -106,7 +106,8 @@ def assess_prefill_operands(root, writers, baseline):
             writer = link["writer"]
             matches = [
                 record for record in records
-                if all(record[k] == writer[k] for k in ("next_step", "slot", "query_rows"))
+                if record.get("phase", "kernel") == phase
+                and all(record[k] == writer[k] for k in ("next_step", "slot", "query_rows"))
             ]
             if len(matches) != 1:
                 raise ValueError("prefill writer lacks unique authenticated kernel operands")
@@ -131,7 +132,10 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-entry", action="store_true")
     parser.add_argument("--gdn1-writer-baseline", type=Path)
     parser.add_argument("--gdn1-operands-baseline", type=Path)
+    parser.add_argument("--gdn1-projections-baseline", type=Path)
     args = parser.parse_args()
+    if args.gdn1_projections_baseline and not args.gdn1_operands_baseline:
+        parser.error("projection grading requires the frozen prefill kernel operands")
     if args.gdn1_operands_baseline and not args.gdn1_writer_baseline:
         parser.error("prefill operands require the frozen writer comparison")
     if args.gdn1_writer_baseline and not args.gdn1_entry:
@@ -149,4 +153,10 @@ if __name__ == "__main__":
     if args.gdn1_operands_baseline:
         report["prefill_operands"] = assess_prefill_operands(
             args.root, report["prefill_writer"], read(args.gdn1_operands_baseline))
+    if args.gdn1_projections_baseline:
+        observed = json.loads(json.dumps(report["prefill_operands"]))
+        if observed != read(args.gdn1_projections_baseline)["prefill_operands"]:
+            raise ValueError("projection observer changed the frozen prefill kernel operands")
+        report["prefill_projections"] = assess_prefill_operands(
+            args.root, report["prefill_writer"], read(args.gdn1_operands_baseline), phase="projection")
     print(json.dumps(report, indent=2))

@@ -7521,6 +7521,62 @@ def _drain_gdn1_prefill_operands(root):
                     gate=g_non_spec, beta=beta_non_spec,
                 )
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-gdn1-prefill-projections"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "def observe_gdn1_prefill_operands(layer, slots, starts, state, **operands):",
+         'def observe_gdn1_prefill_operands(layer, slots, starts, state, *, phase="kernel", **operands):')
+    edit(path, '    if state.shape[0] != slots.numel():', '    if state is not None and state.shape[0] != slots.numel():')
+    edit(path, 'for t in (*operands.values(), state))', 'for t in (*operands.values(), state) if t is not None)')
+    edit(path, '                                  state.detach().clone(), layer.gdn_prefill_backend,',
+         '                                  None if state is None else state.detach().clone(),\n'
+         '                                  layer.gdn_prefill_backend, phase,')
+    edit(path, "for next_step, slots, starts, states, backend, operands in _GDN1_PREFILL_OPERANDS:",
+         "for next_step, slots, starts, states, backend, phase, operands in _GDN1_PREFILL_OPERANDS:")
+    edit(path, """            state = states[index].cpu().contiguous().view(torch.uint8).numpy()
+            fingerprints["initial_state"] = hashlib.sha256(state).hexdigest()
+            records.append(dict(next_step=next_step, slot=slot, query_rows=end - begin,
+                                backend=backend, fingerprints=fingerprints))""",
+         """            if states is not None:
+                state = states[index].cpu().contiguous().view(torch.uint8).numpy()
+                fingerprints["initial_state"] = hashlib.sha256(state).hexdigest()
+            cell = dict(next_step=next_step, slot=slot, query_rows=end - begin,
+                        backend=backend, fingerprints=fingerprints)
+            if phase != "kernel":
+                cell["phase"] = phase
+            records.append(cell)""")
+    anchor = "def _drain_gdn1_prefill_operands(root):"
+    edit(path, anchor, """def observe_gdn1_prefill_projection(layer, metadata, hidden, packed_qkvz, ba):
+    if (metadata is None or metadata.num_prefills == 0 or metadata.num_decodes
+            or metadata.num_spec_decodes or metadata.spec_sequence_masks is not None):
+        return
+    tokens = metadata.num_actual_tokens
+    if not 0 < tokens <= 64:
+        return
+    observe_gdn1_prefill_operands(
+        layer, metadata.prefill_state_indices, metadata.prefill_query_start_loc, None,
+        phase="projection", hidden=hidden[:tokens], qkvz=packed_qkvz[:tokens], ba=ba[:tokens],
+    )
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    hip = '            projected_states_ba = projected_states_ba.view(num_tokens, -1)'
+    edit(path, hip, hip + """
+            if self.prefix.endswith(".layers.1.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_projection
+
+                metadata = get_forward_context().attn_metadata
+                observe_gdn1_prefill_projection(self, metadata.get(self.prefix) if isinstance(metadata, dict) else None,
+                                                hidden_states, projected_states_qkvz, projected_states_ba)
+""")
+    cuda = '        if self.prefix.endswith(".layers.0.linear_attn"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("gdn0.qkvz_raw", mixed_qkvz)'
+    edit(path, cuda, """        if self.prefix.endswith(".layers.1.linear_attn"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_projection
+
+            metadata = get_forward_context().attn_metadata
+            observe_gdn1_prefill_projection(self, metadata.get(self.prefix) if isinstance(metadata, dict) else None,
+                                            hidden_states, mixed_qkvz, ba)
+""" + cuda)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

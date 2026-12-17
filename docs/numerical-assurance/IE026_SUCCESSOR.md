@@ -4146,3 +4146,13 @@ matches every observed operand. This shows an upstream input difference
 before the native prefill kernel. It does not qualify arithmetic
 invariance for the kernel on matched operands. The original endpoint
 passed streaming smoke and the lease was released.
+
+The [prefill projection trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn1-prefill-projections.json)
+matches each 32-row projection capture to the native writer by
+physical slot and verifier chronology. Hidden activations, packed
+QKVZ, and BA all differ before the prefill state write in both mixed
+placements and on both ranks. The repeated solo matches. These frames
+cannot adjudicate projection arithmetic on matched inputs because the
+hidden activations already differ. The kernel operand hashes, state
+links, and causal verifier receipts reproduce the prior runs. The
+original endpoint passed streaming smoke and the lease was released.
