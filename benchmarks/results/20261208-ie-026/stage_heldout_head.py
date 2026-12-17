@@ -865,6 +865,33 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                 observe_target_layer("gdn17.out_effective", output_parallel)""")
             if len(sys.argv) == 14:
                 path = "gate/radiance_grouped_observer.py"
+                edit(path, '"writer-gdn18", "writer-gdn17-out")\n    if writer:',
+                     '"writer-gdn18", "writer-gdn17-out", "writer-qsa19", "writer-qsa19-out")\n    if writer:')
+                edit(path, '_DICTIONARY_QSA15_READER_STREAMED = {}',
+                     '_DICTIONARY_QSA15_READER_STREAMED = {}\n_DICTIONARY_QSA19_READER_STREAMED = {}\n_DICTIONARY_QSA19_WRITERS = set()')
+                anchor = '        registry, limit = _DICTIONARY_QSA15_READER_STREAMED, 4'
+                edit(path, anchor, anchor + '\n    if family == "qsa19":\n'
+                     '        registry, limit = _DICTIONARY_QSA19_READER_STREAMED, 8')
+                anchor = '            writer_frames, writer_limit = _DICTIONARY_GDN18_WRITERS, 4'
+                edit(path, anchor, anchor + '\n        if family in ("writer-qsa19", "writer-qsa19-out"):\n'
+                     '            writer_frames, writer_limit = _DICTIONARY_QSA19_WRITERS, 8')
+                path = "target/qsa.py"
+                anchor = '            qkv = replay_qsa19_qkv_reference(hidden_states, qkv)'
+                edit(path, anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+            if self.qkv_proj.bias is None:
+                capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa19")
+                capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa19")
+""" + anchor)
+                path = "target/linear.py"
+                anchor = '            observe_target_layer("qsa19.out_local", output_parallel)'
+                edit(path, anchor, anchor + """
+            if bias_ is None:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa19")
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-qsa19-out")""")
+                path = "gate/radiance_grouped_observer.py"
                 anchor = '        raise ValueError("canonical QKV did not reproduce an unconsumed frozen placement and operands")'
                 edit(path, anchor, """        candidates = [item for item in plan["arms"] if (item["slot"], item["rows"]) == (slot, rows)]
         with (root / f"dictionary-gdn4-reject-rank-{rank}-step-{packet['step']:03}.json").open("x") as stream:

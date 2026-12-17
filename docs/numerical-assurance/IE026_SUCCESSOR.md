@@ -3015,3 +3015,18 @@ local output differences occurring on matched projection inputs.
 These support separate QKV and output projection references
 before a joint intervention. Endpoint and stream restoration and
 independent lease release passed.
+
+The Block 19 operand run (`ie026-a12-block19-operands.0CAPmLAd`)
+passed frozen raw-logit, accepted-wire, and observer-off checks.
+Checkpoint-backed arithmetic certified writer rank-1 QKV at
+position 44 and output projection at 45 on both ranks. For the
+reader, the exact QKV result agrees with solo at rank 0 position
+48 and rank 1 position 46. At rank 1 positions 47 and 49 it
+agrees with mixed. Reader rank-1 output at 46 has different
+inputs and 417 differing stock words in both mixed placements.
+It is downstream of the QKV difference and cannot establish
+output-projection inconsistency at that row. Independent
+equal-input output differences at other rows are retained in the
+receipt. The next replay can resolve QKV before regrading its
+downstream output operands. Endpoint, stream, and lease restoration
+passed.
