@@ -3344,3 +3344,13 @@ The independent checkpoint certificate sealed both packed plans in
 same-input differences at 46–48 on rank 0 and 47–49 on rank 1.
 Rank-0 position 49 differs by 383 stock words with a different
 input and must be regraded after the packed replay.
+
+The Block 27 packed replay (`ie026-a12-block27-reader-causal.cbQpwEJn`)
+makes effective QKV, selector indices, attention result and
+output-projection input exact on both ranks. The recaptured output
+projection confirms same-input differences at 46–48 on rank 0
+and 47–49 on rank 1. Reduction differs at 47 and 49, and position
+49 still differs at the block exit. Both output reference plans
+were independently sealed in `block27-output-plan.wfUnDpBC`.
+The staged output replay also traces Blocks 28 and 29, preserving
+the accepted-wire and observer-off gates.

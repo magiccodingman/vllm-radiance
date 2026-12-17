@@ -69,7 +69,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-two-reader", "--dictionary-block-twenty-three-reader",
         "--dictionary-block-twenty-three-output", "--dictionary-block-twenty-six-hc",
         "--dictionary-block-twenty-six-reader", "--dictionary-block-twenty-six-output",
-        "--dictionary-block-twenty-seven-reader"):
+        "--dictionary-block-twenty-seven-reader", "--dictionary-block-twenty-seven-output"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -78,6 +78,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-six-reader": (26, "qkvz", 6144),
         "--dictionary-block-twenty-six-output": (26, "out", 2048),
         "--dictionary-block-twenty-seven-reader": (27, "qkv", 4608),
+        "--dictionary-block-twenty-seven-output": (27, "out", 2048),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -102,7 +103,11 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
     anchor = {
         "qkvz": '"block21-qkvz-rank1.seal",' if layer == 22 else '"block26-hc-down-rank1.seal",',
         "qkv": '"block22-qkvz-rank1.seal",' if layer == 23 else '"block26-out-rank1.seal",',
-        "out": '"block23-qkv-rank1.seal",' if layer == 23 else '"block26-qkvz-rank1.seal",',
+        "out": {
+            23: '"block23-qkv-rank1.seal",',
+            26: '"block26-qkvz-rank1.seal",',
+            27: '"block27-qkv-rank1.seal",',
+        }.get(layer),
         "hc-down": '"block23-out-rank1.seal",',
     }[kind]
     edit("gate/run_resident_panels.py", anchor,
@@ -123,6 +128,17 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
                     xn, self.input_mix_weight_down_block_inject.weight,
                     down_and_injection, layer=26, kind="hc-down")
 """.rstrip())
+    elif kind == "out" and layer == 27:
+        edit("gate/radiance_grouped_observer.py", '(27, "qkv")):', '(27, "qkv"), (27, "out")):')
+        edit("gate/radiance_grouped_observer.py",
+             '"layer27.", "qsa27.", "ple27."))):',
+             '"layer27.", "qsa27.", "ple27.", "layer28.", "gdn28.", "layer29.", "gdn29."))):')
+        anchor = '                output_parallel = replay_qsa27_output_reference(input_parallel, output_parallel)'
+        edit("target/linear.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                output_parallel = apply_dictionary_gdn5_qkvz(
+                    input_parallel, self.weight, output_parallel, layer=27, kind="out")
+""" + anchor)
     elif kind == "out" and layer == 26:
         edit("gate/radiance_grouped_observer.py", '(26, "qkvz")):', '(26, "qkvz"), (26, "out")):')
         edit("gate/radiance_grouped_observer.py",
