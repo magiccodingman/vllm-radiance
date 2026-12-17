@@ -7626,6 +7626,27 @@ elif sys.argv[3:] == ["--coalescing-prefill-decoder-frontier"]:
         indent = line[:len(line) - len(line.lstrip())]
         edit(path, line, line + "\n" + indent +
              f'observe_prefill_decoder_boundary(self.linear_attn, "{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-gdn0-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'phase="projection", hidden=hidden[:tokens], qkvz=packed_qkvz[:tokens], ba=ba[:tokens],',
+         'phase="layer0.projection" if layer.prefix.endswith(".layers.0.linear_attn") else "projection",\n'
+         '        hidden=hidden[:tokens], qkvz=packed_qkvz[:tokens], ba=ba[:tokens],')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = 'if self.prefix.endswith(".layers.1.linear_attn"):\n'
+    hook = 'from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_projection'
+    for indent in ("            ", "        "):
+        edit(path, "\n" + indent + anchor + indent + "    " + hook,
+             "\n" + indent + 'if self.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn")):\n'
+             + indent + "    " + hook)
+    edit(path, 'query=query_non_spec, key=key_non_spec, value=value_non_spec,\n'
+               '                    gate=g_non_spec, beta=beta_non_spec,',
+         'phase="layer0.kernel" if self.prefix.endswith(".layers.0.linear_attn") else "kernel",\n'
+         '                    query=query_non_spec, key=key_non_spec, value=value_non_spec,\n'
+         '                    gate=g_non_spec, beta=beta_non_spec,')
+    path = "target/qwen4-model.py"
+    edit(path, '        if self.layer_idx == 0:\n'
+               '            observe_prefill_decoder_boundary(self.linear_attn, "layer0.input", hidden=hidden_states)\n', '')
+    edit(path, '            observe_prefill_decoder_boundary(self.linear_attn, "layer0.mlp_input", hidden=block_input)\n', '')
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

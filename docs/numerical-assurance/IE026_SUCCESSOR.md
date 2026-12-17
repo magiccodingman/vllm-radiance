@@ -4167,3 +4167,13 @@ all prior Block 1 projection and writer controls remain exact. The
 first, wider probe stopped at its allocation guard. The successful
 retry retained the guard and captured only the four Block 0 boundaries.
 The original endpoint passed streaming smoke and the lease was released.
+
+The [Block 0 prefill operand trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn0.json)
+preserved the attention input and output fingerprints and the prior
+Block 1 controls. The 32-row focal hidden input, packed QKVZ and BA,
+Triton query/key/value/gate/beta, and initial recurrent state all
+matched on both ranks and in all four placements. The first unequal
+measured tensor remains the attention return. A recurrent output,
+gated normalization, and rank-local output projection comparison
+is now warranted on these authenticated operands. The original
+endpoint passed streaming smoke and the research lease was released.
