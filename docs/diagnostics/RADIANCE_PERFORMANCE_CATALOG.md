@@ -2640,3 +2640,28 @@ for the same quota. Order-sensitive graph behavior and larger
 concurrent reads need their own controls before choosing any default.
 
 [Reverse-order reader receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-reverse.json)
+
+### Bounded exact prefill vocabulary tiling
+
+Radiance !111 at `e0748c59` computed a full BF16 vocabulary row
+from the authenticated live prefill hidden state on dual R9700s.
+The per-rank descriptor was M=1, N=124,160 and K=2,048. Tiles use
+at most 6,144 output columns and declare a maximum workspace of
+37,954,588 bytes per rank. Across the four frozen placements, all
+248,320 gathered words matched the independent checkpoint result,
+the original peer scored byte-identically, and focal wire parity
+held. See the separate Matrix Hail Mary catalog for the staged
+arithmetic research that this integration reuses.
+
+The recorded warm project-and-copy interval was 3.17–3.21 ms per
+rank. First invocation was 1.31–1.32 s. The interval excludes live
+weight authentication, so it cannot establish a stock-relative
+speedup or a serving throughput estimate. A fair integration
+comparison should hold the live descriptor, exact reference,
+peer layout and output contract fixed, separately measuring
+preparation reuse and the steady projection cost. Treat the
+one-row route as a bounded research implementation pending
+independent schedules and matched stock timing.
+
+[Live vocabulary timing, exact receipts and workspace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-vocabulary-live.json)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)

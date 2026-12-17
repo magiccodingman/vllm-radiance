@@ -5032,3 +5032,14 @@ numerical result. The corrected parser takes the layer from the
 component immediately preceding the operation, retaining the 32 MiB
 per-rank limit. The retry begins only after the original endpoint
 passes health and streaming and the experimental lease is released.
+
+The [independent Block 0 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-independent-prefill-block0-trace.json)
+preserved stock decoder outputs, raw scores and request admission.
+Attention input, packed projection, kernel operands and recurrent
+output agree across all placements. The normalized output projection
+operands also agree, but the rank-local output differs by 30 and 23
+BF16 words in both mixed placements. This reproduces the same first
+differing operation as the original prompt. The independent checkpoint
+reference certified all 65,536 output words per rank. Endpoint health,
+streaming and lease release were verified before launching the guarded
+live Block 0 replay with the new prompt's reference.

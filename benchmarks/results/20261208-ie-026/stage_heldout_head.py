@@ -9458,7 +9458,8 @@ def retain_prefill_gdn0_weight(weight):
 
                 retain_prefill_gdn0_weight(self.weight)
 """ + anchor)
-elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn0-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn0-apply",
+                                           "--independent-prefill-gdn0-apply"):
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "prefill-gdn0-reference.json").read_bytes()
@@ -9479,8 +9480,9 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn0-apply":
         records.append(file)
     edit("gate/run_resident_panels.py", '"target-gdn1-prefill-writer"}:',
          '"target-gdn1-prefill-writer", ' + ", ".join(json.dumps(name) for name in data) + '}:')
-    anchor = "def retain_prefill_gdn0_weight(weight):"
-    edit("gate/radiance_grouped_observer.py", anchor, """def apply_gdn0_prefill_reference(layer, inputs, weight, output):
+    if sys.argv[3] == "--coalescing-prefill-gdn0-apply":
+        anchor = "def retain_prefill_gdn0_weight(weight):"
+        edit("gate/radiance_grouped_observer.py", anchor, """def apply_gdn0_prefill_reference(layer, inputs, weight, output):
     directory = _observer_directory()
     if not directory:
         return output
@@ -9533,9 +9535,9 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn0-apply":
 
 
 """ + anchor)
-    anchor = """                observe_prefill_decoder_boundary(layer, "layer0.out_projection",
+        anchor = """                observe_prefill_decoder_boundary(layer, "layer0.out_projection",
                                                  normalized=input_parallel, local=output_parallel)"""
-    edit("target/linear.py", anchor, anchor + """
+        edit("target/linear.py", anchor, anchor + """
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
 
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight, output_parallel)
