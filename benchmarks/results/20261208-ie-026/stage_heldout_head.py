@@ -1270,6 +1270,37 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-five-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"layer33.", "gdn33."))):',
+         '"layer33.", "gdn33.", "layer35.", "frontier35.", "qsa35."))):')
+    edit(path, '_DICTIONARY_QSA27_STREAMED = {}',
+         '_DICTIONARY_QSA27_STREAMED = {}\n_DICTIONARY_QSA35_STREAMED = {}\n_DICTIONARY_QSA35_WRITERS = set()')
+    edit(path, '"writer-qsa31-out", "writer-gdn33")\n    if writer:',
+         '"writer-qsa31-out", "writer-gdn33", "writer-qsa35", "writer-qsa35-out")\n    if writer:')
+    edit(path, '        registry, limit = _DICTIONARY_QSA27_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_QSA27_STREAMED, 8\n'
+         '    if family == "qsa35":\n        registry, limit = _DICTIONARY_QSA35_STREAMED, 8')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_QSA31_WRITERS, 8',
+         '            writer_frames, writer_limit = _DICTIONARY_QSA31_WRITERS, 8\n'
+         '        if family in ("writer-qsa35", "writer-qsa35-out"):\n'
+         '            writer_frames, writer_limit = _DICTIONARY_QSA35_WRITERS, 8')
+    anchor = '                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_qsa35'
+    edit("target/qsa.py", anchor, """                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                    for family in ("qsa35", "writer-qsa35"):
+                        capture_dictionary_mlp6(
+                            "qkv", hidden_states, self.qkv_proj.weight, qkv, family=family)
+""" + anchor)
+    anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa35_output'
+    edit("target/linear.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        for family in ("qsa35", "writer-qsa35-out"):
+                            capture_dictionary_mlp6(
+                                "out", input_parallel, self.weight, output_parallel, family=family)
+""" + anchor)
+    edit("target/hyperconnection.py", "28, 30, 31, 37) for branch",
+         "28, 30, 31, 35, 37) for branch")
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

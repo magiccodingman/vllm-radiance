@@ -3605,3 +3605,15 @@ and recurrent state differ on both ranks. Both reader plans and
 both two-row writer plans were independently sealed in
 `block33-reader-plan.2YCj5wOO` and
 `block33-writer-plan.3AX8wjPa` for the combined replay.
+
+The combined Block 33 reader/writer replay
+(`ie026-a12-block33-gdn-causal.UYJKQ1R4`) authenticates all
+applications and the actual native convolution operands. History,
+recurrent state, QKV, convolution, normalized output and reduced
+attention match solo on both ranks. The remaining one-word local
+projection differences at position 46 do not survive reduction.
+Blocks 33 and 34 now match at their exits, and Block 35 is the
+first unequal exit in both mixed placements. Full raw logits
+remain unequal. Accepted wire and observer-off responses match.
+The next capture traces Block 35 and collects its QSA reader
+and writer inputs without substituting any newly observed results.
