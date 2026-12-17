@@ -4393,3 +4393,16 @@ a full-range exact repair restricted to unresolved cells, with the same
 CPU equality and failure controls. The guarded run exited at the
 rejection, restored the endpoint, completed its stream smoke, and
 released the lease.
+
+The [guarded full-range replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-full-range.json)
+recovered all 13 rejected cells on each of four rank-zero Block 0
+placements. All 32 live projection receipts across Blocks 0, 1, 2, and 4
+matched their CPU certificates and preserved exact peer words. The
+first mixed-placement discrepancy advanced to Block 5 on both ranks,
+and the repeated solo census stayed exact. The first Block 0 measurement
+included setup and compilation (299.64 ms). Subsequent rank-zero Block 0
+observations were 0.55–0.56 ms for the guarded projection path. These
+single-panel operation timings do not establish serving throughput.
+The original endpoint passed health and streaming smoke and the lease
+was reacquired after exit. The next discriminator is the first Block 5
+boundary under the existing frozen placements.
