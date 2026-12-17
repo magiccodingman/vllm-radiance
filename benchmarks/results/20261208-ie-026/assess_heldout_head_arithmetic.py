@@ -15,8 +15,10 @@ from assess_successor_lm_head import ROWS, VOCAB, WIDTH, certify_fp64_bf16_proje
 
 
 def assess(root, stock, predecessor, checkpoint):
-    report = assess_boundary(root, stock, predecessor)
-    observer = root / "panel-1/observer"
+    return assess_arithmetic(root / "panel-1/observer", checkpoint, assess_boundary(root, stock, predecessor))
+
+
+def assess_arithmetic(observer, checkpoint, report):
     name = "lm_head.weight"
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())
     with safe_open(checkpoint / index["weight_map"][name], framework="pt", device="cpu") as shard:

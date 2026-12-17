@@ -3805,3 +3805,16 @@ retained. Rank 0's distinct position-45 projection difference has no
 observed counterpart in its selected cache bytes.
 
 [Block 39 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block39-writer-reference.json)
+
+The Block 39 position-44 writer correction restores selected FP8 K/V
+and attention across both ranks. Reduced attention and final decoder
+block output match. The verifier hidden state matches, but stock
+target logits differ in both mixed placements. The vocabulary
+capture ties the difference to the rank-local projection before
+gather, with identical hidden rows and exact checkpoint-shard
+fingerprints. Stock differs from solo by 172 and 212 BF16 values on
+ranks 0 and 1 respectively. The independent reference certifies
+993,280 values across the two ranks. The guarded final replay
+tests raw-logit parity against that reference.
+
+[Final vocabulary arithmetic receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-arithmetic.json)

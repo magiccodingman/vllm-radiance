@@ -7745,14 +7745,18 @@ def capture_dictionary_gdn_out(inputs, weight, output):
             edit(path, anchor, """        if trace_dictionary_gdn:
             observe_target_layer("gdn0.out_reduced", output)
 """ + anchor)
-elif certificate is None:
+elif certificate is None or sys.argv[3:] == ["--dictionary-final-head-operands"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "def captures_final_mixer_boundary():\n    directory = _observer_directory()"
     edit(path, anchor, anchor + """
     if directory and (Path(directory) / "target-heldout-event").is_file():
         return _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None""")
-    edit(path, 'or site.startswith(("layer7.", "qsa7.", "successor.layer7.",',
-         'or site.startswith(("final.", "lm-head.", "layer7.", "qsa7.", "successor.layer7.",')
+    if sys.argv[3:] == ["--dictionary-final-head-operands"]:
+        edit(path, '"qsa39.", "layer39.", "exit.38."))):',
+             '"qsa39.", "layer39.", "exit.38.", "final.", "lm-head."))):')
+    else:
+        edit(path, 'or site.startswith(("layer7.", "qsa7.", "successor.layer7.",',
+             'or site.startswith(("final.", "lm-head.", "layer7.", "qsa7.", "successor.layer7.",')
     anchor = '    marker = root / "target-verifier-successor-final-trace"\n    if marker.is_file() and _SUCCESSOR_PACKET is not None and ('
     edit(path, anchor, '''    if (root / "target-heldout-event").is_file():
         slot = _heldout_event_slot(root, packet)
@@ -7831,8 +7835,13 @@ else:
             json.dump(receipt, stream)
         return updated
     marker = directory / "target-verifier-successor-final-trace"''')
-    edit("gate/run_resident_panels.py", '"heldout-shared-family-weights.seal"}',
-         '"heldout-shared-family-weights.seal", "heldout-vocabulary-reference.seal", "target-heldout-vocabulary-apply"}')
+    if '"writer-qsa39-rank1.seal",' in (new / "gate/run_resident_panels.py").read_text():
+        anchor = '"writer-qsa39-rank1.seal",'
+        edit("gate/run_resident_panels.py", anchor,
+             anchor + ' "heldout-vocabulary-reference.seal", "target-heldout-vocabulary-apply",')
+    else:
+        edit("gate/run_resident_panels.py", '"heldout-shared-family-weights.seal"}',
+             '"heldout-shared-family-weights.seal", "heldout-vocabulary-reference.seal", "target-heldout-vocabulary-apply"}')
     report = json.loads(certificate.read_text())
     cells = {}
     for rank, arm in report["ranks"].items():
