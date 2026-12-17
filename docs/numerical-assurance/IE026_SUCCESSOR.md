@@ -2701,3 +2701,20 @@ passed restoration and its streaming smoke, and the lease was
 independently reacquired and released. This establishes state
 provenance for the subsequent causal replay. Mixed-versus-solo
 raw-logit parity remains open.
+
+The packet-guarded Block 15 causal run
+(`ie026-a12-block15-writer-qkv.vvqO8w03`) applied only the certified
+rank-1 QKV row at writer position 44 in four sealed placements.
+Every application preserved peer rows. Both mixed arms then matched
+solo at the main query, attention result, reduced output, and
+Block 15 writer exit. Rank 1's isolated local output projection
+difference at position 45 persists but disappears after reduction.
+Block 16's writer projection inputs now match at both positions,
+and neither rank shows a Z difference. Both groups still differ at
+the Block 16 reader exit and in raw logits. The consumed states
+remain linked to the actual writer on both ranks. This isolates
+another projection witness at Block 16 with the earlier upstream
+effect removed. Re-certify against this run before substituting
+Block 16 rows because the earlier plan was tied to different
+position-44 inputs. Restoration, stream smoke, and independent
+lease release verification passed.
