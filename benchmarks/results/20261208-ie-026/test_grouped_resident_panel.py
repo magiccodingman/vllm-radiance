@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 
-from assess_verifier_emissions import compare_successor_wire, match_wire_emission
+from assess_verifier_emissions import compare_next_decoder, compare_successor_wire, match_wire_emission
 
 
 SOURCE = Path(__file__).with_name("radiance_grouped_observer.py")
@@ -116,6 +116,26 @@ class NextWireEvidenceTest(unittest.TestCase):
         self.assertEqual(report["first_divergent_wire"]["producers"]["mixed"]["step"], 5)
         self.assertTrue(report["next_packet_matches"]["seed_hmac"])
         self.assertEqual(report["next_first_query_matches"], {"hidden": True, "target_logits": False})
+
+    def test_decoder_census_requires_frozen_raw_scores_on_both_ranks(self):
+        receipt = self.root / "paired-receipt.json"
+        receipt.write_text(json.dumps(self.compare()))
+        for panel, step in ((self.solo, 3), (self.mixed, 5)):
+            for rank in (0, 1):
+                layers = {str(layer): dict(residual="r", block="b", injection="i") for layer in range(40)}
+                if panel == self.mixed:
+                    layers["4"]["block"] = "different"
+                path = panel / "observer" / f"next-wire-decoder-rank-{rank}.json"
+                path.write_text(json.dumps(dict(rank=rank, step=step, layers=layers)))
+        args = self.solo, self.mixed, self.prior_solo, self.prior_mixed, receipt
+        report = compare_next_decoder(*args)
+        self.assertEqual([report["ranks"][r]["first_unequal_exit"] for r in (0, 1)], [4, 4])
+        path = self.mixed / "observer/target-verifier-rank-0-step-005.json"
+        frame = json.loads(path.read_text())
+        frame["hashes"]["target_logits"] = "changed"
+        path.write_text(json.dumps(frame))
+        with self.assertRaisesRegex(ValueError, "TP ranks disagree"):
+            compare_next_decoder(*args)
 
     def test_changed_seed_and_missing_first_query_are_rejected(self):
         path = self.mixed / "observer/packet-rank-0-step-005.json"
