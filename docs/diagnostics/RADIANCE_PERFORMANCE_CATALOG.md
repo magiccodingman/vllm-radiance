@@ -2743,3 +2743,26 @@ The arithmetic lineage is in the Matrix Hail Mary catalog.
 - [Down-projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-apply.json)
 - [Vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-apply.json)
 - [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+The follow-up isolated screen reuses the exact live focal operands and
+published CPU hash on each rank. It evaluates six layouts per GPU at
+M32, M64, M66 and M72 with controlled synthetic peers and relocated focal
+rows, including both reproducible live stock shapes. Stock produced
+0, 1 or 5 different BF16 words relative to the mathematical reference,
+depending on geometry. Both the prepared tiled and fused exact paths
+matched across all twelve rank/layout cells. The candidate projects only
+the contiguous 32 focal rows. This tests relocation and arithmetic
+against the live operand, with a fixed-size exact computation.
+
+Paired warmed medians were 18.5–22.0 µs for stock, 444–480 µs for
+tiled and 2,459–2,509 µs for fused. The exact tiled path was 22–25×
+stock in matching cells and was the faster exact comparator. Retain this
+route as a causal diagnostic. The fused path does not offer a speed
+advantage for this descriptor. Interleaved operator-only A/B/B/A blocks
+exclude relocation, checksums, setup, TP communication and scoring.
+Reproduce with the recorded image and `screen_final_mixer_geometry.py`
+using the private final-down capture, pinned AMD checkpoint and committed
+`qwen4-verifier-a12-final-down-reference.json`, once per isolated GPU/rank.
+
+- [Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_final_mixer_geometry.py)
+- [Matched geometry and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-mixer-geometry-screen.json)
