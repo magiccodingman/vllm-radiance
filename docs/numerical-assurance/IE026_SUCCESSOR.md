@@ -3818,3 +3818,18 @@ ranks 0 and 1 respectively. The independent reference certifies
 tests raw-logit parity against that reference.
 
 [Final vocabulary arithmetic receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-arithmetic.json)
+
+The guarded vocabulary replay restored exact target logits and
+hidden-state fingerprints in solo, both mixed placements and the
+same-geometry repeat across both ranks. All eight applications
+authenticated the reference and preserved peer rows. Sampled and
+rejected counts and accepted token HMACs match. The whole sampled-ID
+buffer fingerprint differs even between same-geometry solos. The
+observer hashes that entire tensor but computes the accepted HMAC
+only over the first `sampled_count` IDs, so the full-buffer mismatch
+is distinct from emitted-token parity. Its tail contents were not
+inspected. Observer-off results, endpoint health, streaming and
+lease release passed. This closes the frozen placement witness.
+Operation-family qualification and held-outs remain open.
+
+[Final causal parity receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-causal.json)
