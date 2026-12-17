@@ -4861,3 +4861,13 @@ boundaries, and decoder census retain their original scope. The
 six affected receipts identify the invalid phase labels. The revised
 probe checks the exact layer name at the common observation entry point.
 The staged Block 31 source was checked for that binding.
+
+The [Block 30 correction and layer-bound QSA 31 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn30-apply.json)
+passed 248 guarded projection checks. The decoder census matches
+through Block 30. The QSA 31 source binds the trace to layer 31 before
+its per-stage capture. It records identical input, packed QKV, and
+projection inputs, then unequal pre-reduction output by 23 and 42 BF16
+words on ranks 0 and 1 in both mixed placements. The projection return
+also differs. The checkpoint reference certified 65,536 outputs per
+rank. The next panel applies Block 31 and observes Blocks 32 and 33.
+Original endpoint recovery and lease release passed before launch.
