@@ -1294,6 +1294,8 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-seven-frontier"]:
          '_DICTIONARY_QSA35_STREAMED = {}\n_DICTIONARY_GDN37_STREAMED = {}')
     edit(path, '"gdn33", "writer-gdn33", "writer-gdn34-out"):\n        shapes',
          '"gdn33", "writer-gdn33", "writer-gdn34-out", "gdn37"):\n        shapes')
+    edit(path, '"gdn32", "gdn33") else 56 * 1024',
+         '"gdn32", "gdn33", "gdn37") else 56 * 1024')
     edit(path, '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8',
          '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8\n'
          '    if family == "gdn37":\n        registry, limit = _DICTIONARY_GDN37_STREAMED, 8')
