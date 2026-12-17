@@ -38,6 +38,33 @@ if sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
     edit("gate/radiance_grouped_observer.py",
          '"gdn21.", "layer21.", "mlp21."))):',
          '"gdn21.", "layer21.", "mlp21.", "layer22.", "gdn22."))):')
+elif sys.argv[3:] == ["--dictionary-block-twenty-two-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN21_STREAMED = {}',
+         '_DICTIONARY_GDN21_STREAMED = {}\n_DICTIONARY_GDN22_STREAMED = {}\n_DICTIONARY_GDN22_WRITERS = set()')
+    edit(path, '"writer-gdn20", "writer-gdn20-out")\n    if writer:',
+         '"writer-gdn20", "writer-gdn20-out", "writer-gdn22")\n    if writer:')
+    edit(path, '"writer-gdn20", "writer-gdn20-out"):\n        shapes',
+         '"writer-gdn20", "writer-gdn20-out", "gdn22", "writer-gdn22"):\n        shapes')
+    edit(path, '        registry, limit = _DICTIONARY_GDN21_STREAMED, 4',
+         '        registry, limit = _DICTIONARY_GDN21_STREAMED, 4\n'
+         '    if family == "gdn22":\n        registry, limit = _DICTIONARY_GDN22_STREAMED, 4')
+    edit(path, '"gdn20", "gdn21") else 56 * 1024',
+         '"gdn20", "gdn21", "gdn22") else 56 * 1024')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN21_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN21_WRITERS, 4\n'
+         '        if family == "writer-gdn22":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN22_WRITERS, 4')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = '                capture_gdn_operands(22, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)'
+    edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                for family in ("gdn22", "writer-gdn22"):
+                    capture_dictionary_mlp6(
+                        "qkvz", hidden_states, self.in_proj_qkvz.weight,
+                        projected_states_qkvz, family=family)
+""".rstrip())
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

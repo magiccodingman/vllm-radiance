@@ -3183,3 +3183,16 @@ ranks, while the recurrent and normalized output first differ on
 rank 1 at position 48. Both ranks see the difference in the reduced
 attention output and block exit at position 48. The rank-0 QKV delta
 is a separate witness from the observed position-48 exit difference.
+
+The Block 22 operand capture (`ie026-a12-block22-operands.9bqii4rO`)
+preserved all exit fingerprints, raw logits, accepted-wire receipts,
+and the observer-off files. The packed projection inputs and
+checkpoint shard hashes authenticate across both placements and
+their controls. With identical inputs the rank-0 stock projection
+differs by two BF16 words at position 49, where the certified
+reference matches solo. The rank-1 stock projection differs by one
+word at position 48, where the certified reference matches mixed.
+The same result holds for both mixed placements. Both independent
+reader plans are sealed in `block22-reader-plan.12HVl2I0`. The
+writer operands were collected and await separate native-lineage
+qualification.

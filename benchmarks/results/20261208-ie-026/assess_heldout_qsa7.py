@@ -68,6 +68,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("gdn18", "qkvz"): ("gdn18.qkvz_input", "gdn18.qkvz_raw", 2048, 6144),
         ("gdn20", "qkvz"): ("gdn20.qkvz_input", "gdn20.qkvz_raw", 2048, 6144),
         ("gdn21", "qkvz"): ("gdn21.qkvz_input", "gdn21.qkvz_raw", 2048, 6144),
+        ("gdn22", "qkvz"): ("layer22.attention_input", None, 2048, 6144),
         ("mlp1", "gate-up"): ("mlp1.gate-up.input", "mlp1.gate-up.output", 2048, 512),
         ("mlp1", "down"): ("mlp1.down.input", "mlp1.down.output", 256, 2048),
         ("mlp1", "gate"): ("mlp1.gate.input", "mlp1.gate.output", 2048, 1),
@@ -103,17 +104,17 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         if site is not None and read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
                 rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
             raise ValueError(f"held-out {site} differs from its independent boundary receipt")
-    if (family, kind) == ("gdn10", "qkvz"):
+    if family in ("gdn10", "gdn22") and kind == "qkvz":
         raw_site = "successor.layer10.qkvz_raw"
         raw_path = observer / f"heldout-{raw_site}-rank-{rank}-step-{step:03}.json"
-        if raw_path.is_file():
+        if family == "gdn10" and raw_path.is_file():
             slices = ((raw_site, frame["stock"]),)
         else:
-            slices = (("gdn10.qkv", frame["stock"][:, :4096]), ("gdn10.z", frame["stock"][:, 4096:]))
+            slices = ((f"{family}.qkv", frame["stock"][:, :4096]), (f"{family}.z", frame["stock"][:, 4096:]))
         for site, value in slices:
             if read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
                     rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
-                raise ValueError(f"Block 10 packed stock output differs from its {site} boundary")
+                raise ValueError(f"{family} packed stock output differs from its {site} boundary")
     return opening(packet, slot), frame
 
 
