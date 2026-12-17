@@ -4808,3 +4808,14 @@ certified all 65,536 words per rank. The next panel applies the sealed
 Block 26 correction and traces the QSA Block 27 projection path.
 Original endpoint health, streaming, and lease release passed
 before launch.
+
+The [Block 26 correction and QSA 27 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn26-apply.json)
+passed 216 guarded projection checks and reproduced paired
+observer-off and repeat-solo controls. The first unequal decoder
+output moves to Block 27. QSA input, packed QKV, projection input,
+and reduced output all match across placements, while the stock
+rank-local projection has 31 and 21 unequal BF16 words on ranks
+0 and 1. Independent checkpoint arithmetic certified 65,536
+words per rank. The next guarded run tests the sealed correction
+and captures Blocks 28 and 29. Endpoint health, streaming, and
+lease release passed before launch.
