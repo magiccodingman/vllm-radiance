@@ -3147,3 +3147,16 @@ the reference throughout. Both writer ranks have sealed plans
 for the witnessed differences. The next replay can check
 the Block 21 inputs and lineage after this output correction.
 Endpoint, streaming, and independent lease release passed.
+
+The Block 20 writer output replay
+(`ie026-a12-block20-writer-o-causal.vVopXPxw`) authenticated
+eight applications with peers unchanged. Block 20 reduced
+writer output and Block 21 writer QKVZ input now match solo
+on both ranks. Block 21's reader recurrent state now matches,
+but its convolution history still differs in both mixed
+placements. The first unequal reader exit remains Block 21,
+and full raw logits remain unequal. Fresh checkpoint grading
+sealed independent Block 21 writer mismatches at rank 0 position
+44 and rank 1 position 45 plus both reader projections. Accepted
+wire, prior exits, observer-off, endpoint, stream and lease checks
+passed.
