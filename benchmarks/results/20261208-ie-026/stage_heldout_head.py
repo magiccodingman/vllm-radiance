@@ -1033,6 +1033,22 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             if len(sys.argv) == 19:
                 path = "gate/radiance_grouped_observer.py"
                 edit(path, '(19, "qkv")):', '(19, "qkv"), (21, "qkvz")):')
+                edit(path, '"writer-qsa19", "writer-qsa19-out", "writer-gdn21")\n    if writer:',
+                     '"writer-qsa19", "writer-qsa19-out", "writer-gdn21", "writer-gdn20")\n    if writer:')
+                edit(path, '"gdn21", "writer-gdn21"):\n        shapes',
+                     '"gdn21", "writer-gdn21", "writer-gdn20"):\n        shapes')
+                edit(path, '_DICTIONARY_GDN21_WRITERS = set()',
+                     '_DICTIONARY_GDN21_WRITERS = set()\n_DICTIONARY_GDN20_WRITERS = set()')
+                anchor = '            writer_frames, writer_limit = _DICTIONARY_GDN21_WRITERS, 4'
+                edit(path, anchor, anchor + '\n        if family == "writer-gdn20":\n'
+                     '            writer_frames, writer_limit = _DICTIONARY_GDN20_WRITERS, 4')
+                path = "target/qwen_gdn_linear_attn.py"
+                anchor = """                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn20")"""
+                edit(path, anchor, anchor + """
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn20")""")
+                path = "gate/radiance_grouped_observer.py"
                 edit(path, '_WRITER_FRONTIER_SITES = {', """_WRITER_FRONTIER_SITES = {
     *(f"writer.exit.{layer:02d}.{kind}" for layer in (20, 21)
       for kind in ("residual", "block", "injection")),

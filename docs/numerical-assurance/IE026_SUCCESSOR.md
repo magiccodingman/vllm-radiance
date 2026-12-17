@@ -3110,3 +3110,15 @@ the Block 20 writer exit into Block 21. This identifies the
 Block 20 writer projection as the next independent checkpoint
 comparison before retesting Block 21 native state. Endpoint
 and stream restoration and independent lease release passed.
+
+The Block 20 writer operand capture
+(`ie026-a12-block20-writer-operands.AAqLrAJz`) reproduced the
+frozen logits, accepted wire, placement, and writer boundary
+hashes. On rank 1 the exact checkpoint reference agrees with
+both mixed arms at positions 44 and 45. Both solo arms differ
+by one BF16 word per position despite identical inputs. Rank 0
+matches exact in all placements. The writer plan is sealed.
+Applying it changes the canonical solo trajectory, so the
+dependent Block 21 writer plan needs verification against the
+new boundary before reuse. Endpoint, stream, and independent
+lease release checks passed.
