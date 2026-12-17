@@ -1300,6 +1300,40 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-six-writer-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    "frontier36.attention_input", "gdn36.qkv", "gdn36.z",
+""".rstrip())
+    edit(path, '_DICTIONARY_GDN37_WRITERS = set()',
+         '_DICTIONARY_GDN37_WRITERS = set()\n_DICTIONARY_GDN36_WRITERS = set()')
+    edit(path, '"writer-gdn34-out", "writer-gdn37")\n    if writer:',
+         '"writer-gdn34-out", "writer-gdn37", "writer-gdn36")\n    if writer:')
+    edit(path, '"gdn37", "writer-gdn37"):\n        shapes',
+         '"gdn37", "writer-gdn37", "writer-gdn36"):\n        shapes')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN37_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN37_WRITERS, 4\n'
+         '        if family == "writer-gdn36":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN36_WRITERS, 4')
+    anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn36'
+    edit("target/qwen_gdn_linear_attn.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6(
+                            "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="writer-gdn36")
+""" + anchor)
+elif sys.argv[3:] == ["--dictionary-block-thirty-seven-writer-lineage"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'for layer in range(35)\n      for kind in ("residual", "block", "injection"))',
+         'for layer in range(37)\n      for kind in ("residual", "block", "injection"))')
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    *(f"frontier{layer}.{kind}" for layer in (36, 37)
+      for kind in ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input")),
+    *(f"gdn36.{kind}" for kind in ("qkv", "z", "conv", "recurrent", "normalized", "out_local", "out_reduced")),
+    *(f"layer35.mlp_hc_{kind}" for kind in
+      ("block_in", "injection_in", "residual_in", "norm", "down", "silu", "up", "residual_out")),
+""".rstrip())
+    anchor = '            if layer_idx < 35:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier'
+    edit("target/qwen4-model.py", anchor, anchor.replace("layer_idx < 35", "layer_idx < 37"))
 elif sys.argv[3:] == ["--dictionary-block-thirty-seven-writer-state"]:
     for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
         source = (new / path).read_text()

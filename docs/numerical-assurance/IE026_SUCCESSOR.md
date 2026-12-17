@@ -3709,3 +3709,15 @@ matched. The next capture inspects incoming native state and writer
 operands against the same sealed reader references.
 
 [Block 37 reader causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-reader-causal.json)
+
+Block 37's writer began with matching incoming state, but its
+position-45 QKVZ input differed on both ranks, followed by different
+incoming convolution and recurrent state at the corrected reader.
+The expanded writer trace found exact Block 36 attention input,
+then different position-45 QKV and convolution on rank 0. The
+difference propagated through TP reduction and the outgoing Block 36
+residual into the Block 37 writer. Same-geometry repeat matched.
+The next capture authenticates Block 36's projection operands and
+checkpoint shard before qualifying any substitution.
+
+[Block 37 writer lineage receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-writer-lineage.json)
