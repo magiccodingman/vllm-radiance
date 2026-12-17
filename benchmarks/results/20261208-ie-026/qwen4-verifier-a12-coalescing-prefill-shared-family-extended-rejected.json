@@ -1,0 +1,219 @@
+{
+  "disposition": "extended staged projection rejected",
+  "run": "ie026-a12-coalescing-prefill-family-extended.m6qKO8R0",
+  "extended_fallback": true,
+  "maximum_product_exponent_span": 100,
+  "fallback_capacity": 8192,
+  "same_rejection_as_default": true,
+  "independent_integer_oracle": [
+    {
+      "row": 28,
+      "column": 68,
+      "span": 126,
+      "integer_oracle_word": 47503
+    },
+    {
+      "row": 28,
+      "column": 69,
+      "span": 129,
+      "integer_oracle_word": 15972
+    },
+    {
+      "row": 28,
+      "column": 104,
+      "span": 129,
+      "integer_oracle_word": 15284
+    },
+    {
+      "row": 28,
+      "column": 237,
+      "span": 128,
+      "integer_oracle_word": 48026
+    },
+    {
+      "row": 28,
+      "column": 267,
+      "span": 127,
+      "integer_oracle_word": 47996
+    },
+    {
+      "row": 28,
+      "column": 377,
+      "span": 128,
+      "integer_oracle_word": 47638
+    },
+    {
+      "row": 28,
+      "column": 569,
+      "span": 129,
+      "integer_oracle_word": 15795
+    },
+    {
+      "row": 28,
+      "column": 862,
+      "span": 131,
+      "integer_oracle_word": 48567
+    },
+    {
+      "row": 28,
+      "column": 1112,
+      "span": 130,
+      "integer_oracle_word": 15477
+    },
+    {
+      "row": 28,
+      "column": 1444,
+      "span": 128,
+      "integer_oracle_word": 15359
+    },
+    {
+      "row": 28,
+      "column": 1677,
+      "span": 128,
+      "integer_oracle_word": 48361
+    },
+    {
+      "row": 28,
+      "column": 2015,
+      "span": 128,
+      "integer_oracle_word": 48510
+    },
+    {
+      "row": 28,
+      "column": 2018,
+      "span": 130,
+      "integer_oracle_word": 47795
+    }
+  ],
+  "rejection": {
+    "block": 0,
+    "rank": 0,
+    "step": 3,
+    "workspace_bytes": 13386500,
+    "live_sha256": "0c01f0fbf99bd6d6189bcc8164ec34d2b4adf7f26d8185d48eb0361faf43681b",
+    "reference_sha256": "032c54654ac69155d962b4bf3bf6e19a558287b55e704fc259944492fc43b78d",
+    "mismatches_per_row": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      13,
+      0,
+      0,
+      0
+    ],
+    "nonfinite_words": 13,
+    "differing_words": [
+      {
+        "row": 28,
+        "column": 68,
+        "actual": 32704,
+        "expected": 47503
+      },
+      {
+        "row": 28,
+        "column": 69,
+        "actual": 32704,
+        "expected": 15972
+      },
+      {
+        "row": 28,
+        "column": 104,
+        "actual": 32704,
+        "expected": 15284
+      },
+      {
+        "row": 28,
+        "column": 237,
+        "actual": 32704,
+        "expected": 48026
+      },
+      {
+        "row": 28,
+        "column": 267,
+        "actual": 32704,
+        "expected": 47996
+      },
+      {
+        "row": 28,
+        "column": 377,
+        "actual": 32704,
+        "expected": 47638
+      },
+      {
+        "row": 28,
+        "column": 569,
+        "actual": 32704,
+        "expected": 15795
+      },
+      {
+        "row": 28,
+        "column": 862,
+        "actual": 32704,
+        "expected": 48567
+      },
+      {
+        "row": 28,
+        "column": 1112,
+        "actual": 32704,
+        "expected": 15477
+      },
+      {
+        "row": 28,
+        "column": 1444,
+        "actual": 32704,
+        "expected": 15359
+      },
+      {
+        "row": 28,
+        "column": 1677,
+        "actual": 32704,
+        "expected": 48361
+      },
+      {
+        "row": 28,
+        "column": 2015,
+        "actual": 32704,
+        "expected": 48510
+      },
+      {
+        "row": 28,
+        "column": 2018,
+        "actual": 32704,
+        "expected": 47795
+      }
+    ]
+  },
+  "exit_status": 1,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_reacquired": true
+}

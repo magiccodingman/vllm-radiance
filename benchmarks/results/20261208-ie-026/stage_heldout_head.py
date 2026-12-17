@@ -2676,6 +2676,11 @@ elif sys.argv[3:] == ["--coalescing-prefill-family-rejection-receipt"]:
                                for i, j in torch.nonzero(difference).tolist()[:32]
                            ]), stream)
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-prefill-family-extended"]:
+    anchor = """        descriptor = Descriptor(CertifiedArithmetic.STAGED, 2048, 2048,
+                                fallback_capacity=32 * 2048 // 8)"""
+    edit("gate/radiance_grouped_observer.py", anchor, """        descriptor = Descriptor(CertifiedArithmetic.STAGED, 2048, 2048,
+                                fallback_capacity=32 * 2048 // 8, extend_fallback=True)""")
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

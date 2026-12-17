@@ -4381,3 +4381,15 @@ operands. No default or serving adoption follows. The narrowly relevant
 next comparison is the existing extended exact fallback against the
 same CPU certificate and a deliberate rejection control. The original
 endpoint passed streaming smoke and the lease was released.
+
+The [extended fallback rejection](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-shared-family-extended-rejected.json)
+reproduced the same 13 sentinels and both original hashes with extended
+fallback enabled. On authenticated checkpoint and captured input words,
+the independent integer oracle reproduced all 13 expected finite results.
+Their nonzero product exponent spans were 126–131, above the extended
+route's 100-bit limit. A further increase in fallback queue capacity
+would leave this arithmetic limit in place. The remaining candidate is
+a full-range exact repair restricted to unresolved cells, with the same
+CPU equality and failure controls. The guarded run exited at the
+rejection, restored the endpoint, completed its stream smoke, and
+released the lease.
