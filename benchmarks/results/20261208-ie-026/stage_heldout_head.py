@@ -2283,6 +2283,75 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn1-output"]:
 """
     edit(path, snippet, snippet.replace(".layers.0.linear_attn", ".layers.1.linear_attn")
                        .replace("layer0.recurrent", "frontier.layer1.recurrent"))
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn1-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "prefill-gdn1-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized Block 1 prefill manifest")
+    cells = json.loads(manifest)
+    payloads = {"prefill-gdn1-reference.manifest": manifest,
+                "prefill-gdn1-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("Block 1 prefill reference payload failed authentication")
+        payloads[f"prefill-gdn1-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = directory / name
+        file.write_bytes(content)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"gdn2-reference-rank-1.raw"}:',
+         '"gdn2-reference-rank-1.raw", ' + ", ".join(json.dumps(name) for name in payloads) + '}:')
+    path = "gate/radiance_grouped_observer.py"
+    edits = (
+        ('def apply_gdn0_prefill_reference(layer, inputs, weight, output):',
+         'def apply_gdn0_prefill_reference(layer, inputs, weight, output, *, block=0):'),
+        ('(root / "prefill-gdn0-reference.seal")', '(root / f"prefill-gdn{block}-reference.seal")'),
+        ('(root / "prefill-gdn0-reference.manifest")', '(root / f"prefill-gdn{block}-reference.manifest")'),
+        ('f"prefill-gdn0-rank-{rank}.raw"', 'f"prefill-gdn{block}-rank-{rank}.raw"'),
+        ('f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json"',
+         'f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json"'),
+    )
+    source = (new / path).read_text()
+    start = source.index("def apply_gdn0_prefill_reference(")
+    end = source.index("\n\ndef ", start)
+    original = source[start:end]
+    updated = original
+    for prior, replacement in edits:
+        if prior not in updated:
+            raise ValueError(f"prefill reference anchor changed: {prior}")
+        updated = updated.replace(prior, replacement)
+    edit(path, original, updated)
+    anchor = """                observe_prefill_decoder_boundary(layer, "frontier.layer1.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)"""
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
+
+                output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
+                                                              output_parallel, block=1)
+""")
+elif sys.argv[3:] == ["--coalescing-prefill-gdn1-rejection-receipt"]:
+    anchor = '        raise ValueError("GDN causal operand, stock result, or witness changed")'
+    edit("gate/radiance_grouped_observer.py", anchor, """        failures = [name for name, value in witness.items() if value != plan["witness"][name]]
+        if plan["positions"] != [32, 33, 34, 35]:
+            failures.append("reference_positions")
+        if (inputs.shape != (rows, 2048) or output.shape != (rows, 2048) or weight.shape != (2048, 2048)
+                or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, output, weight))):
+            failures.append("descriptor")
+        else:
+            if digest(inputs[start:stop]) != plan["input_sha256"]:
+                failures.append("projection_input")
+            if digest(weight) != plan["weight_sha256"]:
+                failures.append("checkpoint_weight")
+            if digest(output[start:stop]) != plan["stock_by_step"][str(step)]:
+                failures.append("stock_output")
+        receipt = root / f"prefill-gdn1-verifier-rejected-rank-{packet['rank']}-step-{step:03}.json"
+        if not receipt.exists():
+            with receipt.open("x") as stream:
+                json.dump(dict(rank=packet["rank"], step=step, slot=slot, rows=rows, failures=failures), stream)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

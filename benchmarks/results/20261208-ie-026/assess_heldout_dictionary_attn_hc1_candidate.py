@@ -388,6 +388,37 @@ def assess_block2_writer_frontier(root, writer, baseline, *, expanded_baseline=N
     return result
 
 
+def assess_gdn1_prefill_causal(root, report, reference):
+    observer = root / "panel-1/observer"
+    by_rank = {}
+    for rank, placement_reports in report["ranks"].items():
+        rank_certificate = reference["certificate"][str(rank)]
+        footprints = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        basis = {}
+        results = []
+        for screened, placement in zip(placement_reports, rank_certificate["placements"], strict=True):
+            step = screened["step"]
+            if placement["step"] != step:
+                raise ValueError("Block 1 prefill certificate placement order changed")
+            observed = read(observer / f"prefill-gdn1-causal-rank-{rank}-step-{step:03}.json")
+            expected = dict(rank=rank, step=step, slot=placement["slot"], rows=32,
+                            peers_exact=True, effective_sha256=rank_certificate["exact_sha256"])
+            if observed != expected:
+                raise ValueError("Block 1 applied rows did not match the independent certificate")
+            measured = {}
+            for phase in ("frontier.layer1.attention_result", "frontier.layer1.mlp_result", "layer2.projection",
+                          "layer2.kernel"):
+                cell, = [row for row in footprints if row.get("phase") == phase and row["query_rows"] == 32
+                         and row["next_step"] == step]
+                fingerprints = cell["fingerprints"]
+                measured[phase] = [key for key, value in fingerprints.items()
+                                   if value != basis.setdefault(phase, fingerprints)[key]]
+            results.append(dict(placement=observed, changed_prefill_fields=measured, verifier=screened))
+        by_rank[rank] = results
+    return dict(ranks=by_rank, observer_off_exact=report["observer_off_exact"],
+                restored_stream=report["restored_stream"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -414,7 +445,10 @@ if __name__ == "__main__":
     parser.add_argument("--block2-writer-mid-baseline", type=Path)
     parser.add_argument("--gdn1-prefill-output-checkpoint", type=Path)
     parser.add_argument("--gdn1-prefill-output-plan", type=Path)
+    parser.add_argument("--gdn1-prefill-causal-certificate", type=Path)
     args = parser.parse_args()
+    if args.gdn1_prefill_causal_certificate and not args.gdn0_causal_certificate:
+        parser.error("Block 1 causal grading requires the frozen Block 0 prefill certificate")
     if args.gdn1_prefill_output_checkpoint and not args.block2_writer_mid_baseline:
         parser.error("Block 1 output tracing requires the expanded prefill frontier baseline")
     if args.gdn1_prefill_output_plan and not args.gdn1_prefill_output_checkpoint:
@@ -439,7 +473,11 @@ if __name__ == "__main__":
             parser.error("prefill causal grading requires the coalescing witness")
         report = assess_gdn0_prefill_causal(
             args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor,
-            state_layer=2 if args.block2_checkpoint else 1)
+            state_layer=2 if (args.block2_checkpoint or args.gdn1_prefill_causal_certificate) else 1)
+        if args.gdn1_prefill_causal_certificate:
+            print(json.dumps(assess_gdn1_prefill_causal(
+                args.root, report, read(args.gdn1_prefill_causal_certificate)), indent=2))
+            raise SystemExit(0)
         if args.block2_baseline:
             from assess_heldout_dictionary_block2 import trace_block_two
 

@@ -4292,3 +4292,17 @@ on rank 1. Solo differs from the reference by 20 on each rank, while
 mixed differs by 16 and 21 respectively. The exact reference remains
 private on ai-deploy for a guarded causal test. The original endpoint
 passed streaming smoke and the lease was released.
+
+The [Block 1 prefill causal rejection](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn1-rejected.json)
+applied the certified 32-row output on both ranks for the initial solo
+and verified peer preservation. The downstream Block 0 verifier
+guard rejected both ranks at step 3. The seed and full input HMACs
+changed, along with the live projection input and stock output.
+Positions, proposal HMAC, descriptor, and checkpoint weight still
+matched. This new prefill trajectory cannot reuse the old verifier
+reference plan. The unchanged observer-off wave reproduced the stock
+control. A producer-only comparison or the existing forced-history
+methodology can establish causal state effects independently of the
+new natural seed. The rejected run supplies no mixed or raw-logit
+parity claim. The original endpoint passed streaming smoke and
+the lease was released.
