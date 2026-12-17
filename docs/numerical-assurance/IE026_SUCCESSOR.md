@@ -2776,3 +2776,14 @@ indices or attention result in these placements. A checkpoint
 comparison of the rank-1 QSA output projection is the next
 discriminator. Passive fidelity, endpoint and streaming restoration,
 and independent lease release passed. Raw-logit parity remains open.
+
+The Block 15 QSA output operand capture
+(`ie026-a12-qsa15-reader-o.jJZEtiiy`) passed frozen raw-logit and
+accepted-wire checks. On rank 1, position 49 has identical verified
+input and a one-word BF16 stock difference in both mixed placements.
+The independent checkpoint arithmetic matches solo exactly at all
+2048 output words for that row. Rank 0 and repeat solo show no
+stock placement differences. An isolated rank-1 replay payload
+preserves verified stock words at positions 46–48 and carries the
+exact reference at 49. The replay itself is pending. Endpoint and
+stream restoration and independent lease release passed.
