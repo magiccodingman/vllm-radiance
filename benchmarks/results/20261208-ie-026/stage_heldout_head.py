@@ -1270,6 +1270,11 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-five-writer-boundaries"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    "qsa35.input", "qsa35.raw-qkv", "qsa35.projection-input", "qsa35.out_local",
+""".rstrip())
 elif sys.argv[3:] == ["--dictionary-block-thirty-five-operands"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
