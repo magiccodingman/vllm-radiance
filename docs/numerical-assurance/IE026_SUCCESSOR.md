@@ -3617,3 +3617,19 @@ first unequal exit in both mixed placements. Full raw logits
 remain unequal. Accepted wire and observer-off responses match.
 The next capture traces Block 35 and collects its QSA reader
 and writer inputs without substituting any newly observed results.
+
+The Block 35 capture (`ie026-a12-block35-operands.gJwe6ckK`)
+found identical QSA inputs and selector indices across placements.
+Raw and effective QKV differed at two focal positions per rank in
+each mixed arm. The same-geometry repeat matched solo. The
+checkpoint-backed reader comparison found four differing BF16 words
+on rank 0 and three on rank 1 in each mixed arm. The independent
+reference differs from stock solo by one word on rank 0 and no
+words on rank 1. Both rank plans are sealed in
+`block35-reader-plan.uBdTQksP`. The reader projection, native history
+writer and output projection require separate causal checks before
+attributing the downstream attention mismatch. Observer-off controls
+were byte-identical, and the prior endpoint passed restored health
+and streaming checks after the lease was released.
+
+[Block 35 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-reader-reference.json)
