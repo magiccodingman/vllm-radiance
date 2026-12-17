@@ -4514,3 +4514,16 @@ ID was `83bd41c1-a194-489f-b8c4-ec031033b8fc`. The staged manifest
 and resident preflight still verified. The observer activation marker
 was absent and there were zero QSA causal receipts, confirming that
 the candidate arithmetic was never enabled during the failed smoke.
+
+After the owner recovered ai-deploy, both R9700s enumerated and the
+original endpoint passed functional and streaming smoke. Fresh
+QSA run `ie026-a12-coalescing-prefill-qsa3-recovered.WvibSCYa`
+passed its CPU comparison on both ranks at solo step 003 with exact
+peer rows. Isolated operation timings were 0.237 and 0.232 ms, with
+zero full-range repairs. The following Block 4 invocation rejected
+its old certificate after the upstream QSA result changed. Both ranks
+reached the same guard. The run supplies two QSA solo receipts and no
+mixed-placement closure. Original endpoint health, streaming, and
+lease release passed. The next bracket retains the upstream sealed
+interventions and captures the new Block 4 stock operands before
+using another independently certified correction.
