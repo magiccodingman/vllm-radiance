@@ -2849,3 +2849,15 @@ sealed placements. Both ranks' packed captures authenticated
 against the actual convolution operands. The private sealed plan
 is available for a guarded joint writer replay. Restoration,
 streaming, and independent lease release passed.
+
+Block 17 joint writer replay reached the initial solo application on
+both ranks in `ie026-a12-block17-writer-causal.RkdLGEFp`. During
+the resident panel ROCm reported a GPU hang, the engine worker
+died, and the request socket closed. The mixed replay and
+numerical grade did not complete. The failed target container and
+private receipts were retained. The existing lease initiated
+restoration of the prior experimental container. Its API remained
+unhealthy at the last check and the bounded restore process was
+still active. No reset or additional GPU run was initiated. Check
+the existing lease terminal receipt and baseline health before
+admitting further physical work.

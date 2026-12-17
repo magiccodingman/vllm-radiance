@@ -512,7 +512,7 @@ elif sys.argv[3:] == ["--dictionary-block-fourteen-projection-operands"]:
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn14")
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn14-out")""")
 elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
-      or (len(sys.argv) in (5, 6, 7, 8, 9) and sys.argv[3] == "--dictionary-block-fifteen-writer-qkv-apply")):
+      or (len(sys.argv) in (5, 6, 7, 8, 9, 10) and sys.argv[3] == "--dictionary-block-fifteen-writer-qkv-apply")):
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN14_STREAMED = {}',
          '_DICTIONARY_GDN14_STREAMED = {}\n_DICTIONARY_GDN16_STREAMED = {}\n_DICTIONARY_15_16_WRITERS = set()')
@@ -583,7 +583,7 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
 
             capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa15")""")
-    if len(sys.argv) in (5, 6, 7, 8, 9):
+    if len(sys.argv) in (5, 6, 7, 8, 9, 10):
         scope = [(Path(sys.argv[4]), "writer-qsa15", 1, 4608, [44])]
         if len(sys.argv) >= 6:
             scope += [(Path(sys.argv[5]), "writer-gdn16", 0, 6144, [44, 45]),
@@ -593,9 +593,12 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                       for rank in (0, 1)]
         if len(sys.argv) >= 8:
             scope.append((Path(sys.argv[7]), "block15-out", 1, 2048, [46, 47, 48, 49]))
-        if len(sys.argv) == 9:
+        if len(sys.argv) >= 9:
             scope += [(Path(sys.argv[8]), "block17-qkvz", rank, 6144, [46, 47, 48, 49])
                       for rank in (0, 1)]
+        if len(sys.argv) == 10:
+            scope += [(Path(sys.argv[9]), "writer-gdn17", 0, 6144, [45]),
+                      (Path(sys.argv[9]), "writer-gdn17", 1, 6144, [44])]
         names = []
         for plan, family, rank, width, positions in scope:
             prefix = f"{family}-rank{rank}"
@@ -720,7 +723,7 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                     output_parallel = apply_dictionary_gdn5_qkvz(
                         input_parallel, self.weight, output_parallel, layer=15, kind="out")
                 observe_target_layer("qsa15.out_effective", output_parallel)""")
-        if len(sys.argv) == 9:
+        if len(sys.argv) >= 9:
             path = "gate/radiance_grouped_observer.py"
             edit(path, '(15, "out")):', '(15, "out"), (17, "qkvz")):')
             edit(path, '"writer-gdn16", "writer-gdn16-out")\n    if writer:',
@@ -754,6 +757,18 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                     hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=17)
                 observe_target_layer("gdn17.qkvz_effective", projected_states_qkvz)
 """ + anchor)
+        if len(sys.argv) == 10:
+            path = "gate/radiance_grouped_observer.py"
+            edit(path, '"writer-gdn16": (6144, "qkvz")}[family]',
+                 '"writer-gdn16": (6144, "qkvz"), "writer-gdn17": (6144, "qkvz")}[family]')
+            path = "target/qwen_gdn_linear_attn.py"
+            anchor = """                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn17")"""
+            edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+                projected_states_qkvz = apply_dictionary_writer_gdn5(
+                    hidden_states, projected_states_qkvz, family="writer-gdn17")""")
 elif sys.argv[3:] == ["--dictionary-block-nine-writer-shared-operands"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN9_WRITER_OUT = set()',
