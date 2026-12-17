@@ -13,7 +13,7 @@ from assess_successor_stock_holdout import read
 from replay_qwen4_hc_projection import load_weight
 
 
-def certify_corrected_dictionary_down(observer, model):
+def certify_corrected_dictionary_down(observer, model, plan=None):
     """Authenticate the corrected dictionary placements and replay the packed projection."""
     import numpy as np
 
@@ -53,6 +53,19 @@ def certify_corrected_dictionary_down(observer, model):
                               stock_sha256=digest(frame["stock"]), vs_solo=differences,
                               vs_exact=[partition_counts(stock[i:i + 1], exact[i:i + 1])
                                         for i in range(4)]))
+        if plan is not None:
+            prefix = plan / f"block8-hc-down-rank{rank}"
+            canonical = torch.from_numpy(exact).view(torch.bfloat16)
+            manifest = dict(
+                rank=rank, positions=[46, 47, 48, 49], weight_sha256=weight_digest,
+                input_sha256=cases[0]["input_sha256"], canonical_sha256=digest(canonical),
+                arms=[dict(slot=slot, rows=rows, stock_sha256=case["stock_sha256"])
+                      for (_, slot, rows), case in zip(placements, cases, strict=True)],
+            )
+            with prefix.with_suffix(".manifest").open("x") as stream:
+                json.dump(manifest, stream)
+            with prefix.with_suffix(".raw").open("xb") as stream:
+                stream.write(exact.astype("<u2", copy=False).tobytes())
         ranks[rank] = dict(cases=cases, rounding_fallbacks=fallbacks,
                            exact_sha256=digest(torch.from_numpy(exact).view(torch.bfloat16)))
     return dict(sealed_placements=sealed, checkpoint_components=components,
