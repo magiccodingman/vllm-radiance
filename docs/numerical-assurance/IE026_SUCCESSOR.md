@@ -4280,3 +4280,15 @@ same authenticated slot and checkpoint controls. This tests whether
 the same operator family accounts for the next carried-state producer
 without independently reworking the intervening PLE or MLP. The
 original endpoint passed streaming smoke and the lease was released.
+
+The [Block 1 prefill output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block1-prefill-output.json)
+reproduced the complete frozen writer and preceding decoder boundaries.
+The recurrent output and normalized projection input match across
+placements. The rank-local output already differs before reduction,
+reproducing Block 0's operator-family signature at a second layer.
+Independent CPU certification covered 65,536 BF16 words per rank.
+Each mixed placement differs from solo by 16 words on rank 0 and 24
+on rank 1. Solo differs from the reference by 20 on each rank, while
+mixed differs by 16 and 21 respectively. The exact reference remains
+private on ai-deploy for a guarded causal test. The original endpoint
+passed streaming smoke and the lease was released.

@@ -126,7 +126,7 @@ def assess_prefill_operands(root, writers, baseline, *, phase="kernel"):
     return result
 
 
-def certify_gdn0_prefill(root, projections, checkpoint, plan):
+def certify_gdn_prefill_output(root, projections, checkpoint, plan, *, layer=0):
     from io import BytesIO
 
     import numpy as np
@@ -143,13 +143,13 @@ def certify_gdn0_prefill(root, projections, checkpoint, plan):
     report = {}
     observer = root / "panel-1/observer"
     for rank, placements in projections.items():
-        weight = out_weight(checkpoint, int(rank), layer=0, projection="linear_attn.out_proj")
+        weight = out_weight(checkpoint, int(rank), layer=layer, projection="linear_attn.out_proj")
         weight_hash = digest(weight)
         certified = None
         records = []
         for placement in placements:
             step = placement["next_step"]
-            name = f"gdn0-prefill-proj-rank-{rank}-step-{step:03}.pt"
+            name = f"gdn{layer}-prefill-proj-rank-{rank}-step-{step:03}.pt"
             frame = torch.load(BytesIO(private_bytes(observer / name, 320 * 1024)),
                                map_location="cpu", weights_only=True)
             fingerprints = placement["fingerprints"]
@@ -178,7 +178,7 @@ def certify_gdn0_prefill(root, projections, checkpoint, plan):
         if plan is not None:
             write_private(plan / f"rank-{rank}.raw", certified.tobytes())
     if plan is not None:
-        write_private(plan / "prefill-gdn0-reference.json", json.dumps(report, sort_keys=True).encode())
+        write_private(plan / f"prefill-gdn{layer}-reference.json", json.dumps(report, sort_keys=True).encode())
     return report
 
 
@@ -412,7 +412,13 @@ if __name__ == "__main__":
     parser.add_argument("--block2-writer-baseline", type=Path)
     parser.add_argument("--block2-writer-frontier", type=Path)
     parser.add_argument("--block2-writer-mid-baseline", type=Path)
+    parser.add_argument("--gdn1-prefill-output-checkpoint", type=Path)
+    parser.add_argument("--gdn1-prefill-output-plan", type=Path)
     args = parser.parse_args()
+    if args.gdn1_prefill_output_checkpoint and not args.block2_writer_mid_baseline:
+        parser.error("Block 1 output tracing requires the expanded prefill frontier baseline")
+    if args.gdn1_prefill_output_plan and not args.gdn1_prefill_output_checkpoint:
+        parser.error("Block 1 reference staging requires a pinned checkpoint")
     if args.block2_writer_mid_baseline and not args.block2_writer_frontier:
         parser.error("expanded Block 1 tracing requires the prior prefill writer frontier")
     if args.block2_writer_frontier and not args.block2_writer_baseline:
@@ -489,6 +495,26 @@ if __name__ == "__main__":
                 args.root, report["block2_writer"], read(args.block2_writer_frontier),
                 expanded_baseline=read(args.block2_writer_mid_baseline)["frontier"]
                 if args.block2_writer_mid_baseline else None)
+        if args.gdn1_prefill_output_checkpoint:
+            phases = ("frontier.layer1.recurrent", "frontier.layer1.out_projection")
+            records = {phase: {} for phase in phases}
+            observer = args.root / "panel-1/observer"
+            for rank, arms in report["block2_writer_frontier"].items():
+                rows = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+                for phase in phases:
+                    views = [row for row in rows if row.get("phase") == phase and row["query_rows"] == 32]
+                    if [row["next_step"] for row in views] != [cell["step"] for cell in arms["layer1.attention_result"]]:
+                        raise ValueError(f"incomplete Block 1 output coverage for {phase}")
+                    solo = views[0]["fingerprints"]
+                    records[phase][rank] = [dict(**row, changed_fields=[
+                        field for field, value in row["fingerprints"].items() if value != solo[field]
+                    ]) for row in views]
+            report["block1_output"] = records
+            projections = records["frontier.layer1.out_projection"]
+            if all("normalized" not in row["changed_fields"] for arm in projections.values() for row in arm):
+                report["block1_output_certificate"] = certify_gdn_prefill_output(
+                    args.root, projections, args.gdn1_prefill_output_checkpoint, args.gdn1_prefill_output_plan,
+                    layer=1)
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:
@@ -559,6 +585,6 @@ if __name__ == "__main__":
         expected = read(args.gdn0_prefill_output)["prefill_frontier"]["layer0.out_projection"]
         if json.loads(json.dumps(output_phase)) != expected:
             raise ValueError("operand capture changed the frozen rank-local projection")
-        report["prefill_gdn0_certificate"] = certify_gdn0_prefill(
+        report["prefill_gdn0_certificate"] = certify_gdn_prefill_output(
             args.root, output_phase, args.gdn0_checkpoint, args.gdn0_reference_plan)
     print(json.dumps(report, indent=2))
