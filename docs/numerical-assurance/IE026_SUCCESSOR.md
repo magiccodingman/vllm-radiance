@@ -4427,3 +4427,14 @@ so its matching Block 4 entry did not cover the residual returned
 beside it. The narrow next check is the outgoing Block 4 residual
 and its attention-to-MLP HyperConnection operands. Endpoint health,
 stream completion, and lease release were verified.
+
+The [Block 4 residual replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn4-residual.json)
+reproduced the frozen census, both solo controls, and all 32 projection
+receipts. The residual already differs before Block 4 attention
+HyperConnection, while its incoming block and injection match.
+Block 4 attention result and MLP input match, and the residual
+difference persists through Block 5 entry. This narrows the search to
+the early decoder carry stream. The reusable residual grader verifies
+all four placements and the prior projection receipts before comparing
+boundary operands. The original endpoint passed health and streaming
+checks and the lease was released.

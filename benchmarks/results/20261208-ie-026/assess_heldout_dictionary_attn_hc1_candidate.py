@@ -526,6 +526,46 @@ def assess_prefill_decoder_census(root, producer, baseline, *, candidate=False):
                 frozen_producer_exact=True, restored_stream=producer["restored_stream"])
 
 
+def assess_prefill_residual_trace(root, baseline, sites):
+    """Verify the frozen four-placement panel and grade captured residual boundaries."""
+    observer = root / "observer/panel-1"
+    frozen = baseline / "observer/panel-1"
+    steps = (3, 6, 12, 21)
+    ranks = {}
+    for rank in (0, 1):
+        name = f"prefill-decoder-census-rank-{rank}.json"
+        if read(observer / name) != read(frozen / name):
+            raise ValueError(f"rank {rank} decoder census drifted")
+        for block in (0, 1, 2, 4):
+            for step in steps:
+                name = f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json"
+                current = read(observer / name)
+                prior = read(frozen / name)
+                for receipt in (current, prior):
+                    del receipt["gpu_ms"]
+                if current != prior:
+                    raise ValueError(f"frozen projection receipt drifted: {name}")
+        records = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        phases = {}
+        for phase in sites:
+            rows = [row for row in records if row["phase"] == phase]
+            if tuple(row["next_step"] for row in rows) != steps:
+                raise ValueError(f"rank {rank} phase {phase} lost a placement")
+            solo = rows[0]["fingerprints"]
+            changes = []
+            for row in rows:
+                observed = row["fingerprints"]
+                if observed.keys() != solo.keys():
+                    raise ValueError(f"rank {rank} phase {phase} changed operand coverage")
+                changes.append([name for name in solo if observed[name] != solo[name]])
+            if changes[-1]:
+                raise ValueError(f"rank {rank} phase {phase} lost repeat-solo parity")
+            phases[phase] = dict(steps=steps, changes=changes)
+        ranks[rank] = phases
+    return dict(run=root.name, baseline=baseline.name, frozen_census_exact=True,
+                prior_projection_receipts_exact=32, phases=ranks)
+
+
 def assess_prefill_output(root, census, baseline, checkpoint, plan=None, *, layer=2):
     if json.loads(json.dumps(census)) != baseline:
         raise ValueError("Block 2 output observer changed the frozen decoder census")
