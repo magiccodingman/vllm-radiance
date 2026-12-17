@@ -1,0 +1,121 @@
+{
+  "run": "ie026-a12-block32-reader-causal.upZPfQ2Y",
+  "accepted_wire_exact": true,
+  "observer_off_exact": true,
+  "prior_exits_exact": true,
+  "first_observed_writer_exit": 2,
+  "ranks": {
+    "0": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {},
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "31.residual": [
+            44,
+            45
+          ],
+          "31.block": [
+            44,
+            45
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "writer_step": 12,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "31.residual": [
+            44,
+            45
+          ],
+          "31.block": [
+            44,
+            45
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "writer_step": 18,
+        "slot": 0,
+        "rows": 4,
+        "differences": {},
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact_to_solo": true
+      }
+    ],
+    "1": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {},
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "31.residual": [
+            44,
+            45
+          ],
+          "31.block": [
+            44,
+            45
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "writer_step": 12,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "31.residual": [
+            44,
+            45
+          ],
+          "31.block": [
+            44,
+            45
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "writer_step": 18,
+        "slot": 0,
+        "rows": 4,
+        "differences": {},
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact_to_solo": true
+      }
+    ]
+  }
+}

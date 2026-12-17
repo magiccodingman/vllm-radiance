@@ -3542,3 +3542,14 @@ therefore qualifies for a same-input substitution. The combined
 reader replay also extends writer exit fingerprints through Block 31
 to localize the predecessor mismatch without importing any
 uncertified writer result.
+
+The Block 32 reader replay (`ie026-a12-block32-reader-causal.upZPfQ2Y`)
+applies both certified packed references and preserves peers, accepted
+wire, observer-off responses, and prior reader exits. The incoming
+native state still differs on both ranks, and full raw logits remain
+unequal. The writer exit sweep matches at positions 44–45 from Block
+2 through Block 30. Block 31 is the first observed writer exit
+difference: residual and block output differ at both positions on
+both ranks, while injection stays exact. The next capture splits its
+PLE, QSA and HyperConnection boundaries and records the writer QSA
+operands in the same lease.

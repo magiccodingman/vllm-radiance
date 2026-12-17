@@ -942,6 +942,41 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-two-operands"]:
 
                         capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn32")
 """.rstrip())
+elif sys.argv[3:] == ["--dictionary-block-thirty-one-writer-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '_WRITER_FRONTIER_SITES = {'
+    edit(path, anchor, anchor + """
+    *(f"qsa31.{kind}" for kind in ("input", "raw-qkv", "effective-qkv", "attention-result",
+                                    "projection-input", "projection-output", "out_local")),
+    *(f"ple31.{kind}" for kind in ("embedding", "packed_kv", "gated", "conv_input")),
+    *(f"layer31.{branch}_hc_{kind}" for branch in ("attn", "mlp")
+      for kind in ("residual_in", "block_in", "injection_in", "residual_out", "norm", "down", "up")),
+""".rstrip())
+    edit(path, '_DICTIONARY_QSA27_WRITERS = set()', '_DICTIONARY_QSA27_WRITERS = set()\n_DICTIONARY_QSA31_WRITERS = set()')
+    edit(path, '"writer-gdn30", "writer-gdn32")\n    if writer:',
+         '"writer-gdn30", "writer-gdn32", "writer-qsa31", "writer-qsa31-out")\n    if writer:')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_QSA27_WRITERS, 8',
+         '            writer_frames, writer_limit = _DICTIONARY_QSA27_WRITERS, 8\n'
+         '        if family in ("writer-qsa31", "writer-qsa31-out"):\n'
+         '            writer_frames, writer_limit = _DICTIONARY_QSA31_WRITERS, 8')
+    path = "target/qsa.py"
+    edit(path, '                "raw-qkv", "attention-result", "projection-input",\n            ):',
+         '                "input", "raw-qkv", "effective-qkv", "attention-result", "projection-input", "projection-output",\n            ):')
+    anchor = '        observe_qsa("raw-qkv", qkv)'
+    edit(path, anchor, anchor + """
+        if ".layers.31." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa31")
+""".rstrip())
+    anchor = '            observe_target_layer("qsa31.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            if bias_ is None and self.bias is None:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6(
+                    "out", input_parallel, self.weight, output_parallel, family="writer-qsa31-out")
+""".rstrip())
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
