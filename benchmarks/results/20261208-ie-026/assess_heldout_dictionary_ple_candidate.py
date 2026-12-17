@@ -43,12 +43,12 @@ def assessed_placements(observer):
                           for live, control in zip(actual, PLACEMENTS, strict=True)]
 
 
-def assess(root, stock, gdn, hc, ple, frontier, *, coalescing=False):
+def assess(root, stock, gdn, hc, ple, frontier, *, coalescing=False, state_layer=0):
     observer = root / "panel-1/observer"
     first_position = 32 if coalescing else 46
     if coalescing:
         placements, receipt = COALESCING_PLACEMENTS, None
-        prior_report = assess_gdn(root, stock, gdn, placements=placements, coalescing=True)
+        prior_report = assess_gdn(root, stock, gdn, placements=placements, coalescing=True, state_layer=state_layer)
     else:
         from assess_heldout_dictionary_hc_candidate import assess as assess_hc
 

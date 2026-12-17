@@ -16,8 +16,8 @@ from assess_successor_stock_holdout import read
 from replay_qsa3_qkv import digest
 
 
-def assess(root, stock, gdn, hc, ple, frontier, predecessor, *, coalescing=False):
-    report = assess_ple(root, stock, gdn, hc, ple, frontier, coalescing=coalescing)
+def assess(root, stock, gdn, hc, ple, frontier, predecessor, *, coalescing=False, state_layer=0):
+    report = assess_ple(root, stock, gdn, hc, ple, frontier, coalescing=coalescing, state_layer=state_layer)
     observer = root / "panel-1/observer"
     placements = COALESCING_PLACEMENTS if coalescing else assessed_placements(observer)[0]
     baseline = read(predecessor)
@@ -76,9 +76,13 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--coalescing", action="store_true",
                         help="Use the coalescing witness; pass - for hc")
+    parser.add_argument("--gdn1-entry", action="store_true")
     args = parser.parse_args()
+    if args.gdn1_entry and not args.coalescing:
+        parser.error("the GDN state read check requires the coalescing witness")
     if args.coalescing and args.hc != Path("-"):
         parser.error("coalescing uses the two-rank GDN control")
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
-                            args.frontier, args.predecessor, coalescing=args.coalescing), indent=2))
+                            args.frontier, args.predecessor, coalescing=args.coalescing,
+                            state_layer=1 if args.gdn1_entry else 0), indent=2))

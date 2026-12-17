@@ -4113,3 +4113,14 @@ exit still differ with exact accepted wire and repeat solo controls.
 This narrows the next question to the actual recurrent state and native
 operands consumed at entry. The original endpoint passed streaming smoke
 and the lease was released.
+
+The [Block 1 native-entry capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-gdn1-entry.json)
+reproduced the full causal receipt and validated the Triton read
+coordinates against the selected owner and accepted-token offset.
+On both ranks and in both mixed placements, the convolution history,
+accepted-token offset, and history span match the solo control. The
+recurrent state bytes already differ at entry. The repeat solo matches
+all inspected state fields. This moves the first demonstrated GDN
+difference to carried state. A native state substitution can test its
+causal effect while an earlier writer trace can locate its producer.
+The original endpoint passed streaming smoke and the lease was released.

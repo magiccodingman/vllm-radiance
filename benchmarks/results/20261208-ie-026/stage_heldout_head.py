@@ -7379,6 +7379,12 @@ def capture_dictionary_attn_hc1(kind, inputs, weight, output):
             raise ValueError(f"attention HC trace anchor changed: {old_text!r}")
         updated = updated.replace(old_text, new_text)
     edit(path, mix, updated)
+elif sys.argv[3:] == ["--coalescing-gdn1-entry"]:
+    marker = new / "observer/panel-1/target-gdn1-followup"
+    marker.touch()
+    records.append(marker)
+    edit("gate/run_resident_panels.py", '"attn-hc1-rank-1.raw"}:',
+         '"attn-hc1-rank-1.raw", "target-gdn1-followup"}:')
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

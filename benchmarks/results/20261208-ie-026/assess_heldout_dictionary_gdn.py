@@ -12,7 +12,7 @@ SITES = ("qkvz_raw", "ba_raw", "qkv", "a", "b", "conv", "recurrent", "z",
          "norm_input", "normalized", "projection_out")
 
 
-def inspect_case(observer, rank, step, slot, rows):
+def inspect_case(observer, rank, step, slot, rows, *, state_layer=0):
     packet = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
     if packet["rank"] != rank or packet["real_rows"] != rows:
         raise ValueError("GDN state receipt has no corresponding verifier packet")
@@ -34,7 +34,7 @@ def inspect_case(observer, rank, step, slot, rows):
     if path.is_file():
         receipt = read(path)
         coordinates = (receipt["rank"], receipt["step"], receipt["layer"], receipt["owners"], receipt["owner_slots"])
-        if (coordinates != (rank, step, 0, rows // 4, [slot])
+        if (coordinates != (rank, step, state_layer, rows // 4, [slot])
                 or receipt["query_starts"] != packet["query_starts"]
                 or receipt["focal_computed"] != packet["computed_tokens_host"][slot]
                 or len(receipt["states"]) != 1):

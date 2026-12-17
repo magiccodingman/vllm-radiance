@@ -18,7 +18,7 @@ def fingerprint(root, rank, step, slot, site):
     return hashes
 
 
-def assess(root, stock, arithmetic, *, placements=PLACEMENTS, coalescing=False):
+def assess(root, stock, arithmetic, *, placements=PLACEMENTS, coalescing=False, state_layer=0):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("restored endpoint stream is missing")
@@ -29,6 +29,7 @@ def assess(root, stock, arithmetic, *, placements=PLACEMENTS, coalescing=False):
     observer = root / "panel-1/observer"
     baseline = read(arithmetic)["block_zero_gdn"]
     result = {}
+    state_reads = {}
     first_position = 32 if coalescing else 46
     for rank in (0, 1):
         mask = list(range(4)) if coalescing else ([0, 3] if rank == 0 else [])
@@ -43,10 +44,16 @@ def assess(root, stock, arithmetic, *, placements=PLACEMENTS, coalescing=False):
                 for row in mask
             }
         frames = []
+        state_reads[rank] = []
         for layout, control in zip(placements, baseline[str(rank)], strict=True):
             step, slot, rows = layout
-            frame = inspect_case(observer, rank, *layout)
-            if frame["opening"] != control["opening"] or frame["state"] != control["state"]:
+            frame = inspect_case(observer, rank, *layout, state_layer=state_layer)
+            if state_layer != 0:
+                if frame["state"] is None:
+                    raise ValueError("missing native state read for selected layer")
+                state_reads[rank].append(dict(step=step, state=frame["state"]))
+            if (frame["opening"] != control["opening"]
+                    or (state_layer == 0 and frame["state"] != control["state"])):
                 raise ValueError("causal probe altered focal admission or native state read")
             if any(value != control["sites"][site] for site, value in frame["sites"].items()
                    if site != "projection_out"):
@@ -98,7 +105,10 @@ def assess(root, stock, arithmetic, *, placements=PLACEMENTS, coalescing=False):
                 accepted_wire_exact=all(logits[key] == solo_logits[key]
                                         for key in ("accepted_wire_hmac", "sampled_count", "rejected_count")),
             ))
-    return dict(ranks=result, observer_off_positions_exact=True, restored_stream=stream)
+    report = dict(ranks=result, observer_off_positions_exact=True, restored_stream=stream)
+    if state_layer != 0:
+        report["native_state_reads"] = state_reads
+    return report
 
 
 if __name__ == "__main__":
