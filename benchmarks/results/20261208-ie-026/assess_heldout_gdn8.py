@@ -39,7 +39,7 @@ def boundaries(observer, rank, step, slot):
     return sites
 
 
-def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8"):
+def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8", first_position=45):
     identity, solo = capture(observer, rank, *layouts[0], digest(weight), family=family, kind=kind)
     result = []
     for layout in layouts[1:]:
@@ -51,7 +51,7 @@ def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8"):
             x, y = [frame["input"][index:index + 1].view(torch.uint16).numpy() for frame in (solo, mixed)]
             a, b = [frame["stock"][index].view(torch.uint16).numpy() for frame in (solo, mixed)]
             equal_input = np.array_equal(x, y)
-            record = dict(position=45 + index, equal_input=equal_input,
+            record = dict(position=first_position + index, equal_input=equal_input,
                           stock_differences=int(np.count_nonzero(a != b)))
             if equal_input:
                 tiles = list(certified_tiles(x, weight.view(torch.uint16).numpy()))

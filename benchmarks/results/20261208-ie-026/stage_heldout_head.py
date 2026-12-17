@@ -134,6 +134,28 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-nine-projection-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    signature = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"
+    edit(path, signature, "_DICTIONARY_GDN9_STREAMED = {}\n\n\n" + signature)
+    anchor = '    if family == "hc8":\n        shapes = {"down": (8192, 272)}'
+    edit(path, anchor, anchor + '\n    if family == "gdn9":\n        shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}')
+    anchor = '    if family == "hc8":\n        registry, limit = _DICTIONARY_HC8_STREAMED, 4'
+    edit(path, anchor, anchor + '\n    if family == "gdn9":\n        registry, limit = _DICTIONARY_GDN9_STREAMED, 8')
+    edit(path, 'max_frame_bytes = 64 * 1024 if family == "block8" else 56 * 1024',
+         'max_frame_bytes = 64 * 1024 if family in ("block8", "gdn9") else 56 * 1024')
+    anchor = '                observe_target_layer("gdn9.qkvz_raw", projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn9")""")
+    anchor = '                capture_gdn_operands(9, input_parallel, self.weight, output_parallel, kind="out")'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("gdn9.projection_input", input_parallel)
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn9")""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-eight-hc-apply":
     plan = Path(sys.argv[4])
     names = []
