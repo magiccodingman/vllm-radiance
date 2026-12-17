@@ -4354,3 +4354,16 @@ prior substitutions, Block 2 writer evidence, and solo repeats remain
 exact. This is a producer-only result with no speculative decoding and
 no matched raw-logit claim. The original endpoint passed streaming
 smoke and the lease was released.
+
+The [Block 4 prefill output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn4-output.json)
+reproduces the frozen three-intervention census. Attention input,
+recurrent output, and gated-normalized projection input match across
+all placements. The rank-local projection is the first unequal
+measured tensor before reduction. Each mixed placement differs from
+solo by 19 words on rank 0 and 14 on rank 1. The checkpoint-backed CPU
+reference certifies 65,536 words per rank and is staged privately.
+This is the fourth layer with the same measured prefill projection
+mechanism. Subsequent candidate work can test a shared descriptor
+route across these proven layers instead of adding another independent
+layer implementation. The endpoint passed streaming smoke and the
+lease was released.
