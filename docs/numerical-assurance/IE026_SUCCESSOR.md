@@ -3405,3 +3405,18 @@ on both ranks and injection stays exact. Position 45 remains
 exact at these exits. The next guarded capture traces Block 27's
 writer-specific QSA and HyperConnection boundaries and collects
 the packed QKV and output projection operands in the same lease.
+
+The Block 27 writer frontier
+(`ie026-a12-block27-writer-frontier.UIjwOFHS`) confirms equal
+writer QSA inputs and a one-word stock packed QKV split at rank 0
+position 45 and rank 1 position 44. Rank 1 position 44 is also
+the first differing main query, attention result, and local
+output-projection input on the path to the shared exit. Rank 1
+position 45 has a separate same-input local output split, which
+does not appear in the captured reduced result. Both packed
+writer plans are sealed in `block27-writer-plan.gv6eIlLN`.
+The next replay applies those plans before regrading the output
+projection. The downstream Block 28 position-45 intervention
+continues to require an exact packet, weight and selected row.
+Position 44 is left as computed after the intentional upstream
+intervention, with peer preservation checked on the live result.

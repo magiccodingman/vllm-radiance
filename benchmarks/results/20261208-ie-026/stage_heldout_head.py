@@ -499,6 +499,45 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-seven-writer-frontier"]:
     edit("target/linear.py", anchor, anchor + '\n'
          '                capture_dictionary_mlp6(\n'
          '                    "out", input_parallel, self.weight, output_parallel, family="writer-qsa27-out")')
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-seven-writer":
+    plan = Path(sys.argv[4])
+    names = []
+    for rank, position in ((0, 45), (1, 44)):
+        prefix = f"writer-qsa27-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        cell = json.loads(manifest)
+        if (len(manifest) > 4096 or len(raw) != 4608 * 2 or cell["rank"] != rank
+                or cell["family"] != "writer-qsa27" or cell["positions"] != [position]
+                or cell["width"] != 4608 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+            raise ValueError("Block 27 writer plan failed scope or payload validation")
+        for suffix, data in (("manifest", manifest), ("raw", raw),
+                             ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            target = new / "observer/panel-1" / f"{prefix}.{suffix}"
+            with target.open("xb") as stream:
+                stream.write(data)
+            target.chmod(0o600)
+            records.append(target)
+            names.append(target.name)
+    anchor = '"writer-gdn28-rank1.seal",'
+    edit("gate/run_resident_panels.py", anchor,
+         anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"writer-gdn28": (6144, "qkvz")}[family]',
+         '"writer-gdn28": (6144, "qkvz"), "writer-qsa27": (4608, "qkv")}[family]')
+    anchor = '    else:\n        operand_changes = [key for key in arm if key != "step" and arm[key] != expected[key]]'
+    edit(path, anchor, """    elif family == "writer-gdn28" and positions == [45]:
+        # This replay deliberately changes writer position 44 upstream.
+        # Keep all packet gates and authenticate position 45 before replacing it.
+        operand_changes = [key for key in ("slot", "rows") if arm[key] != expected[key]]
+        operand_changes.extend(key for key in ("input_sha256", "stock_sha256")
+                               if arm[key][1] != expected[key][1])
+""" + anchor)
+    anchor = '            qkv = apply_dictionary_gdn5_qkvz(\n                hidden_states, self.qkv_proj.weight, qkv, layer=27, kind="qkv")'
+    edit("target/qsa.py", anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+            qkv = apply_dictionary_writer_gdn5(hidden_states, qkv, family="writer-qsa27")
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
