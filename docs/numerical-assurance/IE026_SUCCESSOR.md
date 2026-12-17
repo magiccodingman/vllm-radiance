@@ -2868,3 +2868,11 @@ and the lease still held. A fresh bounded SSH probe subsequently
 returned `No route to host`. The last observed restore phase was
 `restore_begin`. Terminal restoration and lease disposition
 remain unverified. No new run or hardware reset was initiated.
+
+After the owner reported the host back up, SSH confirmed a reboot.
+The failed target and prior experimental container were stopped and
+the lease was available. The exact prior experimental image was
+started under that lease. Post-reboot restoration
+(`ie026-a12-post-reboot-restore.tgUWbaOk`) passed health, chat,
+reasoning, tool use, and streaming. The lease was independently
+reacquired and released. No Block 17 mixed replay was launched.
