@@ -98,6 +98,60 @@ def seal_block9_qkvz(observer, checkpoint, plan):
             stream.write(exact.astype("<u2", copy=False).tobytes())
 
 
+def grade_block9_qkvz(root, control, predecessor, checkpoint):
+    """Authenticate the packed intervention and regrade output at the corrected inputs."""
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from assess_heldout_hc8 import grade_corrected_dictionary_down
+
+    report = grade_corrected_dictionary_down(root, control)
+    observer = root / "panel-1/observer"
+    frozen = predecessor / "panel-1/observer"
+    placements, _ = assessed_placements(observer)
+    prior, _ = assessed_placements(frozen)
+    before_report = read(predecessor / "grade/gdn9-projections.json")
+    for rank, cases in report["ranks"].items():
+        rank_before = before_report["ranks"][str(rank)]
+        prefix = observer / f"block9-qkvz-rank{rank}"
+        manifest = prefix.with_suffix(".manifest").read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text():
+            raise ValueError("Block 9 QKVZ plan seal changed")
+        plan = json.loads(manifest)
+        raw = prefix.with_suffix(".raw").read_bytes()
+        stride = 6144 * 2
+        if len(raw) != 4 * stride or hashlib.sha256(raw).hexdigest() != plan["canonical_sha256"]:
+            raise ValueError("Block 9 QKVZ reference bytes changed")
+        expected = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        weight = checkpoint_weight(checkpoint, rank, 9)
+        if digest(weight) != plan["weight_sha256"]:
+            raise ValueError("Block 9 QKVZ checkpoint provenance changed")
+        for layout, old_layout, case, before in zip(placements, prior, cases, rank_before, strict=True):
+            step, slot, rows = layout
+            old_step, old_slot, old_rows = old_layout
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("Block 9 QKVZ application changed placement")
+            _, frame = capture(observer, rank, *layout, plan["weight_sha256"], family="gdn9", kind="qkvz")
+            stock = digest(frame["stock"])
+            arm = dict(slot=slot, rows=rows, stock_sha256=stock)
+            if arm not in plan["arms"] or digest(frame["input"]) != plan["input_sha256"]:
+                raise ValueError("Block 9 QKVZ did not reproduce the frozen stock operands")
+            if fingerprint(observer, rank, step, slot, "gdn9.qkvz_effective") != expected:
+                raise ValueError("Block 9 effective QKVZ differs from independent reference")
+            receipt = read(observer / f"dictionary-gdn9-qkvz-apply-rank-{rank}-step-{step:03}.json")
+            if receipt != dict(rank=rank, step=step, peers_exact=True, canonical_sha256=plan["canonical_sha256"], **arm):
+                raise ValueError("Block 9 QKVZ peer or provenance check failed")
+            for site in ("gdn9.qkvz_input", "gdn9.qkvz_raw"):
+                if fingerprint(observer, rank, step, slot, site) != fingerprint(frozen, rank, old_step, old_slot, site):
+                    raise ValueError(f"Block 9 QKVZ changed the frozen {site} tap")
+            if case["native_consumer_states"][9]["read"] != before["native_consumer_states"]["9"]["read"]:
+                raise ValueError("Block 9 QKVZ changed the selected incoming state")
+        out = out_weight(checkpoint, rank, layer=9, projection="linear_attn.out_proj")
+        cases[0]["gdn9_corrected_output_comparisons"] = compare_projection(
+            observer, rank, placements, "out", out, family="gdn9", first_position=46,
+        )
+    return report
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)

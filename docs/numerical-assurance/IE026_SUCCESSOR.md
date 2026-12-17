@@ -2405,3 +2405,16 @@ inputs. Rank-zero output differences at positions 47–49 have
 different inputs, so they must be reassessed after the upstream
 QKVZ intervention. Observer-off, control restoration and
 streaming checks passed.
+
+The [canonical Block 9 QKVZ application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn9-qkvz-causal.json)
+preserves the frozen incoming state and reproduces the stock
+inputs and projection bytes before applying the independently
+certified payload. Across all placements on both ranks,
+effective QKVZ, convolution, recurrence, the output-projection
+input, reduced attention output and the Block 9 exit match.
+The rank-local output projections still differ, on positions
+47–48 for rank zero and 46 and 49 for rank one. The reduction
+is exact for this witness without an output intervention.
+The first unequal exit advances to Block 10, and strict mixed
+raw logits remain unequal. The control endpoint and streaming
+passed after lease release.
