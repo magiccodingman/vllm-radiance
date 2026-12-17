@@ -4898,3 +4898,12 @@ and 24 BF16 words on ranks 0 and 1 in both mixed placements. The
 independent checkpoint reference certified 65,536 words on each rank.
 The Block 34 replay stages a projection trace bound to QSA Block 35
 and keeps the prior receipts and observer-off controls frozen.
+
+The [Block 34 correction and QSA Block 35 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn34-apply.json)
+passed 280 guarded projection checks. The exact-layer QSA trace places
+the first difference after the output projection. Its input, packed QKV,
+and projection input match. Stock pre-reduction output differs by 24 and
+23 BF16 words on ranks 0 and 1 in both mixed placements. The independent
+checkpoint reference certified the full rank-local output. The staged
+Block 35 replay carries forward the frozen controls and observes the
+next two GDN projection boundaries.
