@@ -3122,3 +3122,17 @@ Applying it changes the canonical solo trajectory, so the
 dependent Block 21 writer plan needs verification against the
 new boundary before reuse. Endpoint, stream, and independent
 lease release checks passed.
+
+The canonical Block 20 writer replay
+(`ie026-a12-block20-writer-causal.bLFkmv9r`) made the writer's
+convolution, recurrent return, and normalized projection input
+match solo on both ranks. A separate rank-0 output projection
+difference at positions 44–45 persists despite matching inputs.
+The reduced result still differs at 44 and propagates into
+Block 21's writer input. Therefore the existing Block 21 plans
+remain fenced on the old trajectory. Block 21 is still the first
+unequal reader exit, and full raw logits remain unequal. Accepted
+wire, peer rows, observer-off, endpoint and stream restoration,
+and independent lease release passed. Capture the packed writer
+output operands before attributing any remaining mismatch to
+Block 21 arithmetic.
