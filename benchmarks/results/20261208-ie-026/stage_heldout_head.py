@@ -3944,6 +3944,46 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-appl
     edit(path, 'import observe_local_target_logits',
          'import observe_local_target_logits, replay_final_prefill_head')
     edit(path, anchor, anchor + '\n        logits = replay_final_prefill_head(lm_head.weight, hidden_states, logits)')
+elif sys.argv[3:] == ["--next-wire-rocblas-control"]:
+    path = "target/launch.sh"
+    anchor = " -e VLLM_ROCM_USE_AITER=1 "
+    edit(path, anchor, anchor + "-e TORCH_BLAS_PREFER_HIPBLASLT=0 -e ROCBLAS_USE_HIPBLASLT=0 ")
+    path = "run.sh"
+    anchor = "test \"$(sudo -n docker inspect -f '{{.Image}} {{.State.Running}}' \"$old\")\" = "
+    template = (new / path).read_text()
+    old_line, = (line for line in template.splitlines() if line.startswith(anchor))
+    image, running = old_line.partition(" = ")[2].strip("'").split()
+    if running != "true":
+        raise ValueError("unexpected frozen control state")
+    edit(path, old_line, f'''test "$(sudo -n docker inspect -f '{{{{.Image}}}}' "$old")" = '{image}'
+old_running=$(sudo -n docker inspect -f '{{{{.State.Running}}}}' "$old")
+kernel_since=$(date -u +'%%Y-%%m-%%d %%H:%%M:%%S UTC')
+kernel_clean() {{
+  local messages
+  messages=$(sudo -n journalctl -k -b 0 --since "$kernel_since" --no-pager) || return 1
+  ! grep -Ei 'amdgpu.*(failed to respond to msg|GPU reset begin|ring.*timeout|GPU fault)|Failed to (quiesce|resume) KFD|oom-kill' <<<"$messages"
+}}
+'''.replace("%%", "%").rstrip())
+    anchor = '''curl -fsS --max-time 4 http://127.0.0.1:18746/health >/dev/null
+curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests_(running|waiting)([{ ]|$)/ {n++; if ($NF+0!=0) busy=1} END {exit !(n>=2 && !busy)}' '''
+    anchor = anchor.rstrip()
+    edit(path, anchor, 'if [[ "$old_running" == true ]]; then\n' + anchor +
+         '\nelse\n  test -z "$(ss -Hln sport = :18746)"\nfi')
+    edit(path, 'sudo -n docker stop --timeout 40 "$old"',
+         'if [[ "$old_running" == true ]]; then sudo -n docker stop --timeout 40 "$old"; fi')
+    anchor = '  sudo -n docker start "$old" && CONTROL_CONTEXT_LEN'
+    edit(path, anchor, '''  if ! kernel_clean; then
+    printf '%s\n' 1 >"$r/exit-status.txt"
+    exit 1
+  fi
+''' + anchor)
+    anchor = 'stamp target_health_and_smoke_end'
+    edit(path, anchor, anchor + '\nkernel_clean')
+    anchor = '  bash "$dir/launch.sh" io_uring'
+    edit(path, anchor, anchor + '''
+  for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
+    sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
+  done''')
 elif sys.argv[3:] == ["--trace-next-wire-emission"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "\n_SUCCESSOR_PACKET = None\n", "\n_SUCCESSOR_PACKET = None\n_NEXT_WIRE_PACKET = None\n")

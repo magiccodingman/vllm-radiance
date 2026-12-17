@@ -5449,3 +5449,26 @@ stability test. Keep numerical replay on hold pending stability review.
 - [ROCm R9700 host freeze and related failure classes](https://github.com/ROCm/TheRock/issues/9299)
 - [ROCm AtomicOps and queue-eviction investigation](https://github.com/ROCm/TheRock/issues/9279)
 - [ROCm KFD host-memory invalidation investigation](https://github.com/ROCm/legacy-rocm-build/issues/6386)
+
+### Owner-approved ROCm BLAS launch control
+
+The fresh experimental launch sets `TORCH_BLAS_PREFER_HIPBLASLT=0`
+and `ROCBLAS_USE_HIPBLASLT=0` in the candidate container. The runner
+verifies both variables and the pinned image before stock smoke.
+The software stack, model, speculative settings and arithmetic
+certificates are otherwise the same. This setting does not attest
+which implementation every extension or AITER call dispatches.
+The flags are an experimental mitigation, without a production
+default change or a claim of lower incident rates.
+
+Use `stage_heldout_head.py PREPARED_ARM NEW_ARM --next-wire-rocblas-control`
+from the sealed row-hash arm. The staged runner accepts the pinned
+control container in its post-reboot stopped state only with the test
+port unbound. The usual lease, watchdog, and frozen panel controls
+remain. Capture kernel messages through a separate SSH connection
+to the workstation. The launch and rollback check for fresh GPU
+faults, MES timeouts, reset, KFD failures and OOM. Require a completed
+solo drain, restored streaming and a released lease before the
+mixed arm. Abort on a new driver failure before attempting another
+GPU launch. Keep the position-56 score diagnosis separate from the
+mitigation's long-term stability assessment.
