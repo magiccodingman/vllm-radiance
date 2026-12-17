@@ -5261,3 +5261,15 @@ combine and normalization, low-rank down, SiLU, up and resulting sampled
 hidden state. A head-only correction would obscure the pre-head difference.
 
 [Machine-readable receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-decoder-replay.json)
+
+The matched final-mixer trace preserved all 320 guard receipts, the
+decoder census, raw scores and wire evidence from the untraced replay.
+Both ranks and both mixed placements first differed at the final
+HyperConnection low-rank down-projection. Its normalized input and
+materialized multistream residual matched, and repeat solo was exact.
+The difference propagated through SiLU and the up-projection to the
+sampled hidden state. This localizes the operation. Checkpoint-backed
+arithmetic and actual kernel dispatch for this descriptor remain separate
+questions.
+
+[Final-mixer trace receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-mixer-trace.json)
