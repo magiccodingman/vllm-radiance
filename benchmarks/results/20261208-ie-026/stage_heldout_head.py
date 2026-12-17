@@ -3111,7 +3111,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
                                            "--coalescing-prefill-combined-qsa23-apply",
                                            "--coalescing-prefill-combined-qsa27-apply",
                                            "--coalescing-prefill-combined-qsa31-apply",
-                                           "--coalescing-prefill-combined-qsa35-apply"):
+                                           "--coalescing-prefill-combined-qsa35-apply",
+                                           "--coalescing-prefill-combined-qsa39-apply"):
     block = {"--coalescing-prefill-qsa3-out-apply": 3,
              "--coalescing-prefill-combined-qsa7-apply": 7,
              "--coalescing-prefill-combined-qsa11-apply": 11,
@@ -3120,7 +3121,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
              "--coalescing-prefill-combined-qsa23-apply": 23,
              "--coalescing-prefill-combined-qsa27-apply": 27,
              "--coalescing-prefill-combined-qsa31-apply": 31,
-             "--coalescing-prefill-combined-qsa35-apply": 35}[sys.argv[3]]
+             "--coalescing-prefill-combined-qsa35-apply": 35,
+             "--coalescing-prefill-combined-qsa39-apply": 39}[sys.argv[3]]
     prefix = f"prefill-qsa{block}"
     plan = Path(sys.argv[4])
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -3139,7 +3141,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
         file.write_bytes(content)
         file.chmod(0o600)
         records.append(file)
-    prior_block = {3: 4, 7: 6, 11: 10, 15: 14, 19: 18, 23: 22, 27: 26, 31: 30, 35: 34}[block]
+    prior_block = {3: 4, 7: 6, 11: 10, 15: 14, 19: 18, 23: 22, 27: 26, 31: 30, 35: 34, 39: 38}[block]
     end = f'"prefill-gdn{prior_block}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
          ", ".join(map(json.dumps, payloads)) + '}:')
@@ -3151,7 +3153,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
         original = source[begin:end]
         edit(path, original, original.replace("*, block=0):", "*, block=0, family='gdn'):")
              .replace("prefill-gdn{block}-", "prefill-{family}{block}-"))
-    phase = f"frontier.layer{block}.out_projection" if block in (11, 15, 19, 23, 27, 31, 35) else f"frontier.qsa{block}.out-local"
+    phase = f"frontier.layer{block}.out_projection" if block in (11, 15, 19, 23, 27, 31, 35, 39) else f"frontier.qsa{block}.out-local"
     anchor = f"""            observe_early_prefill_residual("{phase}",
                                            normalized=input_parallel, local=output_parallel)"""
     edit("target/linear.py", anchor, anchor + f"""
@@ -3281,6 +3283,59 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply
              '".layers.37.linear_attn")):')
         anchor = "\n                if tail_layer in (32, 33, 34):\n"
         edit("target/linear.py", anchor, anchor.replace("32, 33, 34", "32, 33, 34, 36, 37"))
+    if block == 39:
+        path = "gate/radiance_grouped_observer.py"
+        anchor = "def _drain_prefill_decoder_returns(root):"
+        edit(path, anchor, """_PREFILL_SCORE_FRAMES = {}
+
+
+def observe_prefill_scores(batch, hidden, logits, *, sharded):
+    directory = _observer_directory()
+    if not directory or _PREFILL_PRODUCER_STEP < 0 or not batch.has_prefill:
+        return
+    root = Path(directory)
+    if not ((root / "prefill-producer-only").is_file() and (root / "packet-enabled").is_file()):
+        return
+    import torch
+
+    record = _PREFILL_PRODUCER_RECORDS[-1]
+    starts = [int(x) for x in batch.query_start_loc_np[:len(batch.req_ids) + 1]]
+    slot = record["slot"]
+    offsets = batch.cu_num_logits_np[:len(batch.req_ids) + 1]
+    first, last = map(int, offsets[slot:slot + 2])
+    step = record["step"]
+    if (sharded or step in _PREFILL_SCORE_FRAMES or starts != record["query_starts"]
+            or logits.shape != (len(batch.req_ids), 248320)
+            or hidden.shape != (len(batch.req_ids), 2048)
+            or last - first != 1 or first != slot
+            or hidden.dtype != torch.bfloat16 or logits.dtype not in (torch.bfloat16, torch.float32)
+            or int(batch.logits_indices[first]) != starts[slot + 1] - 1):
+        raise ValueError("unexpected focal prefill score geometry")
+    _PREFILL_SCORE_FRAMES[step] = (hidden[first].detach().clone(), logits[first].detach().clone())
+
+
+def _drain_prefill_scores(root):
+    import torch
+
+    if set(_PREFILL_SCORE_FRAMES) != set(_PREFILL_PRODUCER_STEPS):
+        raise ValueError("prefill score capture did not cover the four frozen placements")
+    rank = _prefill_capture_rank()
+    with open(root / f"prefill-scores-rank-{rank}.pt", "xb", opener=_open_private_capture) as stream:
+        torch.save({step: tuple(t.cpu() for t in frames)
+                    for step, frames in _PREFILL_SCORE_FRAMES.items()}, stream)
+
+
+""" + anchor)
+        anchor = "            _drain_prefill_decoder_returns(root)"
+        edit(path, anchor, anchor + "\n            _drain_prefill_scores(root)")
+        path = "target/model_runner.py"
+        anchor = "            logits = self.model_state.compute_sample_logits(sample_hidden_states)"
+        edit(path, anchor, anchor + """
+
+        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_prefill_scores
+        observe_prefill_scores(global_input_batch, sample_hidden_states, logits,
+                               sharded=shard_metadata is not None)
+""".rstrip())
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

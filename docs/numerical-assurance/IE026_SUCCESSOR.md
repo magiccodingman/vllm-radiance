@@ -4930,3 +4930,13 @@ normalized focal operands, yet stock output differs by 21 and 16 BF16
 words before reduction in both mixed placements. The independent reference
 certified 65,536 words per rank. The staged Block 38 replay captures the
 final QSA block using its exact module label.
+
+The [Block 38 correction and QSA Block 39 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn38-apply.json)
+passed 312 guarded projection checks. The first divergence is now the
+final decoder block. On identical operands, stock QSA output before
+reduction differs by 36 and 24 BF16 words across the two ranks in both
+mixed placements. The checkpoint reference certified the complete
+rank-local outputs. The staged Block 39 replay also captures the
+authenticated focal final hidden row and full vocabulary logits before
+masking or sampling, limited to one row at each of the four frozen
+placements. The raw score captures stay in private ai-deploy scratch.
