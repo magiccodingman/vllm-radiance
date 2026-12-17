@@ -2443,3 +2443,36 @@ placement. The source identity and exact wave comparisons are
 preserved in the receipt.
 
 [Inner preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-inner-split.json)
+
+### Engram host timing separates stream wait from row staging
+
+The historical disk-backed io_uring profile was measured with CPU
+timestamps only around the existing n-gram hash/copy enqueue, current
+stream synchronization, and row staging. The lookup and synchronization
+were unchanged. Both SHM/peer-IPC request pairs matched prompt IDs,
+output IDs, speculative counters and draft rounds. All four requests
+also matched the corresponding prior preparation-split receipt.
+
+| Median time per logged decode round | SHM | Peer IPC |
+| --- | ---: | ---: |
+| Hash and copy enqueue | 0.044–0.045 ms | 0.044 ms |
+| Stream wait | 27.67–28.22 ms | 25.09–25.17 ms |
+| Stage rows | 0.55–0.59 ms | 0.58–0.59 ms |
+| Target graph replay | 26.26–26.33 ms | 22.68–22.73 ms |
+
+Stream wait accounts for 97.4–97.9% of the measured host helper
+total. The peer-IPC arm's second matched wave spent 151.4 ms more
+in aggregate stream wait than SHM, while aggregate row staging
+was about 1.2 ms lower. Row staging includes the reader and other
+staging work; this probe does not measure isolated NVMe media
+latency. The current-stream wait can include previously submitted
+target, sampling and draft work and overlaps device execution,
+so it is not an additive per-token storage penalty. A subsequent
+boundary check can test how much work is already queued when the
+CPU enters assembly.
+
+Reproduce from the inner preparation split using
+`stage_a12_engram_timing.py`, then grade with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --engram`.
+
+[Engram host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-host-timing.json)

@@ -19,7 +19,14 @@ INNER_PHASES = ("request_dispatch", "input_and_state", "attention_metadata", "em
 TIMING = re.compile(r"Radiance preparation iteration\((\d+)\): gpu=([\d.,]+) ms host=([\d.,]+) ms")
 
 
-def assess(root, baseline, *, phases=PHASES):
+ENGRAM_PHASES = ("hash_and_copy", "wait", "stage_rows")
+ENGRAM_TIMING = re.compile(
+    r"Radiance Engram host iteration\((\d+)\): hash_and_copy=([\d.]+) ms, "
+    r"wait=([\d.]+) ms, stage_rows=([\d.]+) ms"
+)
+
+
+def assess(root, baseline, *, phases=PHASES, engram=False):
     arms = {}
     for lane in ("a1", "b1"):
         directory = root / lane
@@ -42,6 +49,17 @@ def assess(root, baseline, *, phases=PHASES):
         indices = {row["index"] for group in groups for row in group}
         if set(split) - indices - {max(indices) + 1} or indices - set(split):
             raise ValueError("incomplete or unscoped preparation records")
+        engram_rows = {}
+        if engram:
+            for match in ENGRAM_TIMING.finditer(log):
+                index = int(match[1])
+                values = tuple(map(float, match.groups()[1:]))
+                if (index in engram_rows or index not in split
+                        or sum(values) > split[index]["host"]["model_input_assembly"] + 0.02):
+                    raise ValueError(f"Engram timing escapes its model-input parent at {index}")
+                engram_rows[index] = dict(zip(ENGRAM_PHASES, values, strict=True))
+            if indices - set(engram_rows):
+                raise ValueError("missing Engram timing from measured iterations")
         waves = []
         for index in (1, 2):
             name = f"2048-c1-r{index}.json"
@@ -64,6 +82,13 @@ def assess(root, baseline, *, phases=PHASES):
                     row["preparation_split_ms"][clock][phase] = dict(
                         median=median(values), p95=values[ceil(0.95 * len(values))-1], total=sum(values)
                     )
+            if engram:
+                row["engram_host_ms"] = {}
+                for phase in ENGRAM_PHASES:
+                    values = sorted(engram_rows[record["index"]][phase] for record in group)
+                    row["engram_host_ms"][phase] = dict(
+                        median=median(values), p95=values[ceil(0.95 * len(values))-1], total=sum(values)
+                    )
             waves.append(row)
         arms[lane] = dict(server_log_sha256=timing["server_log_sha256"], waves=waves)
     pairs = []
@@ -75,10 +100,19 @@ def assess(root, baseline, *, phases=PHASES):
             delta = {clock: {phase: peer["preparation_split_ms"][clock][phase]["total"]
                              - stock["preparation_split_ms"][clock][phase]["total"] for phase in phases}
                      for clock in ("gpu", "host")}
-            pairs.append(dict(exact=exact, peer_minus_stock_total_ms=delta))
+            pair = dict(exact=exact, peer_minus_stock_total_ms=delta)
+            if engram:
+                pair["peer_minus_stock_engram_host_total_ms"] = {
+                    phase: peer["engram_host_ms"][phase]["total"] - stock["engram_host_ms"][phase]["total"]
+                    for phase in ENGRAM_PHASES
+                }
+            pairs.append(pair)
     return dict(run=root.name, baseline=baseline.name, arms=arms, pairs=pairs)
 
 
 if __name__ == "__main__":
-    phases = INNER_PHASES if sys.argv[3:] == ["--inner"] else PHASES
-    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases), indent=2))
+    flags = sys.argv[3:]
+    if flags not in ([], ["--inner"], ["--engram"]):
+        raise SystemExit("expected optional --inner or --engram")
+    phases = INNER_PHASES if flags else PHASES
+    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags == ["--engram"]), indent=2))

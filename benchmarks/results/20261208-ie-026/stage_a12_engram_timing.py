@@ -1,0 +1,82 @@
+"""Time the existing Engram wait and row staging without introducing waits."""
+
+import hashlib
+from pathlib import Path
+import sys
+
+
+root, stock = map(Path, sys.argv[1:3])
+expected = "425e445ad6cc92a57ae803e2e45ee3361d4c58e2b8c1772564aa614432e2bb74"
+if hashlib.sha256(stock.read_bytes()).hexdigest() != expected:
+    raise ValueError("Engram source differs from the inspected historical image")
+
+
+def edit(path, before, after):
+    content = path.read_text()
+    if content.count(before) != 1:
+        raise ValueError(f"unexpected host timing anchor in {path.name}")
+    content = content.replace(before, after)
+    compile(content, str(path), "exec")
+    path.write_text(content)
+
+
+timer = root / "iteration_timing.py"
+edit(timer, "def mark_preparation(phase: str) -> None:",
+     """def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) -> None:
+    timer = _active_timer.get()
+    if timer is not None:
+        timer.preparation_host_ns.update(engram_hash_and_copy=copied - start,
+                                         engram_wait=ready - copied,
+                                         engram_stage_rows=staged - ready)
+
+
+def mark_preparation(phase: str) -> None:""")
+edit(timer, '        if self.host_ns.keys() == {"offloader_sync", "graph_enqueue"}:',
+     """        if "engram_wait" in self.preparation_host_ns:
+            logger.info(
+                "Radiance Engram host iteration(%d): hash_and_copy=%.4f ms, wait=%.4f ms, stage_rows=%.4f ms",
+                self.index, *(self.preparation_host_ns[k] / 1e6 for k in
+                              ("engram_hash_and_copy", "engram_wait", "engram_stage_rows")),
+            )
+        if self.host_ns.keys() == {"offloader_sync", "graph_enqueue"}:""")
+
+engram = root / "ngram_embedding.py"
+engram.write_bytes(stock.read_bytes())
+edit(engram, """    num_tokens = input_ids.shape[0]
+    for module, embedding in modules:
+        ids = module.compute_ngram_ids(input_ids, query_start_loc, ngram_context)
+        embedding.copy_ids_to_host(ids)
+    if input_ids.device.type != "cpu":
+        with gpu_sync_allowed():
+            torch.accelerator.current_stream().synchronize()
+    for _, embedding in modules:
+        embedding.stage_rows(num_tokens)""",
+     """    from time import perf_counter_ns
+    from vllm.v1.worker.iteration_timing import record_engram_host_timing
+
+    started = perf_counter_ns()
+    num_tokens = input_ids.shape[0]
+    for module, embedding in modules:
+        ids = module.compute_ngram_ids(input_ids, query_start_loc, ngram_context)
+        embedding.copy_ids_to_host(ids)
+    copied = perf_counter_ns()
+    if input_ids.device.type != "cpu":
+        with gpu_sync_allowed():
+            torch.accelerator.current_stream().synchronize()
+    ready = perf_counter_ns()
+    for _, embedding in modules:
+        embedding.stage_rows(num_tokens)
+    record_engram_host_timing(started, copied, ready, perf_counter_ns())""")
+
+for lane in ("a1", "b1"):
+    directory = root / lane
+    compose = directory / "compose.yml"
+    source = compose.read_text()
+    anchor = "      - qwen4-cache:/cache\n"
+    if source.count(anchor) != 1:
+        raise ValueError("unexpected volume anchor in historical configuration")
+    compose.write_text(source.replace(anchor, anchor +
+        f"      - {engram}:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro\n"))
+    manifest = directory / "inputs.sha256"
+    paths = [Path(line.split("  ", 1)[1]) for line in manifest.read_text().splitlines()] + [engram, stock]
+    manifest.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p}\n" for p in paths))
