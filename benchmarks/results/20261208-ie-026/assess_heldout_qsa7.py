@@ -66,6 +66,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("ple1", "kv"): ("ple1.embedding", "ple1.packed_kv", 2048, 10240),
         ("hc0-mlp", "down"): ("successor.layer0.mlp.norm", "successor.layer0.mlp.down_packed", 8192, 272),
         ("hc8", "down"): ("mlp_hc8.norm", "mlp_hc8.down_packed", 8192, 272),
+        ("hc12", "down"): ("mlp_hc12.norm", "mlp_hc12.down_packed", 8192, 272),
         ("hc8", "up"): ("mlp_hc8.silu", "mlp_hc8.up", 256, 8192),
         ("hc20", "down"): ("mlp_hc20.norm", "mlp_hc20.down_packed", 8192, 272),
         ("hc20", "up"): ("mlp_hc20.silu", "mlp_hc20.up", 256, 8192),

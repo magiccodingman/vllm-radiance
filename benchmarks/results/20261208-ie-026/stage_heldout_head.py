@@ -134,6 +134,23 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-twelve-hc-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_HC8_STREAMED = {}', '_DICTIONARY_HC8_STREAMED = {}\n_DICTIONARY_HC12_STREAMED = {}')
+    edit(path, '    if family == "hc8":\n        shapes = {"down": (8192, 272)}',
+         '    if family in ("hc8", "hc12"):\n        shapes = {"down": (8192, 272)}')
+    anchor = '    if family == "hc8":\n        registry, limit = _DICTIONARY_HC8_STREAMED, 4'
+    edit(path, anchor, anchor + '\n    if family == "hc12":\n        registry, limit = _DICTIONARY_HC12_STREAMED, 4')
+    edit(path, '    if family == "hc8":\n        max_frame_bytes = 4 * (8192 + 272) * 2',
+         '    if family in ("hc8", "hc12"):\n        max_frame_bytes = 4 * (8192 + 272) * 2')
+    anchor = '                observe_target_layer(block2_site + "down_packed", down_and_injection)'
+    edit("target/hyperconnection.py", anchor, anchor + """
+                if block2_site == "mlp_hc12.":
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                    capture_dictionary_mlp6(
+                        "down", xn, self.input_mix_weight_down_block_inject.weight,
+                        down_and_injection, family="hc12")""")
 elif len(sys.argv) == 6 and sys.argv[3] in (
         "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply",
         "--dictionary-block-twelve-qkvz-apply", "--dictionary-block-twelve-output-apply"):

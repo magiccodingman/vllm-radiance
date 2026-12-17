@@ -2557,3 +2557,14 @@ This separates the output arithmetic from the resolved
 state mismatch and gives the next causal bracket a matched
 reader input. Observer-off, endpoint and streaming restoration
 passed, and exact mixed raw logits remain open.
+
+The [Block 12 reader output application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block12-output-causal.json)
+restores exact reduced attention in both mixed placements.
+The position-48 exit difference persists, and the MLP trace
+locates its first observed difference at the packed
+HyperConnection down projection on both ranks. Its normalized
+operands match. Later router and expert differences receive
+different MLP inputs. The next bounded capture isolates the
+packed projection and preserves its injection and padding
+fields for independent comparison. Observer-off, endpoint
+restoration and streaming passed.

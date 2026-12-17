@@ -264,6 +264,55 @@ def grade_block10_output(root, control, stock, predecessor, checkpoint):
     return report
 
 
+def grade_block12_output(root, control, stock, predecessor, checkpoint):
+    """Verify reader output correction and localize the remaining MLP discrepancy."""
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+
+    report = grade_block10_qkvz(root, control, stock, predecessor, checkpoint, layer=12)
+    observer = root / "panel-1/observer"
+    layouts, _ = assessed_placements(observer)
+    solo_step, solo_slot, _ = layouts[0]
+    sites = (
+        "gdn12.out_effective", "gdn12.out_reduced", "mlp_hc12.norm", "mlp_hc12.down_packed",
+        "mlp_hc12.silu", "mlp_hc12.up", "layer12.mlp_input", "mlp12.router",
+        "mlp12.gate-up.input", "mlp12.gate-up.output", "mlp12.down.input", "mlp12.down.output",
+        "mlp12.gate.output", "mlp12.shared", "mlp12.experts", "layer12.mlp_result",
+        "exit.12.block", "exit.13.block",
+    )
+    for rank, cases in report["ranks"].items():
+        prefix = observer / f"block12-out-rank{rank}"
+        manifest = prefix.with_suffix(".manifest").read_bytes()
+        plan = json.loads(manifest)
+        raw = prefix.with_suffix(".raw").read_bytes()
+        stride = 2048 * 2
+        if (hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text()
+                or len(raw) != 4 * stride or hashlib.sha256(raw).hexdigest() != plan["canonical_sha256"]):
+            raise ValueError("Block 12 output payload failed authentication")
+        expected = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        weight = out_weight(checkpoint, rank, layer=12, projection="linear_attn.out_proj")
+        weight_hash = digest(weight)
+        if weight_hash != plan["weight_sha256"]:
+            raise ValueError("Block 12 output weight differs from the certified shard")
+        solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in sites}
+        for layout, case in zip(layouts, cases, strict=True):
+            step, slot, rows = layout
+            _, frame = capture(observer, rank, *layout, weight_hash, family="gdn12", kind="out")
+            arm = dict(slot=slot, rows=rows, stock_sha256=digest(frame["stock"]))
+            if (arm not in plan["arms"] or digest(frame["input"]) != plan["input_sha256"]
+                    or read(observer / f"dictionary-gdn12-out-apply-rank-{rank}-step-{step:03}.json")
+                    != dict(rank=rank, step=step, canonical_sha256=plan["canonical_sha256"], peers_exact=True, **arm)
+                    or fingerprint(observer, rank, step, slot, "gdn12.out_effective") != expected):
+                raise ValueError("Block 12 output application left the sealed projection")
+            case["block12_output_certified"] = True
+            case["block12_mlp_frontier"] = {
+                site: [46 + i for i, (a, b) in enumerate(zip(
+                    hashes, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site, hashes in solo.items()
+            }
+    return report
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)
