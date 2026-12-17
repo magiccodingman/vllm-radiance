@@ -4915,3 +4915,11 @@ words in both mixed placements. The independent checkpoint reference
 certified all 65,536 words per rank. Block 37 still receives unequal
 inputs. The staged Block 36 replay will test whether the same projection
 mechanism explains the next mismatch.
+
+The [Block 36 correction and Block 37 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn36-apply.json)
+passed 296 guarded projection checks with exact observer-off controls.
+The first mixed decoder mismatch is Block 37, which receives identical
+normalized operands. Stock rank-local outputs differ by 23 and 22 BF16
+words in both mixed placements. The independent checkpoint reference
+certified 65,536 words per rank. The staged Block 37 replay observes
+Block 38 with the same bounded capture and authenticated inputs.
