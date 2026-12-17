@@ -3172,3 +3172,14 @@ differ. The solo repeat remains exact. Observer-off position files
 match the predecessor byte for byte. The original experimental
 endpoint returned HTTP 200, its streaming smoke passed, and the
 lease was independently reacquired after exit 0.
+
+The Block 22 boundary trace (`ie026-a12-block22-boundary.tJeMbxRp`)
+preserved all 40 predecessor exit fingerprints, accepted-wire
+receipts, raw logits, and both observer-off position files. The
+attention inputs match exactly. The first unequal boundary is GDN
+QKV on rank 0 at position 49 and rank 1 at position 48, in both
+mixed placements. The traced convolution output is exact on both
+ranks, while the recurrent and normalized output first differ on
+rank 1 at position 48. Both ranks see the difference in the reduced
+attention output and block exit at position 48. The rank-0 QKV delta
+is a separate witness from the observed position-48 exit difference.

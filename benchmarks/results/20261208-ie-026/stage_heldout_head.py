@@ -34,7 +34,11 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if sys.argv[3:] == ["--dictionary-block-two-frontier"]:
+if sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
+    edit("gate/radiance_grouped_observer.py",
+         '"gdn21.", "layer21.", "mlp21."))):',
+         '"gdn21.", "layer21.", "mlp21.", "layer22.", "gdn22."))):')
+elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
          'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1.", '
