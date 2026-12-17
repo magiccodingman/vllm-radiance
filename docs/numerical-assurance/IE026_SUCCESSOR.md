@@ -3933,3 +3933,22 @@ the four computed sites within that panel. A separate request and a serving
 implementation still require qualification.
 
 [Live computation receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-late-family.json)
+
+The follow-up additionally computed GDN QKVZ at Blocks 28, 29 and 30
+from live inputs, replacing the sealed reader payload at the original
+Block 29 frontier. All 56 applications across seven operators, both
+ranks and four placements passed the same exact reference, peer,
+raw-logit and accepted-wire checks. Observer-off responses and the
+restored endpoint stream passed, and the lease was released.
+
+The earlier natural family-tail run provides an independent history
+for all 14 operator/rank pairs. Each pair has two distinct certified
+inputs, both different from the new live input. Repeat solo and the
+two mixed placements respectively agree within identical inputs.
+Solo-to-mixed incoming activations differ in that earlier run, and its
+full raw logits still differ. These receipts support the projection
+arithmetic across histories and show where an upstream correction is
+needed before it can yield end-to-end parity. The new run still uses
+sealed writer interventions and does not qualify a general serving path.
+
+[Block 29 live computation and cross-history receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-block29-family.json)

@@ -34,13 +34,18 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if sys.argv[3:] == ["--dictionary-computed-late-family"]:
+live_family_sites = {
+    "--dictionary-computed-late-family": ((35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv")),
+    "--dictionary-computed-block29-family": ((28, "qkvz"), (29, "qkvz"), (30, "qkvz"),
+                                             (35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv")),
+}
+if len(sys.argv) == 4 and sys.argv[3] in live_family_sites:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}',
          '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}\n_DICTIONARY_LATE_PREPARED = {}')
     edit(path,
          '    result[start:stop].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, width))',
-         """    computed = (layer, kind) in ((35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv"))
+         f"""    computed = (layer, kind) in {live_family_sites[sys.argv[3]]!r}
     if computed:
         from bf16_experimental_backend import PreparedProjection
         from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
@@ -53,7 +58,7 @@ if sys.argv[3:] == ["--dictionary-computed-late-family"]:
             _DICTIONARY_LATE_PREPARED[key] = PreparedProjection(descriptor, weight, 4)
         focal = _DICTIONARY_LATE_PREPARED[key].run(inputs[start:stop].contiguous())
         if digest(focal) != cell["canonical_sha256"]:
-            raise ValueError(f"live exact projection differs at {layer}/{kind}/rank {rank}")
+            raise ValueError(f"live exact projection differs at {{layer}}/{{kind}}/rank {{rank}}")
     else:
         focal = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, width)
     result[start:stop].copy_(focal)""")
