@@ -3297,3 +3297,16 @@ and recurrent state differ on rank 0 in both mixed placements and
 match on rank 1. The writer operands are available for separate
 certification after the HC intervention establishes its downstream
 boundary.
+
+The guarded Block 26 HC replay
+(`ie026-a12-block26-hc-causal.iE5Dgm9v`) removes the position-49
+attention-input difference on both ranks. Injection, peer rows,
+accepted wire and observer-off responses are unchanged. Once
+the inputs match, both GDN packed reader projections still
+exhibit geometry-dependent stock differences, and both now have
+independent checkpoint-backed plans. Rank 0 also has a two-word
+packed writer split at position 44 with exact captured input and
+matching native packed-output receipts. Its writer correction is
+sealed alongside the reader plans. Rank 1 has no qualifying writer
+difference. Block 26 still differs at the exit, and raw-logit
+parity remains open.
