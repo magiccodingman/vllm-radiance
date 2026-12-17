@@ -120,6 +120,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("moe22", "gate"): ("mlp22.gate.input", "mlp22.gate.output", 2048, 1),
         ("gdn37", "qkvz"): ("frontier37.attention_input", None, 2048, 6144),
         ("gdn38", "qkvz"): ("frontier38.attention_input", None, 2048, 6144),
+        ("gdn38", "out"): ("gdn38.normalized", "gdn38.out_local", 2048, 2048),
     }[family, kind]
     for field, width, site in (("input", input_width, input_site), ("stock", output_width, stock_site)):
         value = frame[field]

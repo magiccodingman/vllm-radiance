@@ -3762,3 +3762,15 @@ The reader replay keeps the output projection in stock mode and
 captures it again at the resulting inputs.
 
 [Block 38 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block38-reader-reference.json)
+
+After the Block 38 reader correction, QKV, Z, convolution,
+recurrence and normalized output matched on both ranks. The
+authenticated local output projection still differed on rank 0
+by one BF16 value each at positions 48 and 49 with identical
+inputs. The independent reference matched solo exactly. The
+position-48 difference survived reduction. Rank 1 had no output
+projection difference. The rank-0 plan `block38-output-plan.PELygnGb`
+is used in the next causal replay, which also traces Block 39's
+incoming residual and attention boundaries.
+
+[Block 38 output reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block38-output-reference.json)
