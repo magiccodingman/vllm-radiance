@@ -4189,3 +4189,14 @@ probes hit the allocation guard. The passing probe captured outputs in
 a separate run and reproduced the frozen Block 0 input and output and
 Block 1 controls. The endpoint passed streaming smoke and the lease
 was released.
+
+The [32-row prefill projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn0-certificate.json)
+authenticates the normalized input, rank-local stock output, and live
+weight digest against the matched trace and pinned checkpoint shards.
+The independent CPU reference certified 65,536 BF16 words per rank.
+Each mixed placement differs from solo in 19 words on rank 0 and 20
+on rank 1. Solo differs from the reference in 41 and 22 words, while
+each mixed placement differs in 34 and 21 words. The exact values
+were retained in a private two-rank reference archive on ai-deploy.
+The frozen projection and causal traces reproduced, the original
+endpoint passed streaming smoke, and the lease was released.

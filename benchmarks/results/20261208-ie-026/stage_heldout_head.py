@@ -7675,6 +7675,44 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn0-output"]:
                 observe_prefill_decoder_boundary(layer, "layer0.out_projection",
                                                  normalized=input_parallel, local=output_parallel)
 """)
+elif sys.argv[3:] == ["--coalescing-prefill-gdn0-certificate"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def _drain_gdn1_prefill_operands(root):"
+    edit(path, anchor, """_GDN0_PREFILL_WEIGHT = None
+
+
+def retain_prefill_gdn0_weight(weight):
+    global _GDN0_PREFILL_WEIGHT
+    directory = _observer_directory()
+    if not directory or not (Path(directory) / "packet-enabled").is_file():
+        return
+    if weight.shape != (2048, 2048) or str(weight.dtype) != "torch.bfloat16":
+        raise ValueError("unexpected Block 0 rank-local output weight")
+    if _GDN0_PREFILL_WEIGHT is None:
+        _GDN0_PREFILL_WEIGHT = weight.detach()
+    elif _GDN0_PREFILL_WEIGHT.data_ptr() != weight.data_ptr():
+        raise ValueError("Block 0 projection weight changed within the panel")
+
+
+""" + anchor)
+    anchor = '            if states is not None:\n                state = states[index].cpu().contiguous().view(torch.uint8).numpy()'
+    edit(path, anchor, """            if phase == "layer0.out_projection" and end - begin == 32 and next_step in (3, 6, 12, 21):
+                if _GDN0_PREFILL_WEIGHT is None:
+                    raise ValueError("missing live Block 0 output weight")
+                live = _GDN0_PREFILL_WEIGHT.cpu().contiguous().view(torch.uint8).numpy()
+                payload = {name: value[begin:end].cpu().contiguous() for name, value in operands.items()}
+                if any(t.shape != (32, 2048) or t.dtype != torch.bfloat16 for t in payload.values()):
+                    raise ValueError("unexpected retained Block 0 prefill operand layout")
+                payload["weight_sha256"] = hashlib.sha256(live).hexdigest()
+                with open(root / f"gdn0-prefill-proj-rank-{rank}-step-{next_step:03}.pt",
+                          "xb", opener=_open_private_capture) as stream:
+                    torch.save(payload, stream)
+""" + anchor)
+    anchor = '                observe_prefill_decoder_boundary(layer, "layer0.out_projection",'
+    edit("target/linear.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import retain_prefill_gdn0_weight
+
+                retain_prefill_gdn0_weight(self.weight)
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

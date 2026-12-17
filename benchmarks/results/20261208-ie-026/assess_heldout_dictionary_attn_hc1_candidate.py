@@ -126,6 +126,62 @@ def assess_prefill_operands(root, writers, baseline, *, phase="kernel"):
     return result
 
 
+def certify_gdn0_prefill(root, projections, checkpoint, plan):
+    from io import BytesIO
+
+    import numpy as np
+    import torch
+
+    from assess_grouped_hc_down_exact import private_bytes
+    from assess_heldout_dictionary_hc import write_private
+    from assess_heldout_qsa7 import certified_tiles
+    from assess_verifier_successor_qsa3_reference import out_weight
+    from replay_qsa3_qkv import digest
+
+    if plan is not None:
+        plan.mkdir(mode=0o700)
+    report = {}
+    observer = root / "panel-1/observer"
+    for rank, placements in projections.items():
+        weight = out_weight(checkpoint, int(rank), layer=0, projection="linear_attn.out_proj")
+        weight_hash = digest(weight)
+        certified = None
+        records = []
+        for placement in placements:
+            step = placement["next_step"]
+            name = f"gdn0-prefill-proj-rank-{rank}-step-{step:03}.pt"
+            frame = torch.load(BytesIO(private_bytes(observer / name, 320 * 1024)),
+                               map_location="cpu", weights_only=True)
+            fingerprints = placement["fingerprints"]
+            if (frame.keys() != {"normalized", "local", "weight_sha256"}
+                    or frame["weight_sha256"] != weight_hash
+                    or any(frame[field].shape != (32, 2048) or frame[field].dtype != torch.bfloat16
+                           or digest(frame[field]) != fingerprints[field] for field in ("normalized", "local"))):
+                raise ValueError("Block 0 prefill capture failed checkpoint or operand authentication")
+            stock = frame["local"].view(torch.uint16).numpy()
+            if certified is None:
+                input_hash = fingerprints["normalized"]
+                solo = stock
+                tiles = list(certified_tiles(frame["normalized"].view(torch.uint16).numpy(),
+                                             weight.view(torch.uint16).numpy()))
+                certified = np.concatenate([part for _, part, _ in tiles])
+                exact_hash = digest(torch.from_numpy(certified.copy()).view(torch.bfloat16))
+                fallbacks = sum(count for _, _, count in tiles)
+            if input_hash != fingerprints["normalized"]:
+                raise ValueError("prefill projection no longer has matched normalized inputs")
+            records.append(dict(step=step, slot=placement["slot"], rows=placement["query_rows"],
+                                stock_sha256=fingerprints["local"],
+                                stock_vs_solo=np.count_nonzero(stock != solo, axis=1).tolist(),
+                                stock_vs_exact=np.count_nonzero(stock != certified, axis=1).tolist()))
+        report[rank] = dict(weight_sha256=weight_hash, input_sha256=input_hash, exact_sha256=exact_hash,
+                            certified_words=certified.size, integer_fallbacks=fallbacks, placements=records)
+        if plan is not None:
+            write_private(plan / f"rank-{rank}.raw", certified.tobytes())
+    if plan is not None:
+        write_private(plan / "prefill-gdn0-reference.json", json.dumps(report, sort_keys=True).encode())
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -139,7 +195,13 @@ if __name__ == "__main__":
     parser.add_argument("--prefill-frontier-baseline", type=Path)
     parser.add_argument("--gdn0-prefill-operands", type=Path)
     parser.add_argument("--gdn0-prefill-output", type=Path)
+    parser.add_argument("--gdn0-checkpoint", type=Path)
+    parser.add_argument("--gdn0-reference-plan", type=Path)
     args = parser.parse_args()
+    if args.gdn0_reference_plan and not args.gdn0_checkpoint:
+        parser.error("staging a reference requires the pinned checkpoint")
+    if args.gdn0_checkpoint and not args.gdn0_prefill_output:
+        parser.error("Block 0 certification requires the frozen rank-local output trace")
     if args.gdn0_prefill_output and not args.gdn0_prefill_operands:
         parser.error("Block 0 output grading requires the frozen Block 0 operand trace")
     if args.gdn0_prefill_operands and not args.prefill_frontier_baseline:
@@ -199,4 +261,11 @@ if __name__ == "__main__":
         for phase in ("layer0.attention_input", "layer0.attention_result"):
             if json.loads(json.dumps(ordered[phase])) != reference[phase]:
                 raise ValueError(f"output observer changed frozen {phase}")
+    if args.gdn0_checkpoint:
+        output_phase = report["prefill_frontier"]["layer0.out_projection"]
+        expected = read(args.gdn0_prefill_output)["prefill_frontier"]["layer0.out_projection"]
+        if json.loads(json.dumps(output_phase)) != expected:
+            raise ValueError("operand capture changed the frozen rank-local projection")
+        report["prefill_gdn0_certificate"] = certify_gdn0_prefill(
+            args.root, output_phase, args.gdn0_checkpoint, args.gdn0_reference_plan)
     print(json.dumps(report, indent=2))
