@@ -1,0 +1,502 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 16,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 16,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 16,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 16,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": null,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "applications": {
+    "0": [
+      {
+        "rank": 0,
+        "step": 0,
+        "reference_step": 0,
+        "slot": 0,
+        "positions": [
+          44,
+          45
+        ],
+        "canonical_sha256": "1e4e52ca307ab71ed2ae6f7f2da047e63e69eabfd22dc158d1519ab1b2844a61",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 0,
+        "step": 6,
+        "reference_step": 6,
+        "slot": 0,
+        "positions": [
+          44,
+          45
+        ],
+        "canonical_sha256": "1e4e52ca307ab71ed2ae6f7f2da047e63e69eabfd22dc158d1519ab1b2844a61",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 0,
+        "step": 10,
+        "reference_step": 12,
+        "slot": 1,
+        "positions": [
+          44,
+          45
+        ],
+        "canonical_sha256": "1e4e52ca307ab71ed2ae6f7f2da047e63e69eabfd22dc158d1519ab1b2844a61",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 0,
+        "step": 14,
+        "reference_step": 18,
+        "slot": 0,
+        "positions": [
+          44,
+          45
+        ],
+        "canonical_sha256": "1e4e52ca307ab71ed2ae6f7f2da047e63e69eabfd22dc158d1519ab1b2844a61",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      }
+    ],
+    "1": [
+      {
+        "rank": 1,
+        "step": 0,
+        "reference_step": 0,
+        "slot": 0,
+        "positions": [
+          44
+        ],
+        "canonical_sha256": "c2551ecfd33a71ffdc2afd08b2c366e87a1dd430118a130bff96f287be4b0b3c",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "reference_step": 6,
+        "slot": 0,
+        "positions": [
+          44
+        ],
+        "canonical_sha256": "c2551ecfd33a71ffdc2afd08b2c366e87a1dd430118a130bff96f287be4b0b3c",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 1,
+        "step": 10,
+        "reference_step": 12,
+        "slot": 1,
+        "positions": [
+          44
+        ],
+        "canonical_sha256": "c2551ecfd33a71ffdc2afd08b2c366e87a1dd430118a130bff96f287be4b0b3c",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      },
+      {
+        "rank": 1,
+        "step": 14,
+        "reference_step": 18,
+        "slot": 0,
+        "positions": [
+          44
+        ],
+        "canonical_sha256": "c2551ecfd33a71ffdc2afd08b2c366e87a1dd430118a130bff96f287be4b0b3c",
+        "peers_exact": true,
+        "native_conv_consumed_certified_qkv": true
+      }
+    ]
+  },
+  "block16_lineage": {
+    "0": [
+      {
+        "writer_step": 0,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 6,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 10,
+        "owner_slot": 1,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 14,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "writer_step": 0,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 6,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 10,
+        "owner_slot": 1,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      },
+      {
+        "writer_step": 14,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        }
+      }
+    ]
+  }
+}

@@ -2718,3 +2718,18 @@ effect removed. Re-certify against this run before substituting
 Block 16 rows because the earlier plan was tied to different
 position-44 inputs. Restoration, stream smoke, and independent
 lease release verification passed.
+
+The joint writer run (`ie026-a12-block16-writer-qkvz.DPGumfu1`)
+kept the Block 15 correction and applied newly certified Block 16
+QKVZ at positions 44–45 on rank 0 and 44 on rank 1. The native
+convolution consumed the certified packed QKV in all eight
+rank/placement cells. The producer tap runs before substitution,
+so the post-intervention check compared the sealed payload
+directly with the actual convolution operand. Both the reader's
+consumed convolution window and recurrent state now match solo
+in all four placements on both ranks. With matched state and
+reader projection inputs, stock reader QKVZ still differs at
+position 49 on rank 0 and at 46, 47, and 49 on rank 1. Reduced
+output differs at 47–48 and raw logits still differ in both mixed
+arms. This isolates the reader projection from state carryover.
+The endpoint restoration and independently reacquired lease passed.
