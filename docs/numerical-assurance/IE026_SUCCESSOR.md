@@ -2474,3 +2474,13 @@ operands. The difference reaches its shared down output and
 the MLP result. Rank one's local shared branch is exact.
 The next bounded capture isolates those gate/up operands for
 independent checkpoint replay.
+
+The [shared-expert writer certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block9-writer-shared-certificate.json)
+authenticates the checkpoint weight, writer packet and passive
+boundaries on both ranks. At rank-zero position 45 both mixed
+placements match the independent BF16 reference, whereas the
+two solo repeats differ by one word. The remaining measured
+rows and rank-one branch match the reference. The guarded
+causal bracket applies that one rank-zero row in solo and
+mixed runs, preserving the prior attention correction and
+testing whether the MLP exit and downstream native state agree.
