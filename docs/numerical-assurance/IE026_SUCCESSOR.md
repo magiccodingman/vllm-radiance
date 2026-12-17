@@ -4416,3 +4416,14 @@ samples do not establish a fresh output-projection defect. The next
 trace observes the incoming residual, carried block, and injection at
 entry and immediately before attention HyperConnection. The earlier
 endpoint passed health and streaming checks and the lease was released.
+
+The [Block 5 entry replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn5-entry.json)
+preserved the same census and projection receipts. In both mixed
+placements and on both ranks, the residual already differed at
+Block 5 entry while the carried MLP block and carried injection
+matched. The same split persisted immediately before attention
+HyperConnection. The decoder census tracks the MLP block output,
+so its matching Block 4 entry did not cover the residual returned
+beside it. The narrow next check is the outgoing Block 4 residual
+and its attention-to-MLP HyperConnection operands. Endpoint health,
+stream completion, and lease release were verified.
