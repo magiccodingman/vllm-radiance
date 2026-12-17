@@ -7502,7 +7502,7 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-apply":
 
             kv = apply_dictionary_ple(embeddings, self.kv_proj.weight, kv)
             observe_target_layer("ple1.effective_kv", kv)""")
-elif sys.argv[3:] == ["--dictionary-ple-capture"]:
+elif sys.argv[3:] in (["--dictionary-ple-capture"], ["--coalescing-ple-capture"]):
     path = "gate/radiance_grouped_observer.py"
     anchor = "def observe_target_verifier("
     edit(path, anchor, """_DICTIONARY_PLE_FRAMES = {}
@@ -7543,6 +7543,9 @@ def capture_dictionary_ple(inputs, weight, output):
         _drain_successor_projection_frames(
             root, "heldout-ple1", _DICTIONARY_PLE_FRAMES, {"kv-001", "kv-007", "kv-011", "kv-015"},
         )""")
+    if sys.argv[3] == "--coalescing-ple-capture":
+        edit(path, '{"kv-001", "kv-007", "kv-011", "kv-015"}',
+             '{"kv-003", "kv-006", "kv-012", "kv-021"}')
     anchor = '            observe_target_layer("ple1.packed_kv", kv)'
     edit("target/ple_layer.py", anchor, anchor + """
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_ple

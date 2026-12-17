@@ -4067,3 +4067,15 @@ solo stays exact. This reproduces the earlier dictionary PLE signature.
 Checkpoint-backed operand replay is still required on the independent
 coalescing rows. The original endpoint passed streaming smoke and the
 research lease was released.
+
+The [independent packed PLE replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-ple.json)
+authenticated identical input rows and the same checkpoint K/V weights
+across all four placements. The CPU reference certified 40,960 BF16
+words per rank. Each mixed placement differed from solo at seven key
+words and five value words, identically on both ranks. Solo differs
+from the reference at five key words, while mixed differs at five key
+and five value words. The repeated solo was exact against the original
+solo. This establishes placement-dependent arithmetic on identical
+operands and qualifies the reference values for a causal substitution
+on this witness. The run reproduced the prior Block 1 trace, restored
+the original streaming endpoint, and released the lease.

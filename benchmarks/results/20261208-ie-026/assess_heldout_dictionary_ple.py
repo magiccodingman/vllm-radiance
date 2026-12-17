@@ -7,17 +7,24 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_heldout_dictionary_block1 import assess as assess_frontier
-from assess_heldout_dictionary_gdn import PLACEMENTS
-from assess_heldout_dictionary_hc import write_private
+from assess_heldout_dictionary_block1 import assess as assess_frontier, trace_block_one
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS, PLACEMENTS
+from assess_heldout_dictionary_gdn_candidate import assess as assess_gdn
 from assess_heldout_qsa7 import capture, certified_tiles
 from assess_ple_kv_reference import checkpoint_weight
 from assess_successor_stock_holdout import read
 from replay_qsa3_qkv import digest
 
 
-def assess(root, stock, gdn, hc, predecessor, frontier, checkpoint, plan=None):
-    current = assess_frontier(root, stock, gdn, hc, predecessor)
+def assess(root, stock, gdn, hc, predecessor, frontier, checkpoint, plan=None, *, coalescing=False):
+    placements = COALESCING_PLACEMENTS if coalescing else PLACEMENTS
+    if coalescing:
+        current = assess_gdn(root, stock, gdn, placements=placements, coalescing=True)
+        if json.loads(json.dumps(current["ranks"])) != read(predecessor)["ranks"]:
+            raise ValueError("PLE operand capture changed the sealed GDN causal result")
+        current = trace_block_one(root, current, placements=placements, first_position=32)
+    else:
+        current = assess_frontier(root, stock, gdn, hc, predecessor)
     frozen = read(frontier)
     if json.loads(json.dumps(current["block_one"])) != frozen["block_one"]:
         raise ValueError("PLE operand capture changed the established frontier")
@@ -28,10 +35,12 @@ def assess(root, stock, gdn, hc, predecessor, frontier, checkpoint, plan=None):
     results = {}
     manifests = {}
     if plan is not None:
+        from assess_heldout_dictionary_hc import write_private
+
         plan.mkdir(mode=0o700)
     for rank in (0, 1):
         frames = [capture(observer, rank, *layout, weight_sha, family="ple1", kind="kv")
-                  for layout in PLACEMENTS]
+                  for layout in placements]
         identity, solo = frames[0]
         input_sha = digest(solo["input"])
         if any(opening != identity or digest(frame["input"]) != input_sha for opening, frame in frames):
@@ -41,7 +50,7 @@ def assess(root, stock, gdn, hc, predecessor, frontier, checkpoint, plan=None):
         exact_sha = digest(torch.from_numpy(exact.copy()).view(torch.bfloat16))
         solo_words = solo["stock"].view(torch.uint16).numpy()
         cases = []
-        for (step, slot, rows), (_, frame) in zip(PLACEMENTS, frames, strict=True):
+        for (step, slot, rows), (_, frame) in zip(placements, frames, strict=True):
             actual = frame["stock"].view(torch.uint16).numpy()
             cases.append(dict(step=step, slot=slot, rows=rows, stock_sha256=digest(frame["stock"]),
                               stock_vs_solo=counts(actual, solo_words), stock_vs_exact=counts(actual, exact)))
@@ -70,7 +79,11 @@ if __name__ == "__main__":
     for name in ("root", "stock", "gdn", "hc", "predecessor", "frontier", "checkpoint"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing GDN causal predecessor; pass - for hc")
     args = parser.parse_args()
+    if args.coalescing and args.hc != Path("-"):
+        parser.error("the coalescing replay uses the two-rank GDN intervention only")
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.predecessor,
-                            args.frontier, args.checkpoint, args.plan), indent=2))
+                            args.frontier, args.checkpoint, args.plan, coalescing=args.coalescing), indent=2))
