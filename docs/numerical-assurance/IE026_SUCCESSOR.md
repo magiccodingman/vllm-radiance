@@ -4652,3 +4652,13 @@ The independent reference certified 65,536 output words per rank. The
 next panel applies the sealed QSA certificate and traces GDN Block 12,
 retaining the existing paired controls. Original endpoint health,
 streaming, and lease release were verified before launch.
+
+The [QSA Block 11 correction and GDN Block 12 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa11-apply.json)
+passed 96 guarded projection checks. The QSA output and decoder census
+match through Block 11. Block 12 receives equal attention and normalized
+projection inputs. Its stock rank-local output differs by 25 and 23
+words on ranks 0 and 1 in both mixed placements. The checkpoint reference
+certified all 65,536 outputs per rank. The next panel applies this
+certificate and captures Blocks 13 and 14 under the same guard.
+Original endpoint health, streaming, and lease release were verified
+before launch.
