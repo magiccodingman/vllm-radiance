@@ -12,6 +12,7 @@ import torch
 from assess_grouped_hc_down_exact import private_bytes
 from assess_heldout_blocks9_to12 import assess
 from assess_heldout_dictionary_ple_candidate import assessed_placements
+from assess_verifier_successor_qsa3_reference import out_weight
 from assess_successor_stock_holdout import read
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qkvz_family import checkpoint_weight, sha
@@ -53,8 +54,12 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
     for rank in (0, 1):
         sites = {}
         for layer, family, kind, width, input_site, stock_site, tail_site in descriptors:
-            weight = (checkpoint_weight(checkpoint, rank, layer) if kind == "qkvz"
-                      else checkpoint_qkv(checkpoint, rank, layer=layer))
+            if kind == "qkvz":
+                weight = checkpoint_weight(checkpoint, rank, layer)
+            elif kind == "out":
+                weight = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
+            else:
+                weight = checkpoint_qkv(checkpoint, rank, layer=layer)
             weight_hash = sha(weight)
             checked, baseline_input, baseline_stock = {}, None, None
             arms, packets = [], []

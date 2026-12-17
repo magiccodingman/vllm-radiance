@@ -134,6 +134,32 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-gdn9-writer-output-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    signature = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"
+    edit(path, signature, "_DICTIONARY_GDN9_WRITER_OUT = set()\n\n\n" + signature)
+    source = (new / path).read_text()
+    start = source.index(signature)
+    end = source.index("\n\ndef ", start + len(signature))
+    capture = source[start:end]
+    updated = capture.replace('"writer-gdn8", "writer-gdn9")\n    if writer:',
+                              '"writer-gdn8", "writer-gdn9", "writer-gdn9-out")\n    if writer:')
+    updated = updated.replace('    if writer:\n        key = family, step', """    if writer:
+        writer_frames = _DICTIONARY_GDN9_WRITER_OUT if family == "writer-gdn9-out" else _WRITER_PROJECTION_FRAMES
+        writer_limit = 4 if family == "writer-gdn9-out" else 20
+        key = family, step""").replace(
+        'key in _WRITER_PROJECTION_FRAMES or len(_WRITER_PROJECTION_FRAMES) >= 20',
+        'key in writer_frames or len(writer_frames) >= writer_limit').replace(
+        'for entry in _WRITER_PROJECTION_FRAMES', 'for entry in writer_frames').replace(
+        '_WRITER_PROJECTION_FRAMES.add((family, step))', 'writer_frames.add((family, step))')
+    if any(marker not in updated for marker in (
+            '"writer-gdn9-out")\n    if writer:', 'key in writer_frames', 'writer_frames.add')):
+        raise ValueError("missing writer output capture anchors")
+    edit(path, capture, updated)
+    anchor = '                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn9")'
+    edit("target/linear.py", anchor, anchor + """
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel,
+                                        family="writer-gdn9-out")""")
 elif sys.argv[3:] == ["--dictionary-block-ten-writer-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '_WRITER_FRONTIER_SITES = {'
