@@ -638,7 +638,14 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                     hidden_states, projected_states_qkvz, family="writer-gdn16")""")
         if len(sys.argv) == 7:
             path = "gate/radiance_grouped_observer.py"
+            edit(path, '"successor.layer16.", "gdn16."))):',
+                 '"successor.layer16.", "gdn16.", "layer16.", "mlp16.", "mlp_hc16."))):')
             edit(path, '(14, "qkvz")):', '(14, "qkvz"), (16, "qkvz")):')
+            path = "target/hyperconnection.py"
+            edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14) for branch in',
+                 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 16) for branch in')
+            edit(path, 'if layer not in (8, 9, 12) or branch == "mlp"',
+                 'if layer not in (8, 9, 12, 16) or branch == "mlp"')
             path = "target/qwen_gdn_linear_attn.py"
             anchor = "                capture_gdn_operands(16, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)"
             edit(path, anchor, anchor + """

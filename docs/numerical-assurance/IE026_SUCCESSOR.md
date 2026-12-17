@@ -2749,3 +2749,16 @@ The first unequal block exit remains Block 16, now only at position
 The next discriminator is the first unequal post-attention boundary
 at position 49. The experimental endpoint and stream passed restoration
 and the lease was independently reacquired and released.
+
+The passive follow-up (`ie026-a12-block16-post-attention.DGf0Pk7a`)
+preserved the causal run's raw logits, accepted wire, observer-off
+controls, reduced attention and Block 16 exit. The incoming
+residual at the MLP HyperConnection differs at position 49 in both
+mixed placements on both ranks, before its normalization and packed
+down projection. Its block input and injection match solo. The
+captured Block 16 carried block and injection also match. The
+router, experts, shared projection and MLP output differences are
+downstream of an already unequal operand. Localize the production
+of that residual before testing another projection substitution.
+The experimental endpoint and stream were restored and the lease
+was independently reacquired and released.

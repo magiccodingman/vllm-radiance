@@ -1,0 +1,620 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": true,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "changed_positions": {
+    "0": {
+      "mlp_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.down_packed": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.norm": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.residual_out": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.silu": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.up": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.experts_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.experts_output": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.routed_before_combine": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.router_logits": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_down": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_down_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_gate": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp16.shared_gate_up": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_output": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "layer16.attention_result": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer16.mlp_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "layer16.mlp_result": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ]
+    },
+    "1": {
+      "mlp_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.down_packed": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.norm": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.residual_out": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.silu": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp_hc16.up": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.experts_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.experts_output": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.routed_before_combine": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.router_logits": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_down": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_down_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_gate": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp16.shared_gate_up": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "mlp16.shared_output": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "layer16.attention_result": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer16.mlp_input": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ],
+      "layer16.mlp_result": [
+        [],
+        [
+          49
+        ],
+        [
+          49
+        ],
+        []
+      ]
+    }
+  }
+}
