@@ -2044,6 +2044,42 @@ elif sys.argv[3:] in (["--dictionary-block-two-frontier"], ["--coalescing-block-
             updated = updated.replace(anchor, anchor + '\n            if block2_site:\n'
                                       '                observe_target_layer(block2_site + "down_packed", down_and_injection)', 1)
     edit(path, combine, updated)
+elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def capture_dictionary_ple(")
+    end = source.index("\n\ndef ", start)
+    capture = source[start:end].replace("capture_dictionary_ple", "capture_coalescing_gdn2_qkvz"
+              ).replace("_DICTIONARY_PLE_FRAMES", "_COALESCING_GDN2_FRAMES"
+              ).replace("10240", "6144").replace('f"kv-{step:03}"', 'f"qkvz-{step:03}"'
+              ).replace("C# PLE K/V", "Block 2 packed QKVZ")
+    capture = capture.replace("    source, stock =", '    observe_target_layer("gdn.qkvz_input", inputs)\n'
+                              '    observe_target_layer("gdn.qkvz_stock", output)\n'
+                              '    source, stock =')
+    anchor = "def observe_target_verifier("
+    edit(path, anchor, "_COALESCING_GDN2_FRAMES = {}\n\n\n" + capture + "\n\n\n" + anchor)
+    anchor = "    _drain_gdn_entries(root)"
+    edit(path, anchor, anchor + """
+    if (root / "target-gdn-two").is_file():
+        _drain_successor_projection_frames(
+            root, "heldout-gdn2", _COALESCING_GDN2_FRAMES, {"qkvz-003", "qkvz-006", "qkvz-012", "qkvz-021"},
+        )""")
+    prior_marker = new / "observer/panel-1/target-gdn1-followup"
+    marker = prior_marker.with_name("target-gdn-two")
+    prior_marker.rename(marker)
+    records[records.index(prior_marker)] = marker
+    edit("gate/run_resident_panels.py", '"target-gdn1-followup"', '"target-gdn-two"')
+    for ba, inputs, output, indent in (
+        ("projected_states_ba", "hidden_states", "projected_states_qkvz", " " * 12),
+        ("ba", "qkvz_in", "mixed_qkvz", " " * 8),
+    ):
+        tap = f'{indent}    observe_target_layer("gdn0.ba_raw", {ba})'
+        edit("target/qwen_gdn_linear_attn.py", tap, tap + f"""
+{indent}if self.prefix.endswith(".layers.2.linear_attn"):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_coalescing_gdn2_qkvz
+
+{indent}    capture_coalescing_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
+""")
 elif sys.argv[3:] == ["--dictionary-block-two-qkvz"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "_DICTIONARY_MLP1_FRAMES = {}"

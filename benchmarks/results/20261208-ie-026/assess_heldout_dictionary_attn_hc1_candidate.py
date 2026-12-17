@@ -182,7 +182,7 @@ def certify_gdn0_prefill(root, projections, checkpoint, plan):
     return report
 
 
-def assess_gdn0_prefill_causal(root, stock, certificate, predecessor):
+def assess_gdn0_prefill_causal(root, stock, certificate, predecessor, *, state_layer=1):
     from assess_heldout_dictionary_gdn import inspect_case
 
     stream = read(root / "restored-stream.json")
@@ -210,7 +210,7 @@ def assess_gdn0_prefill_causal(root, stock, certificate, predecessor):
                             peers_exact=True, effective_sha256=arm["exact_sha256"])
             if applied != expected:
                 raise ValueError("effective prefill projection differs from the certificate")
-            frame = inspect_case(observer, rank, step, slot, rows, state_layer=1)
+            frame = inspect_case(observer, rank, step, slot, rows, state_layer=state_layer)
             control = inspect_case(previous, rank, step, slot, rows, state_layer=1)
             if frame["opening"] != control["opening"] or frame["state"] is None:
                 raise ValueError("causal prefill altered the matched verifier history")
@@ -220,10 +220,11 @@ def assess_gdn0_prefill_causal(root, stock, certificate, predecessor):
                 solo = frame, logit, exits
             prior_frame, prior_logit, prior_exits = solo
             state = frame["state"]
+            prior_state = control["state"] if state_layer != 1 else state
             prefill = {}
             for phase in ("layer0.attention_result", "projection", "kernel"):
                 physical_slot = (placement["slot"] if phase.startswith("layer0.")
-                                 else state["indices"][state["accepted_tokens"] - 1])
+                                 else prior_state["indices"][prior_state["accepted_tokens"] - 1])
                 record, = [capture for capture in captures
                            if capture["next_step"] == step and capture["query_rows"] == 32
                            and capture["slot"] == physical_slot and capture.get("phase", "kernel") == phase]
@@ -246,6 +247,55 @@ def assess_gdn0_prefill_causal(root, stock, certificate, predecessor):
     return dict(ranks=cases, observer_off_exact=True, restored_stream=stream)
 
 
+def certify_coalescing_block2(root, checkpoint):
+    import numpy as np
+    import torch
+
+    from assess_heldout_dictionary_gdn import inspect_case
+    from assess_heldout_qsa7 import capture, certified_tiles
+    from replay_qkvz_family import checkpoint_weight
+    from replay_qsa3_qkv import digest
+
+    observer = root / "panel-1/observer"
+    result = {}
+    for rank in (0, 1):
+        weight = checkpoint_weight(checkpoint, rank, layer=2)
+        weight_hash = digest(weight)
+        frames = []
+        for layout in COALESCING_PLACEMENTS:
+            step, slot, _ = layout
+            witness, frame = capture(observer, rank, *layout, weight_hash, family="gdn2", kind="qkvz")
+            state = inspect_case(observer, rank, *layout, state_layer=2)["state"]
+            if state is None:
+                raise ValueError("Block 2 native state read was not captured")
+            for site, tensor in (("gdn.qkv", frame["stock"][:, :4096]), ("gdn.z", frame["stock"][:, 4096:])):
+                if [digest(row) for row in tensor] != fingerprint(observer, rank, step, slot, site):
+                    raise ValueError("packed projection does not reproduce the consumed QKV or Z")
+            frames.append((witness, frame, state))
+        identity, solo, solo_state = frames[0]
+        if any(witness != identity or not torch.equal(frame["input"], solo["input"])
+               for witness, frame, _ in frames):
+            raise ValueError("Block 2 capture lost matched projection inputs")
+        tiles = list(certified_tiles(solo["input"].view(torch.uint16).numpy(), weight.view(torch.uint16).numpy()))
+        exact = np.concatenate([part for _, part, _ in tiles])
+        cases = []
+        for (step, slot, rows), (_, frame, state) in zip(COALESCING_PLACEMENTS, frames, strict=True):
+            stock = frame["stock"].view(torch.uint16).numpy()
+            before = solo["stock"].view(torch.uint16).numpy()
+            counts = {}
+            for part, columns in (("qkv", slice(0, 4096)), ("z", slice(4096, 6144))):
+                counts[part] = dict(stock_vs_solo=np.count_nonzero(stock[:, columns] != before[:, columns], axis=1).tolist(),
+                                    stock_vs_exact=np.count_nonzero(stock[:, columns] != exact[:, columns], axis=1).tolist())
+            cases.append(dict(step=step, slot=slot, rows=rows, comparisons=counts, state=state,
+                              changed_state_fields=[key for key in (
+                                  "accepted_tokens", "history_window", "convolution_sha256", "recurrent_sha256")
+                                  if state[key] != solo_state[key]]))
+        result[rank] = dict(weight_sha256=weight_hash, input_sha256=digest(solo["input"]),
+                            exact_sha256=digest(torch.from_numpy(exact.copy()).view(torch.bfloat16)),
+                            certified_words=exact.size, cases=cases)
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -263,21 +313,40 @@ if __name__ == "__main__":
     parser.add_argument("--gdn0-reference-plan", type=Path)
     parser.add_argument("--gdn0-causal-certificate", type=Path)
     parser.add_argument("--block2-baseline", type=Path)
+    parser.add_argument("--block2-checkpoint", type=Path)
+    parser.add_argument("--block2-frontier-baseline", type=Path)
     args = parser.parse_args()
+    if bool(args.block2_checkpoint) != bool(args.block2_frontier_baseline) or (
+            args.block2_checkpoint and not args.block2_baseline):
+        parser.error("Block 2 certification requires the checkpoint and both frozen controls")
     if args.block2_baseline and not args.gdn0_causal_certificate:
         parser.error("the Block 2 observer requires the frozen prefill causal certificate")
     if args.gdn0_causal_certificate:
         if not args.coalescing:
             parser.error("prefill causal grading requires the coalescing witness")
         report = assess_gdn0_prefill_causal(
-            args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor)
+            args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor,
+            state_layer=2 if args.block2_checkpoint else 1)
         if args.block2_baseline:
             from assess_heldout_dictionary_block2 import trace_block_two
 
             baseline = read(args.block2_baseline)
-            if json.loads(json.dumps(report)) != baseline:
+            actual = json.loads(json.dumps(report))
+            if args.block2_checkpoint:
+                fields = ("recurrent_sha256", "recurrent_state_exact", "convolution_state_exact")
+                for key, rows in actual["ranks"].items():
+                    for row, old in zip(rows, baseline["ranks"][key], strict=True):
+                        for field in fields:
+                            row[field] = old[field]
+            if actual != baseline:
                 raise ValueError("Block 2 observer changed the frozen causal verifier receipt")
             report["block_two"] = trace_block_two(args.root, COALESCING_PLACEMENTS, first_position=32)
+        if args.block2_checkpoint:
+            frozen = read(args.block2_frontier_baseline)["block_two"]
+            actual = json.loads(json.dumps(report["block_two"]))
+            if actual != frozen:
+                raise ValueError("packed projection and state capture changed the frozen Block 2 frontier")
+            report["block2_certificate"] = certify_coalescing_block2(args.root, args.block2_checkpoint)
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:

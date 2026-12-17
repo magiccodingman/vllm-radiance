@@ -1,0 +1,447 @@
+{
+  "prior_frontier_exact": true,
+  "certificate": {
+    "0": {
+      "weight_sha256": "e0838b10900d048e3efd9f1e4ca4dc1297292ecc8b3076fc02115cfdf674792a",
+      "input_sha256": "00477ccf8389363e9705c904971cebc0da9affcaa472283189f362f4da5d09b4",
+      "exact_sha256": "bf8d9cdf4ce911bd5fd8c90fa544e5d894bcfd96ec67581f91fa35a01dd6284c",
+      "certified_words": 24576,
+      "cases": [
+        {
+          "step": 3,
+          "slot": 0,
+          "rows": 4,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "95d7ff7d5dc30c67ad13364c5f709402ce658bebc9cb95a6515f66bdc5a1df5c",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              30,
+              29,
+              28,
+              27
+            ],
+            "recurrent_sha256": "ae45e606113d83336dd0aaf6a545ed39f9c280943d24a54a2010253b95829bcd"
+          },
+          "changed_state_fields": []
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                2
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              11,
+              10,
+              9,
+              8
+            ],
+            "recurrent_sha256": "6beec2f7fcadbf693a7cced3a2195c55df0b92eb8777a2a3817b026142dc6321"
+          },
+          "changed_state_fields": [
+            "convolution_sha256",
+            "recurrent_sha256"
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "rows": 8,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                2
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              30,
+              29,
+              28,
+              27
+            ],
+            "recurrent_sha256": "6beec2f7fcadbf693a7cced3a2195c55df0b92eb8777a2a3817b026142dc6321"
+          },
+          "changed_state_fields": [
+            "convolution_sha256",
+            "recurrent_sha256"
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "rows": 4,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "95d7ff7d5dc30c67ad13364c5f709402ce658bebc9cb95a6515f66bdc5a1df5c",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "recurrent_sha256": "ae45e606113d83336dd0aaf6a545ed39f9c280943d24a54a2010253b95829bcd"
+          },
+          "changed_state_fields": []
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "727a079c0040fe13fab6f1ad6a453b2a1fcb8d32e1e84ebdaab7099d31e1e8f4",
+      "input_sha256": "00477ccf8389363e9705c904971cebc0da9affcaa472283189f362f4da5d09b4",
+      "exact_sha256": "96e3dd599e7f4b23187d5ee259d921466913c3704764768222ebe962990b8ec7",
+      "certified_words": 24576,
+      "cases": [
+        {
+          "step": 3,
+          "slot": 0,
+          "rows": 4,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                1,
+                0,
+                2,
+                3
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "a4d2f9857082184dc75389bff860f6db57ef980a7e1925df0b56b21f9ce85abf",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              30,
+              29,
+              28,
+              27
+            ],
+            "recurrent_sha256": "37ea48f2030818f816509a336ee448ab51ecde1367f99cea3097dc36c1832273"
+          },
+          "changed_state_fields": []
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              11,
+              10,
+              9,
+              8
+            ],
+            "recurrent_sha256": "5c605cd35d157b198d9a6f1ddac57c0718449992782b8374b0b40351a50cf822"
+          },
+          "changed_state_fields": [
+            "convolution_sha256",
+            "recurrent_sha256"
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "rows": 8,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              30,
+              29,
+              28,
+              27
+            ],
+            "recurrent_sha256": "5c605cd35d157b198d9a6f1ddac57c0718449992782b8374b0b40351a50cf822"
+          },
+          "changed_state_fields": [
+            "convolution_sha256",
+            "recurrent_sha256"
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "rows": 4,
+          "comparisons": {
+            "qkv": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                1,
+                0,
+                2,
+                3
+              ]
+            },
+            "z": {
+              "stock_vs_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_vs_exact": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "state": {
+            "accepted_tokens": 1,
+            "convolution_sha256": "a4d2f9857082184dc75389bff860f6db57ef980a7e1925df0b56b21f9ce85abf",
+            "history_window": [
+              0,
+              3
+            ],
+            "indices": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "recurrent_sha256": "37ea48f2030818f816509a336ee448ab51ecde1367f99cea3097dc36c1832273"
+          },
+          "changed_state_fields": []
+        }
+      ]
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

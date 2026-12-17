@@ -4221,3 +4221,14 @@ positions where the current QKV rows match. This warrants checking
 carried convolution state independently of the current packed projection.
 The repeat solo, observer-off, and accepted-wire controls pass. The
 original endpoint passed streaming smoke and the lease was released.
+
+The [Block 2 projection and native-state receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2-qkvz-state.json)
+reproduced the frozen frontier and certified 24,576 packed BF16 words
+per rank on matched inputs and checkpoint weights. In each mixed
+placement, rank 0 QKV differs by two words and Z by one. Rank 1 QKV
+differs by four words and Z matches. The native entry convolution
+history and recurrent state already differ on both ranks, while the
+accepted offset and history span match. The second solo matches both
+arithmetic and native state controls. The measured packed arithmetic
+and carried input differences therefore require separate causal arms.
+The original endpoint passed streaming smoke and the lease was released.
