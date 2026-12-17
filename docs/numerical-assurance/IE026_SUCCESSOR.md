@@ -4549,3 +4549,14 @@ started with a different incoming residual, so the refreshed Block 5
 trace uses the now-matched entry and preserves all five sealed
 projections. The original endpoint passed health and streaming checks
 and the lease was reacquired.
+
+The [matched-entry Block 5 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-block5-certificate.json)
+reproduced all 40 upstream receipts, the full census, and observer-off
+controls. Entry carry, attention HyperConnection operands, attention
+input, GDN recurrence, and normalized projection input matched in both
+mixed placements. The rank-local stock projection was the first
+unequal boundary, by 12 BF16 words on rank 0 and 18 on rank 1. Both
+checkpoint shards and all 65,536 output words per rank were independently
+certified. The sealed follow-up extends the same projection route to
+Block 5 with unchanged equality and peer guards. Endpoint restoration
+and lease release were verified before the next run.

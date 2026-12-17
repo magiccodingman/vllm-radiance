@@ -2674,34 +2674,45 @@ elif sys.argv[3:] == ["--coalescing-prefill-combined-block5-frontier"]:
          "                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference")
     anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer5.out_projection",'
     edit(path, anchor, "                retain_prefill_projection_weight(self.weight)\n" + anchor)
-elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-block4-reapply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-reapply",
+                                           "--coalescing-prefill-combined-block5-apply"):
+    block = 5 if sys.argv[3] == "--coalescing-prefill-combined-block5-apply" else 4
     plan = Path(sys.argv[4])
-    prefix = "prefill-gdn4"
+    prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
     if len(manifest) > 16384:
-        raise ValueError("oversized refreshed Block 4 manifest")
+        raise ValueError("oversized sealed GDN prefill manifest")
     cells = json.loads(manifest)
     payloads = {f"{prefix}-reference.manifest": manifest,
                 f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
     for rank in (0, 1):
         raw = (plan / f"rank-{rank}.raw").read_bytes()
         if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
-            raise ValueError("refreshed Block 4 reference failed authentication")
+            raise ValueError("sealed GDN prefill reference failed authentication")
         payloads[f"{prefix}-rank-{rank}.raw"] = raw
     for name, content in payloads.items():
         file = new / "observer/panel-1" / name
-        if file not in records:
+        if block == 4 and file not in records:
             raise ValueError("refreshed payload would replace an untracked file")
+        if block == 5:
+            if file.exists():
+                raise ValueError("new projection certificate collides with an existing file")
+            records.append(file)
         file.write_bytes(content)
         file.chmod(0o600)
-    anchor = """                observe_prefill_decoder_boundary(layer, "frontier.layer4.out_projection",
-                                                 normalized=input_parallel, local=output_parallel)
-                retain_prefill_projection_weight(self.weight)"""
-    edit("target/linear.py", anchor, anchor + """
+    if block == 5:
+        end = '"prefill-qsa3-rank-1.raw"}:'
+        edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
+             ", ".join(map(json.dumps, payloads)) + '}:')
+    anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)"""
+    if block == 4:
+        anchor += "\n                retain_prefill_projection_weight(self.weight)"
+    edit("target/linear.py", anchor, anchor + f"""
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
 
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
-                                                              output_parallel, block=4)""")
+                                                              output_parallel, block={block})""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-block4-refresh"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.qsa3.")',
