@@ -68,7 +68,8 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-two-operands"]:
 elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-two-reader", "--dictionary-block-twenty-three-reader",
         "--dictionary-block-twenty-three-output", "--dictionary-block-twenty-six-hc",
-        "--dictionary-block-twenty-six-reader", "--dictionary-block-twenty-six-output"):
+        "--dictionary-block-twenty-six-reader", "--dictionary-block-twenty-six-output",
+        "--dictionary-block-twenty-seven-reader"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -76,6 +77,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-twenty-six-hc": (26, "hc-down", 272),
         "--dictionary-block-twenty-six-reader": (26, "qkvz", 6144),
         "--dictionary-block-twenty-six-output": (26, "out", 2048),
+        "--dictionary-block-twenty-seven-reader": (27, "qkv", 4608),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -99,7 +101,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             names.append(target.name)
     anchor = {
         "qkvz": '"block21-qkvz-rank1.seal",' if layer == 22 else '"block26-hc-down-rank1.seal",',
-        "qkv": '"block22-qkvz-rank1.seal",',
+        "qkv": '"block22-qkvz-rank1.seal",' if layer == 23 else '"block26-out-rank1.seal",',
         "out": '"block23-qkv-rank1.seal",' if layer == 23 else '"block26-qkvz-rank1.seal",',
         "hc-down": '"block23-out-rank1.seal",',
     }[kind]
@@ -140,6 +142,15 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
 
                 output_parallel = apply_dictionary_gdn5_qkvz(
                     input_parallel, self.weight, output_parallel, layer=23, kind="out")
+""" + anchor)
+    elif layer == 27:
+        edit("gate/radiance_grouped_observer.py", '(26, "out")):', '(26, "out"), (27, "qkv")):')
+        anchor = '        observe_qsa("effective-qkv", qkv)'
+        edit("target/qsa.py", anchor, """        if ".layers.27." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+            qkv = apply_dictionary_gdn5_qkvz(
+                hidden_states, self.qkv_proj.weight, qkv, layer=27, kind="qkv")
 """ + anchor)
     elif layer == 26:
         edit("gate/radiance_grouped_observer.py", '(26, "hc-down")):', '(26, "hc-down"), (26, "qkvz")):')

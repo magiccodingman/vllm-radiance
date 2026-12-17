@@ -3334,3 +3334,13 @@ output projection also differs at equal inputs on both ranks.
 The rank-0 position-49 projection input already differs, so its
 output must be regraded after the packed projection correction.
 The reduced attention result differs at 47 and 49 on both ranks.
+
+The Block 27 capture (`ie026-a12-block27-operands.AAcuOaQD`) retains
+all predecessor exits, accepted wire, observer-off files, and full
+raw logits. Each affected packed QKV row differs by one BF16 word
+under identical input: 46 and 49 on rank 0, 46 and 47 on rank 1.
+The independent checkpoint certificate sealed both packed plans in
+`block27-packed-plan.HrEKIvNb`. The output projection also has
+same-input differences at 46–48 on rank 0 and 47–49 on rank 1.
+Rank-0 position 49 differs by 383 stock words with a different
+input and must be regraded after the packed replay.
