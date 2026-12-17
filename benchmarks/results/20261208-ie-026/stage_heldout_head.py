@@ -2352,6 +2352,104 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn1-rejection-receipt"]:
             with receipt.open("x") as stream:
                 json.dump(dict(rank=packet["rank"], step=step, slot=slot, rows=rows, failures=failures), stream)
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-prefill-producer-only"]:
+    marker = new / "observer/panel-1/prefill-producer-only"
+    marker.touch()
+    records.append(marker)
+    runner = "gate/run_resident_panels.py"
+    edit(runner, '"prefill-gdn1-rank-1.raw"}:', '"prefill-gdn1-rank-1.raw", "prefill-producer-only"}:')
+    edit(runner, 'panel, "--stock-peers", "--admission-dir", root / "admission",',
+         'panel, "--prompt-end-peers" if (observer / "prefill-producer-only").is_file() else "--stock-peers",\n'
+         '                     "--admission-dir", root / "admission",')
+    anchor = '            if not (observer / f"packet-rank-{rank}-step-000.json").is_file():'
+    edit(runner, anchor, """            receipt = (f"gdn2-prefill-writer-rank-{rank}.json" if (observer / "prefill-producer-only").is_file()
+                       else f"packet-rank-{rank}-step-000.json")
+            if not (observer / receipt).is_file():""")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_prefill(batch, graph_mode):"
+    edit(path, anchor, """_PREFILL_PRODUCER_STEPS = (3, 6, 12, 21)
+_PREFILL_PRODUCER_RECORDS = []
+_PREFILL_PRODUCER_STEP = -1
+
+
+def admit_prefill_producer(batch, graph_mode):
+    global _PREFILL_PRODUCER_STEP
+    _PREFILL_PRODUCER_STEP = -1
+    directory = _observer_directory()
+    if not directory or not batch.has_prefill:
+        return
+    root = Path(directory)
+    if not ((root / "prefill-producer-only").is_file() and (root / "packet-enabled").is_file()):
+        return
+    n = len(batch.req_ids)
+    starts = [int(x) for x in batch.query_start_loc_np[:n + 1]]
+    lengths = [hi - lo for lo, hi in zip(starts, starts[1:])]
+    if 32 not in lengths:
+        if lengths != [31]:
+            raise ValueError("unexpected prefill outside the scoped producer pair")
+        return
+    ordinal = len(_PREFILL_PRODUCER_RECORDS)
+    if (ordinal >= len(_PREFILL_PRODUCER_STEPS) or graph_mode != "NONE"
+            or sorted(lengths) != ([32] if ordinal in (0, 3) else [31, 32])
+            or any(batch.num_computed_prefill_tokens_np[:n])):
+        raise ValueError("producer-only prefill geometry or chronology differs from the scoped pair")
+    slot = lengths.index(32)
+    lo, hi = starts[slot:slot + 2]
+    ids = batch.input_ids[lo:hi].tolist()
+    positions = batch.positions[lo:hi].tolist()
+    if positions != list(range(32)):
+        raise ValueError("producer-only prefill did not contain the complete focal history")
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    identity = _token_hmac(key, ids)
+    if _PREFILL_PRODUCER_RECORDS and identity != _PREFILL_PRODUCER_RECORDS[0]["input_hmac"]:
+        raise ValueError("producer-only request history changed across placements")
+    _PREFILL_PRODUCER_STEP = _PREFILL_PRODUCER_STEPS[ordinal]
+    _PREFILL_PRODUCER_RECORDS.append(dict(step=_PREFILL_PRODUCER_STEP, slot=slot, query_starts=starts,
+                                         graph_mode=graph_mode, input_hmac=identity, positions=positions))
+
+
+def observation_step():
+    return _PREFILL_PRODUCER_STEP if _PREFILL_PRODUCER_RECORDS else len(_PACKET_RECORDS)
+
+
+""" + anchor)
+    edit(path, '    global _PREFILL_COUNTER\n    root = _observer_directory()',
+         '    global _PREFILL_COUNTER\n    admit_prefill_producer(batch, graph_mode)\n    root = _observer_directory()')
+    for label in ("_GDN1_PREFILL_WRITES", "_GDN1_PREFILL_OPERANDS", "_GDN2_PREFILL_WRITES"):
+        edit(path, f"{label}.append((len(_PACKET_RECORDS),", f"{label}.append((observation_step(),")
+    edit(path, "    step, rank = len(_PACKET_RECORDS), layer.tp_rank",
+         "    step, rank = observation_step(), layer.tp_rank")
+    edit(path, '    if (arm["slot"] != slot or arm["rows"] != end - start or inputs.shape != output.shape',
+         '    if ((not (root / "prefill-producer-only").is_file() and arm["slot"] != slot)\n'
+         '            or arm["rows"] != end - start or inputs.shape != output.shape')
+    edit(path, "    rank = _PACKET_RECORDS[0][\"rank\"]\n    records = []\n    for next_step, slots, starts, states, backend, phase, operands",
+         "    rank = _prefill_capture_rank()\n    records = []\n    for next_step, slots, starts, states, backend, phase, operands")
+    edit(path, "    rank = _PACKET_RECORDS[0][\"rank\"]\n    records = []\n    for step, slot, history",
+         "    rank = _prefill_capture_rank()\n    records = []\n    for step, slot, history")
+    anchor = "def _drain_packet_capture(root):"
+    edit(path, anchor, """def _prefill_capture_rank():
+    import torch.distributed as dist
+
+    return dist.get_rank()
+
+
+""" + anchor)
+    anchor = '    global _PACKET_DRAINED\n    if not _PACKET_RECORDS:'
+    edit(path, anchor, """    global _PACKET_DRAINED
+    if (root / "prefill-producer-only").is_file():
+        if _PACKET_RECORDS or tuple(x["step"] for x in _PREFILL_PRODUCER_RECORDS) != _PREFILL_PRODUCER_STEPS:
+            raise ValueError("producer-only drain did not observe exactly four prefills")
+        _drain_gdn2_prefill_writes(root)
+        _drain_gdn1_prefill_operands(root)
+        with (root / f"prefill-producer-rank-{_prefill_capture_rank()}.json").open("x") as stream:
+            json.dump(_PREFILL_PRODUCER_RECORDS, stream)
+        _PACKET_DRAINED = True
+        return
+    if not _PACKET_RECORDS:""")
+    anchor = '    if _PACKET_ARENA is None or _PACKET_DRAINED:'
+    edit(path, anchor, """    if (root / "prefill-producer-only").is_file():
+        return
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

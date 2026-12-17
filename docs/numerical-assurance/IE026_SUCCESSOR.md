@@ -4306,3 +4306,17 @@ methodology can establish causal state effects independently of the
 new natural seed. The rejected run supplies no mixed or raw-logit
 parity claim. The original endpoint passed streaming smoke and
 the lease was released.
+
+The [prefill-only producer experiment](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-producer.json)
+uses the same 32-row focal prompt and 31-row peer with one generated
+token and zero speculative drafts. Both ranks agree on prompt HMAC,
+positions and solo/mixed geometry. Both certified prefill interventions
+preserve peer rows and pass their stock operand and weight guards.
+Block 0 and Block 1 attention outputs, Block 1 MLP output, Block 2
+projection and kernel operands, and both Block 2 state writes match
+across both mixed placements and the repeat solo. This causally accounts
+for the earlier Block 2 writer drift in the prefill scope. Natural first
+tokens still differ in both mixed placements, so it supplies no full
+model score or verifier parity claim. The original verifier control
+remains intact. The endpoint passed streaming smoke and the lease was
+released.

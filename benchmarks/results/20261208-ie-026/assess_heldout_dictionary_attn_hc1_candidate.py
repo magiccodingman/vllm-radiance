@@ -419,6 +419,60 @@ def assess_gdn1_prefill_causal(root, report, reference):
                 restored_stream=report["restored_stream"])
 
 
+def assess_prefill_producer_only(root, certificates):
+    observer = root / "panel-1/observer"
+    panel = root / "panel-1"
+    stream = read(root / "restored-stream.json")
+    if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
+        raise ValueError("producer-only endpoint restoration is unverified")
+    for suffix in (".json", "-positions.json"):
+        if (panel / f"off-before{suffix}").read_bytes() != (panel / f"off-after{suffix}").read_bytes():
+            raise ValueError("producer-only observer-off responses changed")
+    for wave in ("off-before", "on", "off-after"):
+        wire = read(panel / f"{wave}.json")
+        if not wire["stable_solo"] or any(any(case["counters"].values()) for case in wire["cases"].values()):
+            raise ValueError("producer-only bracket changed solo repeatability or issued drafts")
+    result = {}
+    admissions = [read(observer / f"prefill-producer-rank-{rank}.json") for rank in (0, 1)]
+    if admissions[0] != admissions[1] or [row["step"] for row in admissions[0]] != [3, 6, 12, 21]:
+        raise ValueError("producer-only ranks did not observe the same four placements")
+    for rank, placement_rows in enumerate(admissions):
+        operands = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        writers = read(observer / f"gdn2-prefill-writer-rank-{rank}.json")
+        baseline = {}
+        results = []
+        for placement in placement_rows:
+            step = placement["step"]
+            applied = []
+            for block, certificate in enumerate(certificates):
+                record = read(observer / f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json")
+                if record != dict(rank=rank, step=step, slot=record["slot"], rows=32, peers_exact=True,
+                                  effective_sha256=certificate["certificate"][str(rank)]["exact_sha256"]):
+                    raise ValueError("producer-only application differs from the checkpoint certificate")
+                applied.append(record)
+            writer, = [record for record in writers if record["next_step"] == step]
+            if writer["produced_sha256"] != writer["stored_sha256"]:
+                raise ValueError("producer-only native recurrent write changed during storage")
+            stages = {}
+            for phase in ("layer0.attention_result", "frontier.layer1.attention_result",
+                          "frontier.layer1.mlp_result", "layer2.projection", "layer2.kernel"):
+                row, = [row for row in operands if row["next_step"] == step
+                        and row["query_rows"] == 32 and row.get("phase") == phase]
+                if phase.startswith("layer2.") and row["slot"] != writer["slot"]:
+                    raise ValueError("producer-only Block 2 writer did not consume the observed operands")
+                stages[phase] = row["fingerprints"]
+            stages["layer2.state_write"] = {name: writer[name] for name in ("history_sha256", "produced_sha256")}
+            if not baseline:
+                baseline = stages
+            results.append(dict(step=step, projections=applied, writer=writer,
+                                changed_fields={phase: [field for field, sha in values.items()
+                                                        if sha != baseline[phase][field]]
+                                                for phase, values in stages.items()}))
+        result[rank] = results
+    return dict(admission=admissions[0], ranks=result, observer_off_exact=True,
+                token_wire=read(panel / "on.json")["comparisons"], restored_stream=stream)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -446,7 +500,14 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-prefill-output-checkpoint", type=Path)
     parser.add_argument("--gdn1-prefill-output-plan", type=Path)
     parser.add_argument("--gdn1-prefill-causal-certificate", type=Path)
+    parser.add_argument("--prefill-producer-only", action="store_true")
     args = parser.parse_args()
+    if args.prefill_producer_only:
+        if not (args.gdn0_causal_certificate and args.gdn1_prefill_causal_certificate and args.coalescing):
+            parser.error("producer-only grading needs both frozen coalescing prefill certificates")
+        print(json.dumps(assess_prefill_producer_only(
+            args.root, [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)]), indent=2))
+        raise SystemExit(0)
     if args.gdn1_prefill_causal_certificate and not args.gdn0_causal_certificate:
         parser.error("Block 1 causal grading requires the frozen Block 0 prefill certificate")
     if args.gdn1_prefill_output_checkpoint and not args.block2_writer_mid_baseline:
