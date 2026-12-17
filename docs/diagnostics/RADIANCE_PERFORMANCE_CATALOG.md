@@ -2176,3 +2176,28 @@ Reproduce with the same Block 37/38 manifest and
 `screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qkvz --compare-repacked-graph`.
 
 [Graph scratch and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-graph.json)
+
+### Selected-region ROCm graph tracing on the historical image
+
+The historical serving image's installed `rocprofv3` recorded only
+the regions explicitly enabled by ROCTx in a two-device graph
+preflight. Each R9700 produced three graph launch records and six
+kernel records for its marked region, with no warmup or restoration
+launches in the trace. Traced and untraced arithmetic matched.
+Graph execution identity, device, and kernel accounting closed in
+both regions.
+
+The three launches within each marker share one internal correlation
+ID under this configuration. A serving comparison must therefore use
+one relevant graph launch per uniquely marked region when it requires
+per-launch attribution. Joining kernel records to the internal ID
+alone attributes them to the region. The profiler also logged a switch
+from device-memory queues to system-memory intercept queues. The
+preflight establishes trace mechanics. A serving run still needs
+matched observer-off request, acceptance, and timing controls before
+its profile can explain the stock speed regimes.
+
+Reproduce using the pinned historical image with
+`rocprofv3 --selected-regions --marker-trace --hip-graph-trace --kernel-trace -f json -d TRACE -- python3 -B PREFLIGHT`.
+
+[ROCTx graph preflight evidence](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-graph-preflight.json)
