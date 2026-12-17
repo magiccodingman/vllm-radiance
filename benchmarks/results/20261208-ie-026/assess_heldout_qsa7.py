@@ -51,7 +51,7 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         ("gdn8", "out"): ("gdn8.projection_input", "gdn8.out_local", 2048, 2048),
         ("gdn9", "qkvz"): ("gdn9.qkvz_input", "gdn9.qkvz_raw", 2048, 6144),
         ("gdn9", "out"): ("gdn9.projection_input", "gdn9.out_local", 2048, 2048),
-        ("gdn10", "qkvz"): ("successor.layer10.qkvz_input", "successor.layer10.qkvz_raw", 2048, 6144),
+        ("gdn10", "qkvz"): ("layer10.attention_input", None, 2048, 6144),
         ("gdn10", "out"): ("gdn10.projection_input", "gdn10.out_local", 2048, 2048),
         ("mlp1", "gate-up"): ("mlp1.gate-up.input", "mlp1.gate-up.output", 2048, 512),
         ("mlp1", "down"): ("mlp1.down.input", "mlp1.down.output", 256, 2048),
@@ -87,6 +87,17 @@ def capture(observer, rank, step, slot, rows, weight_hash, *, family="qsa7", kin
         if site is not None and read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
                 rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
             raise ValueError(f"held-out {site} differs from its independent boundary receipt")
+    if (family, kind) == ("gdn10", "qkvz"):
+        raw_site = "successor.layer10.qkvz_raw"
+        raw_path = observer / f"heldout-{raw_site}-rank-{rank}-step-{step:03}.json"
+        if raw_path.is_file():
+            slices = ((raw_site, frame["stock"]),)
+        else:
+            slices = (("gdn10.qkv", frame["stock"][:, :4096]), ("gdn10.z", frame["stock"][:, 4096:]))
+        for site, value in slices:
+            if read(observer / f"heldout-{site}-rank-{rank}-step-{step:03}.json") != dict(
+                    rank=rank, step=step, slot=slot, site=site, sha256=[digest(row) for row in value]):
+                raise ValueError(f"Block 10 packed stock output differs from its {site} boundary")
     return opening(packet, slot), frame
 
 

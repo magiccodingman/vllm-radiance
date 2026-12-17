@@ -2496,3 +2496,16 @@ selection error. The next checkpoint-backed comparison can
 test the Block 10 producer projection without inheriting the
 Block 9 operand discrepancy. The control endpoint and
 streaming checks passed. Strict mixed raw logits still differ.
+
+The [Block 10 joint projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block10-projections.json)
+reproduces the frozen raw-logit hashes and compares the accepted
+writer and subsequent reader independently. At writer position
+45, both stock QKVZ geometries differ from the exact reference
+on both ranks. Reader QKVZ also differs on identical operands.
+The writer rank-one output projection has separate exact-input
+differences at positions 44 and 45. Several reader output
+differences also remain on identical inputs. The next guarded
+bracket first aligns writer and reader QKVZ together, allowing
+the existing output captures to measure independent projection
+differences again on the corrected trajectory. Observer-off
+and restored endpoint controls passed on the capture.
