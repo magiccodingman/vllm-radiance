@@ -4726,3 +4726,14 @@ reference certified all 65,536 outputs per rank. The next panel applies
 the sealed correction and observes the QSA Block 19 path, including
 before/after Engram PLE boundaries. Original endpoint and lease checks
 passed before launch.
+
+The [Block 18 correction and QSA 19 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn18-apply.json)
+passed 152 guarded projection checks and moved the first unequal
+decoder output to Block 19. The active checkpoint lists PLE layer IDs
+`[2]`; the Block 19 conditional PLE hook never ran. Its QSA input,
+packed QKV, projection input, and reduced output match. The rank-local
+stock output differs by 33 and 40 words on ranks 0 and 1 in both mixed
+placements, and the independent reference certified 65,536 outputs
+per rank. The next panel tests whether the sealed local intervention
+clears the decoder mismatch and captures Blocks 20 and 21. Endpoint
+health, streaming, and lease release passed before launch.
