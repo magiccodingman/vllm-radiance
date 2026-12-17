@@ -2659,6 +2659,21 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-combined-block5-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and phase not in ("frontier.qsa3.projection-output", "frontier.layer4.out_projection", '
+         '"frontier.early.layer3.return", "frontier.layer5.entry")',
+         'and not phase.startswith("frontier.layer5.")')
+    edit(path, 'phase == "frontier.layer4.out_projection" and end - begin == 32',
+         'phase == "frontier.layer5.out_projection" and end - begin == 32')
+    edit(path, 'f"gdn4-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"gdn5-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    path = "target/linear.py"
+    edit(path, """                retain_prefill_projection_weight(self.weight)
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference""",
+         "                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference")
+    anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer5.out_projection",'
+    edit(path, anchor, "                retain_prefill_projection_weight(self.weight)\n" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-block4-reapply":
     plan = Path(sys.argv[4])
     prefix = "prefill-gdn4"

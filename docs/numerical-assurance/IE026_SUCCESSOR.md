@@ -4538,3 +4538,14 @@ respectively. The independent CPU reference certifies 65,536 words per
 rank. The original endpoint passed health and streaming checks and the
 lease was reacquired before staging the combined QSA and refreshed Block
 4 replay with the same operand, stock, and peer guards.
+
+The [combined QSA and refreshed Block 4 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-qsa3-block4-combined.json)
+passed all 40 live projection checks with exact peer rows, exact
+observer-off controls, and repeat-solo equality. Mixed decoder output
+matches through Block 4. Block 5 entry now matches across all placements
+for residual, carried block, and injection. Block 5 is the first
+remaining unequal decoder output on both ranks. Its earlier trace
+started with a different incoming residual, so the refreshed Block 5
+trace uses the now-matched entry and preserves all five sealed
+projections. The original endpoint passed health and streaming checks
+and the lease was reacquired.
