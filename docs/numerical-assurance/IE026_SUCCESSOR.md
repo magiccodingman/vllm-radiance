@@ -3506,3 +3506,15 @@ output. Both output applications preserve peers, accepted wire,
 and observer-off responses. The next capture splits shared
 projections, router and routed-expert output using the existing
 MLP observer and matched checkpoint operands.
+
+The Block 30 MLP capture (`ie026-a12-block30-mlp.Q9tQEe3r`)
+preserved raw logits, all earlier exit fingerprints, accepted wire
+and observer-off output. Router output and the shared gate match.
+The first unequal shared-expert operation is rank 1's gate/up
+projection at position 48, where stock differs by one BF16 word
+under identical input. The checkpoint certificate matches the
+mixed word. Its downstream activation and shared down-projection
+input already differ, so the latter is not a same-input witness.
+Expert output and the MLP exit differ on both ranks at position 48.
+The sealed plan `block30-shared-plan.gTup4SuU` changes only
+rank 1 at position 48, with all other focal and peer rows preserved.

@@ -828,6 +828,60 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-mlp"]:
                         '                        observe_target_layer(f"mlp30.{site}.input", args[0])\n'
                         '                        capture_dictionary_mlp6(site, args[0], module.weight, tensor, family="mlp30")')
     edit(path, end, hook + end)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-shared":
+    plan = Path(sys.argv[4])
+    prefix = "block30-gate-up-rank1"
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    cell = json.loads(manifest)
+    if (len(manifest) > 4096 or len(raw) != 4 * 512 * 2
+            or (cell["rank"], cell["positions"], cell["changed_positions"]) != (1, [46, 47, 48, 49], [48])
+            or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+        raise ValueError("Block 30 shared gate-up plan failed scope or payload validation")
+    names = []
+    for suffix, data in (("manifest", manifest), ("raw", raw),
+                         ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        target = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        with target.open("xb") as stream:
+            stream.write(data)
+        target.chmod(0o600)
+        records.append(target)
+        names.append(target.name)
+    anchor = '"block30-out-rank1.seal",'
+    edit("gate/run_resident_panels.py", anchor,
+         anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '(30, "out")):', '(30, "out"), (30, "gate-up")):')
+    anchor = '    if kind == "gate-up" and digest(result[start:start + 3]) != digest(stock[start:start + 3]):'
+    edit(path, anchor, """    if layer == 30 and kind == "gate-up" and (
+            rank != 1 or cell.get("changed_positions") != [48]
+            or digest(result[start:start + 2]) != digest(stock[start:start + 2])
+            or digest(result[start + 3:stop]) != digest(stock[start + 3:stop])):
+        raise ValueError("Block 30 shared gate-up correction escaped its rank or position")
+    if layer != 30 and kind == "gate-up" and digest(result[start:start + 3]) != digest(stock[start:start + 3]):""")
+    anchor = '                    observe_target_layer(target, tensor)\n                return capture\n\n            self.gate.register_forward_hook(reader_mlp_tap("router"))'
+    path = "target/qwen4-model.py"
+    source = (new / path).read_text()
+    start = source.index('        if prefix.endswith(".layers.30.mlp"):')
+    end = source.index('        if prefix.endswith(".layers.9.mlp"):', start)
+    section = source[start:end]
+    if section.count(anchor) != 1:
+        raise ValueError("Block 30 shared projection hook changed")
+    edit(path, section, section.replace(anchor, """                    observe_target_layer(target, tensor)
+                    if site == "gate-up":
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                            apply_dictionary_gdn5_qkvz, dictionary_mlp6_target_rank,
+                        )
+
+                        if dictionary_mlp6_target_rank() == 1:
+                            effective = apply_dictionary_gdn5_qkvz(
+                                args[0], module.weight, tensor, layer=30, kind="gate-up")
+                            observe_target_layer("mlp30.gate-up.effective", effective)
+                            if effective is not tensor:
+                                return (effective, *output[1:]) if isinstance(output, tuple) else effective
+                return capture
+
+            self.gate.register_forward_hook(reader_mlp_tap("router"))"""))
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
