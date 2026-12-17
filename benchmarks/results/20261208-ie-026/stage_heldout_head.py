@@ -3731,6 +3731,64 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-gdn-window-appl
         records.append(file)
     end = f'"prefill-{"qsa3" if block == 4 else f"gdn{block - 1}"}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
+elif len(sys.argv) == 7 and sys.argv[3] == "--orthogonal-prefill-projection-window":
+    # This branch stages only the five authenticated operations after the sealed Block 6 prefix.
+    donor, admission, module = map(Path, sys.argv[4:])
+    admissions = [json.loads((admission / f"prefill-producer-rank-{rank}.json").read_text()) for rank in (0, 1)]
+    if admissions[0] != admissions[1] or [record["step"] for record in admissions[0]] != [3, 6, 12, 21]:
+        raise ValueError("window focal admission is not repeatable across ranks")
+    identities = {row["input_hmac"] for row in admissions[0]}
+    if len(identities) != 1 or any(row["slot"] != 0 or row["positions"] != list(range(32))
+                                 or row["query_starts"] != ([0, 32] if row["step"] in (3, 21) else [0, 32, 66])
+                                 for row in admissions[0]):
+        raise ValueError("window historical paired placement changed")
+    window = {"focal_hmac": identities.pop(), "blocks": {}}
+    for block in (7, 8, 9, 10, 11):
+        family = "qsa" if block in (7, 11) else "gdn"
+        name = f"prefill-{family}{block}-reference"
+        raw = (donor / f"{name}.manifest").read_bytes()
+        if len(raw) > 16384 or hashlib.sha256(raw).hexdigest() != (donor / f"{name}.seal").read_text():
+            raise ValueError(f"invalid historical weight attestation for Block {block}")
+        weights = json.loads(raw)
+        window["blocks"][str(block)] = dict(family=family,
+                                          weight_sha256={str(rank): weights[str(rank)]["weight_sha256"]
+                                                         for rank in (0, 1)})
+    encoded = json.dumps(window, sort_keys=True).encode()
+    observer = new / "observer/panel-1"
+    for name, content in (("prefill-window.manifest", encoded),
+                          ("prefill-window.seal", hashlib.sha256(encoded).hexdigest().encode())):
+        file = observer / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    file = new / "gate/prefill_projection_window_candidate.py"
+    with file.open("xb") as stream:
+        stream.write(module.read_bytes())
+    records.append(file)
+    end = '"prefill-gdn6-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ', "prefill-window.manifest", "prefill-window.seal"}:')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    if (not (root / "packet-enabled").is_file()\n            or not (root / f"prefill-{family}{block}-reference.seal").is_file()):\n        return output'
+    edit(path, anchor, """    if not (root / "packet-enabled").is_file():
+        return output
+    if (7 <= block <= 11 and (root / "prefill-window.seal").is_file()
+            and _PREFILL_PRODUCER_STEP in (3, 6, 12, 21)):
+        from prefill_projection_window_candidate import apply_window
+
+        mapping = get_forward_context().attn_metadata
+        metadata = mapping.get(layer.prefix) if isinstance(mapping, dict) else None
+        if (metadata is None or metadata.num_prefills == 0 or metadata.num_decodes
+                or metadata.num_spec_decodes or metadata.spec_sequence_masks is not None):
+            raise ValueError("prefill window requires native fresh prefill metadata")
+        return apply_window(root, layer, block, family, inputs, weight, output, metadata,
+                            _PREFILL_PRODUCER_RECORDS[-1], compute_prefill_gdn_output)
+    if not (root / f"prefill-{family}{block}-reference.seal").is_file():
+        return output""")
+    anchor = ' -v "$context/../gate/bf16_experimental_backend.py:/usr/local/lib/python3.14/dist-packages/bf16_experimental_backend.py:ro"'
+    edit("target/launch.sh", anchor,
+         ' -v "$context/../gate/prefill_projection_window_candidate.py:/usr/local/lib/python3.14/dist-packages/prefill_projection_window_candidate.py:ro" '
+         + chr(92) + "\n" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

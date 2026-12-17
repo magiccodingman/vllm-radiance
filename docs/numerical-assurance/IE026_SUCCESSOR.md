@@ -5209,3 +5209,21 @@ checkpoint arithmetic certified all 65,536 words per rank. Block 6
 still receives unequal operands and is not assigned a new certificate.
 The next guarded run applies the independently certified Block 5
 projection.
+
+The [live Block 5 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-gdn5-apply.json)
+passed eight new checks and preserved all 40 earlier checks. Block 6
+is the first mismatch on both ranks. Its normalized operands match,
+while rank-local stock output differs by 22 BF16 words on each rank.
+The independent checkpoint reference certified 65,536 words per rank.
+
+The next diagnostic admits the sealed Block 6 reference and a window
+of Blocks 7–11 on the exact frozen 32/66-token panel. The window pins
+the independently verified weight hashes for each rank and operation.
+It retains one raw 32-row focal input per layer and rank, rejects new
+placements or unequal focal input hashes, computes in the existing
+bounded workspace and checks every untouched peer row. The resulting
+decoder and score outputs are experimental evidence pending independent
+CPU verification of every admitted window projection. The window
+does not replace that verification or change any serving default.
+This tests whether the sequential capture/restart cycle can be avoided
+while preserving the same exact mathematical and wire contracts.
