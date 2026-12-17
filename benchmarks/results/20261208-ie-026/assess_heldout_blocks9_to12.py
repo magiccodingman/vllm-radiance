@@ -23,7 +23,7 @@ def state_inputs(observer, rank, step, slot, layer):
     return {field: receipt[field] for field in STATE_FIELDS}
 
 
-def assess(root, control, *, state_shadow=False, lineage=False):
+def assess(root, control, *, state_shadow=False, lineage=False, producer=False, writer_frontier=False):
     frozen = assess_frozen(root, control)
     observer = root / "panel-1/observer"
     prior = control / "panel-1/observer"
@@ -64,7 +64,8 @@ def assess(root, control, *, state_shadow=False, lineage=False):
                     current = state_inputs(observer, rank, step, slot, layer)
                     report["state_equal_to_solo"] = {key: current[key] == solo[key] for key in STATE_FIELDS}
                     if lineage:
-                        report["lineage"] = grade_lineage(observer, rank, step, slot, layer, writer_baselines)
+                        report["lineage"] = grade_lineage(
+                            observer, rank, step, slot, layer, writer_baselines, producer=producer)
                 if rows == 4 and (any(changes.values()) or not all(report.get("state_equal_to_solo", {}).values())):
                     raise ValueError("repeat solo changed a measured boundary or native state input")
                 layers[layer] = report
@@ -93,12 +94,54 @@ def assess(root, control, *, state_shadow=False, lineage=False):
                         for name, variant in report["variants"].items()
                     }
             cases.append(dict(step=step, slot=slot, rows=rows, layers=layers))
+        if writer_frontier:
+            compare_writer_frontier(observer, rank, placements, cases)
         results[rank] = cases
     return dict(ranks=results, frozen_raw_logits_exact=frozen["frozen_raw_logits_exact"],
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
-def grade_lineage(observer, rank, step, slot, layer, baselines):
+def compare_writer_frontier(observer, rank, placements, cases):
+    references = {}
+    for (step, slot, rows), case in zip(placements, cases, strict=True):
+        writer_step = step - 1
+        writer = read(observer / f"packet-rank-{rank}-step-{writer_step:03}.json")
+        reader = read(observer / f"packet-rank-{rank}-step-{step:03}.json")
+        owner_slot = writer["owners"].index(reader["owners"][slot])
+        start = writer["query_starts"][owner_slot]
+        if writer["positions"][start:start + 4] != [44, 45, 46, 47]:
+            raise ValueError("writer frontier lost authenticated token positions")
+        prefix = "writer-frontier-"
+        suffix = f"-rank-{rank}-step-{writer_step:03}.json"
+        receipts = {}
+        for path in sorted(observer.glob(f"{prefix}*{suffix}")):
+            site = path.name[len(prefix):-len(suffix)]
+            receipt = read(path)
+            if ((receipt["rank"], receipt["step"], receipt["slot"], receipt["site"]) !=
+                    (rank, writer_step, owner_slot, site)
+                    or receipt["positions"] != [44, 45] or len(receipt["sha256"]) != 2):
+                raise ValueError(f"invalid writer boundary receipt {site}")
+            receipts[site] = receipt["sha256"]
+        if not {f"writer.exit.{layer:02d}.block" for layer in range(9)} <= receipts.keys():
+            raise ValueError("writer frontier missed a decoder exit")
+        if not references:
+            references = receipts
+        if receipts.keys() != references.keys():
+            raise ValueError("writer frontier sites changed across placements")
+        changed = {site: [44 + i for i, (a, b) in enumerate(zip(expected, receipts[site], strict=True)) if a != b]
+                   for site, expected in references.items()}
+        if rows == 4 and any(changed.values()):
+            raise ValueError("writer frontier repeat solo changed")
+        case["writer_frontier"] = dict(
+            changed_positions=changed,
+            first_different_writer_exit={
+                position: next((layer for layer in range(9) if position in changed[f"writer.exit.{layer:02d}.block"]), None)
+                for position in (44, 45)
+            },
+        )
+
+
+def grade_lineage(observer, rank, step, slot, layer, baselines, *, producer=False):
     writer_step = step - 1
     writer, reader = [
         read(observer / f"packet-rank-{rank}-step-{number:03}.json") for number in (writer_step, step)
@@ -120,7 +163,7 @@ def grade_lineage(observer, rank, step, slot, layer, baselines):
             or state["recurrent_sha256"] != recurrent["written"][offset]["full"]):
         raise ValueError(f"Block {layer} failed native writer/reader lineage")
     baseline_conv, baseline_recurrent = baselines.setdefault(layer, (conv, recurrent))
-    return dict(
+    result = dict(
         writer_step=writer_step, owner_slot=owner_slot, accepted_position=45,
         read_matches_native_writer=True,
         incoming_history_exact=conv["consumed_history_sha256"] == baseline_conv["consumed_history_sha256"],
@@ -135,11 +178,31 @@ def grade_lineage(observer, rank, step, slot, layer, baselines):
     )
 
 
+    if producer:
+        frame = read(observer / f"dictionary-gdn{layer}-producer-qkvz-rank-{rank}-step-{writer_step:03}.json")
+        if ((frame["rank"], frame["step"], frame["slot"]) != (rank, writer_step, owner_slot)
+                or frame["qkv"] != conv["packed"]):
+            raise ValueError(f"Block {layer} projection capture did not feed the native writer")
+        first = baselines.setdefault((layer, "producer"), frame)
+        if any(frame[key] != first[key] for key in ("storage", "stride")):
+            raise ValueError(f"Block {layer} writer projection changed weight storage")
+        result["producer_input_changed_positions"] = [
+            44 + i for i, (a, b) in enumerate(zip(first["inputs"], frame["inputs"], strict=True)) if a != b
+        ]
+        result["producer_z_changed_positions"] = [
+            44 + i for i, (a, b) in enumerate(zip(first["z"], frame["z"], strict=True)) if a != b
+        ]
+    return result
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
     cli.add_argument("control", type=Path)
     cli.add_argument("--state-shadow", action="store_true")
     cli.add_argument("--lineage", action="store_true")
+    cli.add_argument("--producer", action="store_true")
+    cli.add_argument("--writer-frontier", action="store_true")
     args = cli.parse_args()
-    print(json.dumps(assess(args.root, args.control, state_shadow=args.state_shadow, lineage=args.lineage), indent=2))
+    print(json.dumps(assess(args.root, args.control, state_shadow=args.state_shadow, lineage=args.lineage or args.producer or args.writer_frontier,
+                            producer=args.producer or args.writer_frontier, writer_frontier=args.writer_frontier), indent=2))

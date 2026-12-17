@@ -134,6 +134,75 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-writer-upstream-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def observe_dictionary_token45_operand(site, tensor):"
+    edit(path, anchor, """_WRITER_FRONTIER_SITES = {
+    *(f"writer.exit.{layer:02d}.{kind}" for layer in range(9)
+      for kind in ("residual", "block", "injection")),
+    *(f"layer{layer}.{kind}" for layer in range(1, 10)
+      for kind in ("input", "attention_input", "attention_result", "mlp_input", "mlp_result")),
+    "gdn0.producer_qkvz_input", "gdn.producer_qkvz_input", "qsa.input", "qsa.raw-qkv",
+}
+
+
+def observe_dictionary_writer_frontier(site, tensor):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if (site not in _WRITER_FRONTIER_SITES or tensor is None or not directory
+            or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE):
+        return
+    from successor_gdn_staged_holdout import digest
+
+    step, rank, rows = (packet[key] for key in ("step", "rank", "real_rows"))
+    focus, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focus["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    if (stop - start != 4 or tensor.shape[0] != rows or packet["graph_mode"] != "NONE"
+            or _PACKET_ARENA[step, 1, start:stop].tolist() != [44, 45, 46, 47]
+            or 2 * tensor[start].numel() * tensor.element_size() > 32 * 1024):
+        raise ValueError("producer frontier left its sealed geometry or payload bound")
+    root = Path(directory)
+    with (root / f"writer-frontier-{site}-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, site=site, positions=[44, 45],
+                       sha256=[digest(row) for row in tensor[start:start + 2]]), stream)
+
+
+""" + anchor)
+    anchor = "    observe_dictionary_token45_operand(site, tensor)"
+    edit(path, anchor, anchor + "\n    observe_dictionary_writer_frontier(site, tensor)")
+    path = "target/qwen4-model.py"
+    anchor = "            if captures_decoder_exit(layer_idx):"
+    edit(path, anchor, """            if layer_idx < 9:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier
+
+                for name, tensor in (
+                    ("residual", hidden_states), ("block", block_output), ("injection", injection)
+                ):
+                    observe_dictionary_writer_frontier(f"writer.exit.{layer_idx:02d}.{name}", tensor)
+""" + anchor)
+elif sys.argv[3:] == ["--dictionary-block-nine-to-twelve-producer-inputs"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_block6(kind, inputs, weight, output):"
+    edit(path, anchor, "def capture_dictionary_gdn_producer(kind, inputs, weight, output, *, layer):")
+    edit(path, 'f"dictionary-gdn6-producer-qkvz-rank-{rank}-step-{step:03}.json"',
+         'f"dictionary-gdn{layer}-producer-qkvz-rank-{rank}-step-{step:03}.json"')
+    anchor = '    _capture_dictionary_projection(kind, inputs, weight, output, shapes[kind], _DICTIONARY_BLOCK6_FRAMES)'
+    edit(path, anchor, """    if layer == 6:
+        _capture_dictionary_projection(kind, inputs, weight, output, shapes[kind], _DICTIONARY_BLOCK6_FRAMES)
+
+
+def capture_dictionary_block6(kind, inputs, weight, output):
+    capture_dictionary_gdn_producer(kind, inputs, weight, output, layer=6)""")
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 12),
+                                   ("qkvz_in", "mixed_qkvz", " " * 8)):
+        anchor = f'{indent}if self.prefix.endswith(".layers.8.linear_attn"):\n{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6'
+        edit(path, anchor, f"""{indent}if self.prefix.endswith((".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn")):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_gdn_producer
+
+{indent}    trace_layer = int(self.prefix.split(".")[-2])
+{indent}    capture_dictionary_gdn_producer("qkvz", {inputs}, self.in_proj_qkvz.weight, {output}, layer=trace_layer)
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-nine-to-twelve-state-lineage"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "def observe_dictionary_gdn6_conv_writer(native, inputs, state, weight, bias, activation, **kwargs):",

@@ -2112,3 +2112,16 @@ It does not yet distinguish differing activations from
 projection rounding for those two writer positions. The
 frozen consumer logits and exits, accepted wire, observer-off
 outputs, restored endpoint and lease checks passed.
+
+The [producer projection trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-blocks9-to12-producer.json)
+binds the packed QKV to its native convolution writer. Both
+mixed placements have different activation inputs at positions
+44 and 45 on both ranks at every captured site, Blocks 9, 10
+and 12. The repeated solo controls match, and each projection
+uses the same rank-local weight storage and strides across
+placements. The packed QKV difference cannot be explained
+solely by projection rounding with identical operands. The
+33.66-second resident panel preserves frozen consumer logits,
+accepted wire and observer-off outputs. Streaming and lease
+restoration passed. The next trace follows positions 44 and 45
+through earlier decoder exits without retaining more GPU tensors.
