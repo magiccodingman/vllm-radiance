@@ -2588,3 +2588,17 @@ The next unequal exit is Block 13 at position 48. Block 14
 exits differ at all four focal positions. Strict raw-logit
 parity remains open. Observer-off, endpoint restoration,
 streaming and lease checks passed.
+
+The [Block 13 projection evidence](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block13-projections.json)
+shows QKVZ differences on identical inputs in both packets.
+The writer reference covers positions 44–45 on rank zero and
+45 on rank one. The reader also has independent output-projection
+differences, which will be reassessed after QKVZ correction.
+The native recurrent read matches the accepted write. This
+capture lacked a convolution-writer receipt, so the next
+bracket adds that observation. The passive capture preserved
+raw-logit hashes, accepted wire and observer-off output.
+The sampled-ID hash differed on rank zero in both mixed
+placements, and this remains a separate unresolved control
+difference. The current comparison establishes projection
+arithmetic on authenticated operands.
