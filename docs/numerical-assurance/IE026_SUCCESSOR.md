@@ -4406,3 +4406,13 @@ single-panel operation timings do not establish serving throughput.
 The original endpoint passed health and streaming smoke and the lease
 was reacquired after exit. The next discriminator is the first Block 5
 boundary under the existing frozen placements.
+
+The [Block 5 boundary replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn5-frontier.json)
+reproduced the full frozen decoder census and all 32 previous
+projection receipts, ignoring elapsed timing. Both mixed placements
+already differ at the attention input on both ranks. The subsequent
+recurrence and normalized projection operand both differ, so these
+samples do not establish a fresh output-projection defect. The next
+trace observes the incoming residual, carried block, and injection at
+entry and immediately before attention HyperConnection. The earlier
+endpoint passed health and streaming checks and the lease was released.

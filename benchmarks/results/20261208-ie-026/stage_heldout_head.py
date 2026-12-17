@@ -2659,6 +2659,63 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-gdn5-input"]:
+    path = "target/qwen4-model.py"
+    anchor = '            observe_target_layer("layer5.input", hidden_states)'
+    edit(path, anchor, anchor + """
+            observe_prefill_decoder_boundary(self.linear_attn, "frontier.layer5.entry",
+                                             residual=hidden_states, carried=prev_block_output,
+                                             injection=prev_injection)""")
+    anchor = "        # Fuse a pending combine with this HC module's mix when possible."
+    edit(path, anchor, """        if self.layer_idx == 5:
+            observe_prefill_decoder_boundary(self.linear_attn, "frontier.layer5.hc_operands",
+                                             residual=hidden_states, carried=prev_block_output,
+                                             injection=prev_injection)
+""" + anchor)
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'phase=phase, **{name: value[:tokens] for name, value in operands.items()},',
+         'phase=phase, **{name: value[:tokens] for name, value in operands.items() if value is not None},')
+elif sys.argv[3:] == ["--coalescing-prefill-gdn5-output"]:
+    observer = "gate/radiance_grouped_observer.py"
+    edit(observer, 'and not phase.startswith("frontier.layer4.")',
+         'and not phase.startswith("frontier.layer5.")')
+    edit(observer, 'phase == "frontier.layer4.out_projection" and end - begin == 32',
+         'phase == "frontier.layer5.out_projection" and end - begin == 32')
+    edit(observer, 'f"gdn4-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"gdn5-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    edit(observer, '".layers.2.linear_attn", ".layers.4.linear_attn")):',
+         '".layers.2.linear_attn", ".layers.4.linear_attn", ".layers.5.linear_attn")):')
+    edit("target/linear.py", '                retain_prefill_projection_weight(self.weight)\n', '')
+    anchor = '            observe_target_layer("gdn5.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            from vllm.forward_context import get_forward_context
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_prefill_decoder_boundary,
+                retain_prefill_projection_weight,
+            )
+
+            layer = get_forward_context().no_compile_layers.get(self.prefix.removesuffix(".out_proj"))
+            if layer is not None:
+                retain_prefill_projection_weight(self.weight)
+                observe_prefill_decoder_boundary(layer, "frontier.layer5.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)
+""")
+    recurrent = """            if self.prefix.endswith(".layers.4.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_gdn1_prefill_operands
+
+                observe_gdn1_prefill_operands(
+                    self, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+                    None, phase="frontier.layer4.recurrent", output=core_attn_out_non_spec,
+                )
+"""
+    edit("target/qwen_gdn_linear_attn.py", recurrent, recurrent.replace("layer4", "layer5")
+         .replace(".layers.4.", ".layers.5."))
+    for phase, tensor in (("attention_input", "block_input"), ("attention_result", "attn_out"),
+                          ("mlp_input", "block_input"), ("mlp_result", "mlp_out")):
+        anchor = f'            observe_target_layer("layer5.{phase}", {tensor})'
+        edit("target/qwen4-model.py", anchor, anchor +
+             f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
+             f'"frontier.layer5.{phase}", hidden={tensor})')
 elif sys.argv[3:] == ["--coalescing-prefill-family-rejection-receipt"]:
     anchor = '        raise ValueError("shared live prefill projection disagrees with the independent CPU certificate")'
     edit("gate/radiance_grouped_observer.py", anchor, """        cpu = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).view(32, 2048)
