@@ -3562,6 +3562,37 @@ elif sys.argv[3:] == ["--independent-prefill-block1-trace"]:
 
                 retain_prefill_projection_weight(self.weight, block=1)
 """ + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--independent-prefill-block1-apply":
+    plan = Path(sys.argv[4])
+    prefix = "prefill-gdn1"
+    payload = (plan / f"{prefix}-reference.json").read_bytes()
+    if len(payload) > 16384:
+        raise ValueError("oversized independent Block 1 manifest")
+    attestations = json.loads(payload)
+    files = {f"{prefix}-reference.manifest": payload,
+             f"{prefix}-reference.seal": hashlib.sha256(payload).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != attestations[str(rank)]["exact_sha256"]:
+            raise ValueError("independent Block 1 payload authentication failed")
+        files[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in files.items():
+        file = new / "observer/panel-1" / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = '"prefill-gdn0-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, files)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if not layer.prefix.endswith(".layers.1.linear_attn") or not (phase in ("projection", "kernel")\n'
+               '            or phase.startswith("frontier.layer1.")):\n        return',
+         '    if not layer.prefix.endswith(".layers.2.linear_attn") or not phase.startswith(\n'
+         '        ("layer2.", "frontier.layer2.")\n'
+         '    ):\n        return')
+    anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer2.out_projection",'
+    edit("target/linear.py", anchor, """                retain_prefill_projection_weight(self.weight, block=2)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

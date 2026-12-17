@@ -5051,3 +5051,12 @@ mixed-versus-solo decoder difference moved to Block 1 on both ranks.
 The focal token and text still match, while returned logprobs differ.
 The original endpoint passed health and streaming, and the lease was
 released before launching the targeted Block 1 operand capture.
+
+The [independent Block 1 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-independent-prefill-block1-trace.json)
+preserved the earlier Block 0 replay, raw scores, decoder census and
+wire. Before and after PLE, the attention input and observed GDN kernel
+operands match. The normalized output projection input also matches.
+The rank-local stock output changes by 22 and 20 BF16 words on ranks 0
+and 1 in each mixed placement. The independent checkpoint reference
+certified all 65,536 words per rank. The staged replay adds only this
+new authenticated reference and shifts the operand capture to Block 2.
