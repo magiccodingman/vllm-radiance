@@ -2360,3 +2360,20 @@ the MLP input and result, and the block exit. This separates the
 HyperConnection discrepancy from the QSA7 output and supports
 an independent packed projection replay on the exact captured
 operands. The observer-off controls and restored stream passed.
+
+The [independent Block 8 packed projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-hc-certificate.json)
+binds the captured frames to the checkpoint weight, passive
+boundary fingerprints and all four sealed placements. The
+first capture attempt tripped the shared tracing budget. The
+retry streamed four private frames per rank using the existing
+bounded capture path and completed the off/on/off panel and
+control restoration. On both ranks and both mixed placements,
+the position-49 stock result differs from each solo placement
+by one low-rank BF16 word. At that position the mixed result
+matches the independently rounded dot-product reference,
+while each solo result differs by one word. Stock injection
+and padding agree across all placements. This is an
+identical-operand inconsistency with a canonical reference,
+so a causal test must apply that reference to the affected
+solo baseline too. A mixed-only replacement at this position
+would leave the mismatch intact.
