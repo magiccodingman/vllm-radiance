@@ -7,7 +7,8 @@ import sys
 
 
 old, new, observer = map(Path, sys.argv[1:4])
-cache_run = Path(sys.argv[4]) if len(sys.argv) == 5 else None
+cache_run = Path(sys.argv[4]) if len(sys.argv) >= 5 else None
+asynchronous = sys.argv[5:] == ["--async"]
 for name in ("iteration_timing.py", "model_runner.py", "cudagraph_utils.py", "stream.py"):
     shutil.copy2(old / name, new / name)
 shutil.copytree(old / "gate", new / "gate", ignore=shutil.ignore_patterns("__pycache__"))
@@ -37,7 +38,11 @@ runner = (old / "run.sh").read_text().replace(old.name, new.name)
 anchor = 'for repeat in 0 1 2; do'
 if runner.count(anchor) != 1:
     raise ValueError("historical request loop changed")
-runner = runner.replace(anchor, '''for repeat in 0 1 2 3 4 5; do
+runner = runner.replace(anchor, '''for repeat in 0 1 2 3; do
+    case "$repeat" in
+      2) printf '%s\\n' async >"$dir/control/trace-next" ;;
+      3) rm "$dir/control/trace-next" ;;
+    esac''' if asynchronous else '''for repeat in 0 1 2 3 4 5; do
     case "$repeat" in
       2) printf '%s\\n' sync >"$dir/control/trace-next" ;;
       4) printf '%s\\n' trace >"$dir/control/trace-next" ;;

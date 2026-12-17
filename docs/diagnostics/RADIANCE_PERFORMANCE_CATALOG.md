@@ -2308,3 +2308,37 @@ request-level counters. Reproduction uses the matched serving grader
 with `--factorial-round 8`.
 
 [Selected-round factorial receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-sync-factorial.json)
+
+### Nonblocking target graph profiling and the per-round gate
+
+The observer armed ROCm collection one round ahead, marked only the
+eighth target graph launch, and paused after a nonblocking GPU event
+query reported completion. It made no stream synchronization calls.
+All four workers closed their selected windows before the next
+target launch. Each marked graph joined to all 1,608 expected kernels,
+including 81 RCCL kernels. Roughly 1,500 dispatches per graph finished
+after their CPU launch marker closed. The correlation ID and graph
+execution ID account for these asynchronous completions.
+
+| Session | Untraced eighth-round controls | Traced eighth round | Local shift |
+| --- | ---: | ---: | ---: |
+| A1 | 26.112 / 26.275 ms | 29.263 ms | +11.72% |
+| A2 | 20.773 / 21.242 ms | 23.152 ms | +10.21% |
+
+Prompt and output IDs, speculative counters and draft rounds matched
+throughout each bracket. Whole-request shifts were inside 5%.
+Both target rounds exceeded the independently applied 5% local
+timing gate, so neither device trace qualifies for attributing the
+ordinary slowdown. The trace shows a rank-asymmetric redistribution
+of recorded RCCL time, which may include peer wait and profiling
+effects. It supplies no causal collective-performance claim.
+
+Use the same serving grader with `--asynchronous-round 8`. The
+tested stager uses `--async`. The next performance discriminator
+should avoid assuming representative kernel times from this observer.
+A controlled transport or collective comparison with native graph
+timers can test whether the serving slowdown changes under a single
+dispatch-policy intervention. Any future trace must pass the local
+and request-level gates.
+
+[Asynchronous graph receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-async.json)

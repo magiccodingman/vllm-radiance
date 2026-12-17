@@ -26,7 +26,7 @@ def union_ns(items):
     return total
 
 
-def collect_targets(directory):
+def collect_targets(directory, *, asynchronous=False):
     graphs = []
     for path in sorted((directory / "control/traces").glob("**/*_results.json")):
         raw = path.read_bytes()
@@ -46,10 +46,12 @@ def collect_targets(directory):
                 marker, = (item for item in records["marker_api"] if correlation(item) == key)
                 graph_id = launch["graph_exec_id"]["handle"]
                 device = launch["agent_id"]["handle"]
+                if not marker["start_timestamp"] <= launch["start_timestamp"] <= launch["end_timestamp"] <= marker["end_timestamp"]:
+                    raise ValueError(f"{name} launch escaped its host marker")
                 if len(trace) != launch["kernel_dispatch_count"] or any(
                         item["graph_exec_id"] != graph_id or item["dispatch_info"]["agent_id"]["handle"] != device
-                        or not marker["start_timestamp"] <= item["start_timestamp"]
-                        <= item["end_timestamp"] <= marker["end_timestamp"] for item in trace):
+                        or not launch["start_timestamp"] <= item["start_timestamp"] <= item["end_timestamp"]
+                        or (not asynchronous and item["end_timestamp"] > marker["end_timestamp"]) for item in trace):
                     raise ValueError(f"{name} has incomplete graph dispatch attribution")
                 ordered = sorted(trace, key=lambda item: item["start_timestamp"])
                 symbol = lambda item: symbols[item["dispatch_info"]["kernel_id"]]
@@ -62,6 +64,8 @@ def collect_targets(directory):
                 graphs.append(dict(
                     marker=name, trace_sha256=hashlib.sha256(raw).hexdigest(), trace_file=path.name,
                     device_agent=device, graph_exec_id=graph_id, kernels=len(trace),
+                    graph_dispatches_outside_marker=sum(item["end_timestamp"] > marker["end_timestamp"]
+                                                        for item in trace),
                     graph_span_us=span_ns / 1000,
                     graph_kernel_union_us=kernel_union_ns / 1000,
                     graph_span_outside_kernel_union_us=(span_ns - kernel_union_ns) / 1000,
@@ -102,7 +106,7 @@ def graph_timings(directory, *, expected_groups=4, selected_round=1):
                 }) for group in groups])
 
 
-def assess(root):
+def assess(root, *, asynchronous_round=None):
     arms = {}
     for label in ("a1", "a2"):
         directory = root / label
@@ -114,7 +118,7 @@ def assess(root):
                 row["server_phases"] = server_phases(directory, repeat)
                 row["draft_rounds"] = row["server_phases"]["draft_rounds"]
                 waves[repeat] = row
-        graphs = collect_targets(directory)
+        graphs = collect_targets(directory, asynchronous=asynchronous_round is not None)
         markers = sorted(path.name for path in (directory / "control").glob("trace-complete-device-*"))
         receipt = dict(waves=waves, graphs=graphs, trace_completion_markers=markers, admitted=False)
         exit_path = directory / "container-exit.txt"
@@ -127,7 +131,8 @@ def assess(root):
                                                   if "Opened result file:" in line
                                                   or "waiting for " in line and "children to exit" in line]
         if len(waves) == 3:
-            receipt["four_token_graph_timings_ms"] = graph_timings(directory)
+            timing = graph_timings(directory, selected_round=asynchronous_round or 1)
+            receipt["four_token_graph_timings_ms"] = timing
             fields = ("prompt_ids", "output_ids", "counters", "draft_rounds")
             match = {field: waves[1][field] == waves[2][field] == waves[3][field] for field in fields}
             shift = waves[2]["decode_tps"] / median(waves[n]["decode_tps"] for n in (1, 3)) - 1
@@ -137,6 +142,24 @@ def assess(root):
             }
             receipt["admitted"] = (all(match.values()) and abs(shift) <= MAX_RELATIVE_DECODE_SHIFT
                                    and distinct_rank_markers and len(graphs) == 2)
+            if asynchronous_round is not None:
+                paths = sorted((directory / "control").glob("async-complete-device-*"))
+                completed = [list(map(int, path.read_text().split())) for path in paths]
+                marker_ok = ({path.name for path in paths} ==
+                             {f"async-complete-device-{rank}" for rank in (0, 1)}
+                             and len({values[0] for values in completed}) == 2
+                             and all(values[1] == asynchronous_round <= values[2] <= asynchronous_round + 4
+                                     for values in completed))
+                controls = [timing["waves"][index]["selected_round"]["replay_ms"] for index in (1, 3)]
+                target = timing["waves"][2]["selected_round"]["replay_ms"]
+                local_shift = target / median(controls) - 1
+                receipt["asynchronous_round"] = dict(
+                    ordinal=asynchronous_round, markers_complete=marker_ok,
+                    completed_after_round=[values[2] for values in completed],
+                    replay_ms=target, control_replay_ms=controls, relative_replay_shift=local_shift,
+                    round_admitted=marker_ok and abs(local_shift) <= MAX_RELATIVE_DECODE_SHIFT,
+                )
+                receipt["admitted"] = receipt["admitted"] and receipt["asynchronous_round"]["round_admitted"]
         arms[label] = receipt
     matched_untraced = {}
     for repeat in (1, 3):
@@ -220,7 +243,10 @@ def assess_factorial(root, selected_round):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--factorial-round", type=int)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--factorial-round", type=int)
+    mode.add_argument("--asynchronous-round", type=int)
     args = parser.parse_args()
-    result = assess_factorial(args.root, args.factorial_round) if args.factorial_round else assess(args.root)
+    result = (assess_factorial(args.root, args.factorial_round) if args.factorial_round else
+              assess(args.root, asynchronous_round=args.asynchronous_round))
     print(json.dumps(result, indent=2))
