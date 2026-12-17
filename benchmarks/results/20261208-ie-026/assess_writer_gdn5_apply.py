@@ -9,7 +9,7 @@ from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_successor_stock_holdout import read
 
 
-def grade(root, control, *, native_consumers=False, qsa7_writer=False):
+def grade(root, control, *, native_consumers=False, qsa7_writer=False, inherited_writers=False):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("experimental endpoint did not recover streaming")
@@ -49,12 +49,19 @@ def grade(root, control, *, native_consumers=False, qsa7_writer=False):
                 expected = dict(rank=rank, step=writer_step, slot=slot, positions=manifest["positions"],
                                 canonical_sha256=manifest["canonical_sha256"], peers_exact=True)
                 if "writer_packets" in manifest:
-                    expected["reference_step"] = base_step - 1
+                    expected["reference_step"] = (
+                        read(frozen / f"writer-gdn5-apply-rank-{rank}-step-{base_step-1:03}.json")["reference_step"]
+                        if inherited_writers else base_step - 1
+                    )
                 if receipt != expected:
                     raise ValueError("writer application differs from its certified plan")
             qsa_application = observer / f"writer-qsa7-apply-rank-{rank}-step-{writer_step:03}.json"
             if qsa_plan is not None and rank == 0:
-                if read(qsa_application) != dict(rank=0, step=writer_step, reference_step=base_step - 1,
+                reference_step = (
+                    read(frozen / f"writer-qsa7-apply-rank-{rank}-step-{base_step-1:03}.json")["reference_step"]
+                    if inherited_writers else base_step - 1
+                )
+                if read(qsa_application) != dict(rank=0, step=writer_step, reference_step=reference_step,
                                                  slot=slot, positions=[44], peers_exact=True,
                                                  canonical_sha256=qsa_plan["canonical_sha256"]):
                     raise ValueError("QSA7 writer application left its certified rank-zero row")

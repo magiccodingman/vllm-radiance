@@ -80,7 +80,7 @@ def grade_corrected_dictionary_down(root, control):
     from assess_heldout_dictionary_ple_candidate import assessed_placements
     from assess_writer_gdn5_apply import grade
 
-    report = grade(root, control, native_consumers=True, qsa7_writer=True)
+    report = grade(root, control, native_consumers=True, qsa7_writer=True, inherited_writers=True)
     observer = root / "panel-1/observer"
     frozen = control / "panel-1/observer"
     placements, sealed = assessed_placements(observer)
@@ -91,6 +91,8 @@ def grade_corrected_dictionary_down(root, control):
     downstream = (
         "mlp_hc8.down_effective", "mlp_hc8.silu", "mlp_hc8.up",
         "layer8.mlp_input", "layer8.mlp_result",
+        "layer9.input", "layer9.attention_input", "gdn9.qkvz_input", "gdn9.qkvz_raw",
+        "gdn9.conv", "gdn9.recurrent", "gdn9.normalized", "gdn9.out_local", "gdn9.out_reduced",
         *(f"exit.{layer:02d}.block" for layer in range(8, 13)),
     )
     for rank, cases in report["ranks"].items():

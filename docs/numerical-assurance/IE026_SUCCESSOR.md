@@ -2377,3 +2377,17 @@ identical-operand inconsistency with a canonical reference,
 so a causal test must apply that reference to the affected
 solo baseline too. A mixed-only replacement at this position
 would leave the mismatch intact.
+
+The [native Block 8 causal application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block8-hc-causal.json)
+restores exact Block 8 MLP inputs, outputs and exits in all
+sealed placements on both ranks. The original packed
+projection and upstream GDN output reproduce, and all eight
+application receipts authenticate the canonical replacement
+and preserve peers. The first unequal exit is now Block 9 at
+positions 47 and 48. Its QKVZ operands match, but the stock
+projection differs at positions 46 and 47 on rank 0 and
+position 47 on rank 1. Rank 1 also shows an output-projection
+difference despite an exact normalized GDN result. These are
+separate projection checks from the rank-zero recurrent
+difference. Strict mixed raw logits still differ. Observer-off
+and endpoint restoration passed, including streaming.
