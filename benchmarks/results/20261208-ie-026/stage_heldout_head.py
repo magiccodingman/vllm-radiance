@@ -134,6 +134,38 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-nine-writer-mlp-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '_WRITER_FRONTIER_SITES = {'
+    edit(path, anchor, anchor + """
+    *(f"mlp_hc9.{kind}" for kind in ("residual_in", "block_in", "injection_in", "residual_out",
+                                     "norm", "down_packed", "silu", "up")),
+    *(f"mlp9.{kind}" for kind in ("router", "shared", "experts")),
+    *(f"mlp9.{kind}.{side}" for kind in ("gate-up", "down", "gate") for side in ("input", "output")),
+""")
+    edit("target/hyperconnection.py", 'for layer in (2, 3, 4, 5, 6, 8) for branch in ("attn", "mlp")\n             if layer != 8 or branch == "mlp"',
+         'for layer in (2, 3, 4, 5, 6, 8, 9) for branch in ("attn", "mlp")\n             if layer not in (8, 9) or branch == "mlp"')
+    anchor = '        if prefix.endswith(".layers.6.mlp"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6, observe_target_layer'
+    edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.9.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier
+
+            def writer_mlp_tap(site, *, operands=False):
+                def capture(_module, args, output):
+                    tensor = output[0] if isinstance(output, tuple) else output
+                    if operands:
+                        observe_dictionary_writer_frontier(f"mlp9.{site}.input", args[0])
+                    target = f"mlp9.{site}.output" if operands else f"mlp9.{site}"
+                    observe_dictionary_writer_frontier(target, tensor)
+                return capture
+
+            self.gate.register_forward_hook(writer_mlp_tap("router"))
+            self.experts.register_forward_hook(writer_mlp_tap("experts"))
+            if self.shared_expert is not None:
+                self.shared_expert.register_forward_hook(writer_mlp_tap("shared"))
+                self.shared_expert.gate_up_proj.register_forward_hook(writer_mlp_tap("gate-up", operands=True))
+                self.shared_expert.down_proj.register_forward_hook(writer_mlp_tap("down", operands=True))
+                self.shared_expert.expert_gate.register_forward_hook(writer_mlp_tap("gate", operands=True))
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-gdn9-writer-output-apply":
     plan = Path(sys.argv[4])
     prefix = "writer-gdn9-out-rank0"

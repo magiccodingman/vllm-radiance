@@ -235,6 +235,25 @@ def assess_block9_writer_output_application(root, control, predecessor):
     return report
 
 
+def assess_block9_writer_mlp_frontier(root, control, predecessor):
+    report = assess_block9_writer_output_application(root, control, predecessor)
+    observer, frozen = (run / "panel-1/observer" for run in (root, predecessor))
+    placements, _ = assessed_placements(observer)
+    previous, _ = assessed_placements(frozen)
+    for rank, cases in report["ranks"].items():
+        compare_writer_frontier(observer, frozen, rank, placements, previous, cases, last_layer=12)
+        for (step, _, _), (old_step, _, _), case in zip(placements, previous, cases, strict=True):
+            live, old = (read(directory / f"target-verifier-rank-{rank}-step-{index:03}.json")
+                         for directory, index in ((observer, step), (frozen, old_step)))
+            if live["hashes"] != old["hashes"] or live["accepted_wire_hmac"] != old["accepted_wire_hmac"]:
+                raise ValueError("Block 9 MLP tracing changed the output evidence")
+            sites = case["writer_frontier"]["changed_positions"]
+            if not {"mlp_hc9.norm", "mlp_hc9.down_packed", "mlp_hc9.up", "layer9.mlp_input",
+                    "layer9.mlp_result", "writer.exit.09.block", "mlp9.router", "mlp9.experts"} <= sites.keys():
+                raise ValueError("Block 9 MLP trace missed a required boundary")
+    return report
+
+
 def grade_lineage(observer, rank, step, slot, layer, baselines, *, producer=False):
     writer_step = step - 1
     writer, reader = [
