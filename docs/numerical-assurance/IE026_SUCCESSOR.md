@@ -3379,3 +3379,17 @@ witness. The rank-0 state discrepancy still requires localization
 if it survives the combined replay. The three sealed plans are
 in `block28-reader-plan.0vYJ991V` and
 `block28-writer-plan.7LjWi4nC`.
+
+The Block 28 combined reader/writer replay
+(`ie026-a12-block28-gdn-causal.UyUsVqaV`) verifies both packed
+reader applications and the rank-1 position-45 writer application
+against the native convolution operand. Reader QKV is now exact,
+while incoming history and recurrent state remain unequal on
+both ranks. The output projection inputs differ at all four
+positions and cannot qualify for a same-input correction. The
+earlier writer capture shows a changed position-44 input on both
+ranks, with 1,831 and 1,916 different packed output words,
+respectively. The next run extends the existing writer-specific
+exit fingerprints through Block 27 to find where the position-44
+input diverges. Accepted wire, observer-off output and all exits
+through Block 27 remain exact on the reader path.

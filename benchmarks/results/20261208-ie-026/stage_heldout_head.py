@@ -472,6 +472,14 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-eight-writ
                 projected_states_qkvz = apply_dictionary_writer_gdn5(
                     hidden_states, projected_states_qkvz, family="writer-gdn28")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-twenty-eight-writer-lineage"]:
+    anchor = '_WRITER_FRONTIER_SITES = {'
+    edit("gate/radiance_grouped_observer.py", anchor, anchor + """
+    *(f"writer.exit.{layer:02d}.{kind}" for layer in range(28)
+      for kind in ("residual", "block", "injection")),
+""".rstrip())
+    edit("target/qwen4-model.py", "            if layer_idx < 22:",
+         "            if layer_idx < 28:")
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
