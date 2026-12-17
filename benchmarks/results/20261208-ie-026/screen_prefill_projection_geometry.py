@@ -69,6 +69,9 @@ def collate(focal, rows, start):
 def screen(operands):
     from vllm.model_executor.layers.utils import rocm_unquantized_gemm_impl
 
+    if torch.cuda.device_count() != 1 or torch.version.hip is None:
+        raise RuntimeError("geometry screen requires one isolated ROCm GPU")
+
     focal, weight, solo, exact, manifest = operands
     focal, weight = focal.cuda(), weight.cuda()
     expected_by_geometry = {

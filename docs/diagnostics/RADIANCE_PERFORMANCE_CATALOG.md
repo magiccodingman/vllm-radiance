@@ -2665,3 +2665,30 @@ independent schedules and matched stock timing.
 
 [Live vocabulary timing, exact receipts and workspace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-vocabulary-live.json)
 · [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### Fixed geometry for independent prefill projection
+
+In a guarded isolated screen, GDN Block 0 and QSA Block 3 used
+authenticated 32-row focal inputs and the pinned checkpoint weights on
+each R9700. The runtime-native and actual-M dense outputs matched in
+all 32 case/layout combinations. At M32 and M66 the relevant
+synthetic-peer packs reproduced all eight corresponding focal stock
+outputs captured in the live engine. Fixed M72 dense produced the
+same focal words across the tested starts and geometries, equal to
+the mixed stock output in all four rank/layer cases. It missed
+17–36 words of the independently rounded reference per case.
+It is a useful dispatch control and does not pass the exact
+mathematical contract.
+
+Native M32 took about 16.1–16.5 µs. Fixed M72 took roughly 54–70 µs
+across the panel, adding material cost at solo geometry. This is
+isolated operation time with prebuilt packs. It excludes padding,
+request scheduling and all-reduce. The ROCm trace reported a
+profiling queue fallback, so kernel provenance and representative
+untouched serving performance remain unverified. Reproduction uses
+`screen_prefill_projection_geometry.py` with authenticated prefill
+captures, matching per-rank reference manifests and the pinned
+experimental image, on one admitted discrete GPU at a time.
+
+[Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_geometry.py)
+· [Exact output hashes and matched operation timings](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-geometry-screen.json)

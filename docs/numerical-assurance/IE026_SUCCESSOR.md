@@ -5165,3 +5165,16 @@ The current control server leaves about 7.40 GiB per discrete GPU,
 below the existing 8 GiB sidecar floor. Only the CPU authentication
 ran. The GPU comparison requires an isolated guarded window or a
 qualified profile that meets the headroom check.
+
+In the [guarded geometry screen](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-geometry-screen.json),
+synthetic peers reproduced the authenticated live focal stock result
+at M32 and M66 on GDN Block 0 and QSA Block 3 across both ranks.
+Changing the focal position at M64 or M66 did not alter the tested
+mixed result. Actual-M dense and the native dispatch returned the same
+focal results throughout the panel. A fixed M72 dense control made
+all tested geometries agree with the mixed stock output while still
+missing 17–36 independent exact BF16 words per rank/layer case. This
+separates the observed geometry-dependent stock behavior from peer
+content under the tested shapes. Fixed-M padding is ruled out as an
+exact repair for these cases. The arithmetic route remains the
+certified reference.
