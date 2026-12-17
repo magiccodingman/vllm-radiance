@@ -723,7 +723,14 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
         if len(sys.argv) == 9:
             path = "gate/radiance_grouped_observer.py"
             edit(path, '(15, "out")):', '(15, "out"), (17, "qkvz")):')
+            lineage_layers = expanded[:-1] + ', ".layers.17.linear_attn")'
+            edit(path, f"and layer.prefix.endswith({expanded})):",
+                 f"and layer.prefix.endswith({lineage_layers})):")
             path = "target/qwen_gdn_linear_attn.py"
+            source = (new / path).read_text()
+            if source.count(expanded) != 4:
+                raise ValueError("Block 17 state lineage anchors changed")
+            edit(path, source, source.replace(expanded, lineage_layers))
             anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(17, hidden_states, projected_states_qkvz)'
             edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
 

@@ -2825,3 +2825,17 @@ its accepted writer lineage, compared before interpreting the
 rank-1 recurrence mismatch as an arithmetic defect. Raw-logit
 parity remains open. Endpoint and streaming restoration and
 independent lease release passed.
+
+Block 17 native lineage (`ie026-a12-block17-lineage.3fR6urKL`)
+preserved the causal run's raw logits, accepted wire, observer-off
+output, recurrent return, and block exit. Every reader cache read
+matched the actual accepted writer. In both mixed placements rank 1
+reads a different convolution window and recurrent state. Rank 0
+reads a different window with matching recurrent state. The writer
+QKV inputs match solo, while its actual packed QKV differs at
+position 45 on rank 0 and 44 on rank 1. Repeat solo matches all
+state reads. This places the rank-1 recurrent discrepancy downstream
+of an already different state and identifies two new exact-input
+writer projection witnesses. Checkpoint-backed writer operands and
+a causal repair of those state transitions remain pending. Endpoint,
+streaming and independent lease release checks passed.
