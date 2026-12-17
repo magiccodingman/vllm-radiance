@@ -72,6 +72,62 @@ def certify_corrected_dictionary_down(observer, model, plan=None):
                 weight_sha256=weight_digest, ranks=ranks)
 
 
+def grade_corrected_dictionary_down(root, control):
+    """Verify the canonical application and determine how far parity propagates."""
+    from hashlib import sha256
+
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from assess_writer_gdn5_apply import grade
+
+    report = grade(root, control, native_consumers=True, qsa7_writer=True)
+    observer = root / "panel-1/observer"
+    frozen = control / "panel-1/observer"
+    placements, sealed = assessed_placements(observer)
+    prior, prior_sealed = assessed_placements(frozen)
+    if sealed is None or prior_sealed is None:
+        raise ValueError("Block 8 causal comparison requires sealed placements")
+    solo_step, solo_slot, _ = placements[0]
+    downstream = (
+        "mlp_hc8.down_effective", "mlp_hc8.silu", "mlp_hc8.up",
+        "layer8.mlp_input", "layer8.mlp_result",
+        *(f"exit.{layer:02d}.block" for layer in range(8, 13)),
+    )
+    for rank, cases in report["ranks"].items():
+        prefix = observer / f"block8-hc-down-rank{rank}"
+        plan = read(prefix.with_suffix(".manifest"))
+        payload = prefix.with_suffix(".raw").read_bytes()
+        stride = 272 * 2
+        if len(payload) != 4 * stride or sha256(payload).hexdigest() != plan["canonical_sha256"]:
+            raise ValueError("Block 8 causal plan payload failed authentication")
+        expected_rows = [sha256(payload[i:i + stride]).hexdigest() for i in range(0, len(payload), stride)]
+        solo = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in downstream}
+        for (step, slot, rows), (old_step, old_slot, old_rows), case in zip(
+                placements, prior, cases, strict=True):
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("Block 8 causal run changed placement")
+            for site in ("mlp_hc8.norm", "mlp_hc8.down_packed", "gdn8.out_reduced"):
+                if fingerprint(observer, rank, step, slot, site) != fingerprint(
+                        frozen, rank, old_step, old_slot, site):
+                    raise ValueError(f"Block 8 application changed frozen {site}")
+            stock_hashes = {item["stock_sha256"] for item in plan["arms"]
+                            if (item["slot"], item["rows"]) == (slot, rows)}
+            stock_hash, = stock_hashes
+            receipt = read(observer / f"dictionary-gdn8-hc-down-apply-rank-{rank}-step-{step:03}.json")
+            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                               canonical_sha256=plan["canonical_sha256"], stock_sha256=stock_hash):
+                raise ValueError("Block 8 application receipt failed authentication")
+            if fingerprint(observer, rank, step, slot, "mlp_hc8.down_effective") != expected_rows:
+                raise ValueError("Block 8 effective projection differs from the CPU reference")
+            case["block8_canonical_frontier"] = {
+                site: [46 + i for i, (a, b) in enumerate(zip(
+                    hashes, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                for site, hashes in solo.items()
+            }
+    report["sealed_placements"] = sealed
+    return report
+
+
 def stage_receipts(observer, rank, step, slot):
     taps = {}
     for prefix in ("attn_hc8.", "mlp_hc8."):
