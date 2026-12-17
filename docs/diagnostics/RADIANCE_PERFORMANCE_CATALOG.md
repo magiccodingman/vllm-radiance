@@ -2715,3 +2715,31 @@ speedup. The exact path remains a bounded research route.
 
 [Workspace reuse source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_reuse.py)
 · [Numerical and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-reuse-screen.json)
+
+### Canonical final-mixer and vocabulary replay for a second prefill witness
+
+On dual gfx1201, the existing exact-tiled arithmetic ran the replicated
+final-mixer down-projection for the focal (M=32, K=8192, N=256)
+rows in native solo and mixed prefill. The 10 MiB declared temporary
+workspace per rank produced the independent BF16 words in all eight
+checks. Warm setup-plus-projection GPU events were 0.53–0.56 ms per rank.
+The first observations were about 232 ms. The projection changed five
+stock mixed words per rank and restored exact head input. The scope and
+provenance are in the recorded live receipts.
+
+The staged vocabulary backend then ran (M=1, K=2048, N=124160)
+per rank, with at most 37,954,588 bytes declared per tile. Five of eight
+project-and-copy GPU observations were 4.37–4.58 ms. The others were
+27.78–49.62 ms in the same session. There is no matched stock speedup
+claim. The operation interval excludes checkpoint-weight authentication,
+the peer substitution copy and TP vocabulary gathering. Its return
+matched the independent BF16 reference at every tested position,
+including the stock solo rounding differences. The next performance
+comparison should reuse prepared exact workspace, measure warmed stock
+and canonical variants under the same launch and capture conditions, and
+attribute the timing outliers before selecting any serving integration.
+The arithmetic lineage is in the Matrix Hail Mary catalog.
+
+- [Down-projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-apply.json)
+- [Vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-apply.json)
+- [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
