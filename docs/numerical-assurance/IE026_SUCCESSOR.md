@@ -5564,3 +5564,22 @@ paired stock receipt and the Block 2 frontier before reporting
 boundary differences.
 
 [Paired position-56 decoder census](../../benchmarks/results/20261208-ie-026/a12-next-wire-decoder-paired.json)
+
+The paired Block 2 trace reproduced the frozen position-56 wire and
+raw-score evidence. Its post-PLE residual, attention input and
+attention injection agree on both ranks. The attention result is the
+first unequal boundary, before the changed MLP residual and input.
+The layer's attention route is GDN. No paired inference correction
+was applied.
+
+The next staged passive trace retains the frozen Block 2 boundaries.
+It records the packed QKVZ and BA projections, split-core operands,
+consumed convolution history, initial recurrent state, post-convolution
+output, and recurrent output. The state capture follows the native
+accepted-relative convolution window and recurrent slot, with bounded
+and clamped diagnostic gathers and validation of the unclamped indices
+at drain. Both staging manifests verified. Hardware execution is still
+required to distinguish an operand difference from inherited state or
+downstream arithmetic on this witness.
+
+[Paired Block 2 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block2-paired.json)

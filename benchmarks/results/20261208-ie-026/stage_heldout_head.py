@@ -3987,6 +3987,103 @@ curl -fsS --max-time 4 http://127.0.0.1:18746/metrics | awk '/^vllm:num_requests
   for flag in TORCH_BLAS_PREFER_HIPBLASLT ROCBLAS_USE_HIPBLASLT; do
     sudo -n docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep -Fx "$flag=0"
   done''')
+elif sys.argv[3:] == ["--trace-next-wire-gdn2"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_BLOCK2 = {}\n", "_NEXT_WIRE_BLOCK2 = {}\n_NEXT_WIRE_GDN2 = {}\n")
+    edit(path, '"_NEXT_WIRE_BLOCK2", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_BLOCK2", "_NEXT_WIRE_GDN2", "_SUCCESSOR_QKVZ_FRAME"')
+    anchor = "def observe_next_wire_block2(site, value):"
+    edit(path, anchor, '''def observe_next_wire_gdn2(layer, site, **tensors):
+    packet = _NEXT_WIRE_PACKET
+    if packet is None or not layer.prefix.endswith(".layers.2.linear_attn"):
+        return
+    first = packet["query_starts"][packet["next_wire_slot"]]
+    if site in _NEXT_WIRE_GDN2 or len(_NEXT_WIRE_GDN2) >= 6:
+        raise ValueError("duplicate next-wire GDN2 stage")
+    rows = packet["real_rows"]
+    if any(value is None or value.shape[0] != rows or value[0].numel() > 8192
+           for value in tensors.values()):
+        raise ValueError("unexpected next-wire GDN2 row descriptor")
+    _NEXT_WIRE_GDN2[site] = {key: value[first].detach().clone() for key, value in tensors.items()}
+
+
+def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
+    packet = _NEXT_WIRE_PACKET
+    if packet is None or not layer.prefix.endswith(".layers.2.linear_attn"):
+        return
+    import torch
+
+    if "state" in _NEXT_WIRE_GDN2:
+        raise ValueError("duplicate next-wire GDN2 state capture")
+    indices, counts, starts = (metadata.spec_state_indices_tensor, metadata.num_accepted_tokens,
+                                metadata.spec_query_start_loc)
+    owners = len(packet["owners"])
+    if (metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or indices.ndim != 2 or indices.shape[0] < owners or indices.shape[1] != 4
+            or counts is None or counts.numel() < owners or starts is None or starts.numel() < owners + 1):
+        raise ValueError("unsupported next-wire GDN2 state metadata")
+    length = layer.conv1d.weight.size(-1) - 1
+    if conv.ndim != 3 or length != 3 or conv.shape[-1] < 6 or recurrent.ndim != 4:
+        raise ValueError("unexpected next-wire GDN2 state layout")
+    if conv[0].numel() * conv.element_size() + recurrent[0].numel() * recurrent.element_size() > 4 * 1024**2:
+        raise ValueError("next-wire GDN2 state capture exceeds 4 MiB")
+    slot = packet["next_wire_slot"]
+    row = indices[slot:slot + 1].long()
+    accepted = counts[slot:slot + 1].long().clone()
+    column = (accepted - 1).clamp(0, 3)
+    conv_index = row[:, 0]
+    recurrent_index = row.gather(1, column[:, None]).flatten()
+    selected = conv.index_select(0, conv_index.clamp(0, conv.shape[0] - 1))
+    window = (column[:, None] + torch.arange(length, device=column.device)).unsqueeze(1).expand(1, selected.shape[1], length)
+    _NEXT_WIRE_GDN2["state"] = dict(conv_history=selected.gather(2, window),
+        recurrent=recurrent.index_select(0, recurrent_index.clamp(0, recurrent.shape[0] - 1)),
+        accepted=accepted, conv_index=conv_index.clone(), recurrent_index=recurrent_index.clone(),
+        starts=starts[:owners + 1].clone(), limits=(conv.shape[0], recurrent.shape[0]))
+
+
+''' + anchor)
+    anchor = '            json.dump(dict(rank=rank, step=packet["step"], boundaries=boundaries), stream)'
+    edit(path, anchor, anchor + '''
+        trace = _NEXT_WIRE_GDN2
+        if set(trace) != {"projection", "state", "core_input", "post_conv", "core_output"}:
+            raise ValueError("next-wire GDN2 trace lost a native stage")
+        state = trace["state"]
+        conv_limit, recurrent_limit = state["limits"]
+        count = int(state["accepted"].cpu().item())
+        conv_index = int(state["conv_index"].cpu().item())
+        recurrent_index = int(state["recurrent_index"].cpu().item())
+        if (not 1 <= count <= 4 or not 0 < conv_index < conv_limit
+                or not 0 < recurrent_index < recurrent_limit
+                or state["starts"].cpu().tolist() != packet["query_starts"]):
+            raise ValueError("next-wire GDN2 state selection failed validation")
+        data = {site: {key: hashlib.sha256(value.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                       for key, value in tensors.items()
+                       if site != "state" or key in ("conv_history", "recurrent")}
+                for site, tensors in trace.items()}
+        with (root / f"next-wire-gdn2-rank-{rank}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=packet["step"], accepted=count,
+                           conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)
+''')
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = '        use_fused_gdn_spec_decode = ('
+    edit(path, anchor, '''        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn2
+
+        observe_next_wire_gdn2(self, "projection", qkvz=mixed_qkvz, ba=ba)
+''' + anchor)
+    anchor = '        observe_gdn_entry(self, attn_metadata, conv_state, ssm_state)'
+    edit(path, anchor, anchor + '''
+        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn2, observe_next_wire_gdn2_state
+
+        observe_next_wire_gdn2_state(self, attn_metadata, conv_state, ssm_state)''')
+    anchor = '        a = a[:num_actual_tokens]\n\n        trace_pure_spec'
+    edit(path, anchor, '''        a = a[:num_actual_tokens]
+        observe_next_wire_gdn2(self, "core_input", qkv=mixed_qkv, a=a, b=b)
+
+        trace_pure_spec''')
+    anchor = '        if trace_pure_spec:\n            observe_target_layer(site_prefix + "conv", mixed_qkv_spec)'
+    edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
+    anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
+    edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
 elif sys.argv[3:] == ["--trace-next-wire-block2"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_EXITS = {}\n", "_NEXT_WIRE_EXITS = {}\n_NEXT_WIRE_BLOCK2 = {}\n")
