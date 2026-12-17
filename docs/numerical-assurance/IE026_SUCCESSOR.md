@@ -5285,3 +5285,24 @@ descriptor. A guarded causal replay still needs to verify downstream
 scores and cost before the candidate can be considered for integration.
 
 [Checkpoint-backed arithmetic receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-reference.json)
+
+The live exact-tiled down-projection matched the independent reference
+in eight checks and preserved the 320 previous projection checks.
+Mixed-prefill hidden inputs to the vocabulary head became byte-identical
+to solo. All paired versus solo wire fields matched. The raw head still
+differed in 83 of 248,320 words in each mixed placement. The down candidate
+declared 10 MiB of workspace. Its warmed setup plus projection GPU event
+was 0.53–0.56 ms after an approximately 232 ms first observation. These
+measurements include instrumentation and do not establish serving throughput.
+
+With the head input fixed, the independent CPU checkpoint calculation
+split the mixed/solo difference into 39 words on rank 0 and 44 on rank 1.
+Against the CPU reference, stock solo differed by 11 and 19 words
+respectively, and stock mixed differed by 43 and 45. The follow-up tests
+a canonical head reference for both geometries, preserving the original
+stock scores as controls. Comparing the canonical result to the stock
+solo score as an equality gate would reject the independently verified
+reference in this case.
+
+- [Live down-projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-apply.json)
+- [Independent head reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-reference.json)

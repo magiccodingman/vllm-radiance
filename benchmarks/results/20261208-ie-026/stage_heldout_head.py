@@ -3864,6 +3864,86 @@ def observe_final_mixer_down(weight, normalized, lowrank):
     edit(path, anchor, '''            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_final_mixer_down
 
             observe_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)''')
+elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-mixer-apply":
+    plan = json.loads(Path(sys.argv[4]).read_text())
+    observer = new / "observer/panel-1"
+    window = json.loads((observer / "prefill-window.manifest").read_bytes())
+    raw = json.dumps(dict(focal_hmac=window["focal_hmac"],
+                          independent_arithmetic=plan["independent_arithmetic"]), sort_keys=True).encode()
+    for name, payload in (("final-down.manifest", raw),
+                          ("final-down.seal", hashlib.sha256(raw).hexdigest().encode())):
+        item = observer / name
+        item.write_bytes(payload)
+        records.append(item)
+    module = new / "gate/prefill_projection_window_candidate.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/run_resident_panels.py"
+    edit(path, '"prefill-window.manifest", "prefill-window.seal"}',
+         '"prefill-window.manifest", "prefill-window.seal", "final-down.manifest", "final-down.seal"}')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = 'def observe_final_mixer_down(weight, normalized, lowrank):'
+    edit(path, anchor, '''def replay_final_mixer_down(weight, normalized, lowrank):
+    directory = _observer_directory()
+    if not directory or _PREFILL_PRODUCER_STEP not in (3, 6, 12, 21):
+        return lowrank
+    root = Path(directory)
+    if not (root / "packet-enabled").is_file():
+        return lowrank
+    from prefill_projection_window_candidate import apply_final_down
+
+    return apply_final_down(root, _PREFILL_PRODUCER_RECORDS[-1], _prefill_capture_rank(),
+                            normalized, weight, lowrank)
+
+
+''' + anchor)
+    path = "target/hyperconnection.py"
+    anchor = '            observe_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)'
+    edit(path, anchor, anchor + '''
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_final_mixer_down
+
+            lowrank = replay_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)
+            observe_early_prefill_residual("frontier.final.down_effective", lowrank=lowrank)''')
+elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-apply":
+    plan = json.loads(Path(sys.argv[4]).read_text())
+    observer = new / "observer/panel-1"
+    window = json.loads((observer / "prefill-window.manifest").read_bytes())
+    raw = json.dumps(dict(focal_hmac=window["focal_hmac"], hidden_sha256=plan["hidden_sha256"],
+                          ranks=plan["ranks"]), sort_keys=True).encode()
+    for name, payload in (("final-head.manifest", raw),
+                          ("final-head.seal", hashlib.sha256(raw).hexdigest().encode())):
+        item = observer / name
+        item.write_bytes(payload)
+        records.append(item)
+    module = new / "gate/prefill_projection_window_candidate.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/successor_vocabulary_staged.py"
+    edit(path, "hidden.shape != (4, 2048)", "hidden.shape not in ((1, 2048), (4, 2048))")
+    path = "gate/run_resident_panels.py"
+    edit(path, '"final-down.manifest", "final-down.seal"}',
+         '"final-down.manifest", "final-down.seal", "final-head.manifest", "final-head.seal"}')
+    path = "gate/radiance_grouped_observer.py"
+    anchor = 'def replay_final_mixer_down(weight, normalized, lowrank):'
+    edit(path, anchor, '''def replay_final_prefill_head(weight, hidden, logits):
+    directory = _observer_directory()
+    if not directory or _PREFILL_PRODUCER_STEP not in (3, 6, 12, 21):
+        return logits
+    root = Path(directory)
+    if not (root / "packet-enabled").is_file():
+        return logits
+    from prefill_projection_window_candidate import apply_final_head
+
+    return apply_final_head(root, _PREFILL_PRODUCER_RECORDS[-1], _prefill_capture_rank(),
+                            hidden, weight, logits)
+
+
+''' + anchor)
+    path = "target/logits_processor.py"
+    anchor = '        logits = observe_local_target_logits(hidden_states, logits, lm_head.weight)'
+    edit(path, 'import observe_local_target_logits',
+         'import observe_local_target_logits, replay_final_prefill_head')
+    edit(path, anchor, anchor + '\n        logits = replay_final_prefill_head(lm_head.weight, hidden_states, logits)')
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

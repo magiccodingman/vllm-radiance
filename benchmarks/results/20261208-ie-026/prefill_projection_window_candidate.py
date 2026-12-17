@@ -59,3 +59,92 @@ def apply_window(root, layer, block, family, inputs, weight, output, metadata, p
                        peers_exact=True, workspace_bytes=workspace,
                        created_workspace=created, repaired=repaired, gpu_ms=first.elapsed_time(last)), stream)
     return effective
+
+
+def apply_final_down(root, producer, rank, inputs, weight, stock):
+    """Run the exact tiled candidate on the authenticated final mixer focal rows."""
+    from bf16_experimental_backend import PreparedProjection
+    from qwen_r9700_lab.bf16_backend_contract import Arithmetic, Descriptor
+
+    raw = (root / "final-down.manifest").read_bytes()
+    if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != (root / "final-down.seal").read_text():
+        raise ValueError("final mixer reference seal mismatch")
+    manifest = json.loads(raw)
+    step = producer["step"]
+    boundaries = [0, 32] if step in (3, 21) else [0, 32, 66]
+    if (step not in (3, 6, 12, 21) or rank not in (0, 1) or producer["slot"] != 0
+            or producer["graph_mode"] != "NONE" or producer["query_starts"] != boundaries
+            or producer["input_hmac"] != manifest["focal_hmac"]
+            or inputs.shape != (boundaries[-1], 8192) or stock.shape != (boundaries[-1], 256)
+            or weight.shape != (256, 8192)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
+        raise ValueError("final mixer descriptor, placement or witness changed")
+    cell = manifest["independent_arithmetic"][str(rank)]
+    focal = inputs[:32]
+    stock_sha = digest(stock[:32])
+    if (digest(focal) != cell["normalized_sha256"] or digest(weight) != cell["weight_sha256"]
+            or stock_sha != cell["differences"][str(step)]["stock_sha256"]):
+        raise ValueError("final mixer live operands or frozen stock output changed")
+    descriptor = Descriptor(Arithmetic.EXACT_TILED, 256, 8192)
+    if descriptor.workspace_bytes(32) > 16 * 1024**2:
+        raise ValueError("final mixer workspace exceeds bounded span")
+    start, end = (torch.cuda.Event(enable_timing=True) for _ in range(2))
+    start.record()
+    plan = PreparedProjection(descriptor, weight, 32)
+    exact = plan.run(focal.contiguous())
+    end.record()
+    candidate_sha = digest(exact)
+    if candidate_sha != cell["reference_sha256"]:
+        raise ValueError("final mixer live candidate missed independent CPU reference")
+    output = stock.clone()
+    output[:32].copy_(exact)
+    if not torch.equal(output[32:].view(torch.int16), stock[32:].view(torch.int16)):
+        raise ValueError("final mixer replay modified a peer")
+    receipt = dict(rank=rank, step=step, stock_sha256=stock_sha, candidate_sha256=candidate_sha,
+                   peers_exact=True, workspace_bytes=descriptor.workspace_bytes(32),
+                   setup_and_projection_gpu_ms=start.elapsed_time(end))
+    with (root / f"final-down-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return output
+
+
+def apply_final_head(root, producer, rank, hidden, weight, stock):
+    """Certify the single admitted focal head row before TP concatenation."""
+    from successor_vocabulary_staged import project_focal
+
+    raw = (root / "final-head.manifest").read_bytes()
+    if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != (root / "final-head.seal").read_text():
+        raise ValueError("final head reference seal mismatch")
+    settings = json.loads(raw)
+    step = producer["step"]
+    boundaries = [0, 32] if step in (3, 21) else [0, 32, 66]
+    rows = len(boundaries) - 1
+    if (step not in (3, 6, 12, 21) or rank not in (0, 1) or producer["slot"] != 0
+            or producer["graph_mode"] != "NONE" or producer["query_starts"] != boundaries
+            or producer["input_hmac"] != settings["focal_hmac"]
+            or hidden.shape != (rows, 2048) or stock.shape != (rows, 124160)
+            or weight.shape != (124160, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != hidden.device for t in (hidden, weight, stock))):
+        raise ValueError("final head descriptor, placement or witness changed")
+    cell = settings["ranks"][str(rank)]
+    weight_sha = hashlib.sha256()
+    for tile in weight.split(4096):
+        weight_sha.update(tile.detach().cpu().contiguous().view(torch.uint8).numpy())
+    stock_sha = digest(stock[:1])
+    if (digest(hidden[:1]) != settings["hidden_sha256"]
+            or weight_sha.hexdigest() != cell["checkpoint_weight_sha256"]
+            or stock_sha != cell["differences"][str(step)]["stock_sha256"]):
+        raise ValueError("final head operands or frozen stock output changed")
+    exact, timing = project_focal(hidden[:1], weight)
+    candidate_sha = digest(exact)
+    if candidate_sha != cell["reference_sha256"]:
+        raise ValueError("final head candidate missed independent CPU reference")
+    output = stock.clone()
+    output[:1].copy_(exact)
+    if not torch.equal(output[1:].view(torch.int16), stock[1:].view(torch.int16)):
+        raise ValueError("final head replay modified a peer")
+    receipt = dict(rank=rank, step=step, stock_sha256=stock_sha, candidate_sha256=candidate_sha,
+                   peers_exact=True, **timing)
+    with (root / f"final-head-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return output

@@ -124,10 +124,11 @@ def assess(run, frozen, checkpoint):
                 first_unequal_block=boundaries, score_changes=score_changes, ranks=checked, wire_comparisons=read(panels[0], "on.json")["comparisons"])
 
 
-def assess_final_mixer(run, control):
-    """Check that tracing preserved the frozen decoder and score results."""
+def assess_final_mixer(run, control, *, applied=False):
+    """Verify frozen controls and trace the final mixer boundary."""
     obs, prior = (root / "panel-1" / "observer" for root in (run, control))
-    for wave in ("off-before", "off-after", "on"):
+    waves = ("off-before", "off-after") if applied else ("off-before", "off-after", "on")
+    for wave in waves:
         for suffix in (".json", "-positions.json"):
             name = wave + suffix
             if read(obs.parent, name) != read(prior.parent, name):
@@ -143,7 +144,9 @@ def assess_final_mixer(run, control):
             raise ValueError(f"final mixer observer changed projection receipt: {path.name}")
 
     phases = ("entry", "combine_norm", "down", "silu", "up", "exit")
-    evidence, first = {}, {}
+    if applied:
+        phases = (*phases[:3], "down_effective", *phases[3:])
+    evidence, first, raw_changes = {}, {}, {}
     for rank in (0, 1):
         for kind in ("producer", "decoder-census"):
             name = f"prefill-{kind}-rank-{rank}.json"
@@ -154,10 +157,22 @@ def assess_final_mixer(run, control):
                               map_location="cpu", weights_only=True) for root in (obs, prior)]
         if any(set(sample) != set(STEPS) for sample in samples) or any(
             not torch.equal(a.view(torch.int16), b.view(torch.int16))
-            for step in STEPS for a, b in zip(samples[0][step], samples[1][step], strict=True)
+            for step in ((3, 21) if applied else STEPS)
+            for a, b in zip(samples[0][step], samples[1][step], strict=True)
         ):
             raise ValueError(f"final mixer observer changed raw score evidence on rank {rank}")
+        if applied:
+            raw_changes[rank] = {
+                step: {name: int((a.view(torch.int16) != b.view(torch.int16)).sum())
+                       for name, a, b in zip(("hidden", "logits"), samples[0][step], samples[1][3], strict=True)}
+                for step in STEPS
+            }
         rows = read(obs, f"gdn1-prefill-operands-rank-{rank}.json")
+        if applied:
+            frozen = read(prior, f"gdn1-prefill-operands-rank-{rank}.json")
+            fixed = {f"frontier.final.{phase}" for phase in ("entry", "combine_norm", "down")}
+            if [row for row in rows if row["phase"] in fixed] != [row for row in frozen if row["phase"] in fixed]:
+                raise ValueError(f"final mixer replay changed pre-intervention evidence on rank {rank}")
         differences = {}
         for phase in phases:
             captured = [row for row in rows if row["phase"] == f"frontier.final.{phase}"]
@@ -177,7 +192,8 @@ def assess_final_mixer(run, control):
             step: next((phase for phase in phases if differences[phase][step]), None)
             for step in (6, 12)
         }
-    return dict(run=run.name, control=control.name, score_and_wire_exact_to_control=True,
+    return dict(run=run.name, control=control.name, score_and_wire_exact_to_control=True if not applied else None,
+                raw_differences_vs_stock_solo=raw_changes if applied else None,
                 frozen_projection_receipts_exact=len(receipts), first_unequal_phase=first, ranks=evidence)
 
 
@@ -231,6 +247,143 @@ def assess_final_down(run, control, checkpoint):
     return report
 
 
+def assess_final_apply(run, control, certificate):
+    report = assess_final_mixer(run, control, applied=True)
+    obs = run / "panel-1" / "observer"
+    expected = json.loads(certificate.read_text())["independent_arithmetic"]
+    receipts = {}
+    for rank in (0, 1):
+        receipts[rank] = {}
+        cell = expected[str(rank)]
+        for step in STEPS:
+            receipt = read(obs, f"final-down-apply-rank-{rank}-step-{step:03}.json")
+            if (receipt["rank"] != rank or receipt["step"] != step or receipt["peers_exact"] is not True
+                    or not 0 < receipt["workspace_bytes"] <= 16 * 1024**2
+                    or receipt["stock_sha256"] != cell["differences"][str(step)]["stock_sha256"]
+                    or receipt["candidate_sha256"] != cell["reference_sha256"]):
+                raise ValueError(f"final mixer replay failed independent guard on rank {rank}, step {step}")
+            receipts[rank][step] = receipt
+    now, old = (read(root / "panel-1", "on-positions.json") for root in (run, control))
+    for case in now:
+        if now[case]["csharp-checked"] != old[case]["csharp-checked"]:
+            raise ValueError("final mixer replay changed the C# peer positions")
+    if any(now[case] != old[case] for case in ("solo_before", "solo_after")):
+        raise ValueError("final mixer replay changed solo wire positions")
+    report["apply_receipts"] = receipts
+    report["peer_and_solo_wire_exact"] = True
+    report["wire_comparisons"] = read(run / "panel-1", "on.json")["comparisons"]
+    return report
+
+
+def assess_final_head(run, checkpoint, applied_report):
+    from safetensors import safe_open
+
+    report = json.loads(applied_report.read_text())
+    if (report["run"] != run.name or not report["peer_and_solo_wire_exact"]
+            or report["frozen_projection_receipts_exact"] != 320):
+        raise ValueError("final mixer apply receipt does not authenticate this run")
+    obs = run / "panel-1" / "observer"
+    samples = [torch.load(BytesIO(private_bytes(obs / f"prefill-scores-rank-{rank}.pt", 5 * 1024**2)),
+                          map_location="cpu", weights_only=True) for rank in (0, 1)]
+    hidden, solo_scores = samples[0][3]
+    if (hidden.shape != (2048,) or solo_scores.shape != (248320,)
+            or any(value.dtype != torch.bfloat16 for value in (hidden, solo_scores))
+            or any(set(by_step) != set(STEPS) for by_step in samples)
+            or any(digest(by_step[step][0]) != digest(hidden) for by_step in samples for step in STEPS)
+            or any(digest(samples[0][step][1]) != digest(samples[1][step][1]) for step in STEPS)):
+        raise ValueError("raw head witness differs in operands or combined rank output")
+    key = "lm_head.weight"
+    shard = read(checkpoint, "model.safetensors.index.json")["weight_map"][key]
+    if Path(shard).name != shard:
+        raise ValueError("invalid checkpoint shard")
+    rank_cells = {}
+    with safe_open(checkpoint / shard, framework="pt", device="cpu") as tensors:
+        weight = tensors.get_slice(key)
+        if weight.get_shape() != [248320, 2048]:
+            raise ValueError("unexpected checkpoint vocabulary layout")
+        for rank in (0, 1):
+            start = rank * 124160
+            tile_weights = weight[start:start + 124160]
+            if tile_weights.dtype != torch.bfloat16:
+                raise ValueError("unexpected vocabulary precision")
+            tiles = list(certified_tiles(hidden.reshape(1, -1).view(torch.uint16).numpy(),
+                                         tile_weights.view(torch.uint16).numpy()))
+            reference = torch.from_numpy(np.concatenate([part for _, part, _ in tiles]).reshape(-1).copy())
+            differences = {}
+            for step in STEPS:
+                stock = samples[0][step][1][start:start + 124160]
+                baseline = solo_scores[start:start + 124160]
+                differences[step] = dict(stock_sha256=digest(stock),
+                                         vs_reference=int((stock.view(torch.uint16) != reference).sum()),
+                                         vs_solo=int((stock.view(torch.uint16) != baseline.view(torch.uint16)).sum()))
+            rank_cells[rank] = dict(checkpoint_weight_sha256=digest(tile_weights),
+                                    reference_sha256=digest(reference.view(torch.bfloat16)),
+                                    certified_words=reference.numel(),
+                                    integer_fallbacks=sum(count for _, _, count in tiles), differences=differences)
+    return dict(run=run.name, hidden_sha256=digest(hidden), ranks=rank_cells)
+
+
+def assess_final_head_apply(run, control, certificate):
+    obs, prior = (root / "panel-1" / "observer" for root in (run, control))
+    reference = json.loads(certificate.read_text())
+    if reference["run"] != control.name:
+        raise ValueError("head certificate belongs to a different control")
+    for wave in ("off-before", "off-after"):
+        for suffix in (".json", "-positions.json"):
+            if read(obs.parent, wave + suffix) != read(prior.parent, wave + suffix):
+                raise ValueError("head candidate changed observer-off wire")
+    for pattern, count in (("prefill-*-rank-*-step-*.json", 320), ("final-down-apply-rank-*-step-*.json", 8)):
+        paths = list(prior.glob(pattern))
+        if len(paths) != count:
+            raise ValueError(f"missing upstream {pattern} control evidence")
+        for path in paths:
+            a, b = (read(root, path.name) for root in (obs, prior))
+            for frame in (a, b):
+                frame.pop("gpu_ms", None)
+                frame.pop("setup_and_projection_gpu_ms", None)
+            if a != b:
+                raise ValueError(f"head candidate changed upstream evidence in {path.name}")
+    receipts = {}
+    for rank in (0, 1):
+        for kind in ("producer", "decoder-census"):
+            name = f"prefill-{kind}-rank-{rank}.json"
+            if read(obs, name) != read(prior, name):
+                raise ValueError(f"head candidate changed {name}")
+        name = f"prefill-scores-rank-{rank}.pt"
+        frames = torch.load(BytesIO(private_bytes(obs / name, 5 * 1024**2)),
+                            map_location="cpu", weights_only=True)
+        if set(frames) != set(STEPS):
+            raise ValueError("head candidate score matrix is incomplete")
+        receipts[rank] = {}
+        for step in STEPS:
+            hidden, logits = frames[step]
+            if (hidden.shape != (2048,) or logits.shape != (248320,)
+                    or digest(hidden) != reference["hidden_sha256"]):
+                raise ValueError("head candidate changed the certified input")
+            for shard in (0, 1):
+                expect = reference["ranks"][str(shard)]["reference_sha256"]
+                if digest(logits[shard * 124160:(shard + 1) * 124160]) != expect:
+                    raise ValueError(f"combined head deviates from reference on rank {rank}, step {step}")
+            name = f"final-head-apply-rank-{rank}-step-{step:03}.json"
+            receipt = read(obs, name)
+            cell = reference["ranks"][str(rank)]
+            if (receipt["rank"] != rank or receipt["step"] != step or receipt["peers_exact"] is not True
+                    or not 0 < receipt["max_declared_tile_workspace_bytes"] <= 64 * 1024**2
+                    or receipt["stock_sha256"] != cell["differences"][str(step)]["stock_sha256"]
+                    or receipt["candidate_sha256"] != cell["reference_sha256"]):
+                raise ValueError(f"head candidate failed independent reference on rank {rank}, step {step}")
+            receipts[rank][step] = receipt
+    now, old = (read(root / "panel-1", "on-positions.json") for root in (run, control))
+    if any(now[case]["csharp-checked"] != old[case]["csharp-checked"] for case in now):
+        raise ValueError("head candidate changed C# positional wire control")
+    comparisons = read(obs.parent, "on.json")["comparisons"]
+    if not all(all(fields.values()) for placement in comparisons.values() for fields in placement.values()):
+        raise ValueError("head candidate lost paired versus solo wire parity")
+    return dict(run=run.name, control=control.name, frozen_projection_receipts_exact=328,
+                raw_all_steps_exact_to_reference=True, stock_observer_off_and_peer_wire_exact=True,
+                wire_comparisons=comparisons, receipts=receipts)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "frozen", "checkpoint"):
@@ -238,9 +391,18 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--final-mixer", action="store_true")
     mode.add_argument("--final-down", action="store_true")
+    mode.add_argument("--final-apply", action="store_true")
+    mode.add_argument("--final-head", type=Path)
+    mode.add_argument("--final-head-apply", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    if args.final_down:
+    if args.final_head_apply:
+        result = assess_final_head_apply(args.run, args.frozen, args.checkpoint)
+    elif args.final_head:
+        result = assess_final_head(args.run, args.checkpoint, args.final_head)
+    elif args.final_apply:
+        result = assess_final_apply(args.run, args.frozen, args.checkpoint)
+    elif args.final_down:
         result = assess_final_down(args.run, args.frozen, args.checkpoint)
     elif args.final_mixer:
         result = assess_final_mixer(args.run, args.frozen)
