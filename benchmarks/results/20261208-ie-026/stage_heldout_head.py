@@ -3520,7 +3520,7 @@ elif sys.argv[3:] == ["--orthogonal-stock-prefill-census"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "if lengths != [31]:", "if lengths != [34]:")
     edit(path, "else [31, 32])", "else [32, 34])")
-elif sys.argv[3:] == ["--independent-stock-prefill-block0"]:
+elif sys.argv[3:] in (["--independent-stock-prefill-block0"], ["--orthogonal-stock-prefill-block0"]):
     marker = new / "observer/panel-1/target-gdn1-prefill-writer"
     marker.touch(exist_ok=False)
     records.append(marker)
@@ -3540,6 +3540,15 @@ elif sys.argv[3:] == ["--independent-stock-prefill-block0"]:
          '    focal_only = True')
     edit(path, 'block = int(phase.split(".")[1].removeprefix("layer"))',
          'block = int(phase.split(".")[-2].removeprefix("layer"))')
+    if sys.argv[3] == "--orthogonal-stock-prefill-block0":
+        source = (new / path).read_text()
+        start = source.index("def observe_prefill_decoder_boundary(")
+        stop = source.index("\n_GDN0_PREFILL_WEIGHT", start)
+        original = source[start:stop]
+        guard = "    if not 0 < tokens <= 64:\n        return"
+        if original.count(guard) != 2:
+            raise ValueError("unexpected prefill trace token guards")
+        edit(path, original, original.replace(guard, "    if tokens not in (32, 66):\n        return"))
     path = "target/qwen_gdn_linear_attn.py"
     anchor = "            # Init cache\n            scatter_states(ssm_state, last_recurrent_state, prefill_state_indices)"
     edit(path, anchor, """            if self.prefix.endswith(".layers.0.linear_attn"):

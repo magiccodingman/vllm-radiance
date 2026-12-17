@@ -5086,3 +5086,13 @@ identify a kernel dispatch threshold or establish invariance for
 untested peer layouts. The queued Block 0 trace will verify whether
 the shared operation has the same exact operands across both
 geometries before reusing any certificate.
+
+The first alternate Block 0 trace captured mixed kernel and recurrent
+boundaries, but skipped the mixed attention and projection probes
+because the old observer limited those probes to 64 total tokens.
+That run supplies no cross-layout projection certificate. The revised
+observer admits exactly the frozen panel's 32-token solo and 66-token
+mixed geometries. Its focal slice and existing 32 MiB per-rank budget
+still apply. The staged rerun requires endpoint recovery and lease
+release, and the transfer grader checks the original stock wire and
+raw scores before authenticating the projection.

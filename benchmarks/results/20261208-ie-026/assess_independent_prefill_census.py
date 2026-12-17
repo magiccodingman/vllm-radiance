@@ -54,7 +54,7 @@ def assess(run, previous, *, block0=False, orthogonal=False):
                 raise ValueError("independent prompt geometry changed")
             layouts.append(dict(step=step, slot=slot, query_starts=bounds))
         earlier_layouts = [{k: entry[k] for k in ("step", "slot", "query_starts")} for entry in earlier]
-        if orthogonal:
+        if orthogonal and not block0:
             if layouts[0] != earlier_layouts[0] or layouts[-1] != earlier_layouts[-1] or any(
                 left["query_starts"][-1] == right["query_starts"][-1]
                 for left, right in zip(layouts[1:3], earlier_layouts[1:3], strict=True)
@@ -124,7 +124,7 @@ def assess(run, previous, *, block0=False, orthogonal=False):
     if ranks[0] != ranks[1]:
         raise ValueError("rank summaries disagree")
     return dict(run=run.name, independent_focal_prompt=not orthogonal, observer_preserved_wire=True,
-                original_physical_geometry_preserved=not orthogonal, ranks=ranks,
+                original_physical_geometry_preserved=block0 or not orthogonal, ranks=ranks,
                 wire_comparisons=scores[1]["comparisons"], endpoint_restoration=restored,
                 block0_operand_changes=details if block0 else {},
                 cross_schedule_stock_evidence=details if orthogonal else {})
