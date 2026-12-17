@@ -4881,3 +4881,12 @@ reference certified 65,536 outputs per rank. Block 33 still receives
 unequal inputs. The next guarded panel applies Block 32 and captures
 Blocks 33 and 34. Original endpoint health, streaming, and lease release
 passed before launch.
+
+The [Block 32 correction and Block 33 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn32-apply.json)
+passed 264 guarded projection checks with the observer-off controls
+intact. Block 33 receives identical normalized operands. Its stock
+rank-local output differs from solo by 24 and 23 BF16 words on ranks
+0 and 1 in both mixed placements. The independent checkpoint reference
+certified all 65,536 words per rank. Block 34 receives unequal operands.
+The original endpoint passed health and inference smoke, and the lease
+was reacquirable before starting the guarded Block 33 replay.

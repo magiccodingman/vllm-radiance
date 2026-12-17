@@ -2824,7 +2824,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block28-apply",
                                            "--coalescing-prefill-combined-block29-apply",
                                            "--coalescing-prefill-combined-block30-apply",
-                                           "--coalescing-prefill-combined-block32-apply"):
+                                           "--coalescing-prefill-combined-block32-apply",
+                                           "--coalescing-prefill-combined-block33-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2846,7 +2847,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block28-apply": 28,
              "--coalescing-prefill-combined-block29-apply": 29,
              "--coalescing-prefill-combined-block30-apply": 30,
-             "--coalescing-prefill-combined-block32-apply": 32}[sys.argv[3]]
+             "--coalescing-prefill-combined-block32-apply": 32,
+             "--coalescing-prefill-combined-block33-apply": 33}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2879,7 +2881,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                20: '"prefill-qsa19-rank-1.raw"}:', 21: '"prefill-gdn20-rank-1.raw"}:', 22: '"prefill-gdn21-rank-1.raw"}:',
                24: '"prefill-qsa23-rank-1.raw"}:', 25: '"prefill-gdn24-rank-1.raw"}:', 26: '"prefill-gdn25-rank-1.raw"}:',
                28: '"prefill-qsa27-rank-1.raw"}:', 29: '"prefill-gdn28-rank-1.raw"}:', 30: '"prefill-gdn29-rank-1.raw"}:',
-               32: '"prefill-qsa31-rank-1.raw"}:'}[block]
+               32: '"prefill-qsa31-rank-1.raw"}:', 33: '"prefill-gdn32-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     if block == 32:
@@ -2900,6 +2902,9 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                 layer, input_parallel, self.weight, output_parallel, block=tail_layer,
                             )
 """)
+    elif block == 33:
+        edit("target/linear.py", "                        if tail_layer == 32:",
+             "                        if tail_layer in (32, 33):")
     else:
         anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
                                                      normalized=input_parallel, local=output_parallel)"""
