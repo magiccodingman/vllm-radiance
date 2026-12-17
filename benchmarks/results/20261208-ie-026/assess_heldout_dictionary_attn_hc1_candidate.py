@@ -473,6 +473,38 @@ def assess_prefill_producer_only(root, certificates):
                 token_wire=read(panel / "on.json")["comparisons"], restored_stream=stream)
 
 
+def assess_prefill_decoder_census(root, producer, baseline):
+    observed = json.loads(json.dumps(producer))
+    for key in ("admission", "ranks", "observer_off_exact", "token_wire"):
+        if observed[key] != baseline[key]:
+            raise ValueError(f"decoder census changed the frozen producer {key}")
+    observer = root / "panel-1/observer"
+    steps = [row["step"] for row in producer["admission"]]
+    result = {}
+    for rank in (0, 1):
+        rows = read(observer / f"prefill-decoder-census-rank-{rank}.json")
+        expected = [(step, layer) for step in steps for layer in range(40)]
+        if ([(row["step"], row["layer"]) for row in rows] != expected
+                or any(len(row["row_sha256"]) != 32 for row in rows)):
+            raise ValueError("decoder census lost placement or token coverage")
+        solo = [row["row_sha256"] for row in rows[:40]]
+        arms = []
+        for index, step in enumerate(steps):
+            differences = {}
+            for row, control in zip(rows[index * 40:(index + 1) * 40], solo, strict=True):
+                changed = [pos for pos, (actual, prior) in enumerate(zip(row["row_sha256"], control, strict=True))
+                           if actual != prior]
+                if changed:
+                    differences[row["layer"]] = changed
+            arms.append(dict(step=step, first_unequal_layer=next(iter(differences), None),
+                             differing_rows=differences))
+        if arms[-1]["differing_rows"]:
+            raise ValueError("decoder census lost the repeated solo control")
+        result[rank] = arms
+    return dict(layers_per_rank=40, rows_per_layer=32, ranks=result,
+                frozen_producer_exact=True, restored_stream=producer["restored_stream"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -501,12 +533,18 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-prefill-output-plan", type=Path)
     parser.add_argument("--gdn1-prefill-causal-certificate", type=Path)
     parser.add_argument("--prefill-producer-only", action="store_true")
+    parser.add_argument("--prefill-decoder-census-baseline", type=Path)
     args = parser.parse_args()
+    if args.prefill_decoder_census_baseline and not args.prefill_producer_only:
+        parser.error("prefill census requires the producer-only receipt")
     if args.prefill_producer_only:
         if not (args.gdn0_causal_certificate and args.gdn1_prefill_causal_certificate and args.coalescing):
             parser.error("producer-only grading needs both frozen coalescing prefill certificates")
-        print(json.dumps(assess_prefill_producer_only(
-            args.root, [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)]), indent=2))
+        report = assess_prefill_producer_only(
+            args.root, [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)])
+        if args.prefill_decoder_census_baseline:
+            report = assess_prefill_decoder_census(args.root, report, read(args.prefill_decoder_census_baseline))
+        print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn1_prefill_causal_certificate and not args.gdn0_causal_certificate:
         parser.error("Block 1 causal grading requires the frozen Block 0 prefill certificate")

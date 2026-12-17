@@ -4320,3 +4320,14 @@ tokens still differ in both mixed placements, so it supplies no full
 model score or verifier parity claim. The original verifier control
 remains intact. The endpoint passed streaming smoke and the lease was
 released.
+
+The [40-layer prefill census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-census.json)
+preserves the frozen producer inputs, state writes, both interventions,
+and first-token responses. It compares all 32 focal rows at every
+decoder block output on both ranks in four placements. Both mixed
+placements first differ at Block 2 on prompt position 8 only, then
+differ at every later measured block. All 40 repeat-solo outputs match
+on both ranks. These are propagated downstream differences, and the
+census does not independently attribute a fault to each later block.
+Position 8 at Block 2 is the smallest next internal comparison. The
+original endpoint passed streaming smoke and the lease was released.

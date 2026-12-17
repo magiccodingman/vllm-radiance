@@ -2450,6 +2450,67 @@ def observation_step():
     edit(path, anchor, """    if (root / "prefill-producer-only").is_file():
         return
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-prefill-decoder-census"]:
+    marker = new / "observer/panel-1/prefill-decoder-census"
+    marker.touch()
+    records.append(marker)
+    edit("gate/run_resident_panels.py", '"prefill-producer-only"}:',
+         '"prefill-producer-only", "prefill-decoder-census"}:')
+    anchor = "def _prefill_capture_rank():"
+    edit("gate/radiance_grouped_observer.py", anchor, """_PREFILL_DECODER_RETURNS = {}
+_PREFILL_DECODER_BYTES = 0
+
+
+def observe_prefill_decoder_return(layer, output):
+    global _PREFILL_DECODER_BYTES
+    directory = _observer_directory()
+    if not directory or _PREFILL_PRODUCER_STEP < 0:
+        return
+    root = Path(directory)
+    if not ((root / "prefill-decoder-census").is_file() and (root / "packet-enabled").is_file()):
+        return
+    import torch
+
+    item = _PREFILL_PRODUCER_RECORDS[-1]
+    start, end = item["query_starts"][item["slot"]:item["slot"] + 2]
+    if (output.ndim != 2 or output.shape[0] < end or output.shape[1] != 2048
+            or output.dtype != torch.bfloat16 or end - start != 32):
+        raise ValueError("unexpected 32-row decoder output layout")
+    focal = output[start:end]
+    size = focal.numel() * focal.element_size()
+    key = (item["step"], layer)
+    if key in _PREFILL_DECODER_RETURNS or _PREFILL_DECODER_BYTES + size > 24 * 1024**2:
+        raise ValueError("decoder census exceeds the fixed capture budget")
+    _PREFILL_DECODER_BYTES += size
+    _PREFILL_DECODER_RETURNS[key] = focal.detach().clone()
+
+
+def _drain_prefill_decoder_returns(root):
+    import torch
+
+    if set(_PREFILL_DECODER_RETURNS) != {(step, layer) for step in _PREFILL_PRODUCER_STEPS for layer in range(40)}:
+        raise ValueError("decoder census did not capture all 40 output layers at all four placements")
+    rank = _prefill_capture_rank()
+    cells = []
+    for (step, layer), output in sorted(_PREFILL_DECODER_RETURNS.items()):
+        rows = output.cpu().contiguous().view(torch.uint8).numpy()
+        cells.append(dict(step=step, layer=layer, row_sha256=[hashlib.sha256(row).hexdigest() for row in rows]))
+    with (root / f"prefill-decoder-census-rank-{rank}.json").open("x") as stream:
+        json.dump(cells, stream)
+
+
+""" + anchor)
+    anchor = '        _drain_gdn2_prefill_writes(root)\n        _drain_gdn1_prefill_operands(root)\n        with (root / f"prefill-producer-rank-'
+    edit("gate/radiance_grouped_observer.py", anchor, """        _drain_gdn2_prefill_writes(root)
+        _drain_gdn1_prefill_operands(root)
+        if (root / "prefill-decoder-census").is_file():
+            _drain_prefill_decoder_returns(root)
+        with (root / f"prefill-producer-rank-""")
+    anchor = "        return hidden_states, mlp_out, injection"
+    edit("target/qwen4-model.py", anchor, """        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_prefill_decoder_return
+
+        observe_prefill_decoder_return(self.layer_idx, mlp_out)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()
