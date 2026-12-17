@@ -2133,3 +2133,28 @@ manifest and `screen_successor_gdn_family.py CHECKPOINT REFERENCE
 
 [Comparison and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-certified-comparison.json)
 · [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### A12 projection workspace reuse across checkpoint layers
+
+A shared prepared workspace retained exact certified BF16 output across
+five binds and rebinds of GDN Block 37 and 38 weights on each R9700.
+These are M4/K2048/N6144 focal rows from the existing independent
+checkpoint-backed panel. The same workspace occupied 38,129,764 bytes
+per rank, versus 76,259,528 for two independently prepared plans.
+The paired two-projection GPU median was 172.0–172.2 µs with dedicated
+plans and 283.3–283.5 µs with repacking. This is approximately 56 µs per
+projection of additional cost in this panel. The stale-weight control
+differed from the reference on both ranks.
+
+Timing includes GPU weight repacking and projection execution. It
+excludes plan construction and is relative to the dedicated experimental
+exact implementation. Repacking is useful as an eager, memory-bounded
+qualification path. Its recurring cost makes preserving immutable packed
+weights or using a bounded hot cache more promising for serving.
+Reproduce with the authenticated Block 37/38 reference manifest and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qkvz --compare-repacked`,
+using the branch's native backend modules on the pinned image.
+The initial screen's timings were discarded because the dedicated
+control did not rebind its first weight between timed brackets.
+
+[Paired workspace receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-workspace.json)

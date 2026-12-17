@@ -3965,3 +3965,12 @@ and the Block 29 reduced output and exit. Full raw logits and the
 accepted wire remain exact inside the frozen panel.
 
 [Block 29 live writer and native state receipts](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-block29-writer.json)
+
+The Block 37/38 workspace discriminator bounds scratch by descriptor
+even while switching checkpoint layers. It restored exact output after
+repeated weight changes on both ranks and detected stale weights. The
+measured repack cost supports reuse for eager cross-layer qualification.
+Graph capture and serving performance require a different lifetime
+strategy for packed weights.
+
+[Workspace correctness and matched timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-workspace.json)

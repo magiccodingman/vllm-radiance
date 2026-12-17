@@ -75,6 +75,17 @@ class PreparedProjection:
     def descriptor(self):
         return self._descriptor
 
+    def repack_weights(self, weights):
+        """Reuse certified scratch on the same stream after consuming the old output."""
+        descriptor = self._descriptor
+        if not descriptor.certified or torch.cuda.is_current_stream_capturing():
+            raise ValueError("weight repacking requires eager certified execution")
+        validate_tensor(weights, (descriptor.n, descriptor.k), self._weights.device)
+        if weights.untyped_storage().data_ptr() == self._output.untyped_storage().data_ptr():
+            raise ValueError("weights must not alias plan output")
+        self._pipeline.pack_weights(weights)
+        self._weights = weights
+
     def run(self, inputs):
         descriptor = self._descriptor
         validate_tensor(inputs, (self._rows, descriptor.k), self._weights.device)

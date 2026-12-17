@@ -62,7 +62,7 @@ def compare_dispatch(focal, weight, exact_hash):
     return result
 
 
-def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, challenge=False):
+def load_case(case, checkpoint):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     if kind == "gate-up":
         from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
@@ -94,8 +94,13 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
         mixed, _ = read(Path(case["mixed"]), rank, kind, True, fingerprint, family=family)
     if not np.array_equal(solo, mixed) or digest(torch.from_numpy(solo)) != case["input_sha256"]:
         raise ValueError("focal operand differs from the independent reference")
+    return weight, torch.from_numpy(solo.copy()).view(torch.bfloat16)
+
+
+def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, challenge=False):
+    layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
+    weight, focal_cpu = load_case(case, checkpoint)
     width, inner = weight.shape
-    focal_cpu = torch.from_numpy(solo.copy()).view(torch.bfloat16)
     with torch.cuda.device(rank):
         weight = weight.to(f"cuda:{rank}")
         focal = focal_cpu.to(weight.device)
@@ -166,6 +171,64 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
             "geometries": results}
 
 
+
+def compare_repacked_weights(reference, checkpoint):
+    from torch.cuda import device as cuda_device
+
+    results = []
+    for rank in (0, 1):
+        with cuda_device(rank):
+            cells = sorted((c for c in reference["cells"] if c["rank"] == rank), key=lambda c: c["layer"])
+            sources = []
+            for case in cells:
+                weight, input_row = load_case(case, checkpoint)
+                sources.append((weight.to(f"cuda:{rank}"), input_row.to(f"cuda:{rank}")))
+            width, inner = sources[0][0].shape
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, inner, fallback_capacity=4 * width // 8)
+            scratch = descriptor.workspace_bytes(4)
+            if 2 * scratch > 128 * 1024**2:
+                raise ValueError("two comparison workspaces exceed the budget")
+            left, right = sources
+            shared = PreparedProjection(descriptor, left[0], 4)
+            dedicated = PreparedProjection(descriptor, right[0], 4)
+            right_reference = cells[1]["exact_sha256"]
+            if digest(dedicated.run(right[1]).cpu()) != right_reference:
+                raise ValueError("dedicated comparison differs from the independent certificate")
+            if digest(shared.run(right[1]).cpu()) == right_reference:
+                raise ValueError("stale projection weight negative control did not change the output")
+            pointer = shared.output.data_ptr()
+            for index in (0, 1, 0, 1, 0):
+                weight, focal = sources[index]
+                shared.repack_weights(weight)
+                if (shared.output.data_ptr() != pointer
+                        or digest(shared.run(focal).cpu()) != cells[index]["exact_sha256"]):
+                    raise ValueError("shared workspace retained stale weights or changed storage")
+
+            def repacked_pair():
+                for weight, focal in sources:
+                    shared.repack_weights(weight)
+                    shared.run(focal)
+
+            def dedicated_pair():
+                shared.run(left[1])
+                dedicated.run(right[1])
+
+            timings = [[], []]
+            for repeat in range(4):
+                for index in ((0, 1) if repeat % 2 == 0 else (1, 0)):
+                    if index == 0:
+                        shared.repack_weights(left[0])
+                    timings[index].append(elapsed_us((dedicated_pair, repacked_pair)[index]))
+            results.append(dict(rank=rank, layers=[c["layer"] for c in cells],
+                                exact_sha256=[c["exact_sha256"] for c in cells],
+                                reviewed_switches=5, stale_weight_rejected_by_reference=True,
+                                workspace_bytes_per_layer=scratch,
+                                shared_workspace_bytes=scratch,
+                                dedicated_workspace_bytes=2 * scratch,
+                                dedicated_pair_us=timings[0], repacked_pair_us=timings[1]))
+    return results
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
@@ -178,11 +241,12 @@ if __name__ == "__main__":
     comparison.add_argument("--dispatch-only", action="store_true")
     comparison.add_argument("--compare-certified", action="store_true")
     comparison.add_argument("--challenge", action="store_true")
+    comparison.add_argument("--compare-repacked", action="store_true")
     args = parser.parse_args()
     if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
         parser.error("--dispatch-only requires a late held-out panel")
-    if args.challenge and not args.late_qkvz:
-        parser.error("--challenge requires the late GDN QKVZ panel")
+    if (args.challenge or args.compare_repacked) and not args.late_qkvz:
+        parser.error("the selected comparison requires the late GDN QKVZ panel")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
     if torch.cuda.device_count() != 2:
@@ -200,6 +264,10 @@ if __name__ == "__main__":
             raise ValueError("expected both ranks of the selected late held-out panel")
     elif len(ref["cells"]) != 12 or any(c["kind"] not in ("qkvz", "out") for c in ref["cells"]):
         raise ValueError("expected twelve sealed GDN descriptor cells")
+    if args.compare_repacked:
+        print(json.dumps({"checkpoint": ref["checkpoint"], "cells": compare_repacked_weights(ref, args.checkpoint)},
+                         indent=2))
+        raise SystemExit(0)
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
                       "cells": [screen(case, args.checkpoint, dispatch_only=args.dispatch_only,
