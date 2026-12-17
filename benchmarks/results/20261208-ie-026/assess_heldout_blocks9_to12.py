@@ -101,7 +101,7 @@ def assess(root, control, *, state_shadow=False, lineage=False, producer=False, 
                 observer_off_exact=frozen["observer_off_exact"], restored_stream=frozen["restored_stream"])
 
 
-def compare_writer_frontier(observer, prior, rank, placements, prior_placements, cases):
+def compare_writer_frontier(observer, prior, rank, placements, prior_placements, cases, *, last_layer=8):
     references = {}
     for (step, slot, rows), (prior_step, _, _), case in zip(placements, prior_placements, cases, strict=True):
         writer_step = step - 1
@@ -128,7 +128,7 @@ def compare_writer_frontier(observer, prior, rank, placements, prior_placements,
             previous = read(path)
             if receipts.get(site) != previous["sha256"] or previous["positions"] != [44, 45]:
                 raise ValueError(f"additional instrumentation changed frozen writer boundary {site}")
-        if not {f"writer.exit.{layer:02d}.block" for layer in range(2, 9)} <= receipts.keys():
+        if not {f"writer.exit.{layer:02d}.block" for layer in range(2, last_layer + 1)} <= receipts.keys():
             raise ValueError("writer frontier missed a decoder exit")
         if not references:
             references = receipts
@@ -140,13 +140,43 @@ def compare_writer_frontier(observer, prior, rank, placements, prior_placements,
             raise ValueError("writer frontier repeat solo changed")
         case["writer_frontier"] = dict(
             changed_positions=changed,
-            unobserved_block_exits=[layer for layer in range(9) if f"writer.exit.{layer:02d}.block" not in changed],
+            unobserved_block_exits=[layer for layer in range(last_layer + 1) if f"writer.exit.{layer:02d}.block" not in changed],
             first_different_writer_exit={
-                position: next((layer for layer in range(9)
+                position: next((layer for layer in range(last_layer + 1)
                                 if position in changed.get(f"writer.exit.{layer:02d}.block", ())), None)
                 for position in (44, 45)
             },
         )
+
+
+def assess_block10_writer_frontier(root, control, predecessor):
+    """Grade added writer fingerprints against the prior causal run."""
+    from assess_heldout_hc8 import grade_corrected_dictionary_down
+
+    report = grade_corrected_dictionary_down(root, control)
+    observer, prior = (run / "panel-1/observer" for run in (root, predecessor))
+    placements, _ = assessed_placements(observer)
+    previous, _ = assessed_placements(prior)
+    before = read(predecessor / "grade/gdn9-qkvz-causal.json")
+    for rank, cases in report["ranks"].items():
+        compare_writer_frontier(observer, prior, rank, placements, previous, cases, last_layer=12)
+        baselines = {}
+        for (step, slot, rows), (old_step, old_slot, old_rows), case, old_case in zip(
+                placements, previous, cases, before["ranks"][str(rank)], strict=True):
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("passive writer trace changed the admitted placement")
+            for key in ("native_consumer_states", "block8_canonical_frontier", "first_different_consumer_exit",
+                        "raw_logits_exact_to_solo"):
+                if json.loads(json.dumps(case[key])) != old_case[key]:
+                    raise ValueError(f"passive writer trace changed the frozen {key}")
+            live, old = (read(directory / f"target-verifier-rank-{rank}-step-{index:03}.json")
+                         for directory, index in ((observer, step), (prior, old_step)))
+            if live["hashes"] != old["hashes"] or live["accepted_wire_hmac"] != old["accepted_wire_hmac"]:
+                raise ValueError("passive writer trace changed the raw-logit or accepted-wire evidence")
+            case["writer_lineage"] = {layer: grade_lineage(
+                observer, rank, step, slot, layer, baselines, producer=layer != 9,
+            ) for layer in (9, 10, 12)}
+    return report
 
 
 def grade_lineage(observer, rank, step, slot, layer, baselines, *, producer=False):

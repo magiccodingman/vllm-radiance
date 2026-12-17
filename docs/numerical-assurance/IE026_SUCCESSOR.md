@@ -2430,3 +2430,16 @@ the first position-45 attention-result difference at Block 9
 after matching Block 9 attention input, so the next bracket
 expands the passive writer trace through Blocks 9–12 and records
 the Block 9 GDN output boundaries on the accepted writer packet.
+
+The [expanded writer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn10-writer-frontier.json)
+reproduces the prior accepted wire, raw-logit hashes, native
+states and observer-off controls. For accepted writer position
+45, the first different block exit is Block 9 in both mixed
+placements. Its normalized GDN output and projection input
+match on both ranks. Rank zero differs at the local output
+projection, and the difference survives reduction. This
+contrasts with the measured position-46–49 reader packet,
+where the local differences cancel after reduction. The next
+checkpoint-backed replay should therefore target the distinct
+position-44–45 writer output operands. The control endpoint
+and streaming checks passed after the run.
