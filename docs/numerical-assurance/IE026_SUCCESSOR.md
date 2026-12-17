@@ -3751,3 +3751,14 @@ and 49 on rank 0 and 48 and 49 on rank 1, but disappear in the TP
 reduction. The first unequal block exit is now Block 38 at 48 and 49.
 The known experimental endpoint passed restoration, streaming and
 lease release checks after the causal run.
+
+The Block 38 reader has identical attention inputs but six
+differing stock BF16 QKVZ words on rank 0 and eight on rank 1 in
+each mixed placement. The reference authenticates the checkpoint
+shard, native input and split QKV/Z independently on both ranks.
+It is sealed in `block38-reader-plan.OkrrkSoR`. Rank 0 also shows
+local output differences at 48–49 with the normalized state exact.
+The reader replay keeps the output projection in stock mode and
+captures it again at the resulting inputs.
+
+[Block 38 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block38-reader-reference.json)
