@@ -179,6 +179,62 @@ def assess_block10_writer_frontier(root, control, predecessor):
     return report
 
 
+def assess_block9_writer_output_application(root, control, predecessor):
+    """Bind the accepted writer substitution and follow its native state consumers."""
+    from hashlib import sha256
+
+    from assess_heldout_hc8 import grade_corrected_dictionary_down
+    from assess_writer_projection_pair import boundary
+
+    report = grade_corrected_dictionary_down(root, control)
+    observer, frozen = (run / "panel-1/observer" for run in (root, predecessor))
+    placements, _ = assessed_placements(observer)
+    prior, _ = assessed_placements(frozen)
+    prefix = observer / "writer-gdn9-out-rank0"
+    manifest = prefix.with_suffix(".manifest").read_bytes()
+    plan = read(prefix.with_suffix(".manifest"))
+    if (sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text()
+            or sha256(prefix.with_suffix(".raw").read_bytes()).hexdigest() != plan["canonical_sha256"]
+            or plan["positions"] != [45] or plan["rank"] != 0):
+        raise ValueError("Block 9 writer output plan failed authentication")
+    sites = (
+        "gdn9.projection_input", "gdn9.out_local", "gdn9.writer_out_effective", "gdn9.out_reduced",
+        "writer.exit.09.block", "layer10.attention_input", "gdn10.qkv", "writer.exit.10.block",
+        "layer12.attention_input", "gdn12.qkv", "writer.exit.12.block",
+    )
+    for rank, cases in report["ranks"].items():
+        base = {}
+        solo_step, solo_slot, _ = placements[0]
+        solo = {site: boundary(observer, rank, solo_step - 1, solo_slot, site) for site in sites}
+        for (step, slot, rows), (old_step, old_slot, old_rows), case, arm in zip(
+                placements, prior, cases, plan["arms"], strict=True):
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("Block 9 writer correction changed placement")
+            current = {site: boundary(observer, rank, step - 1, slot, site) for site in sites}
+            for site in ("gdn9.projection_input", "gdn9.out_local"):
+                if current[site] != boundary(frozen, rank, old_step - 1, old_slot, site):
+                    raise ValueError("Block 9 writer correction changed a frozen stock operand")
+            receipt = observer / f"writer-gdn9-out-apply-rank-{rank}-step-{step-1:03}.json"
+            effective = current["gdn9.writer_out_effective"]
+            stock = current["gdn9.out_local"]
+            if rank == 0:
+                if (read(receipt) != dict(rank=0, step=step - 1, reference_step=arm["step"], slot=slot,
+                                          positions=[45], peers_exact=True,
+                                          canonical_sha256=plan["canonical_sha256"])
+                        or effective != [stock[0], plan["canonical_sha256"]]):
+                    raise ValueError("Block 9 writer correction differs from the sealed position and payload")
+            elif receipt.exists() or effective != stock:
+                raise ValueError("Block 9 writer correction reached the protected rank")
+            case["writer_output_frontier"] = {
+                site: [44 + i for i, (a, b) in enumerate(zip(solo[site], hashes, strict=True)) if a != b]
+                for site, hashes in current.items()
+            }
+            case["writer_lineage"] = {layer: grade_lineage(
+                observer, rank, step, slot, layer, base, producer=layer != 9,
+            ) for layer in (9, 10, 12)}
+    return report
+
+
 def grade_lineage(observer, rank, step, slot, layer, baselines, *, producer=False):
     writer_step = step - 1
     writer, reader = [

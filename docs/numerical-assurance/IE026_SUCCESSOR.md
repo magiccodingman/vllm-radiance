@@ -2454,3 +2454,13 @@ causal bracket therefore substitutes only rank-zero position
 45 of the accepted writer packet. The earlier reader-packet
 QKVZ correction and all peer rows remain under their existing
 guards.
+
+The [native Block 9 writer output intervention](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn9-writer-out-causal.json)
+restores the reduced Block 9 attention output at accepted
+writer position 45 in both mixed placements. A separate
+position-45 difference remains at the Block 9 MLP exit.
+Block 10 still consumes the differing state written by its
+native producer, and full mixed raw logits are unequal.
+The next discriminator is the Block 9 writer MLP path from
+the corrected attention result to the exit. Observer-off,
+restored streaming and lease checks passed.
