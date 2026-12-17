@@ -3435,3 +3435,16 @@ reference. The rebased writer plan in
 restores full two-row operand authentication before applying the
 combined correction. Frozen accepted wire and observer-off
 responses held, while Block 28 still has the first unequal exit.
+
+The rebased Block 28 replay
+(`ie026-a12-block28-rebased-causal.5IVF8Cwa`) authenticates both
+rank-1 writer rows against the actual native convolution operand.
+History, recurrent state, normalized GDN output, reduced attention
+output and block exit now match solo on both ranks. Isolated local
+output-projection differences remain at identical inputs, but
+cancel or round away in the observed TP reduction. The first
+unequal exit moves to Block 29 on both mixed placements, and full
+raw logits are still unequal. Accepted wire and observer-off
+responses were preserved. The next resident capture exposes
+Block 29 reader and writer projections and state lineage without
+changing Block 28's already exact reduced result.
