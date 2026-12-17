@@ -5526,3 +5526,15 @@ A bounded independent acquisition verified the lease was free before
 starting mixed under the same kernel-error guard.
 
 [Original-runtime solo packet receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-stock-solo.json)
+
+The original-runtime mixed arm also drained and reproduced all three
+frozen wire waves. The paired grade assigns position 56 to solo step 6
+and mixed step 9 on both ranks. Both packets have the same accepted
+seed, draft proposals, scheduled input and device query positions
+56–59. First-row hidden hashes and raw target score hashes differ
+before sampling, so the position-56 difference is already present at
+the model output. This localizes the next search upstream of the
+sampler without identifying the first differing decoder operation or
+separating arithmetic from inherited cache state.
+
+[Paired position-56 packet receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-stock-paired.json)
