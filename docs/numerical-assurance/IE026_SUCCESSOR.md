@@ -3995,3 +3995,14 @@ supplies integration correctness evidence and leaves graph behavior
 and matched serving performance open.
 
 [Shared-workspace resident receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-repacked-family.json)
+
+The isolated Block 37/38 graph test verified a second workspace
+strategy that packs explicit weights inside capture. Both ranks
+matched their independent certificates during eager execution, after
+graph replay, and after restoring a changed input row. The shared
+variant costs approximately 75–78 µs more per two-projection graph
+replay than two dedicated prepared plans. This verifies a graph-safe
+workspace lifetime for this operator pair. Full verifier graph,
+concurrent serving and long-context qualification remain open.
+
+[Graph replay evidence](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-graph.json)

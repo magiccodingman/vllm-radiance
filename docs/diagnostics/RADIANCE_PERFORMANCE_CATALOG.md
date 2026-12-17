@@ -2158,3 +2158,21 @@ The initial screen's timings were discarded because the dedicated
 control did not rebind its first weight between timed brackets.
 
 [Paired workspace receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-workspace.json)
+
+The graph follow-up packs each explicit weight inside capture. Both
+R9700s replayed the two checkpoint layers exactly, including a
+changed-row control and restoration, while retaining one 36.4 MiB
+workspace per rank. Dedicated prepared graph median was 206.8–207.4 µs
+per pair. Shared workspace with per-call repacking measured
+282.6–284.6 µs per pair. These are device-synchronized elapsed times
+for 64 queued replays per bracket, with output buffers reset before
+each bracket and independently checked after it. They are isolated
+graph costs and include replay submission and device execution.
+The first attempt exposed a capture-stream device mismatch in the
+dedicated control, corrected by supplying explicit per-device streams.
+A subsequent rank-1 event timer undercounted replay and was discarded.
+
+Reproduce with the same Block 37/38 manifest and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qkvz --compare-repacked-graph`.
+
+[Graph scratch and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-graph.json)

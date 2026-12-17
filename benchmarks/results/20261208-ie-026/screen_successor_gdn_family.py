@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from statistics import median
+from time import perf_counter
 
 import numpy as np
 import torch
@@ -229,6 +230,89 @@ def compare_repacked_weights(reference, checkpoint):
     return results
 
 
+
+def compare_repacked_graph(reference, checkpoint):
+    results = []
+    for rank in (0, 1):
+        with torch.cuda.device(rank):
+            cells = sorted((c for c in reference["cells"] if c["rank"] == rank), key=lambda c: c["layer"])
+            device = torch.device(f"cuda:{rank}")
+            sources = [(weight.to(device), focal.to(device))
+                       for weight, focal in (load_case(cell, checkpoint) for cell in cells)]
+            width, inner = sources[0][0].shape
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, inner, fallback_capacity=4 * width // 8)
+            scratch = descriptor.workspace_bytes(4)
+            if 3 * scratch > 128 * 1024**2:
+                raise ValueError("combined isolated workspaces exceed the budget")
+            shared = PreparedProjection(descriptor, sources[0][0], 4, repack_each_run=True)
+            dedicated = [PreparedProjection(descriptor, weight, 4) for weight, _ in sources]
+            outputs = [torch.empty_like(shared.output) for _ in sources]
+
+            def run_shared():
+                for (weight, focal), output in zip(sources, outputs, strict=True):
+                    output.copy_(shared.run(focal, weights=weight))
+
+            def run_dedicated():
+                for plan, (_, focal), output in zip(dedicated, sources, outputs, strict=True):
+                    output.copy_(plan.run(focal))
+
+            expected = [cell["exact_sha256"] for cell in cells]
+
+            def check_exact():
+                if [digest(output.cpu()) for output in outputs] != expected:
+                    raise ValueError("graph or eager output differs from the independent checkpoint certificate")
+
+            graphs = []
+            for run in (run_dedicated, run_shared):
+                warm = torch.cuda.Stream(device=device)
+                warm.wait_stream(torch.cuda.current_stream())
+                with torch.cuda.stream(warm):
+                    run()
+                torch.cuda.current_stream().wait_stream(warm)
+                check_exact()
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graph, stream=warm):
+                    run()
+                graphs.append(graph)
+                graph.replay()
+                check_exact()
+            for _ in range(3):
+                for graph in reversed(graphs):
+                    graph.replay()
+                    check_exact()
+            focal = sources[0][1]
+            saved = focal[0].clone()
+            focal[0].zero_()
+            graphs[0].replay()
+            changed = [output.clone() for output in outputs]
+            graphs[1].replay()
+            if (not torch.equal(outputs[0][0], torch.zeros_like(outputs[0][0]))
+                    or not all(torch.equal(a.view(torch.int16), b.view(torch.int16))
+                               for a, b in zip(outputs, changed, strict=True))
+                    or digest(outputs[1].cpu()) != expected[1]):
+                raise ValueError("changed-row graph control altered the other layer or diverged")
+            focal[0].copy_(saved)
+            graphs[1].replay()
+            check_exact()
+            timings = [[], []]
+            for repeat in range(4):
+                for index in ((0, 1) if repeat % 2 == 0 else (1, 0)):
+                    for output in outputs:
+                        output.zero_()
+                    torch.cuda.synchronize(device)
+                    begin = perf_counter()
+                    for _ in range(64):
+                        graphs[index].replay()
+                    torch.cuda.synchronize(device)
+                    timings[index].append((perf_counter() - begin) * 1e6 / 64)
+                    check_exact()
+            results.append(dict(rank=rank, layers=[c["layer"] for c in cells],
+                                exact_sha256=expected, changed_row_and_restore_exact=True,
+                                workspace_bytes_shared=scratch, workspace_bytes_dedicated=2*scratch,
+                                dedicated_graph_pair_wall_us=timings[0], shared_graph_pair_wall_us=timings[1]))
+    return results
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
@@ -242,10 +326,11 @@ if __name__ == "__main__":
     comparison.add_argument("--compare-certified", action="store_true")
     comparison.add_argument("--challenge", action="store_true")
     comparison.add_argument("--compare-repacked", action="store_true")
+    comparison.add_argument("--compare-repacked-graph", action="store_true")
     args = parser.parse_args()
     if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
         parser.error("--dispatch-only requires a late held-out panel")
-    if (args.challenge or args.compare_repacked) and not args.late_qkvz:
+    if (args.challenge or args.compare_repacked or args.compare_repacked_graph) and not args.late_qkvz:
         parser.error("the selected comparison requires the late GDN QKVZ panel")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
@@ -264,9 +349,9 @@ if __name__ == "__main__":
             raise ValueError("expected both ranks of the selected late held-out panel")
     elif len(ref["cells"]) != 12 or any(c["kind"] not in ("qkvz", "out") for c in ref["cells"]):
         raise ValueError("expected twelve sealed GDN descriptor cells")
-    if args.compare_repacked:
-        print(json.dumps({"checkpoint": ref["checkpoint"], "cells": compare_repacked_weights(ref, args.checkpoint)},
-                         indent=2))
+    if args.compare_repacked or args.compare_repacked_graph:
+        compare = compare_repacked_graph if args.compare_repacked_graph else compare_repacked_weights
+        print(json.dumps({"checkpoint": ref["checkpoint"], "cells": compare(ref, args.checkpoint)}, indent=2))
         raise SystemExit(0)
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
