@@ -1,0 +1,1126 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [],
+            "qsa7.attention-result": [],
+            "qsa7.projection-output": [],
+            "layer7.attention_result": [],
+            "layer7.mlp_input": [],
+            "exit.07.block": []
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": null,
+          "first_changed_site": null
+        },
+        "block7_qsa": {
+          "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "84ecb443655a8c3f3faf7c0408cefe835961553e2cbe96c5b973fcf703d09a45",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [
+              47,
+              49
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47,
+              49
+            ],
+            "layer7.attention_result": [
+              47,
+              49
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ]
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": 7,
+          "first_changed_site": "qsa7.raw-qkv"
+        },
+        "block7_qsa": {
+          "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "84ecb443655a8c3f3faf7c0408cefe835961553e2cbe96c5b973fcf703d09a45",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "stock_words_from_canonical": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": false,
+              "fp64_attention_exact": false,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": false,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [
+              47,
+              49
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47,
+              49
+            ],
+            "layer7.attention_result": [
+              47,
+              49
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ]
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": 7,
+          "first_changed_site": "qsa7.raw-qkv"
+        },
+        "block7_qsa": {
+          "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "84ecb443655a8c3f3faf7c0408cefe835961553e2cbe96c5b973fcf703d09a45",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "stock_words_from_canonical": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": false,
+              "fp64_attention_exact": false,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": false,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [],
+            "qsa7.attention-result": [],
+            "qsa7.projection-output": [],
+            "layer7.attention_result": [],
+            "layer7.mlp_input": [],
+            "exit.07.block": []
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": null,
+          "first_changed_site": null
+        },
+        "block7_qsa": {
+          "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "84ecb443655a8c3f3faf7c0408cefe835961553e2cbe96c5b973fcf703d09a45",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "1": [
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [],
+            "qsa7.attention-result": [],
+            "qsa7.projection-output": [],
+            "layer7.attention_result": [],
+            "layer7.mlp_input": [],
+            "exit.07.block": []
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": null,
+          "first_changed_site": null
+        },
+        "block7_qsa": {
+          "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "b0e094f67fde4fb6004be4def95a8b3a51d959660a18a3325bdeedca19346cda",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [
+              46,
+              47
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47,
+              49
+            ],
+            "layer7.attention_result": [
+              47,
+              49
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ]
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": 7,
+          "first_changed_site": "qsa7.raw-qkv"
+        },
+        "block7_qsa": {
+          "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "b0e094f67fde4fb6004be4def95a8b3a51d959660a18a3325bdeedca19346cda",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": false,
+              "fp64_attention_exact": false,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": false,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [
+              46,
+              47
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47,
+              49
+            ],
+            "layer7.attention_result": [
+              47,
+              49
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ]
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": 7,
+          "first_changed_site": "qsa7.raw-qkv"
+        },
+        "block7_qsa": {
+          "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "b0e094f67fde4fb6004be4def95a8b3a51d959660a18a3325bdeedca19346cda",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": false,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": false,
+              "fp64_attention_exact": false,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": false,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block7_frontier": {
+          "changed_positions": {
+            "layer7.input": [],
+            "layer7.attention_input": [],
+            "qsa7.input": [],
+            "qsa7.raw-qkv": [],
+            "qsa7.attention-result": [],
+            "qsa7.projection-output": [],
+            "layer7.attention_result": [],
+            "layer7.mlp_input": [],
+            "exit.07.block": []
+          },
+          "unobserved_sites": [],
+          "first_different_block_exit": null,
+          "first_changed_site": null
+        },
+        "block7_qsa": {
+          "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+          "input_sha256": "2e8b6fc2a779757becd80d2d78fa219a48fe19dc832b4ba3dfeeb137a3f8e104",
+          "canonical_qkv_sha256": "b0e094f67fde4fb6004be4def95a8b3a51d959660a18a3325bdeedca19346cda",
+          "projection": {
+            "q": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "k": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "v": {
+              "stock_words_from_solo": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "cache": [
+            {
+              "position": 46,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 47,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 48,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            },
+            {
+              "position": 49,
+              "order_exact": true,
+              "membership_exact": true,
+              "query_exact": true,
+              "key_tokens_changed": [],
+              "value_tokens_changed": [],
+              "native_attention_exact": true,
+              "fp64_attention_exact": true,
+              "fp64_contrasts": {
+                "query_only_exact": true,
+                "token45_cache_only_exact": true,
+                "both_exact": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 10,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 13,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ]
+}

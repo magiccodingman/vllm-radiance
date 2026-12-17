@@ -2316,3 +2316,17 @@ the CPU certificate, and its solo result differs at position
 49. Router logits and recorded routed output match. The
 accepted wire, observer-off, restored streaming and lease
 controls passed. Full mixed raw logits still differ.
+
+The [fresh Block 6 MLP application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-corrected-gdn6-mlp-applied.json)
+restores the MLP result and block exit in all placements by
+correcting the authenticated shared gate/up output on rank 1.
+The first remaining mixed exit moves to Block 7 at position
+47. The [fresh QSA7 certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-query-certificate.json)
+finds identical QKV operands and exact selected FP8 key/value
+bytes across the placements. The native attention difference
+is confined to position 47. Replacing the query alone in the
+independent FP64 attention comparison restores the solo
+result on both ranks. The next native bracket uses only the
+sealed query projection, preserving packed stock K and V.
+Full mixed raw logits remain unequal. Accepted output,
+observer-off, restored streaming and lease controls passed.

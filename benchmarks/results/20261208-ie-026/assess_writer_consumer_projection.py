@@ -6,12 +6,14 @@ from pathlib import Path
 
 import torch
 
-from assess_heldout_block4_canonical import grade_block6_mlp, grade_gdn_frontier
+from assess_heldout_block4_canonical import (
+    grade_block6_mlp, grade_block7_boundaries, grade_block7_qsa, grade_gdn_frontier,
+)
 from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_writer_gdn5_apply import grade
 
 
-def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False, layer6_plan=None, layer6_state_control=None, layer6_writer_control=None, layer6_output_control=None, block6_mlp_control=None):
+def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False, layer6_plan=None, layer6_state_control=None, layer6_writer_control=None, layer6_output_control=None, block6_mlp_control=None, qsa7_query_control=None):
     torch.set_num_threads(2)
     observer = root / "panel-1/observer"
     placements, receipt = assessed_placements(observer)
@@ -32,6 +34,9 @@ def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False
         grade_state_writer_batch(observer, placements, ranks, layer6_output_control)
     if block6_mlp_control is not None:
         grade_block6_mlp(observer, placements, checkpoint, ranks, block6_mlp_control, None, True)
+    if qsa7_query_control is not None:
+        grade_block7_boundaries(observer, placements, ranks)
+        grade_block7_qsa(observer, placements, checkpoint, ranks, qsa7_query_control, projection_applied=True)
     report["sealed_placements"] = receipt
     return report
 
@@ -124,10 +129,11 @@ if __name__ == "__main__":
     parser.add_argument("--layer6-writer-control", type=Path)
     parser.add_argument("--layer6-output-control", type=Path)
     parser.add_argument("--block6-mlp-control", type=Path)
+    parser.add_argument("--qsa7-query-control", type=Path)
     args = parser.parse_args()
     print(json.dumps(assess(args.root, args.state_control, args.writer_control,
                             args.checkpoint, qsa7_writer=args.qsa7_writer, layer6_plan=args.layer6_plan,
                             layer6_state_control=args.layer6_state_control,
                             layer6_writer_control=args.layer6_writer_control,
                             layer6_output_control=args.layer6_output_control,
-                            block6_mlp_control=args.block6_mlp_control), indent=2))
+                            block6_mlp_control=args.block6_mlp_control, qsa7_query_control=args.qsa7_query_control), indent=2))

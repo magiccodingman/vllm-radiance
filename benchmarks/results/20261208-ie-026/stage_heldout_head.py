@@ -134,6 +134,37 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-qsa7-consumer-projection":
+    plan = Path(sys.argv[4])
+    names = []
+    for rank in (0, 1):
+        prefix = f"block7-q-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 4096 * 2:
+            raise ValueError("QSA7 consumer projection payload exceeds its certified descriptor")
+        for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+            with destination.open("xb") as stream:
+                stream.write(payload)
+            destination.chmod(0o600)
+            os.chown(destination, *owner)
+            records.append(destination)
+            names.append(destination.name)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '(6, "out"), (6, "gate-up")):', '(6, "out"), (6, "gate-up"), (7, "q")):')
+    edit(path, 'width = {"qkvz": 6144, "out": 2048, "gate-up": 512}[kind]',
+         'width = {"qkvz": 6144, "out": 2048, "gate-up": 512, "q": 4096}[kind]')
+    anchor = '            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa7")'
+    edit("target/qsa.py", anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+            query_rows = apply_dictionary_gdn5_qkvz(
+                hidden_states, self.qkv_proj.weight[:4096], qkv[:, :4096], layer=7, kind="q")
+            qkv = torch.cat((query_rows, qkv[:, 4096:]), dim=-1)""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-gdn6-mlp-apply":
     plan = Path(sys.argv[4])
     prefix = "block6-gate-up-rank1"

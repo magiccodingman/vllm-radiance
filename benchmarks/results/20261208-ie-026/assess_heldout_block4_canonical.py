@@ -519,7 +519,8 @@ def grade_block7_boundaries(observer, placements, ranks):
             )
 
 
-def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False, applied=False):
+def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False,
+                     applied=False, *, projection_plan=None, projection_applied=False):
     from assess_heldout_dictionary_block3_cache import attention, read_cache
     from assess_verifier_successor_qsa3_reference import out_weight
     from assess_heldout_qsa7 import capture
@@ -533,7 +534,7 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
         weight = checkpoint_qkv(checkpoint, rank, layer=7)
         weight_hash = sha(weight)
         solo_capture, solo_cache, exact = None, None, None
-        arms = []
+        arms, projection_arms = [], []
         writer_log = read(observer / f"dictionary-qsa7-writers-rank-{rank}.json") if factorial else None
         solo_writer_input, solo_out = None, None
         output_weight = out_weight(checkpoint, rank, layer=7) if applied else None
@@ -541,7 +542,7 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
             step, slot, _ = layout
             logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
             previous = read(frozen / f"target-verifier-rank-{rank}-step-{old[0]:03}.json")
-            if not applied and logits["hashes"]["target_logits"] != previous["hashes"]["target_logits"]:
+            if not (applied or projection_applied) and logits["hashes"]["target_logits"] != previous["hashes"]["target_logits"]:
                 raise ValueError("QSA7 capture changed the frozen raw verifier outputs")
             _, frame = capture(observer, rank, *layout, weight_hash, family="qsa7", kind="qkv")
             cache_meta, dtype, cache_frames = read_cache(observer, rank, *layout, layer=7, shadow=applied)
@@ -550,6 +551,15 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                 exact, _ = certify_tiled_fp64_bf16_projection(frame["input"], weight)
             if sha(frame["input"]) != sha(solo_capture["input"]) or dtype != solo_cache[1]:
                 raise ValueError("QSA7 projection inputs or FP8 format changed across placements")
+            projection_arms.append(dict(slot=slot, rows=layout[2], stock_sha256=sha(frame["stock"][:, :4096])))
+            if projection_applied:
+                path = observer / f"dictionary-gdn7-q-apply-rank-{rank}-step-{step:03}.json"
+                if read(path) != dict(rank=rank, step=step, slot=slot, rows=layout[2], peers_exact=True,
+                                      canonical_sha256=sha(exact[:, :4096]), stock_sha256=sha(frame["stock"][:, :4096])):
+                    raise ValueError("QSA7 query projection did not apply the sealed reference")
+                effective = torch.cat((exact[:, :4096], frame["stock"][:, 4096:]), dim=1)
+                if fingerprint(observer, rank, step, slot, "qsa7.effective-qkv") != [sha(row) for row in effective]:
+                    raise ValueError("QSA7 query correction did not preserve stock K/V")
             stock = frame["stock"].view(torch.int16)
             comparisons = {
                 name: dict(stock_words_from_solo=(stock[:, span] != solo_capture["stock"].view(
@@ -666,6 +676,16 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                     stock_words_changed=(out["stock"].view(torch.int16) != solo_out["stock"].view(torch.int16)).sum(1).tolist(),
                     stock_words_from_canonical=(out["stock"].view(torch.int16) != canonical.view(torch.int16)).sum(1).tolist(),
                 )
+
+        if projection_plan is not None:
+            manifest = dict(rank=rank, positions=[46, 47, 48, 49], canonical_sha256=sha(exact[:, :4096]),
+                            input_sha256=sha(solo_capture["input"]), weight_sha256=sha(weight[:4096]),
+                            arms=projection_arms)
+            for suffix, payload in (("manifest", json.dumps(manifest, sort_keys=True).encode()),
+                                    ("raw", exact[:, :4096].contiguous().view(torch.uint8).numpy().tobytes())):
+                path = projection_plan / f"block7-q-rank{rank}.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(payload)
 
         if plan_dir is not None:
             meta, _, frames = solo_cache
