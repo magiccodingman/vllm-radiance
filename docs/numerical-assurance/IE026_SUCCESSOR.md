@@ -3553,3 +3553,17 @@ difference: residual and block output differ at both positions on
 both ranks, while injection stays exact. The next capture splits its
 PLE, QSA and HyperConnection boundaries and records the writer QSA
 operands in the same lease.
+
+The Block 31 writer capture
+(`ie026-a12-block31-writer-frontier.SpghqSCb`) preserved all
+predecessor exits, raw logits, accepted wire and observer-off
+responses. The PLE and attention HyperConnection boundaries match.
+Rank 0's packed QSA projection first differs at positions 44 and
+45 (two and one BF16 words) with identical inputs. Rank 0 output
+projection inputs already differ at both positions. Rank 1's
+packed projection and output input match, but its output projection
+itself differs by two words at position 45. The two eligible
+checkpoint-backed writer plans are in
+`block31-writer-plan.MGGuEa08`. The combined replay authenticates
+both and captures the updated writer outputs and Block 32 native
+state before any additional intervention.
