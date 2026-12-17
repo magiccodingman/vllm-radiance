@@ -545,6 +545,19 @@ elif sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]:
     if source.count(suffixes) != 4:
         raise ValueError("Block 16 state lineage anchors changed")
     edit(path, source, source.replace(suffixes, expanded))
+    source = (new / path).read_text()
+    start = source.index("        trace_pure_spec = (")
+    end = source.index("        # 1.1: Process the multi-query part", start)
+    pure_spec = source[start:end]
+    if pure_spec.count("'.layers.14.linear_attn'") != 1:
+        raise ValueError("Block 16 pure-spec descriptor anchor changed")
+    anchor = '                site_prefix = "gdn14."'
+    if pure_spec.count(anchor) != 1:
+        raise ValueError("Block 16 pure-spec site prefix anchor changed")
+    edit(path, pure_spec, pure_spec.replace(
+        "'.layers.14.linear_attn'", "'.layers.14.linear_attn', '.layers.16.linear_attn'"
+    ).replace(anchor, anchor + '\n            if self.prefix.endswith(".layers.16.linear_attn"):\n'
+                              '                site_prefix = "gdn16."'))
     anchor = '                observe_target_layer("successor.layer16.qkvz_raw", projected_states_qkvz)'
     edit(path, anchor, anchor + """
                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6

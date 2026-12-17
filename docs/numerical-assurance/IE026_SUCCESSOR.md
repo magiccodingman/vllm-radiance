@@ -2677,3 +2677,13 @@ Checkpoint-backed grading, wire and raw-logit adjudication, and a
 guarded causal replay remain pending. The private captures were
 retained so the grading issue can be corrected without another
 capture run.
+
+The checkpoint-backed writer grade now certifies three exact-input
+causal replay witnesses across the four placements. Block 15 rank 1
+has QKV position 44 and local output projection position 45.
+Block 16 rank 0 has QKVZ position 45. The passive capture preserved
+the preceding run's raw logit hashes, accepted wire, placements,
+and observer-off output. Block 16 reader lineage remains ungraded:
+the reader hook was within the pure-spec observer guard, whose
+layer list omitted Block 16. The stager now includes it with a
+distinct Block 16 site prefix for the next bounded run.
