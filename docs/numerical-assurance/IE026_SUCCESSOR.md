@@ -4737,3 +4737,13 @@ placements, and the independent reference certified 65,536 outputs
 per rank. The next panel tests whether the sealed local intervention
 clears the decoder mismatch and captures Blocks 20 and 21. Endpoint
 health, streaming, and lease release passed before launch.
+
+The [Block 19 causal replay and downstream family census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa19-apply.json)
+passed 160 guarded projection checks. The QSA return and MLP output
+match across placements, and the first unequal decoder block advances
+to 20. Block 20 normalized inputs match, but stock rank-local outputs
+differ by 31 and 14 words on ranks 0 and 1 in each mixed placement.
+Independent checkpoint arithmetic certified 65,536 words per rank.
+Block 21 still receives unequal inputs. The staged intervention applies
+Block 20 and retains the Block 21 capture boundaries. Endpoint health,
+streaming, and lease release were verified before launch.
