@@ -5142,3 +5142,13 @@ placement on ranks 0 and 1. The independently calculated reference
 certified all 65,536 words per rank. The queued replay uses the existing
 guarded QSA projection route and authenticates the alternate physical
 placement before calculating the reference from live operands.
+
+The [alternate QSA Block 3 live replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-qsa3-apply.json)
+passed all eight new QSA and 24 earlier GDN rank/placement checks,
+with exact earlier decoder rows, stock projection outputs,
+observer-off controls and peer rows. The first mixed-versus-solo
+decoder mismatch moved to Block 4 on both ranks. Focal token IDs and
+text still agree; returned focal logprobs differ. This validates the
+shared projection arithmetic across the first GDN-to-QSA boundary
+of the alternate layout. The independent prompt still needs a
+combined full-score test to make a serving-level claim.
