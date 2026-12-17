@@ -2762,3 +2762,17 @@ downstream of an already unequal operand. Localize the production
 of that residual before testing another projection substitution.
 The experimental endpoint and stream were restored and the lease
 was independently reacquired and released.
+
+The residual trace (`ie026-a12-block16-residual.fR2UM55x`) moved
+the remaining position-49 mismatch upstream. At the Block 15
+reader's QSA output projection, the input is byte-identical on
+both ranks. The local projection differs at position 49 on rank 1
+in both mixed placements, and the difference survives reduction.
+The Block 15 MLP HyperConnection receives the unequal reduced
+output with matching carried residual and injection, then emits
+the residual that reaches Block 16. The separately observed
+Block 15 reader QKV differences do not change the selected
+indices or attention result in these placements. A checkpoint
+comparison of the rank-1 QSA output projection is the next
+discriminator. Passive fidelity, endpoint and streaming restoration,
+and independent lease release passed. Raw-logit parity remains open.
