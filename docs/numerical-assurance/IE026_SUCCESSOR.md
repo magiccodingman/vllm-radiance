@@ -4570,3 +4570,12 @@ first unequal decoder output in both mixed placements. The remaining
 divergences still preclude an end-to-end numerical verdict for this
 witness. Endpoint, stream, and lease checks passed before starting the
 Block 6 boundary trace.
+
+The [Block 6 family trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-block6-certificate.json)
+reproduced the full census, all 48 upstream receipts, and observer-off
+controls. Entry, attention input, GDN recurrence, and normalized
+projection input matched. Stock rank-local output differed by 14 and 23
+words on ranks 0 and 1 respectively, in each mixed placement.
+Independent checkpoint arithmetic certified all 65,536 words per rank.
+The original endpoint and stream recovered and the lease was verified
+free before the guarded combined trial began.

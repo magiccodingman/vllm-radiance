@@ -2720,8 +2720,11 @@ elif sys.argv[3:] == ["--coalescing-prefill-combined-block5-frontier"]:
     anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer5.out_projection",'
     edit(path, anchor, "                retain_prefill_projection_weight(self.weight)\n" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-reapply",
-                                           "--coalescing-prefill-combined-block5-apply"):
-    block = 5 if sys.argv[3] == "--coalescing-prefill-combined-block5-apply" else 4
+                                           "--coalescing-prefill-combined-block5-apply",
+                                           "--coalescing-prefill-combined-block6-apply"):
+    block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
+             "--coalescing-prefill-combined-block5-apply": 5,
+             "--coalescing-prefill-combined-block6-apply": 6}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2739,14 +2742,14 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
         file = new / "observer/panel-1" / name
         if block == 4 and file not in records:
             raise ValueError("refreshed payload would replace an untracked file")
-        if block == 5:
+        if block >= 5:
             if file.exists():
                 raise ValueError("new projection certificate collides with an existing file")
             records.append(file)
         file.write_bytes(content)
         file.chmod(0o600)
-    if block == 5:
-        end = '"prefill-qsa3-rank-1.raw"}:'
+    if block >= 5:
+        end = '"prefill-qsa3-rank-1.raw"}:' if block == 5 else '"prefill-gdn5-rank-1.raw"}:'
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
