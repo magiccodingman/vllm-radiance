@@ -2810,7 +2810,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block9-apply",
                                            "--coalescing-prefill-combined-block10-apply",
                                            "--coalescing-prefill-combined-block12-apply",
-                                           "--coalescing-prefill-combined-block13-apply"):
+                                           "--coalescing-prefill-combined-block13-apply",
+                                           "--coalescing-prefill-combined-block14-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2818,7 +2819,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block9-apply": 9,
              "--coalescing-prefill-combined-block10-apply": 10,
              "--coalescing-prefill-combined-block12-apply": 12,
-             "--coalescing-prefill-combined-block13-apply": 13}[sys.argv[3]]
+             "--coalescing-prefill-combined-block13-apply": 13,
+             "--coalescing-prefill-combined-block14-apply": 14}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2846,7 +2848,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
         end = {5: '"prefill-qsa3-rank-1.raw"}:', 6: '"prefill-gdn5-rank-1.raw"}:',
                8: '"prefill-qsa7-rank-1.raw"}:', 9: '"prefill-gdn8-rank-1.raw"}:',
                10: '"prefill-gdn9-rank-1.raw"}:', 12: '"prefill-qsa11-rank-1.raw"}:',
-               13: '"prefill-gdn12-rank-1.raw"}:'}[block]
+               13: '"prefill-gdn12-rank-1.raw"}:', 14: '"prefill-gdn13-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
@@ -2858,31 +2860,37 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
 
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
                                                               output_parallel, block={block})""")
-    if block == 10:
+    if block in (10, 14):
+        downstream = block + 1
         path = "gate/radiance_grouped_observer.py"
-        edit(path, 'and not phase.startswith(("frontier.layer8.", "frontier.layer9.", "frontier.layer10."))',
-             'and not phase.startswith(("frontier.layer10.", "frontier.layer11."))')
-        edit(path, 'f"gdn{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
-             """f"{'qsa' if block == 11 else 'gdn'}{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt" """.strip())
+        prior = {10: (8, 9, 10), 14: (12, 13, 14)}[block]
+        prior_names = ", ".join(f'"frontier.layer{i}."' for i in prior)
+        edit(path, f'and not phase.startswith(({prior_names}))',
+             f'and not phase.startswith(("frontier.layer{block}.", "frontier.layer{downstream}."))')
+        if block == 10:
+            edit(path, 'f"gdn{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+                 """f"{'qsa' if block in (11, 15) else 'gdn'}{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt" """.strip())
+        else:
+            edit(path, "'qsa' if block == 11 else 'gdn'", "'qsa' if block in (11, 15) else 'gdn'")
         path = "target/linear.py"
-        anchor = '            observe_target_layer("qsa11.out_local", output_parallel)'
-        edit(path, anchor, anchor + """
+        anchor = f'            observe_target_layer("qsa{downstream}.out_local", output_parallel)'
+        edit(path, anchor, anchor + f"""
             from vllm.v1.worker.gpu.radiance_grouped_observer import (
                 observe_early_prefill_residual,
                 retain_prefill_projection_weight,
             )
 
-            retain_prefill_projection_weight(self.weight, block=11)
-            observe_early_prefill_residual("frontier.layer11.out_projection",
+            retain_prefill_projection_weight(self.weight, block={downstream})
+            observe_early_prefill_residual("frontier.layer{downstream}.out_projection",
                                            normalized=input_parallel, local=output_parallel)
 """)
         path = "target/qsa.py"
         anchor = '                observe_target_layer("qsa11." + stage, value)'
-        edit(path, anchor, anchor + """
+        edit(path, anchor, anchor + f"""
                 if stage in ("input", "raw-qkv", "projection-input", "projection-output"):
                     from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
 
-                    observe_early_prefill_residual(f"frontier.layer11.{stage}", value=value)
+                    observe_early_prefill_residual(f"frontier.layer{downstream}.{{stage}}", value=value)
 """)
     if block == 12:
         path = "gate/radiance_grouped_observer.py"

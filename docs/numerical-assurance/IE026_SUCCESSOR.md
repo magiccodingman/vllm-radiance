@@ -4672,3 +4672,13 @@ per rank in both mixed placements. Its checkpoint reference certified
 The follow-up applies the Block 13 certificate and observes the
 incoming carry tuples at both blocks. The endpoint passed health and
 streaming checks and released the lease before launch.
+
+The [Block 13 correction and Block 14 live capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn13-apply.json)
+passed 112 guarded projection checks. All observed incoming residual,
+carried block, and injection tensors match at Blocks 13 and 14. The
+first unequal decoder output remains Block 14, where normalized
+projection input now matches and the stock rank-local output differs
+by 22 and 14 words on ranks 0 and 1 in both mixed placements. Independent
+checkpoint arithmetic certified 65,536 outputs per rank. The next
+panel applies Block 14 and captures QSA Block 15 with the same controls.
+Endpoint health, streaming, and lease release passed before launch.
