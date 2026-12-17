@@ -1286,6 +1286,29 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-seven-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"frontier35.", "qsa35."))):',
+         '"frontier35.", "qsa35.", "frontier37.", "gdn37.", "layer37."))):')
+    edit(path, '_DICTIONARY_QSA35_STREAMED = {}',
+         '_DICTIONARY_QSA35_STREAMED = {}\n_DICTIONARY_GDN37_STREAMED = {}')
+    edit(path, '"gdn33", "writer-gdn33", "writer-gdn34-out"):\n        shapes',
+         '"gdn33", "writer-gdn33", "writer-gdn34-out", "gdn37"):\n        shapes')
+    edit(path, '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_QSA35_STREAMED, 8\n'
+         '    if family == "gdn37":\n        registry, limit = _DICTIONARY_GDN37_STREAMED, 8')
+    anchor = '                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn37'
+    edit("target/qwen_gdn_linear_attn.py", anchor, """                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6(
+                            "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="gdn37")
+""" + anchor)
+    anchor = '                    if tail_layer == 38:\n                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn38_output'
+    edit("target/linear.py", anchor, """                    if tail_layer == 37:
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn37")
+""" + anchor)
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-four-writer":
     plan = Path(sys.argv[4])
     prefix = "writer-gdn34-out-rank1"

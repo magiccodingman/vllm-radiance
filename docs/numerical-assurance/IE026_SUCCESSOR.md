@@ -3672,3 +3672,17 @@ authenticates the projection operands directly for independent
 checkpoint-backed grading.
 
 [Block 34 position-44 writer lineage](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block34-writer-lineage.json)
+
+The rank-1 Block 34 output projection had one BF16 difference at
+writer position 44 with identical operands in both mixed placements.
+The independently graded reference matched solo. Substituting that
+one row (`ie026-a12-block34-writer-causal.NNR9XHEj`) authenticated all
+four placements and preserved peer rows. Block 35 attention input
+and selected FP8 K/V matched solo on both ranks, and block exits
+were exact through Block 36. Block 37 remains the first unequal
+exit in both mixed placements. Observer-off responses matched
+byte for byte, and health, streaming and lease release passed.
+This establishes causality for the position-44 history witness
+under the frozen panel. Integrated raw-logit parity is still open.
+
+[Block 34 checkpoint-backed projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block34-writer-reference.json)
