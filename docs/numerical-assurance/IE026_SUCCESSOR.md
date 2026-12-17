@@ -2345,3 +2345,18 @@ inputs and intermediates to separate those effects.
 Accepted wire, observer-off, endpoint restoration, streaming
 and lease controls passed. Strict mixed raw logits remain
 unequal.
+
+The [QSA7 output application and Block 8 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-output-applied.json)
+authenticates unchanged output-projection inputs and the
+checkpoint-backed correction. In both mixed placements, Block 8
+enters with matching carried operands, and the reduced GDN
+attention result matches. Local GDN QKV differences remain, but
+the observed convolution, recurrent, normalized and reduced
+outputs agree. The first observed difference on the Block 8
+MLP path is position 49 at the HyperConnection packed down
+projection on both ranks, after matching normalized inputs.
+The discrepancy propagates through SiLU, the up projection,
+the MLP input and result, and the block exit. This separates the
+HyperConnection discrepancy from the QSA7 output and supports
+an independent packed projection replay on the exact captured
+operands. The observer-off controls and restored stream passed.
