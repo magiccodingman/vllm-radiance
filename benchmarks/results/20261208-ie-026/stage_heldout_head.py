@@ -2659,6 +2659,34 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn4-output"]:
         anchor = f'            observe_target_layer("layer4.{phase}", {tensor})'
         edit(path, anchor, anchor + f'\n            observe_prefill_decoder_boundary(self.linear_attn, '
                                    f'"frontier.layer4.{phase}", hidden={tensor})')
+elif sys.argv[3:] == ["--coalescing-prefill-combined-qsa7-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'and not phase.startswith("frontier.layer6.")', 'and not phase.startswith("frontier.qsa7.")')
+    edit(path, 'phase == "frontier.layer6.out_projection" and end - begin == 32',
+         'phase == "frontier.qsa7.out-local" and end - begin == 32')
+    edit(path, 'f"gdn6-prefill-proj-rank-{rank}-step-{next_step:03}.pt"',
+         'f"qsa7-prefill-proj-rank-{rank}-step-{next_step:03}.pt"')
+    path = "target/linear.py"
+    edit(path, "                retain_prefill_projection_weight(self.weight)\n", "")
+    anchor = '            observe_target_layer("qsa7.out_local", output_parallel)'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_early_prefill_residual,
+                retain_prefill_projection_weight,
+            )
+
+            retain_prefill_projection_weight(self.weight)
+            observe_early_prefill_residual("frontier.qsa7.out-local",
+                                           normalized=input_parallel, local=output_parallel)
+""")
+    path = "target/qsa.py"
+    anchor = '                observe_target_layer("qsa7." + stage, value)'
+    edit(path, anchor, anchor + """
+                if stage in ("input", "raw-qkv", "projection-input", "projection-output"):
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
+
+                    observe_early_prefill_residual(f"frontier.qsa7.{stage}", value=value)
+""")
 elif sys.argv[3:] == ["--coalescing-prefill-combined-block6-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'and not phase.startswith("frontier.layer5.")', 'and not phase.startswith("frontier.layer6.")')

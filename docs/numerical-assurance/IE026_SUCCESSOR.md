@@ -4579,3 +4579,13 @@ words on ranks 0 and 1 respectively, in each mixed placement.
 Independent checkpoint arithmetic certified all 65,536 words per rank.
 The original endpoint and stream recovered and the lease was verified
 free before the guarded combined trial began.
+
+The [seven-projection replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-block6-apply.json)
+passed 56 live rank-and-placement projection checks and exact peer
+guards. Both mixed arms match solo through Block 6, including its
+attention and MLP returns. The observer-off wire and repeat-solo
+controls also match. QSA Block 7 is the first unequal decoder output.
+The focused next panel distinguishes QSA input, packed QKV, and
+rank-local output projection while retaining the same seven certified
+interventions. Endpoint health, streaming, and lease release passed
+before the new panel began.
