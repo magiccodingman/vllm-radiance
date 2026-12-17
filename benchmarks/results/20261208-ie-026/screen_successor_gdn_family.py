@@ -13,7 +13,7 @@ from assess_verifier_successor_qsa3_reference import out_weight, read
 from bf16_experimental_backend import PreparedProjection
 from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
 from replay_qkvz_family import checkpoint_weight
-from replay_qsa3_qkv import digest
+from replay_qsa3_qkv import checkpoint_qkv, digest
 
 
 def elapsed_us(operation):
@@ -69,6 +69,9 @@ def screen(case, checkpoint, *, dispatch_only=False):
 
         weight = shared_weight(checkpoint, rank, kind, layer=layer)
         family = f"shared{layer}"
+    elif kind == "qkv":
+        weight = checkpoint_qkv(checkpoint, rank, layer=layer)
+        family = f"qsa{layer}"
     else:
         weight = (checkpoint_weight(checkpoint, rank, layer=layer) if kind == "qkvz" else
                   out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj"))
@@ -135,10 +138,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--shared37", action="store_true")
     mode.add_argument("--late-qkvz", action="store_true")
+    mode.add_argument("--late-qsa", action="store_true")
     parser.add_argument("--dispatch-only", action="store_true")
     args = parser.parse_args()
-    if args.dispatch_only and not args.late_qkvz:
-        parser.error("--dispatch-only requires --late-qkvz")
+    if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
+        parser.error("--dispatch-only requires a late held-out panel")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
     if torch.cuda.device_count() != 2:
@@ -147,12 +151,13 @@ if __name__ == "__main__":
         cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
         if len(ref["cells"]) != 2 or cells != {(37, 0, "gate-up"), (37, 1, "gate-up")}:
             raise ValueError("expected both sealed block-37 checkpoint shards")
-    elif args.late_qkvz:
+    elif args.late_qkvz or args.late_qsa:
+        layers, kind = ((35, 39), "qkv") if args.late_qsa else ((37, 38), "qkvz")
         cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
         if len(ref["cells"]) != 4 or cells != {
-            (layer, rank, "qkvz") for layer in (37, 38) for rank in (0, 1)
+            (layer, rank, kind) for layer in layers for rank in (0, 1)
         }:
-            raise ValueError("expected both ranks of the late GDN QKVZ held-out panel")
+            raise ValueError("expected both ranks of the selected late held-out panel")
     elif len(ref["cells"]) != 12 or any(c["kind"] not in ("qkvz", "out") for c in ref["cells"]):
         raise ValueError("expected twelve sealed GDN descriptor cells")
     print(json.dumps({"peer_source": "synthetic relocation controls",

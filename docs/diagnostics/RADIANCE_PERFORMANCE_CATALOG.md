@@ -2074,3 +2074,20 @@ as an invariant comparison on these geometries, while the exact
 prepared implementation remains the arithmetic reference.
 
 [Dispatch result and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-dispatch.json)
+
+## A12 late main QSA dispatch comparison
+
+The same M4/M8 factorial screen extended to Block 35 and 39 packed
+QKV on both ranks, using authenticated focal operands and synthetic
+peers. Native vLLM was repeatable within each placement and changed
+across placement in all four cells. Two of 12 outputs matched the
+independent exact reference. Warm native latency was 34.3–68.5 µs.
+Torch dense was placement invariant in all four cells at actual M
+and fixed M8. Neither dense route matched the canonical reference
+in any of its 12 placements. Warm dense latency was 16.9–17.4 µs
+with fixed-M padding excluded from timing. This corroborates the
+late GDN result across a different output width. It leaves live
+QSA cache, speculative parity, exact arithmetic and serving
+performance as additional gates.
+
+[QSA dispatch and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-dispatch.json)
