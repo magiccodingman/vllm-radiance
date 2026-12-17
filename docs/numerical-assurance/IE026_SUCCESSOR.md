@@ -2174,3 +2174,22 @@ contains only the eligible canonical rows and authenticated
 per-arm operands. A repeated CPU grade reproduced the
 complete receipt. Frozen writer and consumer controls,
 restored streaming and lease release passed.
+
+The [stopped GDN5 writer application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-writer-gdn5-stopped.json)
+applied only certified packed writer rows at Block 5 in the
+first solo and first mixed placement. It recovered exact
+writer QKV, convolution and recurrent boundaries there, and
+the writer exits of Blocks 5 and 6 matched solo. Position 45
+also recovered at the Block 7 writer exit while position 44
+still differed. At the subsequent consumer, Block 5 history
+and recurrence matched the live solo input on both ranks.
+Block 6 history and recurrence matched solo on rank 0 and
+differed on rank 1. The prior Block 6 history guard stopped
+on the newly exact mixed history, and rank 1 also hit the
+prior projection admission guard. The guards remained active.
+The run stopped before the second mixed placement, post-probe
+control and full-logit grade. The preserved prefix passed
+the pre-probe control, and the original experimental endpoint
+passed health and streaming after the verified lease release.
+The new producer trajectory needs a separate set of authenticated
+consumer controls before applying downstream interventions.
