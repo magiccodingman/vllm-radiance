@@ -2876,3 +2876,14 @@ started under that lease. Post-reboot restoration
 (`ie026-a12-post-reboot-restore.tgUWbaOk`) passed health, chat,
 reasoning, tool use, and streaming. The lease was independently
 reacquired and released. No Block 17 mixed replay was launched.
+
+The recovered previous-boot kernel journal records the first
+AMD MES unrecoverable-state report and driver-initiated reset at
+2026-12-17 03:40:20 UTC on PCI 0000:06:00.0. The application
+reported its worker death at 03:40:54 UTC. The observer-off panel
+had completed and the enabled panel did not complete. These
+timestamps establish failure ordering without attributing the
+hang to a specific operation. After HTTP 200 and independent lease
+verification, one guarded post-reboot replay was started at
+`ie026-a12-block17-post-reboot.Tl6WZC9r` with the prior pinned
+plans, placement guards, restoration script, and resource limits.
