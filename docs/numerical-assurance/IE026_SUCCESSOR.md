@@ -2968,3 +2968,16 @@ The fresh Block 18 captures certify writer positions 44 and 45
 on both ranks and reader QKVZ on both ranks against matched
 inputs. The updated plans are sealed for joint replay. Endpoint
 and streaming restoration and independent lease release passed.
+
+The joint recertified Block 18 replay
+(`ie026-a12-block18-recertified-causal.NuP2sTCv`) retained the
+canonical Block 17 writer output and applied the new Block 18
+references. The native convolution consumed both certified writer
+rows, and the reader's convolution history and recurrent state
+matched canonical solo in all rank/placement cells. Peer rows,
+the accepted wire, observer-off output, and preceding reader exits
+passed their frozen checks. Both mixed placements now match through
+Block 18. The first unequal reader exit is Block 19, and full raw
+logits remain unequal. Repeat solo is exact. The original
+experimental endpoint and stream were restored and the lease was
+independently reacquired and released.
