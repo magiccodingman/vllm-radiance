@@ -3633,3 +3633,14 @@ were byte-identical, and the prior endpoint passed restored health
 and streaming checks after the lease was released.
 
 [Block 35 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-reader-reference.json)
+
+The authenticated writer capture (`ie026-a12-block35-writer.x1PdsWNK`)
+finds different QKV inputs at position 44 on both ranks. At position
+45, the inputs match and rank 1 has three stock mixed differences,
+making that position eligible for causal replay. Both writer output
+projection inputs differ from solo at both positions, so the
+observed differences cannot isolate output projection arithmetic.
+The reader-only intervention uses the independently sealed QKV
+references and preserves the writer path for the causal comparison.
+
+[Block 35 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block35-writer-reference.json)
