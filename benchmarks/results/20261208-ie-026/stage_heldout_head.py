@@ -805,6 +805,29 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-operands"]:
 
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn30")
 """.rstrip())
+elif sys.argv[3:] == ["--dictionary-block-thirty-mlp"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"layer30.", "gdn30.", "layer31.",',
+         '"layer30.", "gdn30.", "mlp30.", "layer31.",')
+    edit(path, "_DICTIONARY_GDN30_STREAMED = {}", "_DICTIONARY_GDN30_STREAMED = {}\n_DICTIONARY_MLP30_STREAMED = {}")
+    edit(path, 'shapes = _DICTIONARY_MLP_PROJECTIONS if family == "mlp6" else',
+         'shapes = _DICTIONARY_MLP_PROJECTIONS if family in ("mlp6", "mlp30") else')
+    edit(path, '        registry, limit = _DICTIONARY_GDN30_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_GDN30_STREAMED, 8\n'
+         '    if family == "mlp30":\n        registry, limit = _DICTIONARY_MLP30_STREAMED, 12')
+    path = "target/qwen4-model.py"
+    source = (new / path).read_text()
+    first = '        if prefix.endswith(".layers.13.mlp"):'
+    end = '        if prefix.endswith(".layers.9.mlp"):'
+    template = source[source.index(first):source.index(end)]
+    hook = template.replace(".layers.13.mlp", ".layers.30.mlp").replace("mlp13.", "mlp30.")
+    hook = hook.replace("import observe_target_layer",
+                        "import capture_dictionary_mlp6, observe_target_layer")
+    hook = hook.replace("def capture(_module, args, output):", "def capture(module, args, output):")
+    hook = hook.replace('                        observe_target_layer(f"mlp30.{site}.input", args[0])',
+                        '                        observe_target_layer(f"mlp30.{site}.input", args[0])\n'
+                        '                        capture_dictionary_mlp6(site, args[0], module.weight, tensor, family="mlp30")')
+    edit(path, end, hook + end)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

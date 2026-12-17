@@ -3495,3 +3495,14 @@ or HyperConnection difference after attention. Both checkpoint
 output plans are sealed in `block30-output-plan.2NTr1cPe` and
 the causal replay observes these downstream boundaries as well
 as Block 31. Accepted wire and observer-off controls remain exact.
+
+The Block 30 output replay (`ie026-a12-block30-out-causal.5zPVdMsz`)
+clears the reduced attention difference and makes the captured
+post-attention HyperConnection boundaries and MLP input exact.
+Block 30 remains the first unequal exit at position 48, which
+is also the sole mismatch at its MLP result on both ranks.
+The Block 31 differences are downstream of that unequal block
+output. Both output applications preserve peers, accepted wire,
+and observer-off responses. The next capture splits shared
+projections, router and routed-expert output using the existing
+MLP observer and matched checkpoint operands.
