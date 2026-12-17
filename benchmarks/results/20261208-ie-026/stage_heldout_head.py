@@ -2819,7 +2819,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block21-apply",
                                            "--coalescing-prefill-combined-block22-apply",
                                            "--coalescing-prefill-combined-block24-apply",
-                                           "--coalescing-prefill-combined-block25-apply"):
+                                           "--coalescing-prefill-combined-block25-apply",
+                                           "--coalescing-prefill-combined-block26-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2836,7 +2837,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block21-apply": 21,
              "--coalescing-prefill-combined-block22-apply": 22,
              "--coalescing-prefill-combined-block24-apply": 24,
-             "--coalescing-prefill-combined-block25-apply": 25}[sys.argv[3]]
+             "--coalescing-prefill-combined-block25-apply": 25,
+             "--coalescing-prefill-combined-block26-apply": 26}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2867,7 +2869,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                13: '"prefill-gdn12-rank-1.raw"}:', 14: '"prefill-gdn13-rank-1.raw"}:',
                16: '"prefill-qsa15-rank-1.raw"}:', 17: '"prefill-gdn16-rank-1.raw"}:', 18: '"prefill-gdn17-rank-1.raw"}:',
                20: '"prefill-qsa19-rank-1.raw"}:', 21: '"prefill-gdn20-rank-1.raw"}:', 22: '"prefill-gdn21-rank-1.raw"}:',
-               24: '"prefill-qsa23-rank-1.raw"}:', 25: '"prefill-gdn24-rank-1.raw"}:'}[block]
+               24: '"prefill-qsa23-rank-1.raw"}:', 25: '"prefill-gdn24-rank-1.raw"}:', 26: '"prefill-gdn25-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
@@ -2879,10 +2881,10 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
 
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
                                                               output_parallel, block={block})""")
-    if block in (10, 14, 18):
+    if block in (10, 14, 18, 26):
         downstream = block + 1
         path = "gate/radiance_grouped_observer.py"
-        prior = {10: (8, 9, 10), 14: (12, 13, 14), 18: (16, 17, 18)}[block]
+        prior = {10: (8, 9, 10), 14: (12, 13, 14), 18: (16, 17, 18), 26: (24, 25, 26)}[block]
         prior_names = ", ".join(f'"frontier.layer{i}."' for i in prior)
         edit(path, f'and not phase.startswith(({prior_names}))',
              f'and not phase.startswith(("frontier.layer{block}.", "frontier.layer{downstream}."))')
@@ -2891,8 +2893,11 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                  """f"{'qsa' if block == 11 else 'gdn'}{block}-prefill-proj-rank-{rank}-step-{next_step:03}.pt" """.strip())
         elif block == 14:
             edit(path, "'qsa' if block == 11 else 'gdn'", "'qsa' if block in (11, 15) else 'gdn'")
-        else:
+        elif block == 18:
             edit(path, "'qsa' if block in (11, 15) else 'gdn'", "'qsa' if block in (11, 15, 19) else 'gdn'")
+        else:
+            edit(path, "'qsa' if block in (11, 15, 19, 23) else 'gdn'",
+                 "'qsa' if block in (11, 15, 19, 23, 27) else 'gdn'")
         path = "target/linear.py"
         anchor = f'            observe_target_layer("qsa{downstream}.out_local", output_parallel)'
         edit(path, anchor, anchor + f"""

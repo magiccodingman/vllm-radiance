@@ -4798,3 +4798,13 @@ certified 65,536 outputs per rank. Block 26 retains unequal inputs.
 The next guarded panel applies Block 25 and repeats the Block 26
 capture. Original endpoint, streaming, and lease checks passed
 before launch.
+
+The [Block 25 correction and Block 26 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn25-apply.json)
+passed 208 guarded projection checks and matched the decoder census
+through Block 25. Block 26 now receives identical projection operands.
+Its stock output differs before TP reduction by 22 and 29 BF16 words
+on ranks 0 and 1 in each mixed arm. The independent checkpoint reference
+certified all 65,536 words per rank. The next panel applies the sealed
+Block 26 correction and traces the QSA Block 27 projection path.
+Original endpoint health, streaming, and lease release passed
+before launch.
