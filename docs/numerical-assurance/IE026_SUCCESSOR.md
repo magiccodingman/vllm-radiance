@@ -2568,3 +2568,13 @@ different MLP inputs. The next bounded capture isolates the
 packed projection and preserves its injection and padding
 fields for independent comparison. Observer-off, endpoint
 restoration and streaming passed.
+
+The [Block 12 HyperConnection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block12-hc-certificate.json)
+reproduces the frozen output hashes. With identical normalized
+operands, each mixed placement differs by one low-rank BF16 word
+at position 48 on each rank. Both solo repeats match the exact
+checkpoint-backed reference. Injection and padding agree.
+The guarded causal bracket limits replacement to the position-48
+low-rank slice, maintaining the existing attention correction
+and authenticating the untouched rows. The capture endpoint
+restoration and streaming checks passed.

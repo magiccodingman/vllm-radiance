@@ -518,9 +518,13 @@ elif sys.argv[3:] == ["--dictionary-block-nine-projection-operands"]:
                 observe_target_layer("gdn9.projection_input", input_parallel)
                 capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn9")""")
 elif len(sys.argv) == 5 and sys.argv[3] in (
-        "--dictionary-block-eight-hc-apply", "--dictionary-block-nine-qkvz-apply"):
-    block9 = sys.argv[3] == "--dictionary-block-nine-qkvz-apply"
-    layer, kind, columns = (9, "qkvz", 6144) if block9 else (8, "hc-down", 272)
+        "--dictionary-block-eight-hc-apply", "--dictionary-block-nine-qkvz-apply",
+        "--dictionary-block-twelve-hc-apply"):
+    layer, kind, columns = {
+        "--dictionary-block-eight-hc-apply": (8, "hc-down", 272),
+        "--dictionary-block-nine-qkvz-apply": (9, "qkvz", 6144),
+        "--dictionary-block-twelve-hc-apply": (12, "hc-down", 272),
+    }[sys.argv[3]]
     plan = Path(sys.argv[4])
     names = []
     for rank in (0, 1):
@@ -541,7 +545,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             names.append(destination.name)
     edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
          '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
-    if block9:
+    if layer == 9:
         edit("gate/radiance_grouped_observer.py", '(8, "hc-down")):', '(8, "hc-down"), (9, "qkvz")):')
         anchor = '                observe_target_layer("gdn9.qkvz_effective", projected_states_qkvz)'
         edit("target/qwen_gdn_linear_attn.py", anchor, """
@@ -550,6 +554,26 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
                 projected_states_qkvz = apply_dictionary_gdn5_qkvz(
                     hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=9)
 """ + anchor)
+    elif layer == 12:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(12, "out")):', '(12, "out"), (12, "hc-down")):')
+        edit(path, '    if kind == "hc-down" and (digest(result[start:start + 3])',
+             '    if layer == 8 and kind == "hc-down" and (digest(result[start:start + 3])')
+        anchor = '    if kind == "gate-up" and digest(result[start:start + 3])'
+        edit(path, anchor, """    if layer == 12 and kind == "hc-down" and (
+            digest(result[start:start + 2]) != digest(stock[start:start + 2])
+            or digest(result[start + 3:stop]) != digest(stock[start + 3:stop])
+            or digest(result[start:stop, 256:]) != digest(stock[start:stop, 256:])):
+        raise ValueError("Block 12 HC correction changed another position or the packed injection/padding")
+""" + anchor)
+        anchor = '                        down_and_injection, family="hc12")'
+        edit("target/hyperconnection.py", anchor, anchor + """
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                    down_and_injection = apply_dictionary_gdn5_qkvz(
+                        xn, self.input_mix_weight_down_block_inject.weight, down_and_injection,
+                        layer=12, kind="hc-down")
+                    observe_target_layer("mlp_hc12.down_effective", down_and_injection)""")
     else:
         path = "gate/radiance_grouped_observer.py"
         edit(path, '(7, "q"), (7, "out")):', '(7, "q"), (7, "out"), (8, "hc-down")):')

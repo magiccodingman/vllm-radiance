@@ -13,7 +13,7 @@ from assess_successor_stock_holdout import read
 from replay_qwen4_hc_projection import load_weight
 
 
-def certify_corrected_dictionary_down(observer, model, plan=None):
+def certify_corrected_dictionary_down(observer, model, plan=None, *, layer=8, position=49):
     """Authenticate the corrected dictionary placements and replay the packed projection."""
     import numpy as np
 
@@ -26,14 +26,14 @@ def certify_corrected_dictionary_down(observer, model, plan=None):
     placements, sealed = assessed_placements(observer)
     if sealed is None:
         raise ValueError("sealed dictionary placements are required")
-    weight, components = load_weight(model, layer=8, branch="mlp")
+    weight, components = load_weight(model, layer=layer, branch="mlp")
     weight_digest = digest(weight)
     ranks = {}
     for rank in (0, 1):
         cases = []
         for layout in placements:
             identity, frame = capture(observer, rank, *layout, weight_digest,
-                                      family="hc8", kind="down")
+                                      family=f"hc{layer}", kind="down")
             inputs = frame["input"].view(torch.uint16).numpy()
             stock = frame["stock"].view(torch.uint16).numpy()
             if not cases:
@@ -42,20 +42,29 @@ def certify_corrected_dictionary_down(observer, model, plan=None):
                 exact = np.concatenate([words for _, words, _ in tiles])
                 fallbacks = sum(count for _, _, count in tiles)
             if identity != solo_identity or not np.array_equal(inputs, solo_inputs):
-                raise ValueError("Block 8 replay left the identical-operand witness")
+                raise ValueError(f"Block {layer} replay left the identical-operand witness")
             differences = [
                 partition_counts(stock[index:index + 1], solo_stock[index:index + 1])
                 for index in range(4)
             ]
             if any(part["injection"] or part["padding"] for part in differences):
-                raise ValueError("Block 8 replay changed stock injection or padding")
+                raise ValueError(f"Block {layer} replay changed stock injection or padding")
             cases.append(dict(layout=layout, input_sha256=digest(frame["input"]),
                               stock_sha256=digest(frame["stock"]), vs_solo=differences,
                               vs_exact=[partition_counts(stock[i:i + 1], exact[i:i + 1])
                                         for i in range(4)]))
         if plan is not None:
-            prefix = plan / f"block8-hc-down-rank{rank}"
-            canonical = torch.from_numpy(exact).view(torch.bfloat16)
+            prefix = plan / f"block{layer}-hc-down-rank{rank}"
+            if layer == 8:
+                payload = exact
+            else:
+                selected = position - 46
+                if {i for case in cases for i, counts in enumerate(case["vs_solo"])
+                        if counts["low_rank"]} != {selected}:
+                    raise ValueError("Packed projection difference left the certified focal position")
+                payload = solo_stock.copy()
+                payload[selected, :256] = exact[selected, :256]
+            canonical = torch.from_numpy(payload).view(torch.bfloat16)
             manifest = dict(
                 rank=rank, positions=[46, 47, 48, 49], weight_sha256=weight_digest,
                 input_sha256=cases[0]["input_sha256"], canonical_sha256=digest(canonical),
@@ -65,7 +74,7 @@ def certify_corrected_dictionary_down(observer, model, plan=None):
             with prefix.with_suffix(".manifest").open("x") as stream:
                 json.dump(manifest, stream)
             with prefix.with_suffix(".raw").open("xb") as stream:
-                stream.write(exact.astype("<u2", copy=False).tobytes())
+                stream.write(payload.astype("<u2", copy=False).tobytes())
         ranks[rank] = dict(cases=cases, rounding_fallbacks=fallbacks,
                            exact_sha256=digest(torch.from_numpy(exact).view(torch.bfloat16)))
     return dict(sealed_placements=sealed, checkpoint_components=components,
