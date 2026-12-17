@@ -4211,3 +4211,13 @@ placements. Both mixed verifier paths moved their first unequal exit
 from Block 1 to Block 2. Raw logits still differ, whereas the accepted
 wire and repeat solo remain exact. The original endpoint passed
 streaming smoke and the research lease was released.
+
+The [independent Block 2 frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2.json)
+reproduces the complete prefill causal receipt. The carried Block 1
+activations and Block 2 attention input match. The first unequal
+measured tensor is split GDN QKV at position 35 on rank 0 and positions
+32, 34, and 35 on rank 1. Convolution differs at 32–34, including
+positions where the current QKV rows match. This warrants checking
+carried convolution state independently of the current packed projection.
+The repeat solo, observer-off, and accepted-wire controls pass. The
+original endpoint passed streaming smoke and the lease was released.

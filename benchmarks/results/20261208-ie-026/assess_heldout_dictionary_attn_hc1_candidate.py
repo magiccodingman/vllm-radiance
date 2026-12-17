@@ -262,12 +262,23 @@ if __name__ == "__main__":
     parser.add_argument("--gdn0-checkpoint", type=Path)
     parser.add_argument("--gdn0-reference-plan", type=Path)
     parser.add_argument("--gdn0-causal-certificate", type=Path)
+    parser.add_argument("--block2-baseline", type=Path)
     args = parser.parse_args()
+    if args.block2_baseline and not args.gdn0_causal_certificate:
+        parser.error("the Block 2 observer requires the frozen prefill causal certificate")
     if args.gdn0_causal_certificate:
         if not args.coalescing:
             parser.error("prefill causal grading requires the coalescing witness")
-        print(json.dumps(assess_gdn0_prefill_causal(
-            args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor), indent=2))
+        report = assess_gdn0_prefill_causal(
+            args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor)
+        if args.block2_baseline:
+            from assess_heldout_dictionary_block2 import trace_block_two
+
+            baseline = read(args.block2_baseline)
+            if json.loads(json.dumps(report)) != baseline:
+                raise ValueError("Block 2 observer changed the frozen causal verifier receipt")
+            report["block_two"] = trace_block_two(args.root, COALESCING_PLACEMENTS, first_position=32)
+        print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:
         parser.error("staging a reference requires the pinned checkpoint")

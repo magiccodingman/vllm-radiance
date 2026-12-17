@@ -1979,14 +1979,18 @@ elif sys.argv[3:] == ["--dictionary-block-thirty-five-operands"]:
 """ + anchor)
     edit("target/hyperconnection.py", "28, 30, 31, 37) for branch",
          "28, 30, 31, 35, 37) for branch")
-elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
+elif sys.argv[3:] in (["--dictionary-block-two-frontier"], ["--coalescing-block-two-frontier"]):
     path = "gate/radiance_grouped_observer.py"
-    edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
-         'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1.", '
-         '"layer2.", "gdn.", "attn_hc2.", "mlp_hc2."))')
+    coalescing = sys.argv[3] == "--coalescing-block-two-frontier"
+    prefix = '"successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1."'
+    if not coalescing:
+        prefix += ', "mlp1."'
+    edit(path, f'site.startswith(({prefix}))',
+         f'site.startswith(({prefix}, "layer2.", "gdn.", "attn_hc2.", "mlp_hc2."))')
     anchor = 'def captures_layer2_boundary():\n    directory = _observer_directory()'
-    edit(path, anchor, anchor + """
-    if directory and (Path(directory) / "dictionary-placement.manifest").is_file():
+    marker = "target-heldout-event" if coalescing else "dictionary-placement.manifest"
+    edit(path, anchor, anchor + f"""
+    if directory and (Path(directory) / "{marker}").is_file():
         return _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None""")
     path = "target/qwen4-model.py"
     for old_site in ("input", "prior_block", "prior_injection", "after_ple", "pre_mix_block",

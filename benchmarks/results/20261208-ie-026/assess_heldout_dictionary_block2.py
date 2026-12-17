@@ -7,8 +7,6 @@ from pathlib import Path
 import torch
 
 from assess_heldout_dictionary_gdn_candidate import fingerprint
-from assess_heldout_dictionary_mlp1_candidate import assess as assess_mlp
-from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_successor_stock_holdout import read
 
 STAGES = (
@@ -30,6 +28,9 @@ REQUIRED = {
 
 
 def assess(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candidate, predecessor, *, allow_downstream_change=False):
+    from assess_heldout_dictionary_mlp1_candidate import assess as assess_mlp
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+
     current = assess_mlp(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candidate)
     frozen = read(predecessor)
     for field in ("ranks", "block_one", "attn_hc1", "mlp1", "sealed_placements"):
@@ -44,8 +45,15 @@ def assess(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candid
             continue
         if actual != expected:
             raise ValueError(f"block-two observation changed the previous {field} evidence")
+    placements, _ = assessed_placements(root / "panel-1/observer")
+    block_two = trace_block_two(root, placements, first_position=46)
+    return dict(block_two=block_two, sealed_placements=current["sealed_placements"], verifier=current["ranks"],
+                observer_off_positions_exact=current["observer_off_positions_exact"],
+                restored_stream=current["restored_stream"])
+
+
+def trace_block_two(root, placements, *, first_position):
     observer = root / "panel-1/observer"
-    placements, _ = assessed_placements(observer)
     block_two = {}
     for rank in (0, 1):
         frames = []
@@ -61,13 +69,11 @@ def assess(root, stock, gdn, hc, ple, frontier, attention, mlp, attention_candid
                 raise ValueError("block-two site coverage changed across placements")
             frame["differences"] = [{
                 "site": site, "positions": [
-                    46 + i for i, (a, b) in enumerate(zip(solo[site], frame["sites"][site], strict=True)) if a != b
+                    first_position + i for i, (a, b) in enumerate(zip(solo[site], frame["sites"][site], strict=True)) if a != b
                 ],
             } for site in STAGES if site in solo and solo[site] != frame["sites"][site]]
         block_two[rank] = frames
-    return dict(block_two=block_two, sealed_placements=current["sealed_placements"], verifier=current["ranks"],
-                observer_off_positions_exact=current["observer_off_positions_exact"],
-                restored_stream=current["restored_stream"])
+    return block_two
 
 
 if __name__ == "__main__":
