@@ -3207,3 +3207,12 @@ differs on both state components in both mixed placements. The
 next discriminator is the rank-1 native writer's packed operands
 and state commits, authenticated against its focal owner and both
 accepted positions.
+
+The Block 22 writer grading authenticated all eight captured packed
+QKV operands against the corresponding native convolution receipts,
+then independently evaluated the pinned checkpoint shards. Rank 1
+has a one-word stock split at position 44 under exact input in both
+mixed placements. The certified result agrees with the solo pair.
+Rank 0's stock writer is geometry-invariant across this panel and
+has no intervention plan. The guarded writer replay applies only
+rank 1 position 44 in addition to the existing reader plans.

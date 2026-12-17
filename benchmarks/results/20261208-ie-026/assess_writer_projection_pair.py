@@ -91,7 +91,8 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
                 if (inputs.shape != (2, 2048) or stock.shape != (2, width)
                         or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16
                         or any(sha(frame[key]) != meta[f"{key}_sha256"] for key in frame)
-                        or [sha(row) for row in inputs] != boundary(observer, rank, writer_step, writer_slot, input_site)):
+                        or (input_site is not None and [sha(row) for row in inputs] != boundary(
+                            observer, rank, writer_step, writer_slot, input_site))):
                     raise ValueError("writer projection inputs failed authentication")
                 main = stock if tail_site is None else stock[:, :4096]
                 if stock_site is not None and [sha(row) for row in main] != boundary(
@@ -107,6 +108,8 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
                     native_writer_link = [sha(row[:4096]) for row in stock] == source["packed"]
                     if not native_writer_link:
                         raise ValueError("packed writer capture was not the native convolution operand")
+                if input_site is None and native_writer_link is not True:
+                    raise ValueError("writer without a separate input tap requires native packed-output authentication")
                 if baseline_input is None:
                     baseline_input, baseline_stock = inputs, stock
                 canonical_rows = []
