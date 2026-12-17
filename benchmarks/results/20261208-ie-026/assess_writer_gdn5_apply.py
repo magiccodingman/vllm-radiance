@@ -163,6 +163,41 @@ def grade_stopped(root, control):
     return dict(ranks=results, stopped_before_integrated_gate=True, restored_stream=stream)
 
 
+def compare_native_reports(corrected, native):
+    if (corrected["native_writer"] or not native["native_writer"]
+            or not all(report["native_consumers"] and report["observer_off_exact"]
+                       for report in (corrected, native))):
+        raise ValueError("comparison requires the matched native consumer lanes")
+    cases = {}
+    for rank in corrected["ranks"]:
+        rows = []
+        for active, stock in zip(corrected["ranks"][rank], native["ranks"][rank], strict=True):
+            if any(active[key] != stock[key] for key in ("rows", "slot")):
+                raise ValueError("the writer arms left their paired geometry")
+            if not active["accepted_wire_unchanged"] or not stock["accepted_wire_unchanged"]:
+                raise ValueError("the matched writer study changed accepted output")
+            state = {}
+            for layer, reads in active["native_consumer_states"].items():
+                before = stock["native_consumer_states"][layer]
+                state[layer] = {key: dict(native=before["from_live_solo"][key],
+                                         corrected=reads["from_live_solo"][key])
+                                for key in ("history_sha256", "recurrent_sha256")}
+            rows.append(dict(
+                slot=active["slot"], rows=active["rows"],
+                writer_boundary_mismatch=dict(
+                    native={site: values["from_solo"] for site, values in stock["writer_changes"].items()},
+                    corrected={site: values["from_solo"] for site, values in active["writer_changes"].items()},
+                ),
+                consumer_state_exact=state,
+                first_consumer_exit=dict(native=stock["first_different_consumer_exit"],
+                                         corrected=active["first_different_consumer_exit"]),
+                raw_logits_exact_to_solo=dict(native=stock["raw_logits_exact_to_solo"],
+                                              corrected=active["raw_logits_exact_to_solo"]),
+            ))
+        cases[rank] = rows
+    return dict(ranks=cases, matched_native_consumers=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)

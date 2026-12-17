@@ -134,6 +134,23 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-corrected-writer-gdn5-consumer-apply":
+    plan = Path(sys.argv[4])
+    for rank in (0, 1):
+        prefix = f"block5-qkvz-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) != 4 * 6144 * 2:
+            raise ValueError("corrected writer consumer payload exceeds the GDN5 descriptor")
+        for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            (new / "observer/panel-1" / f"{prefix}.{suffix}").write_bytes(payload)
+    anchor = """    if observes_new_writer_consumers(_observer_directory()):
+        return stock
+    packet, directory = _ACTIVE_PACKET, _observer_directory()"""
+    edit("gate/radiance_grouped_observer.py", anchor, """    if observes_new_writer_consumers(_observer_directory()) and (layer, kind) != (5, "qkvz"):
+        return stock
+    packet, directory = _ACTIVE_PACKET, _observer_directory()""")
 elif sys.argv[3:] == ["--dictionary-writer-gdn5-ordered-packet"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = """    matched = []

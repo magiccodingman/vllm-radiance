@@ -2209,3 +2209,28 @@ the next declared role to distinguish identical solo arms.
 It still requires the full focal and peer token/proposal
 identity and certified operands, rejects duplicate or extra
 arms, and records only the differing field names on rejection.
+
+The [corrected writer observation](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn5-native-consumers.json)
+and [matched native-writer comparison](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn5-native-consumer-comparison.json)
+complete both mixed orientations and the repeat solo with
+native downstream consumers in both arms. The ordered seal
+authenticates the same focal and peer packets even though
+the second mixed writer moves from step 9 to 12 and repeat
+solo from step 12 to 18. The correction recovers the position-45
+writer path through Block 7 and leaves position 44 different
+there. Block 5 incoming history and recurrent state now
+match solo on both ranks. Both incoming Block 6 state fields
+recover on rank 0 and remain different on rank 1. Both arms
+have their first differing consumer exit at Block 5, and
+strict mixed raw logits still differ. Accepted outputs,
+observer-off controls, restoration and lease release passed.
+
+The [fresh Block 5 consumer certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn5-corrected-writer-consumer-certificate.json)
+finds identical focal QKVZ inputs across all four placements
+on both ranks. The stock packed outputs still differ by seven
+rank-zero words and five rank-one words between solo and
+either mixed placement. The independently rounded outputs
+agree across the placements. The new sealed plan authenticates
+the corrected writer trajectory's consumer operands while
+the remaining downstream consumers stay native in the
+diagnostic configuration.
