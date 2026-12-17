@@ -34,6 +34,54 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
+HC_CAUSAL_OBSERVER = """def apply_dictionary_hc(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None:
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    manifest = (root / "hc0-reference.manifest").read_bytes()
+    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "hc0-reference.seal").read_text():
+        raise ValueError("HC causal manifest failed authentication")
+    cell = json.loads(manifest)[str(rank)]
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != cell["witness"] or inputs.shape != (rows, 8192)
+            or weight.shape != (272, 8192) or output.shape != (rows, 272)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(step)]):
+        raise ValueError("HC causal operand, stock result, or witness changed")
+    raw = (root / f"hc0-rank-{rank}.raw").read_bytes()
+    if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("HC exact packed rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 272)
+    effective = output.clone()
+    effective[start + 3, :256].copy_(exact[3, :256].to(output.device))
+    if (not torch.equal(effective[:start + 3], output[:start + 3])
+            or not torch.equal(effective[start + 4:], output[start + 4:])
+            or not torch.equal(effective[:, 256:], output[:, 256:])):
+        raise ValueError("HC causal intervention changed a peer or injection/padding")
+    receipt = dict(rank=rank, step=step, slot=slot, rows=rows, position=49,
+                   exact_sha256=cell["exact_sha256"], preserved_rows_and_injection=True,
+                   effective_sha256=digest(effective[start:stop]))
+    with (root / f"dictionary-hc-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return effective
+
+
+"""
+
 live_family_sites = {
     "--dictionary-computed-late-family": ((35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv")),
     "--dictionary-computed-block29-family": ((28, "qkvz"), (29, "qkvz"), (30, "qkvz"),
@@ -7180,7 +7228,8 @@ def observe_dictionary_mlp1_projection(kind, inputs, weight, output):
 
                 observe_target_layer("mlp1.topk_ids", topk_ids)
                 observe_target_layer("mlp1.topk_weights", topk_weights)""")
-elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--dictionary-attn-hc1-apply", "--coalescing-attn-hc1-apply"):
+    coalescing = sys.argv[3] == "--coalescing-attn-hc1-apply"
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "attn-hc1-reference.json").read_bytes()
@@ -7200,14 +7249,18 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
         file.write_bytes(payload)
         file.chmod(0o600)
         records.append(file)
-    edit("gate/run_resident_panels.py", '"dictionary-placement.seal"}:',
-         '"dictionary-placement.seal", "attn-hc1-reference.manifest", "attn-hc1-reference.seal", '
+    allowlist_end = '"ple1-rank-1.raw"' if coalescing else '"dictionary-placement.seal"'
+    edit("gate/run_resident_panels.py", allowlist_end + '}:',
+         allowlist_end + ', "attn-hc1-reference.manifest", "attn-hc1-reference.seal", '
          '"attn-hc1-rank-0.raw", "attn-hc1-rank-1.raw"}:')
     path = "gate/radiance_grouped_observer.py"
-    source = (new / path).read_text()
-    start = source.index("def apply_dictionary_hc(")
-    end = source.index("\n\ndef ", start)
-    original = source[start:end]
+    if coalescing:
+        original = HC_CAUSAL_OBSERVER.rstrip()
+    else:
+        source = (new / path).read_text()
+        start = source.index("def apply_dictionary_hc(")
+        end = source.index("\n\ndef ", start)
+        original = source[start:end]
     generic = original.replace(
         "def apply_dictionary_hc(inputs, weight, output):",
         'def apply_dictionary_hc(inputs, weight, output, *, reference="hc0", row=3):',
@@ -7223,13 +7276,19 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-attn-hc1-apply":
               """f"dictionary-{'hc' if reference == 'hc0' else reference}-causal-rank-{rank}-step-{step:03}.json" """.rstrip())
     if generic == original or "position=46 + row" not in generic:
         raise ValueError("failed to generalize the scoped low-rank substitution")
-    edit(path, original, generic)
+    if coalescing:
+        generic = generic.replace("positions=[46, 47, 48, 49]", "positions=[32, 33, 34, 35]"
+                                 ).replace("position=46 + row", "position=32 + row")
+        anchor = "def observe_target_verifier("
+        edit(path, anchor, generic + "\n\n\n" + anchor)
+    else:
+        edit(path, original, generic)
     anchor = '                capture_dictionary_attn_hc1("down", xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)'
-    edit("target/hyperconnection.py", anchor, anchor + """
+    edit("target/hyperconnection.py", anchor, anchor + f"""
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_hc
 
                 down_and_injection = apply_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight,
-                                                         down_and_injection, reference="attn-hc1", row=2)
+                                                         down_and_injection, reference="attn-hc1", row={3 if coalescing else 2})
                 observe_target_layer("attn_hc1.down_effective", down_and_injection)""")
 elif sys.argv[3:] in (["--dictionary-attn-hc1-capture"], ["--coalescing-attn-hc1-capture"]):
     path = "gate/radiance_grouped_observer.py"
@@ -7611,53 +7670,7 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--stock-dictionary-hc-apply":
     edit("gate/run_resident_panels.py", '"gdn0-exact.seal"}:',
          '"gdn0-exact.seal", "hc0-reference.manifest", "hc0-reference.seal", "hc0-rank-0.raw", "hc0-rank-1.raw"}:')
     anchor = "def observe_target_verifier("
-    edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_hc(inputs, weight, output):
-    directory = _observer_directory()
-    packet = _ACTIVE_PACKET
-    if not directory:
-        return output
-    root = Path(directory)
-    slot = _heldout_event_slot(root, packet)
-    if slot is None:
-        return output
-    import torch
-    from successor_gdn_staged_holdout import digest
-
-    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
-    start, stop = packet["query_starts"][slot:slot + 2]
-    manifest = (root / "hc0-reference.manifest").read_bytes()
-    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "hc0-reference.seal").read_text():
-        raise ValueError("HC causal manifest failed authentication")
-    cell = json.loads(manifest)[str(rank)]
-    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
-    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
-    witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),
-                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
-    if (witness != cell["witness"] or inputs.shape != (rows, 8192)
-            or weight.shape != (272, 8192) or output.shape != (rows, 272)
-            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
-            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
-            or digest(output[start:stop]) != cell["stock_by_step"][str(step)]):
-        raise ValueError("HC causal operand, stock result, or witness changed")
-    raw = (root / f"hc0-rank-{rank}.raw").read_bytes()
-    if len(raw) != 4 * 272 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
-        raise ValueError("HC exact packed rows failed authentication")
-    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 272)
-    effective = output.clone()
-    effective[start + 3, :256].copy_(exact[3, :256].to(output.device))
-    if (not torch.equal(effective[:start + 3], output[:start + 3])
-            or not torch.equal(effective[start + 4:], output[start + 4:])
-            or not torch.equal(effective[:, 256:], output[:, 256:])):
-        raise ValueError("HC causal intervention changed a peer or injection/padding")
-    receipt = dict(rank=rank, step=step, slot=slot, rows=rows, position=49,
-                   exact_sha256=cell["exact_sha256"], preserved_rows_and_injection=True,
-                   effective_sha256=digest(effective[start:stop]))
-    with (root / f"dictionary-hc-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
-        json.dump(receipt, stream)
-    return effective
-
-
-""" + anchor)
+    edit("gate/radiance_grouped_observer.py", anchor, HC_CAUSAL_OBSERVER + anchor)
     anchor = "                capture_dictionary_hc(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)"
     edit("target/hyperconnection.py", anchor, anchor + """
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_hc

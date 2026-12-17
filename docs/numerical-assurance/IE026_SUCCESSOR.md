@@ -4102,3 +4102,14 @@ position 35. This supports testing the existing low-rank-only repair
 on the independent isolated word. The up-projection requires a new
 matched-input comparison after the down projection is corrected.
 The endpoint passed streaming smoke and the lease was released.
+
+The [causal attention HyperConnection check](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-attn-hc1-causal.json)
+applied the certified low-rank row at position 35 while preserving the
+injection, padding, and all other rows. The up-projection operands and
+stock outputs, Block 1 attention input, and observed convolution output
+now match in both mixed placements. The first remaining unequal consumed
+tensor is the Block 1 recurrent output. Raw target logits and the Block 1
+exit still differ with exact accepted wire and repeat solo controls.
+This narrows the next question to the actual recurrent state and native
+operands consumed at entry. The original endpoint passed streaming smoke
+and the lease was released.

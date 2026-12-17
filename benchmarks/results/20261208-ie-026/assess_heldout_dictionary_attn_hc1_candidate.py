@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS
 from assess_heldout_dictionary_gdn_candidate import fingerprint
 from assess_heldout_dictionary_ple_candidate import assess as assess_ple, assessed_placements
 from assess_heldout_qsa7 import capture
@@ -15,15 +16,17 @@ from assess_successor_stock_holdout import read
 from replay_qsa3_qkv import digest
 
 
-def assess(root, stock, gdn, hc, ple, frontier, predecessor):
-    report = assess_ple(root, stock, gdn, hc, ple, frontier)
+def assess(root, stock, gdn, hc, ple, frontier, predecessor, *, coalescing=False):
+    report = assess_ple(root, stock, gdn, hc, ple, frontier, coalescing=coalescing)
     observer = root / "panel-1/observer"
-    placements, _ = assessed_placements(observer)
+    placements = COALESCING_PLACEMENTS if coalescing else assessed_placements(observer)[0]
     baseline = read(predecessor)
-    active = report["sealed_placements"]
-    for current, previous in zip(active, baseline["sealed_placements"], strict=True):
-        if any(current[key] != previous[key] for key in ("control_step", "slot", "rows")):
-            raise ValueError("attention HC intervention changed an authenticated placement")
+    if not coalescing:
+        for current, previous in zip(report["sealed_placements"], baseline["sealed_placements"], strict=True):
+            if any(current[key] != previous[key] for key in ("control_step", "slot", "rows")):
+                raise ValueError("attention HC intervention changed an authenticated placement")
+    focal_row = 3 if coalescing else 2
+    position = 35 if coalescing else 48
     report["attn_hc1"] = {}
     for rank in (0, 1):
         reference = baseline["ranks"][str(rank)]
@@ -41,10 +44,10 @@ def assess(root, stock, gdn, hc, ple, frontier, predecessor):
                 raise ValueError("attention HC candidate changed stock projection or input")
             stock_bytes = down["stock"].view(torch.uint8).numpy().tobytes()
             row_bytes = 272 * 2
-            start, stop = 2 * row_bytes, 2 * row_bytes + 256 * 2
+            start, stop = focal_row * row_bytes, focal_row * row_bytes + 256 * 2
             effective = stock_bytes[:start] + raw[start:stop] + stock_bytes[stop:]
             receipt = read(observer / f"dictionary-attn-hc1-causal-rank-{rank}-step-{step:03}.json")
-            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, position=48,
+            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, position=position,
                                exact_sha256=down_control["exact_sha256"], preserved_rows_and_injection=True,
                                effective_sha256=hashlib.sha256(effective).hexdigest()):
                 raise ValueError("effective HC projection differs from independent masked reconstruction")
@@ -71,7 +74,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing witness; pass - for hc")
     args = parser.parse_args()
+    if args.coalescing and args.hc != Path("-"):
+        parser.error("coalescing uses the two-rank GDN control")
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
-                            args.frontier, args.predecessor), indent=2))
+                            args.frontier, args.predecessor, coalescing=args.coalescing), indent=2))

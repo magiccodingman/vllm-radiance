@@ -43,6 +43,7 @@ def assess(root, stock, gdn, hc, ple, frontier, predecessor, checkpoint, *, plan
     certificate_cache = {}
     plan_rows = {}
     plan_cells = {}
+    focal_row = 3 if coalescing else 2
     for rank in (0, 1):
         report = {}
         for kind, weight in (("down", packed), ("up", up)):
@@ -82,22 +83,24 @@ def assess(root, stock, gdn, hc, ple, frontier, predecessor, checkpoint, *, plan
                 for case in cases:
                     diff = case["stock_vs_solo"]
                     if (any(diff["injection"]) or any(diff["padding"])
-                            or any(diff["low_rank"][row] for row in (0, 1, 3))):
+                            or any(diff["low_rank"][row] for row in range(4) if row != focal_row)):
                         raise ValueError("unexpected stock drift outside the sealed low-rank row")
                 exact, _ = certificate_cache[weight_sha, cases[0]["input_sha256"]]
                 plan_rows[rank] = exact.tobytes()
                 plan_cells[rank] = dict(
                     witness=frames[0][0], input_sha256=cases[0]["input_sha256"],
                     weight_sha256=weight_sha, exact_sha256=cases[0]["exact_sha256"],
-                    stock_by_step={str(placement["control_step"]): case["stock_sha256"]
-                                   for placement, case in zip(upstream["sealed_placements"], cases, strict=True)},
+                    stock_by_step={
+                        str(case["step"] if coalescing else upstream["sealed_placements"][i]["control_step"]):
+                        case["stock_sha256"] for i, case in enumerate(cases)
+                    },
                 )
         states = [fingerprint(observer, rank, step, slot, "attn_hc1.mix_input")
                   for step, slot, _ in placements]
         report["mix_input_equal_across_placements"] = all(item == states[0] for item in states)
         results[rank] = report
     if plan is not None:
-        if not any(case["stock_vs_solo"]["low_rank"][2] for arm in results.values()
+        if not any(case["stock_vs_solo"]["low_rank"][focal_row] for arm in results.values()
                    for case in arm["down"]["cases"][1:3]):
             raise ValueError("the scoped low-rank projection has no stock drift to test")
         plan.mkdir(mode=0o700)
@@ -117,8 +120,8 @@ if __name__ == "__main__":
     parser.add_argument("--coalescing", action="store_true",
                         help="Use the coalescing witness; pass - for hc")
     args = parser.parse_args()
-    if args.coalescing and (args.hc != Path("-") or args.plan):
-        parser.error("coalescing uses the two-rank GDN control and review-only HC certification")
+    if args.coalescing and args.hc != Path("-"):
+        parser.error("coalescing uses the two-rank GDN control")
     torch.set_num_threads(1)
     print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.ple,
                             args.frontier, args.predecessor, args.checkpoint, plan=args.plan, coalescing=args.coalescing), indent=2))
