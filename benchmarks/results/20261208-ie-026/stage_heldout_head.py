@@ -134,6 +134,43 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-gdn9-writer-output-apply":
+    plan = Path(sys.argv[4])
+    prefix = "writer-gdn9-out-rank0"
+    manifest = (plan / f"{prefix}.manifest").read_bytes()
+    raw = (plan / f"{prefix}.raw").read_bytes()
+    fields = json.loads(manifest)
+    if (len(manifest) > 4096 or len(raw) != 2048 * 2
+            or (fields["rank"], fields["family"], fields["width"], fields["positions"])
+            != (0, "writer-gdn9-out", 2048, [45])
+            or hashlib.sha256(raw).hexdigest() != fields["canonical_sha256"]):
+        raise ValueError("Block 9 writer output did not match the certified rank-zero position")
+    names = []
+    for suffix, payload in (("manifest", manifest), ("raw", raw),
+                            ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+        destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+        with destination.open("xb") as stream:
+            stream.write(payload)
+        destination.chmod(0o600)
+        os.chown(destination, *owner)
+        records.append(destination)
+        names.append(destination.name)
+    edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
+         '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '(family == "writer-gdn6" and rank != 1):',
+         '(family == "writer-gdn6" and rank != 1) or (family == "writer-gdn9-out" and rank != 0):')
+    edit(path, '"writer-gdn9": (6144, "qkvz")}[family]',
+         '"writer-gdn9": (6144, "qkvz"), "writer-gdn9-out": (2048, "out")}[family]')
+    edit(path, '"gdn9.projection_input", "successor.layer10.qkvz_input"',
+         '"gdn9.projection_input", "gdn9.writer_out_effective", "successor.layer10.qkvz_input"')
+    anchor = '                                        family="writer-gdn9-out")'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+                output_parallel = apply_dictionary_writer_gdn5(
+                    input_parallel, output_parallel, family="writer-gdn9-out")
+                observe_target_layer("gdn9.writer_out_effective", output_parallel)""")
 elif sys.argv[3:] == ["--dictionary-gdn9-writer-output-operands"]:
     path = "gate/radiance_grouped_observer.py"
     signature = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"

@@ -2443,3 +2443,14 @@ where the local differences cancel after reduction. The next
 checkpoint-backed replay should therefore target the distinct
 position-44–45 writer output operands. The control endpoint
 and streaming checks passed after the run.
+
+The [Block 9 writer output certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn9-writer-out-certificate.json)
+binds both ranks' position-44–45 operands to their checkpoint
+shards and passive fingerprints. At rank-zero position 45,
+both solo repeats match the independent reference and both
+mixed orders differ by exactly one BF16 word. Position 44
+and both observed rows on rank one match everywhere. The
+causal bracket therefore substitutes only rank-zero position
+45 of the accepted writer packet. The earlier reader-packet
+QKVZ correction and all peer rows remain under their existing
+guards.
