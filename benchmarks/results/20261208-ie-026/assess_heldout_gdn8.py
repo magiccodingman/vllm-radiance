@@ -63,16 +63,21 @@ def compare_projection(observer, rank, layouts, kind, weight, *, family="gdn8", 
     return result
 
 
-def seal_block9_qkvz(observer, checkpoint, plan, *, layer=9, kind="qkvz"):
+def seal_block9_qkvz(observer, checkpoint, plan, *, layer=9, kind="qkvz", family=None):
     """Seal one exact packed reference per rank across the authenticated placements."""
     from assess_heldout_dictionary_ple_candidate import assessed_placements
 
     placements, sealed = assessed_placements(observer)
     if sealed is None:
         raise ValueError(f"Block {layer} canonical plan requires sealed placements")
+    family = family or f"gdn{layer}"
     for rank in (0, 1):
         if kind == "qkvz":
             weight = checkpoint_weight(checkpoint, rank, layer)
+        elif kind == "qkv" and family == f"qsa{layer}":
+            from replay_qsa3_qkv import checkpoint_qkv
+
+            weight = checkpoint_qkv(checkpoint, rank, layer=layer)
         elif kind == "out":
             weight = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
         else:
@@ -82,7 +87,7 @@ def seal_block9_qkvz(observer, checkpoint, plan, *, layer=9, kind="qkvz"):
         for layout in placements:
             _, slot, rows = layout
             live_identity, frame = capture(observer, rank, *layout, weight_digest,
-                                           family=f"gdn{layer}", kind=kind)
+                                           family=family, kind=kind)
             live_digest = digest(frame["input"])
             if not arms:
                 identity, input_digest = live_identity, live_digest

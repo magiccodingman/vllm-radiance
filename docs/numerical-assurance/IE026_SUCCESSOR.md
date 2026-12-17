@@ -3238,3 +3238,16 @@ The output projection therefore supplies an independent
 same-input witness at 46–48 on rank 0 and 46–47 on rank 1.
 Reduced output and the block exit differ at 46, 47 and 49 on both
 ranks. The two projection families require distinct certificates.
+
+The Block 23 capture (`ie026-a12-block23-operands.XuQixQVi`) passed
+frozen exit, accepted-wire, raw-logit and observer-off comparisons.
+The independent checkpoint reference certified packed QKV across
+all four placements. At equal input, rank 0 stock differs by 2, 1,
+and 2 BF16 words at positions 47, 48, and 49. Rank 1 stock differs
+by one word at 48. The separate output projection also has
+equal-input differences. Rank 0 differs by 2, 2, and 1 words at
+46, 47, and 48. Rank 1 differs by 3 and 1 at 46 and 47. Rank-0
+position 49 has different output-projection inputs, so its 356-word
+stock delta cannot be attributed to that projection. The packed
+plans in `block23-packed-plan.UBSlg6El` can be applied first while
+recapturing output operands for a certificate at the new boundary.
