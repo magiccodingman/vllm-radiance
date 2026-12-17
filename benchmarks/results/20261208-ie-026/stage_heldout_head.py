@@ -154,7 +154,7 @@ elif sys.argv[3:] == ["--dictionary-block-twelve-hc-operands"]:
 elif len(sys.argv) == 6 and sys.argv[3] in (
         "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply",
         "--dictionary-block-twelve-qkvz-apply", "--dictionary-block-twelve-output-apply",
-        "--dictionary-block-thirteen-qkvz-apply"):
+        "--dictionary-block-thirteen-qkvz-apply", "--dictionary-block-thirteen-output-apply"):
     writer_plan, reader_plan = map(Path, sys.argv[4:])
     output = sys.argv[3].endswith("-output-apply")
     scope = (
@@ -170,6 +170,9 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
     layer = {"ten": 10, "twelve": 12, "thirteen": 13}[sys.argv[3].removeprefix("--dictionary-block-").split("-", 1)[0]]
     if layer == 12 and output:
         scope = [(reader_plan, "block12-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
+    elif layer == 13 and output:
+        scope = [(writer_plan, "writer-gdn13-out", 0, [44, 45])]
+        scope += [(reader_plan, "block13-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
     elif layer in (12, 13):
         rank_zero_positions = [44] if layer == 12 else [44, 45]
         scope = [
@@ -225,6 +228,48 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
                     if operands:
                         observe_target_layer(f"mlp12.{site}.input", args[0])
                     target = f"mlp12.{site}.output" if operands else f"mlp12.{site}"
+                    observe_target_layer(target, tensor)
+                return capture
+
+            self.gate.register_forward_hook(reader_mlp_tap("router"))
+            self.experts.register_forward_hook(reader_mlp_tap("experts"))
+            if self.shared_expert is not None:
+                self.shared_expert.register_forward_hook(reader_mlp_tap("shared"))
+                self.shared_expert.gate_up_proj.register_forward_hook(reader_mlp_tap("gate-up", operands=True))
+                self.shared_expert.down_proj.register_forward_hook(reader_mlp_tap("down", operands=True))
+                self.shared_expert.expert_gate.register_forward_hook(reader_mlp_tap("gate", operands=True))
+""" + anchor)
+    elif output and layer == 13:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(13, "qkvz")):', '(13, "qkvz"), (13, "out")):')
+        edit(path, '("writer-gdn9-out", "writer-mlp9") and rank != 0',
+             '("writer-gdn9-out", "writer-mlp9", "writer-gdn13-out") and rank != 0')
+        edit(path, '"writer-gdn13": (6144, "qkvz")}[family]',
+             '"writer-gdn13": (6144, "qkvz"), "writer-gdn13-out": (2048, "out")}[family]')
+        edit(path, '_WRITER_FRONTIER_SITES = {', '_WRITER_FRONTIER_SITES = {\n    "gdn13.out_effective",')
+        edit(path, '"gdn13.", "successor.layer13.",',
+             '"gdn13.", "successor.layer13.", "mlp13.",')
+        anchor = '                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn13-out")'
+        edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    apply_dictionary_gdn5_qkvz, apply_dictionary_writer_gdn5,
+                )
+
+                output_parallel = apply_dictionary_writer_gdn5(
+                    input_parallel, output_parallel, family="writer-gdn13-out")
+                output_parallel = apply_dictionary_gdn5_qkvz(
+                    input_parallel, self.weight, output_parallel, layer=13, kind="out")
+                observe_target_layer("gdn13.out_effective", output_parallel)""")
+        anchor = '        if prefix.endswith(".layers.9.mlp"):'
+        edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.13.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def reader_mlp_tap(site, *, operands=False):
+                def capture(_module, args, output):
+                    tensor = output[0] if isinstance(output, tuple) else output
+                    if operands:
+                        observe_target_layer(f"mlp13.{site}.input", args[0])
+                    target = f"mlp13.{site}.output" if operands else f"mlp13.{site}"
                     observe_target_layer(target, tensor)
                 return capture
 
