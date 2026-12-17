@@ -3781,3 +3781,14 @@ mixed placements. Block 39 receives exact attention inputs, while
 its raw QKV differs at 46, 47 and 49 on rank 0 and at 46 and 49 on
 rank 1. Selector indices match. The next run captures the Block 39
 projections and selected cache payloads under the same geometry.
+
+The Block 39 reader has three different packed BF16 QKV words on
+each rank under identical inputs. The selected cache capture found
+different queries at 46 and 47 on rank 0 with identical FP8 K/V,
+and identical queries with a different FP8 key at history position
+44 on rank 1. Selected logical positions, their order, and the
+same-geometry repeat match. The QKV plans are sealed in
+`block39-reader-plan.XITBsiTL` to separate the reader projection
+from the persistent history difference.
+
+[Block 39 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block39-reader-reference.json)

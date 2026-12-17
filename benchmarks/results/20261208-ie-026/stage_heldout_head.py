@@ -74,7 +74,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-thirty-reader", "--dictionary-block-thirty-output",
         "--dictionary-block-thirty-two-reader", "--dictionary-block-thirty-three-reader",
         "--dictionary-block-thirty-five-reader", "--dictionary-block-thirty-seven-reader",
-        "--dictionary-block-thirty-eight-reader", "--dictionary-block-thirty-eight-output"):
+        "--dictionary-block-thirty-eight-reader", "--dictionary-block-thirty-eight-output",
+        "--dictionary-block-thirty-nine-reader"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -94,6 +95,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-thirty-seven-reader": (37, "qkvz", 6144),
         "--dictionary-block-thirty-eight-reader": (38, "qkvz", 6144),
         "--dictionary-block-thirty-eight-output": (38, "out", 2048),
+        "--dictionary-block-thirty-nine-reader": (39, "qkv", 4608),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
@@ -132,6 +134,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             23: '"block22-qkvz-rank1.seal",',
             27: '"block26-out-rank1.seal",',
             35: '"block33-qkvz-rank1.seal",',
+            39: '"block38-out-rank0.seal",',
         }.get(layer),
         "out": {
             23: '"block23-qkv-rank1.seal",',
@@ -159,6 +162,16 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
                 down_and_injection = apply_dictionary_gdn5_qkvz(
                     xn, self.input_mix_weight_down_block_inject.weight,
                     down_and_injection, layer=26, kind="hc-down")
+""".rstrip())
+    elif layer == 39:
+        edit("gate/radiance_grouped_observer.py", '(38, "out")):', '(38, "out"), (39, "qkv")):')
+        anchor = '                    qkv = replay_prepared_qsa39(hidden_states, self.qkv_proj.weight, qkv)'
+        edit("target/qsa.py", anchor, anchor + """
+
+                    from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                    qkv = apply_dictionary_gdn5_qkvz(
+                        hidden_states, self.qkv_proj.weight, qkv, layer=39, kind="qkv")
 """.rstrip())
     elif (layer, kind) == (38, "out"):
         path = "gate/radiance_grouped_observer.py"
