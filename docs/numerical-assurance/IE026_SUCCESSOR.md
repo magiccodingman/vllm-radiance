@@ -4777,3 +4777,14 @@ also differs. The independent checkpoint reference certified 65,536
 outputs per rank. The next panel applies the sealed correction and
 captures Blocks 24 and 25. Original endpoint health, streaming, and
 lease release passed before launch.
+
+The [QSA Block 23 correction and GDN family capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa23-apply.json)
+passed 192 guarded projection checks. QSA output matches and the
+decoder census is exact through Block 23 in both mixed placements.
+Block 24 sees identical projection inputs but differs before reduction
+by 24 and 19 stock words on ranks 0 and 1, respectively. The independent
+checkpoint reference certified 65,536 outputs per rank. Block 25
+receives unequal projection inputs. The next panel applies the sealed
+Block 24 certificate and captures Blocks 25 and 26 under the same
+budget. The original endpoint passed health and streaming checks
+and the lease was verified free before launch.
