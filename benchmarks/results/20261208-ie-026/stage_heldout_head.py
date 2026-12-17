@@ -1065,6 +1065,22 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                      '            if layer_idx < 22:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
                 path = "gate/radiance_grouped_observer.py"
                 if len(sys.argv) == 20:
+                    edit(path, '"writer-gdn21", "writer-gdn20")\n    if writer:',
+                         '"writer-gdn21", "writer-gdn20", "writer-gdn20-out")\n    if writer:')
+                    edit(path, '"gdn21", "writer-gdn21", "writer-gdn20"):\n        shapes',
+                         '"gdn21", "writer-gdn21", "writer-gdn20", "writer-gdn20-out"):\n        shapes')
+                    edit(path, 'if family == "writer-gdn20":\n            writer_frames, writer_limit = _DICTIONARY_GDN20_WRITERS, 4',
+                         'if family in ("writer-gdn20", "writer-gdn20-out"):\n'
+                         '            writer_frames, writer_limit = _DICTIONARY_GDN20_WRITERS, 8')
+                    edit(path, '_WRITER_FRONTIER_SITES = {', '_WRITER_FRONTIER_SITES = {\n    "gdn20.out_input",')
+                    path = "target/linear.py"
+                    anchor = '                capture_gdn_operands(20, input_parallel, self.weight, output_parallel, kind="out")'
+                    edit(path, anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("gdn20.out_input", input_parallel)
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn20-out")""")
+                    path = "gate/radiance_grouped_observer.py"
                     edit(path, '"writer-qsa19-out": (2048, "out")}[family]',
                          '"writer-qsa19-out": (2048, "out"), "writer-gdn20": (6144, "qkvz")}[family]')
                     edit(path, 'family in ("writer-gdn17-out", "writer-qsa19") and rank != 1',

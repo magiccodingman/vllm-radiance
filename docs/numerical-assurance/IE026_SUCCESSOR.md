@@ -3136,3 +3136,14 @@ wire, peer rows, observer-off, endpoint and stream restoration,
 and independent lease release passed. Capture the packed writer
 output operands before attributing any remaining mismatch to
 Block 21 arithmetic.
+
+Block 20 writer output operands (`ie026-a12-block20-writer-o.9OAmtWje`)
+preserved the previous raw logits, accepted wire, and observer-off
+controls. The exact checkpoint reference matches both solo arms
+at positions 44–45 on both ranks. Both mixed arms differ by
+one BF16 word at positions 44–45 on rank 0 and one at 45 on
+rank 1, with byte-exact inputs. Rank 1 position 44 matches
+the reference throughout. Both writer ranks have sealed plans
+for the witnessed differences. The next replay can check
+the Block 21 inputs and lineage after this output correction.
+Endpoint, streaming, and independent lease release passed.
