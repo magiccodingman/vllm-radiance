@@ -1,0 +1,286 @@
+{
+  "run": "ie026-a12-block23-boundary.TdfIjVQm",
+  "predecessor": "ie026-a12-block22-writer-causal.JwBfeQaM",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "raw_logits_unchanged": true,
+  "all_exit_fingerprints_unchanged": true,
+  "ranks": {
+    "0": {
+      "observed_sites": [
+        "layer23.input",
+        "layer23.carried_block",
+        "layer23.carried_injection",
+        "layer23.attention_input",
+        "qsa23.input",
+        "qsa23.raw-qkv",
+        "qsa23.effective-qkv",
+        "qsa23.selected",
+        "qsa23.main-query",
+        "qsa23.attention-result",
+        "qsa23.projection-input",
+        "qsa23.out_local",
+        "qsa23.out_replayed",
+        "qsa23.out_reduced",
+        "qsa23.projection-output",
+        "layer23.attention_result",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "exit.23.block"
+      ],
+      "differences": [
+        {},
+        {
+          "qsa23.raw-qkv": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.effective-qkv": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.main-query": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.attention-result": [
+            49
+          ],
+          "qsa23.projection-input": [
+            49
+          ],
+          "qsa23.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa23.out_replayed": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa23.out_reduced": [
+            46,
+            47,
+            49
+          ],
+          "qsa23.projection-output": [
+            46,
+            47,
+            49
+          ],
+          "layer23.attention_result": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_input": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_result": [
+            46,
+            47,
+            49
+          ],
+          "exit.23.block": [
+            46,
+            47,
+            49
+          ]
+        },
+        {
+          "qsa23.raw-qkv": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.effective-qkv": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.main-query": [
+            47,
+            48,
+            49
+          ],
+          "qsa23.attention-result": [
+            49
+          ],
+          "qsa23.projection-input": [
+            49
+          ],
+          "qsa23.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa23.out_replayed": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa23.out_reduced": [
+            46,
+            47,
+            49
+          ],
+          "qsa23.projection-output": [
+            46,
+            47,
+            49
+          ],
+          "layer23.attention_result": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_input": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_result": [
+            46,
+            47,
+            49
+          ],
+          "exit.23.block": [
+            46,
+            47,
+            49
+          ]
+        },
+        {}
+      ]
+    },
+    "1": {
+      "observed_sites": [
+        "layer23.input",
+        "layer23.carried_block",
+        "layer23.carried_injection",
+        "layer23.attention_input",
+        "qsa23.input",
+        "qsa23.raw-qkv",
+        "qsa23.effective-qkv",
+        "qsa23.selected",
+        "qsa23.main-query",
+        "qsa23.attention-result",
+        "qsa23.projection-input",
+        "qsa23.out_local",
+        "qsa23.out_replayed",
+        "qsa23.out_reduced",
+        "qsa23.projection-output",
+        "layer23.attention_result",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "exit.23.block"
+      ],
+      "differences": [
+        {},
+        {
+          "qsa23.raw-qkv": [
+            48
+          ],
+          "qsa23.effective-qkv": [
+            48
+          ],
+          "qsa23.out_local": [
+            46,
+            47
+          ],
+          "qsa23.out_replayed": [
+            46,
+            47
+          ],
+          "qsa23.out_reduced": [
+            46,
+            47,
+            49
+          ],
+          "qsa23.projection-output": [
+            46,
+            47,
+            49
+          ],
+          "layer23.attention_result": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_input": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_result": [
+            46,
+            47,
+            49
+          ],
+          "exit.23.block": [
+            46,
+            47,
+            49
+          ]
+        },
+        {
+          "qsa23.raw-qkv": [
+            48
+          ],
+          "qsa23.effective-qkv": [
+            48
+          ],
+          "qsa23.out_local": [
+            46,
+            47
+          ],
+          "qsa23.out_replayed": [
+            46,
+            47
+          ],
+          "qsa23.out_reduced": [
+            46,
+            47,
+            49
+          ],
+          "qsa23.projection-output": [
+            46,
+            47,
+            49
+          ],
+          "layer23.attention_result": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_input": [
+            46,
+            47,
+            49
+          ],
+          "layer23.mlp_result": [
+            46,
+            47,
+            49
+          ],
+          "exit.23.block": [
+            46,
+            47,
+            49
+          ]
+        },
+        {}
+      ]
+    }
+  }
+}

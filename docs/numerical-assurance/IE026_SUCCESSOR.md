@@ -3227,3 +3227,14 @@ exits match, and both mixed placements first differ at Block 23.
 Their full raw logits still differ. The solo raw logits, accepted
 wire, observer-off files, and predecessor exits through Block 21
 remain exact.
+
+The passive Block 23 trace (`ie026-a12-block23-boundary.TdfIjVQm`)
+preserved all predecessor exits, raw logits, accepted wire, and
+observer-off output. With exact QSA input, packed QKV first differs
+on rank 0 at 47–49 and rank 1 at 48. Selector indices are exact.
+Rank 0's projection input differs at 49 only, while local
+projection outputs differ on rank 0 at 46–49 and rank 1 at 46–47.
+The output projection therefore supplies an independent
+same-input witness at 46–48 on rank 0 and 46–47 on rank 1.
+Reduced output and the block exit differ at 46, 47 and 49 on both
+ranks. The two projection families require distinct certificates.
