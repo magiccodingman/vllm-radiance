@@ -2638,3 +2638,16 @@ positions 46 and 48 show independent output arithmetic.
 Both writer output shards also have identical-input differences.
 The next guarded test aligns QKVZ first and observes the output
 on the resulting trajectory before sealing any output correction.
+
+The [Block 14 native QKVZ application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block14-qkvz-causal.json)
+restores both state reads and gives bitwise-equal reader exits
+through Block 15. Its reader's reduced Block 14 output agrees
+without an output intervention. The first unequal reader exit
+is Block 16 at all four focal positions. The accepted writer
+packet still differs at Block 15 position 44 after matching
+attention inputs. Its Block 14 reduced attention has a local
+position-45 effect, but the Block 14 writer exit agrees.
+The next discriminator can observe the Block 15 QSA writer and
+Block 16 reader state together. Strict mixed raw-logit parity
+remains open. The control endpoint, streaming and lease checks
+passed.

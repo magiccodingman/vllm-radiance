@@ -158,13 +158,15 @@ def grade_block9_qkvz(root, control, predecessor, checkpoint):
 
 
 def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=None, *, layer=10):
-    """Verify both Block 10 applications before assessing the corrected output inputs."""
+    """Verify paired GDN applications before assessing the corrected output inputs."""
     from assess_heldout_blocks9_to12 import assess_block9_writer_shared_application, grade_lineage
     from assess_heldout_dictionary_gdn_candidate import fingerprint
     from assess_heldout_dictionary_ple_candidate import assessed_placements
     from assess_writer_projection_pair import grade_projections
 
-    if layer == 13:
+    if layer == 14:
+        report = grade_block13_output(root, control, stock, previous, checkpoint)
+    elif layer == 13:
         report = grade_block12_hc(root, control, stock, previous, checkpoint)
     else:
         report = assess_block9_writer_shared_application(root, control, stock)
@@ -174,8 +176,8 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
     for rank, cases in report["ranks"].items():
         weight_hash = digest(checkpoint_weight(checkpoint, rank, layer))
         reader = read(observer / f"block{layer}-qkvz-rank{rank}.manifest")
-        writer = read(observer / f"writer-gdn{layer}-rank{rank}.manifest")
-        if reader["weight_sha256"] != weight_hash or writer["weight_sha256"] != weight_hash:
+        writer = None if (layer, rank) == (14, 1) else read(observer / f"writer-gdn{layer}-rank{rank}.manifest")
+        if reader["weight_sha256"] != weight_hash or (writer and writer["weight_sha256"] != weight_hash):
             raise ValueError(f"Block {layer} intervention changed checkpoint provenance")
         raw = (observer / f"block{layer}-qkvz-rank{rank}.raw").read_bytes()
         stride = 6144 * 2
@@ -183,7 +185,8 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
             raise ValueError(f"Block {layer} reader payload failed authentication")
         hashes = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
         lineage_baseline = {}
-        for layout, old_layout, writer_arm, case in zip(layouts, prior, writer["arms"], cases, strict=True):
+        writer_arms = writer["arms"] if writer else [None] * len(layouts)
+        for layout, old_layout, writer_arm, case in zip(layouts, prior, writer_arms, cases, strict=True):
             step, slot, rows = layout
             old_step, old_slot, old_rows = old_layout
             if (slot, rows) != (old_slot, old_rows):
@@ -193,19 +196,24 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
             if any(digest(live[key]) != digest(old[key]) for key in ("input", "stock")):
                 raise ValueError(f"Block {layer} correction changed a frozen reader projection operand")
             reader_receipt = read(observer / f"dictionary-gdn{layer}-qkvz-apply-rank-{rank}-step-{step:03}.json")
-            writer_receipt = read(observer / f"writer-gdn{layer}-apply-rank-{rank}-step-{step-1:03}.json")
+            writer_receipt = observer / f"writer-gdn{layer}-apply-rank-{rank}-step-{step-1:03}.json"
+            if writer:
+                if read(writer_receipt) != dict(rank=rank, step=step-1, slot=slot, peers_exact=True,
+                                                positions=writer["positions"], reference_step=writer_arm["step"],
+                                                canonical_sha256=writer["canonical_sha256"]):
+                    raise ValueError(f"Block {layer} writer application differs from the plan")
+            elif writer_receipt.exists():
+                raise ValueError(f"Block {layer} writer application reached the protected rank")
             if (reader_receipt != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
                                        canonical_sha256=reader["canonical_sha256"], stock_sha256=digest(live["stock"]))
-                    or writer_receipt != dict(rank=rank, step=step-1, slot=slot, peers_exact=True, positions=writer["positions"],
-                                              reference_step=writer_arm["step"], canonical_sha256=writer["canonical_sha256"])
                     or fingerprint(observer, rank, step, slot, f"successor.layer{layer}.qkvz_effective") != hashes):
                 raise ValueError(f"Block {layer} effective projection or application receipt differs from the plan")
             case[f"block{layer}_qkvz_certified"] = True
-            if layer == 13:
-                case["block13_lineage"] = grade_lineage(observer, rank, step, slot, 13, lineage_baseline)
-                record = read(observer / f"dictionary-gdn13-state-rank-{rank}-step-{step:03}.json")
+            if layer in (13, 14):
+                case[f"block{layer}_lineage"] = grade_lineage(observer, rank, step, slot, layer, lineage_baseline)
+                record = read(observer / f"dictionary-gdn{layer}-state-rank-{rank}-step-{step:03}.json")
                 solo_state = lineage_baseline.setdefault("reader", record)
-                case["block13_state_exact_to_solo"] = {
+                case[f"block{layer}_state_exact_to_solo"] = {
                     key: record[key] == solo_state[key] for key in ("history_sha256", "recurrent_sha256")
                 }
         out = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
