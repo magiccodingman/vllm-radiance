@@ -881,9 +881,6 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                                   "attention-result", "projection-input", "out_local", "out_reduced")),
     *(f"writer.exit.19.{site}" for site in ("block", "residual", "injection")),
 """.rstrip())
-                path = "target/hyperconnection.py"
-                edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17, 18) for branch in',
-                     'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19) for branch in')
                 path = "target/qwen4-model.py"
                 edit(path, '            if layer_idx < 19:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
                      '            if layer_idx < 20:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')

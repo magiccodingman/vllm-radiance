@@ -2991,3 +2991,13 @@ HTTP health, and independent lease reacquisition passed. The
 stager now emits a bounded rejection receipt containing candidate
 placement and digest-match booleans before raising the same error.
 No guard was relaxed.
+
+The QSA receipt cleanup exposed a second overlap in
+`ie026-a12-block19-native-observer.8mS857o5`: the native
+Block 19 HyperConnection trace already emits its residual
+boundary, so the generic observer duplicated it. The fixture
+failed closed. The stager now leaves the existing HyperConnection
+probes in sole ownership of those sites. The endpoint stream and
+lease restored successfully. The QSA19 comparison is reproducible
+with `assess_heldout_qsa19_frontier.py` once a complete run is
+available.
