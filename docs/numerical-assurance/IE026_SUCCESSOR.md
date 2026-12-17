@@ -2687,3 +2687,17 @@ and observer-off output. Block 16 reader lineage remains ungraded:
 the reader hook was within the pure-spec observer guard, whose
 layer list omitted Block 16. The stager now includes it with a
 distinct Block 16 site prefix for the next bounded run.
+
+The follow-up reader capture (`ie026-a12-block16-reader.nyzHiM1N`)
+preserved the predecessor's raw logit hashes, accepted wire, and
+observer-off controls. All eight rank/placement cells authenticated
+the reader's consumed convolution window and recurrent state
+against the actual writer's position-45 transition, including the
+relocated mixed arm. Incoming writer state matched solo. Packed
+writer QKV differed at positions 44 and 45 on rank 0 and at 44 on
+rank 1 in both mixed arms. Repeat solo reproduced the original
+state lineage on both ranks. The original experimental endpoint
+passed restoration and its streaming smoke, and the lease was
+independently reacquired and released. This establishes state
+provenance for the subsequent causal replay. Mixed-versus-solo
+raw-logit parity remains open.
