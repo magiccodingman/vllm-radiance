@@ -3609,6 +3609,71 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--independent-prefill-block1-apply":
     anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer2.out_projection",'
     edit("target/linear.py", anchor, """                retain_prefill_projection_weight(self.weight, block=2)
 """ + anchor)
+elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-block1-block2-transfer":
+    payloads = {}
+    for block, argument in ((1, 4), (2, 5)):
+        plan = Path(sys.argv[argument])
+        prefix = f"prefill-gdn{block}"
+        manifest = (plan / f"{prefix}-reference.json").read_bytes()
+        if len(manifest) > 16384:
+            raise ValueError("oversized transfer manifest")
+        verified = json.loads(manifest)
+        payloads[f"{prefix}-reference.manifest"] = manifest
+        payloads[f"{prefix}-reference.seal"] = hashlib.sha256(manifest).hexdigest().encode()
+        for rank in (0, 1):
+            raw = (plan / f"rank-{rank}.raw").read_bytes()
+            if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != verified[str(rank)]["exact_sha256"]:
+                raise ValueError("transferred projection payload authentication failed")
+            payloads[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = '"prefill-gdn0-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    step, rank = observation_step(), layer.tp_rank\n    payload = (root / f"prefill-{family}{block}-reference.manifest").read_bytes()'
+    edit(path, anchor, """    step, rank = observation_step(), layer.tp_rank
+    schedule = _PREFILL_PRODUCER_RECORDS[-1]
+    expected = [0, 32] if step in (3, 21) else [0, 32, 66]
+    if (step != schedule["step"] or schedule["slot"] != 0 or schedule["query_starts"] != expected
+            or metadata.prefill_query_start_loc.tolist() != expected or start != 0 or end != 32):
+        raise ValueError("orthogonal projection replay lost its exact focal placement")
+    payload = (root / f"prefill-{family}{block}-reference.manifest").read_bytes()""")
+elif sys.argv[3:] == ["--orthogonal-prefill-qsa3-trace"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if not layer.prefix.endswith(".layers.0.linear_attn") or not phase.startswith(\n'
+               '        ("layer0.", "frontier.layer0.")\n'
+               '    ):\n        return',
+         '    if not layer.prefix.endswith(".layers.4.linear_attn") or not phase.startswith("frontier.layer3."):\n'
+         '        return')
+    path = "target/qsa.py"
+    anchor = "        def observe_qsa(stage, value):"
+    edit(path, anchor, anchor + """
+            if ".layers.3." in self.layer_name and stage in (
+                "input", "raw-qkv", "projection-input", "projection-output"
+            ):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
+
+                observe_early_prefill_residual(f"frontier.layer3.{stage}", value=value)
+""".rstrip())
+    path = "target/linear.py"
+    anchor = '            observe_target_layer("qsa.out_local", output_parallel)'
+    edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_early_prefill_residual,
+                retain_prefill_projection_weight,
+            )
+
+            retain_prefill_projection_weight(self.weight, block=3)
+            observe_early_prefill_residual("frontier.layer3.out_projection",
+                                           normalized=input_parallel, local=output_parallel)
+""".rstrip())
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "'qsa' if block in (11, 15, 19, 23, 27, 31, 35, 39) else 'gdn'",
+         "'qsa' if block in (3, 11, 15, 19, 23, 27, 31, 35, 39) else 'gdn'")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

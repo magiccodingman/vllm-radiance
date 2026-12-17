@@ -5121,3 +5121,14 @@ passed at `a292b9b4` after restoring immutable MHM copies to the
 archive and keeping the active adapted workspace code. The checks
 cover the 146 archived artifacts and the registered CPU controls.
 Hardware results retain their own narrower qualification receipts.
+
+The [combined GDN transfer](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-gdn012-transfer.json)
+checked the independent Block 1 and 2 certificates directly against
+the live authenticated operands and stock outputs of the alternate
+66-token layout. The four frozen placements and both ranks passed all
+24 live checks across Blocks 0–2, with all peer rows and observer-off
+controls preserved. Block 3 is now the first unequal decoder exit.
+Focal token IDs and text still agree, and focal returned logprobs still
+differ from solo. The queued Block 3 trace uses its exact QSA layer
+binding to check whether the same output projection mechanism or a
+distinct upstream operation explains the next mismatch.
