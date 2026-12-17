@@ -2546,3 +2546,14 @@ The joint QKVZ bracket therefore corrects only the certified
 writer rows and the reader QKVZ while continuing to observe
 native state and stock output arithmetic. The control endpoint
 and streaming checks passed for the capture.
+
+The [joint Block 12 QKVZ application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block12-qkvz-causal.json)
+restores both native convolution history and recurrent state
+on each rank in every sealed placement. Reader output
+projection inputs now match at all four focal positions.
+The remaining reduced attention mismatch is at position 47,
+while the Block 12 exit still differs at position 48.
+This separates the output arithmetic from the resolved
+state mismatch and gives the next causal bracket a matched
+reader input. Observer-off, endpoint and streaming restoration
+passed, and exact mixed raw logits remain open.
