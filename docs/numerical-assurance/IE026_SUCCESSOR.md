@@ -2141,3 +2141,20 @@ accepted wire, observer-off responses, and restored streaming
 and lease checks. This identifies two producer paths to
 inspect rather than treating downstream GDN state differences
 as separate projection defects.
+
+The [Block 5 and QSA7 producer trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-writer-block5-qsa7.json)
+preserves every previously captured writer boundary. At Block
+5, token 45 has an exact attention input, and its first
+observed rank-local difference is rank-0 QKV. The rank-0
+recurrent output and reduced attention projection also
+differ. At QSA7, token 44 has exact attention input and
+unchanged selected-token lists on both ranks. Raw QKV, main
+query and the attention result differ on rank 0. Rank 1
+matches at these local boundaries, and the reduced output
+differs. These fingerprints locate the next matched-operand
+certification targets. They do not establish how much of the
+QSA attention difference is due to the query versus cache
+contents. Both mixed placements agree on the changed
+positions. The consumer raw logits, accepted wire,
+observer-off checks, restored streaming and lease release
+passed.
