@@ -4757,3 +4757,13 @@ all 65,536 words per rank. The next replay applies Block 21 while
 capturing GDN Block 22 and QSA Block 23 rank-local operands to distinguish
 local effects from inherited drift. Original endpoint, streaming, and
 lease checks passed before launch.
+
+The [Block 21 correction and Block 22/23 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn21-apply.json)
+passed 176 guarded projection checks and moved the first unequal
+decoder output to Block 22. Its normalized operands match. Stock
+rank-local results differ by 20 and 26 BF16 words on ranks 0 and 1,
+and the independent checkpoint reference certified 65,536 outputs per
+rank. QSA Block 23 still has unequal output-projection operands, so
+the next panel applies Block 22 and also traces the QSA sub-boundaries.
+Original endpoint health, streaming, and lease release passed before
+launch.
