@@ -4890,3 +4890,11 @@ rank-local output differs from solo by 24 and 23 BF16 words on ranks
 certified all 65,536 words per rank. Block 34 receives unequal operands.
 The original endpoint passed health and inference smoke, and the lease
 was reacquirable before starting the guarded Block 33 replay.
+
+The [Block 33 correction and Block 34 reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn33-apply.json)
+passed 272 guarded projection checks. Under identical normalized
+operands, the Block 34 rank-local stock outputs differ from solo by 25
+and 24 BF16 words on ranks 0 and 1 in both mixed placements. The
+independent checkpoint reference certified 65,536 words on each rank.
+The Block 34 replay stages a projection trace bound to QSA Block 35
+and keeps the prior receipts and observer-off controls frozen.

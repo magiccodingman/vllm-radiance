@@ -2825,7 +2825,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block29-apply",
                                            "--coalescing-prefill-combined-block30-apply",
                                            "--coalescing-prefill-combined-block32-apply",
-                                           "--coalescing-prefill-combined-block33-apply"):
+                                           "--coalescing-prefill-combined-block33-apply",
+                                           "--coalescing-prefill-combined-block34-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2848,7 +2849,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block29-apply": 29,
              "--coalescing-prefill-combined-block30-apply": 30,
              "--coalescing-prefill-combined-block32-apply": 32,
-             "--coalescing-prefill-combined-block33-apply": 33}[sys.argv[3]]
+             "--coalescing-prefill-combined-block33-apply": 33,
+             "--coalescing-prefill-combined-block34-apply": 34}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2881,7 +2883,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                20: '"prefill-qsa19-rank-1.raw"}:', 21: '"prefill-gdn20-rank-1.raw"}:', 22: '"prefill-gdn21-rank-1.raw"}:',
                24: '"prefill-qsa23-rank-1.raw"}:', 25: '"prefill-gdn24-rank-1.raw"}:', 26: '"prefill-gdn25-rank-1.raw"}:',
                28: '"prefill-qsa27-rank-1.raw"}:', 29: '"prefill-gdn28-rank-1.raw"}:', 30: '"prefill-gdn29-rank-1.raw"}:',
-               32: '"prefill-qsa31-rank-1.raw"}:', 33: '"prefill-gdn32-rank-1.raw"}:'}[block]
+               32: '"prefill-qsa31-rank-1.raw"}:', 33: '"prefill-gdn32-rank-1.raw"}:', 34: '"prefill-gdn33-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     if block == 32:
@@ -2905,6 +2907,20 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
     elif block == 33:
         edit("target/linear.py", "                        if tail_layer == 32:",
              "                        if tail_layer in (32, 33):")
+    elif block == 34:
+        edit("target/linear.py", "                        if tail_layer in (32, 33):",
+             "                        if tail_layer in (32, 33, 34):")
+        anchor = '        trace_qsa31 = self.prefix.endswith(".layers.31.self_attn.o_proj")'
+        edit("target/linear.py", anchor, """        if self.prefix.endswith(".layers.35.self_attn.o_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                observe_early_prefill_residual,
+                retain_prefill_projection_weight,
+            )
+
+            retain_prefill_projection_weight(self.weight, block=35)
+            observe_early_prefill_residual("frontier.layer35.out_projection",
+                                           normalized=input_parallel, local=output_parallel)
+""" + anchor)
     else:
         anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
                                                      normalized=input_parallel, local=output_parallel)"""
@@ -2915,10 +2931,10 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
 
                     output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
                                                                   output_parallel, block={block})""")
-    if block in (10, 14, 18, 26, 30):
+    if block in (10, 14, 18, 26, 30, 34):
         downstream = block + 1
         path = "gate/radiance_grouped_observer.py"
-        prior = {10: (8, 9, 10), 14: (12, 13, 14), 18: (16, 17, 18), 26: (24, 25, 26), 30: (28, 29, 30)}[block]
+        prior = {10: (8, 9, 10), 14: (12, 13, 14), 18: (16, 17, 18), 26: (24, 25, 26), 30: (28, 29, 30), 34: (32, 33, 34)}[block]
         prior_names = ", ".join(f'"frontier.layer{i}."' for i in prior)
         edit(path, f'and not phase.startswith(({prior_names}))',
              f'and not phase.startswith(("frontier.layer{block}.", "frontier.layer{downstream}."))')
@@ -2932,12 +2948,16 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
         elif block == 26:
             edit(path, "'qsa' if block in (11, 15, 19, 23) else 'gdn'",
                  "'qsa' if block in (11, 15, 19, 23, 27) else 'gdn'")
-        else:
+        elif block == 30:
             edit(path, "'qsa' if block in (11, 15, 19, 23, 27) else 'gdn'",
                  "'qsa' if block in (11, 15, 19, 23, 27, 31) else 'gdn'")
+        else:
+            edit(path, "'qsa' if block in (11, 15, 19, 23, 27, 31) else 'gdn'",
+                 "'qsa' if block in (11, 15, 19, 23, 27, 31, 35) else 'gdn'")
         path = "target/linear.py"
         anchor = f'            observe_target_layer("qsa{downstream}.out_local", output_parallel)'
-        edit(path, anchor, anchor + f"""
+        if block != 34:
+            edit(path, anchor, anchor + f"""
             from vllm.v1.worker.gpu.radiance_grouped_observer import (
                 observe_early_prefill_residual,
                 retain_prefill_projection_weight,
