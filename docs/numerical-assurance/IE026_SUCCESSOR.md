@@ -5583,3 +5583,11 @@ required to distinguish an operand difference from inherited state or
 downstream arithmetic on this witness.
 
 [Paired Block 2 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block2-paired.json)
+
+The first native-state solo attempt completed all wire waves but the
+drain rejected an incomplete operation set. The packed projection
+tap had been in the generic forward path, while this image enters
+the AITER HIP projection path. The corrected stage observes QKVZ and
+BA there as well, keeping the same full operation contract at drain.
+The previous attempt's rejection remains a capture failure and
+does not supply evidence of projection or state parity.

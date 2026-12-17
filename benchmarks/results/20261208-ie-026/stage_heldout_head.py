@@ -4046,7 +4046,7 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, anchor + '''
         trace = _NEXT_WIRE_GDN2
         if set(trace) != {"projection", "state", "core_input", "post_conv", "core_output"}:
-            raise ValueError("next-wire GDN2 trace lost a native stage")
+            raise ValueError(f"next-wire GDN2 trace saw {sorted(trace)} instead of the sealed native stages")
         state = trace["state"]
         conv_limit, recurrent_limit = state["limits"]
         count = int(state["accepted"].cpu().item())
@@ -4065,6 +4065,11 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
                            conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)
 ''')
     path = "target/qwen_gdn_linear_attn.py"
+    anchor = '            projected_states_ba = projected_states_ba.view(num_tokens, -1)'
+    edit(path, anchor, anchor + '''
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn2
+
+            observe_next_wire_gdn2(self, "projection", qkvz=projected_states_qkvz, ba=projected_states_ba)''')
     anchor = '        use_fused_gdn_spec_decode = ('
     edit(path, anchor, '''        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn2
 
