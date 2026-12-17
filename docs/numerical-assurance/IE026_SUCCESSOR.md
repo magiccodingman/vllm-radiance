@@ -3001,3 +3001,17 @@ probes in sole ownership of those sites. The endpoint stream and
 lease restored successfully. The QSA19 comparison is reproducible
 with `assess_heldout_qsa19_frontier.py` once a complete run is
 available.
+
+The corrected Block 19 run
+(`ie026-a12-block19-native-only.OXf0ZoRQ`) passed the frozen raw
+logit, accepted-wire, observer-off, and Block 18/19 exit checks.
+Packed QKV first differs with identical input on the reader
+(rank 0 position 48 and rank 1 positions 46, 47 and 49) and
+writer (rank 1 position 44). Reader selector indices match
+solo, but rank 1 main query and output-projection input differ
+at 46. Reduced reader attention differs only at 46. Writer
+reduced attention differs at 44 and 45, with the position-45
+local output differences occurring on matched projection inputs.
+These support separate QKV and output projection references
+before a joint intervention. Endpoint and stream restoration and
+independent lease release passed.
