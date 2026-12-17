@@ -230,7 +230,8 @@ def assess_block9_writer_output_application(root, control, predecessor):
                 for site, hashes in current.items()
             }
             case["writer_lineage"] = {layer: grade_lineage(
-                observer, rank, step, slot, layer, base, producer=layer != 9,
+                observer, rank, step, slot, layer, base,
+                producer=layer != 9 and not (layer == 10 and (observer / "writer-gdn10-rank0.manifest").is_file()),
             ) for layer in (9, 10, 12)}
     return report
 

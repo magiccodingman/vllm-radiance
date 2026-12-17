@@ -2509,3 +2509,16 @@ bracket first aligns writer and reader QKVZ together, allowing
 the existing output captures to measure independent projection
 differences again on the corrected trajectory. Observer-off
 and restored endpoint controls passed on the capture.
+
+The [native Block 10 writer and reader QKVZ application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block10-qkvz-causal.json)
+authenticates both interventions and restores exact Block 10
+convolution history, recurrent reads and reader output-projection
+inputs in all measured placements. Block 12 recurrent reads
+match but its convolution history still differs. In Block 10,
+the reduced reader attention output still differs at positions
+47–48 and the block exit at position 47. The remaining
+projection comparisons now have matched inputs, so the next
+bracket can target output arithmetic without conflating it
+with the earlier state differences. Strict mixed raw logits
+remain unequal. Observer-off, restoration and streaming
+checks passed.
