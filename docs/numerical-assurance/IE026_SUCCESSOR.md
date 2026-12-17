@@ -5486,3 +5486,23 @@ requires a new numerical baseline and cannot continue the existing
 position-56 replay as-is.
 
 [Stock smoke and frozen wire comparison](../../benchmarks/results/20261208-ie-026/a12-rocblas-stability-smoke.json)
+
+The rollback to experimental image
+`sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f`
+passed HTTP health and streaming with one finish event. The lease
+was reacquired and released. A read-only follow-up found no fresh MES
+failure, reset or KFD recovery failure in the current boot journal.
+
+The next candidate is AMD's `amdgpu.cg_mask=0xFFFFFFFFFFFFFFFB`
+clock-gating workaround. The currently loaded parameter is read-only
+and still has all bits set. `/boot/grub/grubenv` resides on the host
+MD RAID1. The installed `grub-reboot(8)` explicitly warns that a
+selected entry may persist when GRUB cannot clear its environment
+block on MDRAID. A console edit of the current kernel entry for a
+single authorized boot keeps the saved boot choice untouched.
+Verify the live kernel mask, PCI identities, endpoint health and
+streaming, and frozen stock wire before admitting the next verifier
+capture. Keep the ROCm BLAS switches absent for that experiment.
+No boot settings were changed during this check.
+
+[AMD ROCM-33088 discussion](https://github.com/ROCm/TheRock/issues/9299)
