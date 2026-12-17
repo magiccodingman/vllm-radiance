@@ -2464,3 +2464,13 @@ native producer, and full mixed raw logits are unequal.
 The next discriminator is the Block 9 writer MLP path from
 the corrected attention result to the exit. Observer-off,
 restored streaming and lease checks passed.
+
+The [Block 9 writer MLP trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block9-writer-mlp.json)
+preserves the frozen accepted wire and raw-logit hashes.
+The HyperConnection stages, MLP input, router and shared
+expert gate match. Rank zero first differs at the shared
+expert gate/up output for writer position 45, with exact
+operands. The difference reaches its shared down output and
+the MLP result. Rank one's local shared branch is exact.
+The next bounded capture isolates those gate/up operands for
+independent checkpoint replay.

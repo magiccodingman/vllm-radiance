@@ -1,0 +1,329 @@
+{
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 13,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 19,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ],
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [
+            45
+          ],
+          "mlp9.down.input": [
+            45
+          ],
+          "mlp9.down.output": [
+            45
+          ],
+          "mlp9.experts": [
+            45
+          ],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [
+            45
+          ],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [
+            45
+          ],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [
+            45
+          ],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [
+            45
+          ],
+          "mlp9.down.input": [
+            45
+          ],
+          "mlp9.down.output": [
+            45
+          ],
+          "mlp9.experts": [
+            45
+          ],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [
+            45
+          ],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [
+            45
+          ],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [
+            45
+          ],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [
+            45
+          ],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [
+            45
+          ],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [
+            45
+          ],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [
+            45
+          ],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [
+            45
+          ],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [
+            45
+          ],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true,
+        "writer_frontier": {
+          "layer9.mlp_input": [],
+          "layer9.mlp_result": [],
+          "mlp9.down.input": [],
+          "mlp9.down.output": [],
+          "mlp9.experts": [],
+          "mlp9.gate-up.input": [],
+          "mlp9.gate-up.output": [],
+          "mlp9.gate.input": [],
+          "mlp9.gate.output": [],
+          "mlp9.router": [],
+          "mlp9.shared": [],
+          "mlp_hc9.block_in": [],
+          "mlp_hc9.down_packed": [],
+          "mlp_hc9.injection_in": [],
+          "mlp_hc9.norm": [],
+          "mlp_hc9.residual_in": [],
+          "mlp_hc9.residual_out": [],
+          "mlp_hc9.silu": [],
+          "mlp_hc9.up": [],
+          "writer.exit.09.block": [],
+          "writer.exit.09.injection": [],
+          "writer.exit.09.residual": []
+        }
+      }
+    ]
+  }
+}

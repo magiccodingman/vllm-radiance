@@ -13,6 +13,7 @@ from assess_grouped_hc_down_exact import private_bytes
 from assess_heldout_blocks9_to12 import assess
 from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_verifier_successor_qsa3_reference import out_weight
+from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
 from assess_successor_stock_holdout import read
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qkvz_family import checkpoint_weight, sha
@@ -58,6 +59,8 @@ def grade_projections(observer, placements, checkpoint, descriptors, *, plan_dir
                 weight = checkpoint_weight(checkpoint, rank, layer)
             elif kind == "out":
                 weight = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
+            elif kind == "gate-up":
+                weight = shared_weight(checkpoint, rank, kind, layer=layer)
             else:
                 weight = checkpoint_qkv(checkpoint, rank, layer=layer)
             weight_hash = sha(weight)

@@ -134,6 +134,25 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-nine-writer-shared-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN9_WRITER_OUT = set()',
+         '_DICTIONARY_GDN9_WRITER_OUT = set()\n_DICTIONARY_MLP9_WRITER = set()')
+    edit(path, '"writer-gdn9", "writer-gdn9-out")\n    if writer:',
+         '"writer-gdn9", "writer-gdn9-out", "writer-mlp9")\n    if writer:')
+    edit(path, '        writer_limit = 4 if family == "writer-gdn9-out" else 20',
+         '        if family == "writer-mlp9":\n            writer_frames = _DICTIONARY_MLP9_WRITER\n'
+         '        writer_limit = 4 if family in ("writer-gdn9-out", "writer-mlp9") else 20')
+    anchor = '    if family == "gdn9":\n        shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}'
+    edit(path, anchor, anchor + '\n    if family == "writer-mlp9":\n        shapes = {"gate-up": (2048, 512)}')
+    anchor = '                    observe_dictionary_writer_frontier(target, tensor)'
+    edit("target/qwen4-model.py", '                def capture(_module, args, output):',
+         '                def capture(module, args, output):')
+    edit("target/qwen4-model.py", anchor, anchor + """
+                    if site == "gate-up":
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                        capture_dictionary_mlp6("gate-up", args[0], module.weight, tensor, family="writer-mlp9")""")
 elif sys.argv[3:] == ["--dictionary-block-nine-writer-mlp-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '_WRITER_FRONTIER_SITES = {'
