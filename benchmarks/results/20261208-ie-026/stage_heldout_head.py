@@ -134,39 +134,70 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
-elif len(sys.argv) == 6 and sys.argv[3] == "--dictionary-block-ten-qkvz-apply":
+elif len(sys.argv) == 6 and sys.argv[3] in (
+        "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply"):
     writer_plan, reader_plan = map(Path, sys.argv[4:])
+    output = sys.argv[3] == "--dictionary-block-ten-output-apply"
+    scope = (
+        [(writer_plan, "writer-gdn10-out", 1, [44, 45])]
+        + [(reader_plan, "block10-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
+        if output else [
+            (source, family, rank, positions)
+            for rank in (0, 1)
+            for source, family, positions in (
+                (writer_plan, "writer-gdn10", [45]), (reader_plan, "block10-qkvz", [46, 47, 48, 49]))
+        ]
+    )
+    width = 2048 if output else 6144
     names = []
-    for rank in (0, 1):
-        for source, family, positions in (
-                (writer_plan, "writer-gdn10", [45]), (reader_plan, "block10-qkvz", [46, 47, 48, 49])):
-            prefix = f"{family}-rank{rank}"
-            manifest = (source / f"{prefix}.manifest").read_bytes()
-            raw = (source / f"{prefix}.raw").read_bytes()
-            cell = json.loads(manifest)
-            if (len(manifest) > 4096 or len(raw) != len(positions) * 6144 * 2
-                    or (cell["rank"], cell["positions"]) != (rank, positions)
-                    or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
-                raise ValueError("Block 10 QKVZ payload differs from its certified scope")
-            for suffix, payload in (("manifest", manifest), ("raw", raw),
-                                    ("seal", hashlib.sha256(manifest).hexdigest().encode())):
-                destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
-                with destination.open("xb") as stream:
-                    stream.write(payload)
-                destination.chmod(0o600)
-                os.chown(destination, *owner)
-                records.append(destination)
-                names.append(destination.name)
+    for source, family, rank, positions in scope:
+        prefix = f"{family}-rank{rank}"
+        manifest = (source / f"{prefix}.manifest").read_bytes()
+        raw = (source / f"{prefix}.raw").read_bytes()
+        cell = json.loads(manifest)
+        if (len(manifest) > 4096 or len(raw) != len(positions) * width * 2
+                or (cell["rank"], cell["positions"]) != (rank, positions)
+                or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+            raise ValueError("Block 10 projection payload differs from its certified scope")
+        for suffix, payload in (("manifest", manifest), ("raw", raw),
+                                ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            destination = new / "observer/panel-1" / f"{prefix}.{suffix}"
+            with destination.open("xb") as stream:
+                stream.write(payload)
+            destination.chmod(0o600)
+            os.chown(destination, *owner)
+            records.append(destination)
+            names.append(destination.name)
     edit("gate/run_resident_panels.py", '"writer-gdn5-rank0.manifest",',
          '"writer-gdn5-rank0.manifest", ' + ", ".join(map(json.dumps, names)) + ",")
-    path = "gate/radiance_grouped_observer.py"
-    edit(path, '(9, "qkvz")):', '(9, "qkvz"), (10, "qkvz")):')
-    edit(path, '"layer10.", "gdn10.", "qsa10.", "layer11."',
-         '"layer10.", "gdn10.", "successor.layer10.qkvz_raw", "successor.layer10.qkvz_effective", "qsa10.", "layer11."')
-    edit(path, '"writer-mlp9": (512, "gate-up")}[family]',
-         '"writer-mlp9": (512, "gate-up"), "writer-gdn10": (6144, "qkvz")}[family]')
-    anchor = '                observe_target_layer("successor.layer10.qkvz_effective", projected_states_qkvz)'
-    edit("target/qwen_gdn_linear_attn.py", anchor, """
+    if output:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(10, "qkvz")):', '(10, "qkvz"), (10, "out")):')
+        edit(path, '(family == "writer-gdn6" and rank != 1)',
+             '(family in ("writer-gdn6", "writer-gdn10-out") and rank != 1)')
+        edit(path, '"writer-gdn10": (6144, "qkvz")}[family]',
+             '"writer-gdn10": (6144, "qkvz"), "writer-gdn10-out": (2048, "out")}[family]')
+        edit(path, '_WRITER_FRONTIER_SITES = {', '_WRITER_FRONTIER_SITES = {\n    "gdn10.out_effective",')
+        anchor = '                output_parallel = replay_gdn_output_reference(10, input_parallel, output_parallel)'
+        edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    apply_dictionary_gdn5_qkvz, apply_dictionary_writer_gdn5,
+                )
+
+                output_parallel = apply_dictionary_writer_gdn5(
+                    input_parallel, output_parallel, family="writer-gdn10-out")
+                output_parallel = apply_dictionary_gdn5_qkvz(
+                    input_parallel, self.weight, output_parallel, layer=10, kind="out")
+                observe_target_layer("gdn10.out_effective", output_parallel)""")
+    else:
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(9, "qkvz")):', '(9, "qkvz"), (10, "qkvz")):')
+        edit(path, '"layer10.", "gdn10.", "qsa10.", "layer11."',
+             '"layer10.", "gdn10.", "successor.layer10.qkvz_raw", "successor.layer10.qkvz_effective", "qsa10.", "layer11."')
+        edit(path, '"writer-mlp9": (512, "gate-up")}[family]',
+             '"writer-mlp9": (512, "gate-up"), "writer-gdn10": (6144, "qkvz")}[family]')
+        anchor = '                observe_target_layer("successor.layer10.qkvz_effective", projected_states_qkvz)'
+        edit("target/qwen_gdn_linear_attn.py", anchor, """
                 from vllm.v1.worker.gpu.radiance_grouped_observer import (
                     apply_dictionary_gdn5_qkvz, apply_dictionary_writer_gdn5,
                 )
