@@ -3593,3 +3593,15 @@ The same-input local projection differences at 46 and 48 do not
 survive TP reduction, so those stock local outputs are preserved.
 The first unequal exit remains Block 33 and raw logits still differ.
 Accepted wire and observer-off output remain exact.
+
+The Block 33 capture (`ie026-a12-block33-operands.Iq1PXdxb`)
+preserved all frozen exits, full raw logits, accepted wire and
+observer-off responses. Its exact reader inputs show packed
+stock differences at 47–49 on rank 0 and 46 on rank 1. Native
+writer inputs also match, while stock differs at 44–45 on both
+ranks. The writer certificate authenticates the exact packed
+native convolution inputs for these arms. Mixed incoming history
+and recurrent state differ on both ranks. Both reader plans and
+both two-row writer plans were independently sealed in
+`block33-reader-plan.2YCj5wOO` and
+`block33-writer-plan.3AX8wjPa` for the combined replay.
