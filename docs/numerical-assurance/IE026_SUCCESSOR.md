@@ -3904,3 +3904,15 @@ dispatch on the already authenticated late operands, then advance
 only candidates that preserve exact outputs and reduce observed cost.
 This research pass did not establish an upstream replacement for
 the causal chain or a reason to change the dependency baseline.
+
+The prepared GDN QKVZ held-out challenge covered Blocks 37 and 38,
+two ranks, and five placements per rank/block, including M6 with
+focal offsets zero and two. It matched 491,520 BF16 output words.
+All 20 changed-focal controls zeroed only the selected row output,
+kept the other focal rows byte-identical and recovered the exact
+original result when the original operand was restored. The peer
+rows were synthetic. This qualifies the isolated descriptor
+comparator against a stale-output failure mode and a new geometry.
+It does not measure live request isolation or persistent state.
+
+[Held-out geometry and changed-input receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-challenge.json)

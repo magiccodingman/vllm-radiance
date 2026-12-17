@@ -62,7 +62,7 @@ def compare_dispatch(focal, weight, exact_hash):
     return result
 
 
-def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False):
+def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, challenge=False):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     if kind == "gate-up":
         from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
@@ -103,9 +103,13 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False):
             return {**{key: case[key] for key in ("layer", "rank", "kind", "words", "exact_sha256")},
                     "geometries": compare_dispatch(focal, weight, case["exact_sha256"])}
         results = []
-        for rows, start in ((4, 0), (8, 4), (8, 0)):
-            # Peer rows are deterministic and deliberately differ from the focal order.
-            pack = focal if rows == 4 else torch.cat((focal.flip(0), focal) if start else (focal, -focal.flip(0)))
+        geometry = ((4, 0), (8, 4), (8, 0))
+        if challenge:
+            geometry += ((6, 2), (6, 0))
+        for rows, start in geometry:
+            # Synthetic peers differ in value and placement from the owned rows.
+            peers = (focal.flip((0, 1)) if challenge else focal.flip(0))[:rows - 4]
+            pack = focal if rows == 4 else torch.cat((peers, focal) if start else (focal, -peers))
             policies = tuple(CertifiedArithmetic) if compare_certified else (CertifiedArithmetic.STAGED,)
             plans = {}
             for policy in policies:
@@ -144,6 +148,18 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False):
                     }
                     for policy in policies
                 }
+            if challenge:
+                plan = plans[CertifiedArithmetic.STAGED]
+                changed = pack.clone()
+                changed[start].zero_()
+                control = plan.run(changed)[start:start + 4].cpu()
+                if not torch.equal(control[0], torch.zeros_like(control[0])) or digest(control) == exact_hash:
+                    raise ValueError("changed-focal negative control did not change the output")
+                original = plan.run(pack)[start:start + 4].cpu()
+                canonical = original.view(torch.int16)
+                if not torch.equal(control[1:].view(torch.int16), canonical[1:]) or digest(original) != exact_hash:
+                    raise ValueError("changed-focal negative control affected other rows or replay")
+                row["changed_focal_zero_and_other_rows_exact"] = True
             results.append(row)
             del plans, plan, result
     return {**{key: case[key] for key in ("layer", "rank", "kind", "words", "exact_sha256")},
@@ -161,9 +177,12 @@ if __name__ == "__main__":
     comparison = parser.add_mutually_exclusive_group()
     comparison.add_argument("--dispatch-only", action="store_true")
     comparison.add_argument("--compare-certified", action="store_true")
+    comparison.add_argument("--challenge", action="store_true")
     args = parser.parse_args()
     if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
         parser.error("--dispatch-only requires a late held-out panel")
+    if args.challenge and not args.late_qkvz:
+        parser.error("--challenge requires the late GDN QKVZ panel")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
     if torch.cuda.device_count() != 2:
@@ -184,4 +203,4 @@ if __name__ == "__main__":
     print(json.dumps({"peer_source": "synthetic relocation controls",
                       "timing_control": "paired eager torch linear, excluding plan construction",
                       "cells": [screen(case, args.checkpoint, dispatch_only=args.dispatch_only,
-                                       compare_certified=args.compare_certified) for case in ref["cells"]]}, indent=2))
+                                       compare_certified=args.compare_certified, challenge=args.challenge) for case in ref["cells"]]}, indent=2))
