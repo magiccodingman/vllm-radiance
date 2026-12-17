@@ -4200,3 +4200,14 @@ each mixed placement differs in 34 and 21 words. The exact values
 were retained in a private two-rank reference archive on ai-deploy.
 The frozen projection and causal traces reproduced, the original
 endpoint passed streaming smoke, and the lease was released.
+
+The [guarded 32-row causal replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn0-causal.json)
+verified the original operands, stock local projections, cache slot,
+and certified reference on both ranks before substituting the focal
+rows. Peers and observer-off responses stayed exact. Block 0 prefill
+attention outputs, Block 1 prefill projection and kernel operands,
+and the later native convolution and recurrent reads now match across
+placements. Both mixed verifier paths moved their first unequal exit
+from Block 1 to Block 2. Raw logits still differ, whereas the accepted
+wire and repeat solo remain exact. The original endpoint passed
+streaming smoke and the research lease was released.

@@ -182,6 +182,70 @@ def certify_gdn0_prefill(root, projections, checkpoint, plan):
     return report
 
 
+def assess_gdn0_prefill_causal(root, stock, certificate, predecessor):
+    from assess_heldout_dictionary_gdn import inspect_case
+
+    stream = read(root / "restored-stream.json")
+    if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
+        raise ValueError("original endpoint stream was not restored")
+    for wave in ("off-before", "off-after"):
+        for extension in (".json", "-positions.json"):
+            suffix = f"panel-1/{wave}{extension}"
+            if (root / suffix).read_bytes() != (stock / suffix).read_bytes():
+                raise ValueError("causal prefill intervention changed observer-off evidence")
+    observer = root / "panel-1/observer"
+    previous = predecessor / "panel-1/observer"
+    cases = {}
+    for rank in (0, 1):
+        arm = certificate["certificate"][str(rank)]
+        results = []
+        solo = None
+        solo_prefill = None
+        captures = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
+        for (step, slot, rows), placement in zip(COALESCING_PLACEMENTS, arm["placements"], strict=True):
+            if placement["step"] != step:
+                raise ValueError("prefill certificate placement order changed")
+            applied = read(observer / f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json")
+            expected = dict(rank=rank, step=step, slot=placement["slot"], rows=32,
+                            peers_exact=True, effective_sha256=arm["exact_sha256"])
+            if applied != expected:
+                raise ValueError("effective prefill projection differs from the certificate")
+            frame = inspect_case(observer, rank, step, slot, rows, state_layer=1)
+            control = inspect_case(previous, rank, step, slot, rows, state_layer=1)
+            if frame["opening"] != control["opening"] or frame["state"] is None:
+                raise ValueError("causal prefill altered the matched verifier history")
+            logit = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
+            exits = [fingerprint(observer, rank, step, slot, f"exit.{i:02d}.block") for i in range(40)]
+            if solo is None:
+                solo = frame, logit, exits
+            prior_frame, prior_logit, prior_exits = solo
+            state = frame["state"]
+            prefill = {}
+            for phase in ("layer0.attention_result", "projection", "kernel"):
+                physical_slot = (placement["slot"] if phase.startswith("layer0.")
+                                 else state["indices"][state["accepted_tokens"] - 1])
+                record, = [capture for capture in captures
+                           if capture["next_step"] == step and capture["query_rows"] == 32
+                           and capture["slot"] == physical_slot and capture.get("phase", "kernel") == phase]
+                prefill[phase] = record["fingerprints"]
+            if solo_prefill is None:
+                solo_prefill = prefill
+            results.append(dict(
+                step=step, projection=applied,
+                prefill_exact={phase: fingerprints == solo_prefill[phase]
+                               for phase, fingerprints in prefill.items()},
+                recurrent_sha256=state["recurrent_sha256"],
+                recurrent_state_exact=state["recurrent_sha256"] == prior_frame["state"]["recurrent_sha256"],
+                convolution_state_exact=state["convolution_sha256"] == prior_frame["state"]["convolution_sha256"],
+                first_unequal_exit=next((i for i, (a, b) in enumerate(zip(exits, prior_exits, strict=True)) if a != b), None),
+                raw_target_logits_exact=logit["hashes"]["target_logits"] == prior_logit["hashes"]["target_logits"],
+                accepted_wire_exact=all(logit[key] == prior_logit[key]
+                                        for key in ("accepted_wire_hmac", "sampled_count", "rejected_count")),
+            ))
+        cases[rank] = results
+    return dict(ranks=cases, observer_off_exact=True, restored_stream=stream)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier", "predecessor"):
@@ -197,7 +261,14 @@ if __name__ == "__main__":
     parser.add_argument("--gdn0-prefill-output", type=Path)
     parser.add_argument("--gdn0-checkpoint", type=Path)
     parser.add_argument("--gdn0-reference-plan", type=Path)
+    parser.add_argument("--gdn0-causal-certificate", type=Path)
     args = parser.parse_args()
+    if args.gdn0_causal_certificate:
+        if not args.coalescing:
+            parser.error("prefill causal grading requires the coalescing witness")
+        print(json.dumps(assess_gdn0_prefill_causal(
+            args.root, args.stock, read(args.gdn0_causal_certificate), args.predecessor), indent=2))
+        raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:
         parser.error("staging a reference requires the pinned checkpoint")
     if args.gdn0_checkpoint and not args.gdn0_prefill_output:

@@ -7713,6 +7713,88 @@ def retain_prefill_gdn0_weight(weight):
 
                 retain_prefill_gdn0_weight(self.weight)
 """ + anchor)
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn0-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "prefill-gdn0-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized Block 0 prefill manifest")
+    cells = json.loads(manifest)
+    data = {"prefill-gdn0-reference.manifest": manifest,
+            "prefill-gdn0-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("Block 0 prefill reference payload failed authentication")
+        data[f"prefill-gdn0-rank-{rank}.raw"] = raw
+    for name, content in data.items():
+        file = directory / name
+        file.write_bytes(content)
+        file.chmod(0o600)
+        records.append(file)
+    edit("gate/run_resident_panels.py", '"target-gdn1-prefill-writer"}:',
+         '"target-gdn1-prefill-writer", ' + ", ".join(json.dumps(name) for name in data) + '}:')
+    anchor = "def retain_prefill_gdn0_weight(weight):"
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_gdn0_prefill_reference(layer, inputs, weight, output):
+    directory = _observer_directory()
+    if not directory:
+        return output
+    import torch
+    from vllm.forward_context import get_forward_context
+    from successor_gdn_staged_holdout import digest
+
+    root = Path(directory)
+    if (not (root / "packet-enabled").is_file()
+            or not (root / "prefill-gdn0-reference.seal").is_file()):
+        return output
+    mapping = get_forward_context().attn_metadata
+    metadata = mapping.get(layer.prefix) if isinstance(mapping, dict) else None
+    if (metadata is None or metadata.num_prefills == 0 or metadata.num_decodes
+            or metadata.num_spec_decodes or metadata.spec_sequence_masks is not None):
+        return output
+    starts = metadata.prefill_query_start_loc.tolist()
+    focal = [(i, start, end) for i, (start, end) in enumerate(zip(starts, starts[1:])) if end - start == 32]
+    if not focal:
+        return output
+    (index, start, end), = focal
+    slot = int(metadata.prefill_state_indices[index].item())
+    step, rank = len(_PACKET_RECORDS), layer.tp_rank
+    payload = (root / "prefill-gdn0-reference.manifest").read_bytes()
+    if len(payload) > 16384 or hashlib.sha256(payload).hexdigest() != (root / "prefill-gdn0-reference.seal").read_text():
+        raise ValueError("Block 0 prefill reference manifest failed authentication")
+    cell = json.loads(payload)[str(rank)]
+    arm, = [row for row in cell["placements"] if row["step"] == step]
+    if (arm["slot"] != slot or arm["rows"] != end - start or inputs.shape != output.shape
+            or inputs.ndim != 2 or inputs.shape[1] != 2048 or end > inputs.shape[0]
+            or weight.shape != (2048, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:end]) != cell["input_sha256"]
+            or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:end]) != arm["stock_sha256"]):
+        raise ValueError("Block 0 prefill causal geometry, operands, or stock result changed")
+    raw = (root / f"prefill-gdn0-rank-{rank}.raw").read_bytes()
+    if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("Block 0 prefill CPU reference failed authentication")
+    effective = output.clone()
+    effective[start:end].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+                               .view(32, 2048).to(output.device))
+    if not torch.equal(output[:start], effective[:start]) or not torch.equal(output[end:], effective[end:]):
+        raise ValueError("Block 0 prefill causal intervention changed peer rows")
+    receipt = dict(rank=rank, step=step, slot=slot, rows=32, peers_exact=True,
+                   effective_sha256=digest(effective[start:end]))
+    with (root / f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(receipt, stream)
+    return effective
+
+
+""" + anchor)
+    anchor = """                observe_prefill_decoder_boundary(layer, "layer0.out_projection",
+                                                 normalized=input_parallel, local=output_parallel)"""
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
+
+                output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight, output_parallel)
+""")
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []
