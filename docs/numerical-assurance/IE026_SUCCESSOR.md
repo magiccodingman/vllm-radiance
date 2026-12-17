@@ -4662,3 +4662,13 @@ certified all 65,536 outputs per rank. The next panel applies this
 certificate and captures Blocks 13 and 14 under the same guard.
 Original endpoint health, streaming, and lease release were verified
 before launch.
+
+The [Block 12 correction and carry census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn12-apply.json)
+passed 104 guarded projection checks. The first unequal MLP decoder
+output moved to Block 14, but the Block 13 stock rank-local projection
+already differs on identical normalized operands, by 12 and 24 words
+per rank in both mixed placements. Its checkpoint reference certified
+65,536 words per rank. Block 14 receives unequal projection inputs.
+The follow-up applies the Block 13 certificate and observes the
+incoming carry tuples at both blocks. The endpoint passed health and
+streaming checks and released the lease before launch.
