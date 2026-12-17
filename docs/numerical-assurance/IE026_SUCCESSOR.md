@@ -5385,3 +5385,11 @@ was gated on a successful solo drain and remained unstarted.
 There is no live position-56 result. Preserve both staged captures and
 resume GPU work only after owner-directed recovery. No agent-initiated
 reset or retry was performed.
+
+The runner exited with status 1 after Docker reported that it could
+not stop the wedged solo container because it did not receive an exit
+event. The lease was independently reacquirable, but the container was
+still listed as running and the control health probe returned no HTTP
+response. The control endpoint was not restored. An unlocked lease
+does not establish that this GPU or endpoint is available. Owner-directed
+recovery is required before another experimental admission.
