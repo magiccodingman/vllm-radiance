@@ -32,7 +32,7 @@ def opening(packet, slot):
     }
 
 
-def assess(root, tasks=TASKS):
+def assess(root, tasks=TASKS, *, report_unmatched=False):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("experimental endpoint restoration is unverified")
@@ -83,10 +83,17 @@ def assess(root, tasks=TASKS):
         for wave, order in enumerate(ordered_tasks):
             slot = order.index(task)
             candidate = opening(paired[wave], slot)
-            if any(candidate[k] != baseline[k] for k in ("positions", "seed_hmac", "proposal_hmac")):
+            mismatches = [
+                key for key in ("positions", "seed_hmac", "proposal_hmac", "input_hmac")
+                if candidate[key] != baseline[key]
+            ]
+            if not report_unmatched and any(key != "input_hmac" for key in mismatches):
                 raise ValueError("peer placement did not preserve the first seed, proposal and position")
-            comparisons[task].append(dict(slot=slot, positions=candidate["positions"],
-                                          input_exact=candidate["input_hmac"] == baseline["input_hmac"]))
+            row = dict(slot=slot, positions=candidate["positions"], input_exact="input_hmac" not in mismatches)
+            if report_unmatched:
+                row.update(solo_step=solo[index]["step"], mixed_step=paired[wave]["step"],
+                           mismatched_inputs=mismatches, admitted=not mismatches)
+            comparisons[task].append(row)
     return dict(restored_stream=stream, observer_wire_parity=True, packets_per_rank=len(left),
                 paired_packets=list(pair_counts.values()), first_verifier_rows=comparisons,
                 stock_comparisons=reports["on"]["comparisons"])
@@ -196,7 +203,11 @@ if __name__ == "__main__":
     parser.add_argument("--frontier-baseline", type=Path)
     parser.add_argument("--holdout-tasks", nargs=2, metavar=("FIRST", "SECOND"),
                         help="Names in launch order for a fresh stock bracket")
+    parser.add_argument("--report-unmatched", action="store_true",
+                        help="Report rejected focal rows alongside exact matches in a fresh bracket")
     args = parser.parse_args()
+    if args.report_unmatched and args.stock:
+        parser.error("unmatched rows are only reportable in a fresh stock bracket")
     if args.holdout_tasks and (args.stock or len(set(args.holdout_tasks)) != 2):
         parser.error("choose two distinct tasks for a fresh stock bracket")
     if args.dictionary and not args.stock:
@@ -204,5 +215,6 @@ if __name__ == "__main__":
     if args.frontier_baseline and not args.dictionary:
         parser.error("--frontier-baseline requires --dictionary")
     report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline)
-              if args.stock else assess(args.root, tuple(args.holdout_tasks or TASKS)))
+              if args.stock else assess(args.root, tuple(args.holdout_tasks or TASKS),
+                                        report_unmatched=args.report_unmatched))
     print(json.dumps(report, indent=2))
