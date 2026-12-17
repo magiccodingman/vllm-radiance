@@ -90,9 +90,15 @@ def assess(run, previous, *, block0=False, orthogonal=False):
         if orthogonal:
             baseline = torch.load(BytesIO(private_bytes(old / frame_path.name, 5 * 1024**2)),
                                   map_location="cpu", weights_only=True)
-            if not all(torch.equal(a.view(torch.uint8), b.view(torch.uint8))
-                       for step in (3, 21) for a, b in zip(frames[step], baseline[step], strict=True)):
+            equality = {
+                step: {kind: x.dtype == y.dtype and torch.equal(x.view(torch.uint8), y.view(torch.uint8))
+                       for kind, x, y in zip(("hidden", "logits"), frames[step], baseline[step], strict=True)}
+                for step in STEPS
+            }
+            if not all(all(equality[step].values()) for step in (3, 21)):
                 raise ValueError("orthogonal schedule changed the solo raw scores")
+            details[rank] = dict(census_equal=rows == read(old, f"prefill-decoder-census-rank-{rank}.json"),
+                                 scores=equality)
         if block0:
             if rows != read(old, f"prefill-decoder-census-rank-{rank}.json"):
                 raise ValueError("Block 0 observer changed independent decoder outputs")
@@ -120,7 +126,8 @@ def assess(run, previous, *, block0=False, orthogonal=False):
     return dict(run=run.name, independent_focal_prompt=not orthogonal, observer_preserved_wire=True,
                 original_physical_geometry_preserved=not orthogonal, ranks=ranks,
                 wire_comparisons=scores[1]["comparisons"], endpoint_restoration=restored,
-                block0_operand_changes=details)
+                block0_operand_changes=details if block0 else {},
+                cross_schedule_stock_evidence=details if orthogonal else {})
 
 
 if __name__ == "__main__":

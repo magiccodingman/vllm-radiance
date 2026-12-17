@@ -5073,3 +5073,16 @@ C# peer from 31 to 34 tokens. It verifies that solo scores remain
 unchanged and records the actual slot and scheduled token boundaries.
 This tests a new mixed geometry with a reworded peer, so it does not
 isolate geometry from peer content.
+
+The [alternate stock mixed schedule](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-stock-prefill-census.json)
+keeps the Python focal history and moves it from slot 1 in a 63-token
+batch to slot 0 in a 66-token batch, with a reworded C# peer. The first
+unequal decoder block remains Block 0. The two mixed schedules match
+each other byte for byte at all 40 decoder exits, the final hidden row
+and all raw scores across both ranks. Solo also matches across runs.
+Mixed scores still differ from solo in 246,020 words. This narrows the
+difference to what the two tested mixed cases share. It does not
+identify a kernel dispatch threshold or establish invariance for
+untested peer layouts. The queued Block 0 trace will verify whether
+the shared operation has the same exact operands across both
+geometries before reusing any certificate.
