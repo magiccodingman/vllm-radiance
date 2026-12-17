@@ -39,7 +39,12 @@ READER_TIMING = re.compile(
 )
 
 
-def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=False):
+COUNTER_FIELDS = ("throttle_events", "throttle_us", "cpu_usage_us", "block_reads", "block_sectors",
+                  "block_read_ms", "caller_cpu_ns", "caller_runnable_ns")
+READER_COUNTERS = re.compile(r"Radiance Engram counters iteration\((\d+)\): ([\d,-]+)")
+
+
+def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=False, counters=False):
     arms = {}
     for lane in ("a1", "b1"):
         directory = root / lane
@@ -95,6 +100,16 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=F
                                           batch_total_ms=batch, max_batch_ms=longest)
             if indices - set(reader_rows):
                 raise ValueError("missing reader records on measured iterations")
+        counter_rows = {}
+        if counters:
+            for match in READER_COUNTERS.finditer(log):
+                index = int(match[1])
+                values = list(map(int, match[2].split(",")))
+                if index in counter_rows or index not in reader_rows or len(values) != len(COUNTER_FIELDS) or min(values) < 0:
+                    raise ValueError(f"invalid reader counter record at {index}")
+                counter_rows[index] = dict(zip(COUNTER_FIELDS, values, strict=True))
+            if indices - set(counter_rows):
+                raise ValueError("missing reader counters for measured iterations")
         waves = []
         for index in (1, 2):
             name = f"2048-c1-r{index}.json"
@@ -154,6 +169,22 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=F
                 for tail in row["longest_row_staging"]:
                     tail["reader"] = reader_rows[tail["iteration"]]
                     tail["outside_reader_ms"] = tail["stage_rows_ms"] - tail["reader"]["batch_total_ms"]
+            if counters:
+                for tail in row["longest_row_staging"]:
+                    tail["reader_counters"] = counter_rows[tail["iteration"]]
+                partitions = {}
+                for name in ("throttled", "unthrottled"):
+                    items = [item["index"] for item in group if
+                             (counter_rows[item["index"]]["throttle_events"] > 0) == (name == "throttled")]
+                    durations = [reader_rows[index]["batch_total_ms"] for index in items]
+                    partitions[name] = dict(
+                        rounds=len(items), reader_total_ms=sum(durations),
+                        reader_median_ms=median(durations) if durations else None,
+                        reader_max_ms=max(durations, default=None),
+                        counters={field: sum(counter_rows[index][field] for index in items)
+                                  for field in COUNTER_FIELDS},
+                    )
+                row["engram_direct_reader_counter_partitions"] = partitions
             waves.append(row)
         arms[lane] = dict(server_log_sha256=timing["server_log_sha256"], waves=waves)
         if reader:
@@ -182,8 +213,11 @@ def assess(root, baseline, *, phases=PHASES, engram=False, queue=False, reader=F
 
 if __name__ == "__main__":
     flags = sys.argv[3:]
-    if flags not in ([], ["--inner"], ["--engram"], ["--queue"], ["--reader"]):
-        raise SystemExit("expected optional --inner, --engram, --queue or --reader")
+    if flags not in ([], ["--inner"], ["--engram"], ["--queue"], ["--reader"], ["--reader-counters"]):
+        raise SystemExit("expected optional --inner, --engram, --queue, --reader or --reader-counters")
     phases = INNER_PHASES if flags else PHASES
-    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases, engram=flags in (["--engram"], ["--queue"], ["--reader"]),
-                          queue=flags in (["--queue"], ["--reader"]), reader=flags == ["--reader"]), indent=2))
+    print(json.dumps(assess(*map(Path, sys.argv[1:3]), phases=phases,
+                            engram=flags in (["--engram"], ["--queue"], ["--reader"], ["--reader-counters"]),
+                            queue=flags in (["--queue"], ["--reader"], ["--reader-counters"]),
+                            reader=flags in (["--reader"], ["--reader-counters"]),
+                            counters=flags == ["--reader-counters"]), indent=2))

@@ -2545,3 +2545,39 @@ Reproduce the staged timings with `stage_a12_engram_timing.py ... --reader`
 and assess with `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --reader`.
 
 [Direct reader timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-direct-reader-timing.json)
+
+### Reader tails separate into quota and block-read observations
+
+The same io_uring helper was bracketed with cgroup-v2 CPU statistics,
+checkpoint NVMe block statistics, and caller CPU/scheduling counters.
+The container kept its four-CPU quota and 100 ms period. The mounted
+checkpoint is on the partition of `nvme2n1`; the instrument records
+the whole-device counters, including concurrent reads by both ranks.
+
+Across the two measured SHM waves, all 66 reader windows were
+unthrottled. Their longest batches were 6.33 and 6.34 ms. During
+those windows the cumulative block read time rose by 775 and 784 ms
+across 127 and 128 completed device requests. Cumulative block
+time sums overlapping requests and does not represent application
+wall time. The caller's runnable wait did not increase in either
+of those windows.
+
+The peer arm had seven throttled windows across 65 observed rounds.
+Its longest throttled batches were 36.88 and 34.79 ms, versus a
+maximum of 6.36 ms across the unthrottled peer windows. The largest
+individual throttled bursts completed 64–128 device reads and added
+11–64 ms of cumulative block read time, materially less than the
+block-read accumulation seen in the unthrottled 6.3 ms outliers.
+Scope-wide throttled CPU time is aggregated across tasks and is
+not the latency of any single io_uring operation. The observations
+support targeting the quota/reader interaction for the large tail
+and retaining the smaller block-service tail as a distinct case.
+
+All four waves preserved prompt and output tokens relative to the
+prior reader experiment. One of two transport pairs also preserved
+all speculative counters. The within-batch correlation leaves the relationship between peer IPC
+and throttling unresolved. A matched reader
+thread-count control at the same CPU quota and queue depth can test
+whether the large tail is avoidable without allocating more CPU.
+
+[Direct reader counters and matched receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-counters.json)

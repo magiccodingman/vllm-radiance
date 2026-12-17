@@ -68,7 +68,7 @@ edit(engram, """    num_tokens = input_ids.shape[0]
         embedding.stage_rows(num_tokens)
     record_engram_host_timing(started, copied, ready, perf_counter_ns())""")
 
-if sys.argv[3:] in (["--queue"], ["--reader"]):
+if sys.argv[3:4] in (["--queue"], ["--reader"], ["--reader-counters"]):
     edit(timer, "def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) -> None:",
          """def sample_engram_queue() -> None:
     timer = _active_timer.get()
@@ -98,7 +98,7 @@ def record_engram_host_timing(start: int, copied: int, ready: int, staged: int) 
     edit(engram, '    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":',
          '    sample_engram_queue()\n    copied = perf_counter_ns()\n    if input_ids.device.type != "cpu":')
 
-if sys.argv[3:] == ["--reader"]:
+if sys.argv[3:4] in (["--reader"], ["--reader-counters"]):
     edit(timer, "def sample_engram_queue() -> None:", """def record_engram_reader(elapsed: int, rows: int, size: int) -> None:
     timer = _active_timer.get()
     if timer is None:
@@ -132,6 +132,62 @@ def sample_engram_queue() -> None:""")
                 fs_io_C.batch_read_spans(*arguments)
                 record_engram_reader(perf_counter_ns() - begin, direct.numel(), row_bytes)""")
 
+counter_probe = sys.argv[3:4] == ["--reader-counters"]
+if counter_probe:
+    device_stat = Path(sys.argv[4])
+    if not device_stat.is_absolute() or device_stat.name != "stat" or not device_stat.is_file():
+        raise ValueError("expected the checkpoint block device statistics file")
+    edit(timer, "def record_engram_reader(elapsed: int, rows: int, size: int) -> None:",
+         """def record_engram_reader_counters(values: tuple[int, ...]) -> None:
+    timer = _active_timer.get()
+    if timer is not None:
+        keys = ("throttle_events", "throttle_us", "cpu_usage_us", "block_reads",
+                "block_sectors", "block_read_ms", "caller_cpu_ns", "caller_runnable_ns")
+        for key, value in zip(keys, values, strict=True):
+            timer.preparation_host_ns[key] = timer.preparation_host_ns.get(key, 0) + value
+
+
+def record_engram_reader(elapsed: int, rows: int, size: int) -> None:""")
+    edit(timer, '        if "reader_calls" in data:',
+         """        if "throttle_events" in data:
+            keys = ("throttle_events", "throttle_us", "cpu_usage_us", "block_reads",
+                    "block_sectors", "block_read_ms", "caller_cpu_ns", "caller_runnable_ns")
+            logger.info("Radiance Engram counters iteration(%d): %s", self.index,
+                        ",".join(str(data[key]) for key in keys))
+        if "reader_calls" in data:""")
+    edit(engram, "class Qwen4ExpPLEDiskOffloadEmbedding(", """_reader_counter_fds = None
+
+
+def _sample_reader_counters():
+    from time import thread_time_ns
+
+    global _reader_counter_fds
+    if _reader_counter_fds is None:
+        _reader_counter_fds = tuple(os.open(path, os.O_RDONLY | os.O_CLOEXEC) for path in (
+            "/sys/fs/cgroup/cpu.stat", "/a12-checkpoint-nvme-stat", "/proc/thread-self/schedstat"
+        ))
+    cpu_fd, disk_fd, sched_fd = _reader_counter_fds
+    cpu = dict(line.split() for line in os.pread(cpu_fd, 4096, 0).splitlines())
+    block = os.pread(disk_fd, 4096, 0).split()
+    scheduler = os.pread(sched_fd, 4096, 0).split()
+    return (int(cpu[b"nr_throttled"]), int(cpu[b"throttled_usec"]), int(cpu[b"usage_usec"]),
+            int(block[0]), int(block[2]), int(block[3]), thread_time_ns(), int(scheduler[1]))
+
+
+class Qwen4ExpPLEDiskOffloadEmbedding(""")
+    edit(engram, "                from vllm.v1.worker.iteration_timing import record_engram_reader",
+         "                from vllm.v1.worker.iteration_timing import record_engram_reader, record_engram_reader_counters")
+    edit(engram, """                begin = perf_counter_ns()
+                fs_io_C.batch_read_spans(*arguments)
+                record_engram_reader(perf_counter_ns() - begin, direct.numel(), row_bytes)""",
+         """                before = _sample_reader_counters()
+                begin = perf_counter_ns()
+                fs_io_C.batch_read_spans(*arguments)
+                elapsed = perf_counter_ns() - begin
+                after = _sample_reader_counters()
+                record_engram_reader(elapsed, direct.numel(), row_bytes)
+                record_engram_reader_counters(tuple(b - a for a, b in zip(before, after, strict=True)))""")
+
 for lane in ("a1", "b1"):
     directory = root / lane
     compose = directory / "compose.yml"
@@ -141,6 +197,9 @@ for lane in ("a1", "b1"):
         raise ValueError("unexpected volume anchor in historical configuration")
     compose.write_text(source.replace(anchor, anchor +
         f"      - {engram}:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro\n"))
+    if counter_probe:
+        render = compose.read_text()
+        compose.write_text(render.replace(anchor, anchor + f"      - {device_stat}:/a12-checkpoint-nvme-stat:ro\n"))
     manifest = directory / "inputs.sha256"
     paths = [Path(line.split("  ", 1)[1]) for line in manifest.read_text().splitlines()] + [engram, stock]
     manifest.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p}\n" for p in paths))
