@@ -39,13 +39,15 @@ live_family_sites = {
     "--dictionary-computed-block29-family": ((28, "qkvz"), (29, "qkvz"), (30, "qkvz"),
                                              (35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv")),
 }
-if len(sys.argv) == 4 and sys.argv[3] in live_family_sites:
+computed_writer = sys.argv[3:] == ["--dictionary-computed-block29-writer"]
+if computed_writer or (len(sys.argv) == 4 and sys.argv[3] in live_family_sites):
+    sites = live_family_sites["--dictionary-computed-block29-family" if computed_writer else sys.argv[3]]
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}',
          '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}\n_DICTIONARY_LATE_PREPARED = {}')
     edit(path,
          '    result[start:stop].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, width))',
-         f"""    computed = (layer, kind) in {live_family_sites[sys.argv[3]]!r}
+         f"""    computed = (layer, kind) in {sites!r}
     if computed:
         from bf16_experimental_backend import PreparedProjection
         from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
@@ -65,6 +67,47 @@ if len(sys.argv) == 4 and sys.argv[3] in live_family_sites:
     edit(path, 'canonical_sha256=cell["canonical_sha256"], stock_sha256=stock_hash), stream)',
          'canonical_sha256=cell["canonical_sha256"], stock_sha256=stock_hash,\n'
          '                       computed_from_live_operands=computed), stream)')
+    if computed_writer:
+        model = "target/qwen_gdn_linear_attn.py"
+        edit(model,
+             'hidden_states, projected_states_qkvz, family="writer-gdn29")',
+             'hidden_states, projected_states_qkvz, family="writer-gdn29", weight=self.in_proj_qkvz.weight)')
+        edit(path, 'def apply_dictionary_writer_gdn5(inputs, stock, *, family="writer-gdn5"):',
+             'def apply_dictionary_writer_gdn5(inputs, stock, *, family="writer-gdn5", weight=None):')
+        edit(path, '    replacement = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(-1, width).to(stock.device)\n    indices = [start + position - 44 for position in positions]',
+             """    offsets = [position - 44 for position in positions]
+    indices = [start + offset for offset in offsets]
+    if family == "writer-gdn29":
+        from bf16_experimental_backend import PreparedProjection
+        from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+        key = (29, "qkvz", rank)
+        weight_key = (weight.data_ptr(), weight.stride(), cell["weight_sha256"])
+        identity = _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT.get(key)
+        if identity is None:
+            fingerprint = hashlib.sha256()
+            for chunk in weight.split(128):
+                fingerprint.update(chunk.detach().cpu().contiguous().view(torch.uint8).numpy())
+            if fingerprint.hexdigest() != cell["weight_sha256"]:
+                raise ValueError("live Block 29 writer weight differs from the checkpoint")
+            _DICTIONARY_GDN5_AUTHENTICATED_WEIGHT[key] = weight_key
+        elif identity != weight_key:
+            raise ValueError("live Block 29 writer weight storage changed")
+        if key not in _DICTIONARY_LATE_PREPARED:
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, 2048,
+                                    fallback_capacity=4 * width // 8)
+            if descriptor.workspace_bytes(4) > 64 * 1024**2:
+                raise ValueError("live writer exceeds its workspace budget")
+            _DICTIONARY_LATE_PREPARED[key] = PreparedProjection(descriptor, weight, 4)
+        replacement = _DICTIONARY_LATE_PREPARED[key].run(inputs[start:stop].contiguous())[offsets]
+        if digest(replacement) != cell["canonical_sha256"]:
+            raise ValueError(f"live Block 29 writer differs from the reference on rank {rank}")
+    else:
+        replacement = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(-1, width).to(stock.device)""")
+        edit(path, 'canonical_sha256=cell["canonical_sha256"], peers_exact=True), stream)\n    return result\n\n\ndef capture_dictionary_gdn_producer',
+             'canonical_sha256=cell["canonical_sha256"], peers_exact=True,\n'
+             '                       computed_from_live_operands=family == "writer-gdn29"), stream)\n'
+             '    return result\n\n\ndef capture_dictionary_gdn_producer')
 elif sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
     edit("gate/radiance_grouped_observer.py",
          '"gdn21.", "layer21.", "mlp21."))):',

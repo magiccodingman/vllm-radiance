@@ -51,6 +51,39 @@ def assess(baseline, live, sites=LATE_SITES):
 
 
 
+def assess_live_writer(baseline, live):
+    observer = Path("observer/panel-1")
+
+    def matched(name):
+        path = observer / f"{name}.json"
+        old, new = (json.loads((root / path).read_text()) for root in (baseline, live))
+        if name.startswith("writer-gdn29-apply-") and new.pop("computed_from_live_operands") is not True:
+            raise ValueError(f"writer did not use live operands at {path}")
+        if old != new:
+            raise ValueError(f"live writer or native consumer diverged at {path}")
+        return new
+
+    receipts = []
+    for rank in (0, 1):
+        for writer, reader in ((0, 1), (6, 7), (12, 13), (18, 19)):
+            writer_suffix = f"rank-{rank}-step-{writer:03}"
+            reader_suffix = f"rank-{rank}-step-{reader:03}"
+            application = matched(f"writer-gdn29-apply-{writer_suffix}")
+            if not application["peers_exact"] or application["positions"] != ([45] if rank == 0 else [44, 45]):
+                raise ValueError("computed writer escaped its sealed positions")
+            conv = matched(f"dictionary-gdn29-conv-writer-{writer_suffix}")
+            recurrent = matched(f"dictionary-gdn29-writer-{writer_suffix}")
+            state = matched(f"dictionary-gdn29-state-{reader_suffix}")
+            for site in ("gdn29.conv", "gdn29.recurrent", "gdn29.out_reduced", "exit.29.block"):
+                matched(f"heldout-{site}-{reader_suffix}")
+            receipts.append(dict(**application, native_packed=conv["packed"],
+                                 native_written_recurrent=[row["full"] for row in recurrent["written"]],
+                                 consumed_history_sha256=state["history_sha256"],
+                                 consumed_recurrent_sha256=state["recurrent_sha256"],
+                                 reader_step=reader))
+    return receipts
+
+
 def compare_independent_history(report, previous):
     """Check transfer of operator arithmetic to a distinct natural verifier history."""
     live_inputs = {
@@ -86,10 +119,13 @@ if __name__ == "__main__":
     parser.add_argument("baseline", type=Path)
     parser.add_argument("live", type=Path)
     parser.add_argument("--block29", action="store_true")
+    parser.add_argument("--writer", action="store_true")
     parser.add_argument("--independent-history", type=Path)
     args = parser.parse_args()
-    sites = BLOCK29_SITES if args.block29 else LATE_SITES
+    sites = BLOCK29_SITES if args.block29 or args.writer else LATE_SITES
     report = assess(args.baseline, args.live, sites)
+    if args.writer:
+        report["computed_writer_receipts"] = assess_live_writer(args.baseline, args.live)
     if args.independent_history:
         report["independent_history_operator_comparison"] = compare_independent_history(
             report, json.loads(args.independent_history.read_text())

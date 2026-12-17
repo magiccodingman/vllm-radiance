@@ -3952,3 +3952,16 @@ needed before it can yield end-to-end parity. The new run still uses
 sealed writer interventions and does not qualify a general serving path.
 
 [Block 29 live computation and cross-history receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-block29-family.json)
+
+The Block 29 writer follow-up computes the packed QKVZ from the native
+writer's live activations and authenticated checkpoint weight. It shares
+the prepared four-row projection with the reader and substitutes only
+position 45 on rank 0 and positions 44–45 on rank 1. All eight writer
+applications and all 56 reader/projection applications match the prior
+sealed results and preserve peer rows. The grader separately verifies
+the packed operands consumed by native convolution, native recurrent
+writes, history and recurrent state read by the next verifier step,
+and the Block 29 reduced output and exit. Full raw logits and the
+accepted wire remain exact inside the frozen panel.
+
+[Block 29 live writer and native state receipts](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-block29-writer.json)
