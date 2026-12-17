@@ -4642,3 +4642,13 @@ The independent checkpoint reference certified 65,536 words per rank.
 The next trial applies that certificate and captures QSA Block 11 input,
 packed QKV, and output projection in the same guarded panel. Endpoint
 health, streaming, and lease release passed before launch.
+
+The [Block 10 correction and QSA 11 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn10-apply.json)
+passed 88 guarded projection checks and moved the first unequal decoder
+output to Block 11 on both ranks and mixed placements. QSA input, packed
+QKV, and normalized output-projection operands matched. The pre-reduction
+stock output differed by 22 and 27 words on ranks 0 and 1, respectively.
+The independent reference certified 65,536 output words per rank. The
+next panel applies the sealed QSA certificate and traces GDN Block 12,
+retaining the existing paired controls. Original endpoint health,
+streaming, and lease release were verified before launch.
