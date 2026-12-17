@@ -5362,3 +5362,26 @@ rows. Keep the existing separate ordinary-stock and diagnostic controls.
 
 - [Sealed and live wire attribution](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-next-wire-frontier.json)
 - [Qwen3.8 sampler comparison](../../benchmarks/results/20261208-ie-026/qwen38-holdout-sampler-boundary.json)
+
+### Position-56 capture stopped on ai-deploy driver failure
+
+The staged trace admits one additional verifier packet after the
+authenticated successor and keeps it separate from the existing
+arithmetic intervention gates. At drain it checks that the new focal
+packet uses the position-55 sampled token as its seed and starts at
+device position 56. The offline comparison requires both ranks, exact
+frozen wires and prefix packets, and unique ownership of the next
+emission. The CPU gate rejects an attribution to the previous packet's
+evaluated but unaccepted tail.
+
+On December 17 at 19:18:32 UTC, the solo replay
+`ie026-a12-next-wire-solo.nfQlQTo3` hit an AMD MES queue failure on
+PCI `0000:06:00.0`. This happened during panel 2's observer-off wave,
+before the new panel-3 marker could activate. Panel 1 had drained.
+The kernel attempted a reset at 19:18:35 UTC and reported failed queue
+removal/restoration and failed KFD resume. The experimental engine
+failed and the guarded runner entered restoration. The mixed replay
+was gated on a successful solo drain and remained unstarted.
+There is no live position-56 result. Preserve both staged captures and
+resume GPU work only after owner-directed recovery. No agent-initiated
+reset or retry was performed.

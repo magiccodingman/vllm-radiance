@@ -35,6 +35,13 @@ class WireEmissionTest(unittest.TestCase):
         self.assertEqual(match_wire_emission(rows, [53, 54, 55, 56], ["same", "same", "last"]), [])
         self.assertEqual(match_wire_emission(rows, [54, 55, 56, 57], ["same", "last"]), [])
 
+    def test_evaluated_but_rejected_tail_needs_a_new_producer(self):
+        rows = [dict(query_position=position, token_id=token)
+                for position, token in zip(range(53, 58), ("a", "b", "c", "c", "d"), strict=True)]
+        self.assertEqual(match_wire_emission(rows, [53, 54, 55, 56], ["a", "b", "c"]), [[53, 54, 55]])
+        self.assertEqual(match_wire_emission(rows, [56, 57], ["c", "d"]), [[56, 57]])
+        self.assertEqual(match_wire_emission(rows, [53, 54, 55, 56], ["c", "d"]), [])
+
     def test_empty_or_duplicated_emission_is_rejected(self):
         row = dict(query_position=53, token_id="same")
         with self.assertRaisesRegex(ValueError, "outside verifier query"):

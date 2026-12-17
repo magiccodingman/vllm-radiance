@@ -3944,6 +3944,62 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-appl
     edit(path, 'import observe_local_target_logits',
          'import observe_local_target_logits, replay_final_prefill_head')
     edit(path, anchor, anchor + '\n        logits = replay_final_prefill_head(lm_head.weight, hidden_states, logits)')
+elif sys.argv[3:] == ["--trace-next-wire-emission"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "\n_SUCCESSOR_PACKET = None\n", "\n_SUCCESSOR_PACKET = None\n_NEXT_WIRE_PACKET = None\n")
+    edit(path, "    global _PACKET_ARENA, _ACTIVE_PACKET, _SUCCESSOR_PACKET\n"
+         "    _ACTIVE_PACKET = _SUCCESSOR_PACKET = None",
+         "    global _PACKET_ARENA, _ACTIVE_PACKET, _SUCCESSOR_PACKET, _NEXT_WIRE_PACKET\n"
+         "    _ACTIVE_PACKET = _SUCCESSOR_PACKET = _NEXT_WIRE_PACKET = None")
+    edit(path, '"_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_ACTIVE_PACKET", "_SUCCESSOR_PACKET", "_NEXT_WIRE_PACKET", "_SUCCESSOR_QKVZ_FRAME"')
+    edit(path, "    if not awaiting_successor and _PACKET_COUNTS.get(owners, 0) >= 3:",
+         '''    awaiting_next_wire = (successor and (root / "target-next-wire-emission").is_file()
+                          and step == limit["step"] + 2)
+    if not (awaiting_successor or awaiting_next_wire) and _PACKET_COUNTS.get(owners, 0) >= 3:''')
+    edit(path, '        packet["successor_slot"] = slot\n    elif not _retain_packet_in_diagnostic_prefix(root, packet):',
+         '''        packet["successor_slot"] = slot
+    elif awaiting_next_wire:
+        previous = _PACKET_RECORDS[-1]
+        owner = previous["owners"][previous["successor_slot"]]
+        if owner not in packet["owners"]:
+            return
+        packet["next_wire_slot"] = packet["owners"].index(owner)
+    elif not _retain_packet_in_diagnostic_prefix(root, packet):''')
+    edit(path, "    if awaiting_successor:\n        _SUCCESSOR_PACKET = packet\n    else:",
+         "    if awaiting_successor:\n        _SUCCESSOR_PACKET = packet\n"
+         "    elif awaiting_next_wire:\n        _NEXT_WIRE_PACKET = packet\n    else:")
+    edit(path, "    packet = _ACTIVE_PACKET or _SUCCESSOR_PACKET\n    directory = _observer_directory()",
+         "    packet = _ACTIVE_PACKET or _SUCCESSOR_PACKET or _NEXT_WIRE_PACKET\n    directory = _observer_directory()")
+    edit(path, '    if "successor_slot" in packet:\n        focus = [packet["successor_slot"]]',
+         '    if "next_wire_slot" in packet:\n        focus = [packet["next_wire_slot"]]\n'
+         '    elif "successor_slot" in packet:\n        focus = [packet["successor_slot"]]')
+    edit(path, '    width = 1 + packet["proposed_drafts"][slot] if "successor_slot" in packet else 4',
+         '    width = 1 + packet["proposed_drafts"][slot] if ("successor_slot" in packet or "next_wire_slot" in packet) else 4')
+    edit(path, '    if draft_logits is not None:\n        if draft_logits.row_mapping is not None:',
+         '    if draft_logits is not None and "next_wire_slot" not in packet:\n        if draft_logits.row_mapping is not None:')
+    edit(path, '    if limit is not None and len(_PACKET_RECORDS) != limit["step"] + 1 + int(successor):',
+         '''    next_wire = successor and (root / "target-next-wire-emission").is_file()
+    if limit is not None and len(_PACKET_RECORDS) != limit["step"] + 1 + int(successor) + int(next_wire):''')
+    edit(path, '        previous, following = _PACKET_RECORDS[-2:]',
+         '        end = len(_PACKET_RECORDS) - int(next_wire)\n        previous, following = _PACKET_RECORDS[end - 2:end]')
+    anchor = '            raise ValueError("verifier successor did not continue the sealed emission")'
+    edit(path, anchor, anchor + '''
+    if next_wire:
+        continuation = _PACKET_RECORDS[-1]
+        slot = continuation["next_wire_slot"]
+        owner = continuation["owners"][slot]
+        sample = next_values["sampled_count"].cpu().item()
+        first = continuation["query_starts"][slot]
+        actual_position = continuation["positions"][first]
+        if (owner != next_record["owner"] or sample != 3
+                or actual_position != 56
+                or continuation["seed_hmac"][slot] != _token_hmac(key, [next_values["sampled_ids"][sample - 1].cpu().item()])):
+            raise ValueError("next wire packet did not continue the accepted position-55 token")
+''')
+    marker = new / "observer/panel-3/target-next-wire-emission"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
