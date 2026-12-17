@@ -641,6 +641,15 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             edit(path, '"successor.layer16.", "gdn16."))):',
                  '"successor.layer16.", "gdn16.", "layer16.", "mlp16.", "mlp_hc16.", "attn_hc16.", "mlp_hc15."))):')
             edit(path, '(14, "qkvz")):', '(14, "qkvz"), (16, "qkvz")):')
+            edit(path, '_DICTIONARY_GDN16_STREAMED = {}',
+                 '_DICTIONARY_GDN16_STREAMED = {}\n_DICTIONARY_QSA15_READER_STREAMED = {}')
+            anchor = '        registry, limit = _DICTIONARY_GDN16_STREAMED, 8'
+            edit(path, anchor, anchor + '\n    if family == "qsa15":\n'
+                 '        registry, limit = _DICTIONARY_QSA15_READER_STREAMED, 4')
+            path = "target/linear.py"
+            anchor = '                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-qsa15-out")'
+            edit(path, anchor, anchor + '\n                capture_dictionary_mlp6('
+                 '"out", input_parallel, self.weight, output_parallel, family="qsa15")')
             path = "target/hyperconnection.py"
             edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14) for branch in',
                  'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16) for branch in')
