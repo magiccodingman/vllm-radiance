@@ -154,7 +154,8 @@ elif sys.argv[3:] == ["--dictionary-block-twelve-hc-operands"]:
 elif len(sys.argv) == 6 and sys.argv[3] in (
         "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply",
         "--dictionary-block-twelve-qkvz-apply", "--dictionary-block-twelve-output-apply",
-        "--dictionary-block-thirteen-qkvz-apply", "--dictionary-block-thirteen-output-apply"):
+        "--dictionary-block-thirteen-qkvz-apply", "--dictionary-block-thirteen-output-apply",
+        "--dictionary-block-fourteen-qkvz-apply"):
     writer_plan, reader_plan = map(Path, sys.argv[4:])
     output = sys.argv[3].endswith("-output-apply")
     scope = (
@@ -167,12 +168,15 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
                 (writer_plan, "writer-gdn10", [45]), (reader_plan, "block10-qkvz", [46, 47, 48, 49]))
         ]
     )
-    layer = {"ten": 10, "twelve": 12, "thirteen": 13}[sys.argv[3].removeprefix("--dictionary-block-").split("-", 1)[0]]
+    layer = {"ten": 10, "twelve": 12, "thirteen": 13, "fourteen": 14}[sys.argv[3].removeprefix("--dictionary-block-").split("-", 1)[0]]
     if layer == 12 and output:
         scope = [(reader_plan, "block12-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
     elif layer == 13 and output:
         scope = [(writer_plan, "writer-gdn13-out", 0, [44, 45])]
         scope += [(reader_plan, "block13-out", rank, [46, 47, 48, 49]) for rank in (0, 1)]
+    elif layer == 14:
+        scope = [(writer_plan, "writer-gdn14", 0, [44])]
+        scope += [(reader_plan, "block14-qkvz", rank, [46, 47, 48, 49]) for rank in (0, 1)]
     elif layer in (12, 13):
         rank_zero_positions = [44] if layer == 12 else [44, 45]
         scope = [
@@ -312,12 +316,18 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
             edit(path, '(10, "out")):', '(10, "out"), (12, "qkvz")):')
             edit(path, '"writer-gdn10-out": (2048, "out")}[family]',
                  '"writer-gdn10-out": (2048, "out"), "writer-gdn12": (6144, "qkvz")}[family]')
-        else:
+        elif layer == 13:
             edit(path, '(12, "hc-down")):', '(12, "hc-down"), (13, "qkvz")):')
             edit(path, '"writer-gdn12": (6144, "qkvz")}[family]',
                  '"writer-gdn12": (6144, "qkvz"), "writer-gdn13": (6144, "qkvz")}[family]')
             edit(path, 'and layer.prefix.endswith((".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn"))):',
                  'and layer.prefix.endswith((".layers.9.linear_attn", ".layers.10.linear_attn", ".layers.12.linear_attn", ".layers.13.linear_attn"))):')
+        else:
+            edit(path, '(13, "out")):', '(13, "out"), (14, "qkvz")):')
+            edit(path, '"writer-gdn13-out": (2048, "out")}[family]',
+                 '"writer-gdn13-out": (2048, "out"), "writer-gdn14": (6144, "qkvz")}[family]')
+            edit(path, '("writer-gdn9-out", "writer-mlp9", "writer-gdn13-out") and rank != 0',
+                 '("writer-gdn9-out", "writer-mlp9", "writer-gdn13-out", "writer-gdn14") and rank != 0')
         anchor = f'                observe_target_layer("successor.layer{layer}.qkvz_effective", projected_states_qkvz)'
         edit("target/qwen_gdn_linear_attn.py", anchor, f"""
                 from vllm.v1.worker.gpu.radiance_grouped_observer import (

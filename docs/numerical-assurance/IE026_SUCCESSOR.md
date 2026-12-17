@@ -2625,3 +2625,16 @@ match. Both projection families need checkpoint-backed
 comparison at the updated trajectory. Strict mixed raw
 logits remain unequal. Control endpoint, streaming and lease
 checks passed.
+
+The [Block 14 projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block14-projections.json)
+reproduces all recorded verifier hashes and accepted wire for
+the preceding Block 13 output run. Both native state reads bind
+to the accepted writer. Rank zero has an eligible QKVZ writer
+difference at position 44, and rank one has no eligible QKVZ
+writer difference. Both ranks' reader projections show
+identical-input QKVZ differences. The reader's rank-one
+position-47 output currently receives different inputs while
+positions 46 and 48 show independent output arithmetic.
+Both writer output shards also have identical-input differences.
+The next guarded test aligns QKVZ first and observes the output
+on the resulting trajectory before sealing any output correction.
