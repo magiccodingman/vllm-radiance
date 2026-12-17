@@ -2522,3 +2522,15 @@ bracket can target output arithmetic without conflating it
 with the earlier state differences. Strict mixed raw logits
 remain unequal. Observer-off, restoration and streaming
 checks passed.
+
+The [native Block 10 output application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block10-output-causal.json)
+restores exact reduced attention, MLP results and Block 10
+and 11 exits in the reader. The Block 10 and 11 writer exits
+also agree. Block 12 writer attention operands match, but
+its packed QKV rows differ at position 44 on rank zero and
+45 on rank one. The first unequal reader exit moves to
+Block 12 at positions 46 and 48. The next comparison can
+isolate Block 12's writer projection with matched inputs and
+track the reader's convolution-history difference through
+its native write. Strict mixed raw logits still differ.
+Observer-off and restored endpoint controls passed.

@@ -208,6 +208,62 @@ def grade_block10_qkvz(root, control, stock, previous, checkpoint, output_plan=N
     return report
 
 
+def grade_block10_output(root, control, stock, predecessor, checkpoint):
+    """Verify the output interventions and separate writer and reader propagation."""
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from assess_writer_projection_pair import boundary
+
+    report = grade_block10_qkvz(root, control, stock, predecessor, checkpoint)
+    observer = root / "panel-1/observer"
+    layouts, _ = assessed_placements(observer)
+    solo_step, solo_slot, _ = layouts[0]
+    for rank, cases in report["ranks"].items():
+        prefix = observer / f"block10-out-rank{rank}"
+        reader = read(prefix.with_suffix(".manifest"))
+        raw = prefix.with_suffix(".raw").read_bytes()
+        stride = 2048 * 2
+        if len(raw) != stride * 4 or hashlib.sha256(raw).hexdigest() != reader["canonical_sha256"]:
+            raise ValueError("Block 10 reader output reference failed authentication")
+        expected = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        writer_prefix = observer / "writer-gdn10-out-rank1"
+        writer = read(writer_prefix.with_suffix(".manifest"))
+        writer_raw = writer_prefix.with_suffix(".raw").read_bytes()
+        if len(writer_raw) != stride * 2 or hashlib.sha256(writer_raw).hexdigest() != writer["canonical_sha256"]:
+            raise ValueError("Block 10 writer output reference failed authentication")
+        writer_expected = [hashlib.sha256(writer_raw[i:i + stride]).hexdigest()
+                           for i in range(0, len(writer_raw), stride)]
+        sites = ("gdn10.out_effective", "gdn10.out_reduced", "writer.exit.10.block",
+                 "layer11.attention_input", "writer.exit.11.block",
+                 "layer12.attention_input", "gdn12.qkv", "writer.exit.12.block")
+        writer_solo = {site: boundary(observer, rank, solo_step-1, solo_slot, site) for site in sites}
+        for (step, slot, rows), arm, case in zip(layouts, writer["arms"], cases, strict=True):
+            receipt = read(observer / f"dictionary-gdn10-out-apply-rank-{rank}-step-{step:03}.json")
+            if (receipt != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                                canonical_sha256=reader["canonical_sha256"],
+                                stock_sha256=receipt["stock_sha256"])
+                    or dict(slot=slot, rows=rows, stock_sha256=receipt["stock_sha256"]) not in reader["arms"]
+                    or fingerprint(observer, rank, step, slot, "gdn10.out_effective") != expected):
+                raise ValueError("Block 10 reader output failed exact payload or placement checks")
+            writer_receipt = observer / f"writer-gdn10-out-apply-rank-{rank}-step-{step-1:03}.json"
+            effective = boundary(observer, rank, step-1, slot, "gdn10.out_effective")
+            if rank == 1:
+                if (read(writer_receipt) != dict(rank=1, step=step-1, slot=slot, positions=[44, 45],
+                                                peers_exact=True, reference_step=arm["step"],
+                                                canonical_sha256=writer["canonical_sha256"])
+                        or effective != writer_expected):
+                    raise ValueError("Block 10 writer output failed exact payload or placement checks")
+            elif writer_receipt.exists() or effective != boundary(observer, rank, step-1, slot, "gdn10.out_local"):
+                raise ValueError("Block 10 writer output correction reached the protected rank")
+            case["block10_output_certified"] = True
+            case["writer_output_after_block10"] = {
+                site: [44+i for i, (a, b) in enumerate(zip(
+                    hashes, boundary(observer, rank, step-1, slot, site), strict=True)) if a != b]
+                for site, hashes in writer_solo.items()
+            }
+    return report
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)
