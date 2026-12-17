@@ -1286,6 +1286,24 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-four-writer-internals"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    *(f"frontier34.{kind}" for kind in
+      ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input")),
+    *(f"gdn34.{kind}" for kind in
+      ("qkvz_input", "qkvz_raw", "conv", "recurrent", "normalized", "out_local", "out_reduced")),
+    *(f"layer34.{branch}_hc_{kind}" for branch in ("attn", "mlp") for kind in
+      ("block_in", "injection_in", "residual_in", "norm", "down", "silu", "up", "residual_out")),
+""".rstrip())
+    path = "target/qwen4-model.py"
+    source = (new / path).read_text()
+    anchor = "if self.layer_idx in (35, 36, 37, 38):"
+    if source.count(anchor) != 4:
+        raise ValueError("Block 34 frontier anchors changed")
+    edit(path, source, source.replace(anchor, "if self.layer_idx in (34, 35, 36, 37, 38):"))
+    edit("target/hyperconnection.py", "28, 30, 31, 35, 37) for branch",
+         "28, 30, 31, 34, 35, 37) for branch")
 elif sys.argv[3:] == ["--dictionary-block-thirty-five-writer-lineage"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'for layer in range(32)\n      for kind in ("residual", "block", "injection"))',
