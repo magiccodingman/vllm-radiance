@@ -3791,6 +3791,50 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
     edit("target/launch.sh", anchor,
          ' -v "$context/../gate/prefill_projection_window_candidate.py:/usr/local/lib/python3.14/dist-packages/prefill_projection_window_candidate.py:ro" '
          + chr(92) + "\n" + anchor)
+elif sys.argv[3:] == ["--orthogonal-prefill-final-mixer-trace"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if (not layer.prefix.endswith((".layers.4.linear_attn", ".layers.5.linear_attn", ".layers.6.linear_attn"))\n'
+               '            or not phase.startswith(("frontier.layer4.", "frontier.layer5.", "frontier.layer6."))):',
+         '    if not layer.prefix.endswith(".layers.4.linear_attn") or not phase.startswith("frontier.final."):')
+    path = "target/qwen4-model.py"
+    anchor = "        multi_hidden, sample_hidden_states, _ = final_mixer.combine_and_mix("
+    edit(path, anchor, """        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual
+
+        observe_early_prefill_residual("frontier.final.entry", residual=hidden_states,
+                                       block=block_output, injection=injection)
+""" + anchor)
+    anchor = '            observe_target_layer("final.sample", sample_hidden_states)'
+    edit(path, anchor, anchor + """
+        observe_early_prefill_residual("frontier.final.exit", multistream=multi_hidden, sample=sample_hidden_states)
+""".rstrip())
+    path = "target/hyperconnection.py"
+    source = (new / path).read_text()
+    start = source.index("    def combine_and_mix(")
+    original = source[start:]
+    updated = original
+    updates = {
+        "        trace_successor_mlp = successor_mlp_layer is not None": """        trace_successor_mlp = successor_mlp_layer is not None
+        trace_prefill_final = self.input_mix_weight_up.prefix.endswith(".hyper_connection_mixer.input_mix_weight_up")
+        if trace_prefill_final:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_early_prefill_residual""",
+        "        if self.use_combine:\n            # produce injection logits for combine": """        if trace_prefill_final:
+            observe_early_prefill_residual("frontier.final.combine_norm", multistream=hidden_states, normalized=xn)
+        if self.use_combine:
+            # produce injection logits for combine""",
+        "        lowrank = hc_silu(lowrank, self.hc_count)": """        if trace_prefill_final:
+            observe_early_prefill_residual("frontier.final.down", lowrank=lowrank)
+        lowrank = hc_silu(lowrank, self.hc_count)
+        if trace_prefill_final:
+            observe_early_prefill_residual("frontier.final.silu", lowrank=lowrank)""",
+        "            gate = self.input_mix_weight_up(lowrank)  # [M, D]": """            gate = self.input_mix_weight_up(lowrank)  # [M, D]
+        if trace_prefill_final:
+            observe_early_prefill_residual("frontier.final.up", gate=gate)""",
+    }
+    for anchor, replacement in updates.items():
+        if updated.count(anchor) != 1:
+            raise ValueError(f"unexpected final mixer trace anchor {anchor}")
+        updated = updated.replace(anchor, replacement)
+    edit(path, original, updated)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

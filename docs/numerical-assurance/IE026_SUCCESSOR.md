@@ -5242,3 +5242,22 @@ this frozen alternate prompt to the remaining decoder blocks.
 The capture budget is one 32-row BF16 input per block and rank, at most
 4.125 MiB per rank for the entire new window. Every operation still
 requires independent post-run certification before claiming parity.
+
+### Full decoder projection replay and remaining mixed-prefill difference
+
+The guarded dual-R9700 replay passed 56 prefix and 264 decoder-window
+projection receipts across both ranks and all four placements. The recorded
+MLP return census matched at all 40 blocks. Its tap precedes the final
+residual and injection combine, so the census does not establish equality
+of those carried states.
+
+For the held-out Python arithmetic request, both mixed placements differed
+from the repeated solo control in 4 of 2,048 focal hidden BF16 words at the
+head input and 15,181 of 248,320 raw score words. Greedy selection, emitted
+tokens, text and finish reason agreed, while the wire logprobs differed.
+The C# control and observer-off comparison remained exact. The next
+observer-only discriminator records the final mixer's entry tuple,
+combine and normalization, low-rank down, SiLU, up and resulting sampled
+hidden state. A head-only correction would obscure the pre-head difference.
+
+[Machine-readable receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-decoder-replay.json)

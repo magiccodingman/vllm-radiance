@@ -41,7 +41,7 @@ def assess(run, frozen, checkpoint):
         if a != b:
             raise ValueError(f"preserved intervention changed: {path.name}")
 
-    checked, boundaries = {}, {}
+    checked, boundaries, score_changes = {}, {}, {}
     block6 = read(obs, "prefill-gdn6-reference.manifest")
     for rank in (0, 1):
         name = f"prefill-producer-rank-{rank}.json"
@@ -68,6 +68,25 @@ def assess(run, frozen, checkpoint):
                                        and row["row_sha256"] != solo[row["layer"]]), None) for step in STEPS}
         if boundaries[rank][21] is not None:
             raise ValueError("repeat solo changed decoder outputs")
+        scores_file = obs / f"prefill-scores-rank-{rank}.pt"
+        scores = torch.load(BytesIO(private_bytes(scores_file, 5 * 1024**2)),
+                            map_location="cpu", weights_only=True)
+        if set(scores) != set(STEPS):
+            raise ValueError(f"missing score frames on rank {rank}")
+        score_changes[rank] = {}
+        for step in STEPS:
+            cells = {}
+            for name, size, value, reference in zip(("hidden", "logits"), (2048, 248320),
+                                                    scores[step], scores[3], strict=True):
+                if (value.shape != (size,) or value.dtype != torch.bfloat16
+                        or not torch.isfinite(value).all()):
+                    raise ValueError(f"unexpected {name} for rank {rank}, step {step}")
+                cells[name] = dict(sha256=digest(value),
+                                   different_words=int((value.view(torch.int16) != reference.view(torch.int16)).sum()))
+            cells["argmax_agrees"] = int(scores[step][1].argmax()) == int(scores[3][1].argmax())
+            score_changes[rank][step] = cells
+        if any(score_changes[rank][21][key]["different_words"] for key in ("hidden", "logits")):
+            raise ValueError(f"repeat solo score frame changed on rank {rank}")
         checked[rank] = {}
         for block in blocks:
             entry = settings["blocks"][str(block)]
@@ -97,10 +116,12 @@ def assess(run, frozen, checkpoint):
                 events[step] = cell
             checked[rank][block] = dict(certified_words=int(expected.size), reference_sha256=reference_sha,
                                         integer_fallbacks=sum(n for _, _, n in pieces), events=events)
+    if score_changes[0] != score_changes[1]:
+        raise ValueError("prefill score replicas differ across ranks")
     return dict(run=run.name, frozen=frozen.name, observer_off_exact=True,
                 prefix_projection_receipts_exact=len(preserved) + 8,
                 certified_window_receipts=len(blocks) * 2 * len(STEPS),
-                first_unequal_block=boundaries, ranks=checked, wire_comparisons=read(panels[0], "on.json")["comparisons"])
+                first_unequal_block=boundaries, score_changes=score_changes, ranks=checked, wire_comparisons=read(panels[0], "on.json")["comparisons"])
 
 
 if __name__ == "__main__":
