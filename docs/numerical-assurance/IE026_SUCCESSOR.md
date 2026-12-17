@@ -4006,3 +4006,21 @@ workspace lifetime for this operator pair. Full verifier graph,
 concurrent serving and long-context qualification remain open.
 
 [Graph replay evidence](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-graph.json)
+
+### Independent C# null-coalescing trace
+
+The stock peer bracket matched the coalescing request's positions, seed,
+proposal, and verifier input on both ranks at positions 32–35. Both mixed
+placements diverged at Block 0 on positions 33 and 35, and both had unequal
+raw target logits. The repeated solo matched across all 40 decoder exits
+and raw logits. The emitted token prefix and sample/reject counts matched
+in every placement. The paired checked-overflow request changed seed and
+input and was excluded from the focused comparison.
+
+The focused bracket reproduced all stock positional responses and retained
+observer-off parity. The original experimental endpoint passed streaming
+smoke after restoration and the research lease was reacquired and released.
+Block 0 is the first unequal observed boundary, so this request requires a
+Block 0 internal trace before it can validate the Block 29 repair
+end to end. [Stock pair receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-fresh-stock-peer-pair.json)
+and [focused trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-stock-trace.json).

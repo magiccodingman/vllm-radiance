@@ -99,9 +99,12 @@ def assess(root, tasks=TASKS, *, report_unmatched=False):
                 stock_comparisons=reports["on"]["comparisons"])
 
 
-def trace(root, stock, *, dictionary=False, frontier=None):
-    report = assess(root)
-    baseline = assess(stock)
+def trace(root, stock, *, dictionary=False, frontier=None, coalescing=False):
+    tasks = ("csharp-checked", "csharp-coalesce") if coalescing else TASKS
+    report = assess(root, tasks, report_unmatched=coalescing)
+    baseline = assess(stock, tasks, report_unmatched=coalescing)
+    if coalescing and not all(cell["admitted"] for cell in baseline["first_verifier_rows"]["csharp-coalesce"]):
+        raise ValueError("coalescing verifier rows lack matched inputs")
     for key in ("packets_per_rank", "paired_packets", "first_verifier_rows", "stock_comparisons"):
         if report[key] != baseline[key]:
             raise ValueError(f"focused capture changed the stock bracket at {key}")
@@ -113,7 +116,9 @@ def trace(root, stock, *, dictionary=False, frontier=None):
     observer = root / "panel-1/observer"
     result = {}
     for rank in (0, 1):
-        if dictionary:
+        if coalescing:
+            layouts, first_position = ((3, 0, 4), (6, 1, 8), (12, 0, 8), (21, 0, 4)), 32
+        elif dictionary:
             layouts, first_position = ((1, 0, 4), (7, 0, 8), (11, 1, 8), (15, 0, 4)), 46
         else:
             layouts, first_position = ((3, 0, 4), (6, 1, 8), (10, 0, 8)), 45
@@ -157,7 +162,7 @@ def trace(root, stock, *, dictionary=False, frontier=None):
                                     == verifiers[index]["hashes"]["hidden"],
                                     sampled_ids_exact=verifiers[0]["hashes"]["sampled_ids"]
                                     == verifiers[index]["hashes"]["sampled_ids"]))
-        if dictionary:
+        if dictionary or coalescing:
             for index, comparison in enumerate(comparisons, 1):
                 comparison.update(
                     step=layouts[index][0],
@@ -184,7 +189,10 @@ def trace(root, stock, *, dictionary=False, frontier=None):
                     for name in BLOCK_ZERO_SITES if controls[0][name] != values[name]
                 ]
         result[rank] = comparisons
-    report["focused_dictionary_trace" if dictionary else "focused_event_trace"] = result
+    name = "focused_coalescing_trace" if coalescing else (
+        "focused_dictionary_trace" if dictionary else "focused_event_trace"
+    )
+    report[name] = result
     if frontier is not None:
         baseline = read(frontier)["focused_dictionary_trace"]
         for rank, cases in result.items():
@@ -199,7 +207,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--stock", type=Path)
-    parser.add_argument("--dictionary", action="store_true")
+    witness = parser.add_mutually_exclusive_group()
+    witness.add_argument("--dictionary", action="store_true")
+    witness.add_argument("--coalescing", action="store_true")
     parser.add_argument("--frontier-baseline", type=Path)
     parser.add_argument("--holdout-tasks", nargs=2, metavar=("FIRST", "SECOND"),
                         help="Names in launch order for a fresh stock bracket")
@@ -210,11 +220,12 @@ if __name__ == "__main__":
         parser.error("unmatched rows are only reportable in a fresh stock bracket")
     if args.holdout_tasks and (args.stock or len(set(args.holdout_tasks)) != 2):
         parser.error("choose two distinct tasks for a fresh stock bracket")
-    if args.dictionary and not args.stock:
-        parser.error("--dictionary requires --stock")
+    if (args.dictionary or args.coalescing) and not args.stock:
+        parser.error("a focused witness requires --stock")
     if args.frontier_baseline and not args.dictionary:
         parser.error("--frontier-baseline requires --dictionary")
-    report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline)
+    report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline,
+                    coalescing=args.coalescing)
               if args.stock else assess(args.root, tuple(args.holdout_tasks or TASKS),
                                         report_unmatched=args.report_unmatched))
     print(json.dumps(report, indent=2))
