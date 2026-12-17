@@ -473,9 +473,16 @@ def assess_prefill_producer_only(root, certificates):
                 token_wire=read(panel / "on.json")["comparisons"], restored_stream=stream)
 
 
-def assess_prefill_decoder_census(root, producer, baseline):
+def assess_prefill_decoder_census(root, producer, baseline, *, candidate=False):
     observed = json.loads(json.dumps(producer))
-    for key in ("admission", "ranks", "observer_off_exact", "token_wire"):
+    evidence = ["admission", "ranks", "observer_off_exact"]
+    if candidate:
+        for arms in observed["ranks"].values():
+            for arm in arms:
+                arm["projections"] = arm["projections"][:2]
+    else:
+        evidence.append("token_wire")
+    for key in evidence:
         if observed[key] != baseline[key]:
             raise ValueError(f"decoder census changed the frozen producer {key}")
     observer = root / "panel-1/observer"
@@ -561,7 +568,10 @@ if __name__ == "__main__":
     parser.add_argument("--prefill-block2-output-baseline", type=Path)
     parser.add_argument("--prefill-block2-output-checkpoint", type=Path)
     parser.add_argument("--prefill-block2-output-plan", type=Path)
+    parser.add_argument("--prefill-block2-causal-certificate", type=Path)
     args = parser.parse_args()
+    if args.prefill_block2_causal_certificate and not args.prefill_decoder_census_baseline:
+        parser.error("Block 2 prefill intervention requires a frozen producer baseline")
     if bool(args.prefill_block2_output_baseline) != bool(args.prefill_block2_output_checkpoint) or (
             args.prefill_block2_output_checkpoint and not args.prefill_decoder_census_baseline):
         parser.error("Block 2 prefill output grading requires the checkpoint and frozen census")
@@ -570,10 +580,18 @@ if __name__ == "__main__":
     if args.prefill_producer_only:
         if not (args.gdn0_causal_certificate and args.gdn1_prefill_causal_certificate and args.coalescing):
             parser.error("producer-only grading needs both frozen coalescing prefill certificates")
-        report = assess_prefill_producer_only(
-            args.root, [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)])
+        certificates = [read(args.gdn0_causal_certificate), read(args.gdn1_prefill_causal_certificate)]
+        if args.prefill_block2_causal_certificate:
+            certificates.append(read(args.prefill_block2_causal_certificate))
+        producer = assess_prefill_producer_only(args.root, certificates)
+        report = producer
         if args.prefill_decoder_census_baseline:
-            report = assess_prefill_decoder_census(args.root, report, read(args.prefill_decoder_census_baseline))
+            report = assess_prefill_decoder_census(
+                args.root, producer, read(args.prefill_decoder_census_baseline), candidate=len(certificates) == 3)
+        if args.prefill_block2_causal_certificate:
+            report["projection_receipts"] = {rank: [arm["projections"][-1] for arm in arms]
+                                             for rank, arms in producer["ranks"].items()}
+            report["token_wire"] = producer["token_wire"]
         if args.prefill_block2_output_checkpoint:
             report = assess_prefill_block2_output(
                 args.root, report, read(args.prefill_block2_output_baseline),

@@ -4342,3 +4342,15 @@ The independent CPU reference certified 65,536 words per rank. The
 reference is staged privately for the next causal arm. A broader probe
 hit the allocation guard. A focused retry kept the same guard, preserved
 the earlier evidence, and restored the streaming endpoint and lease.
+
+The [three-layer prefill causal census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-gdn2-causal.json)
+extends the same sealed reference gate to Block 2. The position-8
+difference clears, all measured outputs through Block 3 match, and the
+first unequal output moves to Block 4 at prompt positions 11, 13, 19,
+and 31 on both ranks and both mixed placements. The focal coalescing
+first token and text now match across placements while logprobs still
+differ. The checked-overflow peer remains unequal. The matched prompt,
+prior substitutions, Block 2 writer evidence, and solo repeats remain
+exact. This is a producer-only result with no speculative decoding and
+no matched raw-logit claim. The original endpoint passed streaming
+smoke and the lease was released.

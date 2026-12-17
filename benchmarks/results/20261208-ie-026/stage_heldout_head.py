@@ -2283,54 +2283,58 @@ elif sys.argv[3:] == ["--coalescing-prefill-gdn1-output"]:
 """
     edit(path, snippet, snippet.replace(".layers.0.linear_attn", ".layers.1.linear_attn")
                        .replace("layer0.recurrent", "frontier.layer1.recurrent"))
-elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-gdn1-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-gdn1-apply", "--coalescing-prefill-gdn2-apply"):
+    block = 1 if sys.argv[3] == "--coalescing-prefill-gdn1-apply" else 2
+    prefix = f"prefill-gdn{block}"
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
-    manifest = (plan / "prefill-gdn1-reference.json").read_bytes()
+    manifest = (plan / f"{prefix}-reference.json").read_bytes()
     if len(manifest) > 16384:
         raise ValueError("oversized Block 1 prefill manifest")
     cells = json.loads(manifest)
-    payloads = {"prefill-gdn1-reference.manifest": manifest,
-                "prefill-gdn1-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    payloads = {f"{prefix}-reference.manifest": manifest,
+                f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
     for rank in (0, 1):
         raw = (plan / f"rank-{rank}.raw").read_bytes()
         if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
             raise ValueError("Block 1 prefill reference payload failed authentication")
-        payloads[f"prefill-gdn1-rank-{rank}.raw"] = raw
+        payloads[f"{prefix}-rank-{rank}.raw"] = raw
     for name, content in payloads.items():
         file = directory / name
         file.write_bytes(content)
         file.chmod(0o600)
         records.append(file)
-    edit("gate/run_resident_panels.py", '"gdn2-reference-rank-1.raw"}:',
-         '"gdn2-reference-rank-1.raw", ' + ", ".join(json.dumps(name) for name in payloads) + '}:')
+    allowlist_end = '"gdn2-reference-rank-1.raw"' if block == 1 else '"prefill-decoder-census"'
+    edit("gate/run_resident_panels.py", allowlist_end + '}:',
+         allowlist_end + ', ' + ", ".join(json.dumps(name) for name in payloads) + '}:')
     path = "gate/radiance_grouped_observer.py"
-    edits = (
-        ('def apply_gdn0_prefill_reference(layer, inputs, weight, output):',
-         'def apply_gdn0_prefill_reference(layer, inputs, weight, output, *, block=0):'),
-        ('(root / "prefill-gdn0-reference.seal")', '(root / f"prefill-gdn{block}-reference.seal")'),
-        ('(root / "prefill-gdn0-reference.manifest")', '(root / f"prefill-gdn{block}-reference.manifest")'),
-        ('f"prefill-gdn0-rank-{rank}.raw"', 'f"prefill-gdn{block}-rank-{rank}.raw"'),
-        ('f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json"',
-         'f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json"'),
-    )
-    source = (new / path).read_text()
-    start = source.index("def apply_gdn0_prefill_reference(")
-    end = source.index("\n\ndef ", start)
-    original = source[start:end]
-    updated = original
-    for prior, replacement in edits:
-        if prior not in updated:
-            raise ValueError(f"prefill reference anchor changed: {prior}")
-        updated = updated.replace(prior, replacement)
-    edit(path, original, updated)
-    anchor = """                observe_prefill_decoder_boundary(layer, "frontier.layer1.out_projection",
+    if block == 1:
+        edits = (
+            ('def apply_gdn0_prefill_reference(layer, inputs, weight, output):',
+             'def apply_gdn0_prefill_reference(layer, inputs, weight, output, *, block=0):'),
+            ('(root / "prefill-gdn0-reference.seal")', '(root / f"prefill-gdn{block}-reference.seal")'),
+            ('(root / "prefill-gdn0-reference.manifest")', '(root / f"prefill-gdn{block}-reference.manifest")'),
+            ('f"prefill-gdn0-rank-{rank}.raw"', 'f"prefill-gdn{block}-rank-{rank}.raw"'),
+            ('f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json"',
+             'f"prefill-gdn{block}-causal-rank-{rank}-step-{step:03}.json"'),
+        )
+        source = (new / path).read_text()
+        start = source.index("def apply_gdn0_prefill_reference(")
+        end = source.index("\n\ndef ", start)
+        original = source[start:end]
+        updated = original
+        for prior, replacement in edits:
+            if prior not in updated:
+                raise ValueError(f"prefill reference anchor changed: {prior}")
+            updated = updated.replace(prior, replacement)
+        edit(path, original, updated)
+    anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
                                                  normalized=input_parallel, local=output_parallel)"""
-    edit("target/linear.py", anchor, anchor + """
+    edit("target/linear.py", anchor, anchor + f"""
                 from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
 
                 output_parallel = apply_gdn0_prefill_reference(layer, input_parallel, self.weight,
-                                                              output_parallel, block=1)
+                                                              output_parallel, block={block})
 """)
 elif sys.argv[3:] == ["--coalescing-prefill-gdn1-rejection-receipt"]:
     anchor = '        raise ValueError("GDN causal operand, stock result, or witness changed")'
