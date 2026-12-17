@@ -3686,3 +3686,17 @@ This establishes causality for the position-44 history witness
 under the frozen panel. Integrated raw-logit parity is still open.
 
 [Block 34 checkpoint-backed projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block34-writer-reference.json)
+
+With Block 36 exit and Block 37 attention input exact, the
+authenticated Block 37 QKVZ projection differs across placement on
+identical inputs. At position 46, the independent reference matches
+mixed and differs from solo by one BF16 word on each rank. At
+position 47, it matches solo and differs from mixed by one word on
+rank 1. The same-geometry repeat matches stock solo. The two-rank
+reference sealed in `block37-reader-plan.erEtZgtT` tests this
+projection separately from possible writer history differences.
+The first capture attempt correctly rejected a 64 KiB frame under
+the smaller default limit. The rerun uses the existing 64 KiB GDN
+descriptor limit with the same row and placement guards.
+
+[Block 37 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-reader-reference.json)
