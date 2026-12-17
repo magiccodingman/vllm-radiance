@@ -2099,3 +2099,16 @@ native state input fingerprints, accepted wire and observer-off
 responses. Experimental endpoint restoration and lease release
 passed. The next producer check ties both input states to the
 accepted token-45 writes across Blocks 9, 10 and 12.
+
+The [batched native state lineage](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-blocks9-to12-lineage.json)
+binds the token-45 writes to the next focal read by owner,
+position, native cache indices and exact bytes. All 24
+layer/rank/placement pairs pass at Blocks 9, 10 and 12. Incoming
+state at the writer matches solo at all three sites. The
+writer's packed QKV differs at both positions 44 and 45 in
+each mixed placement on both ranks. This moves the common
+investigation upstream to the writer's projection inputs.
+It does not yet distinguish differing activations from
+projection rounding for those two writer positions. The
+frozen consumer logits and exits, accepted wire, observer-off
+outputs, restored endpoint and lease checks passed.
