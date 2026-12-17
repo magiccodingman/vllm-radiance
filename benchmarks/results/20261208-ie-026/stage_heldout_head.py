@@ -134,6 +134,131 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-writer-gdn5-apply":
+    plan = Path(sys.argv[4])
+    payloads = {}
+    for rank in (0, 1):
+        prefix = f"writer-gdn5-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        if len(manifest) > 4096 or len(raw) not in (12288, 24576):
+            raise ValueError("writer GDN5 payload exceeds its bounded descriptor")
+        payloads.update({f"{prefix}.manifest": manifest, f"{prefix}.raw": raw,
+                         f"{prefix}.seal": hashlib.sha256(manifest).hexdigest().encode()})
+    for name, payload in payloads.items():
+        destination = new / "observer/panel-1" / name
+        with destination.open("xb") as stream:
+            stream.write(payload)
+        destination.chmod(0o600)
+        os.chown(destination, *owner)
+        records.append(destination)
+    edit("gate/run_resident_panels.py", '"block6-gate-up-rank1.seal",',
+         '"block6-gate-up-rank1.seal", ' + ", ".join(map(json.dumps, payloads)) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_gdn_producer(kind, inputs, weight, output, *, layer):"
+    edit(path, anchor, """def apply_dictionary_writer_gdn5(inputs, stock):
+    packet, directory = _ACTIVE_PACKET, _observer_directory()
+    if not directory or packet is None or packet["step"] not in _DICTIONARY_TOKEN45_NATIVE:
+        return stock
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    root = Path(directory)
+    rank, step, rows = (packet[key] for key in ("rank", "step", "real_rows"))
+    focal, _ = _DICTIONARY_TOKEN45_NATIVE[step]
+    slot = focal["slot"]
+    start, stop = packet["query_starts"][slot:slot + 2]
+    prefix = root / f"writer-gdn5-rank{rank}"
+    manifest = prefix.with_suffix(".manifest").read_bytes()
+    raw = prefix.with_suffix(".raw").read_bytes()
+    if len(manifest) > 4096 or hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text():
+        raise ValueError("writer GDN5 plan failed authentication")
+    cell = json.loads(manifest)
+    positions = cell["positions"]
+    if (cell["rank"] != rank or cell["family"] != "writer-gdn5" or cell["width"] != 6144
+            or positions not in ([44], [45], [44, 45])
+            or len(raw) != len(positions) * 12288 or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]
+            or _PACKET_ARENA[step, 1, start:stop].tolist() != [44, 45, 46, 47]
+            or packet["graph_mode"] != "NONE" or torch.cuda.is_current_stream_capturing()
+            or inputs.shape != (rows, 2048) or stock.shape != (rows, 6144)
+            or inputs.dtype != torch.bfloat16 or stock.dtype != torch.bfloat16):
+        raise ValueError("writer GDN5 plan changed its native descriptor")
+    arm = dict(step=step, slot=slot, rows=rows,
+               input_sha256=[digest(row) for row in inputs[start:start + 2]],
+               stock_sha256=[digest(row) for row in stock[start:start + 2]])
+    frame = root / f"heldout-writer-gdn5-qkvz-{step:03}-successor-rank-{rank}-m{rows}-start{start}.json"
+    if arm not in cell["arms"] or json.loads(frame.read_bytes())["weight_sha256"] != cell["weight_sha256"]:
+        raise ValueError("writer GDN5 left its certified operands")
+    result = stock.clone()
+    replacement = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(-1, 6144).to(stock.device)
+    indices = [start + position - 44 for position in positions]
+    for row, value in zip(indices, replacement, strict=True):
+        result[row].copy_(value)
+    if (any(digest(result[row]) != digest(stock[row]) for row in range(rows) if row not in indices)
+            or digest(result[indices]) != cell["canonical_sha256"]):
+        raise ValueError("writer GDN5 substitution failed peer or payload fidelity")
+    with (root / f"writer-gdn5-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, positions=positions,
+                       canonical_sha256=cell["canonical_sha256"], peers_exact=True), stream)
+    return result
+
+
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 16),
+                                   ("qkvz_in", "mixed_qkvz", " " * 12)):
+        anchor = f'{indent}capture_dictionary_mlp6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output}, family="writer-gdn5")'
+        edit(path, anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_writer_gdn5
+
+{indent}{output} = apply_dictionary_writer_gdn5({inputs}, {output})""")
+elif sys.argv[3:] == ["--dictionary-writer-certified-projections"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "def capture_dictionary_mlp6(kind, inputs, weight, output, *, family='mlp6'):"
+    edit(path, anchor, "_WRITER_PROJECTION_FRAMES = set()\n\n\n" + anchor)
+    observer = (new / path).read_text()
+    start = observer.index(anchor)
+    end = observer.index("\n\ndef ", start + len(anchor))
+    capture = observer[start:end]
+    updated = capture.replace(
+        '    slot = _heldout_event_slot(root, packet)',
+        """    writer = family in ("writer-gdn5", "writer-qsa7")
+    if writer:
+        event = _DICTIONARY_TOKEN45_NATIVE.get(packet["step"])
+        slot = None if event is None else event[0]["slot"]
+    else:
+        slot = _heldout_event_slot(root, packet)""",
+    ).replace('if family == "block8":\n        shapes', 'if family in ("block8", "writer-gdn5"):\n        shapes')
+    updated = updated.replace('    size = 4 * (width + columns) * inputs.element_size()', """    count = 2 if writer else 4
+    size = count * (width + columns) * inputs.element_size()""")
+    updated = updated.replace('    if (stop - start != 4 or size > max_frame_bytes', """    if writer:
+        key = family, step
+        if (key in _WRITER_PROJECTION_FRAMES or len(_WRITER_PROJECTION_FRAMES) >= 8
+                or _PACKET_ARENA[step, 1, start:stop].tolist() != [44, 45, 46, 47]
+                or size > 32 * 1024 or packet["graph_mode"] != "NONE"):
+            raise ValueError("writer projection left its sealed packet or payload bound")
+    if (stop - start != 4 or size > max_frame_bytes""")
+    updated = updated.replace('or name in registry or len(registry) >= limit):',
+                              'or (not writer and (name in registry or len(registry) >= limit))):')
+    updated = updated.replace('inputs[start:stop].detach().cpu(), stock=output[start:stop].detach().cpu()',
+                              'inputs[start:start + count].detach().cpu(), stock=output[start:start + count].detach().cpu()')
+    updated = updated.replace('    registry[name] = True',
+                              '    if writer:\n        _WRITER_PROJECTION_FRAMES.add((family, step))\n    else:\n        registry[name] = True')
+    if len(updated) < len(capture) or "start + count" not in updated or "_WRITER_PROJECTION_FRAMES.add" not in updated:
+        raise ValueError("missing writer capture anchors")
+    edit(path, capture, updated)
+    path = "target/qwen_gdn_linear_attn.py"
+    for inputs, output, indent in (("hidden_states", "projected_states_qkvz", " " * 12),
+                                   ("qkvz_in", "mixed_qkvz", " " * 8)):
+        anchor = f'{indent}if self.prefix.endswith(".layers.5.linear_attn"):\n{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_block5'
+        edit(path, anchor, f"""{indent}if self.prefix.endswith(".layers.5.linear_attn"):
+{indent}    from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+{indent}    capture_dictionary_mlp6("qkvz", {inputs}, self.in_proj_qkvz.weight, {output}, family="writer-gdn5")
+""" + anchor)
+    path = "target/qsa.py"
+    anchor = '            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa7")'
+    edit(path, anchor, anchor + '\n            capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa7")')
 elif sys.argv[3:] == ["--dictionary-writer-block-five-and-qsa-seven"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = '    "gdn0.producer_qkvz_input", "gdn.producer_qkvz_input", "qsa.input", "qsa.raw-qkv",'

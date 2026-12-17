@@ -2158,3 +2158,19 @@ contents. Both mixed placements agree on the changed
 positions. The consumer raw logits, accepted wire,
 observer-off checks, restored streaming and lease release
 passed.
+
+The [writer projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-writer-projection-certificate.json)
+independently rounds 52,224 BF16 output words against both
+checkpoint shards. At GDN5 the two writer input rows are
+byte-identical across all four placements. Stock M4 and
+both M8 placements disagree by one and two words on rank 0
+at positions 44 and 45, respectively, and by two words on
+rank 1 at position 44. At QSA7, the matched position-44
+input changes one rank-0 output word. Both mixed arms equal
+the independently rounded result there. QSA7 position 45
+already receives a different input on both ranks and is kept
+out of the matched-input intervention. The private plan
+contains only the eligible canonical rows and authenticated
+per-arm operands. A repeated CPU grade reproduced the
+complete receipt. Frozen writer and consumer controls,
+restored streaming and lease release passed.
