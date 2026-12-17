@@ -4952,3 +4952,11 @@ all 248,320 words. It differs from stock in 18 solo words and 49 mixed
 words. Live head weight and rank-local score authentication for this
 prefill witness is the next discriminator. The endpoint passed health
 and streaming recovery and the lease was reacquirable.
+
+The [rank-local vocabulary report](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-vocabulary-local.json)
+authenticated the live loaded BF16 shards against the independent
+checkpoint hashes. The mixed placements differ from solo by 30 and
+23 rank-local words, respectively. Both raw local vectors match their
+sections of the gathered scores byte for byte. The decoder census
+and observer-off controls remain exact. The divergence originates
+in the local vocabulary projection before gathering.

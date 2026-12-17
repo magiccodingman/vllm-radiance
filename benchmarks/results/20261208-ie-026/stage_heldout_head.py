@@ -3336,6 +3336,67 @@ def _drain_prefill_scores(root):
         observe_prefill_scores(global_input_batch, sample_hidden_states, logits,
                                sharded=shard_metadata is not None)
 """.rstrip())
+elif sys.argv[3:] == ["--coalescing-prefill-vocabulary-local"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "_PREFILL_SCORE_FRAMES = {}"
+    edit(path, anchor, anchor + """
+_PREFILL_LOCAL_SCORES = {}
+_PREFILL_SCORE_WEIGHT = None
+_PREFILL_SCORE_HEAD_ACTIVE = ContextVar("prefill_score_head_active", default=False)
+
+
+def compute_observed_prefill_logits(compute_logits, hidden):
+    directory = _observer_directory()
+    if not directory or _PREFILL_PRODUCER_STEP < 0 or not (Path(directory) / "packet-enabled").is_file():
+        return compute_logits(hidden)
+    token = _PREFILL_SCORE_HEAD_ACTIVE.set(True)
+    try:
+        return compute_logits(hidden)
+    finally:
+        _PREFILL_SCORE_HEAD_ACTIVE.reset(token)
+
+
+def observe_prefill_local_scores(hidden, logits, weight):
+    global _PREFILL_SCORE_WEIGHT
+    import torch
+
+    record = _PREFILL_PRODUCER_RECORDS[-1]
+    step, slot = record["step"], record["slot"]
+    owners = len(record["query_starts"]) - 1
+    if (step in _PREFILL_LOCAL_SCORES or hidden.shape != (owners, 2048)
+            or logits.shape != (owners, 124160) or weight.shape != (124160, 2048)
+            or any(t.dtype != torch.bfloat16 for t in (hidden, logits, weight))
+            or not weight.is_contiguous()):
+        raise ValueError("unexpected prefill vocabulary shard geometry")
+    if _PREFILL_SCORE_WEIGHT is None:
+        _PREFILL_SCORE_WEIGHT = weight.detach()
+    elif weight.data_ptr() != _PREFILL_SCORE_WEIGHT.data_ptr():
+        raise ValueError("loaded vocabulary shard changed between placements")
+    _PREFILL_LOCAL_SCORES[step] = (hidden[slot].detach().clone(), logits[slot].detach().clone())
+""")
+    anchor = "    rank = _prefill_capture_rank()\n    with open(root / f\"prefill-scores-rank-{rank}.pt\","
+    edit(path, anchor, """    rank = _prefill_capture_rank()
+    if set(_PREFILL_LOCAL_SCORES) != set(_PREFILL_PRODUCER_STEPS) or _PREFILL_SCORE_WEIGHT is None:
+        raise ValueError("missing rank-local prefill vocabulary evidence")
+    digest = hashlib.sha256()
+    for tile in _PREFILL_SCORE_WEIGHT.split(512):
+        digest.update(tile.cpu().view(torch.uint8).numpy())
+    with open(root / f"prefill-local-scores-rank-{rank}.pt", "xb", opener=_open_private_capture) as stream:
+        torch.save(dict(weight_sha256=digest.hexdigest(), frames={
+            step: tuple(t.cpu() for t in frame) for step, frame in _PREFILL_LOCAL_SCORES.items()
+        }), stream)
+    with open(root / f"prefill-scores-rank-{rank}.pt",""")
+    anchor = "def observe_local_target_logits(hidden, logits, weight):\n    global _LM_HEAD_WEIGHT"
+    edit(path, anchor, anchor + """
+    if _PREFILL_SCORE_HEAD_ACTIVE.get():
+        observe_prefill_local_scores(hidden, logits, weight)
+""".rstrip())
+    path = "target/model_runner.py"
+    anchor = "            logits = self.model_state.compute_sample_logits(sample_hidden_states)"
+    edit(path, anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import compute_observed_prefill_logits
+            logits = compute_observed_prefill_logits(
+                self.model_state.compute_sample_logits, sample_hidden_states
+            )""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
