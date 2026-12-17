@@ -2412,3 +2412,34 @@ Reproduce from a staged historical transport crossover with
 `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN`.
 
 [Preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-split.json)
+
+### Model-input assembly contains the preparation tail
+
+The follow-up split attention metadata, embedding preparation, and
+model-input assembly with two additional nonblocking stream events.
+Both request pairs matched prompt and output IDs, speculative counters
+and draft rounds. SHM reproduced the fast regime at 157.4–157.7 TPS
+with 15.72–15.74 ms median graph replay. Peer IPC ran at 116.7–120.6
+TPS with 22.73–22.75 ms replay. The crossover already showed that
+different replay regimes can occur within an unchanged transport, so
+this pair does not establish a transport effect.
+
+Attention metadata p95 was about 0.09 ms on the native stream timer,
+and embedding preparation p95 was about 0.005 ms. Model-input
+assembly accounted for essentially all of the observed preparation
+difference. In the two matched pairs its total GPU-stream interval
+was 186.8–187.9 ms in the fast session and 231.6–232.6 ms in the
+slower session. Host elapsed time in the same interval was
+912.5–928.4 ms and 1,197.5–1,219.9 ms respectively. These totals are
+for the logged four-token rounds and overlap GPU execution.
+
+The pinned AMD model state calls the shared `stage_host_rows` helper
+for disk-backed Engram. That helper queues per-module n-gram ID work
+and device-to-host copies, synchronizes the current stream, and then
+stages the rows. This gives a concrete boundary for the next
+discriminator. Time the existing copy, wait and row-staging portions
+separately before attributing the result to NVMe or changing Engram
+placement. The source identity and exact wave comparisons are
+preserved in the receipt.
+
+[Inner preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-inner-split.json)

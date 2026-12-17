@@ -73,6 +73,18 @@ edit(runner, "        # Update the EPLB meta.",
      """        mark_preparation("model_inputs")
         # Update the EPLB meta.""")
 
+if sys.argv[2:] == ["--inner"]:
+    edit(timer, 'phases = ("dispatch", "state", "model_inputs")',
+         'phases = ("dispatch", "state", "attention", "embeddings", "model_inputs")')
+    edit(timer, 'gpu=%.4f,%.4f,%.4f,%.4f ms host=%.4f,%.4f,%.4f,%.4f ms',
+         'gpu=%.4f,%.4f,%.4f,%.4f,%.4f,%.4f ms host=%.4f,%.4f,%.4f,%.4f,%.4f,%.4f ms')
+    edit(runner, "        input_ids = input_batch.input_ids\n        inputs_embeds = None",
+         '        mark_preparation("attention")\n'
+         '        input_ids = input_batch.input_ids\n        inputs_embeds = None')
+    edit(runner, '        model_inputs = {\n            "input_ids": input_ids,',
+         '        mark_preparation("embeddings")\n'
+         '        model_inputs = {\n            "input_ids": input_ids,')
+
 shell = root / "run.sh"
 source = shell.read_text()
 a = "for lane in a1 b1 b2 a2; do"
