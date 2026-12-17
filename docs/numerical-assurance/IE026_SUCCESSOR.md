@@ -4960,3 +4960,17 @@ checkpoint hashes. The mixed placements differ from solo by 30 and
 sections of the gathered scores byte for byte. The decoder census
 and observer-off controls remain exact. The divergence originates
 in the local vocabulary projection before gathering.
+
+The [live vocabulary replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-vocabulary-live.json)
+computed the canonical BF16 output from the authenticated live row and
+weight shard on both GPUs before gathering. All 248,320 pre-mask logits
+match the independent reference exactly in all four placements, with
+320 earlier projection receipts and the decoder census intact. Both
+mixed placements match solo for focal token IDs, text, finish reason
+and returned logprobs. The peer wire and observer-off controls match
+their frozen returns. The projection-and-copy interval was 3.17–3.21 ms
+per rank when warm and 1.31–1.32 s on first invocation, with a declared
+37,954,588-byte maximum tiled workspace. Those timings exclude the
+weight authentication step and do not represent serving throughput.
+This closes the exact prefill score and wire gates on the frozen witness.
+Qualification across independent schedules and model families remains open.

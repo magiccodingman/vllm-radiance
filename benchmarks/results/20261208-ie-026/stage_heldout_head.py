@@ -3397,6 +3397,97 @@ def observe_prefill_local_scores(hidden, logits, weight):
             logits = compute_observed_prefill_logits(
                 self.model_state.compute_sample_logits, sample_hidden_states
             )""")
+elif len(sys.argv) == 7 and sys.argv[3] == "--coalescing-prefill-vocabulary-live":
+    exact_path, cpu_report_path, local_report_path = map(Path, sys.argv[4:])
+    cpu_report = json.loads(cpu_report_path.read_text())
+    local_report = json.loads(local_report_path.read_text())
+    raw = exact_path.read_bytes()
+    if len(raw) != 248320 * 2 or hashlib.sha256(raw).hexdigest() != cpu_report["output_sha256"]:
+        raise ValueError("invalid vocabulary reference payload")
+    payloads = {}
+    for rank, descriptor in enumerate(cpu_report["checkpoint_shards"]):
+        stock = local_report["ranks"][str(rank)]
+        if (descriptor["rank"] != rank or descriptor["weight_sha256"] != stock["weight_sha256"]
+                or not local_report["local_matches_gathered_slices"]):
+            raise ValueError("runtime and checkpoint vocabulary evidence disagree")
+        ref = raw[rank * 248320:(rank + 1) * 248320]
+        if hashlib.sha256(ref).hexdigest() != descriptor["reference_sha256"]:
+            raise ValueError("invalid rank-local vocabulary payload")
+        prefix = f"prefill-vocabulary-rank-{rank}"
+        manifest = json.dumps(dict(rank=rank, hidden_sha256=cpu_report["input_sha256"],
+                                   weight_sha256=stock["weight_sha256"],
+                                   reference_sha256=descriptor["reference_sha256"],
+                                   stock={step: frame["stock_sha256"] for step, frame in stock["frames"].items()}),
+                              sort_keys=True).encode()
+        payloads[f"{prefix}.raw"] = ref
+        payloads[f"{prefix}.manifest"] = manifest
+        payloads[f"{prefix}.seal"] = hashlib.sha256(manifest).hexdigest().encode()
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = '"prefill-qsa39-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
+    edit("gate/successor_vocabulary_staged.py", "def project_focal(hidden, weight):\n    if (hidden.shape != (4, 2048)",
+         "def project_focal(hidden, weight, *, expected_rows=4):\n    if (hidden.shape != (expected_rows, 2048)")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "_PREFILL_LOCAL_SCORES = {}"
+    edit(path, anchor, anchor + "\n_PREFILL_VOCABULARY_RECEIPTS = {}\n_PREFILL_VOCABULARY_WEIGHT_SHA256 = None")
+    anchor = '    _PREFILL_LOCAL_SCORES[step] = (hidden[slot].detach().clone(), logits[slot].detach().clone())'
+    edit(path, anchor, anchor + """
+
+    from successor_vocabulary_staged import project_focal
+
+    rank = _prefill_capture_rank()
+    root = Path(_observer_directory())
+    prefix = f"prefill-vocabulary-rank-{rank}"
+    raw = (root / f"{prefix}.raw").read_bytes()
+    manifest = (root / f"{prefix}.manifest").read_bytes()
+    if (len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() !=
+            (root / f"{prefix}.seal").read_text()):
+        raise ValueError("prefill vocabulary manifest authentication failed")
+    gate = json.loads(manifest)
+
+    def digest(value):
+        return hashlib.sha256(value.detach().contiguous().cpu().view(torch.uint8).numpy()).hexdigest()
+
+    global _PREFILL_VOCABULARY_WEIGHT_SHA256
+    if _PREFILL_VOCABULARY_WEIGHT_SHA256 is None:
+        check = hashlib.sha256()
+        for tile in weight.detach().split(512):
+            check.update(tile.cpu().view(torch.uint8).numpy())
+        _PREFILL_VOCABULARY_WEIGHT_SHA256 = check.hexdigest()
+    if (gate["rank"] != rank or gate["weight_sha256"] != _PREFILL_VOCABULARY_WEIGHT_SHA256
+            or len(raw) != 124160 * 2 or hashlib.sha256(raw).hexdigest() != gate["reference_sha256"]
+            or digest(hidden[slot]) != gate["hidden_sha256"]
+            or digest(logits[slot]) != gate["stock"][str(step)]):
+        raise ValueError("live prefill vocabulary witness disagrees with its sealed operands")
+    candidate, metrics = project_focal(hidden[slot:slot + 1], weight, expected_rows=1)
+    actual = digest(candidate)
+    if actual != gate["reference_sha256"]:
+        raise ValueError("live prefill vocabulary output disagrees with independent reference")
+    effective = logits.clone()
+    effective[slot:slot + 1].copy_(candidate)
+    if (not torch.equal(effective[:slot].view(torch.int16), logits[:slot].view(torch.int16))
+            or not torch.equal(effective[slot + 1:].view(torch.int16), logits[slot + 1:].view(torch.int16))):
+        raise ValueError("live vocabulary projection changed a peer")
+    _PREFILL_VOCABULARY_RECEIPTS[step] = dict(
+        rank=rank, step=step, slot=slot, owners=owners, peers_exact=True,
+        weight_sha256=_PREFILL_VOCABULARY_WEIGHT_SHA256, input_sha256=gate["hidden_sha256"],
+        stock_sha256=gate["stock"][str(step)], effective_sha256=actual, metrics=metrics,
+    )
+    return effective
+""")
+    edit(path, "        observe_prefill_local_scores(hidden, logits, weight)",
+         "        return observe_prefill_local_scores(hidden, logits, weight)")
+    anchor = '    with open(root / f"prefill-scores-rank-{rank}.pt",'
+    edit(path, anchor, """    if set(_PREFILL_VOCABULARY_RECEIPTS) != set(_PREFILL_PRODUCER_STEPS):
+        raise ValueError("missing live vocabulary projection receipts")
+    with (root / f"prefill-vocabulary-causal-rank-{rank}.json").open("x") as stream:
+        json.dump(_PREFILL_VOCABULARY_RECEIPTS, stream)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',
