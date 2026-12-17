@@ -4057,3 +4057,13 @@ at positions 32–35 on both ranks. Raw target logits remain unequal, while
 the accepted token prefix and sample/reject counts still match. The repeat
 solo is exact. The original endpoint passed streaming smoke and the lease
 was reacquired and released.
+
+The [coalescing Block 1 trace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block1.json)
+reproduced the two-rank causal result and located the first unequal
+boundary at PLE's packed K/V projection on both ranks and both mixed
+placements. All four positions differ at this boundary. The carried
+Block 0 outputs, PLE input, and PLE embeddings match, and the repeated
+solo stays exact. This reproduces the earlier dictionary PLE signature.
+Checkpoint-backed operand replay is still required on the independent
+coalescing rows. The original endpoint passed streaming smoke and the
+research lease was released.

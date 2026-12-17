@@ -4,9 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from assess_heldout_dictionary_gdn import PLACEMENTS
-from assess_heldout_dictionary_gdn_candidate import fingerprint
-from assess_heldout_dictionary_hc_candidate import assess as assess_hc
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS, PLACEMENTS
+from assess_heldout_dictionary_gdn_candidate import assess as assess_gdn, fingerprint
 from assess_successor_stock_holdout import read
 
 STAGES = (
@@ -27,13 +26,15 @@ REQUIRED = {
 
 
 def assess(root, stock, gdn, hc, predecessor):
+    from assess_heldout_dictionary_hc_candidate import assess as assess_hc
+
     report = assess_hc(root, stock, gdn, hc)
     if json.loads(json.dumps(report["ranks"])) != read(predecessor)["ranks"]:
         raise ValueError("block-one observer changed the sealed predecessor result")
     return trace_block_one(root, report)
 
 
-def trace_block_one(root, report, *, placements=PLACEMENTS):
+def trace_block_one(root, report, *, placements=PLACEMENTS, first_position=46):
     observer = root / "panel-1/observer"
     report["block_one"] = {}
     for rank in (0, 1):
@@ -54,7 +55,7 @@ def trace_block_one(root, report, *, placements=PLACEMENTS):
                 raise ValueError("block-one boundary coverage changed across placements")
             case["differences"] = [{
                 "site": site, "positions": [
-                    46 + i for i, (left, right) in enumerate(zip(solo[site], other[site], strict=True))
+                    first_position + i for i, (left, right) in enumerate(zip(solo[site], other[site], strict=True))
                     if left != right
                 ],
             } for site in STAGES if site in solo and solo[site] != other[site]]
@@ -66,5 +67,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "stock", "gdn", "hc", "predecessor"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing GDN causal predecessor; pass - for hc")
     args = parser.parse_args()
-    print(json.dumps(assess(args.root, args.stock, args.gdn, args.hc, args.predecessor), indent=2))
+    if args.coalescing:
+        if args.hc != Path("-"):
+            parser.error("the coalescing trace uses the two-rank GDN intervention only")
+        report = assess_gdn(args.root, args.stock, args.gdn, placements=COALESCING_PLACEMENTS,
+                            coalescing=True)
+        if json.loads(json.dumps(report["ranks"])) != read(args.predecessor)["ranks"]:
+            raise ValueError("block-one observer changed the sealed coalescing result")
+        report = trace_block_one(args.root, report, placements=COALESCING_PLACEMENTS, first_position=32)
+    else:
+        report = assess(args.root, args.stock, args.gdn, args.hc, args.predecessor)
+    print(json.dumps(report, indent=2))

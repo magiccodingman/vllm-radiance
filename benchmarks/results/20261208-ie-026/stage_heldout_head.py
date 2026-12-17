@@ -7548,7 +7548,7 @@ def capture_dictionary_ple(inputs, weight, output):
             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_ple
 
             capture_dictionary_ple(embeddings, self.kv_proj.weight, kv)""")
-elif sys.argv[3:] == ["--dictionary-block-one-frontier"]:
+elif sys.argv[3:] in (["--dictionary-block-one-frontier"], ["--coalescing-block-one-frontier"]):
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0."))',
          'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1."))')
