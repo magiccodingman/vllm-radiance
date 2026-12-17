@@ -3271,3 +3271,14 @@ unequal exit moves to Block 26 in both mixed placements on both
 ranks. Block 23 through Block 25 now match solo. The accepted wire,
 observer-off position files, solo logits and predecessor exits
 through Block 22 remain exact. Mixed raw logits still differ.
+
+The passive Block 26 trace (`ie026-a12-block26-boundary.InvjHuAG`)
+preserved accepted wire, observer-off output, raw logits and all
+predecessor exits. The attention HyperConnection normalized input
+matches on both ranks. Its low-rank down output first differs at
+position 49 while injection remains exact. The GDN also shows
+packed QKV differences at exact attention inputs, covering
+positions 46–48 on rank 0 and 46–47 on rank 1. Position 49's GDN
+input already differs, so its GDN output requires regrading after
+the HyperConnection correction. The reduced attention and Block
+26 exit differ at positions 46 and 49 on both ranks.
