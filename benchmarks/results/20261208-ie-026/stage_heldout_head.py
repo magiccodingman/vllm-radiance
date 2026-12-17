@@ -65,6 +65,45 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-two-operands"]:
                         "qkvz", hidden_states, self.in_proj_qkvz.weight,
                         projected_states_qkvz, family=family)
 """.rstrip())
+elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-two-reader":
+    plan = Path(sys.argv[4])
+    observer = new / "observer/panel-1"
+    names = []
+    for rank in (0, 1):
+        prefix = f"block22-qkvz-rank{rank}"
+        manifest = (plan / f"{prefix}.manifest").read_bytes()
+        raw = (plan / f"{prefix}.raw").read_bytes()
+        cell = json.loads(manifest)
+        if (len(manifest) > 4096 or len(raw) != 4 * 6144 * 2
+                or (cell["rank"], cell["positions"]) != (rank, [46, 47, 48, 49])
+                or hashlib.sha256(raw).hexdigest() != cell["canonical_sha256"]):
+            raise ValueError("Block 22 reader plan failed scope or payload validation")
+        for suffix, data in (("manifest", manifest), ("raw", raw),
+                             ("seal", hashlib.sha256(manifest).hexdigest().encode())):
+            target = observer / f"{prefix}.{suffix}"
+            with target.open("xb") as stream:
+                stream.write(data)
+            target.chmod(0o600)
+            records.append(target)
+            names.append(target.name)
+    anchor = '"block21-qkvz-rank1.seal",'
+    edit("gate/run_resident_panels.py", anchor,
+         anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '(21, "qkvz")):', '(21, "qkvz"), (22, "qkvz")):')
+    for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
+        source = (new / path).read_text()
+        anchor = ', ".layers.20.linear_attn", ".layers.21.linear_attn")'
+        if source.count(anchor) != count:
+            raise ValueError(f"unexpected Block 22 lineage anchors in {path}")
+        edit(path, source, source.replace(anchor, anchor[:-1] + ', ".layers.22.linear_attn")'))
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(22, hidden_states, projected_states_qkvz)'
+    edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                projected_states_qkvz = apply_dictionary_gdn5_qkvz(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=22)
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

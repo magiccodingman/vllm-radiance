@@ -3196,3 +3196,14 @@ The same result holds for both mixed placements. Both independent
 reader plans are sealed in `block22-reader-plan.12HVl2I0`. The
 writer operands were collected and await separate native-lineage
 qualification.
+
+The Block 22 reader replay (`ie026-a12-block22-reader-causal.7NAIpA49`)
+applied both independently certified packed outputs with matching
+stock-arm hashes and unchanged peers. Raw logits match their own
+predecessor arm byte for byte, and Block 22 remains the first
+unequal exit. The new native-state taps distinguish the ranks.
+Rank 0 has exact incoming convolution and recurrent state. Rank 1
+differs on both state components in both mixed placements. The
+next discriminator is the rank-1 native writer's packed operands
+and state commits, authenticated against its focal owner and both
+accepted positions.
