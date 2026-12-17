@@ -5152,3 +5152,16 @@ text still agree; returned focal logprobs differ. This validates the
 shared projection arithmetic across the first GDN-to-QSA boundary
 of the alternate layout. The independent prompt still needs a
 combined full-score test to make a serving-level claim.
+
+The [geometry screen admission](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-geometry-admission.json)
+authenticated the focal rows, live weight digests, stock solo outputs
+and independent references for GDN Block 0 and QSA Block 3 on both
+ranks. The [screen](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_geometry.py)
+targets batch sizes on both sides of the observed 63- and 66-row
+geometries. It compares native dispatch, dense at actual M and dense
+at fixed padded M72. The altered packs use synthetic peer rows and
+are compared to the frozen stock output at the applicable geometries.
+The current control server leaves about 7.40 GiB per discrete GPU,
+below the existing 8 GiB sidecar floor. Only the CPU authentication
+ran. The GPU comparison requires an isolated guarded window or a
+qualified profile that meets the headroom check.
