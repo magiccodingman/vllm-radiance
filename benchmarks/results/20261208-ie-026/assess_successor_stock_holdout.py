@@ -32,13 +32,16 @@ def opening(packet, slot):
     }
 
 
-def assess(root):
+def assess(root, tasks=TASKS):
     stream = read(root / "restored-stream.json")
     if not (stream["done"] and stream["content_chunks"] and stream["finish_events"]):
         raise ValueError("experimental endpoint restoration is unverified")
     panel = root / "panel-1"
     waves = ("off-before", "on", "off-after")
     reports = {wave: read(panel / f"{wave}.json") for wave in waves}
+    if any(set(case["fields"]) != set(tasks)
+           for report in reports.values() for case in report["cases"].values()):
+        raise ValueError("stock wire task names do not match the declared pair")
     positions = {wave: read(panel / f"{wave}-positions.json") for wave in waves}
     if not all(report["stable_solo"] for report in reports.values()):
         raise ValueError("unstable solo history")
@@ -72,9 +75,9 @@ def assess(root):
         raise ValueError("expected two solo owners followed by two independent paired waves")
     solo = list(first_solo.values())
     paired = list(first_pair.values())
-    ordered_tasks = (TASKS, TASKS[::-1])
+    ordered_tasks = (tasks, tasks[::-1])
     comparisons = {}
-    for index, task in enumerate(TASKS):
+    for index, task in enumerate(tasks):
         baseline = opening(solo[index], 0)
         comparisons[task] = []
         for wave, order in enumerate(ordered_tasks):
@@ -191,11 +194,15 @@ if __name__ == "__main__":
     parser.add_argument("--stock", type=Path)
     parser.add_argument("--dictionary", action="store_true")
     parser.add_argument("--frontier-baseline", type=Path)
+    parser.add_argument("--holdout-tasks", nargs=2, metavar=("FIRST", "SECOND"),
+                        help="Names in launch order for a fresh stock bracket")
     args = parser.parse_args()
+    if args.holdout_tasks and (args.stock or len(set(args.holdout_tasks)) != 2):
+        parser.error("choose two distinct tasks for a fresh stock bracket")
     if args.dictionary and not args.stock:
         parser.error("--dictionary requires --stock")
     if args.frontier_baseline and not args.dictionary:
         parser.error("--frontier-baseline requires --dictionary")
     report = (trace(args.root, args.stock, dictionary=args.dictionary, frontier=args.frontier_baseline)
-              if args.stock else assess(args.root))
+              if args.stock else assess(args.root, tuple(args.holdout_tasks or TASKS)))
     print(json.dumps(report, indent=2))
