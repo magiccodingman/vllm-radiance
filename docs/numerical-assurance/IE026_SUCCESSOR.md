@@ -3030,3 +3030,14 @@ equal-input output differences at other rows are retained in the
 receipt. The next replay can resolve QKV before regrading its
 downstream output operands. Endpoint, stream, and lease restoration
 passed.
+
+The Block 19 joint QKV replay
+(`ie026-a12-block19-qkv-causal.Z0NTvDtJ`) authenticated four writer
+and eight reader applications, with exact peer rows. The reader
+and writer output-projection inputs now match solo. Reader reduced
+attention and the Block 19 reader exit match at every focal
+position on both ranks. Both mixed placements first differ at
+Block 20 and still have unequal full raw logits. Accepted wire,
+observer-off controls, and preceding reader exits passed. The
+rank-local output projection witnesses remain separately recorded.
+Endpoint and stream restoration and independent lease release passed.
