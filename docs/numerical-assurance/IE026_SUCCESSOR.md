@@ -4716,3 +4716,13 @@ certified 65,536 words per rank. Block 18 still receives unequal
 operands. The next sealed run applies Block 17 and recaptures Block 18.
 Original endpoint health, streaming, and lease release passed before
 launch.
+
+The [Block 17 correction and Block 18 capture](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn17-apply.json)
+passed 144 guarded projection checks and localized the first unequal
+decoder output to Block 18. Its normalized projection inputs now match
+across all placements. Stock rank-local output differs by 20 and 22
+words on ranks 0 and 1 in each mixed arm, and the independent checkpoint
+reference certified all 65,536 outputs per rank. The next panel applies
+the sealed correction and observes the QSA Block 19 path, including
+before/after Engram PLE boundaries. Original endpoint and lease checks
+passed before launch.
