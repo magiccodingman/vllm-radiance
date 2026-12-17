@@ -134,6 +134,41 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
+elif sys.argv[3:] == ["--dictionary-block-ten-projection-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN9_STREAMED = {}',
+         '_DICTIONARY_GDN9_STREAMED = {}\n_DICTIONARY_GDN10_STREAMED = {}\n_DICTIONARY_GDN10_WRITERS = set()')
+    edit(path, '"writer-gdn9-out", "writer-mlp9")\n    if writer:',
+         '"writer-gdn9-out", "writer-mlp9", "writer-gdn10", "writer-gdn10-out")\n    if writer:')
+    anchor = '    if family == "gdn9":\n        shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}'
+    edit(path, anchor, anchor + """
+    if family in ("gdn10", "writer-gdn10", "writer-gdn10-out"):
+        shapes = {"qkvz": (2048, 6144), "out": (2048, 2048)}""")
+    anchor = '    if family == "gdn9":\n        registry, limit = _DICTIONARY_GDN9_STREAMED, 8'
+    edit(path, anchor, anchor + '\n    if family == "gdn10":\n        registry, limit = _DICTIONARY_GDN10_STREAMED, 8')
+    edit(path, 'max_frame_bytes = 64 * 1024 if family in ("block8", "gdn9")',
+         'max_frame_bytes = 64 * 1024 if family in ("block8", "gdn9", "gdn10")')
+    anchor = '        writer_limit = 4 if family in ("writer-gdn9-out", "writer-mlp9") else 20'
+    edit(path, anchor, anchor + """
+        if family in ("writer-gdn10", "writer-gdn10-out"):
+            writer_frames, writer_limit = _DICTIONARY_GDN10_WRITERS, 8""")
+    anchor = '"gdn9.projection_input", "gdn9.writer_out_effective", "successor.layer10.qkvz_input"'
+    edit(path, anchor, '"gdn10.projection_input", ' + anchor)
+    anchor = '                observe_target_layer("successor.layer10.qkvz_raw", projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn10")
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="writer-gdn10")""")
+    anchor = '                capture_gdn_operands(10, input_parallel, self.weight, output_parallel, kind="out")'
+    edit("target/linear.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("gdn10.projection_input", input_parallel)
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn10")
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn10-out")""")
 elif sys.argv[3:] == ["--dictionary-block-nine-writer-shared-operands"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '_DICTIONARY_GDN9_WRITER_OUT = set()',
