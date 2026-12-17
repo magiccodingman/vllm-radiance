@@ -4267,3 +4267,16 @@ verifier observer and yielded no prefill records. The measured
 interval is therefore post-PLE through the MLP result, and does not
 yet distinguish attention, HyperConnection, or MLP arithmetic.
 The endpoint passed streaming smoke and the lease was released.
+
+The [expanded Block 1 prefill frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2-writer-mid.json)
+captured all three previously verifier-gated boundaries. Block 1
+attention input is exact, and its attention result is the first
+unequal measured output in both mixed placements on both ranks.
+Its MLP input and result inherit the difference. The earlier causal
+receipt separately verifies matched Block 1 packed projection and
+native prefill kernel operands. The next discriminator can reuse the
+Block 0 recurrent/output-projection observer on Block 1, with the
+same authenticated slot and checkpoint controls. This tests whether
+the same operator family accounts for the next carried-state producer
+without independently reworking the intervening PLE or MLP. The
+original endpoint passed streaming smoke and the lease was released.

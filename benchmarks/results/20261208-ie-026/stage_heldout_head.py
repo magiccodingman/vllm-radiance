@@ -2237,6 +2237,12 @@ elif sys.argv[3:] == ["--coalescing-block-two-writer-frontier"]:
             observe_prefill_decoder_boundary(self.linear_attn, f"frontier.layer{self.layer_idx}.mlp_result",
                                              hidden=mlp_out)
 """ + anchor)
+elif sys.argv[3:] == ["--coalescing-block-two-writer-mid-block"]:
+    path = "target/qwen4-model.py"
+    for phase, tensor in (("attention_input", "block_input"), ("attention_result", "attn_out"),
+                          ("mlp_input", "block_input")):
+        tap = f'observe_prefill_decoder_boundary(self.linear_attn, "frontier.layer1.{phase}", hidden={tensor})'
+        edit(path, "                " + tap, "            " + tap)
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()
