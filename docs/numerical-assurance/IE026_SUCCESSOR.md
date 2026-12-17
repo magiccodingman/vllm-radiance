@@ -3721,3 +3721,13 @@ The next capture authenticates Block 36's projection operands and
 checkpoint shard before qualifying any substitution.
 
 [Block 37 writer lineage receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-writer-lineage.json)
+
+Block 36 rank 0 has two stock QKVZ words that change at position 45
+with identical authenticated operands in both mixed placements.
+The independent rounded reference differs by one word from each
+stock path. Rank 1 matches the reference throughout. The sealed
+one-row writer plan `block36-writer-plan.R9DHmAfO` preserves the
+original stock receipts and tests the effect of the same canonical
+writer outcome across placements on Block 37's incoming state.
+
+[Block 36 writer reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block36-writer-reference.json)
