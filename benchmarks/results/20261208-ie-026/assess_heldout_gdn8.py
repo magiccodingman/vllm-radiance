@@ -313,6 +313,56 @@ def grade_block12_output(root, control, stock, predecessor, checkpoint):
     return report
 
 
+def grade_block12_hc(root, control, stock, predecessor, checkpoint):
+    """Verify the focal HC down replay and find the next divergent block exit."""
+    from assess_heldout_dictionary_gdn_candidate import fingerprint
+    from assess_heldout_dictionary_ple_candidate import assessed_placements
+    from replay_qwen4_hc_projection import load_weight
+
+    report = grade_block12_output(root, control, stock, predecessor, checkpoint)
+    observer, frozen = (run / "panel-1/observer" for run in (root, predecessor))
+    layouts, _ = assessed_placements(observer)
+    prior, _ = assessed_placements(frozen)
+    weight, _ = load_weight(checkpoint, layer=12, branch="mlp")
+    weight_hash = digest(weight)
+    solo_step, solo_slot, _ = layouts[0]
+    for rank, cases in report["ranks"].items():
+        prefix = observer / f"block12-hc-down-rank{rank}"
+        manifest = prefix.with_suffix(".manifest").read_bytes()
+        plan = json.loads(manifest)
+        raw = prefix.with_suffix(".raw").read_bytes()
+        stride = 272 * 2
+        if (hashlib.sha256(manifest).hexdigest() != prefix.with_suffix(".seal").read_text()
+                or plan["weight_sha256"] != weight_hash
+                or len(raw) != 4 * stride or hashlib.sha256(raw).hexdigest() != plan["canonical_sha256"]):
+            raise ValueError("Block 12 HC plan differs from the checkpoint-backed reference")
+        expected = [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)]
+        for layout, old_layout, case in zip(layouts, prior, cases, strict=True):
+            step, slot, rows = layout
+            old_step, old_slot, old_rows = old_layout
+            if (slot, rows) != (old_slot, old_rows):
+                raise ValueError("Block 12 HC correction changed placement")
+            for site in ("mlp_hc12.norm", "mlp_hc12.down_packed", "gdn12.out_reduced"):
+                if fingerprint(observer, rank, step, slot, site) != fingerprint(
+                        frozen, rank, old_step, old_slot, site):
+                    raise ValueError(f"Block 12 HC correction changed frozen {site}")
+            _, frame = capture(observer, rank, *layout, weight_hash, family="hc12", kind="down")
+            arm = dict(slot=slot, rows=rows, stock_sha256=digest(frame["stock"]))
+            receipt = read(observer / f"dictionary-gdn12-hc-down-apply-rank-{rank}-step-{step:03}.json")
+            if (arm not in plan["arms"] or digest(frame["input"]) != plan["input_sha256"]
+                    or receipt != dict(rank=rank, step=step, canonical_sha256=plan["canonical_sha256"], peers_exact=True, **arm)
+                    or fingerprint(observer, rank, step, slot, "mlp_hc12.down_effective") != expected):
+                raise ValueError("Block 12 HC position-48 correction failed authentication")
+            case["block12_hc_certified"] = True
+            case["after_block12_different_exits"] = {
+                layer: [46+i for i, (a, b) in enumerate(zip(
+                    fingerprint(observer, rank, solo_step, solo_slot, f"exit.{layer:02d}.block"),
+                    fingerprint(observer, rank, step, slot, f"exit.{layer:02d}.block"), strict=True)) if a != b]
+                for layer in range(12, 40)
+            }
+    return report
+
+
 def assess(root, stock, previous, model):
     current = assess_predecessor(root, stock)
     baseline = assess_predecessor(previous, stock)

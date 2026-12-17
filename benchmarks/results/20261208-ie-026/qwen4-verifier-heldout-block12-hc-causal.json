@@ -1,0 +1,1049 @@
+{
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 11,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 15,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ],
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [],
+          "14": [],
+          "15": [],
+          "16": [],
+          "17": [],
+          "18": [],
+          "19": [],
+          "20": [],
+          "21": [],
+          "22": [],
+          "23": [],
+          "24": [],
+          "25": [],
+          "26": [],
+          "27": [],
+          "28": [],
+          "29": [],
+          "30": [],
+          "31": [],
+          "32": [],
+          "33": [],
+          "34": [],
+          "35": [],
+          "36": [],
+          "37": [],
+          "38": [],
+          "39": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 13,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": [
+            48
+          ]
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [
+            48
+          ],
+          "14": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "15": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "16": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "17": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "18": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "19": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "20": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "21": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "22": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "23": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "24": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "25": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "26": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "27": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "28": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "29": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "30": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "31": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "32": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "33": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "34": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "35": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "36": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "37": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "38": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "39": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 11,
+        "slot": 1,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 13,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": [
+            48
+          ]
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [
+            48
+          ],
+          "14": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "15": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "16": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "17": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "18": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "19": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "20": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "21": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "22": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "23": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "24": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "25": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "26": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "27": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "28": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "29": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "30": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "31": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "32": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "33": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "34": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "35": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "36": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "37": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "38": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "39": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 15,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [],
+          "14": [],
+          "15": [],
+          "16": [],
+          "17": [],
+          "18": [],
+          "19": [],
+          "20": [],
+          "21": [],
+          "22": [],
+          "23": [],
+          "24": [],
+          "25": [],
+          "26": [],
+          "27": [],
+          "28": [],
+          "29": [],
+          "30": [],
+          "31": [],
+          "32": [],
+          "33": [],
+          "34": [],
+          "35": [],
+          "36": [],
+          "37": [],
+          "38": [],
+          "39": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [],
+          "14": [],
+          "15": [],
+          "16": [],
+          "17": [],
+          "18": [],
+          "19": [],
+          "20": [],
+          "21": [],
+          "22": [],
+          "23": [],
+          "24": [],
+          "25": [],
+          "26": [],
+          "27": [],
+          "28": [],
+          "29": [],
+          "30": [],
+          "31": [],
+          "32": [],
+          "33": [],
+          "34": [],
+          "35": [],
+          "36": [],
+          "37": [],
+          "38": [],
+          "39": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 13,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": [
+            48
+          ]
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [
+            48
+          ],
+          "14": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "15": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "16": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "17": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "18": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "19": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "20": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "21": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "22": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "23": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "24": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "25": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "26": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "27": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "28": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "29": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "30": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "31": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "32": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "33": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "34": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "35": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "36": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "37": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "38": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "39": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 11,
+        "slot": 1,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 13,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": [
+            48
+          ]
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [
+            48
+          ],
+          "14": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "15": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "16": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "17": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "18": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "19": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "20": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "21": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "22": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "23": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "24": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "25": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "26": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "27": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "28": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "29": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "30": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "31": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "32": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "33": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "34": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "35": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "36": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "37": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "38": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "39": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 15,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_hc_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        },
+        "after_block12_different_exits": {
+          "12": [],
+          "13": [],
+          "14": [],
+          "15": [],
+          "16": [],
+          "17": [],
+          "18": [],
+          "19": [],
+          "20": [],
+          "21": [],
+          "22": [],
+          "23": [],
+          "24": [],
+          "25": [],
+          "26": [],
+          "27": [],
+          "28": [],
+          "29": [],
+          "30": [],
+          "31": [],
+          "32": [],
+          "33": [],
+          "34": [],
+          "35": [],
+          "36": [],
+          "37": [],
+          "38": [],
+          "39": []
+        }
+      }
+    ]
+  }
+}

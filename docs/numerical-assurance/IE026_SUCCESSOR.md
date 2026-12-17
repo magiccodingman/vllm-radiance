@@ -2578,3 +2578,13 @@ The guarded causal bracket limits replacement to the position-48
 low-rank slice, maintaining the existing attention correction
 and authenticating the untouched rows. The capture endpoint
 restoration and streaming checks passed.
+
+The [native Block 12 HyperConnection application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block12-hc-causal.json)
+restores bitwise parity at the Block 12 MLP input, MLP result
+and exit in both mixed orders on both ranks. The frozen
+normalized operand, stock packed result and reduced attention
+reproduce, and the certified replacement preserves peers.
+The next unequal exit is Block 13 at position 48. Block 14
+exits differ at all four focal positions. Strict raw-logit
+parity remains open. Observer-off, endpoint restoration,
+streaming and lease checks passed.
