@@ -2813,8 +2813,10 @@ elif sys.argv[3:] == ["--coalescing-prefill-qsa3-block4-refresh"]:
             observe_early_prefill_residual("frontier.qsa3.out-local",
                                            normalized=input_parallel, local=output_parallel)
 """, "")
-elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-out-apply":
-    prefix = "prefill-qsa3"
+elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-out-apply",
+                                           "--coalescing-prefill-combined-qsa7-apply"):
+    block = 3 if sys.argv[3] == "--coalescing-prefill-qsa3-out-apply" else 7
+    prefix = f"prefill-qsa{block}"
     plan = Path(sys.argv[4])
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
     if len(manifest) > 16384:
@@ -2832,19 +2834,20 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-out-apply"
         file.write_bytes(content)
         file.chmod(0o600)
         records.append(file)
-    end = '"prefill-gdn4-rank-1.raw"}:'
+    end = f'"prefill-gdn{4 if block == 3 else 6}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
          ", ".join(map(json.dumps, payloads)) + '}:')
-    path = "gate/radiance_grouped_observer.py"
-    source = (new / path).read_text()
-    begin = source.index("def apply_gdn0_prefill_reference(")
-    end = source.index("\n\ndef ", begin)
-    original = source[begin:end]
-    edit(path, original, original.replace("*, block=0):", "*, block=0, family='gdn'):")
-         .replace("prefill-gdn{block}-", "prefill-{family}{block}-"))
-    edit("target/linear.py", """            observe_early_prefill_residual("frontier.qsa3.out-local",
+    if block == 3:
+        path = "gate/radiance_grouped_observer.py"
+        source = (new / path).read_text()
+        begin = source.index("def apply_gdn0_prefill_reference(")
+        end = source.index("\n\ndef ", begin)
+        original = source[begin:end]
+        edit(path, original, original.replace("*, block=0):", "*, block=0, family='gdn'):")
+             .replace("prefill-gdn{block}-", "prefill-{family}{block}-"))
+    edit("target/linear.py", f"""            observe_early_prefill_residual("frontier.qsa{block}.out-local",
                                            normalized=input_parallel, local=output_parallel)""",
-         """            observe_early_prefill_residual("frontier.qsa3.out-local",
+         f"""            observe_early_prefill_residual("frontier.qsa{block}.out-local",
                                            normalized=input_parallel, local=output_parallel)
             from vllm.forward_context import get_forward_context
             from vllm.v1.worker.gpu.radiance_grouped_observer import apply_gdn0_prefill_reference
@@ -2853,7 +2856,7 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-prefill-qsa3-out-apply"
                       if name.endswith(".layers.4.linear_attn")]
             if len(layers) == 1:
                 output_parallel = apply_gdn0_prefill_reference(
-                    layers[0], input_parallel, self.weight, output_parallel, block=3, family="qsa",
+                    layers[0], input_parallel, self.weight, output_parallel, block={block}, family="qsa",
                 )""")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"

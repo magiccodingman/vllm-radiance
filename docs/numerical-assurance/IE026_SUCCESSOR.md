@@ -4589,3 +4589,13 @@ The focused next panel distinguishes QSA input, packed QKV, and
 rank-local output projection while retaining the same seven certified
 interventions. Endpoint health, streaming, and lease release passed
 before the new panel began.
+
+The [QSA Block 7 certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa7-certificate.json)
+verified the frozen census, observer-off evidence, and all 56 upstream
+projection receipts. QSA input, packed QKV, and output-projection input
+matched. Mixed stock rank-local output differed by 22 and 33 words
+before reduction on ranks 0 and 1 respectively. The independent CPU
+reference certified 65,536 output words per rank. This is a second
+measured QSA member of the same output linear family. The next trial
+reuses the parametrized QSA gate with the new sealed operands. Endpoint
+health, streaming, and lease release passed before it began.
