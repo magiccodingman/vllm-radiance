@@ -4609,3 +4609,15 @@ captures Blocks 8–10 together with the same byte budget, allowing
 matched-input sites to be independently certified and incoming-drift
 sites to be excluded from local arithmetic attribution. Endpoint
 health, streaming, and lease release passed before it began.
+
+The [Blocks 8–10 family census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn-family.json)
+reproduced the full frozen census, 64 prior projection receipts, and
+observer-off evidence. Block 8 attention input, recurrence, and
+normalized projection operands match. Its rank-local stock output
+differs by 19 and 17 words on ranks 0 and 1 in both mixed placements.
+The checkpoint reference certified 65,536 outputs per rank. Blocks 9
+and 10 already receive unequal normalized inputs, so their local
+projection differences remain unresolved. The next guarded replay
+applies only the Block 8 certificate and keeps both downstream
+captures. The original endpoint passed health and streaming checks
+and the lease was released before launch.
