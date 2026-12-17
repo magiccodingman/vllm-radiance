@@ -817,6 +817,17 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
             edit(path, '"writer-gdn17": (6144, "qkvz")}[family]',
                  '"writer-gdn17": (6144, "qkvz"), "writer-gdn18": (6144, "qkvz")}[family]')
             edit(path, '(17, "qkvz")):', '(17, "qkvz"), (18, "qkvz")):')
+            edit(path, '_WRITER_FRONTIER_SITES = {', """_WRITER_FRONTIER_SITES = {
+    *(f"writer.exit.{layer:02d}.{kind}" for layer in (16, 17, 18)
+      for kind in ("residual", "block", "injection")),
+    *(f"{branch}_hc{layer}.{kind}" for layer in (16, 17, 18) for branch in ("attn", "mlp")
+      for kind in ("residual_in", "block_in", "injection_in", "residual_out", "norm", "down_packed", "up")),
+    *(f"gdn{layer}.{kind}" for layer in (16, 17, 18)
+      for kind in ("conv", "recurrent", "normalized", "out_local", "out_reduced")),
+""".rstrip())
+            path = "target/qwen4-model.py"
+            edit(path, '            if layer_idx < 17:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier',
+                 '            if layer_idx < 19:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier')
             path = "target/qwen_gdn_linear_attn.py"
             anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(18, hidden_states, projected_states_qkvz)'
             edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import (

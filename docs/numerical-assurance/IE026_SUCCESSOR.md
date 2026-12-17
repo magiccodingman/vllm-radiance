@@ -2925,3 +2925,17 @@ remain unequal. The next discriminator is the upstream writer
 path feeding position 44, beginning with the preceding writer
 exit and the Block 18 attention HyperConnection input. Restoration,
 streaming, and independent lease release passed.
+
+The writer frontier (`ie026-a12-block18-writer-frontier.9ECQaxPx`)
+preserved frozen logits, accepted wire, observer-off output, and
+the Block 18 writer's projection operands. The writer's Block 16
+exit and Block 17 attention HyperConnection boundaries match solo,
+despite earlier rank-local differences. The Block 17 GDN reduced
+output differs at writer position 44 in both mixed placements.
+The difference continues through its MLP HyperConnection and
+Block 17 carried residual and block output into the Block 18
+attention HyperConnection. Rank 1 has local GDN output differences
+at 44–45 and rank 0 at 45. The next check compares the actual
+writer projection inputs and reduced output so that downstream
+Block 18 differences are not misclassified as independent defects.
+Endpoint and stream restoration and independent lease release passed.
