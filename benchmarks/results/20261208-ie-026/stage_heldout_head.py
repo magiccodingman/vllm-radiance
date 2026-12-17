@@ -331,6 +331,32 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-six-writer
                 projected_states_qkvz = apply_dictionary_writer_gdn5(
                     hidden_states, projected_states_qkvz, family="writer-gdn26")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-twenty-seven-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_QSA23_STREAMED = {}',
+         '_DICTIONARY_QSA23_STREAMED = {}\n_DICTIONARY_QSA27_STREAMED = {}\n_DICTIONARY_QSA27_WRITERS = set()')
+    edit(path, '"writer-qsa23", "writer-gdn26")\n    if writer:',
+         '"writer-qsa23", "writer-gdn26", "writer-qsa27")\n    if writer:')
+    edit(path, '        registry, limit = _DICTIONARY_QSA23_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_QSA23_STREAMED, 8\n'
+         '    if family == "qsa27":\n        registry, limit = _DICTIONARY_QSA27_STREAMED, 8')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_QSA23_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_QSA23_WRITERS, 4\n'
+         '        if family == "writer-qsa27":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_QSA27_WRITERS, 4')
+    anchor = '        observe_qsa("raw-qkv", qkv)'
+    edit("target/qsa.py", anchor, anchor + """
+        if ".layers.27." in self.layer_name and self.qkv_proj.bias is None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+            for family in ("qsa27", "writer-qsa27"):
+                capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family=family)
+""".rstrip())
+    anchor = '                output_parallel = replay_qsa27_output_reference(input_parallel, output_parallel)'
+    edit("target/linear.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa27")
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

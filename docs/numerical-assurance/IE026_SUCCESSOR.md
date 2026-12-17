@@ -3323,3 +3323,14 @@ Block 27, with mixed raw logits still unequal. Both Block 26
 output plans were independently sealed in
 `block26-output-plan.T9GQ9sQj`; the output replay also observes
 Block 27 to check for remaining downstream differences.
+
+The Block 26 output replay (`ie026-a12-block26-out-causal.o9ldyv1J`)
+authenticated both reference applications and clears the remaining
+position-47 reduced output difference. The first unequal exit
+remains Block 27 and the mixed raw logits still differ. Block 27
+QSA inputs and selector indices are exact; packed QKV differs
+at 46 and 49 on rank 0 and at 46 and 47 on rank 1. The local
+output projection also differs at equal inputs on both ranks.
+The rank-0 position-49 projection input already differs, so its
+output must be regraded after the packed projection correction.
+The reduced attention result differs at 47 and 49 on both ranks.
