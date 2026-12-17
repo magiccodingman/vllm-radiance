@@ -34,7 +34,33 @@ for relative in ("run.sh", "target/launch.sh"):
     path = new / relative
     path.write_text(path.read_text().replace(old.name, new.name))
 
-if sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
+if sys.argv[3:] == ["--dictionary-computed-late-family"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}',
+         '_DICTIONARY_GDN5_AUTHENTICATED_WEIGHT = {}\n_DICTIONARY_LATE_PREPARED = {}')
+    edit(path,
+         '    result[start:stop].copy_(torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, width))',
+         """    computed = (layer, kind) in ((35, "qkv"), (37, "qkvz"), (38, "qkvz"), (39, "qkv"))
+    if computed:
+        from bf16_experimental_backend import PreparedProjection
+        from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
+
+        if key not in _DICTIONARY_LATE_PREPARED:
+            descriptor = Descriptor(CertifiedArithmetic.STAGED, width, input_width,
+                                    fallback_capacity=4 * width // 8)
+            if descriptor.workspace_bytes(4) > 64 * 1024**2:
+                raise ValueError("late projection exceeds its workspace budget")
+            _DICTIONARY_LATE_PREPARED[key] = PreparedProjection(descriptor, weight, 4)
+        focal = _DICTIONARY_LATE_PREPARED[key].run(inputs[start:stop].contiguous())
+        if digest(focal) != cell["canonical_sha256"]:
+            raise ValueError(f"live exact projection differs at {layer}/{kind}/rank {rank}")
+    else:
+        focal = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, width)
+    result[start:stop].copy_(focal)""")
+    edit(path, 'canonical_sha256=cell["canonical_sha256"], stock_sha256=stock_hash), stream)',
+         'canonical_sha256=cell["canonical_sha256"], stock_sha256=stock_hash,\n'
+         '                       computed_from_live_operands=computed), stream)')
+elif sys.argv[3:] == ["--dictionary-block-twenty-two-frontier"]:
     edit("gate/radiance_grouped_observer.py",
          '"gdn21.", "layer21.", "mlp21."))):',
          '"gdn21.", "layer21.", "mlp21.", "layer22.", "gdn22."))):')

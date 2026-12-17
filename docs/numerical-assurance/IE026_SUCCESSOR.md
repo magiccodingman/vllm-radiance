@@ -3916,3 +3916,20 @@ comparator against a stale-output failure mode and a new geometry.
 It does not measure live request isolation or persistent state.
 
 [Held-out geometry and changed-input receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-challenge.json)
+
+### Live late-family computation in the frozen panel
+
+The resident panel computed QSA QKV at Blocks 35 and 39 and GDN QKVZ at
+Blocks 37 and 38 from authenticated live inputs and checkpoint weights.
+All 32 applications matched the independent BF16 reference and preserved
+peer rows across two ranks and four placements. Full target logits,
+verifier hidden values, accepted-token HMACs and counts matched the
+previous exact panel. Observer-off wire output and restoration streaming
+also passed, and the experimental lease was released.
+
+The observer still selects the focal rows using the frozen packet and
+uses previously certified payloads at other sites. This result qualifies
+the four computed sites within that panel. A separate request and a serving
+implementation still require qualification.
+
+[Live computation receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-live-late-family.json)
