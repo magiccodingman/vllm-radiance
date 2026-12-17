@@ -3216,3 +3216,14 @@ mixed placements. The certified result agrees with the solo pair.
 Rank 0's stock writer is geometry-invariant across this panel and
 has no intervention plan. The guarded writer replay applies only
 rank 1 position 44 in addition to the existing reader plans.
+
+The guarded Block 22 writer replay
+(`ie026-a12-block22-writer-causal.JwBfeQaM`) authenticated the
+rank-1 position-44 correction in every placement, including the
+native packed convolution operand. Other captured writer rows and
+peer rows retain their certified digests. Convolution history and
+recurrent state now match the solo anchor on both ranks. Block 22
+exits match, and both mixed placements first differ at Block 23.
+Their full raw logits still differ. The solo raw logits, accepted
+wire, observer-off files, and predecessor exits through Block 21
+remain exact.

@@ -139,6 +139,10 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-two-writer
                 projected_states_qkvz = apply_dictionary_writer_gdn5(
                     hidden_states, projected_states_qkvz, family="writer-gdn22")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-twenty-three-frontier"]:
+    edit("gate/radiance_grouped_observer.py",
+         '"layer22.", "gdn22."))):',
+         '"layer22.", "gdn22.", "layer23.", "qsa23."))):')
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',
