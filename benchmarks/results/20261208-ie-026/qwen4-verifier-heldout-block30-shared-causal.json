@@ -1,0 +1,220 @@
+{
+  "run": "ie026-a12-block30-shared-causal.nWgrve4Q",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": null,
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": null,
+        "first_unequal_exit": 32,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": null,
+        "first_unequal_exit": 32,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": null,
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.gate-up.effective": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9",
+          "stock_sha256": "87ddd86ea3b20e4867283757aed33deb08a84e938e5e05135b2ad01b84f0b611"
+        },
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [
+            48
+          ],
+          "mlp30.gate-up.effective": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9",
+          "stock_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9"
+        },
+        "first_unequal_exit": 32,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [
+            48
+          ],
+          "mlp30.gate-up.effective": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": {
+          "rank": 1,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9",
+          "stock_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9"
+        },
+        "first_unequal_exit": 32,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "boundaries": {
+          "layer30.mlp_input": [],
+          "mlp30.router": [],
+          "mlp30.gate-up.input": [],
+          "mlp30.gate-up.output": [],
+          "mlp30.gate-up.effective": [],
+          "mlp30.down.input": [],
+          "mlp30.down.output": [],
+          "mlp30.gate.output": [],
+          "mlp30.shared": [],
+          "mlp30.experts": [],
+          "layer30.mlp_result": [],
+          "exit.30.block": []
+        },
+        "application": {
+          "rank": 1,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "7f32c4eeeb5337791726465f11841a97a93fc61f6d2af57b1fcf9f11f2a4bdd9",
+          "stock_sha256": "87ddd86ea3b20e4867283757aed33deb08a84e938e5e05135b2ad01b84f0b611"
+        },
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true
+      }
+    ]
+  }
+}

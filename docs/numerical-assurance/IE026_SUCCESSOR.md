@@ -3518,3 +3518,13 @@ input already differ, so the latter is not a same-input witness.
 Expert output and the MLP exit differ on both ranks at position 48.
 The sealed plan `block30-shared-plan.gTup4SuU` changes only
 rank 1 at position 48, with all other focal and peer rows preserved.
+
+The guarded shared-expert replay
+(`ie026-a12-block30-shared-causal.nWgrve4Q`) authenticates rank 1's
+position-48 gate/up intervention and preserves its peer rows.
+The effective projection, shared down input and output, expert
+output, and MLP result all match solo. The unmodified stock
+projection still exhibits its original one-word difference.
+Blocks 30 and 31 now match at their exits. Both mixed placements
+first diverge at Block 32, and their raw verifier logits remain
+unequal. Observer-off output and accepted wire remain exact.
