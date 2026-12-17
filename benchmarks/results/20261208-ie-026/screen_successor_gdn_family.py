@@ -10,7 +10,6 @@ import torch
 from torch.nn.functional import linear
 
 from assess_verifier_successor_qsa3_reference import out_weight, read
-from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
 from bf16_experimental_backend import PreparedProjection
 from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
 from replay_qkvz_family import checkpoint_weight
@@ -32,6 +31,8 @@ def elapsed_us(operation):
 def screen(case, checkpoint):
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     if kind == "gate-up":
+        from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
+
         weight = shared_weight(checkpoint, rank, kind, layer=layer)
         family = f"shared{layer}"
     else:
@@ -41,8 +42,19 @@ def screen(case, checkpoint):
     fingerprint = digest(weight)
     if fingerprint != case["weight_sha256"]:
         raise ValueError("checkpoint weight differs from the independent reference")
-    solo, _ = read(Path(case["solo"]), rank, kind, False, fingerprint, family=family)
-    mixed, _ = read(Path(case["mixed"]), rank, kind, True, fingerprint, family=family)
+    if "observer" in case:
+        from assess_heldout_qsa7 import capture
+
+        frames = [
+            capture(Path(case["observer"]), rank, *placement, fingerprint, family=family, kind=kind)
+            for placement in case["placements"]
+        ]
+        if any(identity != frames[0][0] for identity, _ in frames):
+            raise ValueError("held-out projection history differs by placement")
+        solo, mixed = (frame["input"].view(torch.uint16).numpy() for _, frame in frames)
+    else:
+        solo, _ = read(Path(case["solo"]), rank, kind, False, fingerprint, family=family)
+        mixed, _ = read(Path(case["mixed"]), rank, kind, True, fingerprint, family=family)
     if not np.array_equal(solo, mixed) or digest(torch.from_numpy(solo)) != case["input_sha256"]:
         raise ValueError("focal operand differs from the independent reference")
     width, inner = weight.shape
@@ -83,7 +95,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--shared37", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--shared37", action="store_true")
+    mode.add_argument("--late-qkvz", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
@@ -93,6 +107,12 @@ if __name__ == "__main__":
         cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
         if len(ref["cells"]) != 2 or cells != {(37, 0, "gate-up"), (37, 1, "gate-up")}:
             raise ValueError("expected both sealed block-37 checkpoint shards")
+    elif args.late_qkvz:
+        cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
+        if len(ref["cells"]) != 4 or cells != {
+            (layer, rank, "qkvz") for layer in (37, 38) for rank in (0, 1)
+        }:
+            raise ValueError("expected both ranks of the late GDN QKVZ held-out panel")
     elif len(ref["cells"]) != 12 or any(c["kind"] not in ("qkvz", "out") for c in ref["cells"]):
         raise ValueError("expected twelve sealed GDN descriptor cells")
     print(json.dumps({"peer_source": "synthetic relocation controls",

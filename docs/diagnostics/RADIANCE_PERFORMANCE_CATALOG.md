@@ -2037,3 +2037,22 @@ change downstream packet timing. This bracket gives no reliable
 estimate of serving overhead. A matched resident comparison needs
 the same prepared paths in both arms, separate stock and candidate
 events, matched generated tokens, and tracing outside timed waves.
+
+## A12 late GDN QKVZ held-out panel
+
+The prepared exact BF16 path matched 294,912 reference words on
+authenticated Block 37 and 38 QKVZ operands, both ranks, at M4 and
+both M8 focal offsets. Warm isolated arithmetic took 55.5–62.3 µs
+versus 18.4–21.4 µs for paired eager Torch dense execution on gfx1201.
+These are synthetic peer relocation controls using authentic focal
+rows and checkpoint shards. Timing excludes plan construction and
+whole-request execution. Keep this path as a numerical comparator
+for a faster candidate.
+
+Reproduce with `screen_successor_gdn_family.py CHECKPOINT REFERENCE
+--late-qkvz` using the guarded ai-deploy family runner and the
+sealed Block 37 and 38 reference manifests. The run and its endpoint
+restoration are recorded in the device receipt.
+
+[Device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-family-device.json)
+· [Screen source](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
