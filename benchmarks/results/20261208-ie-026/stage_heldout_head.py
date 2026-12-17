@@ -1286,6 +1286,35 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-five-cache"]:
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def capture_dictionary_qsa7_read(")
+    end = source.index("\n\ndef ", start + 1)
+    original = source[start:end]
+    shared = original.replace("owners, output):", "owners, output, *, number=7):", 1)
+    shared = shared.replace("    directory, packet =", """    if number not in (7, 35):
+        raise ValueError("unsupported QSA cache capture layer")
+    reads = _DICTIONARY_QSA7_READS if number == 7 else _DICTIONARY_QSA35_READS
+    directory, packet =""", 1)
+    shared = shared.replace("step in _DICTIONARY_QSA7_READS", "step in reads")
+    shared = shared.replace("len(_DICTIONARY_QSA7_READS)", "len(reads)")
+    shared = shared.replace("_DICTIONARY_QSA7_READS.add(step)", "reads.add(step)")
+    shared = shared.replace('f"dictionary-qsa7-cache-', 'f"dictionary-qsa{number}-cache-')
+    edit(path, original, "_DICTIONARY_QSA35_READS = set()\n\n\n" + shared)
+    anchor = '            raise ValueError("missing authenticated QSA7 cache reads")'
+    edit(path, anchor, anchor + """
+        if _DICTIONARY_QSA35_READS != set(_DICTIONARY_PLACEMENTS):
+            raise ValueError("missing authenticated QSA35 cache reads")
+""".rstrip())
+    anchor = '        if ".layers.7." in layer.layer_name:'
+    edit("target/qsa.py", anchor, """        if ".layers.35." in layer.layer_name:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_qsa7_read
+
+            capture_dictionary_qsa7_read(
+                query[:num_tokens], key_cache, value_cache, logical_indices,
+                attn_metadata.block_table, token_to_req, output[:num_tokens], number=35)
+""" + anchor)
 elif sys.argv[3:] == ["--dictionary-block-thirty-five-writer-boundaries"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
