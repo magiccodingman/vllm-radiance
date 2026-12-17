@@ -2534,3 +2534,15 @@ isolate Block 12's writer projection with matched inputs and
 track the reader's convolution-history difference through
 its native write. Strict mixed raw logits still differ.
 Observer-off and restored endpoint controls passed.
+
+The [Block 12 joint projection certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block12-projections.json)
+reproduces the frozen output hashes and identifies identical-input
+QKVZ differences on both packets. The eligible writer row is
+position 44 on rank zero and position 45 on rank one. Both
+writer output projections match the reference. The reader output
+has independent identical-input discrepancies, alongside a
+rank-one position-46 discrepancy on different normalized operands.
+The joint QKVZ bracket therefore corrects only the certified
+writer rows and the reader QKVZ while continuing to observe
+native state and stock output arithmetic. The control endpoint
+and streaming checks passed for the capture.

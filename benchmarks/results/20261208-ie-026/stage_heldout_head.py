@@ -135,7 +135,8 @@ def _capture_dictionary_projection(kind, inputs, weight, output, shape, frames):
 {indent}    capture_dictionary_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
 """)
 elif len(sys.argv) == 6 and sys.argv[3] in (
-        "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply"):
+        "--dictionary-block-ten-qkvz-apply", "--dictionary-block-ten-output-apply",
+        "--dictionary-block-twelve-qkvz-apply"):
     writer_plan, reader_plan = map(Path, sys.argv[4:])
     output = sys.argv[3] == "--dictionary-block-ten-output-apply"
     scope = (
@@ -148,6 +149,15 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
                 (writer_plan, "writer-gdn10", [45]), (reader_plan, "block10-qkvz", [46, 47, 48, 49]))
         ]
     )
+    layer = 12 if sys.argv[3] == "--dictionary-block-twelve-qkvz-apply" else 10
+    if layer == 12:
+        scope = [
+            (source, family, rank, positions)
+            for rank in (0, 1)
+            for source, family, positions in (
+                (writer_plan, "writer-gdn12", [44] if rank == 0 else [45]),
+                (reader_plan, "block12-qkvz", [46, 47, 48, 49]))
+        ]
     width = 2048 if output else 6144
     names = []
     for source, family, rank, positions in scope:
@@ -191,21 +201,26 @@ elif len(sys.argv) == 6 and sys.argv[3] in (
                 observe_target_layer("gdn10.out_effective", output_parallel)""")
     else:
         path = "gate/radiance_grouped_observer.py"
-        edit(path, '(9, "qkvz")):', '(9, "qkvz"), (10, "qkvz")):')
-        edit(path, '"layer10.", "gdn10.", "qsa10.", "layer11."',
-             '"layer10.", "gdn10.", "successor.layer10.qkvz_raw", "successor.layer10.qkvz_effective", "qsa10.", "layer11."')
-        edit(path, '"writer-mlp9": (512, "gate-up")}[family]',
-             '"writer-mlp9": (512, "gate-up"), "writer-gdn10": (6144, "qkvz")}[family]')
-        anchor = '                observe_target_layer("successor.layer10.qkvz_effective", projected_states_qkvz)'
-        edit("target/qwen_gdn_linear_attn.py", anchor, """
+        if layer == 10:
+            edit(path, '(9, "qkvz")):', '(9, "qkvz"), (10, "qkvz")):')
+            edit(path, '"layer10.", "gdn10.", "qsa10.", "layer11."',
+                 '"layer10.", "gdn10.", "successor.layer10.qkvz_raw", "successor.layer10.qkvz_effective", "qsa10.", "layer11."')
+            edit(path, '"writer-mlp9": (512, "gate-up")}[family]',
+                 '"writer-mlp9": (512, "gate-up"), "writer-gdn10": (6144, "qkvz")}[family]')
+        else:
+            edit(path, '(10, "out")):', '(10, "out"), (12, "qkvz")):')
+            edit(path, '"writer-gdn10-out": (2048, "out")}[family]',
+                 '"writer-gdn10-out": (2048, "out"), "writer-gdn12": (6144, "qkvz")}[family]')
+        anchor = f'                observe_target_layer("successor.layer{layer}.qkvz_effective", projected_states_qkvz)'
+        edit("target/qwen_gdn_linear_attn.py", anchor, f"""
                 from vllm.v1.worker.gpu.radiance_grouped_observer import (
                     apply_dictionary_gdn5_qkvz, apply_dictionary_writer_gdn5,
                 )
 
                 projected_states_qkvz = apply_dictionary_writer_gdn5(
-                    hidden_states, projected_states_qkvz, family="writer-gdn10")
+                    hidden_states, projected_states_qkvz, family="writer-gdn{layer}")
                 projected_states_qkvz = apply_dictionary_gdn5_qkvz(
-                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=10)
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer={layer})
 """ + anchor)
 elif sys.argv[3:] == ["--dictionary-block-ten-projection-operands"]:
     path = "gate/radiance_grouped_observer.py"
