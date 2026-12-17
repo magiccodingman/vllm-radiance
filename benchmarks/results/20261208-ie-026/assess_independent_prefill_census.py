@@ -17,7 +17,7 @@ def read(root, name):
     return json.loads((root / name).read_text())
 
 
-def assess(run, previous, *, block0=False):
+def assess(run, previous, *, block0=False, orthogonal=False):
     if (run / "observer-key").read_bytes() != (previous / "observer-key").read_bytes():
         raise ValueError("cannot compare prompt authentication across these runs")
     panel = run / "panel-1"
@@ -39,6 +39,9 @@ def assess(run, previous, *, block0=False):
         if block0:
             if admitted != earlier:
                 raise ValueError("Block 0 observer changed the frozen independent admission")
+        elif orthogonal:
+            if {entry["input_hmac"] for entry in admitted} != {entry["input_hmac"] for entry in earlier}:
+                raise ValueError("orthogonal schedule changed the focal prompt")
         elif {entry["input_hmac"] for entry in admitted} & {entry["input_hmac"] for entry in earlier}:
             raise ValueError("independent prompt reused the original focal history")
         layouts = []
@@ -47,10 +50,17 @@ def assess(run, previous, *, block0=False):
             widths = [hi - lo for lo, hi in zip(bounds, bounds[1:])]
             if (row["step"] != step or row["positions"] != list(range(32))
                     or row["graph_mode"] != "NONE" or widths[slot] != 32
-                    or sorted(widths) != ([32] if step in (3, 21) else [31, 32])):
+                    or sorted(widths) != ([32] if step in (3, 21) else ([32, 34] if orthogonal else [31, 32]))):
                 raise ValueError("independent prompt geometry changed")
             layouts.append(dict(step=step, slot=slot, query_starts=bounds))
-        if layouts != [{k: entry[k] for k in ("step", "slot", "query_starts")} for entry in earlier]:
+        earlier_layouts = [{k: entry[k] for k in ("step", "slot", "query_starts")} for entry in earlier]
+        if orthogonal:
+            if layouts[0] != earlier_layouts[0] or layouts[-1] != earlier_layouts[-1] or any(
+                left["query_starts"][-1] == right["query_starts"][-1]
+                for left, right in zip(layouts[1:3], earlier_layouts[1:3], strict=True)
+            ):
+                raise ValueError("orthogonal schedule did not isolate mixed batch geometry")
+        elif layouts != earlier_layouts:
             raise ValueError("independent prompt changed the physical placement schedule")
         rows = read(now, f"prefill-decoder-census-rank-{rank}.json")
         if [(row["step"], row["layer"]) for row in rows] != [
@@ -77,6 +87,12 @@ def assess(run, previous, *, block0=False):
             score_changes[step] = changes
         if first[21] is not None or any(score_changes[21][field] for field in ("hidden", "logits")):
             raise ValueError("repeat-solo numerical control changed")
+        if orthogonal:
+            baseline = torch.load(BytesIO(private_bytes(old / frame_path.name, 5 * 1024**2)),
+                                  map_location="cpu", weights_only=True)
+            if not all(torch.equal(a.view(torch.uint8), b.view(torch.uint8))
+                       for step in (3, 21) for a, b in zip(frames[step], baseline[step], strict=True)):
+                raise ValueError("orthogonal schedule changed the solo raw scores")
         if block0:
             if rows != read(old, f"prefill-decoder-census-rank-{rank}.json"):
                 raise ValueError("Block 0 observer changed independent decoder outputs")
@@ -101,8 +117,8 @@ def assess(run, previous, *, block0=False):
         ranks[rank] = dict(layouts=layouts, first_unequal_block=first, score_changes=score_changes)
     if ranks[0] != ranks[1]:
         raise ValueError("rank summaries disagree")
-    return dict(run=run.name, independent_focal_prompt=True, observer_preserved_wire=True,
-                original_physical_geometry_preserved=True, ranks=ranks,
+    return dict(run=run.name, independent_focal_prompt=not orthogonal, observer_preserved_wire=True,
+                original_physical_geometry_preserved=not orthogonal, ranks=ranks,
                 wire_comparisons=scores[1]["comparisons"], endpoint_restoration=restored,
                 block0_operand_changes=details)
 
@@ -111,6 +127,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("previous", type=Path)
-    parser.add_argument("--block0", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--block0", action="store_true")
+    mode.add_argument("--orthogonal", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, args.previous, block0=args.block0), indent=2))
+    print(json.dumps(assess(args.run, args.previous, block0=args.block0, orthogonal=args.orthogonal), indent=2))

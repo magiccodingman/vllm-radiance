@@ -3513,6 +3513,13 @@ elif sys.argv[3:] == ["--independent-stock-prefill-census"]:
     anchor = '    "csharp-coalesce": ('
     edit(path, anchor, '    "python-arithmetic": ("Evaluate Python code. x = 5; y = 3; print(x * y + 4)", "19"),\n'
          + anchor)
+elif sys.argv[3:] == ["--orthogonal-stock-prefill-census"]:
+    path = "gate/check_qwen4_packaged_answer_holdouts.py"
+    edit(path, "In C#, what exception does checked((byte)x) throw when int x = 256?",
+         "What does C# throw when checked((byte)x) converts the integer x = 256 to a byte?")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "if lengths != [31]:", "if lengths != [34]:")
+    edit(path, "else [31, 32])", "else [32, 34])")
 elif sys.argv[3:] == ["--independent-stock-prefill-block0"]:
     marker = new / "observer/panel-1/target-gdn1-prefill-writer"
     marker.touch(exist_ok=False)

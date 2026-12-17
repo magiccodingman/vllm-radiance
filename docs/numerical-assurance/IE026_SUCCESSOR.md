@@ -5060,3 +5060,16 @@ The rank-local stock output changes by 22 and 20 BF16 words on ranks 0
 and 1 in each mixed placement. The independent checkpoint reference
 certified all 65,536 words per rank. The staged replay adds only this
 new authenticated reference and shifts the operand capture to Block 2.
+
+The [independent combined Block 0–1 replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-independent-prefill-block1-apply.json)
+passed 16 live rank/placement checks with exact observer-off controls
+and the original Block 0 receipts intact. Block 2 is now the first
+mixed mismatch. The normalized inputs match and stock output differs
+by 19 and 13 BF16 words on the two ranks in both mixed placements.
+The checkpoint reference certified all 65,536 words on each rank.
+Before applying further per-layer interventions, the queued stock
+schedule keeps the 32-token Python focal history and changes the
+C# peer from 31 to 34 tokens. It verifies that solo scores remain
+unchanged and records the actual slot and scheduled token boundaries.
+This tests a new mixed geometry with a reworded peer, so it does not
+isolate geometry from peer content.
