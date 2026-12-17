@@ -5515,3 +5515,14 @@ setting either BLAS override. The runner requires a clean kernel log,
 completed solo diagnostic drain, verified streaming restoration and
 released lease before it admits mixed. A fresh driver failure or
 connection loss calls for operator notification and recovery.
+
+The original-runtime solo arm drained. Both TP ranks verified the
+new packet's scheduled query positions 56–59 and its sole emitted
+position 56. The first hidden and raw target score hashes agreed
+across ranks. All three API wire waves in panel 3 matched the original
+solo capture. The original endpoint passed streaming restoration.
+The first immediate lease probe deferred the automatic mixed launch.
+A bounded independent acquisition verified the lease was free before
+starting mixed under the same kernel-error guard.
+
+[Original-runtime solo packet receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-stock-solo.json)
