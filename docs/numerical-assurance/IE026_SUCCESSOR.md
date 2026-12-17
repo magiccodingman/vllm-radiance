@@ -4156,3 +4156,14 @@ cannot adjudicate projection arithmetic on matched inputs because the
 hidden activations already differ. The kernel operand hashes, state
 links, and causal verifier receipts reproduce the prior runs. The
 original endpoint passed streaming smoke and the lease was released.
+
+The [Block 0 prefill frontier](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-frontier.json)
+links the 32-row focal sequence by prefill call and unique query length.
+The peer has 31 rows, and state slots are local to each layer. Block 0
+input and attention input match across placements. The first unequal
+measured boundary is the Block 0 attention result, followed by its MLP
+input, on both ranks in both mixed placements. The repeated solo and
+all prior Block 1 projection and writer controls remain exact. The
+first, wider probe stopped at its allocation guard. The successful
+retry retained the guard and captured only the four Block 0 boundaries.
+The original endpoint passed streaming smoke and the lease was released.

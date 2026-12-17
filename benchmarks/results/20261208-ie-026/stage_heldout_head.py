@@ -7577,6 +7577,55 @@ elif sys.argv[3:] == ["--coalescing-gdn1-prefill-projections"]:
             observe_gdn1_prefill_projection(self, metadata.get(self.prefix) if isinstance(metadata, dict) else None,
                                             hidden_states, mixed_qkvz, ba)
 """ + cuda)
+elif sys.argv[3:] == ["--coalescing-prefill-decoder-frontier"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_GDN1_PREFILL_OPERAND_BYTES + size > 24 * 1024**2",
+         "_GDN1_PREFILL_OPERAND_BYTES + size > 32 * 1024**2")
+    anchor = "def observe_gdn1_prefill_projection("
+    edit(path, anchor, """def observe_prefill_decoder_boundary(layer, phase, **operands):
+    if not layer.prefix.endswith((".layers.0.linear_attn", ".layers.1.linear_attn")):
+        return
+    from vllm.forward_context import get_forward_context
+
+    mapping = get_forward_context().attn_metadata
+    metadata = mapping.get(layer.prefix) if isinstance(mapping, dict) else None
+    if (metadata is None or metadata.num_prefills == 0 or metadata.num_decodes
+            or metadata.num_spec_decodes or metadata.spec_sequence_masks is not None):
+        return
+    tokens = metadata.num_actual_tokens
+    if not 0 < tokens <= 64:
+        return
+    observe_gdn1_prefill_operands(
+        layer, metadata.prefill_state_indices, metadata.prefill_query_start_loc, None,
+        phase=phase, **{name: value[:tokens] for name, value in operands.items()},
+    )
+
+
+""" + anchor)
+    edit(path, 'or not layer.prefix.endswith(".layers.1.linear_attn")\n'
+               '            or not (Path(directory) / "packet-enabled").is_file()):\n'
+               '        return\n    if state is not None',
+         'or (not phase.startswith("layer0.") and not layer.prefix.endswith(".layers.1.linear_attn"))\n'
+         '            or not (Path(directory) / "packet-enabled").is_file()):\n'
+         '        return\n    if state is not None')
+    path = "target/qwen4-model.py"
+    anchor = '        if self.layer_idx == 0:\n            observe_target_layer("successor.layer0.layer_input", hidden_states)'
+    edit(path, anchor, """        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_prefill_decoder_boundary
+
+        if self.layer_idx == 0:
+            observe_prefill_decoder_boundary(self.linear_attn, "layer0.input", hidden=hidden_states)
+""" + anchor)
+    for phase, marker, tensor in (
+        ("layer0.attention_input", "successor.layer0.attention_input", "block_input"),
+        ("layer0.attention_result", "successor.layer0.attention_result", "attn_out"),
+        ("layer0.mlp_input", "successor.layer0.mlp.input", "block_input"),
+    ):
+        anchor = f'observe_target_layer("{marker}", {tensor})'
+        path_source = (new / path).read_text()
+        line, = [line for line in path_source.splitlines() if line.strip() == anchor]
+        indent = line[:len(line) - len(line.lstrip())]
+        edit(path, line, line + "\n" + indent +
+             f'observe_prefill_decoder_boundary(self.linear_attn, "{phase}", hidden={tensor})')
 elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-sealed-placement":
     reference = Path(sys.argv[4]) / "panel-1/observer"
     selector = []

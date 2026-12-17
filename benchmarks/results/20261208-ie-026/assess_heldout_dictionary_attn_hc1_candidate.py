@@ -102,12 +102,15 @@ def assess_prefill_operands(root, writers, baseline, *, phase="kernel"):
     for rank, links in writers.items():
         records = read(observer / f"gdn1-prefill-operands-rank-{rank}.json")
         linked = []
+        # Cache slot numbers are local to a layer. The focal 32-row
+        # sequence has a unique length at each of these prefill calls.
+        keys = ("next_step", "query_rows") if phase.startswith("layer0.") else ("next_step", "slot", "query_rows")
         for link in links:
             writer = link["writer"]
             matches = [
                 record for record in records
                 if record.get("phase", "kernel") == phase
-                and all(record[k] == writer[k] for k in ("next_step", "slot", "query_rows"))
+                and all(record[k] == writer[k] for k in keys)
             ]
             if len(matches) != 1:
                 raise ValueError("prefill writer lacks unique authenticated kernel operands")
@@ -133,7 +136,10 @@ if __name__ == "__main__":
     parser.add_argument("--gdn1-writer-baseline", type=Path)
     parser.add_argument("--gdn1-operands-baseline", type=Path)
     parser.add_argument("--gdn1-projections-baseline", type=Path)
+    parser.add_argument("--prefill-frontier-baseline", type=Path)
     args = parser.parse_args()
+    if args.prefill_frontier_baseline and not args.gdn1_projections_baseline:
+        parser.error("the decoder frontier requires frozen projection inputs")
     if args.gdn1_projections_baseline and not args.gdn1_operands_baseline:
         parser.error("projection grading requires the frozen prefill kernel operands")
     if args.gdn1_operands_baseline and not args.gdn1_writer_baseline:
@@ -159,4 +165,16 @@ if __name__ == "__main__":
             raise ValueError("projection observer changed the frozen prefill kernel operands")
         report["prefill_projections"] = assess_prefill_operands(
             args.root, report["prefill_writer"], read(args.gdn1_operands_baseline), phase="projection")
+    if args.prefill_frontier_baseline:
+        expected = read(args.prefill_frontier_baseline)["prefill_projections"]
+        if json.loads(json.dumps(report["prefill_projections"])) != expected:
+            raise ValueError("decoder observer changed frozen projection inputs")
+        phases = (
+            "layer0.input", "layer0.attention_input", "layer0.attention_result", "layer0.mlp_input",
+        )
+        report["prefill_frontier"] = {
+            phase: assess_prefill_operands(args.root, report["prefill_writer"],
+                                           read(args.gdn1_operands_baseline), phase=phase)
+            for phase in phases
+        }
     print(json.dumps(report, indent=2))
