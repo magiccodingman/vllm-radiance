@@ -4632,3 +4632,13 @@ certified 65,536 words per rank. Block 10 still receives unequal operands.
 The next run reuses the same family gate at Block 9 and retains the Block
 10 witness. The original endpoint passed health and streaming checks and
 the lease was reacquired before launch.
+
+The [Block 9 correction and downstream census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn9-apply.json)
+passed 80 guarded projection checks, preserved observer-off and repeat
+solo controls, and moved the first mixed decoder discrepancy to Block 10.
+Block 10 now receives identical normalized operands. Its stock rank-local
+outputs differ by 23 and 20 words on ranks 0 and 1 in each mixed arm.
+The independent checkpoint reference certified 65,536 words per rank.
+The next trial applies that certificate and captures QSA Block 11 input,
+packed QKV, and output projection in the same guarded panel. Endpoint
+health, streaming, and lease release passed before launch.
