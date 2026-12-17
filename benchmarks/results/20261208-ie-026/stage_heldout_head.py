@@ -75,7 +75,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-thirty-two-reader", "--dictionary-block-thirty-three-reader",
         "--dictionary-block-thirty-five-reader", "--dictionary-block-thirty-seven-reader",
         "--dictionary-block-thirty-eight-reader", "--dictionary-block-thirty-eight-output",
-        "--dictionary-block-thirty-nine-reader"):
+        "--dictionary-block-thirty-nine-reader", "--dictionary-block-thirty-nine-output"):
     layer, kind, width = {
         "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
         "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
@@ -96,11 +96,12 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
         "--dictionary-block-thirty-eight-reader": (38, "qkvz", 6144),
         "--dictionary-block-thirty-eight-output": (38, "out", 2048),
         "--dictionary-block-thirty-nine-reader": (39, "qkv", 4608),
+        "--dictionary-block-thirty-nine-output": (39, "out", 2048),
     }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
     names = []
-    ranks = (0,) if (layer, kind) == (38, "out") else (0, 1)
+    ranks = (0,) if kind == "out" and layer in (38, 39) else (0, 1)
     for rank in ranks:
         prefix = f"block{layer}-{kind}-rank{rank}"
         manifest = (plan / f"{prefix}.manifest").read_bytes()
@@ -142,6 +143,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             27: '"block27-qkv-rank1.seal",',
             30: '"block30-qkvz-rank1.seal",',
             38: '"block38-qkvz-rank1.seal",',
+            39: '"block39-qkv-rank1.seal",',
         }.get(layer),
         "hc-down": '"block23-out-rank1.seal",',
     }[kind]
@@ -163,6 +165,42 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
                     xn, self.input_mix_weight_down_block_inject.weight,
                     down_and_injection, layer=26, kind="hc-down")
 """.rstrip())
+    elif (layer, kind) == (39, "out"):
+        path = "gate/radiance_grouped_observer.py"
+        edit(path, '(39, "qkv")):', '(39, "qkv"), (39, "out")):')
+        edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    "frontier39.residual", "frontier39.block", "frontier39.injection",
+    "qsa39.input", "qsa39.raw-qkv",
+""".rstrip())
+        edit(path, 'for layer in range(37)\n      for kind in ("residual", "block", "injection"))',
+             'for layer in range(39)\n      for kind in ("residual", "block", "injection"))')
+        edit(path, '_DICTIONARY_QSA39_STREAMED = {}',
+             '_DICTIONARY_QSA39_STREAMED = {}\n_DICTIONARY_QSA39_WRITERS = set()')
+        edit(path, '"writer-gdn34-out", "writer-gdn37", "writer-gdn36")\n    if writer:',
+             '"writer-gdn34-out", "writer-gdn37", "writer-gdn36", "writer-qsa39")\n    if writer:')
+        edit(path, '            writer_frames, writer_limit = _DICTIONARY_QSA35_WRITERS, 8',
+             '            writer_frames, writer_limit = _DICTIONARY_QSA35_WRITERS, 8\n'
+             '        if family == "writer-qsa39":\n'
+             '            writer_frames, writer_limit = _DICTIONARY_QSA39_WRITERS, 4')
+        anchor = '                    capture_dictionary_mlp6("qkv", hidden_states, self.qkv_proj.weight, qkv, family="qsa39")'
+        edit("target/qsa.py", anchor, anchor + """
+                    capture_dictionary_mlp6(
+                        "qkv", hidden_states, self.qkv_proj.weight, qkv, family="writer-qsa39")
+""".rstrip())
+        anchor = '                        capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="qsa39")'
+        edit("target/linear.py", anchor, anchor + """
+
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                            apply_dictionary_gdn5_qkvz,
+                            dictionary_mlp6_target_rank,
+                        )
+
+                        if dictionary_mlp6_target_rank() == 0:
+                            output_parallel = apply_dictionary_gdn5_qkvz(
+                                input_parallel, self.weight, output_parallel, layer=39, kind="out")
+""".rstrip())
+        anchor = '            if layer_idx < 37:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_dictionary_writer_frontier'
+        edit("target/qwen4-model.py", anchor, anchor.replace("layer_idx < 37", "layer_idx < 39"))
     elif layer == 39:
         edit("gate/radiance_grouped_observer.py", '(38, "out")):', '(38, "out"), (39, "qkv")):')
         anchor = '                    qkv = replay_prepared_qsa39(hidden_states, self.qkv_proj.weight, qkv)'
