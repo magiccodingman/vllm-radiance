@@ -3696,6 +3696,41 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--orthogonal-prefill-qsa3-apply":
         records.append(file)
     end = '"prefill-gdn2-rank-1.raw"}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
+elif sys.argv[3:] == ["--orthogonal-prefill-gdn456-trace"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if not layer.prefix.endswith(".layers.4.linear_attn") or not phase.startswith("frontier.layer3."):',
+         '    if (not layer.prefix.endswith((".layers.4.linear_attn", ".layers.5.linear_attn", ".layers.6.linear_attn"))\n'
+         '            or not phase.startswith(("frontier.layer4.", "frontier.layer5.", "frontier.layer6."))):')
+    for block in (4, 5, 6):
+        anchor = f'                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",'
+        edit("target/linear.py", anchor, f"""                from vllm.v1.worker.gpu.radiance_grouped_observer import retain_prefill_projection_weight
+
+                retain_prefill_projection_weight(self.weight, block={block})
+""" + anchor)
+elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-gdn-window-apply":
+    block, plan = int(sys.argv[4]), Path(sys.argv[5])
+    if block not in (4, 5, 6):
+        raise ValueError("only the authenticated Blocks 4–6 window is admitted")
+    prefix = f"prefill-gdn{block}"
+    manifest = (plan / f"{prefix}-reference.json").read_bytes()
+    if len(manifest) > 16384:
+        raise ValueError("oversized alternate GDN manifest")
+    cells = json.loads(manifest)
+    payloads = {f"{prefix}-reference.manifest": manifest,
+                f"{prefix}-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        raw = (plan / f"rank-{rank}.raw").read_bytes()
+        if len(raw) != 32 * 2048 * 2 or hashlib.sha256(raw).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("alternate GDN projection payload authentication failed")
+        payloads[f"{prefix}-rank-{rank}.raw"] = raw
+    for name, content in payloads.items():
+        file = new / "observer/panel-1" / name
+        with file.open("xb") as stream:
+            stream.write(content)
+        file.chmod(0o600)
+        records.append(file)
+    end = f'"prefill-{"qsa3" if block == 4 else f"gdn{block - 1}"}-rank-1.raw"}}:'
+    edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

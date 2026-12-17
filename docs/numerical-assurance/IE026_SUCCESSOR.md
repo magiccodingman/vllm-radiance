@@ -5189,3 +5189,13 @@ Warm median projection intervals were 159–196 µs across the
 same-weight and repacked cases. The tested path uses approximately
 12.77 MiB of declared workspace per GPU. It does not establish
 production cost or full-score parity on the independent prompt.
+
+The [three-layer GDN window](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-gdn456-trace.json)
+preserved all 32 prefix projection checks, the raw scores and the
+wire. Block 4 has identical normalized projection inputs and stock
+output differences of 19 and 18 BF16 words on ranks 0 and 1 in
+each mixed placement. An independent checkpoint calculation
+certified all 65,536 words per rank. Blocks 5 and 6 currently receive
+unequal normalized inputs, so their local projection outputs cannot
+yet be attributed independently. The next live run applies only the
+certified Block 4 reference while retaining the window captures.
