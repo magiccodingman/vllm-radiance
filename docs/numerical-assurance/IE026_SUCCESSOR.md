@@ -4694,3 +4694,15 @@ difference alone does not establish the cause of the Block 15 decoder
 mismatch. The next sealed run applies the local correction and captures
 the downstream attention and MLP boundaries to distinguish those
 mechanisms. Endpoint and lease checks passed before launch.
+
+The [Block 15 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-qsa15-apply.json)
+passed 128 guarded projection checks. With the local correction, QSA
+output, attention return, and MLP input and output are exact across all
+placements. The first unequal decoder block moves to 16. This proves
+causal closure for the measured Block 15 placement disparity with the
+canonical intervention, while the previously exact reduced projection
+hash alone did not identify its downstream cause. Block 16 has identical
+projection operands and unequal stock rank-local results, by 16 and 26
+words across the two ranks. The independent checkpoint oracle certified
+65,536 words per rank. The next replay applies Block 16 and checks
+Blocks 17 and 18. Original endpoint and lease checks passed before launch.

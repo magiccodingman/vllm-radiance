@@ -2811,7 +2811,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
                                            "--coalescing-prefill-combined-block10-apply",
                                            "--coalescing-prefill-combined-block12-apply",
                                            "--coalescing-prefill-combined-block13-apply",
-                                           "--coalescing-prefill-combined-block14-apply"):
+                                           "--coalescing-prefill-combined-block14-apply",
+                                           "--coalescing-prefill-combined-block16-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
@@ -2820,7 +2821,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
              "--coalescing-prefill-combined-block10-apply": 10,
              "--coalescing-prefill-combined-block12-apply": 12,
              "--coalescing-prefill-combined-block13-apply": 13,
-             "--coalescing-prefill-combined-block14-apply": 14}[sys.argv[3]]
+             "--coalescing-prefill-combined-block14-apply": 14,
+             "--coalescing-prefill-combined-block16-apply": 16}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2848,7 +2850,8 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
         end = {5: '"prefill-qsa3-rank-1.raw"}:', 6: '"prefill-gdn5-rank-1.raw"}:',
                8: '"prefill-qsa7-rank-1.raw"}:', 9: '"prefill-gdn8-rank-1.raw"}:',
                10: '"prefill-gdn9-rank-1.raw"}:', 12: '"prefill-qsa11-rank-1.raw"}:',
-               13: '"prefill-gdn12-rank-1.raw"}:', 14: '"prefill-gdn13-rank-1.raw"}:'}[block]
+               13: '"prefill-gdn12-rank-1.raw"}:', 14: '"prefill-gdn13-rank-1.raw"}:',
+               16: '"prefill-qsa15-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",
@@ -2892,14 +2895,15 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
 
                     observe_early_prefill_residual(f"frontier.layer{downstream}.{{stage}}", value=value)
 """)
-    if block == 12:
+    if block in (12, 16):
         path = "gate/radiance_grouped_observer.py"
-        edit(path, 'and not phase.startswith(("frontier.layer11.", "frontier.layer12."))',
-             'and not phase.startswith(("frontier.layer12.", "frontier.layer13.", "frontier.layer14."))')
-        edit(path, '".layers.10.linear_attn", ".layers.12.linear_attn")):',
-             '".layers.10.linear_attn", ".layers.12.linear_attn", ".layers.13.linear_attn", '
-             '".layers.14.linear_attn")):')
-        for downstream in (13, 14):
+        edit(path, f'and not phase.startswith(("frontier.layer{block - 1}.", "frontier.layer{block}."))',
+             f'and not phase.startswith(("frontier.layer{block}.", "frontier.layer{block + 1}.", '
+             f'"frontier.layer{block + 2}."))')
+        edit(path, f'".layers.{block}.linear_attn")):',
+             f'".layers.{block}.linear_attn", ".layers.{block + 1}.linear_attn", '
+             f'".layers.{block + 2}.linear_attn")):')
+        for downstream in (block + 1, block + 2):
             anchor = f'            observe_target_layer("gdn{downstream}.out_local", output_parallel)'
             edit("target/linear.py", anchor, anchor + f"""
             from vllm.forward_context import get_forward_context
