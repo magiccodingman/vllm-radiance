@@ -5227,3 +5227,18 @@ CPU verification of every admitted window projection. The window
 does not replace that verification or change any serving default.
 This tests whether the sequential capture/restart cycle can be avoided
 while preserving the same exact mathematical and wire contracts.
+
+The [five-block exact projection pilot](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-orthogonal-prefill-projection-window-pilot.json)
+preserved the 56 sealed prefix checks and passed 40 new live
+checks across two ranks, four placements and Blocks 7–11.
+For each rank and block, an independent CPU calculation certified
+all 65,536 BF16 output words from the retained normalized inputs
+and checkpoint weights. All four live outputs matched the
+independent reference. The first decoder mismatch moved to Block 12
+on both GPUs. Focal token and text still agree and returned logprobs
+still differ. The run verifies the diagnostic batching method, with
+the peer and observer-off controls intact. The next run extends only
+this frozen alternate prompt to the remaining decoder blocks.
+The capture budget is one 32-row BF16 input per block and rank, at most
+4.125 MiB per rank for the entire new window. Every operation still
+requires independent post-run certification before claiming parity.

@@ -45,7 +45,9 @@ def apply_window(root, layer, block, family, inputs, weight, output, metadata, p
     if not torch.equal(effective[32:].view(torch.int16), output[32:].view(torch.int16)):
         raise ValueError("prefill window projection changed a peer row")
     if step == 3:
-        # Five 32x2048 BF16 focal inputs are at most 640 KiB per rank.
+        # Keep one 32x2048 BF16 input per attested layer, at most 4.125 MiB per rank.
+        if len(settings["blocks"]) * 32 * 2048 * 2 > 33 * 32 * 2048 * 2:
+            raise ValueError("prefill input capture exceeds its fixed byte budget")
         path = root / f"prefill-window-input-block-{block}-rank-{rank}.pt"
         with open(path, "xb", opener=lambda p, flags: os.open(p, flags, 0o600)) as stream:
             torch.save(focal.detach().cpu().contiguous(), stream)
