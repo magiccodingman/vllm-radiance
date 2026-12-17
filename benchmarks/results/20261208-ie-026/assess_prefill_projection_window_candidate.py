@@ -358,6 +358,7 @@ def assess_final_head_apply(run, control, certificate):
         for step in STEPS:
             hidden, logits = frames[step]
             if (hidden.shape != (2048,) or logits.shape != (248320,)
+                    or hidden.dtype != torch.bfloat16 or logits.dtype != torch.bfloat16
                     or digest(hidden) != reference["hidden_sha256"]):
                 raise ValueError("head candidate changed the certified input")
             for shard in (0, 1):
@@ -377,7 +378,9 @@ def assess_final_head_apply(run, control, certificate):
     if any(now[case]["csharp-checked"] != old[case]["csharp-checked"] for case in now):
         raise ValueError("head candidate changed C# positional wire control")
     comparisons = read(obs.parent, "on.json")["comparisons"]
-    if not all(all(fields.values()) for placement in comparisons.values() for fields in placement.values()):
+    expected_fields = dict.fromkeys(("token_ids", "text", "finish_reason", "logprobs"), True)
+    expected_cases = dict.fromkeys(("csharp-checked", "python-arithmetic"), expected_fields)
+    if comparisons != dict.fromkeys(("paired_first", "paired_reversed"), expected_cases):
         raise ValueError("head candidate lost paired versus solo wire parity")
     return dict(run=run.name, control=control.name, frozen_projection_receipts_exact=328,
                 raw_all_steps_exact_to_reference=True, stock_observer_off_and_peer_wire_exact=True,
