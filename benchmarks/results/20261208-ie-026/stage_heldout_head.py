@@ -1300,6 +1300,32 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
                         projected_states_qkvz = apply_dictionary_writer_gdn5(
                             hidden_states, projected_states_qkvz, family="writer-gdn33")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-seven-writer-state"]:
+    for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
+        source = (new / path).read_text()
+        anchor = ', ".layers.32.linear_attn", ".layers.33.linear_attn")'
+        if source.count(anchor) != count:
+            raise ValueError(f"unexpected Block 37 lineage anchors in {path}")
+        edit(path, source, source.replace(anchor, anchor[:-1] + ', ".layers.37.linear_attn")'))
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    "frontier37.attention_input", "gdn37.qkv", "gdn37.z",
+""".rstrip())
+    edit(path, '_DICTIONARY_GDN37_STREAMED = {}',
+         '_DICTIONARY_GDN37_STREAMED = {}\n_DICTIONARY_GDN37_WRITERS = set()')
+    edit(path, '"writer-gdn34-out")\n    if writer:',
+         '"writer-gdn34-out", "writer-gdn37")\n    if writer:')
+    edit(path, '"writer-gdn34-out", "gdn37"):\n        shapes',
+         '"writer-gdn34-out", "gdn37", "writer-gdn37"):\n        shapes')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN34_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN34_WRITERS, 4\n'
+         '        if family == "writer-gdn37":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN37_WRITERS, 4')
+    anchor = '                            "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="gdn37")'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                        capture_dictionary_mlp6(
+                            "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, family="writer-gdn37")
+""".rstrip())
 elif sys.argv[3:] == ["--dictionary-block-thirty-seven-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, '"frontier35.", "qsa35."))):',

@@ -3700,3 +3700,12 @@ the smaller default limit. The rerun uses the existing 64 KiB GDN
 descriptor limit with the same row and placement guards.
 
 [Block 37 reader reference receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-reader-reference.json)
+
+Block 37's guarded reader-only replay produced exact QKV and Z across
+both ranks and mixed placements. Convolution still differed at
+positions 46–48 and recurrent state, normalized output, reduced
+attention and block exit differed at 46–49. The same-geometry repeat
+matched. The next capture inspects incoming native state and writer
+operands against the same sealed reader references.
+
+[Block 37 reader causal receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-block37-reader-causal.json)
