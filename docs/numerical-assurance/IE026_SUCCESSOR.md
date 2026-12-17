@@ -3583,3 +3583,13 @@ sealed in `block31-writer-output-plan.N11DWSYh` and
 retains full packet, input, stock output and peer checks. If
 the upstream output intervention changes a sealed downstream
 operand, the harness rejects the stale plan for recertification.
+
+The combined writer replay (`ie026-a12-block32-writer-causal.t5BfFyvB`)
+authenticates the Block 31 writer output and Block 32 packed writer
+applications, including the native packed convolution operands.
+Both ranks match at Block 32's incoming history, recurrent state,
+QKV, convolution, normalized output, reduced attention and exit.
+The same-input local projection differences at 46 and 48 do not
+survive TP reduction, so those stock local outputs are preserved.
+The first unequal exit remains Block 33 and raw logits still differ.
+Accepted wire and observer-off output remain exact.
