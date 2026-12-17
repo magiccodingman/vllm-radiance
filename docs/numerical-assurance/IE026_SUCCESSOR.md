@@ -3084,3 +3084,16 @@ state to the accepted writer and authenticates the captured stock
 writer output as the actual convolution operand. Correcting the
 independent discrepancies and tracing the input at writer position
 44 remain open. Endpoint, stream, and independent lease checks passed.
+
+The Block 21 causal run (`ie026-a12-block21-causal.9YpS6FPM`)
+applied the rank-1 writer position-45 reference and both reader
+references with authenticated peer fidelity. The native convolution
+consumed the certified writer row, and effective reader QKVZ
+matches solo on both ranks across all placements. Both mixed
+arms still consume different native convolution windows and
+recurrent state on both ranks. The convolution output differs
+at reader positions 46–47 and recurrent output at 46–49.
+The Block 21 exit and raw-logit comparisons remain unequal.
+The remaining writer position-44 input is the upstream
+discriminator. The accepted wire, observer-off controls, prior
+reader exits, endpoint, stream, and independent lease check passed.
