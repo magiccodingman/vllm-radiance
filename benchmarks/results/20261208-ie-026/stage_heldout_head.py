@@ -7428,7 +7428,8 @@ elif sys.argv[3:] == ["--dictionary-ple-guard-evidence"]:
             with path.open("x") as stream:
                 json.dump(receipt, stream)
         raise ValueError("held-out event packet geometry differs from stock admission")""")
-elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-apply":
+elif len(sys.argv) == 5 and sys.argv[3] in ("--dictionary-ple-apply", "--coalescing-ple-apply"):
+    coalescing = sys.argv[3] == "--coalescing-ple-apply"
     plan = Path(sys.argv[4])
     directory = new / "observer/panel-1"
     manifest = (plan / "ple1-reference.json").read_bytes()
@@ -7448,8 +7449,9 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-apply":
         file.write_bytes(payload)
         file.chmod(0o600)
         records.append(file)
-    edit("gate/run_resident_panels.py", '"hc0-rank-1.raw"}:',
-         '"hc0-rank-1.raw", "ple1-reference.manifest", "ple1-reference.seal", "ple1-rank-0.raw", "ple1-rank-1.raw"}:')
+    allowlist_end = '"gdn0-exact-rank-1.seal"' if coalescing else '"hc0-rank-1.raw"'
+    edit("gate/run_resident_panels.py", allowlist_end + '}:',
+         allowlist_end + ', "ple1-reference.manifest", "ple1-reference.seal", "ple1-rank-0.raw", "ple1-rank-1.raw"}:')
     anchor = "def observe_target_verifier("
     edit("gate/radiance_grouped_observer.py", anchor, """def apply_dictionary_ple(inputs, weight, output):
     directory = _observer_directory()
@@ -7496,6 +7498,13 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-ple-apply":
 
 
 """ + anchor)
+    if coalescing:
+        edit("gate/radiance_grouped_observer.py",
+             'witness = dict(positions=[46, 47, 48, 49], input_hmac=_token_hmac(key, ids),',
+             'witness = dict(positions=[32, 33, 34, 35], input_hmac=_token_hmac(key, ids),')
+        edit("gate/radiance_grouped_observer.py",
+             'receipt = dict(rank=rank, step=step, slot=slot, rows=rows, positions=[46, 47, 48, 49],',
+             'receipt = dict(rank=rank, step=step, slot=slot, rows=rows, positions=[32, 33, 34, 35],')
     anchor = "            capture_dictionary_ple(embeddings, self.kv_proj.weight, kv)"
     edit("target/ple_layer.py", anchor, anchor + """
             from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_ple

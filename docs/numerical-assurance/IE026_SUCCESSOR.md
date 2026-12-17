@@ -4079,3 +4079,14 @@ solo. This establishes placement-dependent arithmetic on identical
 operands and qualifies the reference values for a causal substitution
 on this witness. The run reproduced the prior Block 1 trace, restored
 the original streaming endpoint, and released the lease.
+
+The [causal packed PLE check](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-ple-causal.json)
+verified every effective K/V row against the CPU reference and retained
+the original stock operands and outputs as controls. The consumed PLE
+key, value, gate, convolution input, and PLE return now match in both
+mixed placements. The first subsequent unequal measured tensor is the
+Block 1 attention input. The Block 1 exit and raw target logits remain
+unequal, while the accepted wire and speculative counts still match.
+The repeated solo remains exact. This directs the next trace between the
+PLE return and the GDN input. The original endpoint passed streaming
+smoke and the research lease was released.

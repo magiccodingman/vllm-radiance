@@ -8,9 +8,8 @@ from pathlib import Path
 import torch
 
 from assess_heldout_dictionary_block1 import trace_block_one
-from assess_heldout_dictionary_gdn import PLACEMENTS
-from assess_heldout_dictionary_gdn_candidate import fingerprint
-from assess_heldout_dictionary_hc_candidate import assess as assess_hc
+from assess_heldout_dictionary_gdn import COALESCING_PLACEMENTS, PLACEMENTS
+from assess_heldout_dictionary_gdn_candidate import assess as assess_gdn, fingerprint
 from assess_heldout_qsa7 import capture
 from assess_successor_stock_holdout import read
 from replay_qsa3_qkv import digest
@@ -44,10 +43,18 @@ def assessed_placements(observer):
                           for live, control in zip(actual, PLACEMENTS, strict=True)]
 
 
-def assess(root, stock, gdn, hc, ple, frontier):
+def assess(root, stock, gdn, hc, ple, frontier, *, coalescing=False):
     observer = root / "panel-1/observer"
-    placements, receipt = assessed_placements(observer)
-    report = trace_block_one(root, assess_hc(root, stock, gdn, hc, placements=placements), placements=placements)
+    first_position = 32 if coalescing else 46
+    if coalescing:
+        placements, receipt = COALESCING_PLACEMENTS, None
+        prior_report = assess_gdn(root, stock, gdn, placements=placements, coalescing=True)
+    else:
+        from assess_heldout_dictionary_hc_candidate import assess as assess_hc
+
+        placements, receipt = assessed_placements(observer)
+        prior_report = assess_hc(root, stock, gdn, hc, placements=placements)
+    report = trace_block_one(root, prior_report, placements=placements, first_position=first_position)
     if receipt is not None:
         report["sealed_placements"] = receipt
     baseline = read(ple)["ranks"]
@@ -70,7 +77,7 @@ def assess(root, stock, gdn, hc, ple, frontier):
             if digest(operands["input"]) != reference["input_sha256"] or digest(operands["stock"]) != stock_case["stock_sha256"]:
                 raise ValueError("PLE candidate changed a stock operand or result")
             receipt = read(observer / f"dictionary-ple-causal-rank-{rank}-step-{step:03}.json")
-            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, positions=[46, 47, 48, 49],
+            if receipt != dict(rank=rank, step=step, slot=slot, rows=rows, positions=list(range(first_position, first_position + 4)),
                                exact_sha256=reference["exact_sha256"], peers_exact=True,
                                effective_sha256=reference["exact_sha256"]):
                 raise ValueError("PLE causal output differs from the independent certificate")
@@ -127,8 +134,13 @@ if __name__ == "__main__":
     for name in ("root", "stock", "gdn", "hc", "ple", "frontier"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--partial-failure", type=Path)
+    parser.add_argument("--coalescing", action="store_true",
+                        help="Use the coalescing witness; pass - for hc")
     args = parser.parse_args()
+    if args.coalescing and (args.hc != Path("-") or args.partial_failure):
+        parser.error("coalescing requires the two-rank GDN control and a complete run")
     torch.set_num_threads(1)
     result = (assess_partial(args.root, args.stock, args.ple, args.partial_failure)
-              if args.partial_failure else assess(args.root, args.stock, args.gdn, args.hc, args.ple, args.frontier))
+              if args.partial_failure else assess(args.root, args.stock, args.gdn, args.hc, args.ple, args.frontier,
+                                                  coalescing=args.coalescing))
     print(json.dumps(result, indent=2))
