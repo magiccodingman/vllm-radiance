@@ -643,6 +643,54 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-twenty-nine-write
                 projected_states_qkvz = apply_dictionary_writer_gdn5(
                     hidden_states, projected_states_qkvz, family="writer-gdn29")
 """ + marker)
+elif sys.argv[3:] == ["--dictionary-block-thirty-operands"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '_DICTIONARY_GDN29_STREAMED = {}',
+         '_DICTIONARY_GDN29_STREAMED = {}\n_DICTIONARY_GDN30_STREAMED = {}\n_DICTIONARY_GDN30_WRITERS = set()')
+    edit(path, '"writer-gdn26", "writer-qsa27", "writer-gdn28", "writer-qsa27-out", "writer-gdn29")\n    if writer:',
+         '"writer-gdn26", "writer-qsa27", "writer-gdn28", "writer-qsa27-out", "writer-gdn29", "writer-gdn30")\n    if writer:')
+    edit(path, '"gdn29", "writer-gdn29"):\n        shapes',
+         '"gdn29", "writer-gdn29", "gdn30", "writer-gdn30"):\n        shapes')
+    edit(path, '        registry, limit = _DICTIONARY_GDN29_STREAMED, 8',
+         '        registry, limit = _DICTIONARY_GDN29_STREAMED, 8\n'
+         '    if family == "gdn30":\n        registry, limit = _DICTIONARY_GDN30_STREAMED, 8')
+    edit(path, '"gdn28", "gdn29") else 56 * 1024',
+         '"gdn28", "gdn29", "gdn30") else 56 * 1024')
+    edit(path, '            writer_frames, writer_limit = _DICTIONARY_GDN29_WRITERS, 4',
+         '            writer_frames, writer_limit = _DICTIONARY_GDN29_WRITERS, 4\n'
+         '        if family == "writer-gdn30":\n'
+         '            writer_frames, writer_limit = _DICTIONARY_GDN30_WRITERS, 4')
+    for path, count in (("gate/radiance_grouped_observer.py", 1), ("target/qwen_gdn_linear_attn.py", 4)):
+        source = (new / path).read_text()
+        anchor = ', ".layers.28.linear_attn", ".layers.29.linear_attn")'
+        if source.count(anchor) != count:
+            raise ValueError(f"unexpected Block 28 lineage anchors in {path}")
+        edit(path, source, source.replace(anchor, anchor[:-1] + ', ".layers.30.linear_attn")'))
+
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '"layer29.", "gdn29."))):', '"layer29.", "gdn29.", "layer30.", "gdn30."))):')
+    edit(path, '    return _RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file()',
+         """    return bool(directory and (
+        (_RESIDENT_EXIT30 and (Path(directory) / "target-resident-layer30-boundary").is_file())
+        or ((Path(directory) / "target-heldout-event").is_file()
+            and _heldout_event_slot(Path(directory), _ACTIVE_PACKET) is not None)
+    ))""")
+    anchor = '                capture_gdn_operands(30, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                for family in ("gdn30", "writer-gdn30"):
+                    capture_dictionary_mlp6(
+                        "qkvz", hidden_states, self.in_proj_qkvz.weight,
+                        projected_states_qkvz, family=family)
+""".rstrip())
+    anchor = '            observe_target_layer("gdn30.out_local", output_parallel)'
+    edit("target/linear.py", anchor, anchor + """
+            if self.bias is None:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="gdn30")
+""".rstrip())
 elif sys.argv[3:] == ["--dictionary-block-two-frontier"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'site.startswith(("successor.layer0.", "gdn0.", "ple1.", "layer1.", "gdn1.", "hc1.", "attn_hc1.", "mlp1."))',

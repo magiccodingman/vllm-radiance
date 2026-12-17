@@ -3460,3 +3460,14 @@ differs on rank 1. Both reader and writer references were sealed
 against the checkpoint in `block29-reader-plan.JWVgsDCC` and
 `block29-writer-plan.8nF8Om9P`. The combined replay will establish
 the aligned input boundary for any remaining output correction.
+
+The combined Block 29 replay (`ie026-a12-block29-gdn-causal.3bh01mvW`)
+authenticated both reader and writer applications, including the
+consumed packed convolution rows. Both ranks match solo on incoming
+history, recurrent state, packed QKV, convolution, recurrent
+and normalized outputs, reduced attention, and the block exit.
+Both local output projections still show one BF16-word difference
+at position 47 under identical inputs, while the observed TP
+reduction is exact. The first unequal exit is now Block 30 on
+both mixed placements, and full raw logits still differ.
+Accepted wire and observer-off output remain exact.
