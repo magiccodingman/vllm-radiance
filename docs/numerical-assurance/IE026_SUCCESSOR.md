@@ -4504,3 +4504,13 @@ script still held the lease at the last check. This run supplies no
 candidate numerical result. Preserve the staged certificate and
 require verified device and endpoint recovery before another hardware
 run.
+
+Read-only recovery checks found AMD KFD workers in uninterruptible
+sleep in `kfd_process_wait_gpu_reset_complete` for more than 123 seconds.
+A vLLM worker was also blocked in SVM migration. SSH stayed reachable,
+but the original endpoint health request continued to reset. The boot
+ID was `83bd41c1-a194-489f-b8c4-ec031033b8fc`. The staged manifest
+`1b1e04ea2ed239c43099541f73e39e1a85d68864702bb3778be0c7ac221bb7b3`
+and resident preflight still verified. The observer activation marker
+was absent and there were zero QSA causal receipts, confirming that
+the candidate arithmetic was never enabled during the failed smoke.
