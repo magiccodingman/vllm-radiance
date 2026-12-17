@@ -4451,3 +4451,13 @@ lease were checked before staging a single return probe per block. This
 reduces new retained tensors from 12 to four per placement and keeps
 the unchanged 32 MiB limit. The two rejected runs contribute capture
 budget evidence and no numerical verdict.
+
+The [single-return replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-early-residual-returns.json)
+completed under the original capture limit. Residual returns matched
+through Block 2. Block 3 first differed in both mixed placements on
+both ranks, with the repeated solo control exact. The decoder census
+and the 32 frozen projection receipts reproduced. This brackets the
+first measured residual divergence to the QSA block without establishing
+which operation causes it. The next staged trace compares its attention
+and MLP HyperConnection boundaries. Endpoint health, stream completion,
+and lease release were verified.
