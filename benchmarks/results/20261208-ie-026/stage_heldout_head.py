@@ -1272,6 +1272,9 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--dictionary-block-thirty-three-writ
 """ + marker)
 elif sys.argv[3:] == ["--dictionary-block-thirty-five-operands"]:
     path = "gate/radiance_grouped_observer.py"
+    edit(path, "_WRITER_FRONTIER_SITES = {", """_WRITER_FRONTIER_SITES = {
+    "qsa35.input", "qsa35.raw-qkv", "qsa35.projection-input", "qsa35.out_local",
+""".rstrip())
     edit(path, '"layer33.", "gdn33."))):',
          '"layer33.", "gdn33.", "layer35.", "frontier35.", "qsa35."))):')
     edit(path, '_DICTIONARY_QSA27_STREAMED = {}',
