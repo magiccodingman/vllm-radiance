@@ -520,7 +520,8 @@ def grade_block7_boundaries(observer, placements, ranks):
 
 
 def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=None, factorial=False,
-                     applied=False, *, projection_plan=None, projection_applied=False):
+                     applied=False, *, projection_plan=None, projection_applied=False,
+                     output_plan=None, output_projection_applied=False):
     from assess_heldout_dictionary_block3_cache import attention, read_cache
     from assess_verifier_successor_qsa3_reference import out_weight
     from assess_heldout_qsa7 import capture
@@ -536,8 +537,9 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
         solo_capture, solo_cache, exact = None, None, None
         arms, projection_arms = [], []
         writer_log = read(observer / f"dictionary-qsa7-writers-rank-{rank}.json") if factorial else None
-        solo_writer_input, solo_out = None, None
-        output_weight = out_weight(checkpoint, rank, layer=7) if applied else None
+        solo_writer_input, solo_out, output_reference = None, None, None
+        output_arms = []
+        output_weight = out_weight(checkpoint, rank, layer=7) if applied or projection_applied else None
         for layout, old, case in zip(placements, old_placements, cases, strict=True):
             step, slot, _ = layout
             logits = read(observer / f"target-verifier-rank-{rank}-step-{step:03}.json")
@@ -665,10 +667,24 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                     raise ValueError("QSA7 combined application reached the solo control")
                 if fingerprint(observer, rank, step, slot, "qsa7.attention-result") != solo_attention:
                     raise ValueError("QSA7 effective attention did not match the authenticated solo rows")
+            if applied or projection_applied:
                 _, out = capture(observer, rank, *layout, sha(output_weight), family="qsa7", kind="out")
                 if solo_out is None:
                     solo_out = out
                 canonical, _ = certify_tiled_fp64_bf16_projection(out["input"], output_weight)
+                if output_plan is not None:
+                    if output_reference is None:
+                        output_reference = canonical
+                    if sha(out["input"]) != sha(solo_out["input"]) or sha(canonical) != sha(output_reference):
+                        raise ValueError("QSA7 output certificate requires identical attention inputs")
+                    output_arms.append(dict(slot=slot, rows=layout[2], stock_sha256=sha(out["stock"])))
+                if output_projection_applied:
+                    path = observer / f"dictionary-gdn7-out-apply-rank-{rank}-step-{step:03}.json"
+                    if read(path) != dict(rank=rank, step=step, slot=slot, rows=layout[2], peers_exact=True,
+                                          canonical_sha256=sha(canonical), stock_sha256=sha(out["stock"])):
+                        raise ValueError("QSA7 output projection did not apply its certificate")
+                    if fingerprint(observer, rank, step, slot, "qsa7.out_effective") != [sha(row) for row in canonical]:
+                        raise ValueError("QSA7 output correction did not reach tensor-parallel reduction")
                 case["block7_qsa"]["output_projection"] = dict(
                     input_sha256=sha(out["input"]), weight_sha256=sha(output_weight),
                     stock_sha256=sha(out["stock"]), canonical_sha256=sha(canonical),
@@ -676,6 +692,16 @@ def grade_block7_qsa(observer, placements, checkpoint, ranks, control, plan_dir=
                     stock_words_changed=(out["stock"].view(torch.int16) != solo_out["stock"].view(torch.int16)).sum(1).tolist(),
                     stock_words_from_canonical=(out["stock"].view(torch.int16) != canonical.view(torch.int16)).sum(1).tolist(),
                 )
+
+        if output_plan is not None:
+            manifest = dict(rank=rank, positions=[46, 47, 48, 49], canonical_sha256=sha(output_reference),
+                            input_sha256=sha(solo_out["input"]), weight_sha256=sha(output_weight),
+                            arms=output_arms)
+            for suffix, payload in (("manifest", json.dumps(manifest, sort_keys=True).encode()),
+                                    ("raw", output_reference.contiguous().view(torch.uint8).numpy().tobytes())):
+                path = output_plan / f"block7-out-rank{rank}.{suffix}"
+                with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+                    stream.write(payload)
 
         if projection_plan is not None:
             manifest = dict(rank=rank, positions=[46, 47, 48, 49], canonical_sha256=sha(exact[:, :4096]),

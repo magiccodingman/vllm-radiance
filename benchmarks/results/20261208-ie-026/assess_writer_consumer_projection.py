@@ -13,7 +13,7 @@ from assess_heldout_dictionary_ple_candidate import assessed_placements
 from assess_writer_gdn5_apply import grade
 
 
-def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False, layer6_plan=None, layer6_state_control=None, layer6_writer_control=None, layer6_output_control=None, block6_mlp_control=None, qsa7_query_control=None):
+def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False, layer6_plan=None, layer6_state_control=None, layer6_writer_control=None, layer6_output_control=None, block6_mlp_control=None, qsa7_query_control=None, qsa7_output=False):
     torch.set_num_threads(2)
     observer = root / "panel-1/observer"
     placements, receipt = assessed_placements(observer)
@@ -36,7 +36,25 @@ def assess(root, state_control, writer_control, checkpoint, *, qsa7_writer=False
         grade_block6_mlp(observer, placements, checkpoint, ranks, block6_mlp_control, None, True)
     if qsa7_query_control is not None:
         grade_block7_boundaries(observer, placements, ranks)
-        grade_block7_qsa(observer, placements, checkpoint, ranks, qsa7_query_control, projection_applied=True)
+        grade_block7_qsa(observer, placements, checkpoint, ranks, qsa7_query_control, projection_applied=True,
+                         output_projection_applied=qsa7_output)
+    if qsa7_output:
+        from assess_heldout_dictionary_gdn_candidate import fingerprint
+
+        sites = ("layer8.input", "layer8.carried_block", "layer8.carried_injection", "layer8.attention_input",
+                 "gdn8.qkv", "gdn8.conv", "gdn8.recurrent", "gdn8.normalized", "gdn8.out_reduced",
+                 *(f"mlp_hc8.{kind}" for kind in ("residual_in", "block_in", "injection_in", "residual_out",
+                                                   "norm", "down_packed", "silu", "up")),
+                 "layer8.mlp_input", "layer8.mlp_result", "exit.08.block")
+        solo_step, solo_slot, _ = placements[0]
+        for rank, cases in ranks.items():
+            baseline = {site: fingerprint(observer, rank, solo_step, solo_slot, site) for site in sites}
+            for (step, slot, _), case in zip(placements, cases, strict=True):
+                case["block8_hc_frontier"] = {
+                    site: [46 + i for i, (a, b) in enumerate(zip(
+                        hashes, fingerprint(observer, rank, step, slot, site), strict=True)) if a != b]
+                    for site, hashes in baseline.items()
+                }
     report["sealed_placements"] = receipt
     return report
 
@@ -130,10 +148,11 @@ if __name__ == "__main__":
     parser.add_argument("--layer6-output-control", type=Path)
     parser.add_argument("--block6-mlp-control", type=Path)
     parser.add_argument("--qsa7-query-control", type=Path)
+    parser.add_argument("--qsa7-output", action="store_true")
     args = parser.parse_args()
     print(json.dumps(assess(args.root, args.state_control, args.writer_control,
                             args.checkpoint, qsa7_writer=args.qsa7_writer, layer6_plan=args.layer6_plan,
                             layer6_state_control=args.layer6_state_control,
                             layer6_writer_control=args.layer6_writer_control,
                             layer6_output_control=args.layer6_output_control,
-                            block6_mlp_control=args.block6_mlp_control, qsa7_query_control=args.qsa7_query_control), indent=2))
+                            block6_mlp_control=args.block6_mlp_control, qsa7_query_control=args.qsa7_query_control, qsa7_output=args.qsa7_output), indent=2))

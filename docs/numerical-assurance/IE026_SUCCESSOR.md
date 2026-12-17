@@ -2330,3 +2330,18 @@ result on both ranks. The next native bracket uses only the
 sealed query projection, preserving packed stock K and V.
 Full mixed raw logits remain unequal. Accepted output,
 observer-off, restored streaming and lease controls passed.
+
+The [native QSA7 query application](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-query-applied.json)
+restores every focal attention result in both mixed placements
+with stock packed K/V preserved. Block 7 exits match, moving
+the first unequal exit to Block 8. The QSA7 output projection
+still has a local geometry-dependent discrepancy and a
+reduced difference at position 49. Its identical attention
+operands permit an independent output certificate. Block 8
+also has a position-49 MLP-input difference despite an exact
+reduced GDN attention result. The next bracket tests the
+certified QSA7 output and records the Block 8 HyperConnection
+inputs and intermediates to separate those effects.
+Accepted wire, observer-off, endpoint restoration, streaming
+and lease controls passed. Strict mixed raw logits remain
+unequal.
