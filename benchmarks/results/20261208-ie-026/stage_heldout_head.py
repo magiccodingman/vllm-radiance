@@ -3549,6 +3549,19 @@ elif sys.argv[3:] == ["--independent-stock-prefill-block0"]:
 
                 retain_prefill_projection_weight(self.weight, block=0)
 """ + anchor)
+elif sys.argv[3:] == ["--independent-prefill-block1-trace"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, '    if not layer.prefix.endswith(".layers.0.linear_attn") or not phase.startswith(\n'
+               '        ("layer0.", "frontier.layer0.")\n'
+               '    ):\n        return',
+         '    if not layer.prefix.endswith(".layers.1.linear_attn") or not (phase in ("projection", "kernel")\n'
+         '            or phase.startswith("frontier.layer1.")):\n        return')
+    path = "target/linear.py"
+    anchor = '                observe_prefill_decoder_boundary(layer, "frontier.layer1.out_projection",'
+    edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import retain_prefill_projection_weight
+
+                retain_prefill_projection_weight(self.weight, block=1)
+""" + anchor)
 elif sys.argv[3:] == ["--coalescing-prefill-qsa3-out-capture"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, 'phase == "frontier.layer5.out_projection" and end - begin == 32',

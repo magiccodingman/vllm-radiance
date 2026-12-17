@@ -5043,3 +5043,11 @@ differing operation as the original prompt. The independent checkpoint
 reference certified all 65,536 output words per rank. Endpoint health,
 streaming and lease release were verified before launching the guarded
 live Block 0 replay with the new prompt's reference.
+
+The [independent Block 0 live replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-independent-prefill-block0-apply.json)
+matched the checkpoint certificate in all eight rank/placement checks,
+with inputs, stock projection and peer rows preserved. The first
+mixed-versus-solo decoder difference moved to Block 1 on both ranks.
+The focal token and text still match, while returned logprobs differ.
+The original endpoint passed health and streaming, and the lease was
+released before launching the targeted Block 1 operand capture.
