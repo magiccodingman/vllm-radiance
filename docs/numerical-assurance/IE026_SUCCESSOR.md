@@ -2798,3 +2798,16 @@ The first unequal reader block exit advanced to Block 17 in
 both mixed placements. Raw logits still differ and accepted
 wire remains frozen. The experimental endpoint and stream passed
 restoration and the lease was independently reacquired and released.
+
+The Block 17 reader capture (`ie026-a12-block17-frontier.uTcMu3Wo`)
+preserved the preceding run's frozen raw logits, accepted wire,
+observer-off output, and Block 16 and 17 exits. Both ranks match
+through the attention HyperConnection and at the packed GDN
+projection input. The stocked QKVZ projection is the first
+observed difference. Against solo, rank 0 differs by 1, 1, 2,
+and 1 BF16 words at positions 46–49 and rank 1 differs by
+1, 1, and 2 at positions 47–49 in both mixed arms. Repeat solo
+matches. Exact checkpoint-backed reader references are sealed
+for both ranks. Their downstream causal replay remains open.
+The experimental endpoint and stream passed restoration and the
+lease was independently reacquired and released.

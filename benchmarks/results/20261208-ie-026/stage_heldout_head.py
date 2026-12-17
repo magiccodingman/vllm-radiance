@@ -672,6 +672,31 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
         if len(sys.argv) == 8:
             path = "gate/radiance_grouped_observer.py"
             edit(path, '(16, "qkvz")):', '(16, "qkvz"), (15, "out")):')
+            edit(path, '"attn_hc16.", "mlp_hc15."))):',
+                 '"attn_hc16.", "mlp_hc15.", "layer17.", "gdn17.", "attn_hc17.", "mlp_hc17."))):')
+            edit(path, '_DICTIONARY_QSA15_READER_STREAMED = {}',
+                 '_DICTIONARY_QSA15_READER_STREAMED = {}\n_DICTIONARY_GDN17_STREAMED = {}')
+            anchor = '        registry, limit = _DICTIONARY_GDN16_STREAMED, 8'
+            edit(path, anchor, anchor + '\n    if family == "gdn17":\n'
+                 '        registry, limit = _DICTIONARY_GDN17_STREAMED, 8')
+            edit(path, '"writer-gdn14-out", "gdn16", "writer-gdn16", "writer-gdn16-out"):\n        shapes',
+                 '"writer-gdn14-out", "gdn16", "writer-gdn16", "writer-gdn16-out", "gdn17"):\n        shapes')
+            edit(path, '"gdn14", "gdn16") else 56 * 1024', '"gdn14", "gdn16", "gdn17") else 56 * 1024')
+            path = "target/hyperconnection.py"
+            edit(path, 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16) for branch in',
+                 'for layer in (2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17) for branch in')
+            path = "target/qwen_gdn_linear_attn.py"
+            anchor = '                projected_states_qkvz = replay_gdn_qkvz_reference(17, hidden_states, projected_states_qkvz)'
+            edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import (
+                    capture_dictionary_mlp6, observe_target_layer,
+                )
+
+                observe_target_layer("gdn17.qkvz_input", hidden_states)
+                observe_target_layer("gdn17.qkvz_raw", projected_states_qkvz)
+                capture_dictionary_mlp6("qkvz", hidden_states, self.in_proj_qkvz.weight,
+                                        projected_states_qkvz, family="gdn17")
+""" + anchor)
+            path = "gate/radiance_grouped_observer.py"
             anchor = '    stock_hash = digest(stock[start:stop])'
             edit(path, anchor, anchor + """
     if layer == 15 and kind == "out" and cell.get("changed_positions") != [49]:
