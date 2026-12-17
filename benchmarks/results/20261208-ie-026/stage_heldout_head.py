@@ -2044,6 +2044,83 @@ elif sys.argv[3:] in (["--dictionary-block-two-frontier"], ["--coalescing-block-
             updated = updated.replace(anchor, anchor + '\n            if block2_site:\n'
                                       '                observe_target_layer(block2_site + "down_packed", down_and_injection)', 1)
     edit(path, combine, updated)
+elif len(sys.argv) == 5 and sys.argv[3] == "--coalescing-block-two-qkvz-apply":
+    plan = Path(sys.argv[4])
+    directory = new / "observer/panel-1"
+    manifest = (plan / "gdn2-reference.json").read_bytes()
+    if len(manifest) > 8192:
+        raise ValueError("oversized Block 2 projection manifest")
+    cells = json.loads(manifest)
+    payloads = {"gdn2-reference.manifest": manifest,
+                "gdn2-reference.seal": hashlib.sha256(manifest).hexdigest().encode()}
+    for rank in (0, 1):
+        name = f"gdn2-reference-rank-{rank}.raw"
+        payload = (plan / name).read_bytes()
+        if len(payload) != 4 * 6144 * 2 or hashlib.sha256(payload).hexdigest() != cells[str(rank)]["exact_sha256"]:
+            raise ValueError("Block 2 reference failed authentication")
+        payloads[name] = payload
+    for name, payload in payloads.items():
+        file = directory / name
+        file.write_bytes(payload)
+        file.chmod(0o600)
+        records.append(file)
+    anchor = '"prefill-gdn0-rank-1.raw"}:'
+    edit("gate/run_resident_panels.py", anchor,
+         '"prefill-gdn0-rank-1.raw", ' + ", ".join(json.dumps(name) for name in payloads) + '}:')
+    anchor = "def observe_target_verifier("
+    edit("gate/radiance_grouped_observer.py", anchor, """def apply_coalescing_gdn2_qkvz(inputs, weight, output):
+    directory = _observer_directory()
+    packet = _ACTIVE_PACKET
+    if not directory:
+        return output
+    root = Path(directory)
+    slot = _heldout_event_slot(root, packet)
+    if slot is None or not (root / "packet-enabled").is_file():
+        return output
+    import torch
+    from successor_gdn_staged_holdout import digest
+
+    rank, step, rows = (packet[k] for k in ("rank", "step", "real_rows"))
+    start, stop = packet["query_starts"][slot:slot + 2]
+    manifest = (root / "gdn2-reference.manifest").read_bytes()
+    if len(manifest) > 8192 or hashlib.sha256(manifest).hexdigest() != (root / "gdn2-reference.seal").read_text():
+        raise ValueError("Block 2 causal manifest failed authentication")
+    cell = json.loads(manifest)[str(rank)]
+    ids = _PACKET_ARENA[step, 0, start:stop].tolist()
+    key = bytes.fromhex(os.environ["RADIANCE_GROUPED_OBSERVER_HMAC"])
+    witness = dict(positions=[32, 33, 34, 35], input_hmac=_token_hmac(key, ids),
+                   proposal_hmac=packet["proposal_hmac"][slot], seed_hmac=_token_hmac(key, ids[:1]))
+    if (witness != cell["witness"] or stop - start != 4 or inputs.shape != (rows, 2048)
+            or weight.shape != (6144, 2048) or output.shape != (rows, 6144)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))
+            or digest(inputs[start:stop]) != cell["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[start:stop]) != cell["stock_by_step"][str(step)]):
+        raise ValueError("Block 2 causal operand, stock result, or witness changed")
+    raw = (root / f"gdn2-reference-rank-{rank}.raw").read_bytes()
+    if len(raw) != 4 * 6144 * 2 or hashlib.sha256(raw).hexdigest() != cell["exact_sha256"]:
+        raise ValueError("Block 2 exact packed rows failed authentication")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(4, 6144)
+    effective = output.clone()
+    effective[start:stop].copy_(exact.to(output.device))
+    if not torch.equal(effective[:start], output[:start]) or not torch.equal(effective[stop:], output[stop:]):
+        raise ValueError("Block 2 projection intervention changed a peer")
+    with (root / f"coalescing-gdn2-causal-rank-{rank}-step-{step:03}.json").open("x") as stream:
+        json.dump(dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                       effective_sha256=digest(effective[start:stop])), stream)
+    return effective
+
+
+""" + anchor)
+    for inputs, output, indent in (
+        ("hidden_states", "projected_states_qkvz", " " * 16),
+        ("qkvz_in", "mixed_qkvz", " " * 12),
+    ):
+        anchor = f"{indent}capture_coalescing_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})"
+        edit("target/qwen_gdn_linear_attn.py", anchor, anchor + f"""
+{indent}from vllm.v1.worker.gpu.radiance_grouped_observer import apply_coalescing_gdn2_qkvz
+
+{indent}{output} = apply_coalescing_gdn2_qkvz({inputs}, self.in_proj_qkvz.weight, {output})
+""")
 elif sys.argv[3:] == ["--coalescing-block-two-qkvz-state"]:
     path = "gate/radiance_grouped_observer.py"
     source = (new / path).read_text()

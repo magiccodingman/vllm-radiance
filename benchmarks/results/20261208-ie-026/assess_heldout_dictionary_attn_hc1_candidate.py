@@ -247,17 +247,21 @@ def assess_gdn0_prefill_causal(root, stock, certificate, predecessor, *, state_l
     return dict(ranks=cases, observer_off_exact=True, restored_stream=stream)
 
 
-def certify_coalescing_block2(root, checkpoint):
+def certify_coalescing_block2(root, checkpoint, plan=None, *, candidate=False):
     import numpy as np
     import torch
 
     from assess_heldout_dictionary_gdn import inspect_case
     from assess_heldout_qsa7 import capture, certified_tiles
+    from assess_heldout_dictionary_hc import write_private
     from replay_qkvz_family import checkpoint_weight
     from replay_qsa3_qkv import digest
 
     observer = root / "panel-1/observer"
     result = {}
+    if plan is not None:
+        plan.mkdir(mode=0o700)
+    manifest = {}
     for rank in (0, 1):
         weight = checkpoint_weight(checkpoint, rank, layer=2)
         weight_hash = digest(weight)
@@ -268,9 +272,10 @@ def certify_coalescing_block2(root, checkpoint):
             state = inspect_case(observer, rank, *layout, state_layer=2)["state"]
             if state is None:
                 raise ValueError("Block 2 native state read was not captured")
-            for site, tensor in (("gdn.qkv", frame["stock"][:, :4096]), ("gdn.z", frame["stock"][:, 4096:])):
-                if [digest(row) for row in tensor] != fingerprint(observer, rank, step, slot, site):
-                    raise ValueError("packed projection does not reproduce the consumed QKV or Z")
+            if not candidate:
+                for site, tensor in (("gdn.qkv", frame["stock"][:, :4096]), ("gdn.z", frame["stock"][:, 4096:])):
+                    if [digest(row) for row in tensor] != fingerprint(observer, rank, step, slot, site):
+                        raise ValueError("packed projection does not reproduce the consumed QKV or Z")
             frames.append((witness, frame, state))
         identity, solo, solo_state = frames[0]
         if any(witness != identity or not torch.equal(frame["input"], solo["input"])
@@ -282,6 +287,15 @@ def certify_coalescing_block2(root, checkpoint):
         for (step, slot, rows), (_, frame, state) in zip(COALESCING_PLACEMENTS, frames, strict=True):
             stock = frame["stock"].view(torch.uint16).numpy()
             before = solo["stock"].view(torch.uint16).numpy()
+            if candidate:
+                exact_tensor = torch.from_numpy(exact.copy()).view(torch.bfloat16)
+                for site, tensor in (("gdn.qkv", exact_tensor[:, :4096]), ("gdn.z", exact_tensor[:, 4096:])):
+                    if [digest(row) for row in tensor] != fingerprint(observer, rank, step, slot, site):
+                        raise ValueError("live QKV or Z does not match the independent reference")
+                applied = read(observer / f"coalescing-gdn2-causal-rank-{rank}-step-{step:03}.json")
+                if applied != dict(rank=rank, step=step, slot=slot, rows=rows, peers_exact=True,
+                                   effective_sha256=digest(exact_tensor)):
+                    raise ValueError("Block 2 substitution receipt failed authentication")
             counts = {}
             for part, columns in (("qkv", slice(0, 4096)), ("z", slice(4096, 6144))):
                 counts[part] = dict(stock_vs_solo=np.count_nonzero(stock[:, columns] != before[:, columns], axis=1).tolist(),
@@ -293,6 +307,14 @@ def certify_coalescing_block2(root, checkpoint):
         result[rank] = dict(weight_sha256=weight_hash, input_sha256=digest(solo["input"]),
                             exact_sha256=digest(torch.from_numpy(exact.copy()).view(torch.bfloat16)),
                             certified_words=exact.size, cases=cases)
+        if plan is not None:
+            manifest[rank] = dict(weight_sha256=weight_hash, input_sha256=digest(solo["input"]),
+                                  exact_sha256=result[rank]["exact_sha256"], witness=identity,
+                                  stock_by_step={str(layout[0]): digest(frame["stock"])
+                                                 for layout, (_, frame, _) in zip(COALESCING_PLACEMENTS, frames, strict=True)})
+            write_private(plan / f"gdn2-reference-rank-{rank}.raw", exact.tobytes())
+    if plan is not None:
+        write_private(plan / "gdn2-reference.json", json.dumps(manifest, sort_keys=True).encode())
     return result
 
 
@@ -315,7 +337,13 @@ if __name__ == "__main__":
     parser.add_argument("--block2-baseline", type=Path)
     parser.add_argument("--block2-checkpoint", type=Path)
     parser.add_argument("--block2-frontier-baseline", type=Path)
+    parser.add_argument("--block2-reference-plan", type=Path)
+    parser.add_argument("--block2-candidate-baseline", type=Path)
     args = parser.parse_args()
+    if args.block2_candidate_baseline and not args.block2_checkpoint:
+        parser.error("the Block 2 causal candidate requires the checkpoint")
+    if args.block2_reference_plan and not args.block2_checkpoint:
+        parser.error("Block 2 reference staging requires a pinned checkpoint")
     if bool(args.block2_checkpoint) != bool(args.block2_frontier_baseline) or (
             args.block2_checkpoint and not args.block2_baseline):
         parser.error("Block 2 certification requires the checkpoint and both frozen controls")
@@ -338,15 +366,35 @@ if __name__ == "__main__":
                     for row, old in zip(rows, baseline["ranks"][key], strict=True):
                         for field in fields:
                             row[field] = old[field]
+            if args.block2_candidate_baseline:
+                for key, arms in actual["ranks"].items():
+                    for current, old in zip(arms, baseline["ranks"][key], strict=True):
+                        for field in ("first_unequal_exit", "raw_target_logits_exact"):
+                            current[field] = old[field]
             if actual != baseline:
                 raise ValueError("Block 2 observer changed the frozen causal verifier receipt")
             report["block_two"] = trace_block_two(args.root, COALESCING_PLACEMENTS, first_position=32)
         if args.block2_checkpoint:
             frozen = read(args.block2_frontier_baseline)["block_two"]
             actual = json.loads(json.dumps(report["block_two"]))
-            if actual != frozen:
+            if args.block2_candidate_baseline:
+                for rank, rows in actual.items():
+                    for frame, prior in zip(rows, frozen[rank], strict=True):
+                        for field in ("step", "slot", "rows"):
+                            if frame[field] != prior[field]:
+                                raise ValueError("Block 2 candidate altered placement")
+                        for site in ("layer2.input", "layer2.prior_block", "layer2.prior_injection",
+                                     "layer2.attention_input", "gdn.a", "gdn.b"):
+                            if frame["sites"][site] != prior["sites"][site]:
+                                raise ValueError(f"Block 2 candidate changed admitted {site}")
+            elif actual != frozen:
                 raise ValueError("packed projection and state capture changed the frozen Block 2 frontier")
-            report["block2_certificate"] = certify_coalescing_block2(args.root, args.block2_checkpoint)
+            report["block2_certificate"] = certify_coalescing_block2(
+                args.root, args.block2_checkpoint, args.block2_reference_plan,
+                candidate=args.block2_candidate_baseline is not None)
+            if (args.block2_candidate_baseline and json.loads(json.dumps(report["block2_certificate"]))
+                    != read(args.block2_candidate_baseline)["certificate"]):
+                raise ValueError("Block 2 candidate changed stock operands, arithmetic, or native entry reads")
         print(json.dumps(report, indent=2))
         raise SystemExit(0)
     if args.gdn0_reference_plan and not args.gdn0_checkpoint:

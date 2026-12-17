@@ -4232,3 +4232,15 @@ accepted offset and history span match. The second solo matches both
 arithmetic and native state controls. The measured packed arithmetic
 and carried input differences therefore require separate causal arms.
 The original endpoint passed streaming smoke and the lease was released.
+
+The [projection-only causal arm](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-block2-qkvz-causal.json)
+substituted certified QKVZ at the four focal rows on both ranks and
+verified effective QKV and Z against the independent reference.
+Stock operand fingerprints, both native entry states, and peer rows
+were preserved. Convolution remains unequal at positions 32–34,
+and recurrence remains unequal across all four focal rows in both
+mixed placements. Block 2 remains the first unequal exit and raw
+logits differ, with exact repeat solo, accepted wire, and observer-off
+controls. This separates the packed projection correction from the
+remaining carried-state problem. The original endpoint passed
+streaming smoke and the research lease was released.
