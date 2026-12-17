@@ -2806,11 +2806,13 @@ elif sys.argv[3:] == ["--coalescing-prefill-combined-block5-frontier"]:
 elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-reapply",
                                            "--coalescing-prefill-combined-block5-apply",
                                            "--coalescing-prefill-combined-block6-apply",
-                                           "--coalescing-prefill-combined-block8-apply"):
+                                           "--coalescing-prefill-combined-block8-apply",
+                                           "--coalescing-prefill-combined-block9-apply"):
     block = {"--coalescing-prefill-qsa3-block4-reapply": 4,
              "--coalescing-prefill-combined-block5-apply": 5,
              "--coalescing-prefill-combined-block6-apply": 6,
-             "--coalescing-prefill-combined-block8-apply": 8}[sys.argv[3]]
+             "--coalescing-prefill-combined-block8-apply": 8,
+             "--coalescing-prefill-combined-block9-apply": 9}[sys.argv[3]]
     plan = Path(sys.argv[4])
     prefix = f"prefill-gdn{block}"
     manifest = (plan / f"{prefix}-reference.json").read_bytes()
@@ -2836,7 +2838,7 @@ elif len(sys.argv) == 5 and sys.argv[3] in ("--coalescing-prefill-qsa3-block4-re
         file.chmod(0o600)
     if block >= 5:
         end = {5: '"prefill-qsa3-rank-1.raw"}:', 6: '"prefill-gdn5-rank-1.raw"}:',
-               8: '"prefill-qsa7-rank-1.raw"}:'}[block]
+               8: '"prefill-qsa7-rank-1.raw"}:', 9: '"prefill-gdn8-rank-1.raw"}:'}[block]
         edit("gate/run_resident_panels.py", end, end[:-2] + ', ' +
              ", ".join(map(json.dumps, payloads)) + '}:')
     anchor = f"""                observe_prefill_decoder_boundary(layer, "frontier.layer{block}.out_projection",

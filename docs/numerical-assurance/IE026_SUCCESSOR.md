@@ -4621,3 +4621,14 @@ projection differences remain unresolved. The next guarded replay
 applies only the Block 8 certificate and keeps both downstream
 captures. The original endpoint passed health and streaming checks
 and the lease was released before launch.
+
+The [Block 8 correction and downstream census](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-combined-gdn8-apply.json)
+passed 72 guarded projection checks, preserved observer-off and repeat
+solo controls, and moved the first mixed decoder discrepancy to Block 9.
+Under the corrected upstream path, Block 9 normalized operands match
+across all four placements. Its stock rank-local outputs differ by 22 and
+17 words on ranks 0 and 1 respectively, and the checkpoint reference
+certified 65,536 words per rank. Block 10 still receives unequal operands.
+The next run reuses the same family gate at Block 9 and retains the Block
+10 witness. The original endpoint passed health and streaming checks and
+the lease was reacquired before launch.
