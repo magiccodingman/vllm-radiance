@@ -3251,3 +3251,15 @@ position 49 has different output-projection inputs, so its 356-word
 stock delta cannot be attributed to that projection. The packed
 plans in `block23-packed-plan.UBSlg6El` can be applied first while
 recapturing output operands for a certificate at the new boundary.
+
+After applying both independently certified Block 23 packed QKV
+references (`ie026-a12-block23-reader-causal.uD6ijhfS`), effective
+QKV, selector indices, attention output, and output-projection
+input match exactly across all four placements on both ranks.
+The remaining local output differences are at 46–48 on rank 0
+and 46–47 on rank 1. Position 49 clears in both the reduction and
+block exit. Positions 46 and 47 still differ at the exit. The
+output operands now have a common input and were independently
+certified against both checkpoint shards. The resulting plans are
+in `block23-output-plan.nyhvDeQi`. Pre-Block-23 exits, accepted
+wire, and observer-off output retain their predecessor digests.

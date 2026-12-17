@@ -79,7 +79,8 @@ def seal_block9_qkvz(observer, checkpoint, plan, *, layer=9, kind="qkvz", family
 
             weight = checkpoint_qkv(checkpoint, rank, layer=layer)
         elif kind == "out":
-            weight = out_weight(checkpoint, rank, layer=layer, projection="linear_attn.out_proj")
+            projection = "self_attn.o_proj" if family == f"qsa{layer}" else "linear_attn.out_proj"
+            weight = out_weight(checkpoint, rank, layer=layer, projection=projection)
         else:
             raise ValueError(f"Unsupported GDN projection reference {kind}")
         weight_digest = digest(weight)

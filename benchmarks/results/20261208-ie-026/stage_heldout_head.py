@@ -66,8 +66,13 @@ elif sys.argv[3:] == ["--dictionary-block-twenty-two-operands"]:
                         projected_states_qkvz, family=family)
 """.rstrip())
 elif len(sys.argv) == 5 and sys.argv[3] in (
-        "--dictionary-block-twenty-two-reader", "--dictionary-block-twenty-three-reader"):
-    layer, kind, width = (22, "qkvz", 6144) if sys.argv[3].endswith("two-reader") else (23, "qkv", 4608)
+        "--dictionary-block-twenty-two-reader", "--dictionary-block-twenty-three-reader",
+        "--dictionary-block-twenty-three-output"):
+    layer, kind, width = {
+        "--dictionary-block-twenty-two-reader": (22, "qkvz", 6144),
+        "--dictionary-block-twenty-three-reader": (23, "qkv", 4608),
+        "--dictionary-block-twenty-three-output": (23, "out", 2048),
+    }[sys.argv[3]]
     plan = Path(sys.argv[4])
     observer = new / "observer/panel-1"
     names = []
@@ -88,10 +93,22 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
             target.chmod(0o600)
             records.append(target)
             names.append(target.name)
-    anchor = '"block21-qkvz-rank1.seal",' if layer == 22 else '"block22-qkvz-rank1.seal",'
+    anchor = {
+        "qkvz": '"block21-qkvz-rank1.seal",',
+        "qkv": '"block22-qkvz-rank1.seal",',
+        "out": '"block23-qkv-rank1.seal",',
+    }[kind]
     edit("gate/run_resident_panels.py", anchor,
          anchor + " " + ", ".join(json.dumps(name) for name in names) + ",")
-    if layer == 23:
+    if kind == "out":
+        edit("gate/radiance_grouped_observer.py", '(23, "qkv")):', '(23, "qkv"), (23, "out")):')
+        anchor = '                output_parallel = replay_qsa23_output_reference(input_parallel, output_parallel)'
+        edit("target/linear.py", anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
+
+                output_parallel = apply_dictionary_gdn5_qkvz(
+                    input_parallel, self.weight, output_parallel, layer=23, kind="out")
+""" + anchor)
+    elif layer == 23:
         edit("gate/radiance_grouped_observer.py", '(22, "qkvz")):', '(22, "qkvz"), (23, "qkv")):')
         anchor = '            qkv = replay_qsa23_qk_reference(hidden_states, qkv)'
         edit("target/qsa.py", anchor, """            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_dictionary_gdn5_qkvz
