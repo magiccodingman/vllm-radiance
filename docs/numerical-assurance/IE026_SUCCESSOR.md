@@ -2939,3 +2939,18 @@ at 44–45 and rank 0 at 45. The next check compares the actual
 writer projection inputs and reduced output so that downstream
 Block 18 differences are not misclassified as independent defects.
 Endpoint and stream restoration and independent lease release passed.
+
+The Block 17 writer output projection grade
+(`ie026-a12-block17-writer-o.fwV1aty2`) verified identical
+operands across both rows, both ranks, and all four placements.
+The frozen raw-logit, accepted-wire, and observer-off checks
+passed. At the causal position 44 on rank 1, both mixed arms
+match the exact checkpoint result while both solo arms differ
+by one BF16 word. At position 45, rank 0 matches exact in mixed
+and rank 1 matches exact in solo. The position-44 canonical
+intervention would therefore change the solo arm. Its downstream
+Block 18 plans were sealed under the previous solo trajectory
+and must be reverified before reuse. A separate stock-solo causal
+control would answer a different question and should be labeled
+as such. Endpoint restoration, streaming, and independent lease
+release passed.

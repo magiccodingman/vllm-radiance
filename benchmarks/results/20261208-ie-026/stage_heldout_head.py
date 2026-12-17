@@ -814,6 +814,22 @@ elif (sys.argv[3:] == ["--dictionary-block-fifteen-sixteen-lineage"]
                     hidden_states, projected_states_qkvz, family="writer-gdn17")""")
         if len(sys.argv) == 12:
             path = "gate/radiance_grouped_observer.py"
+            edit(path, '"writer-gdn17", "writer-gdn18")\n    if writer:',
+                 '"writer-gdn17", "writer-gdn18", "writer-gdn17-out")\n    if writer:')
+            edit(path, '"gdn18", "writer-gdn18"):\n        shapes',
+                 '"gdn18", "writer-gdn18", "writer-gdn17-out"):\n        shapes')
+            edit(path, 'if family == "writer-gdn17":\n            writer_frames, writer_limit = _DICTIONARY_GDN17_WRITERS, 4',
+                 'if family in ("writer-gdn17", "writer-gdn17-out"):\n'
+                 '            writer_frames, writer_limit = _DICTIONARY_GDN17_WRITERS, 8')
+            path = "target/linear.py"
+            anchor = '                output_parallel = replay_gdn_output_reference(17, input_parallel, output_parallel)'
+            edit(path, anchor, """                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_dictionary_mlp6
+
+                observe_target_layer("gdn17.out_input", input_parallel)
+                capture_dictionary_mlp6("out", input_parallel, self.weight, output_parallel, family="writer-gdn17-out")
+""" + anchor)
+            path = "gate/radiance_grouped_observer.py"
+            edit(path, '_WRITER_FRONTIER_SITES = {', '_WRITER_FRONTIER_SITES = {\n    "gdn17.out_input",')
             edit(path, '"writer-gdn17": (6144, "qkvz")}[family]',
                  '"writer-gdn17": (6144, "qkvz"), "writer-gdn18": (6144, "qkvz")}[family]')
             edit(path, '(17, "qkvz")):', '(17, "qkvz"), (18, "qkvz")):')
