@@ -4547,12 +4547,15 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         evidence = new / "observer/forced-mode"
         evidence.mkdir(mode=0o700)
         os.chown(evidence, *owner)
+        worker_history = evidence.parent / "forced-history"
+        worker_history.mkdir(mode=0o700)
+        os.chown(worker_history, *owner)
         mount = ' -v "$context/model_runner.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py:ro"'
         additions = (
             ' -e PYTHONPATH=/ie004-tools',
             ' -v "$context/../gate/forced-tools:/ie004-tools:ro"',
             ' -v "$context/../observer/forced-mode:/ie004-evidence"',
-            f' -v "{shared}:/ie004-history:ro"',
+            ' -v "$context/../observer/forced-history:/ie004-history:ro"',
         )
         edit(path, mount, ((" " + chr(92) + "\n").join(additions)) + " " + chr(92) + "\n" + mount)
         from shlex import quote

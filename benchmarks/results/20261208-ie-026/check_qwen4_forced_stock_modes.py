@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 
 from check_qwen4_packaged_natural import MODEL, TASKS, request
@@ -26,7 +27,7 @@ def complete(prefix, **options):
 
 def run(mode, shared, evidence):
     plan_path = shared / "5f83058d17d141d1.json"
-    if mode == "target-only":
+    if mode == "target-only" and not plan_path.exists():
         prompt = TASKS["csharp-first-duplicate"][0]
         with request("/tokenize", dict(model=MODEL, prompt=prompt, add_special_tokens=False)) as reply:
             prefix = json.load(reply)["tokens"]
@@ -35,6 +36,10 @@ def run(mode, shared, evidence):
     stored = private_json(plan_path)
     authenticate(stored)
     history = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
+    # Container and host readers have different UIDs.
+    worker_plan = evidence.parent / "forced-history" / plan_path.name
+    subprocess.run(["sudo", "-n", "install", "-m", "0600", "-o", "0", "-g", "0",
+                    "--", str(plan_path), str(worker_plan)], check=True)
     (evidence / "raw-enabled").touch(exist_ok=False)
     if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
         raise ValueError("Native commit diverged from the fixed token history")
