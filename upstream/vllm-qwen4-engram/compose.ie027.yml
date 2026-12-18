@@ -32,9 +32,9 @@ services:
       - '--engram-config={"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring","disk_offload_threads":16,"disk_offload_queue_depth":16}'
       - --kv-cache-dtype=fp8
       - --kv-cache-memory-bytes=1073741824
-      - --max-model-len=8192
+      - --max-model-len=${QWEN4_CONTEXT:-8192}
       - --max-num-seqs=2
-      - --max-num-batched-tokens=4096
+      - --max-num-batched-tokens=${QWEN4_PREFILL_BUDGET:-4096}
       - '--reasoning-effort-map={"minimal":"low","medium":"low","max":"xhigh"}'
       - --enable-prompt-tokens-details
       - '--custom-histogram-buckets={"iteration_tokens":[4351,6144]}'
