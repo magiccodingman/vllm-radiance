@@ -4520,7 +4520,7 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
 
 """ + anchor)
 elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
-      or (len(sys.argv) in (8, 9, 10) and sys.argv[3] == "--forced-stock-mode-bracket")):
+      or (len(sys.argv) in (8, 9, 10, 11) and sys.argv[3] == "--forced-stock-mode-bracket")):
     import re
 
     mode, script = sys.argv[4:6]
@@ -4553,7 +4553,9 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
-        prepared = len(sys.argv) == 10 and sys.argv[8] in ("--prepared-exact-head", "--prepared-exact-bracket")
+        peer_trial = len(sys.argv) == 11 and sys.argv[8] == "--prepared-exact-peer"
+        prepared = peer_trial or (len(sys.argv) == 10 and sys.argv[8] in
+                                  ("--prepared-exact-head", "--prepared-exact-bracket"))
         if sys.argv[8:] and not trace and not prepared and sys.argv[8:] != ["--capture-score-window"]:
             raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
@@ -4565,7 +4567,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         worker.write_text(build(worker.read_bytes(), trace_first_decode=trace, trace_head=head_trace,
                                prepared_head=prepared))
         if prepared:
-            if sys.argv[8] == "--prepared-exact-bracket" and "--no-enable-prefix-caching" not in command:
+            if (peer_trial or sys.argv[8] == "--prepared-exact-bracket") and "--no-enable-prefix-caching" not in command:
                 raise ValueError("matched stock brackets require the staged prefix cache to be disabled")
             reference = imports / "prepared-head-reference.json"
             shutil.copyfile(sys.argv[9], reference)
@@ -4579,6 +4581,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         logits = maybe_project_prepared_head(
             hidden_states, lm_head.weight, embedding_bias, head_dtype=self.head_dtype,
             quantization=type(lm_head.quant_method).__name__,
+            stock_project=lambda: self._apply_head(lm_head, hidden_states, embedding_bias),
         )
         if logits is None:
             logits = self._apply_head(lm_head, hidden_states, embedding_bias)
@@ -4626,7 +4629,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         edit("run.sh", runner,
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
-             + (" " + sys.argv[8] if sys.argv[8:] else "")
+             + (" --peer-plan " + quote(sys.argv[10]) if peer_trial else " " + sys.argv[8] if sys.argv[8:] else "")
              + (" --seed-task " + quote(heldout_task) if heldout_task else ""))
     else:
         edit("run.sh", runner,

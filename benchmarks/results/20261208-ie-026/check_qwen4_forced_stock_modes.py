@@ -1,11 +1,13 @@
 """Compare native raw logits over a shared sealed token trajectory."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import subprocess
 import time
 from pathlib import Path
+from threading import Barrier
 from urllib.request import urlopen
 
 from check_qwen4_packaged_natural import BASE, MODEL, TASKS, request
@@ -14,6 +16,7 @@ from qwen_r9700_lab.forced_history import ForcedHistory
 from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key, native_logit_observations
 
 REQUEST_ID = "ie004-5f83058d17d141d1"
+PEER_ID = "ie004-0c19a607b1f247a2"
 LENGTH = 16
 
 
@@ -50,8 +53,67 @@ def await_drained_scores(path):
     raise ValueError("Prepared-head bracket did not reach a drained request boundary")
 
 
+def install_worker_plan(source, evidence, request_id):
+    worker_plan = evidence.parent / "forced-history" / (request_id.removeprefix("ie004-") + ".json")
+    subprocess.run(["sudo", "-n", "install", "-m", "0600", "-o", "0", "-g", "0",
+                    "--", str(source), str(worker_plan)], check=True)
+
+
+def capture_peer_bracket(mode, history, peer_plan, evidence):
+    stored = private_json(peer_plan)
+    authenticate(stored)
+    peer = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
+    if peer.sha256 == history.sha256:
+        raise ValueError("Paired prepared head requires a disjoint peer history")
+    install_worker_plan(peer_plan, evidence, PEER_ID)
+    plans = {REQUEST_ID: history, PEER_ID: peer}
+    raw = evidence / "raw-logits.jsonl"
+
+    def pair():
+        barrier = Barrier(2, timeout=5)
+
+        def launch(item):
+            request_id, plan = item
+            barrier.wait()
+            if complete(list(plan.prefix), request_id=request_id) != list(plan.suffix[:LENGTH]):
+                raise ValueError("Paired verifier changed the committed token history")
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            list(executor.map(launch, plans.items()))
+        await_drained_scores(raw)
+        events = {key: [] for key in plans}
+        for line in raw.read_text().splitlines():
+            row = json.loads(line)
+            key = "ie004-" + (diagnostic_request_key(row["request"]) or "")
+            if key not in events:
+                raise ValueError("Unexpected request in the paired score capture")
+            events[key].append(row)
+        return {
+            request_id: assess_records(mode, plan, events[request_id], request_id)
+            for request_id, plan in plans.items()
+        }
+
+    before = pair()
+    raw.rename(evidence / "raw-stock-before.jsonl")
+    marker = evidence / "prepared-head-enabled"
+    marker.touch(exist_ok=False)
+    try:
+        candidate = pair()
+    finally:
+        marker.unlink()
+    raw.rename(evidence / "raw-prepared.jsonl")
+    after = pair()
+    raw.rename(evidence / "raw-stock-after.jsonl")
+    if before != after:
+        raise ValueError("Paired stock phase did not reproduce both owners and geometries")
+    if candidate[PEER_ID] != before[PEER_ID]:
+        raise ValueError("Prepared focal intervention changed the live peer scores or geometry")
+    write_private(evidence / "peer-bracket.json", dict(before=before, prepared=candidate, after=after))
+    return candidate[REQUEST_ID]
+
+
 def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False,
-        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None):
+        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None, peer_plan=None):
     plan_path = shared / "5f83058d17d141d1.json"
     if seed_task is not None and mode != "target-only":
         raise ValueError("Only the target-only control may seed a new held-out history")
@@ -70,9 +132,7 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         raise ValueError("The sealed plan belongs to another fixture")
     history = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
     # Container and host readers have different UIDs.
-    worker_plan = evidence.parent / "forced-history" / plan_path.name
-    subprocess.run(["sudo", "-n", "install", "-m", "0600", "-o", "0", "-g", "0",
-                    "--", str(plan_path), str(worker_plan)], check=True)
+    install_worker_plan(plan_path, evidence, REQUEST_ID)
     (evidence / "raw-enabled").touch(exist_ok=False)
     if trace_first_decode or trace_head or capture_operands:
         (evidence / "first-decode-enabled").touch(exist_ok=False)
@@ -82,6 +142,9 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "first-decode-operands-enabled").touch(exist_ok=False)
     if score_window:
         (evidence / "score-window-enabled").touch(exist_ok=False)
+
+    if peer_plan is not None:
+        return capture_peer_bracket(mode, history, peer_plan, evidence)
 
     def capture():
         started = time.perf_counter()
@@ -122,8 +185,12 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
 
 def assess_capture(mode, history, evidence):
     records = [json.loads(line) for line in (evidence / "raw-logits.jsonl").read_text().splitlines()]
+    return assess_records(mode, history, records, REQUEST_ID)
+
+
+def assess_records(mode, history, records, request_id):
     requests = {row["request"] for row in records}
-    if len(requests) != 1 or diagnostic_request_key(requests.pop()) != REQUEST_ID.removeprefix("ie004-"):
+    if len(requests) != 1 or diagnostic_request_key(requests.pop()) != request_id.removeprefix("ie004-"):
         raise ValueError("Foreign request entered raw capture")
     serial = mode in ("target-only", "mtp0")
     if serial and any(row["native_rows_for_request"] != 1 for row in records):
@@ -151,11 +218,12 @@ if __name__ == "__main__":
     parser.add_argument("--prepared-exact-head", action="store_true")
     parser.add_argument("--prepared-exact-bracket", action="store_true")
     parser.add_argument("--seed-task", choices=tuple(TASKS))
+    parser.add_argument("--peer-plan", type=Path)
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
                  prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
-                 seed_task=args.seed_task)
+                 seed_task=args.seed_task, peer_plan=args.peer_plan)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)

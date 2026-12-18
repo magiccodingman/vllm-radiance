@@ -25,23 +25,41 @@ def prepared_head_scope(batch, plan_file, history_root, evidence_root):
         yield
         return
     rows, histories = forced
-    if len(rows.request_ids) != 1 or len(histories) != 1 or _scope is not None:
-        raise DiagnosticError("prepared head requires a single sealed owner")
-    request, start, end = next(iter(rows.spans()))
+    if (not 1 <= len(rows.request_ids) <= 2 or len(histories) != len(rows.request_ids)
+            or _scope is not None):
+        raise DiagnosticError("prepared head requires one or two sealed owners")
+    spans = list(rows.spans())
+    if len(spans) == 1:
+        request, first, stop = spans[0]
+        if rows.positions[first:stop] and rows.positions[first] > len(histories[request].prefix) + 14:
+            yield
+            return
+    document = json.loads(Path(plan_file).read_bytes())
+    focal = [span for span in spans if histories[span[0]].sha256 == document["history_sha256"]]
+    peers = [span for span in spans if histories[span[0]].sha256 == document.get("peer_history_sha256")]
+    if len(focal) > 1 or len(peers) > 1 or len(focal) + len(peers) != len(spans):
+        raise DiagnosticError("prepared head lost the sealed history or native row geometry")
+    if not focal:
+        yield
+        return
+    request, start, end = focal[0]
     history = histories[request]
     positions = rows.positions[start:end]
     last_committed = len(history.prefix) + 14
     if positions and positions[0] > last_committed:
         yield
         return
-    document = json.loads(Path(plan_file).read_bytes())
-    if (document["history_sha256"] != history.sha256 or not 1 <= len(positions) <= 4
-            or tuple(positions) != tuple(range(positions[0], positions[0] + len(positions)))):
-        raise DiagnosticError("prepared head lost the sealed history or native row geometry")
-    for index in range(start, end):
-        history.decision(rows.positions[index], rows.consumed[index], max(history.suffix) + 1)
+    for owner, first, stop in spans:
+        native_positions = rows.positions[first:stop]
+        if not 1 <= len(native_positions) <= 4 or native_positions != tuple(range(native_positions[0], native_positions[0] + len(native_positions))):
+            raise DiagnosticError("prepared head lost the sealed history or native row geometry")
+        sealed = histories[owner]
+        for index in range(first, stop):
+            sealed.decision(rows.positions[index], rows.consumed[index], max(sealed.suffix) + 1)
 
-    _scope = dict(root=root, document=document, positions=positions, end=last_committed)
+    _scope = dict(root=root, document=document, positions=positions, end=last_committed,
+                  start=start, stop=end, total_rows=len(rows.positions),
+                  peer=peers[0][1:] if peers else None)
     try:
         yield
     finally:
@@ -60,7 +78,7 @@ def _weight_hash(weight):
     return h.hexdigest()
 
 
-def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quantization=None):
+def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quantization=None, stock_project=None):
     global _plan
     if _scope is None:
         return None
@@ -71,10 +89,17 @@ def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quanti
 
     scope = _scope
     positions = scope["positions"]
-    if (bias is not None or dist.get_world_size() != 2 or len(hidden) != len(positions)
+    if (bias is not None or dist.get_world_size() != 2 or len(hidden) != scope["total_rows"]
             or head_dtype not in (None, torch.bfloat16)
             or quantization not in ("UnquantizedEmbeddingMethod", "UnquantizedLinearMethod")):
         raise DiagnosticError("unexpected prepared head descriptor or rank layout")
+    peer = scope["peer"]
+    if peer is not None and stock_project is None:
+        raise DiagnosticError("mixed prepared head requires the original stock projection")
+    focal_hidden = hidden[scope["start"]:scope["stop"]]
+    stock = stock_project() if peer is not None else None
+    if stock is not None and (stock.shape != (len(hidden), len(weight)) or stock.dtype != torch.bfloat16):
+        raise DiagnosticError("mixed stock vocabulary projection changed layout")
     rank = dist.get_rank()
     expected = scope["document"]["ranks"][str(rank)]
     if (_plan is None or positions[-1] >= scope["end"]) and _weight_hash(weight) != expected["weight_sha256"]:
@@ -86,18 +111,28 @@ def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quanti
     start.record()
     if cold:
         _plan = PreparedVocabularyWindow(weight)
-    result = _plan.run(hidden, weight)
+    result = _plan.run(focal_hidden, weight)
     stop.record()
     stop.synchronize()
     checked = scope["document"]["position"] in positions
     if checked:
         index = positions.index(scope["document"]["position"])
-        for tensor, field in ((hidden[index], "input_sha256"), (result[index], "reference_sha256")):
+        for tensor, field in ((focal_hidden[index], "input_sha256"), (result[index], "reference_sha256")):
             raw = tensor.detach().cpu().contiguous().view(torch.uint8).numpy()
             if hashlib.sha256(raw).hexdigest() != expected[field]:
-                raise DiagnosticError("live prepared head differs from the independent focal reference")
+                raise DiagnosticError(f"live prepared head differs from the independent focal {field}")
+    peer_unchanged = None
+    if stock is not None:
+        first, stop = peer
+        snapshot = stock[first:stop].clone()
+        stock[scope["start"]:scope["stop"]].copy_(result)
+        peer_unchanged = torch.equal(snapshot.view(torch.uint8), stock[first:stop].view(torch.uint8))
+        if not peer_unchanged:
+            raise DiagnosticError("prepared vocabulary output modified peer-owned rows")
+        result = stock
     write_private(scope["root"] / f"prepared-head-{positions[0]}-rank-{rank}.json", dict(
         rank=rank, positions=list(positions), first_use=cold, focal_reference_checked=checked,
+        native_rows=scope["total_rows"], focal_start=scope["start"], peer_unchanged=peer_unchanged,
         declared_bytes=_plan.declared_bytes, resident_bytes=_plan.resident_bytes,
         gpu_ms=start.elapsed_time(stop), wall_ms=(perf_counter() - clock) * 1000,
     ))

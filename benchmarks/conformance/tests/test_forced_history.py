@@ -201,3 +201,29 @@ def test_prepared_head_ignores_wholly_uncommitted_wave(tmp_path, monkeypatch):
     monkeypatch.setattr(prepared, "diagnostic_batch", lambda *_: (rows, {"forced": history}))
     with prepared.prepared_head_scope(None, tmp_path / "missing", tmp_path, tmp_path):
         assert prepared.maybe_project_prepared_head(None, None, None) is None
+
+
+def test_prepared_head_selects_only_the_sealed_focal_span(tmp_path, monkeypatch):
+    import json
+
+    from qwen_r9700_lab import qwen4_prepared_vocabulary as prepared
+    from qwen_r9700_lab.qwen4_forced_worker import NativeRows
+
+    (tmp_path / "prepared-head-enabled").touch()
+    peer = ForcedHistory((1, 2), (3, 4, 5))
+    focal = ForcedHistory((6, 7), (8, 9, 10))
+    plan = tmp_path / "marked-peer-plan.json"
+    plan.write_text(json.dumps(dict(history_sha256=focal.sha256, peer_history_sha256=peer.sha256)))
+    rows = NativeRows(("peer", "focal"), (0, 2, 4), (2, 3, 2, 3), (3, 4, 8, 9))
+    monkeypatch.setattr(prepared, "diagnostic_batch", lambda *_: (rows, {"peer": peer, "focal": focal}))
+    with prepared.prepared_head_scope(None, plan, tmp_path, tmp_path):
+        scope = prepared._scope
+        assert scope["positions"] == (2, 3)
+        assert (scope["start"], scope["stop"]) == (2, 4)
+        assert scope["peer"] == (0, 2)
+    assert prepared._scope is None
+
+    plan.write_text(json.dumps(dict(history_sha256=focal.sha256, peer_history_sha256="foreign")))
+    with pytest.raises(DiagnosticError, match="sealed history"):
+        with prepared.prepared_head_scope(None, plan, tmp_path, tmp_path):
+            pytest.fail("unsealed peer entered focal prepared scope")
