@@ -4221,6 +4221,20 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
             indent = line[:len(line) - len(line.lstrip())]
             edit(path, line + "\n", line + "\n" + indent +
                  "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
+elif sys.argv[3:] == ["--trace-next-wire-block18"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "next-wire-block14-rank-", "next-wire-block18-rank-")
+    edit(path, "next-wire Block 14 trace lost", "next-wire Block 18 trace lost")
+    edit(path, "next-wire Block 14 tap exceeded", "next-wire Block 18 tap exceeded")
+    path = "target/qwen4-model.py"
+    for first in (
+        "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2",
+        "observe_next_wire_block2('attention_residual', hidden_states)",
+        "observe_next_wire_block2('attention_result', attn_out)",
+        "observe_next_wire_block2('mlp_residual', hidden_states)",
+    ):
+        anchor = "        if self.layer_idx == 14:\n            " + first
+        edit(path, anchor, anchor.replace("== 14:", "== 18:"))
 elif sys.argv[3:] == ["--trace-next-wire-block14"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "next-wire-block2-rank-", "next-wire-block14-rank-")

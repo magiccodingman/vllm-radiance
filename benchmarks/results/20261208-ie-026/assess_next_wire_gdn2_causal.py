@@ -212,6 +212,31 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
     return dict(causal=causal, certified_gdn14=ranks)
 
 
+def assess_block18(solo, mixed, report, baseline):
+    keys = {"solo", "mixed"}
+    if (report["certified_gdn14"] != baseline["certified_gdn14"]
+            or {k: v for k, v in report["causal"].items() if k not in keys}
+            != {k: v for k, v in baseline["causal"].items() if k not in keys}
+            or report["causal"]["first_unequal_exit"] != {0: 18, 1: 18}):
+        raise ValueError("Block 18 trace changed the combined causal witness")
+    sites = ("post_ple", "attention_residual", "attention_input", "attention_injection",
+             "attention_result", "mlp_residual", "mlp_input", "mlp_injection")
+    ranks = {}
+    for rank in (0, 1):
+        boundaries = []
+        for panel in (solo, mixed):
+            observer = panel / "observer"
+            row = read(observer / f"next-wire-block18-rank-{rank}.json")
+            native = read(observer / f"next-wire-gdn14-rank-{rank}.json")
+            if row["rank"] != rank or row["step"] != native["step"] or set(row["boundaries"]) != set(sites):
+                raise ValueError("incomplete or misattributed Block 18 boundary receipt")
+            boundaries.append(row["boundaries"])
+        differences = [site for site in sites if boundaries[0][site] != boundaries[1][site]]
+        ranks[rank] = dict(first_unequal_boundary=next(iter(differences), None),
+                           differences=differences, solo=boundaries[0], mixed=boundaries[1])
+    return dict(combined=report, frozen_combined_exact=True, block18=ranks)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
@@ -219,7 +244,9 @@ if __name__ == "__main__":
     parser.add_argument("--block14-baseline", type=Path)
     parser.add_argument("--native-gdn14", action="store_true")
     parser.add_argument("--gdn14-causal-baseline", type=Path)
+    parser.add_argument("--block18-baseline", type=Path)
     args = parser.parse_args()
+    block18_baseline = vars(args).pop("block18_baseline")
     causal_baseline = vars(args).pop("gdn14_causal_baseline")
     native = vars(args).pop("native_gdn14")
     if native and args.block14_baseline is None:
@@ -233,4 +260,10 @@ if __name__ == "__main__":
         report = assess_block14(args.solo, args.mixed, report, previous, native=native)
     if causal_baseline is not None:
         report = assess_gdn14_causal(args.solo, args.mixed, args.checkpoint, report, read(causal_baseline))
+    if block18_baseline is not None:
+        previous = read(block18_baseline)
+        previous["causal"]["first_unequal_exit"] = {
+            int(k): v for k, v in previous["causal"]["first_unequal_exit"].items()}
+        previous["certified_gdn14"] = {int(k): v for k, v in previous["certified_gdn14"].items()}
+        report = assess_block18(args.solo, args.mixed, report, previous)
     print(json.dumps(report, indent=2))
