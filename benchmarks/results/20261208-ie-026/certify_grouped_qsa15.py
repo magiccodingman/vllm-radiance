@@ -398,7 +398,7 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
     )
 
 
-def certify_shared5_gdn20(run, trace, checkpoint):
+def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
             or set(trace["qsa15_packed_causal_receipts"]) != {"solo", "grouped"}):
@@ -435,8 +435,22 @@ def certify_shared5_gdn20(run, trace, checkpoint):
                 for arm, frame in frames.items()
             },
         )
+        cell = results[str(rank)]
+        if payload_dir is not None and cell["stock_different_words"]:
+            if not cell["input_exact"] or cell["reference_different_words"]:
+                raise ValueError("Shared gate-up witness has no common certified row")
+            name = f"shared5-gate-up-position-52-rank-{rank}.bf16"
+            exact = refs["solo"].contiguous()
+            fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(exact.view(torch.uint8).numpy().tobytes())
+            cell["payload"] = dict(
+                name=name, reference_sha256=digest(exact), input_sha256=digest(solo["input"]),
+                stock_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
+            )
     return dict(run=run.name, shared5_position=52, shared5=results,
-                packed_gdn20=certify_residual_packed(root, checkpoint, layer=20))
+                packed_gdn20=certify_residual_packed(root, checkpoint, payload_dir=payload_dir,
+                                                     layer=20, selected_positions=(50,)))
 
 
 def compare_qsa_read(run, trace):
@@ -515,7 +529,7 @@ if __name__ == "__main__":
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
     elif args.shared5_gdn20:
-        result = certify_shared5_gdn20(args.run, trace, args.checkpoint)
+        result = certify_shared5_gdn20(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.moe5_gdn18:
         result = certify_moe5_gdn18(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.post_packed or args.residual or args.combined:

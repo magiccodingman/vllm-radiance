@@ -919,6 +919,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 5: ("frontier-output-5", 0, 52),
         15: ("frontier-output-15", 0, 51), 17: ("frontier-output-17", 0, 50),
         "qsa15": ("qsa15-packed-causal", 1, 51),
+        "shared5": ("shared5-gate-up-causal", 1, 52),
     }[layer]
     if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output
@@ -937,7 +938,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
-    output_width = 4608 if layer == "qsa15" else 2048
+    output_width = {"qsa15": 4608, "shared5": 512}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, output_width)
             or weight.shape != (output_width, 2048)
@@ -1124,6 +1125,8 @@ def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
     layers = (2, 14, 17) if (root / "first-decode-panel-residual-causal").is_file() else (2, 14)
     if (root / "first-decode-panel-qsa15-packed-causal").is_file():
         layers += (18,)
+    if (root / "first-decode-panel-gdn20-packed-causal").is_file():
+        layers += (20,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return packed
