@@ -64,11 +64,82 @@ def assess(solo, mixed, original_solo, original_mixed, frozen_solo, frozen_mixed
     return {"ranks": ranks, "restored_streams": restore}
 
 
+def assess_next_wire(solo, mixed, frozen_solo, frozen_mixed, *, solo_step, mixed_step):
+    """Grade a focal successor replay from retained panel artifacts."""
+    if not __debug__:
+        raise RuntimeError("Run the evidence grader with assertions enabled")
+    report = {}
+    for arm, trial, baseline, step, wave in (
+        ("solo", solo, frozen_solo, solo_step, "solo_before"),
+        ("mixed", mixed, frozen_mixed, mixed_step, "paired_first"),
+    ):
+        panel, frozen = (p / "panel-3" for p in (trial, baseline))
+        observer, previous = (p / "observer" for p in (panel, frozen))
+        for bracket in ("off-before", "off-after"):
+            for suffix in (".json", "-positions.json"):
+                name = bracket + suffix
+                assert (panel/name).read_bytes() == (frozen/name).read_bytes(), name
+        current_wire, old_wire = [json.loads((p/"on-positions.json").read_text())[wave] for p in (panel, frozen)]
+        assert current_wire["csharp-first-duplicate"] == old_wire["csharp-first-duplicate"]
+        assert [r for r in current_wire["transaction-retry"] if r["query_position"] < 56] == [
+            r for r in old_wire["transaction-retry"] if r["query_position"] < 56]
+        stream = json.loads((trial/"restored-stream.json").read_text())
+        assert all(stream[k] for k in ("done", "content_chunks", "finish_events"))
+        guard = json.loads((observer/"next-wire-vocabulary.config").read_text())
+        report[arm] = dict(ranks=[], restoration=True, focal_wire=next(
+            row for row in current_wire["transaction-retry"] if row["query_position"] == 56))
+        for rank in (0, 1):
+            for pattern in (f"next-wire-*-causal*-rank-{rank}.json", f"next-wire-decoder-rank-{rank}.json"):
+                for path in previous.glob(pattern):
+                    assert path.read_bytes() == (observer/path.name).read_bytes(), path.name
+            for path in previous.glob(f"target-verifier-rank-{rank}-*.json"):
+                actual, old = [json.loads((p/path.name).read_text()) for p in (observer, previous)]
+                if actual["step"] != step:
+                    assert {k:v for k,v in actual.items() if k != "owner"} == {
+                        k:v for k,v in old.items() if k != "owner"}, path.name
+            name = f"packet-rank-{rank}-step-{step:03}.json"
+            packet, old_packet = [json.loads((p/name).read_text()) for p in (observer, previous)]
+            for key in ("computed_tokens_host", "query_starts", "logit_offsets", "positions", "input_hmac",
+                        "proposal_hmac", "seed_hmac", "proposed_drafts", "real_rows", "padded_rows", "graph_mode",
+                        "next_wire_slot"):
+                assert packet[key] == old_packet[key], key
+            name = f"target-verifier-rank-{rank}-step-{step:03}.json"
+            actual, old = [json.loads((p/name).read_text()) for p in (observer, previous)]
+            slot = packet["next_wire_slot"]
+            assert actual["owner"] == packet["owners"][slot]
+            assert actual["query_positions"] == old["query_positions"]
+            assert actual["hashes"]["hidden"] == old["hashes"]["hidden"]
+            assert actual["first_query_hashes"]["hidden"] == guard[str(rank)]["input_sha256"]
+            receipt = json.loads((observer/f"next-wire-vocabulary-causal-rank-{rank}.json").read_text())
+            assert (receipt["rank"], receipt["step"], receipt["position"]) == (rank, step, 56)
+            assert receipt["peers_exact"] and receipt["reference_sha256"] == guard[str(rank)]["reference_sha256"]
+            assert 0 < receipt["metrics"]["max_declared_tile_workspace_bytes"] <= 64 * 1024**2
+            report[arm]["ranks"].append(dict(receipt=receipt, before=old["first_query_hashes"],
+                                            after=actual["first_query_hashes"]))
+    report["raw_logits_equal"] = all(a["after"]["target_logits"] == b["after"]["target_logits"]
+                                      for a,b in zip(report["solo"]["ranks"],report["mixed"]["ranks"], strict=True))
+    report["focal_wire_equal"] = report["solo"]["focal_wire"] == report["mixed"]["focal_wire"]
+    for arm in ("solo", "mixed"):
+        a, b = report[arm]["ranks"]
+        if a["after"] != b["after"] or a["before"] != b["before"]:
+            raise ValueError(f"TP ranks disagree on the gathered {arm} evidence")
+    if report["solo"]["ranks"][0]["before"]["target_logits"] == report["mixed"]["ranks"][0]["before"]["target_logits"]:
+        raise ValueError("Stock negative control did not contain a raw-logit mismatch")
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     names = ("solo", "mixed", "original_solo", "original_mixed", "frozen_solo", "frozen_mixed")
     for name in names:
         parser.add_argument(name, type=Path)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--next-wire-steps", nargs=2, type=int, metavar=("SOLO", "MIXED"))
     args = parser.parse_args()
-    print(json.dumps(assess(*(getattr(args, name) for name in names), live=args.live), indent=2))
+    if args.next_wire_steps:
+        solo_step, mixed_step = args.next_wire_steps
+        result = assess_next_wire(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed,
+                                  solo_step=solo_step, mixed_step=mixed_step)
+    else:
+        result = assess(*(getattr(args, name) for name in names), live=args.live)
+    print(json.dumps(result, indent=2))
