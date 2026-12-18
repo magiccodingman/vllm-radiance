@@ -4292,6 +4292,10 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn18-output"]:
                 observe_next_wire_gdn18(self, "attention_output", values=output)
                 return output
             z_out""")
+elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnostic":
+    module = new / "gate/successor_gdn_staged_holdout.py"
+    shutil.copyfile(sys.argv[4], module)
+    compile(module.read_text(), str(module), "exec")
 elif sys.argv[3:] == ["--trace-next-wire-gdn20"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN18 = {}\n", "_NEXT_WIRE_GDN18 = {}\n_NEXT_WIRE_GDN20 = {}\n")
@@ -4325,12 +4329,12 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn20"]:
         anchor = "        if self.layer_idx == 19:\n            " + first
         edit(path, anchor, anchor.replace("== 19:", "== 20:"))
     path = "target/linear.py"
-    anchor = '            observe_next_wire_gdn18(self, "local_output", inputs=input_parallel, values=output_parallel)'
-    edit(path, anchor, anchor + """
-        if self.prefix.endswith(".layers.20.linear_attn.out_proj"):
+    anchor = '        if self.prefix.endswith(".layers.19.self_attn.o_proj"):'
+    edit(path, anchor, """        if self.prefix.endswith(".layers.20.linear_attn.out_proj"):
             from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn20
 
-            observe_next_wire_gdn20(self, "local_output", inputs=input_parallel, values=output_parallel)""")
+            observe_next_wire_gdn20(self, "local_output", inputs=input_parallel, values=output_parallel)
+""" + anchor)
     path = "target/qwen_gdn_linear_attn.py"
     source = (new / path).read_text()
     for line in source.splitlines():
