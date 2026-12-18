@@ -4954,9 +4954,11 @@ elif sys.argv[3:4] == ["--apply-grouped-window-successor-projections"] and len(s
          {"solo": [], "grouped": [2711, 3067, 3243]}),
         ("qsa19-out-next-causal", output["ranks"]["0"], "post-packed-out-layer-19-position-51-rank-0.bf16", 4096,
          {"solo": [], "grouped": [1419, 1554]}),
-        ("gdn25-packed-rank0-causal", report["packed_gdn25"]["0"]["positions"]["50"],
+        ("gdn25-packed-rank0-causal", dict(report["packed_gdn25"]["0"]["positions"]["50"],
+              weight_sha256=report["packed_gdn25"]["0"]["weight_sha256"]),
          "gdn-qkvz-layer-25-position-50-rank-0.bf16", 12288, {"solo": [2478, 4892], "grouped": [2478]}),
-        ("gdn25-packed-rank1-causal", report["packed_gdn25"]["1"]["positions"]["50"],
+        ("gdn25-packed-rank1-causal", dict(report["packed_gdn25"]["1"]["positions"]["50"],
+              weight_sha256=report["packed_gdn25"]["1"]["weight_sha256"]),
          "gdn-qkvz-layer-25-position-50-rank-1.bf16", 12288, {"solo": [5665], "grouped": [3813]}),
     ):
         payload = cell["payload"]
