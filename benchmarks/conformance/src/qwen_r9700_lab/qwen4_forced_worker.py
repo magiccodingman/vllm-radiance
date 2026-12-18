@@ -211,6 +211,7 @@ BLOCK15_DECODE_SITES = (
     "qsa15.selected", "qsa15.attention-result", "qsa15.projection-input", "qsa15.projection-output",
     "layer15.attention_result", "layer15.mlp_input", "layer15.mlp_result",
 )
+QSA15_OUT_DECODE_SITES = ("qsa15.out_local", "qsa15.out_reduced")
 LATE_CARRY_DECODE_SITES = tuple(
     f"carry.{layer:02d}.{field}" for layer in range(11, 16) for field in ("residual", "injection")
 )
@@ -293,6 +294,9 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     block15 = block4 and (root / "first-decode-block15-enabled").is_file()
     if block15:
         additional += BLOCK15_DECODE_SITES + LATE_CARRY_DECODE_SITES
+    qsa15_out = block15 and (root / "first-decode-qsa15-out-enabled").is_file()
+    if qsa15_out:
+        additional += QSA15_OUT_DECODE_SITES
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -324,6 +328,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             expected_capture = {"route"} if projection.get("route") == "fused" else {"route", "down", "up"}
             if block15:
                 expected_capture.add("qsa15")
+            if qsa15_out:
+                expected_capture.add("qsa15-out")
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -391,9 +397,12 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
         if part == "qsa15":
             if BLOCK15_DECODE_SITES[0] not in _first_decode[7]:
                 return
+        elif part == "qsa15-out":
+            if QSA15_OUT_DECODE_SITES[0] not in _first_decode[7]:
+                return
         elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
-        if part in capture or part not in ("down", "up", "qsa15"):
+        if part in capture or part not in ("down", "up", "qsa15", "qsa15-out"):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]
