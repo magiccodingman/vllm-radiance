@@ -1643,9 +1643,19 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
         checks = dict(operands={name: digest(value) for name, value in tensors.items()},
                       initial=digest(frame["initial"][ordered]), written=digest(frame["written"][ordered]),
                       output=digest(frame["output"]))
+        expected_packet = plan["packet_sha256"][arm]
+        predecessor = root / "gdn6-successor-recurrent-causal.json"
+        if block == 21 and arm == "solo" and predecessor.is_file():
+            scope = json.loads(predecessor.read_bytes())
+            seal = json.loads((root / "gdn21-after-gdn6-pos52.json").read_bytes())
+            if (scope["position"], scope["rank"], scope["coordinate"]) != (52, 0, [813]) or (
+                    seal["position"], seal["rank"], seal["predecessor_reference_sha256"]
+                    ) != (52, 1, scope["reference_sha256"]):
+                raise DiagnosticError("Block 21 corrected solo packet lost its Block 6 witness")
+            expected_packet = seal["packet_sha256"]
         raw = (root / plan["payload"]).read_bytes()
         if ((plan["position"], plan["rank"], plan["layer"]) != (target_position, target_rank, block)
-                or checks != plan["packet_sha256"][arm] or len(raw) != 4096
+                or checks != expected_packet or len(raw) != 4096
                 or hashlib.sha256(raw).hexdigest() != plan["reference_sha256"]
                 or digest(frame["output"][0, row_index]) != plan["stock_sha256"][arm]):
             raise DiagnosticError(f"Block {block} successor replay lost its authenticated native packet")
@@ -2225,7 +2235,12 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
             or digest(inputs[index]) != cell["input_sha256"]
             or digest(stock[index]) != cell["stock_output_sha256"][placement]
             or digest(weight) != cell["weight_sha256"]):
-        raise DiagnosticError("Output projection intervention differs from the frozen operands")
+        raise DiagnosticError(
+            f"{projection} position 49 {placement} rank {rank} differs from the frozen certificate "
+            f"(input={digest(inputs[index]) == cell['input_sha256']}, "
+            f"output={digest(stock[index]) == cell['stock_output_sha256'][placement]}, "
+            f"weight={digest(weight) == cell['weight_sha256']})"
+        )
     shared = sorted(set(plan["solo"]) & set(plan["grouped"]))
     selected = sorted(set(plan[placement]) - set(shared))
     effective = stock
