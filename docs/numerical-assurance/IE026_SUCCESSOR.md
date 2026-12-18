@@ -5651,3 +5651,14 @@ packed discrepancy still requires a section-level comparison before
 assigning it to Z or to packed QKV values outside the observed core input.
 
 [Native Block 14 paired receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-paired.json)
+
+The existing checkpoint reader reconstructed both Block 14 BF16 packed
+weight shards as 6144 × 2048 tensors from AMD revision
+`3a6923b99623cdad0d42ad68935a7fbc7d85cce5`. The SHA-256 digests below
+are independent references for authenticating the live weights in a
+subsequent replay.
+
+| TP rank | Packed checkpoint weight SHA-256 |
+| --- | --- |
+| 0 | `5ee568229aba7d293c3c9517cf2ae5c8c217ff2871f0297d037ba147db9e5730` |
+| 1 | `8c52a9e1a3e233a49c0cd8821d108eb73ac0dd613c69f300c8e38aa773c7d97f` |
