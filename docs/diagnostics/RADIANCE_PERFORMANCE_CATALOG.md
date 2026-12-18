@@ -2766,3 +2766,35 @@ using the private final-down capture, pinned AMD checkpoint and committed
 
 - [Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_final_mixer_geometry.py)
 - [Matched geometry and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-mixer-geometry-screen.json)
+
+### Position-56 vocabulary projection on dual gfx1201
+
+The operator screen at `e20d45c4` used the authenticated position-56
+hidden row and pinned AMD Qwen4 vocabulary shards. Each rank projected
+124,160 BF16 values from width 2,048. Native ROCm took 0.84–0.94 ms over
+M1, M4 and M8 with synthetic peers and relocated focal rows. Its output
+changed by up to 56 words on rank 0 and 83 on rank 1 relative to M1.
+vLLM's batch-invariant route was stable over all four placements and
+took 1.40–1.80 ms, with 43 and 60 words differing from the exact CPU
+reference on the respective ranks.
+
+The exact staged route processed the same focal row in 1.23–1.28 ms
+across warmed tiles. It matched all reference words and declared
+about 36.2 MiB of tile workspace. The separate live guarded replay
+took 15–18 ms per rank including plan construction and tile copies.
+The warmed tile sum excludes those costs and scheduling. This gap
+makes verified plan reuse a candidate for evaluation, with persistent
+VRAM cost and eviction behavior measured alongside latency. Retain
+the current exact route as the arithmetic control. The batch-invariant
+route has a different numerical contract.
+
+Reproduce with `screen_successor_lm_head.py --next-wire` on the
+recorded ai-deploy image, using the two private live capture directories
+and independently generated vocabulary plan. The same pinned image
+and checkpoint were used for the isolated routes. No inference TPS
+or general serving claim follows from the isolated timings.
+
+- [Geometry screen receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-geometry-screen.json)
+- [Live causal replay and timings](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
+- [Independent CPU vocabulary reference](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-reference.json)
+- [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
