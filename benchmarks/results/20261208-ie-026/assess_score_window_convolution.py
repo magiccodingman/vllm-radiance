@@ -599,6 +599,44 @@ def bind_block6_position52(run, trace, native_run, proof, payload_dir):
                 stock_sha256=export["stock_sha256"], reference_sha256=export["reference_sha256"])
 
 
+def seal_block21_after_block6(before, after):
+    """Seal only a witnessed solo packet whose earlier recurrence rows remain exact."""
+    prior, current = [run / "observer/forced-mode" for run in (before, after)]
+    name = "first-decode-panel-gdn21-recurrence-position-49-rank-1.pt"
+    stock, corrected = [
+        torch.load(BytesIO(private_bytes(path, 18 * 1024**2)), weights_only=True)
+        for path in (prior / f"solo-{name}", current / name)
+    ]
+    plan = read(current / "gdn6-successor-recurrent-causal.json")
+    receipt = read(current / "gdn6-successor-recurrent-solo.json")
+    if ((plan["run"], receipt["position"], receipt["rank"], receipt["coordinates"], receipt["output_sha256"])
+            != (before.name, 52, 0, [813], plan["reference_sha256"])
+            or any(stock[k] != corrected[k] for k in ("position", "rank", "rows", "counts", "strides", "beta_scale"))
+            or (stock["position"], stock["rank"], stock["rows"], stock["counts"]) != (49, 1, 4, [1])):
+        raise ValueError("Block 21 seal requires the witnessed position 52 intervention and original schedule")
+
+    def state(packet, key):
+        slots = [packet["slots"].index(index) for owner in packet["indices"] for index in owner]
+        return packet[key][slots]
+
+    if (digest(state(stock, "initial")) != digest(state(corrected, "initial"))
+            or digest(state(stock, "written")[:3]) != digest(state(corrected, "written")[:3])
+            or digest(stock["output"][0, :3]) != digest(corrected["output"][0, :3])
+            or stock["operands"].keys() != corrected["operands"].keys()):
+        raise ValueError("Block 21 corrected packet changed unchanged rows or entry state")
+    for key, original in stock["operands"].items():
+        observed = corrected["operands"][key]
+        if key not in ("A_log", "dt_bias"):
+            original, observed = original.reshape(4, -1)[:3], observed.reshape(4, -1)[:3]
+        if digest(original) != digest(observed):
+            raise ValueError(f"Block 21 corrected packet changed earlier {key} operands")
+    return dict(position=52, rank=1, predecessor_reference_sha256=plan["reference_sha256"],
+                packet_sha256=dict(operands={k: digest(v) for k, v in corrected["operands"].items()},
+                                   initial=digest(state(corrected, "initial")),
+                                   written=digest(state(corrected, "written")),
+                                   output=digest(corrected["output"])))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
