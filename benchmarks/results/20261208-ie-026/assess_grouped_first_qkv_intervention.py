@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -147,8 +147,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if hc0_operands != (hc0_operand_baseline is not None) or (hc0_operands and not hc0_window):
         raise ValueError("Block 0 HyperConnection operands require the verified detailed window")
     applying_hc0 = (root / "first-decode-panel-hc0-causal").is_file()
-    if applying_hc0 != (hc0_causal_certificate is not None) or (applying_hc0 and not hc0_operands):
+    if applying_hc0 != (hc0_causal_certificate is not None and hc0_causal_baseline is not None) or (applying_hc0 and not hc0_operands):
         raise ValueError("Block 0 causal replay requires its verified native operand panel")
+
+    early_carry_ple = (root / "first-decode-panel-early-carry-ple").is_file()
+    if early_carry_ple != (early_carry_ple_baseline is not None) or (early_carry_ple and not applying_hc0):
+        raise ValueError("Early carry and PLE trace requires the verified Block 0 correction")
 
     def frozen_prefix(observed, frozen):
         return all(value == frozen[str(pos)] for pos, value in observed.items()
@@ -734,6 +738,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         expected_sites += EARLY_GDN_PANEL_SITES
                         if hc0_window:
                             expected_sites += ATTN_HC0_PANEL_SITES
+                        if early_carry_ple:
+                            expected_sites += EARLY_CARRY_PLE_PANEL_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -827,7 +833,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     hc0_causal_receipts = None
     if applying_hc0:
-        if hc0_causal_certificate["run"] != hc0_operand_baseline["run"]:
+        if (hc0_causal_certificate["run"] != hc0_causal_baseline["run"]
+                or hc0_causal_baseline["score_window"] != hc0_operand_baseline["score_window"]):
             raise ValueError("Block 0 intervention certificate belongs to another operand panel")
         hc0_causal_receipts = {"solo": {}, "grouped": {}}
         for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
@@ -844,6 +851,23 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or actual["successor.layer0.hc_packed"]["sha256"] != cell["stock_sha256"][arm]):
                     raise ValueError("Block 0 causal replay escaped the certified packed projection")
                 hc0_causal_receipts[arm][rank] = report
+    if early_carry_ple:
+        baseline_entries = early_carry_ple_baseline["gdn_state_entries"]
+        comparisons = {str(pos): {str(rank): cell for rank, cell in entry["comparisons"].items()}
+                       for pos, entry in state_entries.items()}
+        if (early_carry_ple_baseline["focal_logit_sha256"] != focal_hashes
+                or early_carry_ple_baseline["hc0_causal_receipts"] != hc0_causal_receipts
+                or early_carry_ple_baseline["score_window"] != {str(pos): cell for pos, cell in window.items()}
+                or comparisons != {pos: entry["comparisons"] for pos, entry in baseline_entries.items()}):
+            raise ValueError("Early carry and PLE observation changed the verified Block 0 experiment")
+        for pos in score_positions:
+            if pos < position:
+                continue
+            window[pos]["different_early_carry_ple_boundaries"] = {
+                rank: [site for site in EARLY_CARRY_PLE_PANEL_SITES
+                       if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                for rank in ("0", "1")
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
@@ -984,6 +1008,8 @@ if __name__ == "__main__":
     parser.add_argument("--hc0-window-baseline", type=Path)
     parser.add_argument("--hc0-operand-baseline", type=Path)
     parser.add_argument("--hc0-causal-certificate", type=Path)
+    parser.add_argument("--early-carry-ple-baseline", type=Path)
+    parser.add_argument("--hc0-causal-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -1028,5 +1054,7 @@ if __name__ == "__main__":
                             gdn_state_baseline=read(args.gdn_state_baseline) if args.gdn_state_baseline else None,
                             hc0_window_baseline=read(args.hc0_window_baseline) if args.hc0_window_baseline else None,
                             hc0_operand_baseline=read(args.hc0_operand_baseline) if args.hc0_operand_baseline else None,
-                            hc0_causal_certificate=read(args.hc0_causal_certificate) if args.hc0_causal_certificate else None),
+                            hc0_causal_certificate=read(args.hc0_causal_certificate) if args.hc0_causal_certificate else None,
+                            hc0_causal_baseline=read(args.hc0_causal_baseline) if args.hc0_causal_baseline else None,
+                            early_carry_ple_baseline=read(args.early_carry_ple_baseline) if args.early_carry_ple_baseline else None),
                      indent=2))

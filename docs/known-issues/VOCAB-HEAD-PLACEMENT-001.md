@@ -746,3 +746,16 @@ operands. The existing finite-BF16 interval certificate with exact integer
 fallback certified them offline from the original capture with no GPU
 rerun. The next intervention changes only coordinate 85 at position 53
 and compares complete scores and GDN state on entry to later waves.
+
+Replacing only packed low-rank coordinate 85 at grouped position 53 made
+the measured Block 0 convolution and recurrent entry states exact on
+both ranks at waves 57 and 61. Block 2's states still differ at 53, 57
+and 61. Most later rows now first differ at Block 1's returned output;
+53, 58 and 60 still differ at Block 0's return. No additional focal row
+attained full raw-logit parity. This demonstrates propagation from the
+fitted HyperConnection discrepancy into later Block 0 states on this
+witness while leaving independent causes open. The offline grader
+reconciled the certificate with its operand-capture run and retained
+the preceding passive sweep as a distinct control. Stock, solo and all
+16 peers passed, and the experimental endpoint streamed after restoration.
+The next grouped panel traces early carry and Block 1 PLE jointly.

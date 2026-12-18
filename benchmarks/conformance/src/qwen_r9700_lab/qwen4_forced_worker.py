@@ -302,6 +302,17 @@ ATTN_HC0_PANEL_SITES = tuple(
                                          "hc_down", "hc_silu", "hc_up")
 )
 
+EARLY_CARRY_PLE_PANEL_SITES = (
+    "successor.layer0.mlp.attention_injection", "successor.layer0.mlp.residual_out",
+    "successor.layer0.mlp.injection", "carry.00.residual", "carry.00.injection",
+    "layer1.carried_residual", "layer1.carried_block", "layer1.carried_injection",
+    "ple1.before", "ple1.embedding", "ple1.packed_kv", "ple1.effective_kv",
+    "ple1.gated", "ple1.conv_input", "ple1.after", "layer1.attention_input",
+    *(f"gdn1.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                    "normalized", "out_local", "out_reduced")),
+    "layer1.attention_result", "layer1.mlp_input", "layer1.mlp_result",
+    *(f"carry.{layer:02d}.{field}" for layer in range(1, 9) for field in ("residual", "injection")),
+)
 EARLY_GDN_PANEL_SITES = (
     "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
     *(f"gdn0.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
@@ -367,6 +378,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         sites += EARLY_GDN_PANEL_SITES
         if (root / "first-decode-panel-hc0").is_file():
             sites += ATTN_HC0_PANEL_SITES
+        if (root / "first-decode-panel-early-carry-ple").is_file():
+            sites += EARLY_CARRY_PLE_PANEL_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -757,6 +770,10 @@ def intervene_panel_hc0_down(inputs, weight, output):
         effective_sha256=cell["reference_sha256"][arm], peer_rows_exact=True,
     ))
     return effective
+
+
+def captures_panel_early_carry_ple():
+    return _decode_panel is not None and EARLY_CARRY_PLE_PANEL_SITES[0] in _decode_panel[2]
 
 
 def captures_panel_early_gdn():

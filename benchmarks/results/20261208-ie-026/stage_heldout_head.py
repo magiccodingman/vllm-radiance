@@ -4911,6 +4911,24 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-score-window-early-carry-ple"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    observer = "gate/radiance_grouped_observer.py"
+    edit(observer, "def captures_layer1_boundary():\n", """def captures_layer1_boundary():
+    from qwen_r9700_lab.qwen4_forced_worker import captures_panel_early_carry_ple
+
+    if captures_panel_early_carry_ple():
+        return True
+""")
+    model = "target/qwen4-model.py"
+    anchor = '        if self.layer_idx == 3:\n            observe_target_layer("layer3.mlp_result", mlp_out)\n'
+    edit(model, anchor, """        if self.layer_idx == 1:
+            observe_target_layer("layer1.mlp_result", mlp_out)
+""" + anchor)
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-early-carry-ple"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--apply-grouped-score-window-hc0"] and len(sys.argv) == 7:
     worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
