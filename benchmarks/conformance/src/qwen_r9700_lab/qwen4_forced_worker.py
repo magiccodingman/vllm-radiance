@@ -622,7 +622,7 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("mlp36.shared_gate_up_effective",)
         if (root / "first-decode-panel-attn-hc19-position52.json").is_file():
             sites += (
-                "layer19.carried_block", "layer19.carried_injection", "layer19.before_ple", "layer19.after_ple",
+                "layer19.carried_block", "layer19.carried_injection", "layer19.after_ple",
                 "layer19.attention_residual", "layer19.attention_injection", "attn_hc19.down_packed",
                 *(f"attn_hc19.{site}" for site in ("residual_out", "norm", "injection_out", "down",
                                                     "down_replayed", "silu", "up", "effective_up", "mixed")),

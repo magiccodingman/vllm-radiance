@@ -154,11 +154,12 @@ def certify_block0_window(run, trace, model, payload_dir=None):
 
 def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
     branch, gate, position = {
+        19: ("attn", "hc19_packed_frozen", 52),
         21: ("mlp", "block21_successor_frozen", 51),
         35: ("mlp", "hc35_packed_frozen", 50),
         39: ("attn", "attn_hc39_frozen", 50),
     }[layer]
-    site = f"layer{layer}.hc_" if layer == 21 else f"layer{layer}.{branch}_hc_"
+    site = {19: "attn_hc19.", 21: "layer21.hc_"}.get(layer, f"layer{layer}.{branch}_hc_")
     index = position - 49
     if (trace["run"] != run.name or not trace[gate] or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
@@ -219,6 +220,35 @@ def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
                 stream.write(reference.view(torch.uint8).numpy().tobytes())
         ranks[str(rank)] = cell
     return dict(run=run.name, position=position, ranks=ranks)
+
+
+def certify_hc19_position52(run, original, block10_before, mlp14_passive, predecessor, checkpoint, payload_dir=None):
+    from assess_grouped_first_qkv_intervention import assess_mlp14_causal
+
+    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive)
+    root = run / "observer/forced-mode"
+    prior = predecessor / "observer/forced-mode"
+    for name in ("solo-trace-score.json", "peer-bracket.json"):
+        if read(root / name) != read(prior / name):
+            raise ValueError("Block 19 observation changed the graded raw-logit window")
+    if {rank: sites[:1] for rank, sites in trace["position52_decoder_differences"].items()} != {
+            0: ["exit.19"], 1: ["exit.19"]}:
+        raise ValueError("Block 19 observation changed the graded decoder frontier")
+    ordered = ("layer19.input", "layer19.carried_block", "layer19.carried_injection",
+               "layer19.after_ple", "attn_hc19.residual_out", "attn_hc19.norm",
+               "attn_hc19.down_packed", "attn_hc19.injection_out", "attn_hc19.down", "attn_hc19.down_replayed",
+               "attn_hc19.silu", "attn_hc19.up", "attn_hc19.effective_up", "attn_hc19.mixed")
+    differences = {}
+    for rank in (0, 1):
+        solo, grouped = [
+            read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json")["boundaries"]
+            for prefix in ("solo-", "")
+        ]
+        differences[rank] = [site for site in ordered if solo[site] != grouped[site]]
+    trace["hc19_packed_frozen"] = True
+    reference = certify_grouped_packed_hc(run, trace, checkpoint, payload_dir, layer=19)
+    return dict(reference, differences=differences, restored_stream=trace["restored_stream"],
+                peer_full_logit_rows_exact=16, stock_bracket_exact=True)
 
 
 if __name__ == "__main__":
