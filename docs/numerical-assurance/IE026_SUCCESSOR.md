@@ -5806,3 +5806,12 @@ both ranks. Earlier replay and request controls reproduced, and both
 runs restored streaming and released the lease.
 
 [Certified Block 22 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn22-causal.json)
+
+The Block 25 rank 1 output replay matched the independent checkpoint
+reference. Stock solo differed by one BF16 word and stock mixed by
+two. Both substituted local rows and reduced attention results match.
+The first unequal decoder exit moved to Block 29. The position-56
+token agrees, with raw logits still different. Both arms restored
+streaming and released the lease.
+
+[Certified Block 25 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn25-out-causal.json)
