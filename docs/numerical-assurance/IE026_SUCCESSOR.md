@@ -5839,9 +5839,10 @@ restored streaming and released the lease.
 The matched Block 37 trace reproduced the certified Block 29 verifier
 and wire controls. Packed QKV differs on both ranks, while packed Z
 and BA agree. Rank 1 also differs after convolution and at the core
-output. The reduced attention result agrees on the focal row. A
-checkpoint-backed QKV replay is needed to test whether the projection
-differences affect this decoder exit. Both arms restored streaming
+output. The reduced attention result and observed MLP input, residual,
+and injection all agree on the focal row. The next trace should bisect
+the MLP and final decoder exit while retaining the packed QKV difference
+as a separate operation-family witness. Both arms restored streaming
 and released the lease.
 
 [Paired Block 37 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn37-paired.json)
