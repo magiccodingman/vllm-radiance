@@ -4515,6 +4515,26 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
             observe_next_wire_block2("shared", shared_output if shared_output is not None else fused_output[:, :0])
 
 """ + anchor)
+elif len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket":
+    import re
+
+    mode, script = sys.argv[4:]
+    if mode not in ("target-only", "mtp", "dflash"):
+        raise ValueError("unknown stock comparison mode")
+    module = new / "gate/check_qwen4_stock_modes.py"
+    shutil.copyfile(script, module)
+    compile(module.read_text(), str(module), "exec")
+    records.append(module)
+    path = "target/launch.sh"
+    command = (new / path).read_text()
+    flag, = re.findall(r" --speculative-config '\{[^\n]+\}'", command)
+    if json.loads(flag.split("'", 2)[1])["method"] != "dflash":
+        raise ValueError("expected the preserved DFlash2 comparator")
+    if mode != "dflash":
+        edit(path, flag, "" if mode == "target-only"
+             else " --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'")
+    edit("run.sh", '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout',
+         f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')
 elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/check_qwen4_packaged_answer_holdouts.py", "TASKS = {", """TASKS = {
     "python-arithmetic-v2": ("Evaluate Python code. x = 7; y = 4; print(x * y + 6)", "34"),
