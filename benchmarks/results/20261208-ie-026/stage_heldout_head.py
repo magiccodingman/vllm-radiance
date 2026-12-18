@@ -4911,6 +4911,13 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-first-decode-tail-carry"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    edit("target/qwen4-model.py", "            if layer_idx <= 24:\n", "            if layer_idx <= 31:\n")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-tail-carry-enabled"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-first-decode-block23-24"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     edit("gate/radiance_grouped_observer.py", '"layer22.", "gdn22.")):',

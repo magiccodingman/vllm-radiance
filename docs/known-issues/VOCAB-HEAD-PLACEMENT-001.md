@@ -603,3 +603,15 @@ grouped-only output coordinates (236 and 1234). The next replay changes
 only Z coordinate 5456, then re-certifies the local output projections
 against the resulting operands. The capture preserved frozen peer and
 stock controls and restored endpoint streaming and lease ownership.
+
+Correcting only grouped rank-0 Z coordinate 5456 made Block 24 normalized
+operands, reduced attention, returned output and carry exact. The post-Z
+certificate shows the rank-0 outputs now agree and share the same
+off-reference coordinate 692. Rank 1 still differs locally at 236 and 1234
+with identical inputs, but the reduction masks both differences. The
+first unequal returned output moved seven blocks to Block 31 on both
+ranks. Earlier cases showed that matching returned outputs can conceal
+unequal carry, so the next replay observes all residual and injection
+boundaries from Block 25 through 31 in one run. Frozen stock and all
+sixteen peer logit rows passed, and the endpoint streamed after
+restoration. The lease was released.

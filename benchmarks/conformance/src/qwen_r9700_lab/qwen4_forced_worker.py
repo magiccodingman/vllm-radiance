@@ -277,6 +277,9 @@ BLOCK23_24_DECODE_SITES = (
     "gdn24.normalized", "gdn24.out_local", "gdn24.out_reduced", "layer24.attention_result",
     "layer24.mlp_result", "carry.24.residual", "carry.24.injection",
 )
+TAIL_CARRY_DECODE_SITES = tuple(
+    f"carry.{layer:02d}.{field}" for layer in range(25, 32) for field in ("residual", "injection")
+)
 BLOCK17_CARRY_SITES = ("carry.16.residual", "carry.16.injection", "carry.17.residual", "carry.17.injection")
 
 _first_decode = None
@@ -389,6 +392,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                             additional += (BLOCK24_RAW_SITE,)
                             if (root / "first-decode-gdn24-qkvz-causal").is_file():
                                 additional += ("gdn24.qkvz_canonical",)
+                                if (root / "first-decode-tail-carry-enabled").is_file():
+                                    additional += TAIL_CARRY_DECODE_SITES
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
