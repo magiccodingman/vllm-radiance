@@ -109,7 +109,7 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, checkpoint, frozen_receipt):
                 historical_first_wire_difference=read(frozen_receipt)["first_divergent_wire"]["position"])
 
 
-def assess_block14(solo, mixed, causal, baseline):
+def assess_block14(solo, mixed, causal, baseline, *, native=False):
     # Ignore only the run directory identities when comparing the causal
     # receipt. The intervention, full raw-score hashes and wire are frozen.
     causal_fields = {k: v for k, v in causal.items() if k not in {"solo", "mixed"}}
@@ -134,7 +134,32 @@ def assess_block14(solo, mixed, causal, baseline):
         differing_sites = [site for site in sites if rows[0][site] != rows[1][site]]
         ranks[rank] = dict(first_unequal_boundary=differing_sites[0] if differing_sites else None,
                            differing_boundaries=differing_sites, solo=rows[0], mixed=rows[1])
-    return dict(causal=causal, frozen_causal_exact=True, block14=ranks)
+    report = dict(causal=causal, frozen_causal_exact=True, block14=ranks)
+    if native:
+        native_ranks = {}
+        stages = ("projection", "state", "core_input", "post_conv", "core_output")
+        for rank in (0, 1):
+            frames = []
+            for panel in (solo, mixed):
+                observer = panel / "observer"
+                frame = read(observer / f"next-wire-gdn14-rank-{rank}.json")
+                boundary = read(observer / f"next-wire-block14-rank-{rank}.json")
+                if (frame["rank"] != rank or frame["step"] != boundary["step"]
+                        or set(frame["stages"]) != set(stages)):
+                    raise ValueError("incomplete or misattributed native Block 14 receipt")
+                frames.append(frame)
+            before, after = (frame["stages"] for frame in frames)
+            differences = {}
+            for stage in stages:
+                if before[stage].keys() != after[stage].keys():
+                    raise ValueError("Block 14 operand inventory differs across arms")
+                differences[stage] = sorted(
+                    key for key, digest in before[stage].items() if digest != after[stage][key]
+                )
+            native_ranks[rank] = dict(accepted=[frame["accepted"] for frame in frames],
+                                      differences=differences, solo=frames[0], mixed=frames[1])
+        report["native_gdn14"] = native_ranks
+    return report
 
 
 if __name__ == "__main__":
@@ -142,12 +167,16 @@ if __name__ == "__main__":
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--block14-baseline", type=Path)
+    parser.add_argument("--native-gdn14", action="store_true")
     args = parser.parse_args()
+    native = vars(args).pop("native_gdn14")
+    if native and args.block14_baseline is None:
+        parser.error("--native-gdn14 requires --block14-baseline")
     baseline = vars(args).pop("block14_baseline")
     torch.set_num_threads(2)
     report = assess(**vars(args))
     if baseline is not None:
         previous = read(baseline)
         previous["first_unequal_exit"] = {int(k): v for k, v in previous["first_unequal_exit"].items()}
-        report = assess_block14(args.solo, args.mixed, report, previous)
+        report = assess_block14(args.solo, args.mixed, report, previous, native=native)
     print(json.dumps(report, indent=2))
