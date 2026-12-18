@@ -348,6 +348,14 @@ RESIDUAL_FRONTIER_SITES = (
                                      "projection-input", "out_local", "out_reduced", "projection-output")),
     "layer15.attention_result", "layer15.mlp_input", "layer15.mlp_result", "gdn17.qkvz_raw",
 )
+COMBINED_FRONTIER_SITES = (
+    "layer5.input", "successor.layer5.carried_block", "successor.layer5.carried_injection",
+    *(f"layer5.mlp_hc.{stage}" for stage in ("residual_in", "injection_in", "residual_out", "injection_out")),
+    "layer18.attention_input",
+    *(f"gdn18.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                     "normalized", "out_local", "out_reduced")),
+    "layer18.mlp_result",
+)
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -428,6 +436,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += POST_PACKED_FRONTIER_SITES
         if (root / "first-decode-panel-residual-frontiers.json").is_file():
             sites += RESIDUAL_FRONTIER_SITES
+        if (root / "first-decode-panel-combined-frontiers.json").is_file():
+            sites += COMBINED_FRONTIER_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -950,6 +960,37 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
 
 
 
+def capture_panel_qsa15_packed(inputs, weight, output):
+    """Capture the Block 15 packed projection operand at position 51."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-combined-frontiers.json").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or output.shape != (width, 4608)
+            or weight.shape != (4608, 2048)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
+        raise DiagnosticError("Block 15 QSA packed frontier changed its descriptor")
+    rank = dist.get_rank()
+    index = indices[2]
+    frame = dict(rank=rank, position=51, rows=width, index=index,
+                 input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
+                 weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
+    path = root / f"first-decode-panel-combined-qsa15-position-51-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
+
+
 def capture_panel_frontier_output(layer, inputs, weight, output):
     """Capture the rank-local output projection at each observed failing frontier."""
     root = _qsa7_panel_root
@@ -965,7 +1006,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output):
     import torch
     import torch.distributed as dist
 
-    position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50}[layer]
+    position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)

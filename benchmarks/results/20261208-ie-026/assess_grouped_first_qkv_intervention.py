@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES,
 )
 
 
@@ -160,6 +160,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     post_packed_baseline = root / "first-decode-panel-post-packed.json"
     residual_frontier_baseline = root / "first-decode-panel-residual-frontiers.json"
     residual_causal = (root / "first-decode-panel-residual-causal").is_file()
+    combined_frontier_baseline = root / "first-decode-panel-combined-frontiers.json"
     gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
     frontier_outputs = (root / "first-decode-panel-frontier-output-3").is_file()
     if frontier_outputs != (root / "first-decode-panel-frontier-output-17").is_file():
@@ -791,6 +792,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += POST_PACKED_FRONTIER_SITES
                         if residual_frontier_baseline.is_file():
                             expected_sites += RESIDUAL_FRONTIER_SITES
+                        if combined_frontier_baseline.is_file():
+                            expected_sites += COMBINED_FRONTIER_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -1137,6 +1140,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             if pos >= position:
                 window[pos]["different_residual_frontier_boundaries"] = {
                     rank: [site for site in RESIDUAL_FRONTIER_SITES
+                           if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                    for rank in ("0", "1")
+                }
+    if combined_frontier_baseline.is_file():
+        expected = read(combined_frontier_baseline)
+        if (not residual_causal or focal_hashes != expected["focal_logit_sha256"]
+                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+            raise ValueError("Combined frontier capture changed the verified residual intervention")
+        for pos in score_positions:
+            if pos >= position:
+                window[pos]["different_combined_frontier_boundaries"] = {
+                    rank: [site for site in COMBINED_FRONTIER_SITES
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }

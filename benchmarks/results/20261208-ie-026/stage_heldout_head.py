@@ -4911,6 +4911,39 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-combined-frontiers"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or set(report["frontier_output_receipts"]) != {"3", "5", "15", "17"}
+            or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Combined frontier trace requires the graded residual intervention")
+    marker = new / "observer/forced-mode/first-decode-panel-combined-frontiers.json"
+    with marker.open("x") as stream:
+        json.dump({key: report[key] for key in ("focal_logit_sha256", "score_window")}, stream)
+    records.append(marker)
+    anchor = "        qkv, _ = self.qkv_proj(hidden_states)\n"
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.15." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv)
+""")
+    anchor = '            observe_target_layer("gdn18.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(18, input_parallel, self.weight, output_parallel)
+""")
+    anchor = "        hidden_states, block_input, injection = mlp_hc.combine_and_mix(\n"
+    edit("target/qwen4-model.py", anchor, """        if self.layer_idx == 5:
+            observe_target_layer("layer5.mlp_hc.residual_in", hidden_states)
+            observe_target_layer("layer5.mlp_hc.injection_in", injection)
+""" + anchor)
+    anchor = '            observe_target_layer("layer5.mlp_input", block_input)\n'
+    edit("target/qwen4-model.py", anchor, anchor + """            observe_target_layer("layer5.mlp_hc.residual_out", hidden_states)
+            observe_target_layer("layer5.mlp_hc.injection_out", injection)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-residual-frontiers"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
