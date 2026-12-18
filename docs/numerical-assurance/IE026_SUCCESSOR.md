@@ -6001,3 +6001,14 @@ the first actual verification row with zero-draft MTP at the same
 configured maximum to locate the first unequal target boundary.
 
 [Zero-draft MTP receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mtp0-capture.json)
+
+At position 58, both observed arms reproduced their frozen 16
+post-reduction logit rows. The embedding and all 40 decoder block
+outputs matched exactly on both ranks even though the full raw logits
+differed at that position. These are block-output hashes. The
+trace has not yet checked the carried residual or injection at each
+layer. Compare the final mixer streams, sampled head operand, and
+rank-local vocabulary logits before the TP gather to find where the
+difference first becomes observable.
+
+[First-decode boundary receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-boundaries.json)
