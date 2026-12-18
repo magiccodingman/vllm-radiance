@@ -185,7 +185,7 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -197,6 +197,13 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None):
         (3, 52, "self_attn.o_proj", "qsa.projection-input", "qsa.out_local", "qsa.out_reduced"),
         (17, 50, "linear_attn.out_proj", "gdn17.normalized", "gdn17.out_local", "gdn17.out_reduced"),
     )
+    if residual:
+        if set(trace["frontier_output_receipts"]) != {"3", "17"}:
+            raise ValueError("Residual certificate requires the two validated output interventions")
+        frontiers = (
+            (5, 52, "linear_attn.out_proj", "gdn5.normalized", "gdn5.out_local", "gdn5.out_reduced"),
+            (15, 51, "self_attn.o_proj", "qsa15.projection-input", "qsa15.out_local", "qsa15.out_reduced"),
+        )
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
         ranks = {}
@@ -256,7 +263,48 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None):
                 for arm, hashes in reduced.items()
             },
         ))
-    return dict(run=run.name, results=result)
+    packed = certify_residual_packed(root, checkpoint) if residual else None
+    return dict(run=run.name, results=result, packed_gdn17=packed)
+
+
+def certify_residual_packed(root, checkpoint):
+    layer = 17
+    ranks = {}
+    for rank in (0, 1):
+        weight = checkpoint_weight(checkpoint, rank, layer)
+        frames = {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-17-position-49-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(root / name, 128 * 1024)), weights_only=True)
+            if ((frame["layer"], frame["position"], frame["rank"], frame["rows"]) != (layer, 49, rank, width)
+                    or frame["weight_sha256"] != digest(weight)
+                    or frame["input"].shape != (4, 2048) or frame["output"].shape != (4, 6144)
+                    or any(frame[part].dtype != torch.bfloat16 for part in ("input", "output"))):
+                raise ValueError("Block 17 packed checkpoint descriptor changed")
+            for pos in (49, 50):
+                receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
+                sites = receipt["boundaries"]
+                if (digest(frame["input"][pos - 49]) != sites["layer17.attention_input"]["sha256"]
+                        or digest(frame["output"][pos - 49]) != sites["gdn17.qkvz_raw"]["sha256"]
+                        or digest(frame["output"][pos - 49, :4096]) != sites["gdn17.qkv"]["sha256"]):
+                    raise ValueError("Block 17 packed projection does not bind the observed convolution input")
+            frames[arm] = frame
+        positions = {}
+        for pos in (49, 50):
+            index = pos - 49
+            a, b = frames["solo"], frames["grouped"]
+            refs = {arm: exact_projection(frame["input"][index], weight) for arm, frame in frames.items()}
+            positions[str(pos)] = dict(
+                input_exact=not differing(a["input"][index], b["input"][index]),
+                stock_qkv_different_words=differing(a["output"][index, :4096], b["output"][index, :4096]),
+                reference_qkv_different_words=differing(refs["solo"][:4096], refs["grouped"][:4096]),
+                stock_vs_reference_indices={
+                    arm: (frame["output"][index].view(torch.int16) != refs[arm].view(torch.int16)).nonzero().flatten().tolist()
+                    for arm, frame in frames.items()
+                },
+            )
+        ranks[str(rank)] = dict(weight_sha256=digest(weight), positions=positions)
+    return ranks
 
 
 def compare_qsa_read(run, trace):
@@ -317,6 +365,7 @@ if __name__ == "__main__":
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
     fixture.add_argument("--qsa-read", action="store_true")
+    fixture.add_argument("--residual", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -330,8 +379,9 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
-    elif args.post_packed:
-        result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
+    elif args.post_packed or args.residual:
+        result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
+                                     residual=args.residual)
     elif args.qsa7_window:
         result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
