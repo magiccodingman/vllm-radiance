@@ -229,3 +229,17 @@ replay first. It does not yet establish an independent rank-1 defect or
 a repair. Streaming and lease release passed after restoration.
 
 [Block 3 operation receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block3.json)
+
+The Block 3 QKV operand replay authenticated both rank-local packed shards
+byte for byte against AMD checkpoint revision `3a6923b99623cdad0d42ad68935a7fbc7d85cce5`.
+The focal input was identical in the four-row and eight-row placements.
+The independent direct-rounding reference certified 4,608 BF16 outputs
+per rank. Rank 0 stock differed across placements at two query words,
+one off-reference word in each placement. Key and value words agreed.
+Both rank 1 stock outputs matched the reference. Frozen stock and
+all earlier measured Block 3 boundaries reproduced. Streaming and
+lease release passed. These measurements justify a bounded application
+of the same canonical query result to both rank 0 placements. Downstream
+parity still requires a live intervention with the peer frozen.
+
+[Grouped QKV certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-certificate.json)
