@@ -904,6 +904,64 @@ def replay_block21_history_factors(run, trace, checkpoint):
                 reference="observed stock solo convolution operands", controls=controls)
 
 
+def bind_block21_history_replay(run, proof, payload_dir):
+    """Seal the two witnessed K rows and the expected native state transition."""
+    final = proof["controls"]["both"]
+    if ((proof["run"], proof["layer"], proof["rank"], proof["changed_convolution_words"])
+            != (run.name, 21, 1, [[], [1910], [1910], []])
+            or not final["stock_reproduced"] or not final["peers_exact"]
+            or any(final["corrected_different_words"]) or final["corrected_state_different_words"]):
+        raise ValueError("Native history binding requires the exact two-factor replay")
+    root = run / "observer/forced-mode"
+    packets = {}
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        path = root / f"{prefix}first-decode-panel-gdn21-recurrence-position-49-rank-1.pt"
+        packet = torch.load(BytesIO(private_bytes(path, 18 * 1024**2)), weights_only=True)
+        if ((packet["position"], packet["rank"], packet["rows"], packet["counts"])
+                != (49, 1, rows, [1] * (rows // 4)) or packet["operands"]["k"].shape[:2] != (1, rows)):
+            raise ValueError("Block 21 matched K packet lost its first-wave geometry")
+        packets[arm] = packet
+
+    def slots(packet, name):
+        ordered = [packet["slots"].index(i) for owner in packet["indices"] for i in owner]
+        return packet[name][ordered]
+
+    solo, grouped = packets.values()
+    if (digest(slots(solo, "initial")[0]) != digest(slots(grouped, "initial")[0])
+            or any(mismatch(solo["operands"][key][:, :4], grouped["operands"][key][:, :4])
+                   for key in ("q", "v"))):
+        raise ValueError("Block 21 history witnessed an additional Q, V, or entry state factor")
+    keys = solo["operands"]["k"][0, 1:3].contiguous()
+    native_grouped = grouped["operands"]["k"][0, 1:3].reshape(2, -1)
+    coordinates = [
+        (a.view(torch.int16) != b.view(torch.int16)).nonzero().flatten().tolist()
+        for a, b in zip(keys.reshape(2, -1), native_grouped, strict=True)
+    ]
+    if ([len(row) for row in coordinates] != [1, 1]
+            or any(row[0] + solo["operands"]["q"][0, 0].numel() != 1910 for row in coordinates)):
+        raise ValueError("Block 21 K payload escaped the tested history coordinates")
+    name = "gdn21-position50-51-canonical-k.bf16"
+    fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(keys.view(torch.uint8).numpy().tobytes())
+
+    arms = {}
+    for arm, packet in packets.items():
+        owners = packet["rows"] // 4
+        selected = list(range(4)) if owners == 1 else [0, 1, 2, 3, 4, 7]
+        wrote = torch.cat((slots(solo, "written"), slots(packet, "written")[4:]))
+        output = torch.cat((solo["output"], packet["output"][:, 4:]), dim=1)
+        arms[arm] = dict(
+            operands={key: digest(value) for key, value in packet["operands"].items()},
+            initial=digest(slots(packet, "initial")[selected]),
+            strides={key: list(value) for key, value in packet["strides"].items()},
+            state_inner_stride=list(packet["state_stride"][1:]), beta_scale=packet["beta_scale"],
+            written=digest(wrote), output=digest(output),
+        )
+    return dict(run=run.name, rank=1, layer=21, positions=[50, 51], coordinates=coordinates,
+                payload=name, reference_sha256=digest(keys), arms=arms)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
