@@ -5826,3 +5826,12 @@ checkpoint replay. Both arms restored streaming and the grader
 reacquired and released the exclusive lease.
 
 [Paired Block 29 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn29-paired.json)
+
+Independent CPU arithmetic certified the Block 29 output substitutions
+on both ranks. The first unequal decoder exit moved from Block 29 to
+Block 37 on both ranks. Frozen geometry, peer responses, earlier
+decoder exits, and observer-off controls reproduced. Position 56
+still emits the same token with unequal raw logits. Both arms
+restored streaming and released the lease.
+
+[Certified Block 29 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn29-out-causal.json)
