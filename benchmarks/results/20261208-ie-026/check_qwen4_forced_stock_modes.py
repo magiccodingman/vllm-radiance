@@ -8,7 +8,7 @@ from pathlib import Path
 from check_qwen4_packaged_natural import MODEL, TASKS, request
 from qwen_r9700_lab.diagnostic_contract import authenticate, private_json, seal, write_private
 from qwen_r9700_lab.forced_history import ForcedHistory
-from qwen_r9700_lab.qwen4_forced_worker import native_logit_observations
+from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key, native_logit_observations
 
 REQUEST_ID = "ie004-5f83058d17d141d1"
 LENGTH = 16
@@ -43,8 +43,13 @@ def run(mode, shared, evidence):
     (evidence / "raw-enabled").touch(exist_ok=False)
     if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
         raise ValueError("Native commit diverged from the fixed token history")
+    return assess_capture(mode, history, evidence)
+
+
+def assess_capture(mode, history, evidence):
     records = [json.loads(line) for line in (evidence / "raw-logits.jsonl").read_text().splitlines()]
-    if any(not row["request"].startswith(REQUEST_ID) for row in records):
+    requests = {row["request"] for row in records}
+    if len(requests) != 1 or diagnostic_request_key(requests.pop()) != REQUEST_ID.removeprefix("ie004-"):
         raise ValueError("Foreign request entered raw capture")
     if mode == "target-only" and any(row["native_rows_for_request"] != 1 for row in records):
         raise ValueError("Target-only run was not the serial control")
