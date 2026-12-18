@@ -144,6 +144,46 @@ def assess_block6_position52(run, before, *, block10_before=None):
     return report
 
 
+def assess_mlp14_causal(run, original, block10_before, passive):
+    """Grade the Block 14 shared correction against its passive operand witness."""
+    trace = assess_block6_position52(run, original, block10_before=block10_before)
+    stock = assess_block6_position52(passive, original, block10_before=block10_before)
+    root, prior = [path / "observer/forced-mode" for path in (run, passive)]
+    if trace["block10_receipts"] != stock["block10_receipts"]:
+        raise ValueError("Block 14 intervention changed the earlier Block 10 corrections")
+    cell = read(root / "shared14-gate-up-causal-certificate.json")
+    if cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [469]}:
+        raise ValueError("Block 14 shared certificate changed its displacement")
+    receipts = {}
+    boundary_rows = {}
+    frozen_sites = ("exit.13", "layer14.attention_result", "layer14.mlp_input", "mlp14.experts_input",
+                    "mlp14.router_logits", "mlp14.routed_output", "mlp14.shared_gate_up", "mlp14.shared_gate")
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        receipt = read(root / f"{prefix}first-decode-panel-shared14-gate-up-causal-position-52-rank-1.json")
+        if receipt != dict(position=52, rank=1, rows=rows, index=3,
+                           coordinates=cell["stock_vs_reference_indices"][arm],
+                           effective_sha256=cell["payload"]["reference_sha256"], unchanged_rows=True):
+            raise ValueError("Block 14 intervention escaped the certified shared row")
+        receipts[arm] = receipt
+        boundary_rows[arm] = {}
+        for rank in (0, 1):
+            name = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            new, old = [read(path / name) for path in (root, prior)]
+            if (any(new["boundaries"][site] != old["boundaries"][site] for site in frozen_sites)
+                    or (arm == "solo" and new != old)
+                    or (rank == 1 and new["boundaries"]["mlp14.shared_gate_up"]["sha256"]
+                        != cell["payload"]["stock_sha256"][arm])):
+                raise ValueError("Block 14 intervention changed the passive controls")
+            boundary_rows[arm][rank] = new["boundaries"]
+    sites = ("mlp14.shared_down_input", "mlp14.shared_down", "mlp14.shared_output", "layer14.mlp_result", "exit.14")
+    trace["block14_receipts"] = receipts
+    trace["block14_effective_exact"] = {
+        rank: {site: boundary_rows["solo"][rank][site] == boundary_rows["grouped"][rank][site] for site in sites}
+        for rank in (0, 1)
+    }
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")

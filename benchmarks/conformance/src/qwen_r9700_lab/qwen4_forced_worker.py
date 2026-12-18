@@ -620,6 +620,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn36.successor_out_effective",)
         if (root / "shared36-gate-up-causal-baseline.json").is_file():
             sites += ("mlp36.shared_gate_up_effective",)
+        if (root / "first-decode-panel-attn-hc19-position52.json").is_file():
+            sites += (
+                "layer19.carried_block", "layer19.carried_injection", "layer19.before_ple", "layer19.after_ple",
+                "layer19.attention_residual", "layer19.attention_injection", "attn_hc19.down_packed",
+                *(f"attn_hc19.{site}" for site in ("residual_out", "norm", "injection_out", "down",
+                                                    "down_replayed", "silu", "up", "effective_up", "mixed")),
+            )
         if (root / "first-decode-panel-mlp14-position52.json").is_file():
             sites += tuple(f"mlp14.{site}" for site in (
                 "experts_input", "router_logits", "routed_output", "shared_output",
@@ -1764,6 +1771,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
 def capture_panel_hc35_packed(inputs, weight, output, *, layer=35):
     root = _qsa7_panel_root
     position, marker = {
+        19: (52, "first-decode-panel-attn-hc19-position52.json"),
         21: (51, "first-decode-panel-block21-successor-operators.json"),
         35: (50, "first-decode-panel-hc35-packed.json"),
         39: (50, "first-decode-panel-attn-hc39-operators.json"),
