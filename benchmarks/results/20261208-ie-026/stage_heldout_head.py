@@ -4326,6 +4326,65 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnosti
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[4], module)
     compile(module.read_text(), str(module), "exec")
+elif sys.argv[3:] == ["--trace-next-wire-gdn22"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_GDN20 = {}\n", "_NEXT_WIRE_GDN20 = {}\n_NEXT_WIRE_GDN22 = {}\n")
+    edit(path, '"_NEXT_WIRE_GDN20", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_GDN20", "_NEXT_WIRE_GDN22", "_SUCCESSOR_QKVZ_FRAME"')
+    observer = (new / path).read_text()
+    start = observer.index("def observe_next_wire_gdn20(")
+    end = observer.index("def observe_next_wire_block2(", start)
+    native_hooks = observer[start:end]
+    # Reuse the proven native capture contract with independent state storage.
+    extra_hooks = native_hooks.replace("gdn20", "gdn22").replace("GDN20", "GDN22")
+    extra_hooks = extra_hooks.replace(".layers.20.linear_attn", ".layers.22.linear_attn")
+    edit(path, native_hooks, native_hooks + extra_hooks)
+    observer = (new / path).read_text()
+    start = observer.index("        trace = _NEXT_WIRE_GDN20\n")
+    end = observer.index("conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)", start)
+    end = observer.index("\n", end) + 1
+    drain = observer[start:end]
+    edit(path, drain, drain + drain.replace("GDN20", "GDN22").replace("gdn20", "gdn22"))
+
+    # The Block 18 observer also captures the output path and local GEMM.
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "next-wire-block20-rank-", "next-wire-block22-rank-")
+    path = "target/qwen4-model.py"
+    for first in (
+        "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2",
+        "observe_next_wire_block2('attention_residual', hidden_states)",
+        "observe_next_wire_block2('attention_result', attn_out)",
+        "observe_next_wire_block2('mlp_residual', hidden_states)",
+    ):
+        anchor = "        if self.layer_idx == 20:\n            " + first
+        edit(path, anchor, anchor.replace("== 20:", "== 22:"))
+    path = "target/linear.py"
+    anchor = '        if self.prefix.endswith(".layers.19.self_attn.o_proj"):'
+    edit(path, anchor, """        if self.prefix.endswith(".layers.22.linear_attn.out_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn22
+
+            observe_next_wire_gdn22(self, "local_output", inputs=input_parallel, values=output_parallel)
+""" + anchor)
+    import ast
+
+    linear = ast.parse((new / path).read_text())
+    for layer, callback in ((20, "replay_next_wire_gdn20_output"), (22, "observe_next_wire_gdn22")):
+        branches = [node for node in ast.walk(linear) if isinstance(node, ast.If)
+                    and f".layers.{layer}.linear_attn.out_proj" in ast.unparse(node.test)]
+        calls = [node for branch in branches for node in ast.walk(branch)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                 and node.func.id == callback]
+        if len(calls) != 1:
+            raise ValueError(f"Block {layer} projection callback escaped its layer guard")
+    path = "target/qwen_gdn_linear_attn.py"
+    source = (new / path).read_text()
+    for line in source.splitlines():
+        if line.lstrip().startswith(("observe_next_wire_gdn20(", "observe_next_wire_gdn20_state(")):
+            extra = line.replace("gdn20", "gdn22")
+            names = "observe_next_wire_gdn22_state" if "_state(" in extra else "observe_next_wire_gdn22"
+            indent = line[:len(line) - len(line.lstrip())]
+            edit(path, "\n" + line + "\n", "\n" + line + "\n" + indent +
+                 "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
 elif sys.argv[3:] == ["--trace-next-wire-gdn20"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN18 = {}\n", "_NEXT_WIRE_GDN18 = {}\n_NEXT_WIRE_GDN20 = {}\n")
