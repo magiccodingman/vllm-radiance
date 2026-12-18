@@ -14,7 +14,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess_block6_position52(run, before):
+def assess_block6_position52(run, before, *, block10_before=None):
     """Grade the new causal row against its fully graded predecessor."""
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Position 52 replay did not close cleanly")
@@ -32,9 +32,29 @@ def assess_block6_position52(run, before):
         raise ValueError("Position 52 replay changed the bracket")
     focal, = [key for key, value in bracket["before"].items() if value["history_sha256"] == solo["history_sha256"]]
     peer, = set(bracket["before"]) - {focal}
-    if (bracket["prepared"][peer] != frozen["prepared"][peer]
-            or bracket["prepared"][focal] != frozen["prepared"][focal]):
-        raise ValueError("Position 52 solo intervention changed grouped scores or peers")
+    if bracket["prepared"][peer] != frozen["prepared"][peer]:
+        raise ValueError("Position 52 intervention changed peer scores")
+    if block10_before is None and bracket["prepared"][focal] != frozen["prepared"][focal]:
+        raise ValueError("Position 52 solo intervention changed grouped scores")
+    if block10_before is not None:
+        block10_root = block10_before / "observer/forced-mode"
+        block10_plan = read(root / "gdn10-successor-recurrent-causal.json")
+        block10_projection = read(root / "gdn10-out-pos52-rank1-certificate.json")
+        if ((block10_plan["position"], block10_plan["layer"], block10_plan["rank"],
+             len(block10_plan["coordinate"])) != (52, 10, 0, 16)
+                or block10_projection["stock_vs_reference_indices"] != {"solo": [], "grouped": [1450]}):
+            raise ValueError("Combined Block 10 certificate changed its coordinates")
+        reference_bracket = read(block10_root / "peer-bracket.json")
+        reference_grouped = reference_bracket["prepared"][focal]
+        new_grouped = bracket["prepared"][focal]
+        if (reference_bracket["before"] != bracket["before"]
+                or {k: v for k, v in reference_grouped.items() if k != "rows"}
+                    != {k: v for k, v in new_grouped.items() if k != "rows"}
+                or any({k: v for k, v in a.items() if k != "sha256"}
+                       != {k: v for k, v in b.items() if k != "sha256"}
+                       or (a["position"] < 52 and a != b)
+                       for a, b in zip(reference_grouped["rows"], new_grouped["rows"], strict=True))):
+            raise ValueError("Block 10 changed grouped geometry or earlier scores")
 
     def indexed(rows):
         result = {row["position"]: row for row in rows}
@@ -54,6 +74,7 @@ def assess_block6_position52(run, before):
 
     receipts = {}
     decoder = {}
+    block10_receipts = {}
     for filename, scores in (("raw-solo.jsonl", current_solo), ("raw-traced.jsonl", grouped)):
         rows = {}
         for line in (root / filename).read_text().splitlines():
@@ -73,6 +94,19 @@ def assess_block6_position52(run, before):
                            state_writes_sha256=plan["packet_sha256"][arm]["written"]):
             raise ValueError("Position 52 substitution failed its state-preserving replay")
         receipts[arm] = receipt
+        if block10_before is not None:
+            recurrent = read(root / f"gdn10-successor-recurrent-{arm}.json")
+            projection = read(root / f"first-decode-panel-gdn10-out-pos52-rank1-position-52-rank-1.json")
+            if (recurrent != dict(position=52, index=3, rank=0, rows=rows,
+                                 coordinates=block10_plan["coordinate"] if arm == "solo" else [],
+                                 output_sha256=block10_plan["reference_sha256"],
+                                 state_writes_sha256=block10_plan["packet_sha256"][arm]["written"])
+                    or projection != dict(position=52, index=3, rank=1, rows=rows,
+                                          coordinates=block10_projection["stock_vs_reference_indices"][arm],
+                                          effective_sha256=block10_projection["payload"]["reference_sha256"],
+                                          unchanged_rows=True)):
+                raise ValueError("Combined Block 10 intervention escaped its frozen rank or row")
+            block10_receipts[arm] = dict(recurrence=recurrent, projection=projection)
         decoder[arm] = {}
         for rank in (0, 1):
             filename = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
@@ -82,10 +116,16 @@ def assess_block6_position52(run, before):
                     or any(frame["boundaries"][site] != previous["boundaries"][site]
                            for site in ("embedding", *(f"exit.{layer:02d}" for layer in range(6))))
                     or (rank == 0 and frame["boundaries"]["gdn6.recurrent"]["sha256"] != plan["reference_sha256"])
-                    or (arm == "grouped" and frame != previous)):
+                    or (arm == "grouped" and block10_before is None and frame != previous)):
                 raise ValueError("Position 52 replay changed the authenticated decoder placement or prefix")
+            if block10_before is not None:
+                frozen_frame = read(block10_root / filename)
+                if (any(frame["boundaries"][site] != frozen_frame["boundaries"][site] for site in ordered[:11])
+                        or (rank == 0 and frame["boundaries"]["gdn10.recurrent"]["sha256"]
+                            != block10_plan["reference_sha256"])):
+                    raise ValueError("Block 10 changed its upstream decoder or failed live recurrence authentication")
             decoder[arm][rank] = frame["boundaries"]
-    return dict(run=run.name, predecessor=before.name, restored_stream=stream,
+    report = dict(run=run.name, predecessor=before.name, restored_stream=stream,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16, recurrence_receipts=receipts,
                 position52_full_logits_exact=current_solo[52]["sha256"] == grouped[52]["sha256"],
                 different_logit_positions=[pos for pos in grouped if current_solo[pos]["sha256"] != grouped[pos]["sha256"]],
@@ -95,6 +135,13 @@ def assess_block6_position52(run, before):
                     rank: [site for site in ordered if decoder["solo"][rank][site] != decoder["grouped"][rank][site]]
                     for rank in (0, 1)
                 })
+
+    if block10_before is not None:
+        report["block10_receipts"] = block10_receipts
+        report["changed_grouped_logit_positions"] = [
+            row["position"] for row in reference_grouped["rows"] if grouped[row["position"]] != row
+        ]
+    return report
 
 
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
