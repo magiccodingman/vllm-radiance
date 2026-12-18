@@ -28,6 +28,11 @@ def grade(run, solo_control, mixed_control):
     geometry = mixed_control["paired_geometry"]
     decoder = ["embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                "final.multistream", "final.sample"]
+    if (root / "first-decode-block3-enabled").is_file():
+        from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES
+
+        index = decoder.index("exit.03")
+        decoder[index:index] = BLOCK3_DECODE_SITES
     head = ["head.input", "head.local"]
     ranks = {}
     for rank in (0, 1):

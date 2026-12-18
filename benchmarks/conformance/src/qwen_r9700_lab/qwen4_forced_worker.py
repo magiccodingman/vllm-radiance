@@ -173,6 +173,12 @@ def native_logit_observations(records, history: ForcedHistory, committed_count: 
     return [observed[pos] for pos in sorted(expected)]
 
 
+BLOCK3_DECODE_SITES = (
+    "layer3.attention_input", "qsa.raw-qkv", "qsa.effective-qkv", "qsa.attention-result",
+    "qsa.projection-input", "qsa.projection-output", "layer3.attention_result",
+    "layer3.mlp_input", "layer3.mlp_result",
+)
+
 _first_decode = None
 
 
@@ -228,7 +234,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         raise DiagnosticError("first-decode trace requires two ranks")
     frames = {}
     weights = {} if phase == "head" and (root / "first-decode-operands-enabled").is_file() else None
-    _first_decode = (index, physical_rows, frames, weights)
+    block3 = phase == "decoder" and (root / "first-decode-block3-enabled").is_file()
+    _first_decode = (index, physical_rows, frames, weights, block3)
     try:
         yield
     finally:
@@ -239,6 +246,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         expected = {"embedding", *(f"exit.{layer:02d}" for layer in range(40))}
         if (root / "first-decode-head-enabled").is_file():
             expected.update(("final.multistream", "final.sample"))
+        if block3:
+            expected.update(BLOCK3_DECODE_SITES)
     filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
@@ -267,10 +276,15 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
 def observe_first_decode(site, tensor):
     if _first_decode is None:
         return
-    index, total, frames, _ = _first_decode
+    index, total, frames, _, _ = _first_decode
     if site in frames or tensor is None or tensor.ndim != 2 or tensor.shape[0] != total:
         raise DiagnosticError("first-decode trace boundary lost physical row identity")
     frames[site] = tensor[index].detach().contiguous().clone()
+
+
+def observe_first_decode_block3(site, tensor):
+    if _first_decode is not None and _first_decode[4] and site in BLOCK3_DECODE_SITES:
+        observe_first_decode(site, tensor)
 
 
 def authenticate_first_decode_head_weight(weight):

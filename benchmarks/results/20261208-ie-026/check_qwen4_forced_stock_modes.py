@@ -264,13 +264,17 @@ if __name__ == "__main__":
     parser.add_argument("--seed-task", choices=tuple(TASKS))
     parser.add_argument("--peer-plan", type=Path)
     parser.add_argument("--capture-mixed-operands", action="store_true")
-    parser.add_argument("--trace-pair", action="store_true")
+    trace = parser.add_mutually_exclusive_group()
+    trace.add_argument("--trace-pair", action="store_true")
+    trace.add_argument("--trace-pair-block3", action="store_true")
     args = parser.parse_args()
+    if args.trace_pair_block3:
+        (args.evidence / "first-decode-block3-enabled").touch(exist_ok=False)
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
                  prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
                  seed_task=args.seed_task, peer_plan=args.peer_plan, capture_mixed=args.capture_mixed_operands,
-                 trace_pair=args.trace_pair)
+                 trace_pair=args.trace_pair or args.trace_pair_block3)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)
