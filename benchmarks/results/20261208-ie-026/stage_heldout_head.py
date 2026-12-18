@@ -4350,6 +4350,19 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
             indent = line[:len(line) - len(line.lstrip())]
             edit(path, line + "\n", line + "\n" + indent +
                  "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
+elif sys.argv[3:] == ["--trace-next-wire-qsa19-local"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'len(_NEXT_WIRE_QSA19) >= 12', 'len(_NEXT_WIRE_QSA19) >= 14')
+    edit(path, '"attention-result", "projection-input", "projection-output"}',
+         '"attention-result", "projection-input", "projection-output", "local-input", "local-output"}')
+    path = "target/linear.py"
+    anchor = "        if self.reduce_results and self.tp_size > 1:\n            output = tensor_model_parallel_all_reduce(output_parallel)"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.19.self_attn.o_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_qsa19
+
+            observe_next_wire_qsa19("local-input", input_parallel)
+            observe_next_wire_qsa19("local-output", output_parallel)
+""" + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-qsa19"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_BLOCK2 = {}\n", "_NEXT_WIRE_BLOCK2 = {}\n_NEXT_WIRE_QSA19 = {}\n")
