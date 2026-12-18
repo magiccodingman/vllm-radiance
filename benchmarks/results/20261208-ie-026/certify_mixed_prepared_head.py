@@ -41,7 +41,9 @@ def certify(run, checkpoint, authority):
             measured = {key: site[key] for key in ("focal_start", "focal_positions", "native_rows")}
             if (site["position"] != position or position not in measured["focal_positions"]
                     or len(measured["focal_positions"]) != row["native_rows_for_request"]
-                    or measured["native_rows"] <= len(measured["focal_positions"])):
+                    or measured["native_rows"] <= len(measured["focal_positions"])
+                    or measured["native_rows"] != row["native_batch_rows"]
+                    or measured["focal_start"] + measured["focal_positions"].index(position) != row["native_row_index"]):
                 raise ValueError("Independent reference requires a genuinely mixed native target row")
             if geometry is not None and measured != geometry:
                 raise ValueError("Rank-local mixed geometries differ")
