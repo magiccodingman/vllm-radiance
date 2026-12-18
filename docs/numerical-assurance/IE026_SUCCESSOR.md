@@ -5679,3 +5679,11 @@ unequal exit to Block 18. Position-56 raw logits still differ.
 Both runs restored the experimental endpoint and released the lease.
 
 [Certified Block 14 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-causal.json)
+
+With both certified corrections in place, the paired Block 18 trace
+reproduced the combined causal witness and raw-logit fingerprints.
+The attention inputs and injection match on both ranks. The attention
+result is the first unequal boundary. Both runs restored streaming on
+the experimental endpoint and released the guarded lease.
+
+[Paired Block 18 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block18-paired.json)
