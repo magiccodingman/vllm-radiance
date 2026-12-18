@@ -613,7 +613,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        for placement, ranks in traces.items() for rank, cells in ranks.items())
                 or any("gdn16.out_canonical" in values for values in unequal.values())):
             raise ValueError("The GDN16 correction changed an earlier frontier or the solo control")
+    changed_block17_sites = set()
     if block19:
+        if residual_causal:
+            certificate = read(root / "gdn-packed-causal-certificate.json")
+            cell, = (item for item in certificate["results"] if (item["layer"], item["rank"]) == (17, 1))
+            row, = (item for item in cell["causal_rows"] if item["position"] == position)
+            observed = traces["grouped"]["1"]
+            if (observed["gdn17.qkv"]["sha256"] != row["reference_sha256"]
+                    or observed["gdn17.qkvz_raw"] != observed["gdn17.qkvz_effective"]):
+                raise ValueError("Position-49 Block 17 trace did not observe the certified effective projection")
+            # These legacy tap names are downstream of the new, authenticated packed substitution.
+            changed_block17_sites = {"gdn17.qkvz_raw", "gdn17.qkvz_effective", "gdn17.qkv"}
         if ((not applying_qsa19 and block19_frontier["focal_logit_sha256"] != focal_hashes)
                 or (applying_qsa19 and not frozen_solo(focal_hashes["solo"], qsa19_baseline["focal_logit_sha256"]["solo"]))
                 or block19_frontier["gdn16_receipts"] != gdn16_receipts
@@ -624,7 +635,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     traces["solo" if placement == "grouped" else "grouped"][rank][f"exit.{layer:02d}"]["sha256"]
                     for placement in traces for rank in traces[placement] for layer in range(19)))
                 or any(any(cells[site] != frozen for site, frozen in
-                           block19_frontier["block17_boundaries"][placement][rank].items())
+                           block19_frontier["block17_boundaries"][placement][rank].items()
+                           if (placement, rank) != ("grouped", "1") or site not in changed_block17_sites)
                        or cells["qsa19.out_reduced"] != cells["qsa19.projection-output"]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 19 observer changed the preceding causal control")
@@ -730,7 +742,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if (not frozen_solo(focal_hashes["solo"], head_baseline["focal_logit_sha256"]["solo"])
                 or not frozen_prefix(focal_hashes["grouped"], expected)
                 or head_baseline["qsa31_receipts"] != qsa31_receipts
-                or unequal != head_baseline["remaining_boundaries"]):
+                or any([site for site in sites if rank != "1" or site not in changed_block17_sites]
+                       != [site for site in head_baseline["remaining_boundaries"][rank]
+                           if rank != "1" or site not in changed_block17_sites]
+                       for rank, sites in unequal.items())):
             raise ValueError("Vocabulary replay did not isolate the certified raw-logit row")
     window = None
     if score_window:
@@ -1107,7 +1122,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 for arm, limit in (("solo", 52), ("grouped", 50))
                 for pos, observed in focal_hashes[arm].items() if int(pos) < limit
             )
-            prior_prefix = all(window[pos] == reference_window[pos] for pos in reference_window if pos < 50)
+            verified_49 = dict(reference_window[49])
+            post_packed_49 = verified_49["different_post_packed_boundaries"]
+            verified_49["different_post_packed_boundaries"] = {
+                **post_packed_49, "1": [site for site in post_packed_49["1"] if site != "gdn17.qkv"],
+            }
+            prior_prefix = window[48] == reference_window[48] and window[49] == verified_49
         else:
             unchanged = focal_hashes == previous
             prior_prefix = window == reference_window

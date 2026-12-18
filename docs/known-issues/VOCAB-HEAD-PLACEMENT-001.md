@@ -983,3 +983,16 @@ indices match. The 349 output differences on that rank are also
 present in the independent references for their respective inputs.
 The full passive score window and all 16 peer scores matched the
 prior replay. Streaming restoration and lease release passed.
+
+The joint residual replay aligned Block 17's QKV, convolution and
+returned block at position 50. The first unequal returned block moved
+to 18. At position 52 the Block 5 reduced attention and MLP result
+matched after both-arm exact output correction, while its returned
+block still differed. At position 51 Block 15 retained the rank-1
+QKV/query difference after the rank-0 local output correction.
+Position 49 remained exact. Its legacy Block 17 packed taps sit after
+the new substitution, so the grader now requires the independently
+certified effective QKV there and retains the original checks for
+all other taps and position-49 logits. Frozen prefixes, stock
+brackets, all 16 peer scores, endpoint streaming and lease release
+passed.
