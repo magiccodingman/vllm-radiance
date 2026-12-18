@@ -367,3 +367,21 @@ lease was free.
 
 - [Block 10 HyperConnection causal receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-causal.json)
 - [Independent matched up-projection certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-causal-certificate.json)
+
+The Block 15 trace reproduced the three earlier interventions and the
+frozen peer and focal score fingerprints. Residual and injection carried
+through Block 14 matched. Rank 1 had four placement-dependent query
+words in raw QKV with identical inputs. The independent checkpoint
+reference covered 4,608 words per rank. Rank 1 had one off-reference solo
+word and three different off-reference grouped words. Rank 0 matched
+the reference. Despite the rank-1 query discrepancy, selected indices,
+attention output and the input to the QSA output projection were exact
+on both ranks. The reduced projection output differed on both ranks.
+This supports tracing the local output projection before reduction as a
+separate source, using the earlier reader test as a method. The current
+wave's actual projection operands still need authentication. The
+endpoint passed restored streaming and the lease was free.
+
+- [Block 15 QSA and carry trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15.json)
+- [Block 15 raw QKV certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-qkv-certificate.json)
+- [Earlier rank-local output replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa15-reader-o-causal.json)
