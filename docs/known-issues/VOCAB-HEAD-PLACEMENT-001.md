@@ -615,3 +615,13 @@ unequal carry, so the next replay observes all residual and injection
 boundaries from Block 25 through 31 in one run. Frozen stock and all
 sixteen peer logit rows passed, and the endpoint streamed after
 restoration. The lease was released.
+
+The tail carry sweep found exact residual and injection at every exit
+from Block 25 through Block 30. Block 31 is the first unequal returned
+output and first unequal residual; its injection still matches. This
+rules out inherited drift in the measured incoming carry on this replay.
+Frozen stock, focal and peer logit controls reproduced, and endpoint
+streaming and lease release passed. The next patched observer collects
+Block 31 QSA QKV and local output in the same guarded run as the selector
+and decoder boundaries. The former Block 31 research used a different
+witness and does not supply live operands for this test.

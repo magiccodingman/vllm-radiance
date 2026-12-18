@@ -4911,6 +4911,39 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-first-decode-qsa31"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    observer = "gate/radiance_grouped_observer.py"
+    edit(observer, '"layer24.", "gdn24.")):', '"layer24.", "gdn24.", "layer31.", "qsa31.")):')
+    edit(observer, "def captures_layer31_boundary():\n", """def captures_layer31_boundary():
+    from qwen_r9700_lab.qwen4_forced_worker import captures_first_decode_block31
+
+    if captures_first_decode_block31():
+        return True
+""")
+    qsa = "target/qsa.py"
+    anchor = '            observe_target_layer("qsa31.selected", selected)\n'
+    edit(qsa, anchor, anchor + '            observe_target_layer("qsa31.main-query", query)\n')
+    anchor = ('            if ".layers.31." in self.layer_name and stage in (\n'
+              '                "raw-qkv", "attention-result", "projection-input",\n')
+    edit(qsa, anchor, anchor.replace('"raw-qkv",', '"raw-qkv", "effective-qkv", "projection-output",'))
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    edit(qsa, anchor, anchor + """        if ".layers.31." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+            capture_first_decode_qkv(hidden_states, self.qkv_proj.weight, qkv, part="qsa31")
+""")
+    anchor = '            observe_target_layer("qsa31.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+            capture_first_decode_qkv(
+                input_parallel, self.weight, output_parallel, output_width=2048, part="qsa31-out",
+            )
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-qsa31-operands"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-first-decode-tail-carry"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     edit("target/qwen4-model.py", "            if layer_idx <= 24:\n", "            if layer_idx <= 31:\n")

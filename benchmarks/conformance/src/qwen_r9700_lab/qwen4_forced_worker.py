@@ -280,6 +280,12 @@ BLOCK23_24_DECODE_SITES = (
 TAIL_CARRY_DECODE_SITES = tuple(
     f"carry.{layer:02d}.{field}" for layer in range(25, 32) for field in ("residual", "injection")
 )
+BLOCK31_DECODE_SITES = (
+    "layer31.before_ple", "layer31.attention_input", "qsa31.raw-qkv", "qsa31.effective-qkv",
+    "qsa31.main-query", "qsa31.selected", "qsa31.attention-result", "qsa31.projection-input",
+    "qsa31.out_local", "qsa31.projection-output", "layer31.attention_result", "layer31.mlp_input",
+)
+BLOCK31_PROJECTIONS = ("qsa31", "qsa31-out")
 BLOCK17_CARRY_SITES = ("carry.16.residual", "carry.16.injection", "carry.17.residual", "carry.17.injection")
 
 _first_decode = None
@@ -394,6 +400,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                                 additional += ("gdn24.qkvz_canonical",)
                                 if (root / "first-decode-tail-carry-enabled").is_file():
                                     additional += TAIL_CARRY_DECODE_SITES
+                                    if (root / "first-decode-qsa31-operands").is_file():
+                                        additional += BLOCK31_DECODE_SITES
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -448,6 +456,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                 expected_capture.update(BLOCK22_PROJECTIONS)
             if BLOCK24_RAW_SITE in additional:
                 expected_capture.update(BLOCK23_24_PROJECTIONS)
+            if BLOCK31_DECODE_SITES[0] in additional:
+                expected_capture.update(BLOCK31_PROJECTIONS)
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -489,6 +499,10 @@ def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
 def observe_first_decode_block3(site, tensor):
     if _first_decode is not None and _first_decode[4] and site in BLOCK3_DECODE_SITES:
         observe_first_decode(site, tensor)
+
+
+def captures_first_decode_block31():
+    return _first_decode is not None and BLOCK31_DECODE_SITES[0] in _first_decode[7]
 
 
 def observe_first_decode_gdn(site, tensor):
@@ -536,10 +550,13 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
         elif part in BLOCK23_24_PROJECTIONS:
             if BLOCK24_RAW_SITE not in _first_decode[7]:
                 return
+        elif part in BLOCK31_PROJECTIONS:
+            if not captures_first_decode_block31():
+                return
         elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
         if part in capture or part not in ("down", "up", "qsa15", "qsa15-out", "gdn17-qkvz", "gdn17-out",
-                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS, *BLOCK22_PROJECTIONS, *BLOCK23_24_PROJECTIONS):
+                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS, *BLOCK22_PROJECTIONS, *BLOCK23_24_PROJECTIONS, *BLOCK31_PROJECTIONS):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]
