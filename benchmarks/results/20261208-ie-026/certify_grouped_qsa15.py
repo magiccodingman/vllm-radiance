@@ -186,10 +186,10 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False, gdn1_later_output=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False, gdn1_later_output=False, gdn32_output=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     heldout_gdn = gdn10_position52 or gdn20_position52 or gdn21_position52 or gdn25_position52
-    heldout = heldout_gdn or later_gdn_family or gdn1_later_output
+    heldout = heldout_gdn or later_gdn_family or gdn1_later_output or gdn32_output
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -308,6 +308,11 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             (1, pos, "linear_attn.out_proj", "gdn1.normalized", "gdn1.out_local", "gdn1.out_reduced")
             for pos in (58, 61)
         )
+    if gdn32_output:
+        if set(trace["first_mismatched_block_exits"][52].values()) != {32}:
+            raise ValueError("Block 32 output certificate requires the graded position 52 frontier")
+        frontiers = ((32, 52, "linear_attn.out_proj", "gdn32.normalized",
+                      "gdn32.out_local", "gdn32.out_reduced"),)
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
         ranks = {}
@@ -530,7 +535,9 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
 
 def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50),
                             full_packed=False, selected_ranks=(0, 1)):
-    input_site = "layer36.attn_hc_mixed" if layer == 36 else f"layer{layer}.attention_input"
+    input_site = {32: "frontier32.attention_input", 36: "layer36.attn_hc_mixed"}.get(
+        layer, f"layer{layer}.attention_input",
+    )
     ranks = {}
     for rank in selected_ranks:
         weight = checkpoint_weight(checkpoint, rank, layer)
@@ -622,6 +629,10 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
 def certify_shared_projection(root, checkpoint, *, layer, position, kind, payload_dir=None):
     if (layer, kind) == (5, "gate-up"):
         input_site, output_site, stem = "layer5.mlp_input", "shared5.gate_up", "shared5-projection"
+    elif layer in (1, 3) and kind in ("gate-up", "down"):
+        input_site = f"later_mlp{layer}." + ("shared_input" if kind == "gate-up" else "shared_down_input")
+        output_site = f"later_mlp{layer}.shared_{kind.replace('-', '_')}"
+        stem = f"shared{layer}-{kind}-projection"
     elif layer in (14, 21, 28, 30, 35, 36) and kind in ("gate-up", "down"):
         input_site = f"mlp{layer}.shared_down_input" if kind == "down" else (
             f"mlp{layer}.experts_input" if layer in (14, 21) else f"mlp{layer}.input"
@@ -639,9 +650,9 @@ def certify_shared_projection(root, checkpoint, *, layer, position, kind, payloa
             frame = torch.load(BytesIO(private_bytes(raw, 16 * 1024)), weights_only=True)
             receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json")
             sites = receipt["boundaries"]
-            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, position - 49)
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, (position - 49) % 4)
                     or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"])
-                    != (rank, position, width, position - 49)
+                    != (rank, position, width, (position - 49) % 4)
                     or frame["input"].shape != (weight.shape[1],) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
                     or frame["weight_sha256"] != digest(weight)

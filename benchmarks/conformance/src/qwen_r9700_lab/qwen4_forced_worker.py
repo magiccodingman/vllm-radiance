@@ -546,6 +546,15 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         sites += EARLY_GDN_PANEL_SITES
         if (root / "first-decode-panel-hc0").is_file():
             sites += ATTN_HC0_PANEL_SITES
+        if (root / "first-decode-panel-shared13-later").is_file():
+            sites += tuple(f"later_mlp{layer}.{part}" for layer in (1, 3) for part in
+                           ("router", "routed_input", "routed_output", "shared_input", "shared_gate_up",
+                            "shared_down_input", "shared_down", "shared_gate", "shared_result"))
+        if (root / "first-decode-panel-gdn32-position52").is_file():
+            sites += tuple(f"frontier32.{part}" for part in
+                           ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input"))
+            sites += tuple(f"gdn32.{part}" for part in
+                           ("qkvz_raw", "qkv", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced"))
         if (root / "first-decode-panel-mlp-hc0-operands").is_file():
             sites += tuple(f"successor.layer0.mlp.{part}" for part in
                            ("pre_combine", "norm", "packed", "down", "silu", "up"))
@@ -1221,7 +1230,12 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn0-out58-r1": ("gdn0-out-pos58-rank1", 1, 58),
         "gdn0-out60-r0": ("gdn0-out-pos60-rank0", 0, 60),
         "gdn0-out60-r1": ("gdn0-out-pos60-rank1", 1, 60),
+        "gdn1-out61-r0": ("gdn1-out-pos61-rank0", 0, 61),
         "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
+        "shared1-pos58-r0": ("shared1-gate-up-pos58-rank0", 0, 58),
+        "shared1-pos58-r1": ("shared1-gate-up-pos58-rank1", 1, 58),
+        "shared3-pos53-r0": ("shared3-gate-up-pos53-rank0", 0, 53),
+        "shared3-pos53-r1": ("shared3-gate-up-pos53-rank1", 1, 53),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
@@ -1271,7 +1285,10 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "qsa39-successor-r0": 4608, "qsa39-successor-r1": 4608,
                     "hc19-packed-r0": 272, "hc19-packed-r1": 272,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
-    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+    scored_indices = (0, 1, 2) if layer == "gdn1-out61-r0" else (0, 1, 2, 3)
+    if layer in ("shared1-pos58-r0", "shared1-pos58-r1", "shared3-pos53-r0", "shared3-pos53-r1"):
+        output_width = 512
+    if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, input_width) or output.shape != (width, output_width)
             or weight.shape != (output_width, input_width)
             or any(value.dtype != torch.bfloat16 or value.device != inputs.device
@@ -1315,6 +1332,8 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
     """Capture a sealed rank-local shared expert projection."""
     root = _qsa7_panel_root
     default_position, marker = {
+        1: (58, "first-decode-panel-shared13-later"),
+        3: (53, "first-decode-panel-shared13-later"),
         5: (52, "first-decode-panel-shared5-gdn20.json"),
         14: (52, "first-decode-panel-mlp14-position52.json"),
         28: (50, "first-decode-panel-moe28-operators.json"),
@@ -1333,7 +1352,8 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
     if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    if scope is None or scope[2] != 49:
+    wave = position - (position - 49) % 4
+    if scope is None or scope[2] != wave:
         return
 
     import hashlib
@@ -1349,7 +1369,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
         raise DiagnosticError("Shared expert projection capture changed its exact descriptor")
     rank = dist.get_rank()
-    index = indices[position - 49]
+    index = indices[position - wave]
     frame = dict(rank=rank, position=position, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
@@ -1446,6 +1466,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (25, 52): "first-decode-panel-block25-position52-output",
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (28, 52): "first-decode-panel-gdn28-position52-output",
+            (32, 52): "first-decode-panel-gdn32-position52",
             (0, 58): "first-decode-panel-gdn0-later-outputs",
             (0, 60): "first-decode-panel-gdn0-later-outputs",
             (30, 50): "first-decode-panel-gdn30-operators.json",
@@ -1503,6 +1524,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (28,)
     if (root / "first-decode-panel-gdn30-operators.json").is_file():
         layers += (30,)
+    if (root / "first-decode-panel-gdn32-position52").is_file():
+        layers += (32,)
     if (root / "first-decode-panel-block36-successor.json").is_file():
         layers += (36,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
