@@ -245,7 +245,12 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
             return out
 
         def replay(overrides):
-            state = copy_strided(packet["initial"], packet["state_stride"], (rows + 1, *packet["initial"].shape[1:]))
+            inner_shape, inner_strides = packet["initial"].shape[1:], packet["state_stride"][1:]
+            slot_span = 1 + sum((length - 1) * step for length, step in zip(inner_shape, inner_strides, strict=True))
+            if any(step <= 0 for step in inner_strides) or packet["state_stride"][0] < slot_span:
+                raise ValueError("Block 6 recurrent slots overlap or have invalid inner strides")
+            # Compact only the outer slot stride. The native layout inside each slot is unchanged.
+            state = copy_strided(packet["initial"], (slot_span, *inner_strides), (rows + 1, *inner_shape))
             state[0].zero_()
             state[1:].copy_(packet["initial"])
             compact = {slot: index + 1 for index, slot in enumerate(physical)}
