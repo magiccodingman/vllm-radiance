@@ -699,6 +699,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                            and (root / "first-decode-panel-gdn21-gdn28.json").is_file())
     if capture_gdn21_entry:
         state_entries[21] = None
+    capture_gdn1_entry = (state_scope is not None and state_scope[2] in (53, 57, 61)
+                          and (root / "first-decode-panel-gdn1-recurrence.json").is_file())
+    if capture_gdn1_entry:
+        state_entries[1] = None
     if phase == "head":
         plans = {48: "head48-canonical", 50: "successor-head-canonical", 51: "head51-canonical"}
         corrections = []
@@ -768,6 +772,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 raise DiagnosticError("Focal Block 21 state read was not observed")
             write_private(root / f"first-decode-panel-gdn21-state-position-49-rank-{rank}.json", dict(
                 rank=rank, position=49, history_sha256=history.sha256, state=layer21,
+            ))
+        if capture_gdn1_entry:
+            entry = state_entries.pop(1)
+            if entry is None:
+                raise DiagnosticError("Focal Block 1 state read was not observed")
+            write_private(root / f"first-decode-panel-gdn1-state-position-{state_scope[2]}-rank-{rank}.json", dict(
+                rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
             ))
         if state_entries.keys() != {0, 2}:
             raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
@@ -1397,7 +1408,8 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    if scope is None or scope[2] != 49:
+    wave = {(0, 58): 57, (0, 60): 57}.get((layer, position), 49)
+    if scope is None or scope[2] != wave:
         return
 
     import hashlib
@@ -1420,6 +1432,9 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (21, 52): "first-decode-panel-block21-position52-outputs",
             (25, 52): "first-decode-panel-block25-position52-output",
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
+            (28, 52): "first-decode-panel-gdn28-position52-output",
+            (0, 58): "first-decode-panel-gdn0-later-outputs",
+            (0, 60): "first-decode-panel-gdn0-later-outputs",
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
             (31, 51): "first-decode-panel-qsa31-successor.json",
@@ -1437,7 +1452,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
         raise DiagnosticError("Output frontier capture changed the sealed descriptor")
     rank = dist.get_rank()
-    index = indices[position - 49]
+    index = indices[position - wave]
     frame = dict(
         layer=layer, rank=rank, position=position, rows=width, index=index,
         input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
@@ -1575,7 +1590,7 @@ def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
 
 
 def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, activation, **kwargs):
-    """Retain a bounded authenticated first-wave packet around the resident convolution."""
+    """Retain a bounded authenticated packet around the resident convolution."""
     root = _qsa7_panel_root
     if root is None or not (root / "first-decode-panel-gdn-conv-operands").is_file():
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
@@ -1585,8 +1600,11 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
                     and (root / f"first-decode-panel-gdn{i}-recurrence.json").is_file())
     if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
         layers += (21,)
+    if (root / "first-decode-panel-gdn1-convolution").is_file():
+        layers += (1,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
-    if scope is None or scope[2] != 49 or name is None:
+    waves = (53, 57, 61) if name == 1 else (49,)
+    if scope is None or scope[2] not in waves or name is None:
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
 
     import os
@@ -1633,17 +1651,18 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
 
 
 def capture_panel_gdn6_recurrence(native, layer, **kwargs):
-    """Retain the bounded native recurrent read/write packet for the focal first wave."""
+    """Retain a bounded native recurrent read/write packet for a selected focal wave."""
     root = _qsa7_panel_root
     if root is None:
         return native(**kwargs)
-    block = next((number for number in (6, 10, 20, 21)
+    block = next((number for number in (1, 6, 10, 20, 21)
                   if layer.prefix.endswith(f".layers.{number}.linear_attn")
                   and (root / f"first-decode-panel-gdn{number}-recurrence.json").is_file()), None)
     if block is None:
         return native(**kwargs)
     _, indices, _, _, scope, entries = _decode_panel
-    if scope is None or scope[2] != 49:
+    waves = (53, 57) if block == 1 else (49,)
+    if scope is None or scope[2] not in waves:
         return native(**kwargs)
 
     import hashlib
@@ -1743,7 +1762,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
             position51_sha256=digest(frame["output"][0, 2]), position52_sha256=digest(frame["output"][0, 3]),
         ))
         return output, last
-    if block == 20:
+    if block in (1, 20):
         return output, last
     target_position, target_rank, changed_arm = {
         6: (52, 0, "solo"),
@@ -1843,7 +1862,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (6, 10, 14, 20, 21) if index in entries))
+    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:

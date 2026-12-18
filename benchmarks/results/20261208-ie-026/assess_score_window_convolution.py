@@ -24,12 +24,12 @@ def mismatch(left, right):
     return int((left.view(torch.int16) != right.view(torch.int16)).sum())
 
 
-def capture(root, layer, rank, arm, weight, *, with_frame=False):
+def capture(root, layer, rank, arm, weight, *, with_frame=False, position=49):
     prefix, rows = ("solo-", 4) if arm == "solo" else ("", 8)
-    name = f"{prefix}first-decode-panel-gdn-conv-operands-layer-{layer}-position-49-rank-{rank}.pt"
+    name = f"{prefix}first-decode-panel-gdn-conv-operands-layer-{layer}-position-{position}-rank-{rank}.pt"
     frame = torch.load(BytesIO(private_bytes(root / name, 512 * 1024)), weights_only=True)
     if ((frame["position"], frame["rank"], frame["layer"], frame["focal_slot"], frame["activation"])
-            != (49, rank, layer, 0, "silu")
+            != (position, rank, layer, 0, "silu")
             or frame["starts"] != list(range(0, rows + 1, 4))
             or len(frame["accepted"]) != rows // 4 or any(not 1 <= n <= 4 for n in frame["accepted"])
             or frame["input"].shape != (rows, 4096) or frame["output"].shape != (rows, 4096)
@@ -38,7 +38,7 @@ def capture(root, layer, rank, arm, weight, *, with_frame=False):
             or any(frame[key].dtype != torch.bfloat16 for key in ("input", "output", "state", "written_state"))
             or digest(frame["weight"]) != digest(weight)):
         raise ValueError(f"Invalid private first-wave packet for layer {layer} {arm} rank {rank}")
-    positions = range(49, 53)
+    positions = range(position, position + 4)
     site = "gdn" if layer == 2 else f"gdn{layer}"
     for slot, pos in enumerate(positions):
         row = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
@@ -47,7 +47,7 @@ def capture(root, layer, rank, arm, weight, *, with_frame=False):
                        for key, tap in (("input", "qkv"), ("output", "conv")))):
             raise ValueError(f"QKV or convolution capture lost position {pos} on rank {rank}")
     state_file = "gdn-state" if layer == 2 else f"gdn{layer}-state"
-    receipt = read(root / f"{prefix}first-decode-panel-{state_file}-position-49-rank-{rank}.json")
+    receipt = read(root / f"{prefix}first-decode-panel-{state_file}-position-{position}-rank-{rank}.json")
     state = receipt["layers"]["2"] if layer == 2 else receipt["state"]
     first, stop = state["history_window"]
     history = frame["state"][0, :, first:stop]
@@ -195,6 +195,110 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None, layers=(2, 14)):
                                 certified_words_per_arm=4 * 6144, rows=rows, causal_rows=causal_rows))
     return dict(run=run.name, results=results)
 
+
+
+
+
+def certify_later_gdn1_convolution(run, trace, checkpoint):
+    """Factor the observed Block 1 output differences into entry history and current input."""
+    if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
+        raise ValueError("Block 1 convolution requires the graded frozen score window")
+    root = run / "observer/forced-mode"
+    result = {}
+    for rank in (0, 1):
+        weight = convolution_weight(checkpoint, rank, 1)
+        weights = weight.double().numpy()
+
+        def reference(window):
+            values = window.T.double().numpy()
+            return arithmetic(values, weights, np.zeros(values.shape[0]))["fp64_division"]
+
+        result[rank] = {}
+        for position in (53, 57):
+            solo, solo_out, solo_state = capture(root, 1, rank, "solo", weight, position=position)
+            grouped, grouped_out, grouped_state = capture(root, 1, rank, "grouped", weight, position=position)
+            rows = {}
+            for i in range(4):
+                left, right = solo[i:i + 4], grouped[i:i + 4]
+                ref_left, ref_right = reference(left), reference(right)
+                history_only = reference(torch.cat((right[:-1], left[-1:])))
+                current_only = reference(torch.cat((left[:-1], right[-1:])))
+                rows[position + i] = dict(
+                    input_words=mismatch(left[-1], right[-1]), history_words=mismatch(left[:-1], right[:-1]),
+                    stock_output_words=mismatch(solo_out[i], grouped_out[i]),
+                    reference_output_words=mismatch(ref_left, ref_right),
+                    history_only_words=mismatch(ref_left, history_only),
+                    current_only_words=mismatch(ref_left, current_only),
+                    stock_vs_reference={"solo": mismatch(solo_out[i], ref_left),
+                                        "grouped": mismatch(grouped_out[i], ref_right)},
+                )
+            result[rank][position] = dict(
+                weight_sha256=digest(weight), state_write_mismatches={"solo": solo_state, "grouped": grouped_state},
+                rows=rows,
+            )
+    return result
+
+
+def compare_later_gdn1_waves(run, trace):
+    """Bind native GDN entry and output packets before comparing focal state and operands."""
+    root = run / "observer/forced-mode"
+    if (trace["run"] != run.name or not trace["stock_bracket_exact"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["restored_stream"]["done"]
+            or len(trace["combined_projection_receipts"]) != 2):
+        raise ValueError("Later GDN waves require the graded combined replay")
+    result = {}
+    for position in (53, 57):
+        result[position] = {}
+        for rank in (0, 1):
+            arms, entries = {}, {}
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                capture = root / f"{prefix}first-decode-panel-gdn1-recurrence-position-{position}-rank-{rank}.pt"
+                packet = torch.load(BytesIO(private_bytes(capture, 18 * 1024**2)), weights_only=True)
+                state_path = root / f"{prefix}first-decode-panel-gdn1-state-position-{position}-rank-{rank}.json"
+                state = read(state_path)
+                entry = state["state"]
+                slots, index_rows, counts = (packet[key] for key in ("slots", "indices", "counts"))
+                operands = packet["operands"]
+                if ((packet["position"], packet["rank"], packet["rows"], state["position"], state["rank"])
+                        != (position, rank, rows, position, rank)
+                        or len(slots) != rows or sorted({slot for row in index_rows for slot in row}) != slots
+                        or len(index_rows) != rows // 4 or any(len(row) != 4 for row in index_rows)
+                        or len(counts) != rows // 4 or any(not 1 <= count <= 4 for count in counts)
+                        or packet["initial"].shape != packet["written"].shape or packet["initial"].shape[0] != rows
+                        or any(packet[key].dtype != torch.float32 for key in ("initial", "written"))
+                        or packet["output"].shape[:2] != (1, rows)
+                        or set(operands) != {"q", "k", "v", "a", "b", "A_log", "dt_bias"}
+                        or any(operands[key].shape[:2] != (1, rows) for key in ("q", "k", "v"))):
+                    raise ValueError("Block 1 native recurrence descriptor changed")
+                selected = [slots.index(slot) for slot in index_rows[0]]
+                before = packet["initial"][selected[counts[0] - 1]]
+                if (index_rows[0][counts[0] - 1] != entry["recurrent_slot"] or counts[0] != entry["accepted"]
+                        or digest(before) != entry["recurrent"]["sha256"]):
+                    raise ValueError("Block 1 recurrence packet does not bind to the focal entry read")
+                out = packet["output"][0, :4]
+                for offset in range(4):
+                    row = read(root / f"{prefix}first-decode-panel-decoder-position-{position+offset}-rank-{rank}.json")
+                    if (row["history_sha256"] != state["history_sha256"]
+                            or digest(out[offset]) != row["boundaries"]["gdn1.recurrent"]["sha256"]):
+                        raise ValueError("Block 1 recurrence packet does not bind to the focal output")
+                written = packet["written"][selected]
+                arms[arm] = dict(initial=digest(before), written=[digest(t) for t in written],
+                                 output=[digest(t) for t in out],
+                                 qkvab={key: [digest(t) for t in operands[key].reshape(rows, -1)[:4]]
+                                        for key in ("q", "k", "v", "a", "b")},
+                                 constants={key: digest(operands[key]) for key in ("A_log", "dt_bias")})
+                entries[arm] = {"accepted": counts[0], "convolution": entry["convolution"]["sha256"],
+                                "recurrent": entry["recurrent"]["sha256"]}
+            solo, grouped = arms["solo"], arms["grouped"]
+            exact = {key: [x == y for x, y in zip(solo[key], grouped[key], strict=True)]
+                     for key in ("written", "output")}
+            exact["operands"] = {key: [x == y for x, y in zip(solo["qkvab"][key], grouped["qkvab"][key], strict=True)]
+                                 for key in solo["qkvab"]}
+            exact.update(entry_recurrent=solo["initial"] == grouped["initial"],
+                         entry_convolution=entries["solo"]["convolution"] == entries["grouped"]["convolution"],
+                         constants=solo["constants"] == grouped["constants"])
+            result[position][rank] = dict(entries=entries, exact=exact, focal_sha256=arms)
+    return result
 
 
 def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payload_dir=None):
