@@ -185,7 +185,7 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -203,6 +203,12 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         frontiers = (
             (5, 52, "linear_attn.out_proj", "gdn5.normalized", "gdn5.out_local", "gdn5.out_reduced"),
             (15, 51, "self_attn.o_proj", "qsa15.projection-input", "qsa15.out_local", "qsa15.out_reduced"),
+        )
+    if combined:
+        if set(trace["frontier_output_receipts"]) != {"3", "5", "15", "17"}:
+            raise ValueError("Combined frontier certificate requires the graded residual intervention")
+        frontiers = (
+            (18, 50, "linear_attn.out_proj", "gdn18.normalized", "gdn18.out_local", "gdn18.out_reduced"),
         )
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
@@ -245,7 +251,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not residual and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -264,7 +270,43 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             },
         ))
     packed = certify_residual_packed(root, checkpoint, payload_dir=payload_dir) if residual else None
-    return dict(run=run.name, results=result, packed_gdn17=packed)
+    qsa_packed = certify_combined_qsa15(root, checkpoint) if combined else None
+    return dict(run=run.name, results=result, packed_gdn17=packed, packed_qsa15=qsa_packed)
+
+
+def certify_combined_qsa15(root, checkpoint):
+    ranks = {}
+    for rank in (0, 1):
+        weight = checkpoint_qkv(checkpoint, rank, layer=15)
+        frames, refs = {}, {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            raw = root / f"{prefix}first-decode-panel-combined-qsa15-position-51-rank-{rank}.pt"
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-51-rank-{rank}.json")
+            frame = torch.load(BytesIO(private_bytes(raw, 24 * 1024)), weights_only=True)
+            sites = receipt["boundaries"]
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, 51, width, 2)
+                    or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
+                        receipt["request_rows"]) != (rank, 51, width, 2, 4)
+                    or frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
+                    or any(frame[name].dtype != torch.bfloat16 for name in ("input", "output"))
+                    or frame["weight_sha256"] != digest(weight)
+                    or digest(frame["input"]) != sites["qsa15.input"]["sha256"]
+                    or digest(frame["output"]) != sites["qsa15.raw-qkv"]["sha256"]):
+                raise ValueError("Block 15 packed QSA frontier lost its native operand identity")
+            frames[arm] = frame
+            refs[arm] = exact_projection(frame["input"], weight)
+        solo, grouped = frames.values()
+        ranks[str(rank)] = dict(
+            weight_sha256=digest(weight), input_exact=not differing(solo["input"], grouped["input"]),
+            certified_words_per_arm=4608,
+            stock_different_words=differing(solo["output"], grouped["output"]),
+            reference_different_words=differing(refs["solo"], refs["grouped"]),
+            stock_vs_reference_indices={
+                arm: (frame["output"].view(torch.int16) != refs[arm].view(torch.int16)).nonzero().flatten().tolist()
+                for arm, frame in frames.items()
+            },
+        )
+    return ranks
 
 
 def certify_residual_packed(root, checkpoint, *, payload_dir=None):
@@ -385,6 +427,7 @@ if __name__ == "__main__":
     fixture.add_argument("--post-packed", action="store_true")
     fixture.add_argument("--qsa-read", action="store_true")
     fixture.add_argument("--residual", action="store_true")
+    fixture.add_argument("--combined", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -398,9 +441,9 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
-    elif args.post_packed or args.residual:
+    elif args.post_packed or args.residual or args.combined:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
-                                     residual=args.residual)
+                                     residual=args.residual, combined=args.combined)
     elif args.qsa7_window:
         result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
