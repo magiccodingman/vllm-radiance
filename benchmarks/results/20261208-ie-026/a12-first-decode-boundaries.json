@@ -1209,5 +1209,25 @@
       }
     }
   },
-  "frozen_raw_logits_reproduced": true
+  "frozen_raw_logits_reproduced": true,
+  "lifecycle": {
+    "mtp0": {
+      "exit_status": 0,
+      "restored_stream": {
+        "done": true,
+        "chunks": 4,
+        "content_chunks": 2,
+        "finish_events": 1
+      }
+    },
+    "mtp": {
+      "exit_status": 0,
+      "restored_stream": {
+        "done": true,
+        "chunks": 4,
+        "content_chunks": 2,
+        "finish_events": 1
+      }
+    }
+  }
 }
