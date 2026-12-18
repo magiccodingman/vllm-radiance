@@ -309,14 +309,13 @@ def certify_combined_qsa15(root, checkpoint):
     return ranks
 
 
-def certify_residual_packed(root, checkpoint, *, payload_dir=None):
-    layer = 17
+def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17):
     ranks = {}
     for rank in (0, 1):
         weight = checkpoint_weight(checkpoint, rank, layer)
         frames = {}
         for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
-            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-17-position-49-rank-{rank}.pt"
+            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-{layer}-position-49-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(root / name, 128 * 1024)), weights_only=True)
             if ((frame["layer"], frame["position"], frame["rank"], frame["rows"]) != (layer, 49, rank, width)
                     or frame["weight_sha256"] != digest(weight)
@@ -326,10 +325,11 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None):
             for pos in (49, 50):
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 sites = receipt["boundaries"]
-                if (digest(frame["input"][pos - 49]) != sites["layer17.attention_input"]["sha256"]
-                        or digest(frame["output"][pos - 49]) != sites["gdn17.qkvz_raw"]["sha256"]
-                        or digest(frame["output"][pos - 49, :4096]) != sites["gdn17.qkv"]["sha256"]):
-                    raise ValueError("Block 17 packed projection does not bind the observed convolution input")
+                packed_site = "gdn17.qkvz_raw" if layer == 17 else "gdn18.qkvz_stock"
+                if (digest(frame["input"][pos - 49]) != sites[f"layer{layer}.attention_input"]["sha256"]
+                        or digest(frame["output"][pos - 49]) != sites[packed_site]["sha256"]
+                        or digest(frame["output"][pos - 49, :4096]) != sites[f"gdn{layer}.qkv"]["sha256"]):
+                    raise ValueError(f"Block {layer} packed projection does not bind the observed convolution input")
             frames[arm] = frame
         positions = {}
         causal_rows = []
@@ -351,7 +351,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None):
                 exact = refs["solo"][:4096].contiguous()
                 if differing(exact, refs["grouped"][:4096]):
                     raise ValueError("Block 17 matched inputs disagree in the independent reference")
-                name = f"gdn-qkv-layer-17-position-{pos}-rank-{rank}.bf16"
+                name = f"gdn-qkv-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
                 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, "wb") as stream:
@@ -366,6 +366,21 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None):
                 ))
         ranks[str(rank)] = dict(weight_sha256=digest(weight), positions=positions, causal_rows=causal_rows)
     return ranks
+
+
+def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or len(trace["packed_causal_receipts"]) != 12):
+        raise ValueError("MoE and GDN certificate requires the graded combined replay")
+    row = trace["score_window"]["52"]["different_moe5_gdn18_boundaries"]
+    return dict(
+        run=run.name, moe5_position=52,
+        moe5_different_boundaries={rank: [site for site in sites if site.startswith("mlp5.")]
+                                   for rank, sites in row.items()},
+        packed_gdn18=certify_residual_packed(run / "observer/forced-mode", checkpoint,
+                                             payload_dir=payload_dir, layer=18),
+    )
 
 
 def compare_qsa_read(run, trace):
@@ -428,6 +443,7 @@ if __name__ == "__main__":
     fixture.add_argument("--qsa-read", action="store_true")
     fixture.add_argument("--residual", action="store_true")
     fixture.add_argument("--combined", action="store_true")
+    fixture.add_argument("--moe5-gdn18", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -441,6 +457,8 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
+    elif args.moe5_gdn18:
+        result = certify_moe5_gdn18(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.post_packed or args.residual or args.combined:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      residual=args.residual, combined=args.combined)
