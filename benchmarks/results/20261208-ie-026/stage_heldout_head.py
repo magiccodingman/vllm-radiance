@@ -4222,6 +4222,34 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14-sections"]:
         _NEXT_WIRE_GDN14[site]["packed_qkv"] = packed[:qkv_width]
         _NEXT_WIRE_GDN14[site]["packed_z"] = packed[qkv_width:]
 """)
+elif sys.argv[3:] == ["--trace-next-wire-gdn18-output"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "len(_NEXT_WIRE_GDN18) >= 6", "len(_NEXT_WIRE_GDN18) >= 9")
+    anchor = '        trace = _NEXT_WIRE_GDN18\n        if set(trace) != {"projection", "state", "core_input", "post_conv", "core_output"}:'
+    edit(path, anchor, """        trace = _NEXT_WIRE_GDN18
+        common = {"projection", "state", "core_input", "post_conv", "core_output",
+                  "normalized", "attention_output"}
+        if set(trace) not in (common, common | {"norm_inputs"}):""")
+    path = "target/qwen_gdn_linear_attn.py"
+    anchor = "        core_attn_out = self.norm(core_attn_out, z)\n        if trace_norm20:"
+    edit(path, anchor, """        from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn18
+
+        observe_next_wire_gdn18(self, "norm_inputs", recurrent=core_attn_out, z=z)
+        core_attn_out = self.norm(core_attn_out, z)
+        if trace_norm20:""")
+    anchor = "        output, _ = self.out_proj(core_attn_out.flatten(-2))\n        return output\n\n    def forward_hip("
+    edit(path, anchor, """        observe_next_wire_gdn18(self, "normalized", values=core_attn_out)
+        output, _ = self.out_proj(core_attn_out.flatten(-2))
+        observe_next_wire_gdn18(self, "attention_output", values=output)
+        return output
+
+    def forward_hip(""")
+    anchor = "                output, _ = self.out_proj(core_attn_out.flatten(-2))\n                return output\n            z_out"
+    edit(path, anchor, """                observe_next_wire_gdn18(self, "normalized", values=core_attn_out)
+                output, _ = self.out_proj(core_attn_out.flatten(-2))
+                observe_next_wire_gdn18(self, "attention_output", values=output)
+                return output
+            z_out""")
 elif sys.argv[3:] == ["--trace-next-wire-gdn18"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN14 = {}\n", "_NEXT_WIRE_GDN14 = {}\n_NEXT_WIRE_GDN18 = {}\n")
