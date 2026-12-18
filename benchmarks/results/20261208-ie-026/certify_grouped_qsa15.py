@@ -186,12 +186,13 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
+    heldout_gdn = gdn10_position52 or gdn20_position52 or gdn21_position52 or gdn25_position52
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
-            or (not (gdn10_position52 or gdn20_position52 or gdn21_position52) and len(trace["packed_causal_receipts"]) != expected_receipts)):
+            or (not heldout_gdn and len(trace["packed_causal_receipts"]) != expected_receipts)):
         raise ValueError("Output frontiers require the graded joint QKV panel")
     root = run / "observer/forced-mode"
     frontiers = (
@@ -244,8 +245,14 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         frontiers = (
             (36, 51, "linear_attn.out_proj", "gdn36.normalized", "gdn36.out_local", "gdn36.out_reduced"),
         )
-    if gdn10_position52 or gdn20_position52 or gdn21_position52:
-        layer = 21 if gdn21_position52 else (20 if gdn20_position52 else 10)
+    if heldout_gdn:
+        layer = 25 if gdn25_position52 else 21 if gdn21_position52 else 20 if gdn20_position52 else 10
+        if gdn25_position52 and (
+            len(trace["block21_projection_receipts"]) != 6
+            or len(trace["block21_projection_effective_exact"]) != 2
+            or not all(cell["exit.21"] for cell in trace["block21_projection_effective_exact"].values())
+        ):
+            raise ValueError("Block 25 output certificate requires the graded Block 21 causal replay")
         if gdn21_position52 and len(trace["block21_history_receipts"]) != 2:
             raise ValueError("Block 21 output certificate requires the verified native history replay")
         first_exits = {int(rank): sites[:1] for rank, sites in trace["position52_decoder_differences"].items()}
@@ -332,7 +339,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and not (gdn30_after and rank == 1) and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor or gdn10_position52 or gdn20_position52 or gdn21_position52) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor or heldout_gdn) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name

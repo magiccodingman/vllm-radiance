@@ -1403,6 +1403,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (27, 50): "first-decode-panel-qsa27-gdn21.json",
             (21, 51): "first-decode-panel-qsa27-gdn21.json",
             (21, 52): "first-decode-panel-block21-position52-outputs",
+            (25, 52): "first-decode-panel-block25-position52-output",
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
