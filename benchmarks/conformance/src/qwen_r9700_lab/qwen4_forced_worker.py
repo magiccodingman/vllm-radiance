@@ -616,6 +616,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += BLOCK38_RESIDUAL_SITES
         if (root / "first-decode-panel-block36-successor.json").is_file():
             sites += BLOCK36_SUCCESSOR_SITES
+        if (root / "gdn36-successor-output-baseline.json").is_file():
+            sites += ("gdn36.successor_out_effective",)
         if (root / "first-decode-panel-block21-successor-operators.json").is_file():
             sites += block21_successor_sites()
         if (root / "shared21-gate-up-causal-baseline.json").is_file():
@@ -1150,6 +1152,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
         "gdn30-out": ("gdn30-out-causal", 1, 50),
+        "gdn36-successor-out-r0": ("gdn36-successor-out-r0-causal", 0, 51),
+        "gdn36-successor-out-r1": ("gdn36-successor-out-r1-causal", 1, 51),
         "gdn38-out-r0": ("gdn38-out-r0-causal", 0, 50),
         "gdn38-out-r1": ("gdn38-out-r1-causal", 1, 50),
         "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
