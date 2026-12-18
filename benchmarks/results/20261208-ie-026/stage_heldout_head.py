@@ -4650,26 +4650,31 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
             indent = line[:len(line) - len(line.lstrip())]
             edit(path, line + "\n", line + "\n" + indent +
                  "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
-elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn25-out-causal":
+elif len(sys.argv) == 6 and sys.argv[3] in {
+    "--next-wire-gdn25-out-causal", "--next-wire-gdn29-out-causal",
+}:
+    block, ranks = (25, (1,)) if sys.argv[3].startswith("--next-wire-gdn25") else (29, (0, 1))
     weights = json.loads(Path(sys.argv[4]).read_text())
     observer = old / "observer/panel-3"
-    state = json.loads((observer / "next-wire-gdn25-rank-1.json").read_text())
-    step = state["step"]
-    packet = json.loads((observer / f"packet-rank-1-step-{step:03}.json").read_text())
-    slot = packet["next_wire_slot"]
-    first = packet["query_starts"][slot]
-    if packet["positions"][first] != 56 or state["rank"] != 1:
-        raise ValueError("Block 25 output replay requires the paired position-56 witness")
-    guard = dict(step=step, slot=slot, first=first, rows=packet["real_rows"],
-                 input_sha256=state["stages"]["local_output"]["inputs"],
-                 stock_sha256=state["stages"]["local_output"]["values"], weight_sha256=weights["1"])
-    raw = json.dumps(guard, sort_keys=True).encode()
-    stem = "next-wire-gdn25-causal-out-rank-1"
-    for name, payload in ((f"{stem}.config", raw),
-                          (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
-        item = new / "observer/panel-3" / name
-        item.write_bytes(payload)
-        records.append(item)
+    for rank in ranks:
+        state = json.loads((observer / f"next-wire-gdn{block}-rank-{rank}.json").read_text())
+        step = state["step"]
+        packet = json.loads((observer / f"packet-rank-{rank}-step-{step:03}.json").read_text())
+        slot = packet["next_wire_slot"]
+        first = packet["query_starts"][slot]
+        if packet["positions"][first] != 56 or state["rank"] != rank:
+            raise ValueError(f"Block {block} output replay requires the paired position-56 witness")
+        guard = dict(step=step, slot=slot, first=first, rows=packet["real_rows"],
+                     input_sha256=state["stages"]["local_output"]["inputs"],
+                     stock_sha256=state["stages"]["local_output"]["values"],
+                     weight_sha256=weights[str(rank)])
+        raw = json.dumps(guard, sort_keys=True).encode()
+        stem = f"next-wire-gdn{block}-causal-out-rank-{rank}"
+        for name, payload in ((f"{stem}.config", raw),
+                              (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
+            item = new / "observer/panel-3" / name
+            item.write_bytes(payload)
+            records.append(item)
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[5], module)
     compile(module.read_text(), str(module), "exec")
@@ -4678,14 +4683,20 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn25-out-causal":
     start = source.index("def replay_next_wire_gdn18_output(")
     end = source.index("\ndef ", start + 1) + 1
     replay = source[start:end]
-    next_replay = replay.replace("gdn18", "gdn25").replace("block=18", "block=25")
+    next_replay = replay.replace("gdn18", f"gdn{block}").replace("block=18", f"block={block}")
+    if block == 29:
+        next_replay = next_replay.replace(' or packet["rank"] != 1', "")
+        next_replay = next_replay.replace(
+            '"next-wire-gdn29-causal-out-rank-1.seal"',
+            """f"next-wire-gdn29-causal-out-rank-{packet['rank']}.seal" """.rstrip(),
+        )
     edit(path, replay, replay + next_replay)
     path = "target/linear.py"
-    anchor = '            observe_next_wire_gdn25(self, "local_output", inputs=input_parallel, values=output_parallel)'
-    edit(path, anchor, anchor + """
-            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_next_wire_gdn25_output
+    anchor = f'            observe_next_wire_gdn{block}(self, "local_output", inputs=input_parallel, values=output_parallel)'
+    edit(path, anchor, anchor + f"""
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_next_wire_gdn{block}_output
 
-            output_parallel = replay_next_wire_gdn25_output(input_parallel, self.weight, output_parallel)""")
+            output_parallel = replay_next_wire_gdn{block}_output(input_parallel, self.weight, output_parallel)""")
 elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn20-out-causal":
     weights = json.loads(Path(sys.argv[4]).read_text())
     observer = old / "observer/panel-3"

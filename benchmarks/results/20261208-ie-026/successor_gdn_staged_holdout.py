@@ -109,7 +109,7 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
     sections[22] = {0: sections[2][0], 1: sections[2][0]}
     sections[20] = {0: sections[14][1], 1: sections[2][0]}
     if kind == "out":
-        if (block, rank) not in {(18, 1), (19, 0), (20, 0), (25, 1)}:
+        if (block, rank) not in {(18, 1), (19, 0), (20, 0), (25, 1), (29, 0), (29, 1)}:
             return stock
         selected, untouched = slice(None), slice(0, 0)
     else:
