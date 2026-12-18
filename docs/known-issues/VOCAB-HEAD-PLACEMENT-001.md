@@ -307,3 +307,19 @@ the position-48 row outside the substitution. Health and streaming passed
 after restoration and the experimental lease was free.
 
 [Grouped Block 4 V/Z intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4-causal.json)
+
+The Block 10 trace retained both earlier interventions and all frozen raw
+score controls. Rank 0's packed QKVZ changed one Q word and one V word
+between placements using identical inputs and authenticated checkpoint
+weights. Each placement differed from the independent reference by one
+word. All 6,144 rank-1 words matched the reference. The rank-0 convolution
+output differed, while measured recurrence, normalization and the
+attention return matched on both ranks. Both ranks first differed on the
+MLP side at its input. The QKVZ divergence is real, but the measured
+attention return gives no evidence that it caused the MLP difference.
+The preceding exit markers measure block output. Full residual and
+injection carried to the next block still need tracing alongside the
+MLP HyperConnection inputs.
+
+- [Block 10 operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block10.json)
+- [Block 10 packed checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block10-qkvz-certificate.json)
