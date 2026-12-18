@@ -4911,6 +4911,34 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn2-producer"] and len(sys.argv) == 6:
+    worker, reference = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    result, = (row for row in report["results"] if (row["layer"], row["position"]) == (2, 51))
+    cell = result["ranks"]["1"]
+    payload = cell["payload"]
+    name = "post-packed-out-layer-2-position-51-rank-1.bf16"
+    raw = (reference / name).read_bytes()
+    if (not cell["input_exact"] or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [878]}
+            or payload["name"] != name or len(raw) != 4096
+            or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
+            or not all(result["reduced_equals_rounded_stock_sum"].values())):
+        raise ValueError("Block 2 producer certificate changed its established one-word witness")
+    for name, data in ((name, raw), ("gdn2-producer-certificate.json", json.dumps(cell).encode()),
+                       ("first-decode-panel-gdn2-producer", b"")):
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = "                capture_panel_frontier_output(2, input_parallel, self.weight, output_parallel)\n"
+    edit("target/linear.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(input_parallel, self.weight, output_parallel)
+""")
 elif sys.argv[3:4] == ["--capture-grouped-window-qsa-cache"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)

@@ -878,6 +878,66 @@ def capture_panel_qsa_read(query, keys, values, logical, table, owners, stock):
 
 
 
+def intervene_panel_gdn2_producer(inputs, weight, output):
+    """Correct the certified position-51 writer input, before tensor-parallel reduction."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-gdn2-producer").is_file():
+        return output
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return output
+
+    import hashlib
+    import json
+
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    rank = dist.get_rank()
+    if rank == 0:
+        return output
+    if (rank != 1 or (width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or output.shape != (width, 2048)
+            or weight.shape != (2048, 2048)
+            or any(value.dtype != torch.bfloat16 or value.device != inputs.device
+                   for value in (inputs, weight, output))):
+        raise DiagnosticError("Block 2 producer intervention changed its descriptor")
+
+    def digest(value):
+        return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    arm = "solo" if width == 4 else "grouped"
+    index = indices[2]
+    cell = json.loads((root / "gdn2-producer-certificate.json").read_text())
+    payload = cell["payload"]
+    raw = (root / payload["name"]).read_bytes()
+    if (len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
+            or digest(inputs[index]) != payload["input_sha256"] or digest(weight) != cell["weight_sha256"]
+            or digest(output[index]) != payload["stock_sha256"][arm]):
+        raise DiagnosticError("Block 2 producer intervention failed frozen input, stock, or weight identity")
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(output.device)
+    coords = (output[index].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten()
+    if coords.tolist() != cell["stock_vs_reference_indices"][arm]:
+        raise DiagnosticError("Block 2 producer intervention escaped the certified coordinate")
+    effective = output
+    if coords.numel():
+        effective = output.clone()
+        effective[index, coords] = exact[coords]
+    unchanged = torch.equal(effective[:index].view(torch.int16), output[:index].view(torch.int16)) and torch.equal(
+        effective[index + 1:].view(torch.int16), output[index + 1:].view(torch.int16),
+    )
+    if not unchanged or digest(effective[index]) != payload["reference_sha256"]:
+        raise DiagnosticError("Block 2 producer intervention modified an unselected row")
+    write_private(root / f"first-decode-panel-gdn2-producer-position-51-rank-{rank}.json", dict(
+        position=51, rank=rank, rows=width, index=index, coordinates=coords.tolist(),
+        effective_sha256=payload["reference_sha256"], unchanged_rows=True,
+    ))
+    return effective
+
+
+
 def capture_panel_frontier_output(layer, inputs, weight, output):
     """Capture the rank-local output projection at each observed failing frontier."""
     root = _qsa7_panel_root

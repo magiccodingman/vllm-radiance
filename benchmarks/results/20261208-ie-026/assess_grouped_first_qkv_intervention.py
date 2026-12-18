@@ -157,6 +157,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     packed_causal = (root / "first-decode-panel-gdn-packed-causal").is_file()
     gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
     post_packed_baseline = root / "first-decode-panel-post-packed.json"
+    gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
     qsa7_sites = QSA7_PANEL_SITES
@@ -1031,8 +1032,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 packed_causal_receipts.append(report)
     if post_packed_baseline.is_file():
         expected = read(post_packed_baseline)
-        if (not packed_causal or focal_hashes != expected["focal_logit_sha256"]
-                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+        frozen = expected["focal_logit_sha256"]
+        expected_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
+        if gdn2_producer:
+            unchanged = (focal_hashes["solo"] == frozen["solo"]
+                         and all(value == frozen["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
+                                 if int(pos) < 51)
+                         and all(window[pos] == expected_window[pos] for pos in expected_window if pos < 51))
+        else:
+            unchanged = focal_hashes == frozen and window == expected_window
+        if not packed_causal or not unchanged:
             raise ValueError("Additional frontier observation changed the frozen joint intervention")
         for pos in score_positions:
             if pos >= position:
@@ -1041,9 +1050,25 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    gdn2_producer_receipts = None
+    if gdn2_producer:
+        if not post_packed_baseline.is_file():
+            raise ValueError("Block 2 producer intervention requires the frozen frontier")
+        cell = read(root / "gdn2-producer-certificate.json")
+        gdn2_producer_receipts = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            report = read(root / f"{prefix}first-decode-panel-gdn2-producer-position-51-rank-1.json")
+            expected = dict(position=51, rank=1, rows=rows, index=2, unchanged_rows=True,
+                            coordinates=cell["stock_vs_reference_indices"][arm],
+                            effective_sha256=cell["payload"]["reference_sha256"])
+            if (report != expected or panel[arm][51]["1"]["gdn.out_local"]["sha256"]
+                    != cell["payload"]["stock_sha256"][arm]):
+                raise ValueError("Block 2 producer receipt lost its certified coordinate")
+            gdn2_producer_receipts[arm] = report
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
+                gdn2_producer_receipts=gdn2_producer_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
