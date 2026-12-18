@@ -4911,6 +4911,15 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-qsa7-local"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-qsa7-local"
+    marker.touch(exist_ok=False)
+    records.append(marker)
+    anchor = '                capture_qsa_operands(7, input_parallel, self.weight, output_parallel, kind="out")'
+    edit("target/linear.py", anchor,
+         anchor + '\n            observe_target_layer("qsa7.out_effective", output_parallel)')
 elif sys.argv[3:4] == ["--trace-grouped-window-qsa7"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)

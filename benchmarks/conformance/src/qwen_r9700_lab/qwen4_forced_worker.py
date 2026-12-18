@@ -321,6 +321,7 @@ QSA7_PANEL_SITES = (
                                     "attention-result", "projection-input", "projection-output")),
     "layer7.attention_result", "layer7.mlp_input", "layer7.mlp_result",
 )
+QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
 EARLY_GDN_PANEL_SITES = (
     "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
     *(f"gdn0.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
@@ -390,6 +391,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += EARLY_CARRY_PLE_PANEL_SITES
         if (root / "first-decode-panel-qsa7").is_file():
             sites += QSA7_PANEL_SITES
+            if (root / "first-decode-panel-qsa7-local").is_file():
+                sites += QSA7_LOCAL_PANEL_SITES
     frames = {}
     state_entries = {}
     state_scope = None
