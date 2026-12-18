@@ -1,0 +1,40 @@
+{
+  "frozen_baseline_commit": "7021411b45f9012216116aa78d217ba5777e0d84",
+  "baseline_run": "ie026-a12-gdn32-k-causal.YtuzTaer",
+  "failure": {
+    "block": 3,
+    "position": 49,
+    "rank": 0,
+    "gate": "First-decode QKV operand certificate mismatch"
+  },
+  "attempts": [
+    {
+      "run": "ie026-a12-tail-family-probes.vUvUeu11",
+      "exit_status": 1,
+      "stream_restored": true,
+      "change": "Batched later GDN/QSA probes and tail shared-expert intervention"
+    },
+    {
+      "run": "ie026-a12-tail-family-probe-off.zSbLBAFj",
+      "exit_status": 1,
+      "stream_restored": true,
+      "change": "Removed the redundant early Block 2 device-side QKVZ snapshot"
+    }
+  ],
+  "matched_prior_solo_vs_first_failed_capture": {
+    "block": 2,
+    "wave_start": 49,
+    "native_rows": 4,
+    "ranks": [
+      0,
+      1
+    ],
+    "packed_input_bits_exact": true,
+    "packed_output_bits_exact": true,
+    "weight_sha256_exact": true,
+    "convolution_input_output_and_state_write_bits_exact": true,
+    "readable_convolution_entry_bits_exact": true
+  },
+  "unresolved": "Which Block 3 operand differs and what generated that difference",
+  "follow_up": "Record actual versus expected operand digests before the existing fail-closed error"
+}
