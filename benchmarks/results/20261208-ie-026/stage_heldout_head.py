@@ -4356,6 +4356,36 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnosti
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[4], module)
     compile(module.read_text(), str(module), "exec")
+elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "len(_NEXT_WIRE_BLOCK2) >= 8", "len(_NEXT_WIRE_BLOCK2) >= 13")
+    edit(path, '"attention_result", "mlp_residual", "mlp_input", "mlp_injection"}',
+         '"attention_result", "mlp_residual", "mlp_input", "mlp_injection",\n'
+         '                    "mlp_result", "moe_input", "router_logits", "routed", "shared"}')
+    path = "target/qwen4-model.py"
+    anchor = "        return hidden_states, mlp_out, injection"
+    edit(path, anchor, """        if self.layer_idx == 37:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2
+
+            observe_next_wire_block2("mlp_result", mlp_out)
+""" + anchor)
+    path = "target/moe_runner.py"
+    anchor = '        trace_layer9_moe = self.layer_name.endswith(".layers.9.mlp.experts")'
+    edit(path, anchor, """        if self.layer_name.endswith(".layers.37.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2
+
+            observe_next_wire_block2("moe_input", hidden_states)
+            observe_next_wire_block2("router_logits", router_logits)
+
+""" + anchor)
+    anchor = '        if self.layer_name.endswith(".layers.31.mlp.experts"):'
+    edit(path, anchor, """        if self.layer_name.endswith(".layers.37.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2
+
+            observe_next_wire_block2("routed", fused_output)
+            observe_next_wire_block2("shared", shared_output if shared_output is not None else fused_output[:, :0])
+
+""" + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-gdn37"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN29 = {}\n", "_NEXT_WIRE_GDN29 = {}\n_NEXT_WIRE_GDN37 = {}\n")
