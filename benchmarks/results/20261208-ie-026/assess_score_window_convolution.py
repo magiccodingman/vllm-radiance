@@ -544,6 +544,61 @@ def bind_block21_successor(run, trace, native_run, native_proof, payload_dir):
                 payload=name, reference_sha256=digest(stock["solo"]))
 
 
+def bind_block6_position52(run, trace, native_run, proof, payload_dir):
+    """Authenticate a rank-local output substitution against the latest score window."""
+    receipt = next(cell for cell in proof["ranks"] if cell["rank"] == 0)
+    recurrence = receipt["recurrence"]
+    export = recurrence["position52"]
+    if (trace["run"] != run.name or receipt["run"] != native_run.name or receipt["layer"] != 6
+            or not proof["restored_stream"]["done"] or not recurrence["stock_reproduced"]
+            or not recurrence["peers_exact"] or any(recurrence["corrected_different_words"])
+            or recurrence["corrected_state_different_words"]
+            or export["different_stock_words"] != {"solo": 1, "grouped": 0}
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or not trace["restored_stream"]["done"] or len(trace["head51_receipts"]) != 4):
+        raise ValueError("Block 6 successor bind requires passing native and score-window receipts")
+    payload = "gdn6-recurrent-position-52-rank-0.bf16"
+    raw = private_bytes(payload_dir / payload, 4096)
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+    if export["payload"] != payload or len(raw) != 4096 or digest(reference) != export["reference_sha256"]:
+        raise ValueError("Position 52 recurrence payload changed")
+
+    def fingerprint(packet):
+        logical = [packet["slots"].index(index) for owner in packet["indices"] for index in owner]
+        return dict(operands={name: digest(value) for name, value in packet["operands"].items()},
+                    initial=digest(packet["initial"][logical]), written=digest(packet["written"][logical]),
+                    output=digest(packet["output"]))
+
+    packet_hashes = {}
+    coordinate = None
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        name = f"{prefix}first-decode-panel-gdn6-recurrence-position-49-rank-0.pt"
+        old, current = [
+            torch.load(BytesIO(private_bytes(path / "observer/forced-mode" / name, 18 * 1024**2)),
+                       weights_only=True)
+            for path in (native_run, run)
+        ]
+        checks = fingerprint(current)
+        stock = current["output"][0, 3].flatten()
+        if ((current["position"], current["rank"], current["rows"]) != (49, 0, rows)
+                or any(old[key] != current[key] for key in ("position", "rank", "rows", "counts",
+                                                            "strides", "beta_scale"))
+                or old["state_stride"][1:] != current["state_stride"][1:]
+                or checks != fingerprint(old)
+                or digest(stock) != export["stock_sha256"][arm]):
+            raise ValueError(f"Block 6 {arm} native packet changed")
+        changed = (stock.view(torch.int16) != reference.view(torch.int16)).nonzero().flatten().tolist()
+        if len(changed) != export["different_stock_words"][arm]:
+            raise ValueError(f"Block 6 {arm} position 52 changed its certified discrepancy")
+        if arm == "solo":
+            coordinate = changed
+        packet_hashes[arm] = checks
+
+    return dict(run=run.name, native_run=native_run.name, position=52, layer=6, rank=0,
+                coordinate=coordinate, packet_sha256=packet_hashes, payload=payload,
+                stock_sha256=export["stock_sha256"], reference_sha256=export["reference_sha256"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
@@ -552,6 +607,7 @@ if __name__ == "__main__":
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
     mode.add_argument("--bind-block21-successor", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
+    mode.add_argument("--bind-block6-position52", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     parser.add_argument("--payload-dir", type=Path)
     block_reference = parser.add_mutually_exclusive_group()
     block_reference.add_argument("--block6-reference", type=Path)
@@ -559,7 +615,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
-    if args.bind_block21_successor:
+    if args.bind_block6_position52:
+        native_run, proof = args.bind_block6_position52
+        result = bind_block6_position52(args.run, trace, native_run, read(proof), args.payload_dir)
+    elif args.bind_block21_successor:
         native_run, proof = args.bind_block21_successor
         result = bind_block21_successor(args.run, trace, native_run, read(proof), args.payload_dir)
     elif args.native_rank is not None:

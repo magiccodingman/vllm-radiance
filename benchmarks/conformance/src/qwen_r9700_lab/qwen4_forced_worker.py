@@ -1627,8 +1627,13 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
-    marker = root / "gdn21-successor-recurrent-causal.json"
-    if block == 21 and rank == 1 and marker.is_file():
+    target_position, target_rank, changed_arm = {
+        6: (52, 0, "solo"),
+        21: (51, 1, "grouped"),
+    }[block]
+    marker = root / f"gdn{block}-successor-recurrent-causal.json"
+    if rank == target_rank and marker.is_file():
+        row_index = target_position - position
         from .diagnostic_contract import write_private
         import json
 
@@ -1639,26 +1644,26 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
                       initial=digest(frame["initial"][ordered]), written=digest(frame["written"][ordered]),
                       output=digest(frame["output"]))
         raw = (root / plan["payload"]).read_bytes()
-        if ((plan["position"], plan["rank"], plan["layer"]) != (51, 1, 21)
+        if ((plan["position"], plan["rank"], plan["layer"]) != (target_position, target_rank, block)
                 or checks != plan["packet_sha256"][arm] or len(raw) != 4096
                 or hashlib.sha256(raw).hexdigest() != plan["reference_sha256"]
-                or digest(frame["output"][0, 2]) != plan["stock_sha256"][arm]):
-            raise DiagnosticError("Block 21 successor replay lost its authenticated native packet")
+                or digest(frame["output"][0, row_index]) != plan["stock_sha256"][arm]):
+            raise DiagnosticError(f"Block {block} successor replay lost its authenticated native packet")
         reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(output.device)
-        row = output[0, 2].flatten()
+        row = output[0, row_index].flatten()
         change = (row.view(torch.int16) != reference.view(torch.int16)).nonzero().flatten().tolist()
-        if change != ([] if arm == "solo" else plan["coordinate"]):
-            raise DiagnosticError("Block 21 successor recurrence escaped its certified coordinate")
+        if change != (plan["coordinate"] if arm == changed_arm else []):
+            raise DiagnosticError(f"Block {block} successor recurrence escaped its certified coordinate")
         if change:
             stock = output
             output = output.clone()
-            output[0, 2].copy_(reference.reshape_as(output[0, 2]))
-            if (not torch.equal(output[:, :2].view(torch.int16), stock[:, :2].view(torch.int16))
-                    or not torch.equal(output[:, 3:].view(torch.int16), stock[:, 3:].view(torch.int16))):
-                raise DiagnosticError("Block 21 successor replay altered an unselected row")
-        write_private(root / f"gdn21-successor-recurrent-{arm}.json", dict(
-            position=51, index=2, rank=rank, rows=owners * 4, coordinates=change,
-            output_sha256=digest(snapshot(output[0, 2])), state_writes_sha256=checks["written"],
+            output[0, row_index].copy_(reference.reshape_as(output[0, row_index]))
+            if (not torch.equal(output[:, :row_index].view(torch.int16), stock[:, :row_index].view(torch.int16))
+                    or not torch.equal(output[:, row_index + 1:].view(torch.int16), stock[:, row_index + 1:].view(torch.int16))):
+                raise DiagnosticError(f"Block {block} successor replay altered an unselected row")
+        write_private(root / f"gdn{block}-successor-recurrent-{arm}.json", dict(
+            position=target_position, index=row_index, rank=rank, rows=owners * 4, coordinates=change,
+            output_sha256=digest(snapshot(output[0, row_index])), state_writes_sha256=checks["written"],
         ))
     return output, last
 
