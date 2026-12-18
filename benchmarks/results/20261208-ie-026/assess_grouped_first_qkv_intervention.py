@@ -345,6 +345,66 @@ def assess_gdn21_history(run, original, block10_before, mlp14_passive, hc19_pass
     return trace
 
 
+def assess_gdn21_outputs(run, capture, original, block10_before, mlp14_passive, hc19_passive,
+                         gdn20_passive, history_predecessor):
+    """Grade a live projection intervention against the passive and native-history controls."""
+    args = (original, block10_before, mlp14_passive, hc19_passive, gdn20_passive, history_predecessor)
+    trace, baseline = [assess_gdn21_history(path, *args) for path in (run, capture)]
+    if any(trace[key] != baseline[key] for key in (
+        "recurrence_receipts", "block10_receipts", "block14_receipts", "block19_receipts",
+        "block20_receipts", "block21_history_receipts", "prefill_head_receipts",
+    )):
+        raise ValueError("Block 21 projection replay changed an earlier intervention")
+    root, passive = [path / "observer/forced-mode" for path in (run, capture)]
+    receipts = {}
+    boundaries = {}
+    for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+        for marker, rank, coordinates in (
+            ("gdn21-out-pos52-rank0", 0, [1559] if arm == "solo" else []),
+            ("gdn21-out-pos52-rank1", 1, [] if arm == "solo" else [1191]),
+            ("shared21-gate-up-pos52-rank1", 1, [] if arm == "solo" else [234]),
+        ):
+            cell = read(root / f"{marker}-certificate.json")
+            receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-52-rank-{rank}.json")
+            if receipt != dict(position=52, rank=rank, rows=width, index=3, unchanged_rows=True,
+                               coordinates=coordinates, effective_sha256=cell["payload"]["reference_sha256"]):
+                raise ValueError(f"Block 21 projection escaped the certified word: {arm} {marker}")
+            receipts[f"{arm}:{marker}"] = receipt
+        boundaries[arm] = {}
+        for rank in (0, 1):
+            filename = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            current, previous = [read(path / filename)["boundaries"] for path in (root, passive)]
+            frozen = ("gdn21.normalized", "gdn21.out_local", "mlp21.experts_input",
+                      "mlp21.shared_gate_up", "mlp21.routed_output")
+            if any(current[site] != previous[site] for site in frozen):
+                raise ValueError("Block 21 projection replay changed an authenticated stock operand or output")
+            boundaries[arm][rank] = current
+    scores = {}
+    for label, path in (("candidate", root), ("passive", passive)):
+        bracket = read(path / "peer-bracket.json")
+        solo = read(path / "solo-trace-score.json")
+        focal, = [key for key, value in bracket["before"].items() if value["history_sha256"] == solo["history_sha256"]]
+        scores[label] = {
+            "solo": {row["position"]: row for row in solo["rows"]},
+            "grouped": {row["position"]: row for row in bracket["prepared"][focal]["rows"]},
+        }
+    changed = {}
+    for arm in ("solo", "grouped"):
+        current, previous = scores["candidate"][arm], scores["passive"][arm]
+        if current.keys() != previous.keys() or any(current[position] != previous[position] for position in current if position < 52):
+            raise ValueError("Block 21 projection replay changed earlier logits or score positions")
+        changed[arm] = [position for position in current if current[position] != previous[position]]
+    sites = ("gdn21.out_reduced", "mlp21.shared_gate_up_effective", "mlp21.shared_output", "exit.21")
+    trace.update(block21_projection_receipts=receipts, position52_projection_baseline=capture.name,
+                 changed_from_passive_focal_scores=changed,
+                 position52_focal_logit_sha256={arm: scores["candidate"][arm][52]["sha256"] for arm in scores["candidate"]},
+                 block21_projection_effective_exact={
+                     rank: {site: boundaries["solo"][rank][site] == boundaries["grouped"][rank][site] for site in sites}
+                     for rank in (0, 1)
+                 })
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")

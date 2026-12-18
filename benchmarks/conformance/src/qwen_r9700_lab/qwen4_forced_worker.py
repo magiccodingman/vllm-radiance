@@ -1192,6 +1192,9 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
         "gdn10-out": ("gdn10-out-pos52-rank1", 1, 52),
         "gdn20-out": ("gdn20-out-pos52-rank0", 0, 52),
+        "gdn21-out52-r0": ("gdn21-out-pos52-rank0", 0, 52),
+        "gdn21-out52-r1": ("gdn21-out-pos52-rank1", 1, 52),
+        "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
@@ -1233,7 +1236,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     if rank != target_rank:
         return output
     input_width = 8192 if layer in ("hc19-packed-r0", "hc19-packed-r1", "hc35-packed-r0", "hc35-packed-r1") else 2048
-    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared36-r0": 512, "shared36-r1": 512,
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
