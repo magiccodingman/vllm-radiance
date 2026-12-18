@@ -117,9 +117,11 @@ result and both runs restored streaming. Each rank reused one
 prepared plan over the committed positions. The runtime also
 scheduled a wholly uncommitted four-row wave after the scored
 window. The original diagnostic allocated another plan for that
-wave. Revision `8bdb84cd` leaves such waves on stock, with a
-separate confirmation of committed behavior in progress. The
-result covers the forced history and the eager widths examined.
+wave. Revision `8bdb84cd` leaves such waves on stock. On the
+corrected run, positions 74–77 still appeared in the native logit
+trace without a prepared plan, and all 16 committed score records
+exactly reproduced the first run. The result covers the forced
+history and the eager widths examined.
 It does not establish unrestricted serving or exact stock compatibility.
 
 [Live prepared-head parity and lifecycle receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-mtp.json)
