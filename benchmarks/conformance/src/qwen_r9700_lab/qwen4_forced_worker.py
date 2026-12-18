@@ -493,6 +493,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += QSA27_GDN21_TRACE_SITES
         if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
             sites += GDN28_TRACE_SITES
+        if (root / "gdn28-out-causal-baseline.json").is_file():
+            sites += ("gdn28.effective_out_causal",)
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -995,6 +997,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa27-packed": ("qsa27-packed-next-causal", 1, 50),
         "qsa27-out": ("qsa27-out-next-causal", 0, 50),
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
+        "gdn28-out": ("gdn28-out-causal", 1, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
         "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),
         "gdn17-out-rank1": ("gdn17-out-pos51-rank1", 1, 51),

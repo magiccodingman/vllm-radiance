@@ -4911,6 +4911,45 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn28-output"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or len(baseline["gdn21_entry_state"]) != 2
+            or baseline["peer_full_logit_rows_exact"] != 16 or not baseline["stock_bracket_exact"]):
+        raise ValueError("Block 28 projection replay requires the graded frozen operands and state")
+    output, = report["results"]
+    cell = output["ranks"]["1"]
+    payload = cell["payload"]
+    name = "post-packed-out-layer-28-position-50-rank-1.bf16"
+    if ((output["layer"], output["position"]) != (28, 50)
+            or not all(output["reduced_equals_rounded_stock_sum"].values())
+            or not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [2038]}):
+        raise ValueError("Block 28 output certificate changed geometry, TP reduction or coordinates")
+    raw = (reference / name).read_bytes()
+    if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+        raise ValueError("Block 28 output reference is corrupt")
+    for name, data in (
+        (name, raw), ("gdn28-out-causal-baseline.json", json.dumps(baseline["focal_logit_sha256"]).encode()),
+        ("gdn28-out-causal-certificate.json", json.dumps(cell).encode()), ("first-decode-panel-gdn28-out-causal", b""),
+    ):
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                capture_panel_frontier_output(28, input_parallel, self.weight, output_parallel, position=50)\n'
+    edit("target/linear.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer="gdn28-out",
+                )
+                observe_target_layer("gdn28.effective_out_causal", output_parallel)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-gdn21-gdn28"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

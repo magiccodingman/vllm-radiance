@@ -829,6 +829,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += QSA27_GDN21_TRACE_SITES
                         if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
                             expected_sites += GDN28_TRACE_SITES
+                        if (root / "gdn28-out-causal-baseline.json").is_file():
+                            expected_sites += ("gdn28.effective_out_causal",)
                         if (root / "later-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
                                                "gdn21.effective_qkvz_causal")
@@ -1431,9 +1433,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Later projection escaped its authenticated row")
                 later_receipts[f"{marker}:{arm}"] = receipt
     gdn21_gdn28 = root / "first-decode-panel-gdn21-gdn28.json"
+    gdn28_causal = root / "gdn28-out-causal-baseline.json"
     gdn21_entry_state = {}
     if gdn21_gdn28.is_file():
-        if focal_hashes != read(gdn21_gdn28) or len(later_receipts) != 6:
+        if (not gdn28_causal.is_file() and focal_hashes != read(gdn21_gdn28)) or len(later_receipts) != 6:
             raise ValueError("Block 21 and 28 probe changed the preceding guarded replay")
         for rank in (0, 1):
             arms = {}
@@ -1454,6 +1457,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }
+    gdn28_receipts = {}
+    if gdn28_causal.is_file():
+        if not gdn21_gdn28.is_file() or not frozen_logits(focal_hashes, read(gdn28_causal)):
+            raise ValueError("Block 28 output replay changed the earlier frozen rows")
+        cell = read(root / "gdn28-out-causal-certificate.json")
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-gdn28-out-causal-position-50-rank-1.json")
+            sites = panel[arm][50]["1"]
+            reference = cell["payload"]["reference_sha256"]
+            if (receipt != dict(position=50, rank=1, rows=width, index=1, unchanged_rows=True,
+                                coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                    or sites["gdn28.out_local"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or sites["gdn28.effective_out_causal"]["sha256"] != reference):
+                raise ValueError("Block 28 output replay escaped its authenticated coordinate")
+            gdn28_receipts[arm] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1468,6 +1486,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
                 later_projections_frozen=later_projections.is_file() and not later_causal.is_file(),
                 later_projection_receipts=later_receipts, gdn21_entry_state=gdn21_entry_state,
+                gdn28_receipts=gdn28_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
