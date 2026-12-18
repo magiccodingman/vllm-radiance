@@ -197,7 +197,8 @@ def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passiv
     root, prior = [path / "observer/forced-mode" for path in (run, hc19_passive)]
     receipts = {}
     boundaries = {}
-    frozen = ("layer19.input", "layer19.carried_block", "layer19.carried_injection", "layer19.after_ple",
+    # The carried-block tap is taken at layer 20 entry, after this intervention.
+    frozen = ("layer19.input", "layer19.carried_injection", "layer19.after_ple",
               "layer19.attention_residual", "layer19.attention_injection", "attn_hc19.residual_out",
               "attn_hc19.norm", "attn_hc19.down_packed", "attn_hc19.injection_out")
     for rank in (0, 1):
@@ -223,7 +224,7 @@ def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passiv
                 raise ValueError("Block 19 intervention changed an earlier decoder output or injection")
             boundaries[rank][arm] = new["boundaries"]
     effective_sites = ("attn_hc19.down", "attn_hc19.down_replayed", "attn_hc19.silu", "attn_hc19.up",
-                       "attn_hc19.mixed", "layer19.attention_input", "exit.19")
+                       "attn_hc19.mixed", "layer19.attention_input", "layer19.carried_block", "exit.19")
     trace["block19_receipts"] = receipts
     trace["block19_effective_exact"] = {
         rank: {site: arms["solo"][site] == arms["grouped"][site] for site in effective_sites}
