@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from time import perf_counter
 
 import torch
 
@@ -118,6 +119,7 @@ def apply_final_head(root, producer, rank, hidden, weight, stock):
     """Certify the single admitted focal head row before TP concatenation."""
     from successor_vocabulary_staged import project_focal
 
+    entered = perf_counter()
     raw = (root / "final-head.manifest").read_bytes()
     if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != (root / "final-head.seal").read_text():
         raise ValueError("final head reference seal mismatch")
@@ -133,15 +135,19 @@ def apply_final_head(root, producer, rank, hidden, weight, stock):
             or any(t.dtype != torch.bfloat16 or t.device != hidden.device for t in (hidden, weight, stock))):
         raise ValueError("final head descriptor, placement or witness changed")
     cell = settings["ranks"][str(rank)]
+    hash_begin = perf_counter()
     weight_sha = hashlib.sha256()
     for tile in weight.split(4096):
         weight_sha.update(tile.detach().cpu().contiguous().view(torch.uint8).numpy())
+    hash_end = perf_counter()
     stock_sha = digest(stock[:1])
     if (digest(hidden[:1]) != settings["hidden_sha256"]
             or weight_sha.hexdigest() != cell["checkpoint_weight_sha256"]
             or stock_sha != cell["differences"][str(step)]["stock_sha256"]):
         raise ValueError("final head operands or frozen stock output changed")
+    projection_begin = perf_counter()
     exact, timing = project_focal(hidden[:1], weight)
+    projection_end = perf_counter()
     candidate_sha = digest(exact)
     if candidate_sha != cell["reference_sha256"]:
         raise ValueError("final head candidate missed independent CPU reference")
@@ -150,7 +156,11 @@ def apply_final_head(root, producer, rank, hidden, weight, stock):
     if not torch.equal(output[1:].view(torch.int16), stock[1:].view(torch.int16)):
         raise ValueError("final head replay modified a peer")
     receipt = dict(rank=rank, step=step, stock_sha256=stock_sha, candidate_sha256=candidate_sha,
-                   peers_exact=True, **timing)
+                   peers_exact=True, **timing,
+                   input_guard_wall_ms=(projection_begin - entered - (hash_end - hash_begin)) * 1000,
+                   weight_hash_wall_ms=(hash_end - hash_begin) * 1000,
+                   projection_wall_ms=(projection_end - projection_begin) * 1000,
+                   output_check_wall_ms=(perf_counter() - projection_end) * 1000)
     with (root / f"final-head-apply-rank-{rank}-step-{step:03}.json").open("x") as stream:
         json.dump(receipt, stream)
     return output
