@@ -9,7 +9,8 @@ FLAG = "from os import getenv as _radiance_getenv\n"
 ANCHOR = "        expand_qsa_block_indices_cuda(\n            blocks,\n"
 HOOK = """        if _RADIANCE_QSA_ORDER:
             _radiance_order_selection(
-                blocks, visible_blocks, logits, has_prefill, token_topk, compress_ratio
+                blocks, visible_blocks, logits, has_prefill, token_topk, compress_ratio,
+                fused=_RADIANCE_QSA_FUSED,
             )
 """
 
@@ -25,6 +26,7 @@ def install(root):
         raise ValueError("AMD QSA selection boundary changed")
     text = text.replace(FLAG, FLAG + '''
 from .radiance_qsa_order import order_selection as _radiance_order_selection
+_RADIANCE_QSA_FUSED = _radiance_getenv("RADIANCE_QWEN4_QSA_FUSED_DECODE") == "1"
 _RADIANCE_QSA_ORDER = _radiance_getenv("RADIANCE_QWEN4_QSA_ORDER") == "1"
 ''').replace(ANCHOR, HOOK + ANCHOR)
     helper = Path(__file__).with_name("radiance_qsa_order.py")

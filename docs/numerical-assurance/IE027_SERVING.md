@@ -69,3 +69,18 @@ The shared failure does not establish whether speculation is involved.
 The gate uses the unchanged benchmarks/fixtures/tool-schema-multitool.json
 at temperature 1 and top-p 0.95. Preserve the full preceding request order
 for replay because this fixture supplies no explicit seed.
+
+### Experimental decode ordering
+
+With ordering enabled, RADIANCE_QWEN4_QSA_FUSED_DECODE=1 selects a
+single Triton program per 512-ID decode row. A device-side count check
+leaves noncompetitive and padded rows alone. Prefill uses the original
+stable ranking. The flag is inactive by default and has no effect with
+ordering off. The first paired results above predate this option.
+
+In upstream/vllm-qwen4-engram run
+`TRITON_INTERPRET=1 python3 check_qsa_decode.py` in the pinned image
+for a CPU check. Without that variable the same command requires an
+exclusive hardware lane and checks graph replay against torch.sort
+while changing counts and row contents. The interpreter matched at
+1, 4 and 8 rows. Hardware correctness and benefit remain untested.

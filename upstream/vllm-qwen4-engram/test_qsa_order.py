@@ -28,6 +28,14 @@ class OrderTests(unittest.TestCase):
         order_selection(ids, torch.tensor([2]), torch.zeros(1, 2), True, 2048, 4)
         self.assertEqual(ids.tolist(), [[1, 0]])
 
+    def test_fused_rejects_wrong_width_dtype_and_overlapping_rows(self):
+        for invalid in (torch.zeros(1, 511, dtype=torch.int32),
+                        torch.zeros(1, 512),
+                        torch.zeros(1, 512, dtype=torch.int32).expand(2, -1)):
+            with self.assertRaises(ValueError):
+                order_selection(invalid, torch.ones(len(invalid), dtype=torch.int32),
+                                None, False, 2048, 4, fused=True)
+
     def test_reject_wrong_row_count(self):
         with self.assertRaises(ValueError):
             order_selection(torch.zeros(2, 2), torch.ones(1), None, False, 2048, 4)

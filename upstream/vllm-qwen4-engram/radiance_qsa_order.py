@@ -4,6 +4,34 @@ Source: benchmarks/results/20261208-ie-026/radiance_qsa_canonical_order.py.
 """
 
 
+import triton
+import triton.language as tl
+
+
+@triton.jit
+def _sort_decode(blocks, visible, row_stride, count_stride):
+    row = tl.program_id(0)
+    # Read the live count on every replay, including padded graph rows.
+    if tl.load(visible + row * count_stride) > 512:
+        addresses = blocks + row * row_stride + tl.arange(0, 512)
+        ids = tl.load(addresses)
+        tl.store(addresses, tl.sort(ids))
+
+
+def fused_decode(blocks, visible):
+    import torch
+
+    if (blocks.ndim != 2 or blocks.shape[1] != 512 or blocks.stride(1) != 1
+            or blocks.stride(0) < 512 or blocks.dtype != torch.int32
+            or visible.shape != (blocks.shape[0],) or visible.device != blocks.device
+            or visible.dtype not in (torch.int32, torch.int64)):
+        raise ValueError("Unexpected AMD QSA decode descriptor")
+    if blocks.shape[0]:
+        _sort_decode[(blocks.shape[0],)](
+            blocks, visible, blocks.stride(0), visible.stride(0), num_warps=1
+        )
+
+
 def ordered_competitive_blocks(blocks, visible):
     """Device-only traversal control for grouped rows and graph replay."""
     import torch
@@ -33,9 +61,11 @@ def canonical_competitive_prefill(blocks, visible, scores):
     return torch.where(visible[:, None] > blocks.shape[1], selected, blocks)
 
 
-def order_selection(blocks, visible, scores, has_prefill, token_topk, compress_ratio):
+def order_selection(blocks, visible, scores, has_prefill, token_topk, compress_ratio, *, fused=False):
     if (token_topk, compress_ratio) != (2048, 4):
         return
+    if fused and not has_prefill:
+        return fused_decode(blocks, visible)
     if has_prefill:
         ordered = canonical_competitive_prefill(blocks, visible, scores)
     else:
