@@ -108,7 +108,11 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
     sections[18] = {0: sections[2][0], 1: sections[2][0]}
     sections[22] = {0: sections[2][0], 1: sections[2][0]}
     sections[20] = {0: sections[14][1], 1: sections[2][0]}
-    if kind == "out":
+    if kind == "shared":
+        if (block, rank) != (37, 0):
+            return stock
+        selected, untouched = slice(None), slice(0, 0)
+    elif kind == "out":
         if (block, rank) not in {(18, 1), (19, 0), (20, 0), (25, 1), (29, 0), (29, 1)}:
             return stock
         selected, untouched = slice(None), slice(0, 0)
@@ -116,8 +120,8 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
         if rank not in sections[block]:
             return stock
         selected, untouched = sections[block][rank]
-    width = 2048 if kind == "out" else 6144
-    stem = f"next-wire-gdn{block}-causal" + ("-out" if kind == "out" else "")
+    width = {"shared": 512, "out": 2048, "qkvz": 6144}[kind]
+    stem = f"next-wire-gdn{block}-causal" + (f"-{kind}" if kind != "qkvz" else "")
     guard_stem = stem if block == 2 else f"{stem}-rank-{rank}"
     raw = (root / f"{guard_stem}.config").read_bytes()
     if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / f"{guard_stem}.seal").read_text():
@@ -167,6 +171,6 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                        weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
                        **({"preserved_other_rows_and_z": True} if block == 2 else
                           {"preserved_other_rows_and_section": True,
-                           "section": "out" if kind == "out" else "z" if (block, rank) in {(14, 1), (20, 0)} else "qkv"}),
+                           "section": kind if kind != "qkvz" else "z" if (block, rank) in {(14, 1), (20, 0)} else "qkv"}),
                        workspace_bytes=descriptor.workspace_bytes(1)), stream)
     return effective

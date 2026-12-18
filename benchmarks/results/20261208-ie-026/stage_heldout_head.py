@@ -4356,6 +4356,50 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnosti
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[4], module)
     compile(module.read_text(), str(module), "exec")
+elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-shared37-causal":
+    observer = old / "observer/panel-3"
+    state = json.loads((observer / "next-wire-block37-rank-0.json").read_text())
+    step = state["step"]
+    packet = json.loads((observer / f"packet-rank-0-step-{step:03}.json").read_text())
+    slot = packet["next_wire_slot"]
+    first = packet["query_starts"][slot]
+    if packet["positions"][first] != 56 or state["rank"] != 0:
+        raise ValueError("Block 37 shared replay requires rank 0 at position 56")
+    boundary = state["boundaries"]
+    guard = dict(step=step, slot=slot, first=first, rows=packet["real_rows"],
+                 input_sha256=boundary["shared_gate_up_input"],
+                 stock_sha256=boundary["shared_gate_up_output"],
+                 weight_sha256=json.loads(Path(sys.argv[4]).read_text())["0"])
+    raw = json.dumps(guard, sort_keys=True).encode()
+    stem = "next-wire-gdn37-causal-shared-rank-0"
+    for name, payload in ((f"{stem}.config", raw),
+                          (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
+        item = new / "observer/panel-3" / name
+        item.write_bytes(payload)
+        records.append(item)
+    module = new / "gate/successor_gdn_staged_holdout.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/radiance_grouped_observer.py"
+    source = (new / path).read_text()
+    start = source.index("def replay_next_wire_gdn25_output(")
+    end = source.index("\ndef ", start + 1) + 1
+    prior = source[start:end]
+    replay = prior.replace("gdn25_output", "shared37_gate_up").replace(
+        "gdn25-causal-out-rank-1", "gdn37-causal-shared-rank-0"
+    ).replace('packet["rank"] != 1', 'packet["rank"] != 0').replace(
+        'block=25, kind="out"', 'block=37, kind="shared"'
+    )
+    edit(path, prior, prior + replay)
+    path = "target/qwen4-model.py"
+    anchor = '                    observe_next_wire_block2(f"shared_{site}_output", result)'
+    edit(path, anchor, anchor + """
+                    if site == "gate_up":
+                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_next_wire_shared37_gate_up
+
+                        replayed = replay_next_wire_shared37_gate_up(inputs[0], _module.weight, result)
+                        if replayed is not result:
+                            return (replayed, *output[1:]) if isinstance(output, tuple) else replayed""")
 elif sys.argv[3:] == ["--trace-next-wire-shared37"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "len(_NEXT_WIRE_BLOCK2) >= 13", "len(_NEXT_WIRE_BLOCK2) >= 19")
