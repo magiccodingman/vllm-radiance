@@ -1339,9 +1339,9 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         torch.save(frame, stream)
 
 
-def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=False):
+def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=False, position=None):
     """Capture a declared QSA packed projection witness."""
-    position, marker = {
+    default_position, marker = {
         15: (51, "first-decode-panel-combined-frontiers.json"),
         23: (50, "first-decode-panel-qsa23-gdn6-operands.json"),
         19: (51, "first-decode-panel-successor-operands.json"),
@@ -1353,7 +1353,13 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
     if successor:
         if layer not in (31, 39):
             raise DiagnosticError("Successor QSA capture is scoped to Blocks 31 and 39")
-        position, marker = 51, f"first-decode-panel-qsa{layer}-successor.json"
+        default_position, marker = 51, f"first-decode-panel-qsa{layer}-successor.json"
+    if position is None:
+        position = default_position
+    elif (layer, position, successor) == (27, 52, False):
+        marker = "first-decode-panel-qsa27-position52"
+    else:
+        raise DiagnosticError("Unsupported explicit QSA packed capture position")
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
         return

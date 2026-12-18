@@ -1,0 +1,61 @@
+{
+  "run": "ie026-a12-pos52-qsa27-packed.vmb8qXxK",
+  "layer": 27,
+  "position": 52,
+  "ranks": {
+    "0": {
+      "weight_sha256": "53ec18e968a64dc302365c78802847d30346874538d9b17baa11aa336ac59c73",
+      "input_exact": true,
+      "certified_words_per_arm": 4608,
+      "stock_different_words": 1,
+      "reference_different_words": 0,
+      "stock_vs_reference_indices": {
+        "solo": [
+          1175
+        ],
+        "grouped": []
+      },
+      "payload": {
+        "name": "qsa27-packed-position-52-rank-0.bf16",
+        "reference_sha256": "75053bdb20e62c2a7e45d93a5ffd70afc2effe27fe87f548380dedcdeebda597",
+        "input_sha256": "ed6740704de7c429d0f65209a6479cf16c43870541a221c5becd4f9ec40d99c4",
+        "stock_sha256": {
+          "solo": "f0e92f7e2e0beb6c9e3b07533e89057bb3c2d8ebbbb6dc2af494d3c61bdcf041",
+          "grouped": "75053bdb20e62c2a7e45d93a5ffd70afc2effe27fe87f548380dedcdeebda597"
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "132417c66ead625c9a29fe0c5cf27ed28f914ea130a8402b989117a49c92b418",
+      "input_exact": true,
+      "certified_words_per_arm": 4608,
+      "stock_different_words": 1,
+      "reference_different_words": 0,
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          577
+        ]
+      },
+      "payload": {
+        "name": "qsa27-packed-position-52-rank-1.bf16",
+        "reference_sha256": "f03b4ece1dab25d4149c94f8e08f7efdcbe1ace307396af890c784c9d76774e6",
+        "input_sha256": "ed6740704de7c429d0f65209a6479cf16c43870541a221c5becd4f9ec40d99c4",
+        "stock_sha256": {
+          "solo": "f03b4ece1dab25d4149c94f8e08f7efdcbe1ace307396af890c784c9d76774e6",
+          "grouped": "151b27dcaf2b53f1a17484e7d97ed1a7fa6c4d949a19228ce59c14699394fc07"
+        }
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "baseline": "ie026-a12-pos52-gdn25-output-causal.Zg9lYeL2",
+  "previous_scores_exact": true,
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16
+}
