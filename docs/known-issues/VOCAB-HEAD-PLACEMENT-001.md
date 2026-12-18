@@ -827,3 +827,13 @@ and 860 on rank 1. Adding the captured rank outputs in FP32 and
 rounding back to BF16 exactly reproduced the live reduction for each
 placement. This confirms a rank-local grouped rounding difference and
 supplies a causal reference for three certified coordinates.
+
+The three-word grouped substitution reproduced the exact solo QSA
+projection and Block 8 attention input at position 50. All measured
+block exits through Block 13 matched on both ranks. The next unequal
+returned block was 14, and the full logits still differed. The solo
+no-op, stock bracket and all 16 peer rows passed. The endpoint
+streamed after restoration and the lease was reacquirable. This
+isolates the local cause of the Block 7 carry difference. An independent
+mechanism or a later geometry-sensitive operation still affects the
+same position.
