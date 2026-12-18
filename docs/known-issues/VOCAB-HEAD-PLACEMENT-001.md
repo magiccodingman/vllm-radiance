@@ -385,3 +385,18 @@ endpoint passed restored streaming and the lease was free.
 - [Block 15 QSA and carry trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15.json)
 - [Block 15 raw QKV certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-qkv-certificate.json)
 - [Earlier rank-local output replay](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa15-reader-o-causal.json)
+
+The rank-local Block 15 output trace reproduced the preceding QSA trace
+and all frozen scores. Before reduction, stock grouped output differed
+at coordinates 166 and 622 on rank 0 and coordinate 88 on rank 1.
+The projection input matched within each rank. The reconstructed AMD
+checkpoint shards matched the loaded weights, and the independent
+reference certified all 2,048 words per rank. Stock solo was exact on
+both ranks. The unequal local values precede the unequal reduced output,
+which matches the output seen by the model. This is a separate projection
+difference from the raw QKV discrepancy. A guarded next replay can
+replace the three certified grouped values before reduction, while
+preserving all other rows and verifying the unchanged solo result.
+
+- [Block 15 rank-local output trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-out.json)
+- [Block 15 local output checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-out-certificate.json)

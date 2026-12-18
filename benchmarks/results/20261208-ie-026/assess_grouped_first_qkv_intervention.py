@@ -247,8 +247,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if (qsa15_out_frontier["focal_logit_sha256"] != focal_hashes
                 or any([site for site in unequal[rank] if site not in QSA15_OUT_DECODE_SITES]
                        != qsa15_out_frontier["remaining_boundaries"][rank] for rank in unequal)
-                or any({site: cells[site] for site in (*LATE_CARRY_DECODE_SITES, *BLOCK15_DECODE_SITES, *QSA15_OUT_DECODE_SITES)
-                                       if site in cells}
+                or any({site: cells[site] for site in (*LATE_CARRY_DECODE_SITES, *BLOCK15_DECODE_SITES)}
                        != qsa15_out_frontier["block15_boundaries"][placement][rank]
                        or cells["qsa15.out_reduced"] != cells["qsa15.projection-output"]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
