@@ -29,20 +29,21 @@ def assess(run, frozen, checkpoint):
         raise ValueError("window manifest failed authentication")
     settings = json.loads(manifest)
     blocks = tuple(sorted(int(block) for block in settings["blocks"]))
-    if blocks not in (tuple(range(7, 12)), tuple(range(7, 40))):
+    if blocks not in (tuple(range(1, 7)), tuple(range(7, 12)), tuple(range(7, 40))):
         raise ValueError("unexpected diagnostic window")
     preserved = sorted(prior.glob("prefill-*-causal-rank-*-step-*.json"))
-    if len(preserved) != 48:
+    early = blocks[0] == 1
+    if len(preserved) != (8 if early else 48):
         raise ValueError("unexpected sealed prefix size")
     for path in preserved:
         a, b = (read(root, path.name) for root in (obs, prior))
         for cell in (a, b):
-            cell.pop("gpu_ms")
+            cell.pop("gpu_ms", None)
         if a != b:
             raise ValueError(f"preserved intervention changed: {path.name}")
 
     checked, boundaries, score_changes = {}, {}, {}
-    block6 = read(obs, "prefill-gdn6-reference.manifest")
+    block6 = None if early else read(obs, "prefill-gdn6-reference.manifest")
     for rank in (0, 1):
         name = f"prefill-producer-rank-{rank}.json"
         admission = read(obs, name)
@@ -50,7 +51,7 @@ def assess(run, frozen, checkpoint):
             raise ValueError("frozen prefill schedule changed")
         if any(row["input_hmac"] != settings["focal_hmac"] for row in admission):
             raise ValueError("frozen request identity changed")
-        for step in STEPS:
+        for step in (() if early else STEPS):
             cell = read(obs, f"prefill-gdn6-causal-rank-{rank}-step-{step:03}.json")
             if (cell["rank"] != rank or cell["step"] != step or cell["rows"] != 32
                     or not cell["peers_exact"] or not cell["computed_from_live_operands"]
@@ -61,7 +62,7 @@ def assess(run, frozen, checkpoint):
         expected = [(step, block) for step in STEPS for block in range(40)]
         if any([(row["step"], row["layer"]) for row in data] != expected for data in (census, earlier)):
             raise ValueError("decoder census incomplete")
-        if any(a != b for a, b in zip(census, earlier, strict=True) if a["layer"] < 6):
+        if any(a != b for a, b in zip(census, earlier, strict=True) if a["layer"] < (1 if early else 6)):
             raise ValueError("pre-window decoder prefix changed")
         solo = {row["layer"]: row["row_sha256"] for row in census if row["step"] == 3}
         boundaries[rank] = {step: next((row["layer"] for row in census if row["step"] == step
@@ -107,6 +108,14 @@ def assess(run, frozen, checkpoint):
             events = {}
             for step in STEPS:
                 cell = read(obs, f"prefill-window-block-{block}-rank-{rank}-step-{step:03}.json")
+                if cell.get("skipped_input_mismatch"):
+                    if (not early or not settings.get("retain_input_mismatch")
+                            or (cell["block"], cell["rank"], cell["step"], cell["family"]) != (block, rank, step, family)
+                            or not cell["peers_exact"] or cell["weight_sha256"] != weight_sha
+                            or cell["input_sha256"] == digest(focal)):
+                        raise ValueError("Invalid skipped projection receipt")
+                    events[step] = cell
+                    continue
                 if (cell["block"] != block or cell["rank"] != rank or cell["step"] != step
                         or cell["family"] != family or cell["input_sha256"] != digest(focal)
                         or cell["weight_sha256"] != weight_sha or not cell["peers_exact"]
@@ -118,9 +127,24 @@ def assess(run, frozen, checkpoint):
                                         integer_fallbacks=sum(n for _, _, n in pieces), events=events)
     if score_changes[0] != score_changes[1]:
         raise ValueError("prefill score replicas differ across ranks")
+    if early:
+        reports = [read(panel, "on.json") for panel in panels]
+        if not reports[0]["stable_solo"] or any(
+            any(cell["counters"].values()) for report in reports for cell in report["cases"].values()
+        ):
+            raise ValueError("Early window violated the zero-draft or repeat-solo control")
+        for wave, cell in reports[0]["cases"].items():
+            if cell["fields"]["csharp-checked"] != reports[1]["cases"][wave]["fields"]["csharp-checked"]:
+                raise ValueError("Early window changed the frozen C# peer")
+    stream = read(run, "restored-stream.json")
+    if not all(stream[key] for key in ("done", "content_chunks", "finish_events")):
+        raise ValueError("Missing restored endpoint streaming evidence")
+    skips = sum(bool(event.get("skipped_input_mismatch")) for rank in checked.values()
+                for block in rank.values() for event in block["events"].values())
     return dict(run=run.name, frozen=frozen.name, observer_off_exact=True,
-                prefix_projection_receipts_exact=len(preserved) + 8,
-                certified_window_receipts=len(blocks) * 2 * len(STEPS),
+                prefix_projection_receipts_exact=len(preserved) + (0 if early else 8),
+                certified_window_receipts=len(blocks) * 2 * len(STEPS) - skips,
+                skipped_input_mismatch=skips, endpoint_restoration=stream,
                 first_unequal_block=boundaries, score_changes=score_changes, ranks=checked, wire_comparisons=read(panels[0], "on.json")["comparisons"])
 
 
