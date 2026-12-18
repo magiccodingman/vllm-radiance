@@ -976,13 +976,36 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    gdn14_entry_state = None
+    if (root / "first-decode-panel-gdn14-state").is_file():
+        if not gdn_family_baseline.is_file():
+            raise ValueError("Block 14 entry capture requires the frozen GDN family panel")
+        gdn14_entry_state = {}
+        for wave, baseline in state_entries.items():
+            gdn14_entry_state[wave] = {}
+            for rank in (0, 1):
+                arms = {}
+                for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+                    receipt = read(root / f"{prefix}first-decode-panel-gdn14-state-position-{wave}-rank-{rank}.json")
+                    state = receipt["state"]
+                    geometry = baseline["states"][arm][rank]["2"]
+                    if ((receipt["position"], receipt["rank"], receipt["history_sha256"])
+                            != (wave, rank, mixed["history_sha256"])
+                            or any(state[field] != geometry[field] for field in ("accepted", "history_window"))):
+                        raise ValueError("Block 14 entry state changed its sealed watch geometry")
+                    arms[arm] = state
+                gdn14_entry_state[wave][rank] = dict(
+                    arms=arms,
+                    comparisons={name: arms["solo"][name] == arms["grouped"][name]
+                                 for name in ("convolution", "recurrent")},
+                )
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
-                gdn_state_entries=state_entries,
+                gdn_state_entries=state_entries, gdn14_entry_state=gdn14_entry_state,
                 score_window=window,
                 head_receipts=head_receipts if applying_head else None,
                 qsa31_receipts=qsa31_receipts if applying_qsa31 else None,

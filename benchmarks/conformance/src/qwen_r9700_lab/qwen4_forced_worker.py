@@ -332,6 +332,7 @@ GDN_FAMILY_PANEL_SITES = tuple(
     )
 )
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
+GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
 EARLY_GDN_PANEL_SITES = (
     "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
@@ -429,6 +430,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         width, indices, tuple(rows.positions[slot] for slot in selected), ple_operands, root,
     ) if ple_operands is not None else None
     _qsa7_panel_root = root if QSA7_LOCAL_PANEL_SITES[0] in sites else None
+    family_state = state_scope is not None and (root / "first-decode-panel-gdn14-state").is_file()
+    if family_state:
+        state_entries[14] = None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -451,6 +455,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             with os.fdopen(fd, "wb") as stream:
                 torch.save(projections, stream)
     if state_scope is not None:
+        if family_state:
+            layer14 = state_entries.pop(14)
+            if layer14 is None:
+                raise DiagnosticError(f"Score-window GDN observer missed {GDN_FAMILY_STATE_SITE}")
+            write_private(root / f"first-decode-panel-gdn14-state-position-{state_scope[2]}-rank-{rank}.json", dict(
+                rank=rank, position=state_scope[2], history_sha256=history.sha256, state=layer14,
+            ))
         if state_entries.keys() != {0, 2}:
             raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
         position = state_scope[2]
@@ -807,7 +818,9 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     """Fingerprint the existing Triton entry reads for the authenticated focal owner."""
     if _decode_panel is None or _decode_panel[4] is None:
         return
-    layer_index = next((index for index in (0, 2)
+    entries = _decode_panel[5]
+    selected = (0, 2, 14) if 14 in entries else (0, 2)
+    layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:
         return
@@ -819,7 +832,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     indices = metadata.spec_state_indices_tensor
     accepted = metadata.num_accepted_tokens
     starts = metadata.spec_query_start_loc
-    if (layer_index in entries or layer.gdn_decode_kernel != "triton"
+    if (entries.get(layer_index) is not None or layer.gdn_decode_kernel != "triton"
             or metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
             or indices is None or indices.ndim != 2 or indices.shape[0] < owners or indices.shape[1] != 4
             or accepted is None or accepted.numel() < owners or starts is None or starts.numel() < owners + 1
