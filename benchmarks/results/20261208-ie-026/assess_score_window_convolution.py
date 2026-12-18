@@ -197,6 +197,9 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
     """Reproduce the native recurrence before substituting the matched convolution wave."""
     from vllm.third_party.flash_linear_attention.ops import fused_sigmoid_gating_delta_rule_update
 
+    def exact(left, right):
+        return left.shape == right.shape and left.dtype == right.dtype and digest(left) == digest(right)
+
     captures = {}
     results = {}
     for arm, prefix in (("solo", "solo-"), ("grouped", "")):
@@ -261,7 +264,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
             return out.cpu().contiguous(), state[1:].cpu().contiguous()
 
         output, written = replay({})
-        if not torch.equal(output, packet["output"]) or not torch.equal(written, packet["written"]):
+        if not exact(output, packet["output"]) or not exact(written, packet["written"]):
             raise ValueError("Block 6 uninjected native recurrence did not reproduce the capture")
         matched = packed.clone()
         matched[:4].copy_(canonical_conv[arm])
@@ -269,7 +272,8 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
                        for name, section in zip(("q", "k", "v"), matched.split(widths, dim=1), strict=True)}
         corrected, state = replay(replacement)
         peer_slots = [physical.index(slot) for row in packet["indices"][1:] for slot in row]
-        if not torch.equal(corrected[:, 4:], output[:, 4:]) or not torch.equal(state[peer_slots], written[peer_slots]):
+        if peer_slots and (not exact(corrected[:, 4:], output[:, 4:])
+                           or not exact(state[peer_slots], written[peer_slots])):
             raise ValueError("Block 6 recurrence replay changed unrelated peer outputs or state")
         captures[arm] = output[0, :4]
         results[arm] = (corrected[0, :4], state[[physical.index(slot) for slot in packet["indices"][0]]])
