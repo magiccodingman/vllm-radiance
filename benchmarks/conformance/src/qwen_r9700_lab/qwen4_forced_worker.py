@@ -695,14 +695,18 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     if capture_gdn21_entry:
         state_entries[21] = None
     if phase == "head":
-        plans = {50: "successor-head-canonical", 51: "head51-canonical"}
+        plans = {48: "head48-canonical", 50: "successor-head-canonical", 51: "head51-canonical"}
         corrections = []
         for slot, index in zip(selected, indices, strict=True):
             position = rows.positions[slot]
             name = plans.get(position)
             if name is not None and (root / f"{name}.json").is_file():
-                if index != position - 49 or width not in (4, 8) or indices != (0, 1, 2, 3):
-                    raise DiagnosticError("Successor head replay lost its authenticated geometry")
+                if position == 48:
+                    valid = index == 0 and width in (1, 2) and indices == (0,)
+                else:
+                    valid = index == position - 49 and width in (4, 8) and indices == (0, 1, 2, 3)
+                if not valid:
+                    raise DiagnosticError("Vocabulary replay lost its authenticated geometry")
                 corrections.append((position, index, name))
         if corrections:
             _successor_head_panel = (root, width, corrections)
@@ -2366,7 +2370,7 @@ def intervene_successor_head(weight, hidden, logits):
     for position, index, name in corrections:
         receipt = json.loads((root / f"{name}.json").read_text())
         cell = receipt["ranks"][str(rank)]
-        arm = "solo" if rows == 4 else "mixed"
+        arm = "solo" if rows in (1, 4) else "mixed"
         raw = (root / f"canonical-head{position}-rank-{rank}.raw").read_bytes()
         if (receipt["position"] != position or not receipt["rank_assembly_matches_raw_logits"]
                 or len(raw) != 248320 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]

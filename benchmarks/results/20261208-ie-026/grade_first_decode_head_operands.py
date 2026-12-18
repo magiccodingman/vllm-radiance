@@ -94,6 +94,20 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
     if panel_capture and (current["score_window"] != baseline["score_window"]
                           or current["hc0_causal_receipts"] != baseline["hc0_causal_receipts"]):
         raise ValueError("Vocabulary capture changed the complete frozen score window")
+    return certify_captured_panel_head(run, baseline_run, current["focal_logit_sha256"], checkpoint, out,
+                                      focal_position=focal_position, target_position=int(position))
+
+
+def certify_captured_panel_head(run, baseline_run, focal_logit_sha256, checkpoint, out, *,
+                                focal_position, target_position):
+    """Authenticate the selected score row and independently certify every vocabulary word."""
+    position = str(target_position)
+    final_prefill = target_position == focal_position - 1
+    successor = target_position == focal_position + 1
+    second_successor = target_position == focal_position + 2
+    panel_capture = final_prefill or successor or second_successor
+    if target_position != focal_position and not panel_capture:
+        raise ValueError("Unsupported vocabulary score position")
     name = "lm_head.weight"
     index = read(checkpoint / "model.safetensors.index.json")
     config = read(checkpoint / "config.json")
@@ -139,7 +153,7 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
             canonical.append(exact.flatten())
     full = {arm: torch.cat(shards)[:vocab] for arm, shards in local.items()}
     for arm, logits in full.items():
-        if sha(logits) != current["focal_logit_sha256"][arm][position]:
+        if sha(logits) != focal_logit_sha256[arm][position]:
             raise ValueError(f"{arm} TP shards do not match frozen raw logits")
     effects = vocabulary_score_effects(torch.cat(canonical)[:vocab], full)
     out.mkdir(mode=0o700, exist_ok=False)
@@ -155,6 +169,27 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
                 ranks=ranks, stock_vs_reference=effects, rank_assembly_matches_raw_logits=True,
                 weight_fingerprint_position=focal_position,
                 stock_placement_delta=vocabulary_score_effects(full["solo"], {"grouped": full["grouped"]})["grouped"])
+
+
+def certify_position48_after_mlp14(run, baseline, original, block10_before, mlp14_passive, checkpoint, out):
+    """Compare the frozen prefill vocabulary row in two fully graded runs."""
+    from assess_grouped_first_qkv_intervention import assess_mlp14_causal
+
+    hashes = {}
+    for candidate in (run, baseline):
+        trace = assess_mlp14_causal(candidate, original, block10_before, mlp14_passive)
+        if 48 not in trace["different_logit_positions"]:
+            raise ValueError("The selected prefill vocabulary mismatch did not reproduce")
+        root = candidate / "observer/forced-mode"
+        solo = read(root / "solo-trace-score.json")
+        bracket = read(root / "peer-bracket.json")
+        grouped, = [row for row in bracket["prepared"].values() if row["history_sha256"] == solo["history_sha256"]]
+        hashes[candidate] = {arm: {str(row["position"]): row["sha256"] for row in value["rows"]}
+                             for arm, value in (("solo", solo), ("grouped", grouped))}
+    if hashes[run] != hashes[baseline]:
+        raise ValueError("The prefill head certification requires the same full score window in both captures")
+    return certify_captured_panel_head(run, baseline, hashes[run], checkpoint, out,
+                                       focal_position=49, target_position=48)
 
 
 if __name__ == "__main__":
